@@ -37,8 +37,8 @@ public final class CementRules {
 
     // ---- 回转窑
     public static final double KILN_WATTS = 600;
-    /** 满转时物料逆着火焰走，废气预热生料：火温多出这么多。随转速按比例减少。 */
-    public static final double COUNTERFLOW_K = 450;
+    /** 满转时，出窑的热熟料把进窑的空气预热到比外面热这么多（回转窑的二次风 800～1000 ℃）。随转速按比例减少。 */
+    public static final double COUNTERFLOW_K = 900;
     public static final double KILN_MAX_K = 1750;
     /** 满转、到温时每份生料的秒数。 */
     public static final double KILN_SECONDS = 5;

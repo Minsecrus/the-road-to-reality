@@ -172,7 +172,7 @@ public final class FurnacePorts {
                 return false;
             }
             if (!simulate) {
-                boiler.boiler().addFuel(fuel.joules());
+                boiler.boiler().addFuel(fuel);
                 boiler.setChanged();
             }
             return true;

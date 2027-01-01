@@ -1,5 +1,8 @@
 package com.trtr.process;
 
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+
 /**
  * 蒸汽（docs/014 蒸汽、018 动力源）。纯数值。
  *
@@ -12,21 +15,32 @@ package com.trtr.process;
  * 汽轮机            15 atm        18%    150 kW   钢锅炉；只带发电机
  * </pre>
  *
- * 蒸汽机每秒从锅炉取 功率 ÷ 效率 的热；燃料按 014 的热值折算。大气式 400 kW，一块木炭 3.9 MJ 只够 10 秒。
+ * 效率是烧掉的燃料里变成轴功的份额，锅炉的那一份损失算在里面：大气式要烧 400 kW，一块木炭 3.9 MJ 只够 10 秒。
+ * 炉火的热有一部分进了锅里的水，其余随烟气从烟囱走（{@link BoilerTier#heatShare}）。水先烧开，再按汽化热变成汽，
+ * 和蒸锅、甑用的是同一个数（{@link Solutions#VAPORISATION_J_PER_MB}）：大气式一分钟要喝六七升水，不接给水泵伺候不过来；
+ * 带冷凝器的机器把九成送回来。
  * 锅炉：炉火的出力慢慢跟着用汽量走（每秒靠近 5%），汽包不满时另外补火；汽包存 10 秒的汽，
  * 压力 = 额定压力 × 存汽 ÷ 满存。
  * 负载突降时炉火还在烧：有安全阀就从 1.1 倍额定处放掉，没有就一路涨到 1.5 倍爆炸。
  */
 public final class SteamRules {
     public enum BoilerTier {
-        COPPER(0.5, 400_000), WROUGHT_IRON(5, 400_000), STEEL(15, 850_000);
+        /** 草垛式锅炉一只大锅坐在火上，六成；兰开夏式有火管，七成；水管式八成（十九世纪各式锅炉的实测效率）。 */
+        COPPER(0.5, 400_000, 0.6), WROUGHT_IRON(5, 400_000, 0.7), STEEL(15, 850_000, 0.8);
 
         private final double ratedGaugeAtm;
         private final double maxFireWatts;
+        private final double heatShare;
 
-        BoilerTier(double ratedGaugeAtm, double maxFireWatts) {
+        BoilerTier(double ratedGaugeAtm, double maxFireWatts, double heatShare) {
             this.ratedGaugeAtm = ratedGaugeAtm;
             this.maxFireWatts = maxFireWatts;
+            this.heatShare = heatShare;
+        }
+
+        /** 炉火的热进了水里的那一份；其余跟着烟气走。 */
+        public double heatShare() {
+            return heatShare;
         }
 
         /** 额定表压，atm。 */
@@ -102,9 +116,9 @@ public final class SteamRules {
             return condensateReturn;
         }
 
-        /** 每秒从锅炉取的热，W。 */
+        /** 每秒从锅炉取的汽，按热算，W。 */
         public double steamWatts() {
-            return watts / efficiency;
+            return watts / efficiency * boiler.heatShare();
         }
 
         /** 汽轮机只带发电机。 */
@@ -117,9 +131,12 @@ public final class SteamRules {
         }
     }
 
-    public static final double WATER_CAPACITY_MB = 4000;
-    /** 每兆焦蒸汽耗水 2 mB（游戏比例）；冷凝式机器把九成送回来。 */
-    public static final double WATER_MB_PER_MJ = 2;
+    /** 锅里装得下二十桶水：大气式机器满负荷三分多钟，够人来回提水，也看得出不接水管是不行的（为玩而定）。 */
+    public static final double WATER_CAPACITY_MB = 20_000;
+    /** 冷凝器里凝回来的水约六十度。 */
+    public static final double CONDENSATE_K = 333;
+    /** 烧锅炉送的空气比理论量多四成；碳里有百分之三没烧透，成一氧化碳。 */
+    private static final double EXCESS_AIR = 1.4, MONOXIDE = 0.03;
     /** 汽包存多少秒的汽。 */
     public static final double DRUM_SECONDS = 10;
     public static final double DAMPER_RATE = 0.05;
@@ -139,7 +156,7 @@ public final class SteamRules {
 
     /** 一块燃料够一台机器跑多少秒。 */
     public static double fuelSeconds(Engine engine, double fuelJoules) {
-        return fuelJoules / engine.steamWatts();
+        return fuelJoules * engine.efficiency() / engine.watts();
     }
 
     public static boolean boilerServes(BoilerTier tier, Engine engine) {
@@ -152,8 +169,13 @@ public final class SteamRules {
     public static final class Boiler {
         private final BoilerTier tier;
         private double waterMb;
+        private double waterK = Heat.AMBIENT_K;
         private double steamJoules;
-        private double fuelJoules;
+        /** 炉排上还没烧的燃料，按成分记；烧出什么烟由它定。 */
+        private Mixture grate = Mixture.empty(Heat.AMBIENT_K);
+        /** 送进炉膛的煤气、油气还没用完的热；它们的烟气由送气的那条管线算。 */
+        private double gasJoules;
+        private Mixture flueGas = Mixture.empty(Heat.AMBIENT_K);
         private double fireWatts;
         private double followWatts;
         private double lastDraw;
@@ -172,7 +194,10 @@ public final class SteamRules {
         public BoilerTier tier() { return tier; }
         public double waterMb() { return waterMb; }
         public double steamJoules() { return steamJoules; }
-        public double fuelJoules() { return fuelJoules; }
+        public double fuelJoules() { return Combustion.joules(grate) + gasJoules; }
+        public Mixture grate() { return grate; }
+        /** 上一步从烟囱走的烟气，温度是带着没进水里的那份热的温度。 */
+        public Mixture flueGas() { return flueGas; }
         public double fireWatts() { return fireWatts; }
         public double scale() { return scale; }
         public boolean hardWater() { return hardWater; }
@@ -184,7 +209,7 @@ public final class SteamRules {
 
         /** 汽包满存，J：最大出力的 10 秒。 */
         public double drumJoules() {
-            return tier.maxFireWatts() * DRUM_SECONDS;
+            return tier.maxFireWatts() * tier.heatShare() * DRUM_SECONDS;
         }
 
         /** 表压，atm。 */
@@ -196,10 +221,16 @@ public final class SteamRules {
             return waterMb / WATER_CAPACITY_MB;
         }
 
-        /** 加水；soft 表示这批水软化过。混进硬水整锅都算硬水。返回收下的量。 */
+        /** 加常温的水。 */
         public double addWater(double mb, boolean soft) {
+            return addWater(mb, soft, Heat.AMBIENT_K);
+        }
+
+        /** 加 kelvin 度的水；soft 表示这批水软化过。混进硬水整锅都算硬水。返回收下的量。预热过的水省煤。 */
+        public double addWater(double mb, boolean soft, double kelvin) {
             double taken = Math.max(0, Math.min(mb, WATER_CAPACITY_MB - waterMb));
             if (taken > 0) {
+                waterK = (waterMb * waterK + taken * kelvin) / (waterMb + taken);
                 hardWater = waterMb > 1e-6 ? hardWater || !soft : !soft;
                 waterMb += taken;
             }
@@ -216,8 +247,14 @@ public final class SteamRules {
             scale = 0;
         }
 
+        /** 往炉排上加一件燃料。 */
+        public void addFuel(FurnaceFuel fuel) {
+            grate = grate.plusAll(fuel.made());
+        }
+
+        /** 送进炉膛的煤气、油气，按热算；它们的烟气不归锅炉排。 */
         public void addFuel(double joules) {
-            fuelJoules += joules;
+            gasJoules += joules;
         }
 
         public void setSafetyValve(boolean present) {
@@ -225,7 +262,7 @@ public final class SteamRules {
         }
 
         public boolean ignite() {
-            if (lit || fuelJoules <= 0) return false;
+            if (lit || fuelJoules() <= 0) return false;
             lit = true;
             return true;
         }
@@ -238,59 +275,88 @@ public final class SteamRules {
 
         /** 从外面送进来的热（反应堆的冷却气），不经炉火直接成汽。锅里没水、汽满了就不收。返回收下的，J。 */
         public double heat(double joules) {
-            double room = drumJoules() - steamJoules;
+            double room = Math.max(0, drumJoules() - steamJoules) + toBoil();
             if (joules <= 0 || room <= 0 || waterMb <= 1e-6) return 0;
-            double made = Math.min(Math.min(joules * (1 - scale), room), waterMb * 1e6 / WATER_MB_PER_MJ);
-            waterMb = Math.max(0, waterMb - made / 1e6 * WATER_MB_PER_MJ);
-            steamJoules += made;
+            double made = Math.min(Math.min(joules * (1 - scale), room), toBoil() + waterMb * Solutions.VAPORISATION_J_PER_MB);
+            absorb(made);
             heated = true;
             if (hardWater) scale = Math.min(SCALE_LIMIT, scale + SCALE_PER_SECOND);
             return made / (1 - scale);
         }
 
-        /** 锅里水的温度，K：有了半鼓汽就到额定表压下的沸点。 */
+        /** 锅里水的温度，K：烧开以后跟着汽压走，有了半鼓汽就到额定表压下的沸点。 */
         public double waterK() {
             double boiling = tier == BoilerTier.STEEL ? 474 : tier == BoilerTier.WROUGHT_IRON ? 432 : 385;
-            return 293 + (boiling - 293) * Math.min(1, 2 * steamJoules / drumJoules());
+            return waterK + (boiling - Solutions.BOILING_K) * Math.min(1, 2 * steamJoules / drumJoules());
+        }
+
+        /** 把锅里的水烧开还要多少热，J。 */
+        private double toBoil() {
+            return Math.max(0, Solutions.BOILING_K - waterK) * waterMb * Solutions.SPECIFIC_HEAT;
+        }
+
+        /** 水吃进这么多热：先烧开，余下的按汽化热变成汽。返回吃下的。 */
+        private double absorb(double joules) {
+            if (waterMb <= 1e-6) return 0;
+            double warming = Math.min(joules, toBoil());
+            waterK += warming / (waterMb * Solutions.SPECIFIC_HEAT);
+            double boiled = Math.min(waterMb, (joules - warming) / Solutions.VAPORISATION_J_PER_MB);
+            waterMb -= boiled;
+            steamJoules += boiled * Solutions.VAPORISATION_J_PER_MB;
+            return warming + boiled * Solutions.VAPORISATION_J_PER_MB;
+        }
+
+        /** 烧掉 joules 的燃料，煤气先烧；烟气记下来，带着没进水里的 wasted。 */
+        private void burn(double joules, double wasted, double ambientK) {
+            double gas = Math.min(gasJoules, joules), held = Combustion.joules(grate);
+            gasJoules -= gas;
+            double share = held <= 0 ? 0 : Math.min(1, (joules - gas) / held);
+            Mixture burnt = grate.scaled(share);
+            grate = share >= 1 ? Mixture.empty(Heat.AMBIENT_K) : grate.scaled(1 - share);
+            Mixture smoke = Combustion.flueGas(burnt, Combustion.oxygenMol(burnt) / Combustion.OXYGEN_IN_AIR * EXCESS_AIR, MONOXIDE);
+            double capacity = Combustion.gasJoulesPerK(smoke);
+            flueGas = capacity <= 0 ? smoke : smoke.atTemperature(ambientK + wasted * (joules - gas) / joules / capacity);
+        }
+
+        /** 在温带的天气里烧一秒。 */
+        public Failure step() {
+            return step(Heat.AMBIENT_K);
         }
 
         /** 烧一秒。返回这一步是否出事。 */
-        public Failure step() {
+        public Failure step(double ambientK) {
             vented = 0;
-            if (lit && fuelJoules <= 0) {
+            flueGas = Mixture.empty(ambientK);
+            if (lit && fuelJoules() <= 0) {
                 extinguish();
             }
             if (!lit) {
                 fireWatts = 0;
                 followWatts = 0;
                 lastDraw = 0;
-                if (!heated) steamJoules *= 0.98; // 熄火后汽慢慢凉下去
+                if (!heated) { // 熄火后汽慢慢凉下去，水跟着凉
+                    steamJoules *= 0.98;
+                    waterK += (ambientK - waterK) * 0.001;
+                }
                 heated = false;
                 drySeconds = 0;
                 return Failure.NONE;
             }
             // The fire follows what the engine took, slowly (thermal inertia); a quick trim keeps the drum topped up.
-            double wanted = Math.min(tier.maxFireWatts(), lastDraw / Math.max(0.5, 1 - scale));
+            double wanted = Math.min(tier.maxFireWatts(), lastDraw / (tier.heatShare() * Math.max(0.5, 1 - scale)));
             followWatts += (wanted - followWatts) * DAMPER_RATE;
-            double trim = Math.max(0, Math.min(tier.maxFireWatts() - followWatts, (drumJoules() - steamJoules) / DRUM_SECONDS));
+            double trim = Math.max(0, Math.min(tier.maxFireWatts() - followWatts, (drumJoules() - steamJoules + toBoil()) / tier.heatShare() / DRUM_SECONDS));
             fireWatts = followWatts + trim;
-            double burnt = Math.min(fuelJoules, fireWatts);
-            fuelJoules -= burnt;
+            double burnt = Math.min(fuelJoules(), fireWatts);
+            double taken = absorb(burnt * tier.heatShare() * (1 - scale));
+            if (burnt > 0) burn(burnt, burnt - taken, ambientK);
             lastDraw = 0;
             if (waterMb <= 1e-6) {
                 if (++drySeconds >= DRY_SECONDS) return Failure.DRY;
                 return Failure.NONE;
             }
             drySeconds = 0;
-            double made = burnt * (1 - scale);
-            double water = made / 1e6 * WATER_MB_PER_MJ;
-            if (water > waterMb) {
-                made *= waterMb / water;
-                water = waterMb;
-            }
-            waterMb -= water;
-            steamJoules += made;
-            if (hardWater && made > 0) {
+            if (hardWater && taken > 0) {
                 scale += SCALE_PER_SECOND;
                 if (scale >= SCALE_LIMIT) return Failure.SCALE;
             }
@@ -318,7 +384,7 @@ public final class SteamRules {
             double taken = Math.min(wanted, steamJoules);
             steamJoules -= taken;
             lastDraw += taken;
-            waterMb = Math.min(WATER_CAPACITY_MB, waterMb + taken / 1e6 * WATER_MB_PER_MJ * engine.condensateReturn());
+            addWater(taken / Solutions.VAPORISATION_J_PER_MB * engine.condensateReturn(), !hardWater, CONDENSATE_K);
             return taken / wanted;
         }
 
@@ -341,11 +407,21 @@ public final class SteamRules {
             return (float) Math.min(8, 2 + gaugeAtm() / 3 + waterMb / WATER_CAPACITY_MB * 2);
         }
 
+        /** 存档里记着成分的燃料和水温；在 {@link #restore} 之后调用，那里的 fuelJoules 只留煤气那一份。 */
+        public void recall(Mixture grate, double waterK) {
+            this.grate = grate;
+            this.waterK = waterK;
+        }
+
+        /** 锅里水的本底温度，存档用。 */
+        public double storedWaterK() { return waterK; }
+        public double gasJoules() { return gasJoules; }
+
         public void restore(double waterMb, double steamJoules, double fuelJoules, double fireWatts, double scale,
                 boolean hardWater, boolean safetyValve, boolean lit, int drySeconds) {
             this.waterMb = waterMb;
             this.steamJoules = steamJoules;
-            this.fuelJoules = fuelJoules;
+            this.gasJoules = fuelJoules;
             this.fireWatts = fireWatts;
             this.followWatts = fireWatts;
             this.scale = scale;

@@ -40,6 +40,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
     /** 给水泵（docs/014 自动给水）：浮子管开停，从挨着的水里抽。规则在 process.EngineGoverning。 */
     private boolean feedPump;
     private boolean pumping;
+    private final com.trtr.heat.Flue flue = new com.trtr.heat.Flue();
 
     public BoilerBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.BOILER_ENTITY.get(), pos, state);
@@ -81,10 +82,12 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
             }
         }
         for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
-            if (level.getFluidState(worldPosition.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) {
-                com.trtr.process.EngineGoverning.feed(boiler, wanted, false);
-                return;
-            }
+            if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+            Solution drawn = com.trtr.water.Waters.draw(server, worldPosition.relative(side), wanted);
+            if (drawn.waterMb() <= 1e-6) continue;
+            if (!feedWater(drawn)) return; // salt water would prime the boiler: the pump is shut off, and the glass shows it
+            boiler.bleed(addWater(drawn) * com.trtr.process.EngineGoverning.FEED_JOULES_PER_MB);
+            return;
         }
     }
 
@@ -104,7 +107,8 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         boolean soft = soda != null
                 && water.solutes().amountOf(soda) >= SteamRules.SODA_MOL_PER_BUCKET * water.waterMb() / 1000 - 1e-9
                 && water.solutes().amountOf(soda) > 0;
-        double taken = boiler.addWater(water.waterMb(), soft);
+        double taken = boiler.addWater(water.waterMb(), soft, water.temperatureK() == com.trtr.chem.Heat.AMBIENT_K
+                ? com.trtr.fluid.Atmosphere.waterK(level, worldPosition) : water.temperatureK());
         setChanged();
         return taken;
     }
@@ -161,7 +165,8 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
     public void stepSecond() {
         if (level == null) return;
         feed();
-        SteamRules.Failure failure = boiler.step();
+        SteamRules.Failure failure = boiler.step(com.trtr.fluid.Atmosphere.ambientK(level, worldPosition));
+        if (level instanceof net.minecraft.server.level.ServerLevel server) flue.second(server, worldPosition, boiler.flueGas());
         gasRoom = boiler.fireWatts();
         DeviceBlock.setLit(level, worldPosition, boiler.lit());
         setChanged();
@@ -215,7 +220,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
             player.displayClientMessage(Component.translatable("message.trtr.boiler.needs_fire"), true);
             return;
         } else if (fuel != null) {
-            boiler.addFuel(fuel.joules());
+            boiler.addFuel(fuel);
             held.consume(1, player);
             level.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
         } else if (FirewoodStackBlock.isTorch(held)) {
@@ -288,7 +293,9 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         super.saveAdditional(tag, registries);
         tag.putDouble("water", boiler.waterMb());
         tag.putDouble("steam", boiler.steamJoules());
-        tag.putDouble("fuel", boiler.fuelJoules());
+        tag.putDouble("gas_fuel", boiler.gasJoules());
+        tag.put("grate", com.trtr.component.MixtureNbt.write(boiler.grate()));
+        tag.putDouble("water_k", boiler.storedWaterK());
         tag.putDouble("fire", boiler.fireWatts());
         tag.putDouble("scale", boiler.scale());
         tag.putBoolean("hard", boiler.hardWater());
@@ -305,9 +312,15 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         boiler = new Boiler(IronworksModule.boilerTierOf(getBlockState().getBlock()));
-        boiler.restore(tag.getDouble("water"), tag.getDouble("steam"), tag.getDouble("fuel"), tag.getDouble("fire"),
+        boiler.restore(tag.getDouble("water"), tag.getDouble("steam"), tag.contains("grate") ? tag.getDouble("gas_fuel") : 0, tag.getDouble("fire"),
                 tag.getDouble("scale"), !tag.contains("hard") || tag.getBoolean("hard"), tag.getBoolean("valve"),
                 tag.getBoolean("fired"), tag.getInt("dry"));
+        if (tag.contains("grate")) {
+            boiler.recall(com.trtr.component.MixtureNbt.read(tag.getCompound("grate")), tag.getDouble("water_k"));
+        } else { // saved when the boiler only knew joules: call them coal, and the water hot if there was steam over it
+            boiler.recall(FurnaceFuel.COAL.made().scaled(tag.getDouble("fuel") / FurnaceFuel.COAL.joules()),
+                    tag.getDouble("steam") > 0 ? com.trtr.process.Solutions.BOILING_K : com.trtr.chem.Heat.AMBIENT_K);
+        }
         pressureGauge = tag.getBoolean("pressure_gauge");
         waterGauge = tag.getBoolean("water_gauge");
         feedPump = tag.getBoolean("feed_pump");

@@ -16,7 +16,7 @@ import com.trtr.process.SteamRules.Engine;
  * 大气式       靠喷水旋塞自己走冲程，没有汽门可调，不用调速器
  *
  * 给水泵       装在锅炉上，挨着水（水方块，或装着水的流体容器）。浮子：水位低于 50% 开泵，到 90% 停；
- *              每秒 10 mB；汽压要有额定的 5% 才打得进水，每 mB 用掉 2 kJ 的汽
+ *              汽压要有额定的 5% 才打得进水，打水也要用掉一点汽
  *              从水方块抽的是硬水；从容器抽的水溶了纯碱就是软水
  * </pre>
  */
@@ -31,9 +31,11 @@ public final class EngineGoverning {
 
     public static final double FEED_ON_FRACTION = 0.5;
     public static final double FEED_OFF_FRACTION = 0.9;
-    public static final double FEED_MB_PER_SECOND = 10;
+    /** 一台给水泵跟得上最大的锅炉满负荷蒸掉的水。 */
+    public static final double FEED_MB_PER_SECOND = 400;
     public static final double FEED_OVERSHOOT_FRACTION = 0.01;
-    public static final double FEED_JOULES_PER_MB = 2000;
+    /** 把 1 mL 水压进十几个大气压的锅要 1.5 J；直接作用的蒸汽泵只用得上汽里百分之三的热。 */
+    public static final double FEED_JOULES_PER_MB = 50;
     public static final double FEED_MIN_PRESSURE_FRACTION = 0.05;
 
     /** 大气式没有汽门可调；其余的机器不装调速器就得手定汽门。 */
@@ -134,13 +136,6 @@ public final class EngineGoverning {
         double room = SteamRules.WATER_CAPACITY_MB * (FEED_OFF_FRACTION + FEED_OVERSHOOT_FRACTION) - boiler.waterMb();
         double affordable = boiler.steamJoules() / FEED_JOULES_PER_MB;
         return Math.max(0, Math.min(FEED_MB_PER_SECOND, Math.min(room, affordable)));
-    }
-
-    /** 把 mb 的水打进锅炉，用掉相应的汽。返回实际打进去的量。 */
-    public static double feed(Boiler boiler, double mb, boolean soft) {
-        double taken = boiler.addWater(mb, soft);
-        boiler.bleed(taken * FEED_JOULES_PER_MB);
-        return taken;
     }
 
     private EngineGoverning() {}

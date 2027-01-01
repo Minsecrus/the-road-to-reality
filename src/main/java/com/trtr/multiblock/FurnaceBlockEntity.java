@@ -63,6 +63,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     private boolean settled;
     /** 读档以后认过炉里装着的东西了：那些本来就是热的，往后多出来的才是刚放进来的冷料。 */
     private boolean weighed;
+    private final com.trtr.heat.Flue flue = new com.trtr.heat.Flue();
 
     protected FurnaceBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -130,6 +131,11 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     /** 能否运转；自由砌筑设备在结构无效时返回 false，炉子自行熄灭冷却。 */
     protected boolean canRun() {
         return true;
+    }
+
+    /** 烟气从哪一格出去：上面接着烟囱、烟道、气管就进去，没有就散在旁边。 */
+    protected BlockPos flueAt() {
+        return worldPosition;
     }
 
     /** 炉里除了炉膛内容物还装着什么（坯、工件、另记的料）：它们跟着炉子一起热，要吃热。 */
@@ -232,6 +238,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         double air = air();
         FurnaceParams here = params().withAmbient(ambientK());
         furnace.step(air == 1 ? here : here.toBuilder().damper(air).build(), isOpen());
+        if (level instanceof net.minecraft.server.level.ServerLevel server) flue.second(server, flueAt(), furnace.flueGas());
         process();
         syncLit();
         setChanged();
