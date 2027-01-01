@@ -63,6 +63,7 @@ public class WoundMachineRecipe extends ShapedRecipe {
         }
         if (!winding.isEmpty()) machine.set(ElectricModule.WINDING.get(), Composition.of(winding));
         if (cores > 0 && Math.abs(core / cores - 1) > 1e-6) machine.set(ElectricModule.CORE_LOSS.get(), core / cores);
+        machine.remove(ElectricModule.INSULATION_STATE.get()); // fresh wire, fresh cotton and varnish
         if (rewound) com.trtr.fit.Assembly.replace(machine, stack -> stack.is(ElectricModule.OVERHEAD_WIRE.asItem()), wires);
         return machine;
     }

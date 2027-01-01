@@ -107,7 +107,7 @@ public class MountedBlock extends Block implements EntityBlock, SignalPort {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof MountedBlockEntity head) ControlPayloads.open(server, head);
+        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof MountedBlockEntity head) ControlMenu.open(server, head);
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
 

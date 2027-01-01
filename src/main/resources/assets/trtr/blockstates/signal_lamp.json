@@ -1,0 +1,229 @@
+{
+  "variants": {
+    "facing=north,look=dark,tint=red": {
+      "model": "trtr:block/signal_lamp_red_dark"
+    },
+    "facing=east,look=dark,tint=red": {
+      "model": "trtr:block/signal_lamp_red_dark",
+      "y": 90
+    },
+    "facing=south,look=dark,tint=red": {
+      "model": "trtr:block/signal_lamp_red_dark",
+      "y": 180
+    },
+    "facing=west,look=dark,tint=red": {
+      "model": "trtr:block/signal_lamp_red_dark",
+      "y": 270
+    },
+    "facing=north,look=lit,tint=red": {
+      "model": "trtr:block/signal_lamp_red_lit"
+    },
+    "facing=east,look=lit,tint=red": {
+      "model": "trtr:block/signal_lamp_red_lit",
+      "y": 90
+    },
+    "facing=south,look=lit,tint=red": {
+      "model": "trtr:block/signal_lamp_red_lit",
+      "y": 180
+    },
+    "facing=west,look=lit,tint=red": {
+      "model": "trtr:block/signal_lamp_red_lit",
+      "y": 270
+    },
+    "facing=north,look=flashing,tint=red": {
+      "model": "trtr:block/signal_lamp_red_flashing"
+    },
+    "facing=east,look=flashing,tint=red": {
+      "model": "trtr:block/signal_lamp_red_flashing",
+      "y": 90
+    },
+    "facing=south,look=flashing,tint=red": {
+      "model": "trtr:block/signal_lamp_red_flashing",
+      "y": 180
+    },
+    "facing=west,look=flashing,tint=red": {
+      "model": "trtr:block/signal_lamp_red_flashing",
+      "y": 270
+    },
+    "facing=north,look=dark,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_dark"
+    },
+    "facing=east,look=dark,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_dark",
+      "y": 90
+    },
+    "facing=south,look=dark,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_dark",
+      "y": 180
+    },
+    "facing=west,look=dark,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_dark",
+      "y": 270
+    },
+    "facing=north,look=lit,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_lit"
+    },
+    "facing=east,look=lit,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_lit",
+      "y": 90
+    },
+    "facing=south,look=lit,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_lit",
+      "y": 180
+    },
+    "facing=west,look=lit,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_lit",
+      "y": 270
+    },
+    "facing=north,look=flashing,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_flashing"
+    },
+    "facing=east,look=flashing,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_flashing",
+      "y": 90
+    },
+    "facing=south,look=flashing,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_flashing",
+      "y": 180
+    },
+    "facing=west,look=flashing,tint=yellow": {
+      "model": "trtr:block/signal_lamp_yellow_flashing",
+      "y": 270
+    },
+    "facing=north,look=dark,tint=green": {
+      "model": "trtr:block/signal_lamp_green_dark"
+    },
+    "facing=east,look=dark,tint=green": {
+      "model": "trtr:block/signal_lamp_green_dark",
+      "y": 90
+    },
+    "facing=south,look=dark,tint=green": {
+      "model": "trtr:block/signal_lamp_green_dark",
+      "y": 180
+    },
+    "facing=west,look=dark,tint=green": {
+      "model": "trtr:block/signal_lamp_green_dark",
+      "y": 270
+    },
+    "facing=north,look=lit,tint=green": {
+      "model": "trtr:block/signal_lamp_green_lit"
+    },
+    "facing=east,look=lit,tint=green": {
+      "model": "trtr:block/signal_lamp_green_lit",
+      "y": 90
+    },
+    "facing=south,look=lit,tint=green": {
+      "model": "trtr:block/signal_lamp_green_lit",
+      "y": 180
+    },
+    "facing=west,look=lit,tint=green": {
+      "model": "trtr:block/signal_lamp_green_lit",
+      "y": 270
+    },
+    "facing=north,look=flashing,tint=green": {
+      "model": "trtr:block/signal_lamp_green_flashing"
+    },
+    "facing=east,look=flashing,tint=green": {
+      "model": "trtr:block/signal_lamp_green_flashing",
+      "y": 90
+    },
+    "facing=south,look=flashing,tint=green": {
+      "model": "trtr:block/signal_lamp_green_flashing",
+      "y": 180
+    },
+    "facing=west,look=flashing,tint=green": {
+      "model": "trtr:block/signal_lamp_green_flashing",
+      "y": 270
+    },
+    "facing=north,look=dark,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_dark"
+    },
+    "facing=east,look=dark,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_dark",
+      "y": 90
+    },
+    "facing=south,look=dark,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_dark",
+      "y": 180
+    },
+    "facing=west,look=dark,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_dark",
+      "y": 270
+    },
+    "facing=north,look=lit,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_lit"
+    },
+    "facing=east,look=lit,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_lit",
+      "y": 90
+    },
+    "facing=south,look=lit,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_lit",
+      "y": 180
+    },
+    "facing=west,look=lit,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_lit",
+      "y": 270
+    },
+    "facing=north,look=flashing,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_flashing"
+    },
+    "facing=east,look=flashing,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_flashing",
+      "y": 90
+    },
+    "facing=south,look=flashing,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_flashing",
+      "y": 180
+    },
+    "facing=west,look=flashing,tint=blue": {
+      "model": "trtr:block/signal_lamp_blue_flashing",
+      "y": 270
+    },
+    "facing=north,look=dark,tint=white": {
+      "model": "trtr:block/signal_lamp_white_dark"
+    },
+    "facing=east,look=dark,tint=white": {
+      "model": "trtr:block/signal_lamp_white_dark",
+      "y": 90
+    },
+    "facing=south,look=dark,tint=white": {
+      "model": "trtr:block/signal_lamp_white_dark",
+      "y": 180
+    },
+    "facing=west,look=dark,tint=white": {
+      "model": "trtr:block/signal_lamp_white_dark",
+      "y": 270
+    },
+    "facing=north,look=lit,tint=white": {
+      "model": "trtr:block/signal_lamp_white_lit"
+    },
+    "facing=east,look=lit,tint=white": {
+      "model": "trtr:block/signal_lamp_white_lit",
+      "y": 90
+    },
+    "facing=south,look=lit,tint=white": {
+      "model": "trtr:block/signal_lamp_white_lit",
+      "y": 180
+    },
+    "facing=west,look=lit,tint=white": {
+      "model": "trtr:block/signal_lamp_white_lit",
+      "y": 270
+    },
+    "facing=north,look=flashing,tint=white": {
+      "model": "trtr:block/signal_lamp_white_flashing"
+    },
+    "facing=east,look=flashing,tint=white": {
+      "model": "trtr:block/signal_lamp_white_flashing",
+      "y": 90
+    },
+    "facing=south,look=flashing,tint=white": {
+      "model": "trtr:block/signal_lamp_white_flashing",
+      "y": 180
+    },
+    "facing=west,look=flashing,tint=white": {
+      "model": "trtr:block/signal_lamp_white_flashing",
+      "y": 270
+    }
+  }
+}

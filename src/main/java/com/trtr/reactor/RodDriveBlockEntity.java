@@ -3,7 +3,10 @@ package com.trtr.reactor;
 import com.trtr.block.Looks;
 import com.trtr.electric.ElectricBlockEntity;
 import com.trtr.network.ElectricSettlement;
+import com.trtr.process.CurrentLoop;
+import com.trtr.signal.SignalLines;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -12,8 +15,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 控制棒传动：架在一列棒孔的顶上，硼钢棒挂在电磁离合器下面。离合器要电，也要一路红石信号准它提；
- * 哪一样断了，棒自己掉到底。准了以后听控制台的；没有控制台管它，就慢慢提到信号强度说的高度（15 格信号是全提起）。
+ * 控制棒传动：架在一列棒孔的顶上，硼钢棒挂在电磁离合器下面。离合器要电，也要一路信号准它提；
+ * 哪一样断了，棒自己掉到底。准了以后听控制台的；没有控制台管它，就慢慢提到信号说的高度。
+ *
+ * <p>信号是仪表线上的 4～20 mA：4 是全插，20 是全提起，手操器、调节器、可编程控制器都送得出来。线断了、短了就没有读数，
+ * 棒跟着掉下去：这套东西坏了也得往安全那边倒。没接仪表线就看红石，十五格是全提起。
  */
 public class RodDriveBlockEntity extends ElectricBlockEntity {
     public enum Kind { ROD_DRIVE }
@@ -58,6 +64,20 @@ public class RodDriveBlockEntity extends ElectricBlockEntity {
         return (1 - withdrawn) * reach();
     }
 
+    /** 信号说提到几成；0 是不准提。 */
+    private double told() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return 0;
+        SignalLines lines = SignalLines.get(server);
+        Direction facing = getBlockState().getValue(RodDriveBlock.FACING);
+        for (Direction side : new Direction[] {Direction.UP, facing}) {
+            lines.set(worldPosition, side, SignalLines.Terminal.load());
+            if (!lines.feeds(worldPosition, side)) continue;
+            double now = lines.milliamps(worldPosition, side);
+            return CurrentLoop.reads(now) ? CurrentLoop.fraction(now) : 0;
+        }
+        return level.getBestNeighborSignal(worldPosition) / 15.0;
+    }
+
     /** 控制台每秒说一次要它动多少（正提负放）。 */
     void order(double change) {
         command = change;
@@ -66,11 +86,10 @@ public class RodDriveBlockEntity extends ElectricBlockEntity {
 
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
-        int signal = level.getBestNeighborSignal(worldPosition);
-        boolean now = ratio > 0.5 && result.demand() > 0 && signal > 0;
+        double goal = told();
+        boolean now = ratio > 0.5 && result.demand() > 0 && goal > 0;
         if (permitted && !now && withdrawn > 0) level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.6F);
         permitted = now;
-        double goal = signal / 15.0;
         double change = !now ? -FALL : level.getGameTime() - commandedAt < LISTEN_TICKS ? command
                 : Math.max(-LOWER, Math.min(RAISE, goal - withdrawn));
         double next = Math.max(0, Math.min(now ? goal : 1, withdrawn + change));

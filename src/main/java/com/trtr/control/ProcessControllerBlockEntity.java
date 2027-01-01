@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>调不好就守不住：比例带太宽，输出不够,守在设定值下面一截（静差）；太窄就来回扑；积分时间太短会越荡越大。
  * 积分还会饱和——够不着设定值的时候积分一直攒，等够得着了就冲过头。这些都没有替玩家藏起来，面板上看得见。
  */
-public class ProcessControllerBlockEntity extends ControllerBlockEntity {
+public class ProcessControllerBlockEntity extends ControllerBlockEntity implements Watched {
     /** 一台电子式调节器耗的功率，W：几只电子管加一只继电器。 */
     public static final double WATTS = 25;
     /** 趋势图记这么多秒。 */
@@ -51,6 +51,11 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
 
     public ProcessControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ControlModule.CONTROLLER_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    public net.minecraft.world.inventory.MenuType<ControlMenu> menu() {
+        return ControlModule.CONTROLLER_MENU.get();
     }
 
     @Override
@@ -153,6 +158,16 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     }
 
     /** 记录纸上测得的那条线，从最早到最新，满刻度的百分数；没读到的那几秒是 {@link #BLANK}。 */
+    @Override
+    public Component plate() {
+        return getBlockState().getBlock().getName().append(" · ").append(channel.label());
+    }
+
+    @Override
+    public byte shows() {
+        return StripChart.percent(reading, channel.dial());
+    }
+
     public byte[] trend() {
         return paper.pen();
     }
@@ -231,17 +246,16 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     @Override
     public CompoundTag panel(HolderLookup.Provider registries) {
         CompoundTag tag = common(registries);
-        tag.putString("screen", "controller");
         channel.panel(tag);
         tag.putDouble("setpoint", setpoint);
-        tag.putDouble("reading", Double.isNaN(reading) ? Double.NaN : reading);
+        Panel.put(tag, "reading", reading);
         tag.putDouble("band", band);
         tag.putDouble("reset", reset);
         tag.putInt("cycle", cycle);
         tag.putBoolean("reverse", reverse);
         tag.putDouble("output", state.output());
-        tag.putDouble("integral", state.integral());
         tag.putBoolean("contact", contact);
+        tag.putBoolean("by_wire", analog());
         tag.putInt("life", Math.max(0, 100 - 100 * wear / CONTACT_LIFE));
         tag.putByteArray("trend", paper.pen());
         tag.putByteArray("opening", paper.second());
@@ -249,30 +263,31 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     }
 
     @Override
-    public void act(ServerPlayer player, ControlPayloads.Action action) {
+    public void act(ServerPlayer player, Panel.Action action) {
         switch (action.what()) {
-            case ControlPayloads.SWITCH -> switchOn(action.value() > 0);
-            case ControlPayloads.SETPOINT -> setpoint = inRange(setpoint + action.value() * channel.knob());
-            case ControlPayloads.BAND -> band = Math.clamp(band + action.value() * 5.0, ControlRules.MIN_BAND, ControlRules.MAX_BAND);
-            case ControlPayloads.RESET -> reset = Math.clamp(reset + action.value() * 10.0, 0, ControlRules.MAX_RESET);
-            case ControlPayloads.CYCLE -> cycle = Math.clamp(cycle + action.value() * 2, ControlRules.MIN_CYCLE, ControlRules.MAX_CYCLE);
-            case ControlPayloads.ACTION -> reverse = !reverse;
-            case ControlPayloads.MEASURE -> {
+            case Panel.SWITCH -> switchOn(action.value() > 0);
+            case Panel.SETPOINT -> setpoint = inRange(action.index() == Panel.TO
+                    ? Math.rint((channel.dial().low() + channel.dial().span() * action.turned()) / channel.knob()) * channel.knob() : setpoint + action.value() * channel.knob());
+            case Panel.BAND -> band = Math.clamp(action.index() == Panel.TO ? ControlRules.band(action.turned()) : band + action.value(), ControlRules.MIN_BAND, ControlRules.MAX_BAND);
+            case Panel.RESET -> reset = Math.clamp(action.index() == Panel.TO ? ControlRules.reset(action.turned()) : reset + action.value() * (reset + action.value() < 20 ? 1 : 5), 0, ControlRules.MAX_RESET);
+            case Panel.CYCLE -> cycle = Math.clamp(action.index() == Panel.TO ? ControlRules.cycle(action.turned()) : cycle + action.value(), ControlRules.MIN_CYCLE, ControlRules.MAX_CYCLE);
+            case Panel.ACTION -> reverse = action.stop(reverse ? 1 : 0, 2) == 1;
+            case Panel.MEASURE -> {
                 fit();
                 channel.next(level, measuredPos(), measuredSide());
                 paper.tear(); // another scale: what is on the paper would read wrong
                 setpoint = inRange(setpoint);
                 state = ControlRules.State.RESET;
             }
-            case ControlPayloads.RANGE -> {
+            case Panel.RANGE -> {
                 fit();
                 channel.nextRange();
                 paper.tear();
                 setpoint = inRange(setpoint);
                 state = ControlRules.State.RESET;
             }
-            case ControlPayloads.REWIND -> state = ControlRules.State.RESET;
-            case ControlPayloads.TEAR -> tear(player);
+            case Panel.REWIND -> state = ControlRules.State.RESET;
+            case Panel.TEAR -> tear(player);
             default -> {
                 return;
             }
