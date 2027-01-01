@@ -264,14 +264,14 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         level.destroyBlock(worldPosition, false);
     }
 
-    /** 出钢：钢锭和渣落在转炉前面。返回钢锭根数。 */
+    /** 出钢：炉口前面（或者低一格）有钢包就倒进包里，装不下的和没有包的浇成钢锭，和渣一起落在转炉前面。返回钢锭根数。 */
     public int pour() {
         if (!hasCharge() || frozen || level == null) return 0;
         BlockPos out = worldPosition.relative(getBlockState().getValue(DeviceBlock.FACING));
         dropCold(out);
         double skull = ColdCharge.skullShare(bath, temperature());
         Mixture whole = Steelmaking.steel(bath);
-        Mixture steel = whole.scaled(1 - skull);
+        Mixture steel = com.trtr.steel.Tapping.into(level, java.util.List.of(out, out.below()), whole.scaled(1 - skull), temperature());
         Mixture slag = Steelmaking.slag(bath);
         int bars = 0;
         for (ItemStack stack : IronworksModule.steelBars(steel, 1500, level.getGameTime(), Atmosphere.ambientK(level, worldPosition))) {

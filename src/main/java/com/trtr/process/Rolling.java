@@ -50,13 +50,15 @@ public final class Rolling {
         }
     }
 
-    public enum Refusal { NONE, TOO_COLD, TOO_FEW, SLAGGY, NO_ROLLS }
+    public enum Refusal { NONE, TOO_COLD, TOO_FEW, SLAGGY, PIPED, NO_ROLLS }
 
-    public static Refusal check(Product product, int bars, double temperatureK, double slagPercent, int rolls) {
+    /** pipe：坯料里的缩管占体积的百分之几。轧型钢时从那里劈开成两片，板和管轧得成，夹着一层。 */
+    public static Refusal check(Product product, int bars, double temperatureK, double slagPercent, double pipe, int rolls) {
         if (rolls < ROLLS) return Refusal.NO_ROLLS;
         if (bars < product.bars()) return Refusal.TOO_FEW;
         if (temperatureK < MIN_K) return Refusal.TOO_COLD;
         if (product.needsCleanSteel() && slagPercent > SECTION_MAX_SLAG_PERCENT) return Refusal.SLAGGY;
+        if (product.needsCleanSteel() && pipe >= Soundness.SOUND) return Refusal.PIPED;
         return Refusal.NONE;
     }
 

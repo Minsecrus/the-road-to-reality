@@ -1,0 +1,86 @@
+package com.trtr.steel;
+
+import com.mojang.serialization.Codec;
+import com.trtr.TRTRBlockEntities;
+import com.trtr.TRTRBlocks;
+import com.trtr.TRTRComponents;
+import com.trtr.TRTRItems;
+import com.trtr.TRTRRecipes;
+import com.trtr.forge.HotItem;
+import com.trtr.ironworks.FacingMachineBlock;
+import com.trtr.module.Module;
+import com.trtr.power.MachineBlock;
+import com.trtr.process.DieForging;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+/** 钢（docs/014 钢锭与连铸、模锻）：出钢先到钢包，浇成锭要切头，连铸不用；成批的锻件用模。 */
+@Module
+public final class SteelModule {
+    private static BlockBehaviour.Properties iron() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion();
+    }
+
+    /** 连铸机，从上到下：水冷铜模、几段夹辊、拉矫辊。钢包压在铜模上面。 */
+    public static final DeferredBlock<StrandPartBlock> STRAND_MOULD = TRTRBlocks.BLOCKS.register("strand_mould", () -> new StrandPartBlock(iron(), Shapes.block()));
+    public static final DeferredBlock<StrandPartBlock> STRAND_GUIDE = TRTRBlocks.BLOCKS.register("strand_guide", () -> new StrandPartBlock(iron(), Block.box(1, 0, 1, 15, 16, 15)));
+    public static final DeferredBlock<MachineBlock> STRAND_ROLLS = TRTRBlocks.BLOCKS.register("strand_rolls",
+            () -> new FacingMachineBlock(iron(), Shapes.block(), true, StrandRollsBlockEntity::new));
+    public static final DeferredBlock<MachineBlock> DROP_HAMMER = TRTRBlocks.BLOCKS.register("drop_hammer",
+            () -> new FacingMachineBlock(iron(), Shapes.block(), true, DropHammerBlockEntity::new));
+    public static final DeferredItem<BlockItem> STRAND_MOULD_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(STRAND_MOULD);
+    public static final DeferredItem<BlockItem> STRAND_GUIDE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(STRAND_GUIDE);
+    public static final DeferredItem<BlockItem> STRAND_ROLLS_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(STRAND_ROLLS);
+    public static final DeferredItem<BlockItem> DROP_HAMMER_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(DROP_HAMMER);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StrandRollsBlockEntity>> STRAND_ROLLS_ENTITY =
+            TRTRBlockEntities.TYPES.register("strand_rolls", () -> BlockEntityType.Builder.of(StrandRollsBlockEntity::new, STRAND_ROLLS.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DropHammerBlockEntity>> DROP_HAMMER_ENTITY =
+            TRTRBlockEntities.TYPES.register("drop_hammer", () -> BlockEntityType.Builder.of(DropHammerBlockEntity::new, DROP_HAMMER.get()).build(null));
+
+    /** 锻模刻的是什么（{@link Dies}）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DIE = TRTRComponents.COMPONENTS.registerComponentType("die",
+            builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredItem<Item> DIE_BLANK = TRTRItems.ITEMS.registerItem("die_blank", Item::new, new Item.Properties().stacksTo(1));
+    /** 锻模是一块钢，照样加热、淬火：淬硬了才经得起。 */
+    public static final DeferredItem<HotItem> FORGING_DIE = TRTRItems.ITEMS.registerItem("forging_die", HotItem::new, new Item.Properties().durability(DieForging.DIE_LIFE));
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<DieBlankRecipe>> DIE_BLANK_RECIPE =
+            TRTRRecipes.SERIALIZERS.register("die_blank", () -> new SimpleCraftingRecipeSerializer<>(DieBlankRecipe::new));
+
+    public static void init(IEventBus modBus) {
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, SteelModule::tooltip);
+    }
+
+    private static void tooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        Dies.Shape shape = Dies.shape(stack);
+        if (shape != null) event.getToolTip().add(Component.translatable("tooltip.trtr.die", shape.item().getDescription(), shape.bars()).withStyle(ChatFormatting.GRAY));
+        String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        if (stack.is(DIE_BLANK.get()) || stack.is(FORGING_DIE.get()) || stack.is(STRAND_MOULD_ITEM.get()) || stack.is(STRAND_GUIDE_ITEM.get()) || stack.is(STRAND_ROLLS_ITEM.get())
+                || stack.is(DROP_HAMMER_ITEM.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr." + path).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    private SteelModule() {}
+}

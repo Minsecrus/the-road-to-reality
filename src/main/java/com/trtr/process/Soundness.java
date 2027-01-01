@@ -69,6 +69,11 @@ public final class Soundness {
         return voids < SOUND ? 0 : Math.min(0.5, 0.002 * voids * voids * voids);
     }
 
+    /** 工具、颚板从夹层和孔里崩开：里头占 voids（%）的，还剩几成寿命。 */
+    public static double keeps(double voids) {
+        return voids < SOUND ? 1 : Math.max(0.2, 1 - 0.15 * voids);
+    }
+
     /** 敲一敲听得出空洞的门槛，%：小的听不出来，要照片子。 */
     public static final double HEARD = 1.5;
 

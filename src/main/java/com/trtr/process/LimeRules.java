@@ -163,16 +163,26 @@ public final class LimeRules {
 
     public enum Glaze {
         /** 灰釉：草木灰 + 黏土，要高温。 */
-        ASH(1500),
+        ASH(1500, () -> woodAsh().plus(TRTRSubstances.SILICA, 3).plus(com.trtr.chem.ElectricSubstances.ALUMINA, 0.4)),
         /** 铅釉：PbO + 石英，低温。 */
-        LEAD(1150),
-        /** 盐釉：窑内投盐，炻器温度。 */
-        SALT(1500);
+        LEAD(1150, () -> Mixture.of(Heat.AMBIENT_K, com.trtr.chem.LeadSilverSubstances.LITHARGE, 1).plus(TRTRSubstances.SILICA, 1.7).plus(com.trtr.chem.ElectricSubstances.ALUMINA, 0.15)),
+        /** 盐釉：窑内投盐，炻器温度。盐里的钠和坯面上的硅、铝化成一层 Na2O·Al2O3·5.5SiO2。 */
+        SALT(1500, () -> Mixture.of(Heat.AMBIENT_K, LimeChemistry.SODIUM_SILICATE, 1).plus(TRTRSubstances.SILICA, 4.5).plus(com.trtr.chem.ElectricSubstances.ALUMINA, 1));
 
         private final double maturingK;
+        private final java.util.function.Supplier<Mixture> melt;
+        private double expansion;
 
-        Glaze(double maturingK) {
+        /** melt：熔成的釉里有什么，按常见釉方；比例定它冷下来缩多少（{@link Fusing}）。 */
+        Glaze(double maturingK, java.util.function.Supplier<Mixture> melt) {
             this.maturingK = maturingK;
+            this.melt = melt;
+        }
+
+        /** 线膨胀，1e-6/K。 */
+        public double expansion() {
+            if (expansion == 0) expansion = com.trtr.chem.MaterialProperties.glassExpansion(melt.get());
+            return expansion;
         }
 
         public double maturingK() {
