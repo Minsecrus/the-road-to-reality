@@ -43,13 +43,32 @@ public final class Mixture {
         return new Mixture(copy, temperatureK);
     }
 
-    /** 合并另一份混合物（温度取本混合物）。 */
+    /** 合并另一份混合物，温度取本混合物：只在两份同温、或温度由炉子另管时用，否则见 {@link #mixedWith}。 */
     public Mixture plusAll(Mixture other) {
         Mixture out = this;
         for (Map.Entry<Substance, Double> e : other.moles.entrySet()) {
             out = out.plus(e.getKey(), e.getValue());
         }
         return out;
+    }
+
+    /** 整份料升高 1 K 要多少焦耳。 */
+    public double heatCapacity() {
+        return moles.entrySet().stream().mapToDouble(e -> e.getKey().heatCapacity(temperatureK) * e.getValue()).sum();
+    }
+
+    /** 两份料倒在一起：物质相加，冷热按各自的热容摊匀，热量不多不少。两份温度不同就用它，不用 {@link #plusAll}。 */
+    public Mixture mixedWith(Mixture other) {
+        double mine = heatCapacity();
+        double theirs = other.heatCapacity();
+        if (mine + theirs <= 0) return this;
+        return plusAll(other).atTemperature((mine * temperatureK + theirs * other.temperatureK) / (mine + theirs));
+    }
+
+    /** 吸进（正）或放出（负）这么多焦耳以后。只算显热，熔化和汽化由调用的人另付。空的不变。 */
+    public Mixture warmed(double joules) {
+        double capacity = heatCapacity();
+        return capacity <= 0 ? this : atTemperature(Math.max(0, temperatureK + joules / capacity));
     }
 
     /** 按比例缩放全部成分。 */
