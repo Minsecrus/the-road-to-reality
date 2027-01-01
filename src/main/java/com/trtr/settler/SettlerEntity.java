@@ -150,6 +150,7 @@ public class SettlerEntity extends PathfinderMob {
         goalSelector.addGoal(1, new SettlerNavigation.Door(this));
         goalSelector.addGoal(1, new LeaveFumesGoal(this));
         goalSelector.addGoal(2, new WorkGoal(this));
+        goalSelector.addGoal(2, new ComeInGoal(this));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -188,7 +189,17 @@ public class SettlerEntity extends PathfinderMob {
     /** 加入一个聚落并把活动范围限制在它周围。 */
     public void join(Settlement settlement) {
         settlementId = settlement.id();
-        restrictTo(settlement.center(), Math.max(8, settlement.radius()));
+        restrictTo(settlement.center(), isTrader() ? TRADER_PITCH : Math.max(8, settlement.radius()));
+    }
+
+    /** 行商把货摊在篝火边上，不满镇子乱走，不然要买东西的人找不着他。 */
+    private static final int TRADER_PITCH = 6;
+    /** 刚到，还没走到篝火跟前。 */
+    private boolean arriving;
+
+    /** 从外头来，先走到篝火那里。 */
+    void comeIn() {
+        arriving = true;
     }
 
     /** 所属的聚落；聚落没了返回 null。 */
@@ -554,6 +565,7 @@ public class SettlerEntity extends PathfinderMob {
         unassign();
         entityData.set(PROFESSION, profession.id());
         workstation = station.immutable();
+        arriving = false; // straight to work
     }
 
     public void unassign() {
@@ -716,6 +728,7 @@ public class SettlerEntity extends PathfinderMob {
         till.setItem(0, new ItemStack(com.trtr.life.LifeModule.SALT.get(), 8));
         till.setItem(1, new ItemStack(com.trtr.life.LifeModule.CLOTH.get(), 8));
         till.setItem(2, new ItemStack(SettlerModule.COPPER_RING.get(), 32));
+        if (settlement() != null) join(settlement());
     }
 
     public List<Offer> offers() {
@@ -892,6 +905,7 @@ public class SettlerEntity extends PathfinderMob {
         tag.putBoolean("paid", paid);
         tag.putLong("settled_day", settledDay);
         tag.putBoolean("housed", housed);
+        tag.putBoolean("arriving", arriving);
         if (isTrader()) {
             ListTag goods = new ListTag();
             for (Offer offer : offers) {
@@ -934,6 +948,7 @@ public class SettlerEntity extends PathfinderMob {
         paid = !tag.contains("paid") || tag.getBoolean("paid");
         settledDay = tag.contains("settled_day") ? tag.getLong("settled_day") : UNSETTLED;
         housed = !tag.contains("housed") || tag.getBoolean("housed");
+        arriving = tag.getBoolean("arriving");
         offers.clear();
         ListTag goods = tag.getList("offers", Tag.TAG_COMPOUND);
         for (int i = 0; i < goods.size(); i++) {
@@ -943,6 +958,55 @@ public class SettlerEntity extends PathfinderMob {
         }
         if (tag.contains("till")) till.fromTag(tag.getList("till", Tag.TAG_COMPOUND), registryAccess());
         departDay = tag.contains("depart_day") ? tag.getLong("depart_day") : Long.MAX_VALUE;
+    }
+
+    /**
+     * 新来的人、行商一路走到篝火跟前：半路被别的事岔开了也接着走。从前只在落脚那一刻迈一次腿，一岔开就在边上转悠，再也不去。
+     */
+    static final class ComeInGoal extends Goal {
+        private final SettlerEntity settler;
+        private final Reach reach;
+        private int restUntil;
+
+        ComeInGoal(SettlerEntity settler) {
+            this.settler = settler;
+            reach = new Reach(settler);
+            setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return settler.arriving && settler.tickCount >= restUntil && settler.settlement() != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse();
+        }
+
+        @Override
+        public void start() {
+            reach.start(settler.settlement().center());
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (reach.arrived()) settler.arriving = false;
+            else if (!reach.step()) {
+                if (reach.hopeless()) settler.arriving = false; // no way through: he stays where he can
+                restUntil = settler.tickCount + 100;
+            }
+        }
+
+        @Override
+        public void stop() {
+            settler.getNavigation().stop();
+        }
     }
 
     /** 头在棕烟里（矿工还看井下的坏空气）就跑：先往营火跑，营火也在烟里就随便找一处干净的地方。 */
