@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=y,damp=true": {
+      "model": "trtr:block/hay_bale_damp"
+    },
+    "axis=y,damp=false": {
+      "model": "trtr:block/hay_bale"
+    },
+    "axis=z,damp=true": {
+      "model": "trtr:block/hay_bale_damp",
+      "x": 90
+    },
+    "axis=z,damp=false": {
+      "model": "trtr:block/hay_bale",
+      "x": 90
+    },
+    "axis=x,damp=true": {
+      "model": "trtr:block/hay_bale_damp",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,damp=false": {
+      "model": "trtr:block/hay_bale",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

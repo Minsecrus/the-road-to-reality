@@ -88,10 +88,9 @@ final class ProgramScreen extends ControlScreen {
         super.renderBackground(g, mouseX, mouseY, partialTick);
         read();
         int at = data.getInt("at");
-        g.drawString(font, Component.translatable("quantity.trtr." + data.getString("measure")), left + 168, top + 26,
-                ControlClient.INK, false);
+        fitted(g, Component.translatable("quantity.trtr." + data.getString("measure")), left + 166, top + 26, 52, ControlClient.INK);
         if (!Double.isNaN(data.getDouble("reading"))) {
-            g.drawString(font, String.format(java.util.Locale.ROOT, "%." + data.getInt("digits") + "f", data.getDouble("reading")) + " " + data.getString("unit"), left + 232, top + 26, ControlClient.INK, false);
+            fitted(g, Component.literal(String.format(java.util.Locale.ROOT, "%." + data.getInt("digits") + "f", data.getDouble("reading")) + " " + data.getString("unit")), left + 222, top + 26, 47, ControlClient.INK);
         }
         if (card.isEmpty()) {
             g.drawWordWrap(font, Component.translatable("menu.trtr.control.no_card"), left + 28, top + LIST_Y + 4, WIDTH - 60, ControlClient.INK);

@@ -184,6 +184,21 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         return null;
     }
 
+    /**
+     * 测点分在炉壁的几处部件上：风口量进炉的风温，出铁口和出渣口量炉缸，料钟量炉顶煤气。不是炉子的部件返回 NaN。
+     * 炉身上下差着一千多度，热电偶插在哪里就说哪里的话。
+     */
+    static double measuredAt(Level level, BlockPos pos, com.trtr.measure.Quantity quantity) {
+        if (quantity != com.trtr.measure.Quantity.TEMPERATURE || !(level.getBlockState(pos).getBlock() instanceof FurnacePartBlock part)) return Double.NaN;
+        BlastFurnaceBlockEntity furnace = owning(level, pos);
+        if (furnace == null) return Double.NaN;
+        return switch (part.part()) {
+            case TUYERE -> furnace.lit ? furnace.blastK : Atmosphere.ambientK(level, pos);
+            case TAP_HOLE, SLAG_NOTCH -> furnace.hearthK;
+            case BELL -> furnace.lit ? BlastFurnaceRules.TOP_K : Atmosphere.ambientK(level, pos);
+        };
+    }
+
     // ---- charging
 
     public List<Burden> column() {

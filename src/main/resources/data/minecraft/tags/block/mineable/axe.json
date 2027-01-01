@@ -64,6 +64,9 @@
     "trtr:fish_weir",
     "trtr:spinning_wheel",
     "trtr:ice_box",
+    "trtr:field_stake",
+    "trtr:sluice_gate",
+    "trtr:latrine",
     "trtr:firewood_pile",
     "trtr:utility_pole",
     "trtr:pole_crossarm",
@@ -96,6 +99,8 @@
     "trtr:infirmary_sign",
     "trtr:school_sign",
     "trtr:watchman_clock",
-    "trtr:watch_drum"
+    "trtr:watch_drum",
+    "trtr:storage_shelf",
+    "trtr:tote"
   ]
 }

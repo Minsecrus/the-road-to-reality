@@ -44,6 +44,12 @@ public final class CrystalGrowerJob extends Profession {
         return state.is(SemiconductorModule.CRYSTAL_PULLER.get());
     }
 
+    /** 晶体正往上提：旋钮没人拧，天一亮就是一根废棒。 */
+    @Override
+    public boolean busy(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        return level.getBlockEntity(station) instanceof CrystalPullerBlockEntity puller && puller.pull() != null;
+    }
+
     private static boolean feed(ItemStack stack) {
         Crystal crystal = stack.get(Samples.CRYSTAL.get());
         return crystal != null && !crystal.single();

@@ -66,7 +66,7 @@ final class ControlRigs {
 
     static void register() {
         // One loop, one value: the furnace is held at 1350 K, hot enough to part the slime and no hotter.
-        add(Hall.ELECTRONICS, "held_temperature", 12, 7, rig -> {
+        add(Hall.AUTOMATION, "held_temperature", 12, 7, rig -> {
             works(rig, "process_controller");
             rig.set(5, 3, 4, "minecraft:chest");  // the slime runs in by itself: the loop only has to hold the heat
             FinalRigs.stock(rig, 5, 3, 4, slime(64));
@@ -74,8 +74,10 @@ final class ControlRigs {
             controller.settings(Quantity.TEMPERATURE, 1350, 5, 30, 20, false);
             rig.supply(new ItemStack(ControlModule.PROCESS_CONTROLLER.get()), new ItemStack(com.trtr.circuit.CircuitModule.RELAY.get(), 4));
         });
+        // A level held from across the room, over wire.
+        add(Hall.AUTOMATION, "level_by_wire", 11, 5, ControlRigs::levelByWire);
         // The same works run by a program card: charge, heat, hold, cool, over again, with nobody at it.
-        add(Hall.ELECTRONICS, "unattended_batch", 12, 7, rig -> {
+        add(Hall.AUTOMATION, "unattended_batch", 12, 7, rig -> {
             works(rig, "programmable_controller");
             SequencerBlockEntity sequencer = rig.be(6, 1, 4);
             sequencer.setQuantity(Quantity.TEMPERATURE);
@@ -94,6 +96,48 @@ final class ControlRigs {
             rig.set(6, 2, 4, "minecraft:hopper[facing=west]");
             rig.supply(new ItemStack(ControlModule.PROGRAMMABLE_CONTROLLER.get()), new ItemStack(ControlModule.PROGRAM_CARD.get(), 2));
         });
+    }
+
+    /**
+     * The same idea with nothing touching: the level of the lower tank goes down a pair of wires to a controller and a
+     * recorder in one loop, and the opening comes back on a red pair to an actuator on the valve that fills it.
+     */
+    private static void levelByWire(Rig rig) {
+        rig.set(1, 0, 2, "minecraft:bricks");
+        rig.vessel(1, 1, 2, "large_barrel", Solution.water(8000));
+        rig.set(2, 1, 2, "ceramic_pipe");
+        rig.set(3, 1, 2, "valve");
+        rig.set(4, 1, 2, "ceramic_pipe");
+        rig.vessel(4, 0, 2, "large_barrel", Solution.water(1000));
+        for (int x = 3; x <= 8; x++) rig.wire(x, 0, 1, "busbar");
+        rig.wire(8, 0, 2, "busbar");
+        rig.wire(7, 0, 3, "busbar");
+        rig.set(8, 0, 3, "lead_acid_battery");
+        com.trtr.electric.BatteryBlockEntity battery = rig.be(8, 0, 3);
+        battery.fill();
+        battery.setStoredJoules(battery.capacityJoules());
+        // out of the tank: head, wire, and both cabinets with their backs to it
+        rig.set(5, 0, 2, "transmitter[facing=west]");
+        com.trtr.control.SenderBlockEntity head = rig.be(5, 0, 2);
+        head.dial(Quantity.LEVEL, 0);
+        rig.set(6, 0, 2, "signal_wire");
+        rig.set(6, 1, 2, "signal_wire");
+        rig.set(7, 1, 2, "signal_wire");
+        rig.set(8, 1, 2, "process_controller[facing=east]");
+        ProcessControllerBlockEntity controller = rig.be(8, 1, 2);
+        controller.settings(Quantity.LEVEL, 50, 40, 0, 10, false);
+        rig.set(7, 1, 3, "chart_recorder[facing=south]");
+        com.trtr.control.RecorderBlockEntity recorder = rig.be(7, 1, 3);
+        recorder.settings(Quantity.LEVEL, 0, com.trtr.control.RecorderBlockEntity.Feed.LEVEL, 1);
+        // and back to the valve
+        rig.set(8, 2, 2, "signal_wire[color=red]");
+        rig.set(8, 3, 2, "signal_wire[color=red]");
+        for (int x = 3; x <= 8; x++) rig.set(x, 3, 1, "signal_wire[color=red]");
+        rig.set(3, 2, 1, "signal_wire[color=red]");
+        rig.set(3, 1, 1, "positioner[facing=north]");
+        rig.check(rig.be(3, 1, 1) instanceof com.trtr.control.PositionerBlockEntity motor && motor.target() != null, "the actuator has no valve behind it");
+        rig.supply(new ItemStack(com.trtr.signal.SignalModule.TEST_LEADS.get()), new ItemStack(com.trtr.signal.SignalModule.SIGNAL_WIRE.get(), 16),
+                new ItemStack(net.minecraft.world.item.Items.PAPER, 4));
     }
 
     private ControlRigs() {}

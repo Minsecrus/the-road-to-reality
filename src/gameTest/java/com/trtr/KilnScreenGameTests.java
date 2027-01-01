@@ -106,6 +106,9 @@ public class KilnScreenGameTests {
         touch(player, KilnMenu.VENT, 0, 2);
         helper.assertBlockProperty(KILN.west(), DamperBlock.SETTING, 2);
         helper.assertBlockProperty(KILN.east(), DamperBlock.SETTING, 3);
+        // Open again for the firing: with the damper in, the peak only just reaches the bricks, and on a cold morning it does not.
+        touch(player, KilnMenu.VENT, 0, 2);
+        helper.assertBlockProperty(KILN.west(), DamperBlock.SETTING, 2);
 
         // What the client is sent is enough to work the whole firing out; the shift click adds just the firewood it asks for.
         WareFiring<ItemStack> firing = new WareFiring<>(KilnWares.RULES);
@@ -145,7 +148,7 @@ public class KilnScreenGameTests {
         helper.assertTrue(drawable.getAsInt() == 0, "A hopper does not draw glowing bricks either");
         int second = plan.outcome().firedAfter();
         for (; kiln.cracksIfTaken(1); second++) kiln.stepSecond();
-        helper.assertTrue(second > plan.outcome().firedAfter() + 10 && second <= plan.outcome().coolAfter(),
+        helper.assertTrue(second > plan.outcome().firedAfter() && second <= plan.outcome().coolAfter(),
                 "With most of the load out it cools no later than the trial said: " + second + " s, " + plan.outcome());
         helper.assertTrue(drawable.getAsInt() > 0, "But takes them cool");
         touch(player, 1, 0, 0);

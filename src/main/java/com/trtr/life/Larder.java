@@ -44,12 +44,12 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
  * <p>每个地方记着上次看是什么时候、几度、攒下多少天的零头。隔十秒看一次；区块停着的时候没人看，回来按那段时间补，
  * 两头的温度由当地的气温和冷源给。没过满一整天的零头不动物品，所以同一天做的还叠得起来。
  *
- * <p>地也在这里一天结一次（{@link Soils#settleAll}），雨带走的当天就进河。
+ * <p>地也在这里一天结一次（{@link Soils#settleAll}），雨带走的当天就进河；牲口十秒吃一回草（{@link Husbandry}）。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class Larder {
     /** 每个加载的区块多久看一遍。 */
-    private static final int ROUND = 200;
+    static final int ROUND = 200;
     /** 刚加载的区块等冷库、冷藏柜先把自己补上。 */
     private static final int SETTLING_TICKS = 60;
     private static final String TAG = "trtrLarder";
@@ -103,8 +103,13 @@ public final class Larder {
             if (chunk != null) due.add(chunk);
         }
         for (LevelChunk chunk : due) visit(level, chunk);
-        if (turn == 0 && Perishables.enabled(level)) {
-            for (Entity entity : level.getAllEntities()) visit(level, entity);
+        if (now % 20 == 0) FieldLooks.send(level);
+        if (turn == 0) {
+            boolean spoils = Perishables.enabled(level);
+            for (Entity entity : level.getAllEntities()) {
+                if (spoils) visit(level, entity);
+                if (entity instanceof net.minecraft.world.entity.animal.Animal animal && animal.isAlive()) Husbandry.graze(level, animal);
+            }
         }
     }
 
@@ -113,8 +118,12 @@ public final class Larder {
         Long2LongOpenHashMap tilled = TILLED.computeIfAbsent(level, key -> new Long2LongOpenHashMap());
         long pos = chunk.getPos().toLong();
         if (!tilled.containsKey(pos) || tilled.get(pos) != today) {
+            boolean fresh = !tilled.containsKey(pos);
             tilled.put(pos, today);
             Soils.settleAll(level, chunk);
+            if (fresh) Soils.show(level, chunk);
+            Pasture.tend(level, chunk);
+            HayBaleBlock.weather(level, chunk);
         }
         if (!Perishables.enabled(level)) return;
         for (BlockEntity holder : List.copyOf(chunk.getBlockEntities().values())) {

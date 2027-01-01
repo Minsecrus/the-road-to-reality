@@ -143,6 +143,52 @@ def work_order() -> Image.Image:
 PAPER = {"k": K, **pal(a=(252, 243, 216), p=(236, 221, 184), q=(208, 188, 144), r=(170, 146, 104), c=(58, 52, 50), C=(140, 122, 100))}
 
 
+def stock_card() -> Image.Image:
+    """A board on a nail: a crate drawn in charcoal and the tally under it, four strokes and one across."""
+    return item(
+        {**SPLIT_WOOD, **pal(c=(50, 44, 42), C=(120, 98, 74), N=(96, 98, 106)), "y": ROPE["a"], "Y": ROPE["b"]},
+        "................",
+        ".......NN.......",
+        "......yNNY......",
+        ".....y....Y.....",
+        "..aaaaaaaaaaaaq.",
+        "..appcccccccpqr.",
+        "..appcpppppcpqr.",
+        "..appcccccccpqr.",
+        "..appcpppppcpqr.",
+        "..appcccccccpqr.",
+        "..apppppppppCqr.",
+        "..apcpcpcpcCpqr.",
+        "..apcpcpcCcppqr.",
+        "..apcpcCcpcppqr.",
+        "..qrrrrrrrrrrrr.",
+        "................",
+    )
+
+
+def supply_contract() -> Image.Image:
+    """A sheet of paper: lines of writing, two names at the foot and the red seal beside them."""
+    return item(
+        {**PAPER, **pal(s=(196, 52, 40), S=(146, 30, 28))},
+        "................",
+        "...aaaaaaaaaq...",
+        "...appppppppqr..",
+        "...apcccccppqr..",
+        "...appppppppqr..",
+        "...apccpccccqr..",
+        "...appppppppqr..",
+        "...apcccccpcqr..",
+        "...appppppppqr..",
+        "...apccccpppqr..",
+        "...appppppppqr..",
+        "...apCCppsspqr..",
+        "...appppssSsqr..",
+        "...apCCCsSSsqr..",
+        "...qqqqqqssqqr..",
+        "....rrrrrrrrrr..",
+    )
+
+
 def blueprint() -> Image.Image:
     """Bark paper with both ends still curling: three courses of a wall on the ground line, a peg at either end."""
     return item(
@@ -1211,6 +1257,8 @@ def build_items() -> dict[str, Image.Image]:
         "coin_silver": coin(like(COPPER, (222, 230, 242))),
         "coin_gold": coin(like(COPPER, (255, 214, 82))),
         "work_order": work_order(),
+        "stock_card": stock_card(),
+        "supply_contract": supply_contract(),
         "blueprint": blueprint(),
         "copper_ring": copper_ring(),
         "raw_coin_mold": paint_coin_mold(RAW_CLAY),

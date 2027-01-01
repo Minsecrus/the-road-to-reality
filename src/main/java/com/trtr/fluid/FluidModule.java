@@ -67,7 +67,7 @@ public final class FluidModule {
     public static final DeferredBlock<PipeBlock> CERAMIC_PIPE = pipe("ceramic_pipe", 100, Material.GLAZED, false);
     public static final DeferredBlock<PipeBlock> LEAD_PIPE = pipe("lead_pipe", 100, Material.LEAD, false);
     public static final DeferredBlock<PipeBlock> CAST_IRON_PIPE = pipe("cast_iron_pipe", 300, Material.CAST_IRON, false);
-    public static final DeferredBlock<ValveBlock> VALVE = withItem("valve", () -> new ValveBlock(properties(Material.IRON), false));
+    public static final DeferredBlock<ValveBlock> VALVE = withItem("valve", () -> new ValveBlock.Hand(properties(Material.IRON)));
     public static final DeferredBlock<ValveBlock> REDSTONE_VALVE = withItem("redstone_valve", () -> new ValveBlock(properties(Material.IRON), true));
     public static final DeferredBlock<PumpBlock> PUMP = withItem("pump", () -> new PumpBlock(properties(Material.IRON)));
     public static final DeferredBlock<Block> CHIMNEY = simple("chimney", Material.GLAZED, Block.box(2, 0, 2, 14, 16, 14));
@@ -104,6 +104,8 @@ public final class FluidModule {
                     VESSELS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PumpBlockEntity>> PUMP_ENTITY =
             TRTRBlockEntities.TYPES.register("pump", () -> BlockEntityType.Builder.of(PumpBlockEntity::new, PUMP.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ValveBlockEntity>> VALVE_ENTITY =
+            TRTRBlockEntities.TYPES.register("valve", () -> BlockEntityType.Builder.of(ValveBlockEntity::new, VALVE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FlueBlockEntity>> FLUE_ENTITY =
             TRTRBlockEntities.TYPES.register("flue", () -> BlockEntityType.Builder.of(FlueBlockEntity::new, FLUE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GasHolderBlockEntity>> GAS_HOLDER_ENTITY =

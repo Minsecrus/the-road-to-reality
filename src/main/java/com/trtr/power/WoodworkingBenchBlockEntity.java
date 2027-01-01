@@ -2,7 +2,7 @@ package com.trtr.power;
 
 import java.util.List;
 import com.trtr.crafting.KnappingMenu;
-import com.trtr.haulage.Carried;
+import com.trtr.storage.Nearby;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -94,13 +94,13 @@ public class WoodworkingBenchBlockEntity extends BlockEntity {
     /** 当前样板还缺哪一种工具（台子上和身上都没有）；不缺返回 null。 */
     public String missingTool(Player player) {
         for (String kind : recipe().tools()) {
-            if (tool(kind).isEmpty() && carried(Carried.of(player), kind).isEmpty()) return kind;
+            if (tool(kind).isEmpty() && carried(Nearby.of(player, worldPosition), kind).isEmpty()) return kind;
         }
         return null;
     }
 
     private void wear(Player player) {
-        Container items = Carried.of(player);
+        Container items = Nearby.of(player, worldPosition);
         for (String kind : recipe().tools()) {
             ItemStack onRack = tool(kind);
             ItemStack used = onRack.isEmpty() ? carried(items, kind) : onRack;
@@ -124,7 +124,7 @@ public class WoodworkingBenchBlockEntity extends BlockEntity {
                     Component.translatable("message.trtr.woodworking_tool." + lacking)), true);
             return false;
         }
-        ItemStack made = recipe().craft(Carried.of(player));
+        ItemStack made = recipe().craft(Nearby.of(player, worldPosition));
         if (made.isEmpty()) {
             player.displayClientMessage(Component.translatable("message.trtr.woodworking_missing", describe()), true);
             return false;

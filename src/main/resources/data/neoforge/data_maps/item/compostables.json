@@ -21,6 +21,15 @@
     },
     "trtr:manure": {
       "chance": 0.85
+    },
+    "trtr:plant_fiber": {
+      "chance": 0.3
+    },
+    "trtr:hay_bale": {
+      "chance": 0.85
+    },
+    "trtr:mouldy_hay": {
+      "chance": 0.85
     }
   }
 }

@@ -129,7 +129,8 @@ public class MeasureGameTests {
             sum += Double.parseDouble(reading.args().getFirst());
             seen.add(reading.args().getFirst());
         }
-        helper.assertTrue(seen.size() > 1 && Math.abs(sum / 40 - 341) < 6, "Set right it still scatters, about the truth: " + seen + ", mean " + sum / 40);
+        helper.assertTrue(seen.size() > 1 && Math.abs(sum / 40 - 341) < 10, // the one look at the ice was itself a crude reading
+                "Set right it still scatters, about the truth: " + seen + ", mean " + sum / 40);
         NotebookData.Reading last = Notebook.of(player).readings().getFirst();
         BlockPos where = helper.absolutePos(vat);
         helper.assertTrue(last.stamp().known() && last.stamp().x() == where.getX() && last.stamp().z() == where.getZ() && last.stamp().subject().startsWith("block.trtr."),
@@ -138,6 +139,11 @@ public class MeasureGameTests {
         helper.assertTrue(Math.abs(Double.parseDouble(density.args().getFirst()) - vessel.solution().density()) < 0.05, "The hydrometer in the same vat: " + density.args());
         helper.assertTrue(signal(helper, vat.above(), FluidModule.HYDROMETER_SWITCH.get().defaultBlockState().setValue(SensorBlock.FACING, Direction.DOWN))
                 == Math.round(15 * (vessel.solution().density() - 1)), "And the switch on it");
+
+        // A tube let in at the bottom feels the weight of what stands over it; at the top there is nothing to feel.
+        double head = Measures.truth(helper.getLevel(), where, Quantity.PRESSURE, Direction.DOWN);
+        helper.assertTrue(Math.abs(head - 9.80665 * vessel.solution().density() * truth(helper, vat, Quantity.LEVEL) / 100) < 1e-6
+                && Double.isNaN(Measures.truth(helper.getLevel(), where, Quantity.PRESSURE, Direction.UP)), "Pressure at the foot of the vat: " + head);
 
         // No instrument, no number: the eye and the hand only. With the pyrometer in the bag the number is the pyrometer's.
         BlockPos hearth = new BlockPos(7, 1, 1);

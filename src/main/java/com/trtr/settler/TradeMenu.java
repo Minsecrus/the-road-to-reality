@@ -111,7 +111,7 @@ public class TradeMenu extends AbstractContainerMenu {
 
     /** 在邻镇的摊位上和他们做买卖。 */
     public static TradeMenu abroad(int id, Inventory inventory, Town town, BlockPos stall) {
-        return new TradeMenu(id, inventory, new Dealer.Abroad(level(inventory), town, stall.immutable()), new SimpleContainerData(DATA));
+        return new TradeMenu(id, inventory, new Dealer.Abroad(level(inventory), town, stall.immutable(), inventory.player.getUUID()), new SimpleContainerData(DATA));
     }
 
     public static void openTrader(ServerPlayer player, Settlement settlement, SettlerEntity trader) {

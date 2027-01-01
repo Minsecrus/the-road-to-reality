@@ -50,6 +50,27 @@ public final class ElectricSources {
     }
     /** 充电时每块蓄电池最多吃的功率，W。 */
     public static final double LEAD_ACID_CHARGE_WATTS = 2000;
+    /**
+     * 放电时一块蓄电池最多送得出多少，W。电流越大，内阻上压掉的越多，单格跌到 1.75 V 就不能再拖了（蓄电池的终止电压）。
+     *
+     * <pre>
+     * 单格的电动势 = 酸的比重 + 0.84（蓄电池手册里的经验式：1.28 时 2.12 V，1.10 时 1.94 V）
+     * 内阻 ≈ 0.1 ÷ 安时数，Ω（100 Ah 的单格约一毫欧）；放空时极板盖满硫酸铅，酸也稀了，涨到两倍
+     * 最大功率 = 1.75 ×（电动势 − 1.75）÷ 内阻，满电时约合一小时把电放光三遍
+     * </pre>
+     *
+     * 游戏里一天只有二十分钟，充电那 2000 W 折回真机正好是七小时率，所以放电也按同样的 72 倍算。
+     */
+    public static double leadAcidDischargeWatts(double charged) {
+        double full = Math.clamp(charged, 0, 1);
+        double ampereHours = LEAD_ACID_JOULES / LEAD_ACID_VOLTS / 3600;
+        double ohms = 0.1 / ampereHours * (2 - full);
+        return DAYS_FASTER * LEAD_ACID_END_VOLTS * (leadAcidDensity(full) + 0.84 - LEAD_ACID_END_VOLTS) / ohms;
+    }
+
+    private static final double LEAD_ACID_END_VOLTS = 1.75;
+    /** 游戏里一天二十分钟，真的一天二十四小时。 */
+    private static final double DAYS_FASTER = 72;
     /** 充到这么满，极板开始分解水冒气（单格 2.4 V 上下，约九成）。 */
     public static final double LEAD_ACID_GASSING = 0.9;
     /** 酸的比重，放空和充满时：比重计读它就知道还剩多少电。 */
