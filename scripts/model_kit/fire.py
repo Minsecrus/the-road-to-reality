@@ -325,6 +325,7 @@ class Solid:
     n s e w u d  faces lying on the outside of the block; '*' any of them not named
     in           faces inside the block (recesses, rims below the top); in_n, in_u ... a particular direction
     glow         True: full-bright faces
+    flat         True: no directional shading, for walls that shine themselves
     """
 
     def __init__(self, **materials: dict):
@@ -396,7 +397,7 @@ class Solid:
                 runs.append((xs[0], z, xs[-1] + 1, z + 1))
         return runs
 
-    def _texture(self, cell, axis: int, sign: int) -> tuple[str, bool] | None:
+    def _texture(self, cell, axis: int, sign: int) -> tuple[str, bool, bool] | None:
         material = self.materials[self.cells[cell]]
         side = FACE_OF[axis, sign]
         outside = cell[axis] == (15 if sign > 0 else 0)
@@ -404,7 +405,7 @@ class Solid:
             name = material.get(side, material.get('*', material.get('in')))
         else:
             name = material.get('in_' + side, material.get('in', material.get('*', material.get(side))))
-        return None if name is None else (name, bool(material.get('glow')))
+        return None if name is None else (name, bool(material.get('glow')), bool(material.get('flat')))
 
     def emit(self, model: Model) -> None:
         for (axis, sign), side in FACE_OF.items():
@@ -418,7 +419,7 @@ class Solid:
                 look = self._texture(cell, axis, sign)
                 if look:
                     layers.setdefault((cell[axis], *look), set()).add((cell[p], cell[q]))
-            for (level, name, glow), cells in sorted(layers.items()):
+            for (level, name, glow, flat), cells in sorted(layers.items()):
                 plane = level + (sign > 0)
                 while cells:
                     p0, q0 = min(cells, key=lambda c: (c[1], c[0]))
@@ -432,7 +433,7 @@ class Solid:
                     a, b = [0, 0, 0], [0, 0, 0]
                     a[axis] = b[axis] = plane
                     a[p], b[p], a[q], b[q] = p0, p1, q0, q1
-                    model.box(*a, *b, name, only=side, glow=glow)
+                    model.box(*a, *b, name, only=side, glow=glow, flat=flat)
 
 
 def masonry(front: str, side: str, top: str, inner: str, back: str | None = None, floor: str | None = None) -> dict[str, dict]:

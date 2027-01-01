@@ -64,5 +64,10 @@ public final class CharcoalHeap {
         return charcoalPieces(finish(heap));
     }
 
+    /** 烧成的炭堆从闷烧的温度凉到 endK 要多少刻：与炉子熄火后同一条冷却曲线。周围本来就这么热，返回 0。 */
+    public static int coolingTicks(double ambientK, double endK) {
+        return endK <= ambientK ? 0 : (int) Math.ceil(20 * Math.log((HEAP_TEMPERATURE_K - ambientK) / (endK - ambientK)) / com.trtr.chem.Heat.COOLING_RATE);
+    }
+
     private CharcoalHeap() {}
 }

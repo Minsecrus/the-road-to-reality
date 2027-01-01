@@ -183,7 +183,6 @@ def base() -> dict[str, Image.Image]:
     clay = ground(KILN, '2', '2134', 'kiln inside', 0.4, 3)
     return {
         'kiln_inside': smoked(clay, 0.6),
-        'kiln_inside_hot': scorched(smoked(clay, 0.35), 0.5),
         'crucible_inside': ground(FIREBRICK, '2', '123', 'crucible', 0.4, 4),
         'pole': paint(BARK, POLE),
         **{f'hide_{stage}': paint(tones, HIDE_SHEET) for stage, tones in HIDE_TONES.items()},

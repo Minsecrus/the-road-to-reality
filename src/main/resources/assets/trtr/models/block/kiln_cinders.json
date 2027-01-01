@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/hearth/dead_embers",
+    "dead_embers": "trtr:block/hearth/dead_embers",
+    "ember_specks": "trtr:block/hearth/ember_specks"
+  },
+  "elements": [
+    {"from": [5, 1, 0.3], "to": [11, 1.6, 6], "faces": {"north": {"texture": "#dead_embers"}, "up": {"texture": "#dead_embers"}}},
+    {"from": [5.9, 1, 1], "to": [9.8, 2.1, 6], "faces": {"north": {"texture": "#dead_embers"}, "east": {"texture": "#dead_embers"}, "west": {"texture": "#dead_embers"}, "up": {"texture": "#dead_embers"}}},
+    {"from": [4.99, 1, 0.26], "to": [11.01, 1.66, 6], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#ember_specks", "uv": [1, 1, 15, 4]}, "up": {"texture": "#ember_specks"}}},
+    {"from": [5.9, 1, 0.96], "to": [9.8, 2.14, 6], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#ember_specks", "uv": [2, 6, 12, 8]}, "up": {"texture": "#ember_specks", "uv": [1, 5, 15, 15]}}}
+  ]
+}

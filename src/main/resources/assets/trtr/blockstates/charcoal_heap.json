@@ -1,13 +1,22 @@
 {
   "variants": {
-    "count=1": {
+    "count=1,hot=false": {
       "model": "trtr:block/charcoal_heap_1"
     },
-    "count=2": {
+    "count=1,hot=true": {
+      "model": "trtr:block/charcoal_heap_1_hot"
+    },
+    "count=2,hot=false": {
       "model": "trtr:block/charcoal_heap_2"
     },
-    "count=3": {
+    "count=2,hot=true": {
+      "model": "trtr:block/charcoal_heap_2_hot"
+    },
+    "count=3,hot=false": {
       "model": "trtr:block/charcoal_heap_3"
+    },
+    "count=3,hot=true": {
+      "model": "trtr:block/charcoal_heap_3_hot"
     }
   }
 }
