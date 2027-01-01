@@ -233,6 +233,16 @@ public final class LineData extends SavedData {
 
     // ---- far ends
 
+    /** 这个区块自己有人守着：旁边有玩家，有人值班，或者被强制加载。 */
+    public static boolean attended(ServerLevel level, ChunkPos at) {
+        if (level.getForcedChunks().contains(at.toLong()) || Watches.watched(level, at.toLong())) return true;
+        int near = Math.max(2, level.getServer().getPlayerList().getSimulationDistance());
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator() && player.chunkPosition().getChessboardDistance(at) <= near) return true;
+        }
+        return false;
+    }
+
     /**
      * 线路某处有玩家，有人值班，或者那里被强制加载，整条线的终端就都保持加载：三百格外的电厂照常发电，对面的工厂照常开工。
      * 不问线上有没有电：停了的电厂也要先运转起来才发得出电。
@@ -247,14 +257,8 @@ public final class LineData extends SavedData {
         }
         Set<LineSupport> reached = new HashSet<>();
         ArrayDeque<LineSupport> queue = new ArrayDeque<>();
-        int near = Math.max(2, level.getServer().getPlayerList().getSimulationDistance());
         for (var chunk : chunks.entrySet()) {
-            ChunkPos at = new ChunkPos(chunk.getKey());
-            boolean attended = level.getForcedChunks().contains(chunk.getKey().longValue()) || Watches.watched(level, chunk.getKey());
-            for (ServerPlayer player : level.players()) {
-                attended |= !player.isSpectator() && player.chunkPosition().getChessboardDistance(at) <= near;
-            }
-            if (attended) queue.addAll(chunk.getValue());
+            if (attended(level, new ChunkPos(chunk.getKey()))) queue.addAll(chunk.getValue());
         }
         reached.addAll(queue);
         while (!queue.isEmpty()) {

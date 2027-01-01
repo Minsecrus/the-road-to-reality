@@ -84,13 +84,14 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
     }
 
     /** 放下去的时候看一眼背后是什么。 */
+    @Override
     public void pickMeasure() {
-        if (channel.pick(level, measuredPos(), measuredSide())) setChanged();
+        if (pick(channel)) setChanged();
     }
 
     @Override
     protected void second(boolean powered) {
-        reading = channel.now(level, measuredPos(), measuredSide());
+        reading = wired() ? channel.received(level, milliamps()) : channel.now(level, measuredPos(), measuredSide());
         for (int k = 0; k < inputs.length; k++) inputs[k] = readInput(k);
         Program program = program();
         if (!powered || program.isEmpty()) {
@@ -120,7 +121,7 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
 
     @Override
     protected void note(ServerPlayer player) {
-        channel.note(player, level, measuredPos(), reading, "programmable_controller");
+        channel.note(player, level, subject(), reading, "programmable_controller");
     }
 
     /** 哪一面是第几路输出：正面出 1，上面出 2，右面出 3。左面收信号，背面贴着设备，底下进线。 */
@@ -163,6 +164,7 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
         lines.add(Component.translatable("message.trtr.control.at_step", at + 1, program.steps().size(),
                 ControlModule.describe(step, channel), seconds));
         if (!isOn()) lines.add(Component.translatable("message.trtr.control.switched_off"));
+        if (wired() && Double.isNaN(reading)) lines.add(silence(channel));
     }
 
     @Override
@@ -212,8 +214,14 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
                 seconds = 0;
                 rounds = 0;
             }
-            case ControlPayloads.MEASURE -> channel.next(level, measuredPos(), measuredSide());
-            case ControlPayloads.RANGE -> channel.nextRange();
+            case ControlPayloads.MEASURE -> {
+                fit();
+                channel.next(level, measuredPos(), measuredSide());
+            }
+            case ControlPayloads.RANGE -> {
+                fit();
+                channel.nextRange();
+            }
             default -> {
                 return;
             }

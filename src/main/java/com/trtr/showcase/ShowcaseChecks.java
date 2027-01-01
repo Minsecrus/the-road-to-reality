@@ -164,7 +164,14 @@ final class ShowcaseChecks {
                     + "; pond " + Math.round(pond.solution().temperatureK()) + " K, crop "
                     + number(pond.sediment().totalMoles()) + " mol";
         });
-        check(lines, level, Hall.ELECTRONICS, "held_temperature", o -> {
+        check(lines, level, Hall.ELECTRIC, "power_station", o -> {
+            var dynamo = (com.trtr.electric.DynamoBlockEntity) level.getBlockEntity(o.offset(2, 0, 2));
+            var meter = (com.trtr.electric.ConductorBlockEntity) level.getBlockEntity(o.offset(5, 0, 3));
+            var battery = (com.trtr.electric.BatteryBlockEntity) level.getBlockEntity(o.offset(6, 0, 2));
+            return "dynamo at " + Math.round(100 * dynamo.ratio()) + "% speed, sends " + Math.round(meter.lastResult().generation()) + " W for " + Math.round(meter.lastResult().demand())
+                    + " W wanted, lamps at " + Math.round(100 * meter.lastResult().ratio()) + "%, battery " + Math.round(100 * battery.storedJoules() / battery.capacityJoules()) + "% full";
+        });
+        check(lines, level, Hall.AUTOMATION, "held_temperature", o -> {
             var controller = (com.trtr.control.ProcessControllerBlockEntity) level.getBlockEntity(o.offset(6, 1, 4));
             var furnace = (com.trtr.electric.ElectricFurnaceBlockEntity) level.getBlockEntity(o.offset(5, 1, 4));
             return "furnace " + Math.round(furnace.temperature()) + " K, setpoint " + Math.round(controller.setpoint())
@@ -172,7 +179,14 @@ final class ShowcaseChecks {
                     + value(level.getBlockState(o.offset(7, 1, 4)), "open") + "; silver and gold in the chest "
                     + (level.getBlockEntity(o.offset(5, 0, 5)) instanceof Container won ? count(won) : 0);
         });
-        check(lines, level, Hall.ELECTRONICS, "unattended_batch", o -> {
+        check(lines, level, Hall.AUTOMATION, "level_by_wire", o -> {
+            var controller = (com.trtr.control.ProcessControllerBlockEntity) level.getBlockEntity(o.offset(8, 1, 2));
+            var recorder = (com.trtr.control.RecorderBlockEntity) level.getBlockEntity(o.offset(7, 1, 3));
+            var valve = (com.trtr.fluid.ValveBlockEntity) level.getBlockEntity(o.offset(3, 1, 2));
+            return "controller reads " + number(controller.reading()) + "%, recorder " + number(recorder.reading()) + "%, line at "
+                    + number(recorder.milliamps()) + " mA, opening wanted " + Math.round(100 * controller.output()) + "%, valve " + Math.round(100 * valve.opening()) + "% open";
+        });
+        check(lines, level, Hall.AUTOMATION, "unattended_batch", o -> {
             var sequencer = (com.trtr.control.SequencerBlockEntity) level.getBlockEntity(o.offset(6, 1, 4));
             var furnace = (com.trtr.electric.ElectricFurnaceBlockEntity) level.getBlockEntity(o.offset(5, 1, 4));
             return "step " + (sequencer.at() + 1) + " of " + sequencer.program().steps().size() + ", " + sequencer.rounds()

@@ -277,9 +277,9 @@ lang({
         'Then the wire that comes down at the far end, for the loss of the whole line: some 35 W in front, close to 3 kW behind'),
     'showcase.trtr.rig.substation': ('小电网', 'A Small Grid'),
     'showcase.trtr.rig.substation.hint': (
-        '110 V 发电，升到 1100 V 送过去，再降回 110 V\n感应电动机带一根天轴：两台磨在磨水泥熟料，还有一台风扇\n旁边的电容器组供它的磁场电流：蹲下空手右键换档，看电压表上的功率因数和电流表怎么变\n'
+        '110 V 发电，升到 1100 V 送过去，再降回 110 V\n感应电动机上面的齿轮箱减速五倍，带一根天轴：两台磨在磨水泥熟料，还有一台风扇\n旁边的电容器组供它的磁场电流：蹲下空手右键换档，看电压表上的功率因数和电流表怎么变\n'
         '汞弧整流器把交流变成直流，供十八只铜精炼槽，电解只能用直流',
-        'Generated at 110 V, sent at 1100 V, brought down to 110 V again\nAn induction motor turns a line shaft: two mills grinding cement clinker, and a fan\n'
+        'Generated at 110 V, sent at 1100 V, brought down to 110 V again\nAn induction motor, geared down five to one, turns a line shaft: two mills grinding cement clinker, and a fan\n'
         'The capacitors beside it supply the current of its field: sneak-use them with an empty hand and watch the power factor on the voltmeter and the current on the ammeter\n'
         'The mercury arc rectifier gives direct current to eighteen copper cells, which can use no other'),
     'showcase.trtr.rig.in_step': ('并网', 'Bringing Two Machines into Step'),
