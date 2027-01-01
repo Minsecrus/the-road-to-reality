@@ -212,16 +212,16 @@ public final class Trading {
         Town town = settlement.neighbour();
         if (town == null) return 0;
         UUID owner = settlement.owner();
-        List<ItemStack> coins = new ArrayList<>();
+        List<ItemStack> packed = new ArrayList<>();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) { // crates are unpacked on their counter
             if (!ToteItem.open(inventory.getItem(slot))) continue;
             ToteItem.rewrite(inventory.getItem(slot), stack -> {
-                if (stack.is(SettlerModule.COIN.get())) coins.add(stack);
+                if (stack.is(SettlerModule.COIN.get())) packed.add(stack);
                 else if (!stack.isEmpty()) Towns.sell(level, town, owner, stack);
                 return stack.is(SettlerModule.COIN.get()) ? ItemStack.EMPTY : stack;
             });
         }
-        for (ItemStack money : coins) { // in hand, to pay with; what there is no pocket for they take on account
+        for (ItemStack money : packed) { // in hand, to pay with; what there is no pocket for they take on account
             ItemStack rest = ItemHandlerHelper.insertItemStacked(new InvWrapper(inventory), money, false);
             if (!rest.isEmpty()) Towns.sell(level, town, owner, rest);
         }

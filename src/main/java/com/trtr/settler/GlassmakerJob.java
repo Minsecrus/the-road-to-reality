@@ -55,6 +55,17 @@ public final class GlassmakerJob extends Profession {
         return 20;
     }
 
+    /** 锅里有料、火还没灭，或者手里的玻璃还没进退火窑。 */
+    @Override
+    public boolean busy(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        return level.getBlockEntity(station) instanceof GlassFurnaceBlockEntity furnace && (furnace.isLit() && melted(furnace)
+                || worker.carried(HOT_WARE) > 0 && oven(level, station) != null);
+    }
+
+    private static boolean melted(GlassFurnaceBlockEntity furnace) {
+        return furnace.glass().totalMoles() + 1e-6 >= GlassRules.GATHER_MOL;
+    }
+
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
         return state.is(LimeModule.GLASS_FURNACE.get());
@@ -144,7 +155,8 @@ public final class GlassmakerJob extends Profession {
             if (deposit != null) return deposit;
         }
         if (!furnace.isLit() && enough(worker, WorkOrderItem.icon(worker.sheet()))) return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
-        boolean melt = furnace.glass().totalMoles() + 1e-6 >= GlassRules.GATHER_MOL;
+        boolean melt = melted(furnace);
+        if (!melt && !level.isDay()) return null; // too late in the day to begin another pot
         if (!melt) {
             if (worker.carried(BATCH) > 0) {
                 return new Task(station, 20, () -> {

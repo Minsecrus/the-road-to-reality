@@ -110,8 +110,7 @@ public class CarterJob extends Profession {
             data.putLong(BOUND_FOR, to.asLong());
             data.putLong(ARRIVES, now + ticks);
         }
-        long left = Math.max(data.getLong(ARRIVES) - now, Awake.at(level, to) ? 1 : LOOK_AGAIN);
-        return new Task(from, (int) Math.ceil(left * worker.output()), () -> { // WorkGoal divides by his output again
+        return new Task(from, 0, data.getLong(ARRIVES), () -> {
             if (Awake.at(level, to) && arrive.getAsBoolean()) data.remove(ARRIVES);
             else data.putLong(ARRIVES, level.getGameTime() + LOOK_AGAIN);
         });
@@ -171,8 +170,7 @@ public class CarterJob extends Profession {
     private static Task underway(SettlerEntity worker, ServerLevel level, BlockPos station, int ticks, Runnable arrive) {
         var data = worker.jobData();
         if (!data.contains(ARRIVES)) data.putLong(ARRIVES, level.getGameTime() + ticks);
-        long left = Math.max(1, data.getLong(ARRIVES) - level.getGameTime());
-        return new Task(station, (int) Math.ceil(left * worker.output()), () -> {
+        return new Task(station, 0, data.getLong(ARRIVES), () -> {
             data.remove(ARRIVES);
             arrive.run();
         });

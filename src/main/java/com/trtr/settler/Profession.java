@@ -30,8 +30,13 @@ public abstract class Profession {
 
     /**
      * 一步工作：走到 target，花 playerTicks（玩家做这个动作的用时，工人按效率折算）后执行 action。
+     * due 不是 0 的，是到那一刻（游戏刻）才做的事，和他手脚快慢无关；走过去的工夫也算在里面。
      */
-    public record Task(BlockPos target, int playerTicks, Runnable action) {}
+    public record Task(BlockPos target, int playerTicks, long due, Runnable action) {
+        public Task(BlockPos target, int playerTicks, Runnable action) {
+            this(target, playerTicks, 0, action);
+        }
+    }
 
     public final String id() {
         return id;
@@ -66,6 +71,14 @@ public abstract class Profession {
 
     /** 夜里、下雨也照样干活（值班的）。 */
     public boolean roundTheClock() {
+        return false;
+    }
+
+    /**
+     * 手上的活撂不下：火烧着，料还在锅里、砧上。天黑了也做完这一炉再歇；没轮到动手就守在工位旁，不走开——
+     * 鼓风断了料就凉，回火过了头刀就软。新的一炉天黑了不开。
+     */
+    public boolean busy(SettlerEntity worker, ServerLevel level, BlockPos station) {
         return false;
     }
 

@@ -318,17 +318,40 @@ public class WatchGameTests {
                     + " with " + carter().jobData() + ", the far end runs " + level.isPositionEntityTicking(landing) + ", day time " + level.getDayTime();
         }
 
-        /** He stands by his flag with his load and has set out: remembers when he should be there. */
+        private long arrives = -1, setOut, delivered = -1;
+        private boolean under;
+
+        /**
+         * Every tick: notes when he sets out and when the charcoal is there, as it happens. The steps below also wait for chunks to be
+         * unloaded, and the server does that only when it has time to spare: on a busy machine they get round to looking long after.
+         */
+        void watch() {
+            if (carter() != null) {
+                long now = carter().jobData().contains("arrives") ? carter().jobData().getLong("arrives") : -1;
+                if (now >= 0 && arrives < 0) {
+                    setOut = level.getGameTime();
+                    under = true;
+                }
+                if (now >= 0) lastDue = now;
+                arrives = now;
+            }
+            if (delivered < 0 && level.isPositionEntityTicking(far) && landed(Items.CHARCOAL) == 40) delivered = level.getGameTime();
+        }
+
+        private long lastDue;
+
+        /** He has set out with his load, or empty for home: remembers when he should be there. */
         void setsOut(GameTestHelper helper, int ticks) {
-            helper.assertTrue(carter() != null && carter().jobData().contains("arrives"), "The carter sets out: " + state());
-            due = carter().jobData().getLong("arrives");
-            helper.assertTrue(Math.abs(due - level.getGameTime() - ticks) < 5, "He will need " + ticks + " ticks, not " + (due - level.getGameTime()));
+            helper.assertTrue(under, "The carter sets out: " + state());
+            due = lastDue;
+            helper.assertTrue(Math.abs(due - setOut - ticks) < 5, "He will need " + ticks + " ticks, not " + (due - setOut));
+            under = false;
         }
 
         /** Not before his time, and not long after. */
         void onTime(GameTestHelper helper) {
             long late = level.getGameTime() - due;
-            helper.assertTrue(late >= 0 && late < 100, "He arrives when he should, not " + late + " ticks later");
+            helper.assertTrue(late >= 0 && late < 20, "He arrives when he should, not " + late + " ticks later");
         }
 
         /** The world is closed and opened again while he is on the way. */
@@ -401,6 +424,7 @@ public class WatchGameTests {
         level.setDayTime(day * DAY + 1000);
         Scene scene = new Scene(helper, SettlerModule.WATCH_DRUM.get(), 5, 8000);
         Line line = new Line(scene);
+        helper.onEachTick(line::watch);
         scene.stock(new ItemStack(Items.BREAD, 6));
         scene.goTo(scene.works);
 
@@ -466,7 +490,7 @@ public class WatchGameTests {
                 .thenWaitUntil(() -> {
                     line.farEndRuns(helper);
                     helper.assertTrue(line.landed(Items.CHARCOAL) == 40 && line.goods().isEmpty() && line.carter().carriedCount() == 0, "The charcoal is in the site store, all of it and once");
-                    helper.assertTrue(level.getGameTime() - line.due < 0.6 * CarterJob.tripTicks(level, line.depot, line.landing), "He did not start afresh after the restart");
+                    helper.assertTrue(line.delivered - line.due < 0.6 * CarterJob.tripTicks(level, line.depot, line.landing), "He did not start afresh after the restart: " + (line.delivered - line.due));
                     line.setsOut(helper, CarterJob.tripTicks(level, line.depot, line.landing));
                 })
                 .thenWaitUntil(() -> helper.assertTrue(line.carter() != null && line.carter().blockPosition().closerThan(line.depot, 5), "The carter is back"))

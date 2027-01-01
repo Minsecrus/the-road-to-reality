@@ -224,6 +224,14 @@ public final class SmithJob extends Profession {
         return Workpieces.isBar(piece) && Workpieces.stock(piece).loose();
     }
 
+    /** 火里、砧上还有一件没做完。 */
+    @Override
+    public boolean busy(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        ForgeAnvilBlockEntity anvil = anvil(level, station);
+        return level.getBlockEntity(station) instanceof ForgeHearthBlockEntity hearth && hearth.isLit()
+                && (!hearth.isEmpty() || anvil != null && !anvil.piece().isEmpty());
+    }
+
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         ForgeAnvilBlockEntity anvil = anvil(level, station);
