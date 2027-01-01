@@ -28,6 +28,7 @@ public class CraneBlockEntity extends MechanicalBlockEntity {
     /** 散货一斗一吨。 */
     private static final double SKIP_KG = 1000;
     private static final int LOOK_SECONDS = 2;
+    private static final int SLEW_DEGREES = 60;
 
     private double joules;
     private double needed;
@@ -102,6 +103,16 @@ public class CraneBlockEntity extends MechanicalBlockEntity {
         return swung;
     }
 
+    private float shownYaw;
+    private double shownAt;
+
+    /** 客户端：臂此刻转到哪儿，度；一秒转 {@value #SLEW_DEGREES} 度，慢慢转过去。 */
+    public float swing(float target, double now) {
+        float most = (float) Math.clamp(now - shownAt, 0, 20) * SLEW_DEGREES / 20;
+        shownAt = now;
+        return shownYaw += net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(target - shownYaw), -most, most);
+    }
+
     @Override
     public void useEmpty(Player player) {
         List<YardBoardBlockEntity> boards = boards();
@@ -118,6 +129,18 @@ public class CraneBlockEntity extends MechanicalBlockEntity {
         super.saveAdditional(tag, registries);
         tag.putDouble("joules", joules);
         tag.putLong("swung", swung.asLong());
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        tag.putLong("swung", swung.asLong());
+        return tag;
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override

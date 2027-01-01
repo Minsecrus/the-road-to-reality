@@ -101,6 +101,10 @@
     "trtr:watchman_clock",
     "trtr:watch_drum",
     "trtr:storage_shelf",
-    "trtr:tote"
+    "trtr:tote",
+    "trtr:token_post",
+    "trtr:yard_board",
+    "trtr:repair_board",
+    "trtr:derrick_crane"
   ]
 }

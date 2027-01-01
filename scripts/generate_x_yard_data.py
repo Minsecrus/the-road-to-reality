@@ -1,0 +1,177 @@
+"""Railway line, transfer yard and repair shop (docs/018): token post, brake gear, yard board, derrick crane, repair board.
+
+The blocks are in com.trtr.haulage, com.trtr.yard and com.trtr.upkeep.
+"""
+from model_kit.mech import At, Band, Beam, Boards, Shape
+from model_kit.world import block_item, variants
+from trtr_gen import drops_self, item_model, lang, shaped, shapeless, tag, unlock
+
+MC = 'minecraft:'
+TURN = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}}
+OAK, DARK, PALE, BOARDS, IRON, CORD = 'mech_oak', 'mech_dark', 'mech_pale', 'mech_oak_boards', 'mech_iron', 'mech_rope_coil'
+
+# ---- token post: a mast with an arm that hangs when the line is open and stands out level when it is not; the staff on its hook
+for clear in (False, True):
+    for staff in (False, True):
+        m = Shape(f'token_post{"_clear" * clear}{"_staff" * staff}', 'mech_dark_beam', cutout=True)
+        m.box((5, 0, 5), (11, 1.5, 11), Beam(DARK, 'x'))
+        m.box((7, 1.5, 7), (9, 16, 9), Beam(DARK, 'y'))
+        m.box((6.6, 11.4, 6.4), (9.4, 14, 7), Band(IRON, 'z'))
+        arm = {'rot': ('z', -45, (8, 12.7, 6))} if clear else {}
+        m.box((8, 11.7, 5.6), (17, 13.7, 6.3), Boards(BOARDS, 'x'), **arm)
+        m.box((14, 11.6, 5.5), (15.2, 13.8, 6.4), 'mech_pale_beam', **arm)
+        m.box((6.4, 5, 5.8), (9.6, 5.8, 7), Beam(IRON, 'x'))
+        if staff:
+            m.box((4, 5.8, 5.9), (12, 6.9, 6.9), Beam(PALE, 'x'))
+            m.box((3.2, 5.6, 5.7), (4, 7.1, 7.1), Band(IRON, 'x'))
+            m.box((12, 5.6, 5.7), (12.8, 7.1, 7.1), Band(IRON, 'x'))
+        m.save()
+variants('token_post', {f'clear={str(clear).lower()},facing={facing},staff={str(staff).lower()}': (f'token_post{"_clear" * clear}{"_staff" * staff}', turn)
+                        for facing, turn in TURN.items() for clear in (False, True) for staff in (False, True)})
+block_item('token_post', 'token_post_clear_staff')
+drops_self('token_post')
+shapeless('token_post', ['work_tag', '#minecraft:logs', '#minecraft:planks', 'rope', MC + 'stick'])
+unlock('token_post', 'work_tag')
+
+item_model('brake_gear')
+shaped('brake_gear', ['PBP', 'P P'], {'P': '#minecraft:planks', 'B': 'wrought_iron_bar'})
+unlock('brake_gear', 'wrought_iron_bar')
+
+# ---- yard board: a wide board between two posts; the writing on it is drawn by the game
+for loading in (False, True):
+    m = Shape('yard_board' + '_loading' * loading, BOARDS, cutout=True)
+    for x in (1, 13):
+        m.box((x, 0, 7), (x + 2, 16, 9), Beam(DARK, 'y'))
+    m.box((0, 4, 6.5), (16, 16, 7), 'mech_dark_boards')
+    for y in (3.6, 15.6):
+        m.box((0, y, 6.2), (16, y + 0.6, 7.2), Beam(PALE, 'x'))
+    m.save()
+variants('yard_board', {f'facing={facing},loading={str(loading).lower()}': ('yard_board' + '_loading' * loading, turn) for facing, turn in TURN.items() for loading in (False, True)})
+block_item('yard_board')
+drops_self('yard_board')
+shapeless('yard_board', ['work_tag', '#minecraft:planks', '#minecraft:planks', MC + 'stick', MC + 'charcoal'])
+unlock('yard_board', 'work_tag')
+
+# ---- repair board: a slate in a frame, hung on a wall
+m = Shape('repair_board', BOARDS, cutout=True)
+m.box((0.5, 1.5, 15), (15.5, 14.5, 16), 'mech_dark_boards')
+for y in (1, 14):
+    m.box((0, y, 14.4), (16, y + 1, 16), Beam(OAK, 'x'))
+for x in (0, 15):
+    m.box((x, 2, 14.4), (x + 1, 14, 16), Beam(OAK, 'y'))
+m.box((11, 0.4, 13.6), (15, 1, 15), Beam(OAK, 'x'))
+m.box((12, 1, 14), (13.4, 1.5, 14.5), 'mech_pale_beam')
+m.save()
+variants('repair_board', {f'facing={facing}': ('repair_board', turn) for facing, turn in TURN.items()})
+block_item('repair_board')
+drops_self('repair_board')
+shapeless('repair_board', ['work_tag', '#minecraft:planks', '#minecraft:planks', MC + 'charcoal', 'rope'])
+unlock('repair_board', 'work_tag')
+
+# ---- derrick: a turning mast on a stone foot with its winch; the boom is its own model, swung by the renderer
+for running in (False, True):
+    m = Shape('derrick_crane' + '_running' * running, 'mech_oak_beam', cutout=True)
+    m.box((0, 0, 0), (16, 3, 16), Boards('mech_dark_boards', 'x'))
+    m.box((6, 3, 6), (10, 16, 10), Beam(OAK, 'y'))
+    m.disc('x', (8, 7), 6, 1.5, 5, CORD, CORD)
+    m.box((1, 3, 7.2), (1.8, 8, 8.8), Beam(DARK, 'y'))
+    m.box((5, 3, 7.2), (5.8, 8, 8.8), Beam(DARK, 'y'))
+    m.hoop('y', 5, 13, 14.2, metal=IRON, centre=(8, 8))
+    m.save()
+variants('derrick_crane', {f'facing={facing},running={str(running).lower()}': ('derrick_crane' + '_running' * running, turn) for facing, turn in TURN.items() for running in (False, True)})
+block_item('derrick_crane')
+drops_self('derrick_crane')
+m = Shape('derrick_boom', 'mech_oak_beam', cutout=True)  # stands on top of the mast, the boom out to the north
+m.beam((6.5, 0, 6.5), (9.5, 24, 9.5), 'y')
+m.beam((7, 2, -16), (9, 4, 6.5), 'z')
+m.beam((7.6, 11, -14), (8.4, 11.8, 9), 'z', wood='mech_iron', rot=('x', -45, (8, 11.4, -3)))
+m.beam((7.7, -14, -15.2), (8.3, 2, -14.6), 'y', wood='mech_iron')
+m.box((6.6, -15.6, -16), (9.4, -14, -13.8), Band(IRON, 'y'))
+m.save()
+shaped('derrick_crane', ['LLY', 'L R', 'GPP'], {'L': '#minecraft:logs', 'Y': 'pulley', 'R': 'rope', 'G': 'wooden_gear', 'P': '#minecraft:planks'})
+unlock('derrick_crane', 'pulley')
+tag('block', 'mineable/axe', [f'trtr:{name}' for name in ('token_post', 'yard_board', 'repair_board', 'derrick_crane')], 'minecraft')
+
+lang({
+    'block.trtr.token_post': ('路签架', 'Token Post'),
+    'item.trtr.brake_gear': ('闸具', 'Brake Gear'),
+    'tooltip.trtr.brake_gear': ('右键矿车装上：挂在列车里跟着机车一起刹，摘下来自己停住。磨光了换一副', 'Use on a minecart to fit it: in a train it brakes with the engine, left by itself it stays put. Worn through, it wants another'),
+    'message.trtr.brake.fitted': ('这辆车的闸比手里的还厚', 'The blocks on this cart are thicker than these'),
+    'message.trtr.brake.done': ('闸装好了', 'Brake fitted'),
+    'message.trtr.locomotive.brakes': ('挂着 %s 辆车，%s 辆有闸；这时候关汽门要滑 %s 格', '%s carts, %s of them braked; shut off now it would run on for %s blocks'),
+    'message.trtr.locomotive.name': ('%s（%s 辆）', '%s (%s carts)'),
+    'message.trtr.locomotive.gate': ('前面 %s 格的臂板落着，不许进；照现在这样要 %s 格才停得住', 'The arm %s blocks ahead is down; as you are, you need %s blocks to stop'),
+    'message.trtr.locomotive.trespassing': ('你没有路签就进了单线：对面可能有车正开过来', 'You are on the single line without the staff: something may be coming the other way'),
+    'message.trtr.locomotive.ran_into': ('%s 撞上了停在线上的%s', '%s has run into %s standing on the line'),
+    'message.trtr.locomotive.collided': ('%s 和 %s 在一段轨上撞了', '%s and %s have met on one track'),
+    'message.trtr.token.marked': ('这一头记下了，拿着它去区间的另一头放下，或者右键那头的路签架', 'This end noted: put it down at the other end of the line, or use it on the post there'),
+    'message.trtr.token.linked': ('区间接通了，%s 格轨道，一次只进一列车；路签挂在先立的那一头', 'The section is made, %s rails long, for one train at a time; the staff hangs at the post set up first'),
+    'message.trtr.token.gone': ('那一头的路签架不在了', 'The post at the other end is gone'),
+    'message.trtr.token.no_rail': ('路签架要挨着轨道，两格以内', 'The post has to stand within two blocks of the rails'),
+    'message.trtr.token.no_track': ('顺着轨道走不到那一头：轨道断了，或者道岔扳在别处', 'The rails do not lead there: the track is broken, or a switch is set the other way'),
+    'message.trtr.token.loose': ('还没接通：拿另一座路签架右键它，再放到区间的另一头', 'Not joined yet: use another token post on it, then put that down at the other end'),
+    'message.trtr.token.open': ('区间空着（%s 格），路签在这一头：可以进', 'The section (%s rails) is empty and the staff is here: a train may go in'),
+    'message.trtr.token.open_wired': ('区间空着（%s 格），仪表线通着，哪一头都能取路签：可以进', 'The section (%s rails) is empty and the posts are wired: either end may take a staff'),
+    'message.trtr.token.far_end': ('区间空着（%s 格），可是路签在那一头：等对面来车带回来，或者在两座架子之间拉仪表线', 'The section (%s rails) is empty, but the staff is at the other end: wait for a train to bring it, or run instrument wire between the posts'),
+    'message.trtr.token.claimed': ('%2$s 已经拿了路签，正要进去', '%2$s has taken the staff and is about to go in'),
+    'message.trtr.token.taken': ('%2$s 在区间里，进去 %3$s 秒了', '%2$s is in the section, %3$s s now'),
+    'message.trtr.token.intruded': ('有车没拿路签就进了区间', 'Something is in the section without the staff'),
+    'message.trtr.token.danger': ('危险：%s 闯了进去，%s 正在里面', 'Danger: %s has gone in, and %s is in there'),
+    'message.trtr.token.trespasser': ('闯进去的是 %s', 'It is %s'),
+    'message.trtr.token.last': ('上一次闯进去的是 %s，%s 分钟前', 'The last to go in without it was %s, %s minutes ago'),
+    'message.trtr.token.waits_here': ('%s 在这一头等着进，%s 秒了', '%s is waiting at this end, %s s now'),
+    'message.trtr.token.waits_there': ('%s 在那一头等着进，%s 秒了', '%s is waiting at the other end, %s s now'),
+
+    'block.trtr.yard_board': ('货场牌', 'Yard Board'),
+    'block.trtr.derrick_crane': ('桅杆吊', 'Derrick Crane'),
+    'profession.trtr.stevedore': ('装卸工', 'Stevedore'),
+    'message.trtr.crane.no_board': ('够得着的六格里没有货场牌：吊车照牌子干活', 'No yard board within six blocks: the crane works to the boards'),
+    'yard.trtr.loading': ('%s · 装车', '%s · loading'),
+    'yard.trtr.unloading': ('%s · 卸车', '%s · unloading'),
+    'yard.trtr.or': ('、', ', '),
+    'yard.trtr.kind.train': ('矿车', 'wagon'), 'yard.trtr.kind.cart': ('牛车', 'ox cart'), 'yard.trtr.kind.lorry': ('汽车', 'lorry'),
+    'yard.trtr.kind.barge': ('驳船', 'barge'), 'yard.trtr.kind.bucket': ('吊斗', 'cableway bucket'),
+    'yard.trtr.state.idle': ('空着，等%s', 'empty; for a %s'),
+    'yard.trtr.state.working': ('正在搬：%s', 'working: %s'),
+    'yard.trtr.state.no_vehicle': ('货在等%s', 'goods wait for a %s'),
+    'yard.trtr.state.no_goods': ('%s在等货', '%s waits for goods'),
+    'yard.trtr.state.emptied': ('%s卸空了', '%s is empty'),
+    'yard.trtr.state.no_hands': ('%s在等人搬', '%s waits for hands'),
+    'yard.trtr.state.vehicle_full': ('%s装满了，该走了', '%s is full and should go'),
+    'yard.trtr.state.full': ('堵住了：货位满，%s卸不下', 'Blocked: no room to unload the %s'),
+    'yard.trtr.waiting': ('%s，等了 %s 分钟', '%s, %s min waiting'),
+    'yard.trtr.moved': ('一共过手 %s', '%s handled in all'),
+    'yard.trtr.only': ('只管 %s', 'only %s'),
+    'yard.trtr.berth': (' · %s：%s／%s 格', ' · %s: %s of %s slots'),
+    'message.trtr.route_carter': (' · %s：%s', ' · %s: %s'),
+    'message.trtr.route.no_goods': ('等货', 'waiting for goods'),
+    'message.trtr.route.no_room_there': ('到了，那头的箱子满了，卸不下', 'there, but the chests are full'),
+    'message.trtr.route.no_room_here': ('回来了，这头的箱子满了，卸不下', 'back, but the chests here are full'),
+    'message.trtr.route.far_end_still': ('那一头停着没人，等它开', 'the other end stands still; waiting for it'),
+    'message.trtr.route.no_fuel': ('汽车没油了', 'the lorry is out of fuel'),
+    'message.trtr.route.on_the_way': ('在路上', 'on the way'),
+    'message.trtr.route.out': ('正往那头去', 'going out'),
+    'message.trtr.route.back': ('正往回走', 'coming back'),
+    'message.trtr.route.loading': ('正在装车', 'loading'),
+
+    'block.trtr.repair_board': ('检修牌', 'Repair Board'),
+    'profession.trtr.fitter': ('维修工', 'Fitter'),
+    'upkeep.trtr.title': ('检修：%s 处', 'Repairs: %s'),
+    'upkeep.trtr.sound': ('都好好的', 'all sound'),
+    'upkeep.trtr.fault': ('%s：%s', '%s: %s'),
+    'upkeep.trtr.fault_lacking': ('%s：%s，缺%s ×%s', '%s: %s, no %s ×%s'),
+    'upkeep.trtr.more': ('还有 %s 处', 'and %s more'),
+    'upkeep.trtr.at': (' · %s（%s, %s, %s）：%s', ' · %s (%s, %s, %s): %s'),
+    'upkeep.trtr.at_lacking': (' · %s（%s, %s, %s）：%s，仓里没有%s ×%s', ' · %s (%s, %s, %s): %s, and no %s ×%s in store'),
+    'upkeep.trtr.nobody': ('没人守着：用工牌派一位居民', 'Nobody minds it: post a settler here with a work tag'),
+    'sign.trtr.bearing.knocking': ('轴瓦旷了，咯噔响', 'the bearing knocks'),
+    'sign.trtr.bearing.smoking': ('轴承冒烟', 'the bearing smokes'),
+    'sign.trtr.bearing.broken': ('轴瓦磨穿了，转不动', 'the bearing is gone; it will not turn'),
+    'sign.trtr.bearing.stuck': ('轴太紧，要锉', 'the shaft is too tight and wants filing'),
+    'sign.trtr.brake': ('闸瓦快磨光了', 'the brake blocks are worn through'),
+    'sign.trtr.engine.dry': ('机油快没了', 'it is nearly out of oil'),
+    'sign.trtr.engine.worn': ('活塞漏气，没劲', 'the piston leaks'),
+    'message.trtr.store.wanted': ('检修要：%s', 'wanted for repairs: %s'),
+    'message.trtr.fitter_no_spare': ('%s 仓库里没有备件，缺什么写在检修牌上了', '%s has no spares; what is missing is on the repair board'),
+    'message.trtr.fitter_cannot_stop': ('%s 停不下要修的机器：给它的轴上装一只离合器，旁边立一根拉杆', '%s cannot stop the machine: put a clutch on its shaft with a lever beside it'),
+})
