@@ -175,12 +175,15 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
         return IronworksModule.steelBar(each, flaw, 1, CUT_K, level.getGameTime(), Atmosphere.ambientK(level, worldPosition));
     }
 
-    /** 推出去：正面挨着轧机、落锤就直接进去，不收的进容器，再不然落在地上。 */
+    /** 推出去：正面挨着轧机、落锤就直接进去，不收的进容器，再不然落在地上。坯头坯尾剪下来不进机器，丢在一边。 */
     private void push(ItemStack bar) {
         if (bar.isEmpty()) return;
         BlockPos front = worldPosition.relative(getBlockState().getValue(MachineBlock.FACING));
-        if (level.isLoaded(front) && level.getBlockEntity(front) instanceof HotStock machine) machine.insert(bar);
-        if (!bar.isEmpty()) Outlet.give(level, front, front, bar);
+        HotStock machine = level.isLoaded(front) && level.getBlockEntity(front) instanceof HotStock found ? found : null;
+        if (machine != null && com.trtr.ironworks.Castings.flaw(bar).shrink() == 0) machine.insert(bar);
+        if (bar.isEmpty()) return;
+        if (machine == null) Outlet.give(level, front, front, bar);
+        else net.minecraft.world.Containers.dropItemStack(level, front.getX() + 0.5, front.getY() + 1, front.getZ() + 0.5, bar);
     }
 
     /** 钢包空了，或者水口冻住了：坯尾拉出来，里头有缩管。凑不满一根的是一块碎铁。 */

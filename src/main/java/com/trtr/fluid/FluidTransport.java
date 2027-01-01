@@ -224,6 +224,7 @@ public final class FluidTransport {
         if (seen.containsKey(pos) || pos.equals(source.getBlockPos())) {
             return;
         }
+        if (!com.trtr.steel.Threading.joined(level, from, pos)) return; // threads of two shops: not screwed together
         BlockState state = level.getBlockState(pos);
         if (direction == Direction.UP && (isTrough(state) || (node != null && isTrough(level.getBlockState(from))))) {
             return;

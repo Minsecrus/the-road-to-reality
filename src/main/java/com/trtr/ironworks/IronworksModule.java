@@ -542,6 +542,8 @@ public final class IronworksModule {
                 if (Workpieces.isBar(input)) jobs.add(new Job(tool == MachineTools.Tool.SCREW_LATHE ? LEAD_SCREW.get() : CRUDE_LEAD_SCREW.get(), MachineTools.SCREW_KEPT));
                 // A shaft is bent at every turn, and the threads of slag in wrought iron are where it cracks: melted steel only.
                 if (steel) jobs.add(new Job(STEEL_SHAFT.get(), MachineTools.SHAFT_KEPT));
+                // The lathe cuts its own lead screw's pitch on them: every shop its own thread, until the screws are true.
+                if (steel && tool == MachineTools.Tool.SCREW_LATHE) jobs.add(new Job(com.trtr.steel.SteelModule.TAPS_AND_DIES.get(), MachineTools.SCREW_KEPT));
             }
             case BORING_MILL -> {
                 if (input.is(ROUGH_CYLINDER.get())) jobs.add(new Job(BORED_CYLINDER.get(), MachineTools.CYLINDER_KEPT));

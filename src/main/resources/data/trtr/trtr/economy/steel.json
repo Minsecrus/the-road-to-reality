@@ -1,6 +1,26 @@
 {
   "routes": [
     {
+      "id": "taps_and_dies",
+      "output": "trtr:taps_and_dies",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 1
+      },
+      "hours": 1,
+      "min_level": 8
+    },
+    {
+      "id": "screwed_pipe",
+      "output": "trtr:screwed_pipe",
+      "count": 1,
+      "inputs": {
+        "trtr:iron_pipe": 1
+      },
+      "hours": 0.1,
+      "min_level": 8
+    },
+    {
       "id": "die_blank",
       "output": "trtr:die_blank",
       "count": 1,

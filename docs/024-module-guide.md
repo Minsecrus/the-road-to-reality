@@ -66,6 +66,12 @@ public final class BronzeModule {
 | 新的陶坯 | 物品标签 `trtr:greenware`：合成时自动记泥料、要晾、烧坏的成碎陶；不从合成格里出来的用 `clay.Clays.shaped(泥, 坯, level, pos)`。成品的好坏读 `Clays.body(物品)` |
 | 坯、砂型干没干 | `clay.Clays.wetness(物品, 刻)`；放进设备里接着晾用 `Clays.startDrying` |
 | 新的铸件 | `process.CastForm` 加一行（料、件数、模数、哪种范），物品写进 `IronworksModule.castingItem` 或 `TRTRItems.CastShape` |
+| 玻璃、釉、搪瓷熔在别的东西上，或者封着金属 | `process.Fusing.coat / seals`；膨胀用 `MaterialProperties.expansion`、`glassExpansion`，不要另写表 |
+| 容器的内壁会变（剥瓷、开片） | `clay.Glazing.wall(种类, 组件)`；`VesselBlockEntity.wall()` 就是它，耐蚀、耐热都按它算 |
+| 炼出钢水的设备出钢 | `steel.Tapping.into(level, 炉口旁的格子, 钢水, K)`：有钢包先进包，返回没地方去的；剩下的交给 `IronworksModule.steelBars`，锭头、气孔它会管 |
+| 趁热吃钢条的机器 | 实现 `steel.HotStock`，连铸机直接推进去 |
+| 淋在红热东西上的水 | `fluid.Cooling.available / take` |
+| 模锻得出的新零件 | `steel.Dies`：锻打成品（`Forging.Product`）不用焊合的自动就有 |
 | 铸件里的空洞 | `ironworks.Castings.flaw(物品)`；受多大力裂多快写在 `process.Soundness` |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
 | 难着火的燃料（无烟煤） | `FurnaceFuel.registerKindling(燃料, 炉膛温度)`；热值由成分算，炉窑和锅炉是同一份；煤的档次查 `process.CoalGrades` |

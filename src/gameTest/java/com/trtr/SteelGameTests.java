@@ -53,6 +53,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -255,6 +256,40 @@ public final class SteelGameTests {
         helper.succeed();
     }
 
+    /** 两家作坊的螺纹拧不到一起；转接头接得上；照着老丝锥攻的新丝锥还是老螺纹。 */
+    @GameTest(template = "empty")
+    public static void pipesOfTwoShopsWantAnAdapter(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ItemStack ours = com.trtr.steel.Threading.with(new ItemStack(SteelModule.TAPS_AND_DIES.get()), List.of(0)), theirs = com.trtr.steel.Threading.with(ours.copy(), List.of(200));
+        ItemStack tube = new ItemStack(ForgeModule.IRON_PIPE.get());
+        ItemStack a = craft(level, ours.copy(), tube.copy(), tube.copy()), b = craft(level, theirs.copy(), tube.copy());
+        helper.assertTrue(a.getCount() == 2 && a.is(SteelModule.SCREWED_PIPE_ITEM.get()) && craft(level, ours.copy(), a.copyWithCount(1)).isEmpty(), "Two pipes of our thread, and nothing to cut on them again");
+        ItemStack adapter = craft(level, theirs.copy(), a.copyWithCount(1)), copied = craft(level, theirs.copy(), Workpieces.barOf(Steelmaking.pig(10, 0.8, 0.2, 0.5, 0)));
+        helper.assertTrue(com.trtr.steel.Threading.threads(adapter).equals(List.of(0, 200)) && com.trtr.steel.Threading.threads(copied).equals(List.of(200)), "An adapter has both threads, a copy has its master's");
+        for (ItemStack middle : List.of(b, adapter)) {
+            VesselBlockEntity high = vessel(helper, new BlockPos(1, 3, 1), VesselKind.IRON_TANK, ItemStack.EMPTY), low = vessel(helper, new BlockPos(5, 2, 1), VesselKind.IRON_TANK, ItemStack.EMPTY);
+            high.setSolution(Solution.water(2000));
+            low.setSolution(Solution.EMPTY);
+            lay(helper, new BlockPos(2, 3, 1), a);
+            lay(helper, new BlockPos(3, 3, 1), middle);
+            lay(helper, new BlockPos(4, 3, 1), b);
+            lay(helper, new BlockPos(5, 3, 1), b);
+            for (int second = 0; second < 10; second++) com.trtr.fluid.FluidTransport.push(high);
+            boolean joined = middle == adapter;
+            BlockState seen = level.getBlockState(helper.absolutePos(new BlockPos(2, 3, 1)));
+            helper.assertTrue(joined == (low.volumeMb() > 1) && joined == seen.getValue(com.trtr.fluid.ConnectedBlock.SIDES.get(Direction.EAST)), (joined ? "Through the adapter it runs: " : "Strange threads do not screw up: ") + low.volumeMb() + seen);
+        }
+        helper.succeed();
+    }
+
+    private static void lay(GameTestHelper helper, BlockPos at, ItemStack pipe) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(at);
+        level.setBlockAndUpdate(pos, SteelModule.SCREWED_PIPE.get().defaultBlockState());
+        level.getBlockEntity(pos).applyComponentsFromItemStack(pipe);
+        SteelModule.SCREWED_PIPE.get().setPlacedBy(level, pos, level.getBlockState(pos), null, pipe);
+    }
+
     /** 有孔的齿坯刨出来的齿轮，装上机器照样转，转着转着崩了牙；换上锻的就没事。 */
     @GameTest(template = "empty")
     public static void aHollowGearStripsUnderLoad(GameTestHelper helper) {
@@ -272,7 +307,7 @@ public final class SteelGameTests {
             rolls.applyComponentsFromItemStack(mill);
             int seconds = 0;
             for (; seconds < 7200 && !rolls.bearingStuck(); seconds++) {
-                rolls.settled(PowerSettlement.Result.turning(1, 2000));
+                rolls.settled(PowerSettlement.Result.turning(1, 2000, 2000));
                 if (seconds == 300) reload(helper, rolls);
             }
             helper.assertTrue(hollow ? seconds > 600 && seconds < 7200 && rolls.bearingFeel().equals("broken_gear") : seconds == 7200, (hollow ? "It strips: " : "It runs on: ") + seconds + " s, " + rolls.bearingFeel());

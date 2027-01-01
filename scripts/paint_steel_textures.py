@@ -129,7 +129,37 @@ def head(bar: Image.Image) -> Image.Image:
     return out
 
 
+def taps() -> Image.Image:
+    """A tap with its square shank across a round die in a stock."""
+    img = Image.new('RGBA', (SIDE, SIDE), CLEAR)
+    steel = [(206, 212, 222, 255), (160, 168, 182, 255), (108, 116, 132, 255)]
+    for i in range(1, 15):                                    # the tap, corner to corner
+        for w, tone in ((-1, 0), (0, 1), (1, 2)):
+            x, y = i + (w > 0), 15 - i + (w < 0)
+            if 0 <= x < SIDE and 0 <= y < SIDE:
+                img.putpixel((x, y), K if w and i % 2 == 0 and i < 9 else steel[tone])
+    for y in range(SIDE):                                     # the die
+        for x in range(SIDE):
+            d = (x - 10.5) ** 2 + (y - 10.5) ** 2
+            if d <= 20:
+                img.putpixel((x, y), K if d > 14.5 else steel[0 if x + y < 20 else 1] if d > 3 else CLEAR if d < 1 else K)
+    return img
+
+
+def pipe() -> Image.Image:
+    """The gas pipe's sheet in brighter drawn steel."""
+    img = Image.open(BLOCK / 'gas_pipe.png').convert('RGBA')
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = img.getpixel((x, y))
+            light = (r + g + b) / 3
+            img.putpixel((x, y), (min(255, int(light * 0.95 + 18)), min(255, int(light + 24)), min(255, int(light * 1.08 + 34)), a))
+    return img
+
+
 if __name__ == '__main__':
+    save(taps(), ITEM / 'taps_and_dies.png')
+    save(pipe(), BLOCK / 'screwed_pipe.png')
     for fit in range(3):
         save(glaze(fit), ITEM / f'tile/glaze_{fit}.png')
     for name in ('ash', 'lead', 'salt'):

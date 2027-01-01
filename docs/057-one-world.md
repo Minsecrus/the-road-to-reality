@@ -58,7 +58,9 @@
 | `life.Perishables.made`、`Larder` | 土地与生命 | 一切做出食物、装着食物的东西 |
 | `fit.Assembly.parts`、`MechanicalBlockEntity.bearing / cylinderForm` | 成形 | 轴上的机器、动力源、泵、维修和拆解 |
 | `clay.Clays.body / wetness`、`KilnRecipes.result`（坯要多热） | 成形 | 窑、坩埚炉、陶范、渗水的罐子 |
-| `ironworks.Castings.flaw`、`MechanicalBlockEntity.strainCylinder` | 成形 | 一切受力的铸件，探伤 |
+| `ironworks.Castings.flaw`、`MechanicalBlockEntity.strainCylinder` | 成形 | 一切受力的铸件、锻轧件，探伤；齿轮、轴、机架在基类里自己裂 |
+| `process.Fusing`、`VesselBlockEntity.wall` | 成形 | 釉、搪瓷、电子管封接、装酸的罐子 |
+| `steel.Tapping`、`steel.HotStock` | 成形 | 炼钢炉、电弧炉，轧机、落锤 |
 | `network.PowerNode` | 力 | 水轮、风车、蒸汽机、电动机和所有工作机 |
 | `measure.Measured` 与 `Quantity` | 看与算 | 仪器、传感器、调节器、面板、记录 |
 | `signal.SignalLines` | 电与信号 | 变送器、记录仪、调节器、执行机构，和自己想听信号、送信号的设备 |

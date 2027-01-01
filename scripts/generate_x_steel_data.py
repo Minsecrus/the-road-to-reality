@@ -170,7 +170,25 @@ item_model('forging_die')
 item_model('steel_bar_head')
 grown('wrought_iron_bar', [{'predicate': {'trtr:steel': 1, 'trtr:piped': 1}, 'model': 'trtr:item/steel_bar_head'}])
 
+# ---- taps and dies, and the steel pipe they cut threads on: the cast iron pipe's shapes in another metal, with sockets
+write('data/trtr/recipe/threading.json', {'type': 'trtr:threading', 'category': 'misc'})
+item_model('taps_and_dies', parent='minecraft:item/handheld')
+BLOCKS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/trtr'
+for part in ('straight', 'arm', 'fitting'):
+    shape = json.loads((BLOCKS / f'models/block/gas_pipe_{part}.json').read_text(encoding='utf-8'))
+    shape['textures'] = {key: value.replace('gas_pipe', 'screwed_pipe') for key, value in shape['textures'].items()}
+    write(f'assets/trtr/models/block/screwed_pipe_{part}.json', shape)
+state = (BLOCKS / 'blockstates/gas_pipe.json').read_text(encoding='utf-8').replace('gas_pipe', 'screwed_pipe')
+write('assets/trtr/blockstates/screwed_pipe.json', json.loads(state))
+shown = json.loads((BLOCKS / 'models/item/gas_pipe.json').read_text(encoding='utf-8').replace('gas_pipe', 'screwed_pipe')) if (BLOCKS / 'models/item/gas_pipe.json').exists() else {'parent': 'trtr:block/screwed_pipe_straight'}
+write('assets/trtr/models/item/screwed_pipe.json', shown)
+block_loot('screwed_pipe', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{'type': 'minecraft:item', 'name': 'trtr:screwed_pipe', 'functions': [
+    {'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:thread', 'trtr:composition']}]}]}])
+tag('block', 'mineable/pickaxe', ['trtr:screwed_pipe'], 'minecraft')
+
 write('data/trtr/trtr/economy/steel.json', {'routes': [
+    {'id': 'taps_and_dies', 'output': 'trtr:taps_and_dies', 'count': 1, 'inputs': {'trtr:wrought_iron_bar': 1}, 'hours': 1, 'min_level': 8},
+    {'id': 'screwed_pipe', 'output': 'trtr:screwed_pipe', 'count': 1, 'inputs': {'trtr:iron_pipe': 1}, 'hours': 0.1, 'min_level': 8},
     {'id': 'die_blank', 'output': 'trtr:die_blank', 'count': 1, 'inputs': {'trtr:wrought_iron_bar': 4}, 'hours': 0.5, 'min_level': 8},
     {'id': 'forging_die', 'output': 'trtr:forging_die', 'count': 1, 'inputs': {'trtr:die_blank': 1}, 'hours': 3, 'min_level': 8},
     {'id': 'enamelled_tank', 'output': 'trtr:enamelled_tank', 'count': 1, 'inputs': {'trtr:unfired_enamelled_tank': 1, 'minecraft:charcoal': 1}, 'hours': 0.3, 'min_level': 6}]})
@@ -205,6 +223,14 @@ lang({
     'message.trtr.strand.burnt': ('铜模烧穿了，拿 %s 块铜锭补', 'The copper mould is burnt through: mend it with %s copper ingots'),
     'message.trtr.drop_hammer.no_die': ('没装锻模', 'No die fitted'), 'message.trtr.drop_hammer.status': ('锻%s · 模还剩 %s%% · 坯 %s 根，一次 %s 根 · 锻件 %s', 'Forging %s · die %s%% left · bars %s, %s each · pieces %s'),
     'message.trtr.drop_hammer.too_few': (' · 坯不够一件', ' · too few bars'), 'message.trtr.drop_hammer.too_cold': (' · 坯凉了，烧热再来', ' · the bars are cold, heat them'), 'message.trtr.drop_hammer.blocked': (' · 先取走锻好的', ' · take away what is made'),
+    'item.trtr.taps_and_dies': ('丝锥板牙', 'Taps and Dies'), 'block.trtr.screwed_pipe': ('丝扣钢管', 'Screwed Steel Pipe'),
+    'tooltip.trtr.taps_and_dies': ('和铁管合成丝扣管；和好钢条合成，照着自己再攻一副；和别家的丝扣管合成转接头', 'Craft with iron pipe to thread it, with a bar of good steel to cut another set like itself, with a pipe of another thread to make an adapter'),
+    'tooltip.trtr.screwed_pipe': ('承 160 格水头，送水、碱、油。螺纹对得上才拧得到一起', 'Holds 160 blocks of head; water, lye and oil. It joins only a pipe of the same thread'),
+    'tooltip.trtr.thread': ('螺纹：', 'Thread: '), 'tooltip.trtr.thread.adapter': ('转接头：', 'Adapter: '), 'tooltip.trtr.thread.standard': ('标准', 'standard'),
+    'tooltip.trtr.thread.own': ('自家的，拧十圈差 %s 微米', "this shop's own, off by %s µm in ten turns"),
+    'compat.trtr.cond.threading': ('丝锥板牙留下，用一次钝一点；车出来的螺纹和它一样', 'The taps and dies stay and wear a little; the thread is theirs'),
+    'compat.trtr.cond.die_blank': ('没有渣的钢条，样品留下；再上刨床刻成锻模', 'Bars of clean steel, the sample is kept; then cut it out on the planer'),
+    'compat.trtr.cond.die_forged': ('夹板落锤，坯烧到 %s 以上；一成的料成飞边', 'In a board drop hammer, the bars above %s; a tenth of the metal goes in flash'),
     'sense.trtr.fit.broken_gear': ('齿轮崩了牙，卡住了，拆开换一只', 'a gear has stripped and jammed: take it apart and fit another'),
     'sense.trtr.fit.broken_frame': ('机架断了，拆开换一副', 'the frame has broken: take it apart and fit another'),
     'sense.trtr.fit.broken_journal': ('轴断了，拆开换一根', 'the shaft has broken: take it apart and fit another'),

@@ -67,6 +67,17 @@ public final class SteelModule {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<DieBlankRecipe>> DIE_BLANK_RECIPE =
             TRTRRecipes.SERIALIZERS.register("die_blank", () -> new SimpleCraftingRecipeSerializer<>(DieBlankRecipe::new));
 
+    /** 螺纹：拧十圈积下来比标准多几微米；转接头两端各一种（{@link Threading}）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<Integer>>> THREAD = TRTRComponents.COMPONENTS.registerComponentType("thread",
+            builder -> builder.persistent(Codec.INT.listOf()).networkSynchronized(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list())));
+    public static final DeferredItem<Item> TAPS_AND_DIES = TRTRItems.ITEMS.registerItem("taps_and_dies", Item::new, new Item.Properties().durability(ThreadingRecipe.USES));
+    public static final DeferredBlock<ScrewedPipeBlock> SCREWED_PIPE = TRTRBlocks.BLOCKS.register("screwed_pipe", () -> new ScrewedPipeBlock(iron(), 80));
+    public static final DeferredItem<BlockItem> SCREWED_PIPE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(SCREWED_PIPE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ScrewedPipeBlockEntity>> SCREWED_PIPE_ENTITY =
+            TRTRBlockEntities.TYPES.register("screwed_pipe", () -> BlockEntityType.Builder.of(ScrewedPipeBlockEntity::new, SCREWED_PIPE.get()).build(null));
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ThreadingRecipe>> THREADING =
+            TRTRRecipes.SERIALIZERS.register("threading", () -> new SimpleCraftingRecipeSerializer<>(ThreadingRecipe::new));
+
     public static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, SteelModule::tooltip);
     }
@@ -75,9 +86,18 @@ public final class SteelModule {
         ItemStack stack = event.getItemStack();
         Dies.Shape shape = Dies.shape(stack);
         if (shape != null) event.getToolTip().add(Component.translatable("tooltip.trtr.die", shape.item().getDescription(), shape.bars()).withStyle(ChatFormatting.GRAY));
+        java.util.List<Integer> threads = Threading.threads(stack);
+        if (!threads.isEmpty()) {
+            net.minecraft.network.chat.MutableComponent line = Component.translatable(threads.size() > 1 ? "tooltip.trtr.thread.adapter" : "tooltip.trtr.thread");
+            for (int i = 0; i < threads.size(); i++) {
+                line.append(i == 0 ? Component.empty() : Component.literal(" / ")).append(com.trtr.process.Threads.standard(threads.get(i)) ? Component.translatable("tooltip.trtr.thread.standard")
+                        : Component.translatable("tooltip.trtr.thread.own", (threads.get(i) > 0 ? "+" : "") + threads.get(i)));
+            }
+            event.getToolTip().add(line.withStyle(ChatFormatting.GRAY));
+        }
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         if (stack.is(DIE_BLANK.get()) || stack.is(FORGING_DIE.get()) || stack.is(STRAND_MOULD_ITEM.get()) || stack.is(STRAND_GUIDE_ITEM.get()) || stack.is(STRAND_ROLLS_ITEM.get())
-                || stack.is(DROP_HAMMER_ITEM.get())) {
+                || stack.is(DROP_HAMMER_ITEM.get()) || stack.is(TAPS_AND_DIES.get()) || stack.is(SCREWED_PIPE_ITEM.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr." + path).withStyle(ChatFormatting.GRAY));
         }
     }

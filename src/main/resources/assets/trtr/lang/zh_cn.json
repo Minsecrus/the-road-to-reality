@@ -6653,5 +6653,16 @@
   "message.trtr.rolling_mill.piped": "坯料是锭头，里面有缩管，轧型钢会劈开",
   "sense.trtr.fit.broken_gear": "齿轮崩了牙，卡住了，拆开换一只",
   "sense.trtr.fit.broken_frame": "机架断了，拆开换一副",
-  "sense.trtr.fit.broken_journal": "轴断了，拆开换一根"
+  "sense.trtr.fit.broken_journal": "轴断了，拆开换一根",
+  "item.trtr.taps_and_dies": "丝锥板牙",
+  "block.trtr.screwed_pipe": "丝扣钢管",
+  "tooltip.trtr.taps_and_dies": "和铁管合成丝扣管；和好钢条合成，照着自己再攻一副；和别家的丝扣管合成转接头",
+  "tooltip.trtr.screwed_pipe": "承 160 格水头，送水、碱、油。螺纹对得上才拧得到一起",
+  "tooltip.trtr.thread": "螺纹：",
+  "tooltip.trtr.thread.adapter": "转接头：",
+  "tooltip.trtr.thread.standard": "标准",
+  "tooltip.trtr.thread.own": "自家的，拧十圈差 %s 微米",
+  "compat.trtr.cond.threading": "丝锥板牙留下，用一次钝一点；车出来的螺纹和它一样",
+  "compat.trtr.cond.die_blank": "没有渣的钢条，样品留下；再上刨床刻成锻模",
+  "compat.trtr.cond.die_forged": "夹板落锤，坯烧到 %s 以上；一成的料成飞边"
 }

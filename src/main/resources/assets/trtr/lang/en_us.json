@@ -6653,5 +6653,16 @@
   "message.trtr.rolling_mill.piped": "These are ingot heads with a pipe in them: a section would split",
   "sense.trtr.fit.broken_gear": "a gear has stripped and jammed: take it apart and fit another",
   "sense.trtr.fit.broken_frame": "the frame has broken: take it apart and fit another",
-  "sense.trtr.fit.broken_journal": "the shaft has broken: take it apart and fit another"
+  "sense.trtr.fit.broken_journal": "the shaft has broken: take it apart and fit another",
+  "item.trtr.taps_and_dies": "Taps and Dies",
+  "block.trtr.screwed_pipe": "Screwed Steel Pipe",
+  "tooltip.trtr.taps_and_dies": "Craft with iron pipe to thread it, with a bar of good steel to cut another set like itself, with a pipe of another thread to make an adapter",
+  "tooltip.trtr.screwed_pipe": "Holds 160 blocks of head; water, lye and oil. It joins only a pipe of the same thread",
+  "tooltip.trtr.thread": "Thread: ",
+  "tooltip.trtr.thread.adapter": "Adapter: ",
+  "tooltip.trtr.thread.standard": "standard",
+  "tooltip.trtr.thread.own": "this shop's own, off by %s µm in ten turns",
+  "compat.trtr.cond.threading": "The taps and dies stay and wear a little; the thread is theirs",
+  "compat.trtr.cond.die_blank": "Bars of clean steel, the sample is kept; then cut it out on the planer",
+  "compat.trtr.cond.die_forged": "In a board drop hammer, the bars above %s; a tenth of the metal goes in flash"
 }
