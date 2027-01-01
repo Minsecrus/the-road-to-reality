@@ -6575,5 +6575,7 @@
   "jade.trtr.drying_rack.wood.1": "Firewood just spread, dark at the ends",
   "jade.trtr.drying_rack.wood.2": "Firewood half dry",
   "jade.trtr.drying_rack.wood.3": "Firewood dry, ready to take down",
-  "trial.trtr.long": "Hot enough (%s), but this load drinks heat: a hearth full of %s will not see it through. Keep feeding the fire, use bellows, or load less"
+  "trial.trtr.long": "Hot enough (%s), but this load drinks heat: a hearth full of %s will not see it through. Keep feeding the fire, use bellows, or load less",
+  "screen.trtr.kiln.try.dry": "dry the firewood first",
+  "screen.trtr.kiln.try.lower_shelf": "move what needs the hotter fire to the lower shelf"
 }

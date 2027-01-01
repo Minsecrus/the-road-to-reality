@@ -1218,12 +1218,10 @@ final class ProgressionSmoke {
         check(near(rotary.charge().amountOf(SynthesisSubstances.GIBBSITE), precipitated, 0.01), "All of it is in the kiln");
         // Fallback (block entity method): the kiln's shaft power is fed as its settlement.
         PowerSettlement.Result turning = PowerSettlement.Result.turning(1);
-        for (int i = 0; i < 600 && rotary.charge().contains(SynthesisSubstances.GIBBSITE); i++) {
-            if (rotary.fuelKJ() < Bayer.KILN_FUEL_KW) check(use(rotaryPos, charcoal(), Direction.UP).isEmpty(), "The rotary kiln burns the heap's charcoal");
-            rotary.settled(turning);
-        }
+        for (int i = 0; i < 5; i++) check(use(rotaryPos, charcoal(), Direction.UP).isEmpty(), "The rotary kiln burns the heap's charcoal");
+        for (int i = 0; i < 600 && rotary.charge().contains(SynthesisSubstances.GIBBSITE); i++) rotary.settled(turning);
         check(near(rotary.product().amountOf(ElectricSubstances.ALUMINA), shovelled / 2, 1e-6) && !rotary.charge().contains(SynthesisSubstances.GIBBSITE),
-                "Calcined to alumina at " + rotary.temperatureK() + " K: " + rotary.product().asMap() + " left " + rotary.charge().asMap());
+                "Calcined to alumina, " + shovelled / 2 + " mol, with " + rotary.fuelKJ() + " kJ of charcoal left, at " + rotary.temperatureK() + " K: " + rotary.product().asMap() + " left " + rotary.charge().asMap());
         use(rotaryPos, ItemStack.EMPTY, Direction.UP);
         ItemStack alumina = need(FluidModule.CRYSTALS.get(), "Alumina out of the kiln");
         double aluminaMol = Compositions.of(alumina).amountOf(ElectricSubstances.ALUMINA) * alumina.getCount();

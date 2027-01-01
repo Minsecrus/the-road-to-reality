@@ -259,6 +259,9 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
 
     private static List<Component> hotter(KilnState state, FurnaceTrial.Plan plan) {
         List<Component> ways = new ArrayList<>();
+        // Hot enough down by the fire, only not on the shelf where it stands.
+        if (plan.needs().length > 0 && plan.outcome().peakK() >= plan.needs()[plan.needs().length - 1]) ways.add(say("try.lower_shelf"));
+        if (plan.fuel().wet()) ways.add(say("try.dry"));
         if (plan.fuel() != FurnaceFuel.CHARCOAL) ways.add(say("try.charcoal"));
         if (state.damper() != KilnScene.NO_DAMPER && state.damper() < KilnScene.WIDE_OPEN) ways.add(say("try.open"));
         if (state.chimney() < KilnBlockEntity.WORTH_BUILDING) ways.add(say("try.chimney"));

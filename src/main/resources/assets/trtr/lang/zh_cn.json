@@ -6575,5 +6575,7 @@
   "jade.trtr.drying_rack.wood.1": "木柴刚摊上，断面还深",
   "jade.trtr.drying_rack.wood.2": "木柴半干",
   "jade.trtr.drying_rack.wood.3": "木柴干透了，可以取下",
-  "trial.trtr.long": "火色够了（%s），可这一窑吃热太多，%s添满了也烧不透：烧着接着添，压风箱，或者少装些"
+  "trial.trtr.long": "火色够了（%s），可这一窑吃热太多，%s添满了也烧不透：烧着接着添，压风箱，或者少装些",
+  "screen.trtr.kiln.try.dry": "把木柴晾干",
+  "screen.trtr.kiln.try.lower_shelf": "把要大火的挪到下面那层"
 }

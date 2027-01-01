@@ -42,6 +42,8 @@ lang({'screen.trtr.kiln.' + key: value for key, value in {
     'done.cooling': ('已烧成。再等约 %s，砖就不怕裂', 'Fired. In about %s the bricks can come out without cracking'),
     'ready.endless': ('约 %s后到火候，往后烧多久就变多少', 'Up to heat in about %s; after that, the longer it burns the further it goes'),
     'bricks': ('砖', 'bricks'),
+    'try.dry': ('把木柴晾干', 'dry the firewood first'),
+    'try.lower_shelf': ('把要大火的挪到下面那层', 'move what needs the hotter fire to the lower shelf'),
     'try.charcoal': ('换木炭', 'burn charcoal'),
     'try.open': ('开大风门', 'open the damper'),
     'try.chimney': ('加烟囱', 'build up the chimney'),

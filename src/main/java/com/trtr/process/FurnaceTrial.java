@@ -39,6 +39,11 @@ public final class FurnaceTrial {
             return false;
         }
 
+        /** 窑膛的第 tier 层照这样一直烧下去也就 steadyK 度：有没有哪一件放在它那一层永远烧不到。 */
+        default boolean outOfReach(java.util.function.IntToDoubleFunction steadyK) {
+            return false;
+        }
+
         /** 里头还有没有此刻取出来会裂的东西。 */
         default boolean hot(FurnaceModel furnace) {
             return furnace.temperature() > safeK();
@@ -138,7 +143,9 @@ public final class FurnaceTrial {
             }
         }
         if (missing > 0) return new Plan(needs, State.SHORT, fuel, missing, with[missing], coolNow);
-        State state = with[room].peakK < need ? State.TOO_COOL : charge.starved(setup.params) ? State.NO_AIR : with[room].overshot ? State.TOO_HOT : State.LONG;
+        double blast = setup.tending == Tending.BLOWN ? FurnaceModel.STROKE_MOL / FurnaceModel.BLAST_PER_PUMP : 0;
+        State state = with[room].peakK < need ? State.TOO_COOL : charge.starved(setup.params) ? State.NO_AIR
+                : charge.outOfReach(tier -> setup.params.targetK(fuel, blast, tier)) ? State.TOO_COOL : with[room].overshot ? State.TOO_HOT : State.LONG;
         if (state == State.TOO_COOL && best != null) {
             FurnaceModel cold = now.copy();
             cold.fuelBed().keySet().stream().toList().forEach(kind -> cold.setFuel(kind, 0));

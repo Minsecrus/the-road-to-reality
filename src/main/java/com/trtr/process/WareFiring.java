@@ -256,6 +256,15 @@ public final class WareFiring<W> {
         }
 
         @Override
+        public boolean outOfReach(java.util.function.IntToDoubleFunction steadyK) {
+            for (int slot = 0; slot < goals.size(); slot++) {
+                Goal goal = goals.get(slot);
+                if (goal != null && steadyK.applyAsDouble(tiers.applyAsInt(slot)) < goal.needK) return true;
+            }
+            return false;
+        }
+
+        @Override
         public boolean hot(FurnaceModel furnace) {
             for (int slot = 0; slot < now.size(); slot++) {
                 if (now.get(slot) != null && furnace.temperature(tiers.applyAsInt(slot)) > rules.shockK(now.get(slot).ware)) return true;
