@@ -6835,5 +6835,8 @@
   "sense.trtr.machine.unmagnetised": "fast enough, yet no current: a short has wiped the magnetism out of the iron; touch it with a dry cell",
   "message.trtr.insulation.needs_wire": "rewind it with %s lengths of wire",
   "message.trtr.insulation.rewound": "Rewound",
-  "message.trtr.flywheel.hums": "The flywheel turns far too fast: its rim hums with the strain and will soon fly apart"
+  "message.trtr.flywheel.hums": "The flywheel turns far too fast: its rim hums with the strain and will soon fly apart",
+  "message.trtr.boiler.blown": "a fan blows under the grate and the fire burns harder than the chimney could draw it",
+  "showcase.trtr.rig.black_start": "A station that lives on its own current",
+  "showcase.trtr.rig.black_start.hint": "The boiler is fed by a pump that runs on the very current the station makes\nEach branch has a load switch: the pump and the lamp at the left are first grade, the homes second, the furnace third, and the flywheel set at the far right runs on spare power only\nThrow the lever by the clutch and the alternator is let go: everything is dark but the lamp on the flywheel, which burns for some minutes more\nThrow it back and see which branch returns first and how long each one waits\nShould the boiler have run dry, close the knife switch at the left so that the battery fills it, open it again and light the fire\nOpen a load switch to change who goes first"
 }

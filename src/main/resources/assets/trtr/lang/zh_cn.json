@@ -6835,5 +6835,8 @@
   "sense.trtr.machine.unmagnetised": "转得够快，可是没有电：剩磁让短路洗掉了，拿干电池碰一下",
   "message.trtr.insulation.needs_wire": "拿 %s 段导线重绕",
   "message.trtr.insulation.rewound": "重绕好了",
-  "message.trtr.flywheel.hums": "飞轮转得太快，轮缘绷得嗡嗡响，再快要崩"
+  "message.trtr.flywheel.hums": "飞轮转得太快，轮缘绷得嗡嗡响，再快要崩",
+  "message.trtr.boiler.blown": "风机吹着炉排，火烧得比靠烟囱旺",
+  "showcase.trtr.rig.black_start": "自己养活自己的电厂",
+  "showcase.trtr.rig.black_start.hint": "锅炉的给水泵用的就是这座电厂自己发的电\n每一路前头一只减载开关：水泵和左边那盏灯是一级，住家二级，电炉三级，最右边是有富余才开的飞轮机组\n扳下离合器边上的拉杆，发电机脱开，全黑，只剩飞轮带着的那盏灯还亮几分钟；扳回去，看哪一路先回来、各等多久\n锅炉要是烧干了，合上左边的闸刀，蓄电池带着水泵先把水灌进去，再拉开闸刀、点火\n点开减载开关可以改谁先让"
 }

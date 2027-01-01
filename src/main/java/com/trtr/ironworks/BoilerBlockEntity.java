@@ -285,9 +285,10 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         if (feedPump) {
             return Component.empty().append(plainStatus()).append(" · ").append(Component.translatable(
                     pumping && badWater ? "message.trtr.boiler.not_feed_water"
-                            : pumping ? "message.trtr.boiler.feed_on" : "message.trtr.boiler.feed_off"));
+                            : pumping ? "message.trtr.boiler.feed_on" : "message.trtr.boiler.feed_off"))
+                    .append(boiler.blown() ? Component.literal(" · ").append(Component.translatable("message.trtr.boiler.blown")) : Component.empty());
         }
-        return plainStatus();
+        return boiler.blown() ? Component.empty().append(plainStatus()).append(" · ").append(Component.translatable("message.trtr.boiler.blown")) : plainStatus();
     }
 
     private Component plainStatus() {

@@ -78,6 +78,8 @@ final class ControlRigs {
         add(Hall.AUTOMATION, "level_by_wire", 11, 5, ControlRigs::levelByWire);
         // Three motors behind three fuses, a main breaker behind them all, and the wall that watches them.
         add(Hall.AUTOMATION, "control_room", 15, 7, ControlRigs::controlRoom);
+        // A station that lives on its own current, and what it takes to bring it back.
+        add(Hall.ELECTRIC, "black_start", 15, 8, ControlRigs::blackStart);
         // The same works run by a program card: charge, heat, hold, cool, over again, with nobody at it.
         add(Hall.AUTOMATION, "unattended_batch", 12, 7, rig -> {
             works(rig, "programmable_controller");
@@ -98,6 +100,76 @@ final class ControlRigs {
             rig.set(6, 2, 4, "minecraft:hopper[facing=west]");
             rig.supply(new ItemStack(ControlModule.PROGRAMMABLE_CONTROLLER.get()), new ItemStack(ControlModule.PROGRAM_CARD.get(), 2));
         });
+    }
+
+    /**
+     * Boiler, engine, flywheel, clutch and alternator in a row; the feed pump hangs on the station's own bar, with a battery and a second motor
+     * on its shaft for when that bar is dead. Town side, each behind a load switch: a lamp to the last, the homes behind a meter, a furnace that
+     * goes early, and a flywheel set that only runs on spare power and keeps one lamp alight when everything else has gone.
+     */
+    private static void blackStart(Rig rig) {
+        rig.spring(2, -1, 3); // a puddle is soon drunk up: a boiler of this size takes half a hundred litres every second
+        rig.set(2, 0, 3, "pump[facing=up]");
+        rig.set(2, 1, 3, "iron_boiler");
+        for (String fitting : new String[] {"safety_valve", "pressure_gauge", "water_gauge"}) rig.use(2, 1, 3, rig.stack(fitting), Direction.UP);
+        com.trtr.ironworks.BoilerBlockEntity boiler = rig.be(2, 1, 3);
+        boiler.addWater(Solution.water(10_000));
+        for (int i = 0; i < 10; i++) rig.use(2, 1, 3, new ItemStack(net.minecraft.world.item.Items.COAL), Direction.UP);
+        rig.use(2, 1, 3, new ItemStack(net.minecraft.world.item.Items.TORCH), Direction.UP);
+        ItemStack coal = new ItemStack(net.minecraft.world.item.Items.COAL, 64);
+        rig.hopper(2, 2, 3, "down", coal, coal.copy(), coal.copy(), coal.copy(), coal.copy());
+        for (int x = 3; x <= 5; x++) rig.set(x, 0, 3, "minecraft:bricks");
+        rig.set(3, 1, 3, "high_pressure_engine[facing=north]");
+        rig.use(3, 1, 3, rig.stack("centrifugal_governor"), Direction.UP);
+        rig.set(4, 1, 3, "flywheel[axis=x]");
+        rig.set(5, 1, 3, "clutch[axis=x]");
+        rig.set(5, 0, 2, "minecraft:bricks");
+        rig.set(5, 1, 2, "minecraft:bricks");
+        rig.set(5, 2, 2, "minecraft:lever[face=floor,facing=south]"); // thrown, it lets go of the alternator: dark at a stroke
+        rig.set(6, 1, 3, "alternator[facing=east]");
+
+        // The pump's shaft: geared down five times, turned by the station's own current or by the battery.
+        rig.set(2, 0, 4, "gearbox[axis=z,ratio=5]");
+        rig.set(3, 0, 4, "induction_motor[facing=west]");
+        rig.set(1, 0, 4, "electric_motor[facing=east]");
+        rig.wire(1, 0, 5, "knife_switch");
+        ((com.trtr.electric.ConductorBlockEntity) rig.be(1, 0, 5)).toggle();
+        rig.set(1, 0, 6, "lead_acid_battery");
+        com.trtr.electric.BatteryBlockEntity battery = rig.be(1, 0, 6);
+        battery.fill();
+        battery.setStoredJoules(battery.capacityJoules());
+        rig.wire(4, 0, 4, "busbar");
+        rig.wire(6, 0, 4, "busbar");
+        branch(rig, 5, "south", com.trtr.process.LoadShedding.Grade.FIRST);
+
+        for (int x = 6; x <= 14; x++) rig.wire(x, 0, 3, "busbar");
+        branch(rig, 8, "east", com.trtr.process.LoadShedding.Grade.FIRST);
+        rig.set(8, 0, 5, "incandescent_lamp");
+        branch(rig, 10, "east", com.trtr.process.LoadShedding.Grade.SECOND);
+        rig.wire(10, 0, 5, "energy_meter");
+        rig.set(10, 0, 6, "incandescent_lamp");
+        branch(rig, 12, "east", com.trtr.process.LoadShedding.Grade.THIRD);
+        rig.set(12, 0, 5, "resistance_furnace");
+        ElectricFurnaceBlockEntity furnace = rig.be(12, 0, 5);
+        furnace.setSetpoint(ElectricHeat.RESISTANCE_MAX_K);
+        furnace.setOn(true);
+        branch(rig, 14, "east", com.trtr.process.LoadShedding.Grade.SPARE);
+        rig.set(14, 0, 5, "induction_motor[facing=south]");
+        rig.set(14, 0, 6, "gearbox[axis=z,ratio=3]");
+        rig.set(14, 1, 6, "flywheel[axis=y]");
+        rig.set(14, 0, 7, "dynamo[facing=south]");
+        rig.set(13, 0, 7, "incandescent_lamp");
+
+        rig.supply("load_switch", 2);
+        rig.supply("energy_meter", 1);
+        rig.supply("dry_cell", 2);
+        rig.supply("insulation_tester", 1);
+        rig.supply(coal.copy(), new ItemStack(net.minecraft.world.item.Items.TORCH, 4));
+    }
+
+    private static void branch(Rig rig, int x, String facing, com.trtr.process.LoadShedding.Grade grade) {
+        rig.set(x, 0, 4, "load_switch[facing=" + facing + "]");
+        ((com.trtr.control.LoadSwitchBlockEntity) rig.be(x, 0, 4)).grade(grade);
     }
 
     /**
