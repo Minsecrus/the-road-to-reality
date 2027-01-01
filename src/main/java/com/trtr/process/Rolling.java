@@ -50,7 +50,10 @@ public final class Rolling {
         }
     }
 
-    public enum Refusal { NONE, TOO_COLD, TOO_FEW, SLAGGY, PIPED, NO_ROLLS }
+    /** 孔型车深了一成半，辊就薄得不能再车了。 */
+    public static final double ROLL_ALLOWANCE = 0.15;
+
+    public enum Refusal { NONE, TOO_COLD, TOO_FEW, SLAGGY, PIPED, NO_ROLLS, WORN_ROLLS }
 
     /** pipe：坯料里的缩管占体积的百分之几。轧型钢时从那里劈开成两片，板和管轧得成，夹着一层。 */
     public static Refusal check(Product product, int bars, double temperatureK, double slagPercent, double pipe, int rolls) {

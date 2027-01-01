@@ -7,7 +7,9 @@ import com.trtr.TRTRItems;
 import com.trtr.block.FacingShapes;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.life.LifeBlocks;
+import com.trtr.process.MechanicalPower;
 import com.trtr.process.MineAir;
+import com.trtr.process.Muscle;
 import com.trtr.rockbreak.DrillHoleBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -352,7 +354,7 @@ public final class MineBlocks {
                     player.displayClientMessage(Component.translatable("message.trtr.windlass_no_water"), true);
                 } else {
                     player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, com.trtr.fluid.WaterPails.filled(stack, drawn)));
-                    turn(level, pos, player);
+                    turn(level, pos, player, com.trtr.component.Weights.kg(player.getItemInHand(hand)), pos.getY() - water.getY());
                 }
             }
             return itemDone(level);
@@ -369,19 +371,22 @@ public final class MineBlocks {
                     return InteractionResult.CONSUME;
                 }
                 int lifted = 0;
+                double kg = 0;
                 for (int slot = 0; slot < source.getSlots() && lifted < ITEMS_PER_TURN; slot++) {
                     ItemStack taken = source.extractItem(slot, ITEMS_PER_TURN - lifted, false);
                     if (taken.isEmpty()) continue;
                     lifted += taken.getCount();
+                    kg += com.trtr.component.Weights.kg(taken);
                     KnappingMenu.give(player, taken);
                 }
-                if (lifted > 0) turn(level, pos, player);
+                if (lifted > 0) turn(level, pos, player, kg, pos.getY() - bottom.getY());
             }
             return done(level);
         }
 
-        private static void turn(Level level, BlockPos pos, Player player) {
-            player.causeFoodExhaustion(0.5F);
+        /** 摇上来一趟：吊桶和货的重量乘井深。 */
+        private static void turn(Level level, BlockPos pos, Player player, double kg, int depth) {
+            player.causeFoodExhaustion(Muscle.exhaustion(Muscle.hoisting(MechanicalPower.HOIST_BUCKET_KG + kg, depth, MechanicalPower.HOIST_EFFICIENCY), Muscle.Limb.ARMS));
             level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 0.7F);
         }
     }

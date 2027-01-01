@@ -634,6 +634,7 @@ final class MidRigs {
                 int x = 3 + 2 * index;
                 rig.set(x - 1, 0, 2, "iron_shaft[axis=x]");
                 rig.set(x, 0, 2, "gearbox");
+                rig.bearing(x, 0, 2);
                 rig.set(x, 0, 3, tools[index] + "[facing=north]");
             }
             rig.set(1, 0, 4, "treadle_lathe[facing=north]");

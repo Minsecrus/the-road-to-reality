@@ -4,11 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.fit.Parts;
+import com.trtr.forge.Workpieces;
 import com.trtr.knowledge.Milestones;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.MachineTools;
 import com.trtr.process.MachineTools.Tool;
 import com.trtr.process.MechanicalPower;
+import com.trtr.process.Muscle;
+import com.trtr.process.Size;
+import com.trtr.process.Wear;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -49,6 +54,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     private Item wanted;
     private double progress;
     private long treadledUntil = Long.MIN_VALUE;
+    /** 刀刃钝了几成，丝杠的牙磨松了多少微米；卸下来时写在那件东西上。 */
+    private double dull, worn;
 
     public MachineToolBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.MACHINE_TOOL_ENTITY.get(), pos, state);
@@ -65,6 +72,47 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     /** 做好的第一摞；没有返回空。 */
     public ItemStack output() {
         return made.isEmpty() ? ItemStack.EMPTY : made.getFirst();
+    }
+
+    /** 刀刃钝了几成。 */
+    public double dullness() {
+        return dull;
+    }
+
+    private ItemStack unscrewed() {
+        ItemStack out = screw;
+        if (!out.isEmpty() && worn >= 1) out = Parts.sized(out.copy(), Size.of(Parts.size(out).spare(), screwForm()));
+        screw = ItemStack.EMPTY;
+        worn = 0;
+        return out;
+    }
+
+    private ItemStack unclamped() {
+        ItemStack out = cutter;
+        if (!out.isEmpty()) Workpieces.setWear(out, dull);
+        cutter = ItemStack.EMPTY;
+        dull = 0;
+        return out;
+    }
+
+    /** 装着的丝杠此刻多不准，微米：做出来就有的，加上牙磨松的。 */
+    public double screwForm() {
+        return Parts.size(screw).form() + worn;
+    }
+
+    /** 没淬过火的软刀，刃早早就卷了。 */
+    private static final double SOFT = 10;
+
+    /** 切一秒：刀刃钝一点，丝杠的牙磨一点（床子的油也浇在丝杠上）。磨床的碳化硅砂轮磨光了就没了，磨粒混在磨下来的泥里。 */
+    private void wearTools() {
+        if (!cutter.isEmpty()) dull = Math.min(1, dull + (tool() == Tool.GRINDER || Workpieces.treatment(cutter).hardened() ? 1 : SOFT) / Wear.EDGE_SECONDS);
+        if (tool() == Tool.GRINDER && dull >= 1) {
+            cutter = ItemStack.EMPTY;
+            dull = 0;
+        }
+        if (!screw.isEmpty()) {
+            worn += 1e6 * Wear.rubbed(journal().coefficient(), Wear.pascals(Wear.COPPER), MachineTools.SCREW_PASCALS, MachineTools.SCREW_SPEED, com.trtr.chem.Heat.AMBIENT_K);
+        }
     }
 
     /** 装着的走刀丝杠；没有返回空。 */
@@ -94,11 +142,10 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
                 : MachineTools.Measuring.MICROMETER;
     }
 
-    /** 以 ratio 倍的额定转速切，这台机床是什么样子。没淬过火的软刀早早就钝了，切起来像快了一半。 */
+    /** 以 ratio 倍的额定转速切，这台机床是什么样子。钝刀子不是切是蹭，像快了一半。 */
     public MachineTools.Setup setup(double ratio) {
-        boolean dull = !cutter.isEmpty() && tool() != Tool.GRINDER && !com.trtr.forge.Workpieces.treatment(cutter).hardened();
-        return new MachineTools.Setup(tool(), screw.isEmpty() ? Double.NaN : com.trtr.fit.Parts.size(screw).form(),
-                (tool().humanPowered() ? 1 : ratio) * (dull ? 1.5 : 1), bearing() == null ? com.trtr.process.Fits.CLEARANCE : bearing().fit().play());
+        return new MachineTools.Setup(tool(), screw.isEmpty() ? Double.NaN : screwForm(),
+                (tool().humanPowered() ? 1 : ratio) * (1 + 0.5 * dull), bearing() == null ? com.trtr.process.Fits.CLEARANCE : bearing().fit().play());
     }
 
     /** 能走刀。 */
@@ -124,17 +171,19 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
                 && com.trtr.component.Compositions.of(stack).amountOf(com.trtr.chem.LateChemSubstances.SILICON_CARBIDE) >= WHEEL_GRIT_MOL;
     }
 
-    /** 切削速度的倍数：由刀具的钢决定，高速钢 ×3；磨床看有没有碳化硅砂轮。 */
+    /** 切削速度的倍数：由刀具的钢决定，高速钢 ×3；磨床看有没有碳化硅砂轮。刀越钝越快不起来，钝透了和不装刀一样。 */
     public double cuttingSpeed() {
-        if (tool() == Tool.GRINDER) return isGrit(cutter) ? CARBORUNDUM_SPEED : 1.0;
-        return cutter.isEmpty() ? 1.0 : com.trtr.chem.AlloySteel.cuttingSpeedFactor(com.trtr.component.Compositions.of(cutter));
+        double keen = tool() == Tool.GRINDER ? isGrit(cutter) ? CARBORUNDUM_SPEED : 1.0
+                : cutter.isEmpty() ? 1.0 : com.trtr.chem.AlloySteel.cuttingSpeedFactor(com.trtr.component.Compositions.of(cutter));
+        return 1 + (keen - 1) * (1 - dull);
     }
 
     /** 装刀（换下来的那把返回）；不是刀具返回 null。 */
     public ItemStack installCutter(ItemStack stack) {
         if (!isCutter(stack)) return null;
-        ItemStack old = cutter;
+        ItemStack old = unclamped();
         cutter = stack.split(1);
+        dull = Workpieces.wear(cutter);
         setChanged();
         return old;
     }
@@ -196,6 +245,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     protected void work(double ratio) {
         double speed = tool().humanPowered() ? (level.getGameTime() <= treadledUntil ? 1 : 0) : ratio;
         if (speed <= 0 || !canWork()) return;
+        wearTools();
         double[] step = MechanicalPower.advance(progress, speed * cuttingSpeed(), seconds());
         progress = step[0];
         for (int i = 0; i < (int) step[1] && canWork(); i++) {
@@ -214,9 +264,12 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         return MachineTools.SECONDS * (1 + measuring().time());
     }
 
-    /** 踩一下踏板。 */
-    public void treadle() {
-        treadledUntil = level.getGameTime() + MachineTools.TREADLE_HOLD_SECONDS * 20L;
+    /** 踩一下踏板。返回因此多转了几秒。 */
+    public double treadle() {
+        long now = level.getGameTime(), until = now + MachineTools.TREADLE_HOLD_SECONDS * 20L;
+        double added = (until - Math.max(now, treadledUntil)) / 20.0;
+        treadledUntil = until;
+        return added;
     }
 
     /** 放料；返回收下的件数。这台机床加工不了的东西不收。 */
@@ -234,7 +287,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     /** 装走刀的丝杠（换下来的那根返回）；不是丝杠返回 null。 */
     public ItemStack installScrew(ItemStack stack) {
         if (!IronworksModule.isScrew(stack)) return null;
-        ItemStack old = screw;
+        ItemStack old = unscrewed();
         screw = stack.split(1);
         setChanged();
         return old;
@@ -276,7 +329,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         boolean work = IronworksModule.job(tool(), held, wanted) != null;
         ItemStack old = installCutter(held);
         if (old == null && !(work && !better(held, measure))) old = installMeasure(held);
-        if (old == null && !(work && !better(held, screw))) old = installScrew(held);
+        if (old == null && !(work && !screw.isEmpty() && Parts.size(held).form() >= screwForm())) old = installScrew(held);
         if (old != null) {
             if (!old.isEmpty()) KnappingMenu.give(player, old);
         } else if (insert(held) == 0) {
@@ -295,11 +348,14 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
             List<IronworksModule.Job> jobs = IronworksModule.jobs(tool(), input);
             int now = jobs.indexOf(IronworksModule.job(tool(), input, wanted));
             if (jobs.size() > 1) choose(jobs.get((now + 1) % jobs.size()).part());
+        } else if (player.isShiftKeyDown() && !cutter.isEmpty()) {
+            KnappingMenu.give(player, unclamped());
+            setChanged();
         } else if (!made.isEmpty() || !chips.isEmpty() && !canWork()) {
             while (!made.isEmpty()) KnappingMenu.give(player, takeOutput());
             takeChips().forEach(stack -> KnappingMenu.give(player, stack));
         } else if (tool().humanPowered() && canWork()) {
-            treadle();
+            player.causeFoodExhaustion(Muscle.exhaustion(Muscle.TREADING * treadle(), Muscle.Limb.LEGS));
         } else if (!input.isEmpty()) {
             KnappingMenu.give(player, input);
             input = ItemStack.EMPTY;
@@ -323,8 +379,10 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         }
         int count = made.stream().mapToInt(ItemStack::getCount).sum();
         Item part = partOf(input);
-        return Component.translatable("message.trtr.machine_tool.status", finish, part == null ? Component.translatable("message.trtr.machine_tool.nothing") : part.getDescription(),
-                input.getCount(), count, (int) Math.round(100 * progress / seconds())).append(bearingNote());
+        net.minecraft.network.chat.MutableComponent line = Component.translatable("message.trtr.machine_tool.status", finish, part == null ? Component.translatable("message.trtr.machine_tool.nothing") : part.getDescription(),
+                input.getCount(), count, (int) Math.round(100 * progress / seconds()));
+        if (dull >= 0.5) line.append(" · ").append(Component.translatable("message.trtr.machine_tool." + (tool() == Tool.GRINDER ? "wheel_worn" : "blunt")));
+        return line.append(bearingNote());
     }
 
     @Override
@@ -332,14 +390,12 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         drop(input);
         made.forEach(this::drop);
         made.clear();
-        drop(screw);
-        drop(cutter);
+        drop(unscrewed());
+        drop(unclamped());
         drop(measure);
         takeChips().forEach(this::drop);
         measure = ItemStack.EMPTY;
-        cutter = ItemStack.EMPTY;
         input = ItemStack.EMPTY;
-        screw = ItemStack.EMPTY;
     }
 
     @Override
@@ -354,6 +410,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         if (!screw.isEmpty()) tag.put("screw", screw.save(registries));
         if (!cutter.isEmpty()) tag.put("cutter", cutter.save(registries));
         tag.putDouble("progress", progress);
+        tag.putDouble("dull", dull);
+        tag.putDouble("screw_worn", worn);
         ListTag tray = new ListTag();
         chips.forEach(stack -> tray.add(stack.save(registries)));
         tag.put("chips", tray);
@@ -372,6 +430,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         screw = tag.contains("screw") ? ItemStack.parseOptional(registries, tag.getCompound("screw")) : ItemStack.EMPTY;
         cutter = tag.contains("cutter") ? ItemStack.parseOptional(registries, tag.getCompound("cutter")) : ItemStack.EMPTY;
         progress = tag.getDouble("progress");
+        dull = tag.getDouble("dull");
+        worn = tag.getDouble("screw_worn");
         chips.clear();
         for (Tag stack : tag.getList("chips", Tag.TAG_COMPOUND)) ItemStack.parse(registries, stack).ifPresent(chips::add);
     }

@@ -68,6 +68,6 @@ class SteelAndGlazeTest {
         assertFalse(SteelCasting.centre(30).voids() > 0);
         assertTrue(SteelCasting.centre(100).voids() > Soundness.SOUND);
         int soft = DieForging.DIE_LIFE / DieForging.wear(3, 1400, 4.5), hardened = DieForging.DIE_LIFE / DieForging.wear(3, 1400, 6.5);
-        assertTrue(soft > 10 && soft < 60 && hardened > 4 * soft && DieForging.joules(3, 1400) / DieForging.WATTS < 60, "a soft die lasts " + soft + ", a hard one " + hardened);
+        assertTrue(soft > 10 && soft < 60 && hardened > 3 * soft && DieForging.joules(3, 1400) / DieForging.WATTS < 60, "a soft die lasts " + soft + ", a hard one " + hardened);
     }
 }

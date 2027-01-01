@@ -73,6 +73,12 @@ public class VacuumPumpBlockEntity extends MechanicalBlockEntity implements Item
         return ratio > 0 && demandWatts() > 0;
     }
 
+    /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
+    @Override
+    protected boolean leaks() {
+        return true;
+    }
+
     @Override
     protected void work(double ratio) {
         if (ratio <= 0 || demandWatts() <= 0) return;

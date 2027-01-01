@@ -20,6 +20,9 @@ final class ShaftLayout<K, N extends PowerNode> {
     /** 每个节点属于第几根轴；它自己的转速是这根轴基准转速的几倍。 */
     final int[] shaft;
     final double[] gear;
+    /** 从每根轴的第一个节点走出去的树：先后次序，和每个节点是从哪个节点走到的（头一个是 −1）。扭矩沿着它一段段传过去。 */
+    final int[] order;
+    final int[] parent;
     final int shafts;
     /** 每根轴上最快的那段是基准的几倍。 */
     final double[] fastest;
@@ -40,7 +43,11 @@ final class ShaftLayout<K, N extends PowerNode> {
         }
         shaft = new int[keys.size()];
         gear = new double[keys.size()];
+        order = new int[keys.size()];
+        parent = new int[keys.size()];
+        int walked = 0;
         Arrays.fill(shaft, -1);
+        Arrays.fill(parent, -1);
         List<Double> top = new ArrayList<>();
         List<Boolean> stuck = new ArrayList<>();
         for (int seed = 0; seed < shaft.length; seed++) {
@@ -54,6 +61,7 @@ final class ShaftLayout<K, N extends PowerNode> {
             queue.add(seed);
             while (!queue.isEmpty()) {
                 int at = queue.poll();
+                order[walked++] = at;
                 K key = keys.get(at);
                 for (Map.Entry<K, E> link : graph.links(key).entrySet()) {
                     int next = index.get(link.getKey());
@@ -66,6 +74,7 @@ final class ShaftLayout<K, N extends PowerNode> {
                     if (shaft[next] < 0) {
                         shaft[next] = id;
                         gear[next] = turns;
+                        parent[next] = at;
                         highest = Math.max(highest, turns);
                         queue.add(next);
                     } else if (Math.abs(turns / gear[next] - 1) > 1e-6) {

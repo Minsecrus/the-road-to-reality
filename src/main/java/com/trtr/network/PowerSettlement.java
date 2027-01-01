@@ -71,9 +71,10 @@ public final class PowerSettlement {
      * @param ratio  转速比额定转速
      * @param torque 它给出或吃掉的扭矩，N·m；停着时是它正在顶的、或要顶过它的那么大。只传动的和没活干的为 0，
      *               关了油汽、反过来拖着轴的动力源为负
+     * @param twist  拧着它的扭矩，N·m：它和两边的部件之间传得最大的那一处。停着时是动力源顶出来的那一份
      */
-    public record Result(Line line, double gear, double speed, double ratio, double torque) {
-        public static final Result IDLE = new Result(Line.REST, 1, 0, 0, 0);
+    public record Result(Line line, double gear, double speed, double ratio, double torque, double twist) {
+        public static final Result IDLE = new Result(Line.REST, 1, 0, 0, 0, 0);
 
         /** 不经网络，直接让一台机器按 ratio 倍的额定转速转一秒（测试用）。 */
         public static Result turning(double ratio) {
@@ -88,7 +89,7 @@ public final class PowerSettlement {
         /** 同上，轴上最多给得出 potential 瓦。 */
         public static Result turning(double ratio, double watts, double potential) {
             double speed = ratio * Shafting.LINE;
-            return new Result(new Line(watts, potential, watts, 0, 0, 0, 0, 1, 0, 2, false), 1, speed, ratio, watts / speed);
+            return new Result(new Line(watts, potential, watts, 0, 0, 0, 0, 1, 0, 2, false), 1, speed, ratio, watts / speed, watts / speed);
         }
 
         /** 它给出或吃掉的功率，W。 */
@@ -144,13 +145,15 @@ public final class PowerSettlement {
         Set<K> sources = new HashSet<>();
         int shafts = layout.shafts;
         double[] inertia = new double[shafts], momentum = new double[shafts], drag = new double[shafts], parts = new double[shafts];
+        double[] rubs = new double[count];
         for (int i = 0; i < count; i++) {
             N node = layout.nodes.get(i);
             int shaft = layout.shaft[i];
             double gear = layout.gear[i];
             inertia[shaft] += node.inertia() * gear * gear;
             momentum[shaft] += node.inertia() * gear * node.speed();
-            drag[shaft] += node.drag() * gear;
+            rubs[i] = node.drag() * gear;
+            drag[shaft] += rubs[i];
             parts[shaft]++;
             if (!works[i]) continue;
             drives[i] = node.drive();
@@ -226,14 +229,21 @@ public final class PowerSettlement {
         double[] given = new double[shafts], taken = new double[shafts], heat = new double[shafts], carried = new double[shafts];
         double[] after = new double[shafts], most = new double[shafts];
         double[] torque = new double[count];
-        for (int shaft = 0; shaft < shafts; shaft++) heat[shaft] = drag[shaft] * speed[shaft];
+        double[] net = new double[count]; // what each part puts into the shaft beside it, at the shaft's own speed
+        double[] leaning = new double[shafts]; // the part of the resting shaft's hold its sources really press against
+        for (int shaft = 0; shaft < shafts; shaft++) {
+            heat[shaft] = drag[shaft] * speed[shaft];
+            leaning[shaft] = layout.jammed[shaft] ? 0 : Math.min(1, push[shaft] / Math.max(1e-9, hold[shaft]));
+        }
         for (int i = 0; i < count; i++) {
             int shaft = layout.shaft[i];
             N node = layout.nodes.get(i);
             double own = speed[shaft] * layout.gear[i];
             after[shaft] += 0.5 * node.inertia() * own * own;
+            net[i] = speed[shaft] > 0 ? -rubs[i] - node.inertia() * layout.gear[i] * layout.gear[i] * (speed[shaft] - start[shaft]) : -rubs[i] * leaning[shaft];
             if (drives[i] != null) {
                 torque[i] = drives[i].at(own);
+                net[i] += layout.gear[i] * torque[i];
                 most[shaft] += peak(drives[i], node.ratedSpeed());
                 if (torque[i] >= 0) given[shaft] += torque[i] * own;
                 else heat[shaft] -= torque[i] * own; // an engine with its throttle shut drags on the shaft
@@ -242,6 +252,7 @@ public final class PowerSettlement {
                 double pull = loads[i].at(own) * (start[shaft] < firm[shaft] ? node.breakaway() : 1);
                 double useful = speed[shaft] > 0 ? pull * own : 0;
                 if (drives[i] == null) torque[i] = pull;
+                net[i] -= layout.gear[i] * pull / efficiency[i] * (speed[shaft] > 0 ? 1 : leaning[shaft] * (start[shaft] < firm[shaft] ? 1 : node.breakaway()));
                 taken[shaft] += useful;
                 heat[shaft] += useful * (1 / efficiency[i] - 1);
             }
@@ -253,6 +264,8 @@ public final class PowerSettlement {
             double force = belt.force(slip[i]);
             double from = force * belt.radiusA() * speed[belt.a()], to = force * belt.radiusB() * speed[belt.b()];
             rubbed[i] = from - to;
+            net[layout.belts.get(i).from()] -= force * belt.radiusA() * (force > 0 ? belt.leavingA() : 1);
+            net[layout.belts.get(i).to()] += force * belt.radiusB() * (force < 0 ? belt.leavingB() : 1);
             carried[belt.a()] -= from;
             carried[belt.b()] += to;
             if (force > 0) heat[belt.a()] += from * (belt.leavingA() - 1);
@@ -269,6 +282,7 @@ public final class PowerSettlement {
             double grip = belt.pull() * Math.min(belt.radiusA() * speed[belt.a()], belt.radiusB() * speed[belt.b()]);
             through[to] += Math.abs(brings) + Math.min(Math.max(0, most[from] - given[from]), Math.max(0, grip - Math.abs(brings)));
         }
+        double[] twist = twisting(layout, net);
         Line[] lines = new Line[shafts];
         for (int shaft = 0; shaft < shafts; shaft++) {
             // What meshing and stopping took out of the turning masses is heat too.
@@ -294,8 +308,25 @@ public final class PowerSettlement {
             N node = layout.nodes.get(i);
             if (!works[i] || graph.node(layout.keys.get(i)) != node) continue;
             double own = speed[layout.shaft[i]] * layout.gear[i];
-            node.settled(new Result(lines[layout.shaft[i]], layout.gear[i], own, own / node.ratedSpeed(), torque[i]));
+            node.settled(new Result(lines[layout.shaft[i]], layout.gear[i], own, own / node.ratedSpeed(), torque[i],
+                    layout.jammed[layout.shaft[i]] ? 0 : twist[i] / layout.gear[i]));
         }
+    }
+
+    /**
+     * 每个部件被拧着多大的劲，按基准转速算：从轴的末梢往回走，走到哪儿，那一处传着的就是它后面所有部件合起来差的那一份。
+     * 一圈绕回来的两条路分不清各担多少，都算在走到它的那一条上。
+     */
+    private static double[] twisting(ShaftLayout<?, ?> layout, double[] net) {
+        double[] carried = net.clone(), twist = new double[net.length];
+        for (int step = net.length - 1; step >= 0; step--) {
+            int at = layout.order[step], towards = layout.parent[at];
+            if (towards < 0) continue;
+            twist[at] = Math.max(twist[at], Math.abs(carried[at]));
+            twist[towards] = Math.max(twist[towards], Math.abs(carried[at]));
+            carried[towards] += carried[at];
+        }
+        return twist;
     }
 
     /** 这台动力源在它合用的转速上最多出多少功率：额定转速以下隔四分之一看一处，风小的风车合用的转速低。 */

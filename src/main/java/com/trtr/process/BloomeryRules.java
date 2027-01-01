@@ -51,7 +51,7 @@ public final class BloomeryRules {
     public static final double MANGANESE_TO_METAL_SHARE = 0.3;
     public static final double CARBON_PER_MANGANESE = 1.0;
 
-    /** 炉衬寿命（K·秒）：只有炉缸一格超温，按通用模型的四倍计。红砖在 1550 K 下撑 16 分钟。 */
+    /** 炉衬有多厚，mol：炉缸砌得厚，按通用模型的四倍计。红砖在 1550 K 下撑 16 分钟。 */
     public static final double LINING_CAPACITY = 4 * FurnaceParams.LINING_CAPACITY;
 
     // —— 煤气利用（CO 占 CO + CO2 + H2O 的份额低于此值，该步还原停止）——

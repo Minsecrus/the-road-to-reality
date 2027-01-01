@@ -5,9 +5,11 @@ import java.util.List;
 
 import com.trtr.TRTR;
 import com.trtr.TRTRComponents;
+import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.fit.Parts.Feature;
 import com.trtr.forge.ForgeComponents;
+import com.trtr.ironworks.IronworksModule;
 import com.trtr.knowledge.KnowledgeModule;
 import com.trtr.power.MechBlock;
 import com.trtr.process.Fits;
@@ -187,8 +189,8 @@ public final class Assembly {
         return Fits.running(now.journal(), Parts.size(seat).spare(), shake(parts, true) + Parts.size(seat).form());
     }
 
-    /** 轴瓦用过以后自己成了什么样：磨掉的、锉掉的都算在瓦上，它比轴软。 */
-    static List<ItemStack> used(List<ItemStack> parts, Fits.Bearing now) {
+    /** 轴瓦用过以后自己成了什么样：磨掉的、锉掉的都算在瓦上，它比轴软；瓦轻了多少，filings 里就多出多少屑。 */
+    static List<ItemStack> used(List<ItemStack> parts, Fits.Bearing now, List<ItemStack> filings) {
         Fits.Bearing start = fresh(parts, now.kelvin());
         Feature seat = seat(parts);
         List<ItemStack> out = new ArrayList<>();
@@ -200,7 +202,14 @@ public final class Assembly {
             Size was = Parts.size(part);
             double gone = now.fit().gap() - (Fits.CLEARANCE - now.journal() - fullest(parts, seat));
             double scored = Math.max(0, now.fit().form() - start.fit().form());
-            out.add(gone == 0 && scored == 0 ? part : Parts.sized(part.copy(), Size.of(was.spare() - gone, was.form() + scored)));
+            if (gone == 0 && scored == 0) {
+                out.add(part);
+                continue;
+            }
+            ItemStack worn = part.copy();
+            Mixture dust = Parts.shave(worn, gone);
+            if (dust.totalMoles() > 1e-6) filings.add(IronworksModule.chips(dust));
+            out.add(Parts.sized(worn, Size.of(was.spare() - gone, was.form() + scored)));
         }
         return out;
     }
@@ -211,7 +220,10 @@ public final class Assembly {
     static List<ItemStack> takenApart(Level level, BlockEntity machine, @Nullable Fits.Bearing now) {
         List<ItemStack> parts = parts(machine);
         if (parts.isEmpty()) return machine.getBlockState().getBlock() instanceof MechBlock ? standard(level, machine.getBlockState().getBlock().asItem()) : List.of();
-        return now == null ? parts : used(parts, now);
+        if (now == null) return parts;
+        List<ItemStack> filings = new ArrayList<>(), all = new ArrayList<>(used(parts, now, filings));
+        all.addAll(filings);
+        return all;
     }
 
     private static List<ItemStack> standard(Level level, Item machine) {

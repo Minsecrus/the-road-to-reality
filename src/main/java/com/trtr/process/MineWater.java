@@ -54,7 +54,17 @@ public final class MineWater {
 
     /** 斜井绞车一次拉一辆车，最远这么多格；功率同提升机（每 10 格高差 300 W）。 */
     public static final int INCLINE_REACH = 32;
-    public static final double INCLINE_SPEED = 0.3;
+    /** 斜井绞车的绳速，m/s：早年的矿山斜坡每秒一两米，绳鼓半径三十厘米、每分钟三十转正是这个数。 */
+    public static final double INCLINE_SPEED = 1;
+    /** 绳鼓、天轮和绳子自己吃掉两成。 */
+    public static final double DRUM_EFFICIENCY = 0.8;
+    /** 车轮在木轨、铁轨上滚的阻力，占重量的百分之二。 */
+    private static final double ROLLING = 0.02;
+
+    /** 绳子拉着 kg 重的车要多大劲，N；斜坡是四十五度的。 */
+    public static double ropePull(double kg, boolean slope) {
+        return kg * 9.81 * (slope ? Math.sqrt(0.5) * (1 + ROLLING) : ROLLING);
+    }
 
     /** 空压机：4 kW 每秒压 0.5 mol（约 7 atm，8 kJ/mol）；一只储气罐 200 mol（018 钢瓶）。 */
     public static final double AIR_COMPRESSOR_WATTS = 4000;
@@ -77,6 +87,8 @@ public final class MineWater {
     public static final int WELL_MAX_DEPTH = 64;
     /** 手打冲击钻：五下进一格。 */
     public static final double HAND_BORE_PER_STRIKE = 0.2;
+    /** 手打和机打一格费一样多的功，摊到一下上。 */
+    public static final double HAND_BORE_JOULES = WELL_SINK_WATTS * WELL_SINK_SECONDS * HAND_BORE_PER_STRIKE;
     /** 溶采：常温饱和卤水每桶水溶 6.16 mol NaCl（36 g/100 g）；一块岩盐 28 mol；每秒注 100 mB。 */
     public static final double BRINE_MOL_PER_BUCKET = 6.16;
     public static final double SALT_MOL_PER_BLOCK = 28;

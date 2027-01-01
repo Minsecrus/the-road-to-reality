@@ -43,7 +43,7 @@ import net.minecraft.world.phys.AABB;
  * 全部规则在 com.trtr.process 里，这里只保存状态并把结果落到世界上。
  */
 public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device, com.trtr.measure.Filled,
-        com.trtr.heat.WasteHeat.Taker {
+        com.trtr.heat.WasteHeat.Taker, Patching.Walled {
     public static final int STEP_TICKS = 20;
     /** 日晒蒸发 mB/秒。 */
     public static final double SOLAR_MB = 2;
@@ -271,6 +271,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
     }
 
     /** 此刻贴着液体的是什么：瓷剥了的搪瓷罐露着铁，釉裂了的陶罐会渗。 */
+    @Override
     public MaterialCompatibility.Material wall() {
         return com.trtr.clay.Glazing.wall(kind(), components());
     }
@@ -712,6 +713,17 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
                 server.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 1.6F);
             }
         }
+        setChanged();
+    }
+
+    @Override
+    public boolean drained() {
+        return solution.isEmpty();
+    }
+
+    @Override
+    public void mend(int points) {
+        integrity = Math.min(Corrosion.FULL_INTEGRITY, integrity + points);
         setChanged();
     }
 

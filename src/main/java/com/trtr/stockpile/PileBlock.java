@@ -59,6 +59,8 @@ public class PileBlock extends BaseEntityBlock {
     public static final int SHOVELFUL = 64;
     /** 翻一次堆翻动周围这么远。 */
     public static final int TURN_RADIUS = 1;
+    /** 翻一次：把两百公斤左右的料掀起三十厘米。 */
+    private static final float TURN_EXHAUSTION = com.trtr.process.Muscle.exhaustion(com.trtr.process.Muscle.hoisting(200, 0.3, 1), com.trtr.process.Muscle.Limb.ARMS);
     private static final VoxelShape[] SHAPES = new VoxelShape[StockpileRules.LAYERS + 1];
 
     static {
@@ -262,7 +264,7 @@ public class PileBlock extends BaseEntityBlock {
         }
         boolean burning = turn(server, pos);
         held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-        player.causeFoodExhaustion(0.5F);
+        player.causeFoodExhaustion(TURN_EXHAUSTION);
         level.playSound(null, pos, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 0.9F, 0.8F);
         player.displayClientMessage(Component.translatable(burning ? "message.trtr.bulk_pile_burning" : "message.trtr.bulk_pile_turned"), true);
     }

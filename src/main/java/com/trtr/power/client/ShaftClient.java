@@ -13,7 +13,9 @@ import com.trtr.power.PowerModule;
 import com.trtr.power.PulleyBlock;
 import com.trtr.power.PulleyBlockEntity;
 import com.trtr.power.ShaftBlock;
+import com.trtr.power.TransmissionBlockEntity;
 import com.trtr.power.WheelBlock;
+import com.trtr.process.Cam;
 import com.trtr.process.Shafting;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +56,7 @@ public final class ShaftClient {
     /** 每种齿比画多大的轮：大齿轮、小齿轮的直径，1/16 格；和生成脚本里的 GEARS 一致。 */
     private static final int[][] GEARS = {{8, 8}, {10, 7}, {10, 5}, {12, 7}, {12, 6}, {12, 5}};
     private static final ModelResourceLocation PULLEY = part("pulley_rotor"), CRANK = part("hand_crank_rotor"),
-            WHIM = part("animal_whim_rotor"), MILLSTONE = part("millstone_rotor");
+            WHIM = part("animal_whim_rotor"), MILLSTONE = part("millstone_rotor"), LOBE = part("camshaft_lobe");
     /** 牲口推的长杠和绞盘之间有一级大齿轮，杠比轴慢这么多；磨盘上有一级升速，比轴快这么多。只管画。 */
     private static final float WHIM_GEAR = 1 / 8F, MILLSTONE_GEAR = 4;
 
@@ -68,7 +70,7 @@ public final class ShaftClient {
 
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event) {
-        for (ModelResourceLocation model : List.of(PULLEY, CRANK, WHIM, MILLSTONE)) event.register(model);
+        for (ModelResourceLocation model : List.of(PULLEY, CRANK, WHIM, MILLSTONE, LOBE)) event.register(model);
         for (int[] pair : GEARS) for (int size : pair) event.register(wheel(size));
     }
 
@@ -85,6 +87,7 @@ public final class ShaftClient {
         @Override
         public void render(T entity, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
             BlockState state = entity.getBlockState();
+            if (entity instanceof TransmissionBlockEntity shaft && shaft.isCamshaft()) lobes(shaft, partialTick, pose, buffers, light);
             if (!state.hasProperty(RunningState.RUNNING) || !state.getValue(RunningState.RUNNING)) return;
             Block block = state.getBlock();
             float angle = entity.shownAngle(partialTick);
@@ -126,6 +129,26 @@ public final class ShaftClient {
                     case Z -> Axis.ZN.rotation(angle);
                 });
                 draw(Minecraft.getInstance().getBlockRenderer().getBlockModel(state.setValue(RunningState.RUNNING, false)), pose, buffers, light);
+            }
+            pose.popPose();
+        }
+
+        /** 一档升程的凸块露出来多高，格。 */
+        private static final double STICKS_OUT = 1.1 / 16;
+
+        /** 凸轮轴上的凸块：刻了几块、多高、楔在哪个方位，照实画；停着也看得见。 */
+        private static void lobes(TransmissionBlockEntity shaft, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+            Cam cam = shaft.cam();
+            pose.pushPose();
+            pose.translate(0.5, 0.5, 0.5);
+            pose.mulPose(along(shaft.getBlockState().getValue(ShaftBlock.AXIS), false));
+            pose.mulPose(Axis.YP.rotation(shaft.shownAngle(partialTick) + (float) (cam.turn() * 2 * Math.PI / Cam.PLACES)));
+            for (int i = 0; i < cam.lobes(); i++) {
+                pose.pushPose();
+                pose.mulPose(Axis.YP.rotation((float) (i * 2 * Math.PI / cam.lobes())));
+                pose.translate(0, 0, (cam.lift() - Cam.LIFTS) * STICKS_OUT);
+                draw(LOBE, pose, buffers, light);
+                pose.popPose();
             }
             pose.popPose();
         }

@@ -557,6 +557,7 @@ public final class IronworksModule {
                 if (input.is(com.trtr.steel.SteelModule.DIE_BLANK.get())) jobs.add(new Job(com.trtr.steel.SteelModule.FORGING_DIE.get(), MachineTools.DIE_KEPT));
             }
             case GRINDER -> {
+                if (isBlunt(input)) jobs.add(new Job(input.getItem(), MachineTools.FINISHING_KEPT));
                 if (input.is(STEEL_SHAFT.get())) jobs.add(new Job(BEARING.get(), MachineTools.BEARING_KEPT));
                 if (Workpieces.isPlate(input)) jobs.add(new Job(VALVE_GEAR.get(), MachineTools.VALVE_KEPT));
                 com.trtr.fit.Parts.Feature feature = com.trtr.fit.Parts.feature(input);
@@ -578,6 +579,7 @@ public final class IronworksModule {
     public static Machined machining(MachineTools.Tool tool, ItemStack input, @org.jetbrains.annotations.Nullable Item wanted, com.trtr.process.Size size) {
         Job job = job(tool, input, wanted);
         if (job == null) return Machined.NOTHING;
+        if (tool == MachineTools.Tool.GRINDER && isBlunt(input)) return sharpened(input);
         Item part = isScrew(new ItemStack(job.part())) && job.part() != CRUDE_LEAD_SCREW.get()
                 ? size.form() <= MachineTools.PRECISE_SCREW ? PRECISION_LEAD_SCREW.get() : LEAD_SCREW.get() : job.part();
         Machined made = cut(input, part, job.kept());
@@ -614,6 +616,20 @@ public final class IronworksModule {
         ItemStack piece = Compositions.ingot(part, made);
         Castings.with(piece, Castings.flaw(blank)); // the cutter goes round the holes, it does not fill them
         return new Machined(piece, List.of(chips(stock.minus(made))));
+    }
+
+    /** 钝了的车刀，磨床上磨一道就又快了。 */
+    public static boolean isBlunt(ItemStack stack) {
+        return com.trtr.forge.ToolKind.ofHead(stack) == com.trtr.forge.ToolKind.CHISEL && Workpieces.wear(stack) > 0;
+    }
+
+    /** 磨快一把刀：刃口让进去一点，还是那块钢、那样的热处理。 */
+    private static Machined sharpened(ItemStack blunt) {
+        ItemStack keen = blunt.copyWithCount(1);
+        Workpieces.setWear(keen, 0);
+        Mixture steel = Compositions.of(blunt);
+        Workpieces.setComposition(keen, steel.scaled(MachineTools.FINISHING_KEPT));
+        return new Machined(keen, List.of(chips(steel.minus(Compositions.of(keen)))));
     }
 
     /** 切下来的屑。 */

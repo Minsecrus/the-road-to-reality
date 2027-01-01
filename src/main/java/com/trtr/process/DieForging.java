@@ -30,11 +30,11 @@ public final class DieForging {
     public static final int DIE_LIFE = 10_000;
 
     /**
-     * 锻一件磨掉模多少点：料越多、越冷磨得越快；模越硬磨得越慢，硬度一级差一倍半还多。没淬火的碳钢模锻几十件就塌角，
+     * 锻一件磨掉模多少点：料越多、越冷磨得越快；模越硬磨得越慢，硬一级少磨一半（{@link Wear}）。没淬火的碳钢模锻几十件就塌角，
      * 淬硬的一两百件，合金钢淬硬的再翻番。真的锻模能锻几千上万件，照游戏里的用量压缩。
      */
     public static int wear(int bars, double temperatureK, double dieHardness) {
-        return (int) Math.ceil(DIE_LIFE / 120.0 * Math.sqrt(bars) * Math.sqrt(flowStress(temperatureK) / 60) * Math.pow(2.5, 5.5 - dieHardness));
+        return (int) Math.ceil(DIE_LIFE / 120.0 * Math.sqrt(bars) * Math.sqrt(flowStress(temperatureK) / 60) * Wear.pascals(5.5) / Wear.pascals(dieHardness));
     }
 
     private DieForging() {}

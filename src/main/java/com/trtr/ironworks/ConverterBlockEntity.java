@@ -321,15 +321,43 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         return BlastFurnaceRules.ironMol(mixture) > 0 ? 0 : mixture.amountOf(TRTRSubstances.CALCIUM_OXIDE);
     }
 
+    /** 补炉的砖：酸性炉用硅砖，碱性炉用白云石砖。 */
+    private boolean isLiningBrick(ItemStack held) {
+        return held.is(lining() == Cell.Lining.BASIC ? IronworksModule.DOLOMITE_BRICK.get() : IronworksModule.SILICA_BRICK.get());
+    }
+
+    /** 空炉子，凉着，把吃薄的地方一块块补上。补多少看砖有多重（硅石、白云石都按 60 g 一 mol 砖算）。返回用掉几块。 */
+    private int patch(ItemStack bricks) {
+        double each = com.trtr.component.Weights.kgEach(bricks) * 1000 / 60;
+        int used = 0;
+        while (used < bricks.getCount() && liningWear > 0.5 * each) {
+            liningWear = Math.max(0, liningWear - each);
+            used++;
+        }
+        return used;
+    }
+
     @Override
     public boolean wants(ItemStack held) {
-        return held.is(IronworksModule.SAMPLING_SPOON.get()) || held.is(IronworksModule.SPIEGELEISEN.get()) || limeMol(held) > 0
+        return isLiningBrick(held) || held.is(IronworksModule.SAMPLING_SPOON.get()) || held.is(IronworksModule.SPIEGELEISEN.get()) || limeMol(held) > 0
                 || held.is(IronworksModule.PIG_IRON_ITEM.get()) || IronworksModule.isCoke(held);
     }
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
         if (frozen) {
+            player.displayClientMessage(status(), true);
+            return;
+        }
+        if (isLiningBrick(held)) {
+            if (hasCharge() || blowing()) {
+                player.displayClientMessage(Component.translatable("message.trtr.converter.patch_empty"), true);
+                return;
+            }
+            int used = patch(held);
+            held.consume(used, player);
+            if (used > 0) level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.STONE_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.9F);
+            setChanged();
             player.displayClientMessage(status(), true);
             return;
         }
