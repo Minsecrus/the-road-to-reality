@@ -371,7 +371,7 @@ public final class FurnaceModel {
             burn(params, draught, blast);
         }
         // 4-5 chemistry and phase separation
-        react(params, temperature, open);
+        react(params, temperature, open, true);
         // 6 lining
         if (temperature > params.ratingK()) {
             liningWear += temperature - params.ratingK();
@@ -446,8 +446,31 @@ public final class FurnaceModel {
         if (on) finishPiece();
     }
 
-    /** 第 4、5 步单独做一次：给定温度下进空气、反应到稳态、排走气体。算例和配方查看器用它看"这个温度下一秒会怎样"。 */
+    /** 第 4、5 步单独做一次：给定温度下进空气、反应到稳态、排走气体，温度由外面保着。算例和配方查看器用它看"这个温度下一秒会怎样"。 */
     public void react(FurnaceParams params, double temperature, boolean open) {
+        react(params, temperature, open, false);
+    }
+
+    /** 炉料反应时从炉子里取热、往炉子里放热。 */
+    private final class Hearth implements com.trtr.chem.ReactionRegistry.HeatStore {
+        @Override
+        public double kelvin() {
+            return temperature;
+        }
+
+        @Override
+        public double above(double floorK) {
+            return Math.max(0, heat() - capacity() * floorK - fused(floorK));
+        }
+
+        @Override
+        public void react(Mixture now, double joules) {
+            contents = now.withoutGases();
+            temperature = solve(heat() - joules, 0);
+        }
+    }
+
+    private void react(FurnaceParams params, double temperature, boolean open, boolean ownHeat) {
         double oxygen = params.chargeOxygenMol(open);
         atmosphere = oxygen > 0 ? Atmosphere.OXIDIZING
                 : lit && params.smothered() || contents.contains(TRTRSubstances.CARBON) || contents.contains(TRTRSubstances.CARBON_MONOXIDE)
@@ -457,14 +480,15 @@ public final class FurnaceModel {
             if (oxygen > 0 && !hot.isEmpty()) {
                 hot = hot.plus(TRTRSubstances.OXYGEN, oxygen);
             }
-            Mixture settled = params.reactions().settle(hot);
+            Mixture settled = ownHeat && !hot.isEmpty() ? params.reactions().settle(hot, new Hearth()) : params.reactions().settle(hot);
+            double kelvin = ownHeat ? this.temperature : temperature;
             if (params.sealed()) {
                 contents = settled;
-                offGas = Mixture.empty(temperature);
+                offGas = Mixture.empty(kelvin);
             } else {
                 Mixture spent = settled.filter(substance -> substance != TRTRSubstances.OXYGEN);
                 contents = spent.withoutGases();
-                offGas = spent.filter(substance -> substance.phaseAt(temperature) == Substance.Phase.GAS);
+                offGas = spent.filter(substance -> substance.phaseAt(kelvin) == Substance.Phase.GAS);
             }
         }
     }

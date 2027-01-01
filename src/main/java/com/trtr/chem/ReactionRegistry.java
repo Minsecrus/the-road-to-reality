@@ -35,6 +35,42 @@ public final class ReactionRegistry {
         return current;
     }
 
+    /** 反应从哪里取热、把热放到哪里去：炉子自己就是一个。 */
+    public interface HeatStore {
+        double kelvin();
+
+        /** 降到 floorK 以前拿得出多少焦耳。 */
+        double above(double floorK);
+
+        /** 料变成了 now，吸走 joules（放热是负的）；此后的温度由它重算。 */
+        void react(Mixture now, double joules);
+    }
+
+    /**
+     * 同 {@link #settle(Mixture)}，但吸热的反应要从 store 里取热：热只够转化一部分，就只走那么多，温度停在反应起头的那一点上；
+     * 放热的反应把热还给它。石灰岩分解、矿石还原因此会把炉温拖住一阵。
+     */
+    public Mixture settle(Mixture mixture, HeatStore store) {
+        Mixture current = mixture;
+        for (int i = 0; i < MAX_ITERATIONS; i++) {
+            Reaction.Result next = null;
+            for (Reaction reaction : reactions) {
+                if (!reaction.applicableTo(current)) continue;
+                double absorbs = reaction.absorbsJoules(), spare = absorbs <= 0 ? 0 : store.above(reaction.condition().minTempK());
+                if (absorbs > 0 && spare <= 1e-6) continue; // as hot as it has to be, but no heat to go on with
+                Reaction.Result full = reaction.solve(current);
+                if (!full.occurred()) continue;
+                double wanted = absorbs * full.extent();
+                next = wanted <= spare || absorbs <= 0 ? full : full.partial(current, spare / wanted);
+                store.react(next.output(), absorbs * next.extent());
+                break;
+            }
+            if (next == null) break;
+            current = next.output().atTemperature(store.kelvin());
+        }
+        return current;
+    }
+
     /** 找到第一个可发生的反应并求解（确定性：注册顺序即优先级）。 */
     public Optional<Reaction.Result> tick(Mixture mixture) {
         for (Reaction reaction : reactions) {
