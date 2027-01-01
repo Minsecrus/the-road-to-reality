@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 泵的方块实体：机械负载。扬程取最近一次泵送的高差。
  * 它是机械网络（docs/018）的节点：进、出液两面以外的四面都能接轴，每秒结算时网络把转速比额定转速交给 {@link #supplied}。
  */
-public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implements PowerConsumer {
+public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implements PowerConsumer, com.trtr.measure.Measured {
     public static final double WATTS_PER_STAGE = 200;
     public static final int BLOCKS_PER_STAGE = 8;
     private static final int SUPPLY_TIMEOUT_TICKS = 40;
@@ -125,5 +125,18 @@ public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implem
 
     void noteHead(int head) {
         this.head = Math.max(0, head);
+    }
+
+    /** 测点：出水口的压力就是它顶着的那柱水，一格一米；进水口没有压力。 */
+    @Override
+    public java.util.Set<com.trtr.measure.Quantity> quantities(net.minecraft.core.Direction side) {
+        return java.util.Set.of(com.trtr.measure.Quantity.PRESSURE);
+    }
+
+    @Override
+    public double measure(com.trtr.measure.Quantity quantity, net.minecraft.core.Direction side) {
+        if (quantity != com.trtr.measure.Quantity.PRESSURE) return Double.NaN;
+        boolean outlet = side == null || side == getBlockState().getValue(PumpBlock.FACING);
+        return outlet && activeRatio() > 0 ? 9.80665 * head : 0;
     }
 }

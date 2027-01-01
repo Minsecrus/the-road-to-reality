@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "RCD",
+    "W W"
+  ],
+  "key": {
+    "A": {
+      "item": "trtr:ammeter"
+    },
+    "R": {
+      "item": "trtr:resistor"
+    },
+    "C": {
+      "item": "trtr:brass_fitting"
+    },
+    "D": {
+      "item": "trtr:dry_cell"
+    },
+    "W": {
+      "item": "trtr:signal_wire"
+    }
+  },
+  "result": {
+    "id": "trtr:test_leads",
+    "count": 1
+  }
+}

@@ -27,7 +27,16 @@ public final class FluidTransport {
     /** 泵的额定流量 mB/秒。 */
     public static final double PUMP_MB = 100;
 
-    private record Node(BlockPos pos, Node parent, double rate, PumpBlockEntity pump, Direction only) {}
+    /** 一只阀全开时过得去多少：和它两头的铸铁管一样粗。只在开了一部分、两头又没有管子可比的时候用得着。 */
+    public static final double VALVE_MB = 300;
+
+    /** bore 是沿途最细的一段，opening 是沿途关得最小的那只阀开了几成。 */
+    private record Node(BlockPos pos, Node parent, double bore, double opening, PumpBlockEntity pump, Direction only) {
+        /** 过得去多少：按最细的一段，再按阀的开度打折。线性阀芯，开一半就过一半。 */
+        double rate() {
+            return opening >= 1 ? bore : opening * (bore == Double.MAX_VALUE ? VALVE_MB : bore);
+        }
+    }
 
     private record Route(LiquidPort destination, Node last) {}
 
@@ -67,6 +76,7 @@ public final class FluidTransport {
             }
             source.drain(accepted);
             sent += accepted;
+            meter(level, route, accepted);
             if (route.last().pump() != null) {
                 route.last().pump().noteHead(lift(level, source.getBlockPos(), destination.getBlockPos()));
             }
@@ -97,8 +107,16 @@ public final class FluidTransport {
             pump.noteHead(lift(level, pump.getBlockPos(), route.destination().getBlockPos()));
             sent += accepted;
             left -= accepted;
+            meter(level, route, accepted);
         }
         return sent;
+    }
+
+    /** 沿途的阀各记下过了多少：流量就在那里量。 */
+    private static void meter(Level level, Route route, double milliBuckets) {
+        for (Node node = route.last(); node != null; node = node.parent()) {
+            if (level.getBlockEntity(node.pos()) instanceof ValveBlockEntity valve) valve.passed(milliBuckets);
+        }
     }
 
     /**
@@ -157,7 +175,7 @@ public final class FluidTransport {
     private static List<Route> outlets(Level level, PumpBlockEntity pump, Outlet source) {
         Direction facing = pump.getBlockState().getValue(PumpBlock.FACING);
         BlockPos origin = pump.getBlockPos();
-        Node start = new Node(origin, null, PUMP_MB * pump.activeRatio(), pump, facing);
+        Node start = new Node(origin, null, PUMP_MB * pump.activeRatio(), 1, pump, facing);
         Deque<Node> queue = new ArrayDeque<>();
         Map<BlockPos, Node> seen = new HashMap<>();
         List<Route> routes = new ArrayList<>();
@@ -210,19 +228,21 @@ public final class FluidTransport {
         if (direction == Direction.UP && (isTrough(state) || (node != null && isTrough(level.getBlockState(from))))) {
             return;
         }
-        double rate = node == null ? Double.MAX_VALUE : node.rate();
+        double bore = node == null ? Double.MAX_VALUE : node.bore();
+        double opening = node == null ? 1 : node.opening();
         PumpBlockEntity pump = node == null ? null : node.pump();
         Node next = null;
         if (state.getBlock() instanceof PipeBlock pipe) {
-            next = new Node(pos, node, Math.min(rate, pipe.flowMb()), pump, null);
+            next = new Node(pos, node, Math.min(bore, pipe.flowMb()), opening, pump, null);
         } else if (state.getBlock() instanceof ValveBlock) {
-            if (state.getValue(ValveBlock.OPEN)) {
-                next = new Node(pos, node, rate, pump, null);
+            double open = ValveBlock.opening(level, pos, state);
+            if (open > 0) {
+                next = new Node(pos, node, bore, Math.min(opening, open), pump, null);
             }
         } else if (state.getBlock() instanceof PumpBlock) {
             if (state.getValue(PumpBlock.FACING) == direction && level.getBlockEntity(pos) instanceof PumpBlockEntity entity
                     && entity.activeRatio() > 0) {
-                next = new Node(pos, node, Math.min(rate, PUMP_MB * entity.activeRatio()), entity, direction);
+                next = new Node(pos, node, Math.min(bore, PUMP_MB * entity.activeRatio()), opening, entity, direction);
             }
         } else if (node != null && level.getBlockEntity(pos) instanceof LiquidPort destination) {
             int drop = source.getBlockPos().getY() - pos.getY();

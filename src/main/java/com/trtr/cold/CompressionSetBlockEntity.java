@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>装冷媒：接一根气管把氨（或二氧化硫、二氧化碳）送进来，回路闭合时才收。
  * 回路装着冷媒却被拆开，整装冷媒从机组喷出来——氨和二氧化硫在模组里都是有毒气体，照 {@link Atmosphere} 结算。
  */
-public class CompressionSetBlockEntity extends MechanicalBlockEntity implements GasReceiver {
+public class CompressionSetBlockEntity extends MechanicalBlockEntity implements GasReceiver, com.trtr.measure.Heated {
     /** 冷凝器通不通风十秒看一次就够了。 */
     private static final int SEAL_CHECK_TICKS = 200;
 
@@ -68,6 +68,18 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
 
     public double condenserK() {
         return condenserK;
+    }
+
+    /** 测点：排气那一头（FACING）烫手，吸气那一头结霜。停着时两头都是气温。 */
+    @Override
+    public double measuredK() {
+        return running() ? condenserK : Atmosphere.ambientK(level, worldPosition);
+    }
+
+    @Override
+    public double measuredK(Direction side) {
+        boolean suction = side != null && side == getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getOpposite();
+        return suction && running() ? evaporatingK() : measuredK();
     }
 
     /** 这一秒在往回路里出力。 */

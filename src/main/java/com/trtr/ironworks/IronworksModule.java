@@ -678,6 +678,7 @@ public final class IronworksModule {
     public static void init(IEventBus modBus) {
         // Substances are looked up by id when item components are decoded, so they must exist before any world loads.
         IronworksChemistry.all();
+        com.trtr.measure.Measures.register(BlastFurnaceBlockEntity::measuredAt);
         FurnaceBlockEntity.registerFuel(FurnaceFuel.COKE, COKE);
         FurnaceBlockEntity.registerFuel(FurnaceFuel.COAL, () -> Items.COAL);
         com.trtr.process.CoalGrades.bootstrap();

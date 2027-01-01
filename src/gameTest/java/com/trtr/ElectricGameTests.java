@@ -211,11 +211,18 @@ public class ElectricGameTests {
 
     // ---- conductors
 
+    /** Six charged cells in a stack: one alone cannot push hundreds of amperes, its plates will not let it. */
+    private static void bank(GameTestHelper helper, BlockPos corner) {
+        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-1, 0, 0), corner.offset(0, 2, 0))) {
+            chargedBattery(helper, pos.immutable(), ElectricSources.LEAD_ACID_JOULES);
+        }
+    }
+
     @GameTest(template = "empty")
     public static void overloadBlowsTheFuseOrBurnsTheWire(GameTestHelper helper) {
         FakePlayer player = player(helper);
         // With a fuse: battery - wire - fuse - wire - arc furnace asking for 60 kW (545 A).
-        chargedBattery(helper, new BlockPos(1, 1, 1), ElectricSources.LEAD_ACID_JOULES);
+        bank(helper, new BlockPos(1, 1, 1));
         wire(helper, new BlockPos(2, 1, 1), pureCopper());
         BlockPos fusePos = new BlockPos(3, 1, 1);
         ConductorBlockEntity fuse = place(helper, fusePos, ElectricModule.FUSE_BOX.get());
@@ -241,7 +248,7 @@ public class ElectricGameTests {
         helper.assertTrue(settle(helper, furnacePos).demand() == 0 && !fuse.isOpen(), "With the furnace off nothing trips");
 
         // Without a fuse: the wire itself burns, and sets the planks beside it alight.
-        chargedBattery(helper, new BlockPos(1, 1, 5), ElectricSources.LEAD_ACID_JOULES);
+        bank(helper, new BlockPos(1, 1, 5));
         BlockPos burnt = new BlockPos(2, 1, 5);
         wire(helper, burnt, pureCopper());
         wire(helper, new BlockPos(3, 1, 5), pureCopper());

@@ -141,6 +141,13 @@ public class PowerLineGameTests {
         helper.assertTrue(!breaker.isOpen() && first.layers() == 1, "The earth wire takes the next stroke");
 
         // Overload: the breaker opens and the line stays up; without a breaker the span burns through and can be spliced.
+        // One battery's plates will not let hundreds of amperes through: it takes a bank.
+        for (BlockPos more : new BlockPos[] {a.east(2).above(), a.east(2).above(2), a.east(3), a.east(3).above(), a.east(3).above(2)}) {
+            BatteryBlockEntity cell = place(helper, more, ElectricModule.LEAD_ACID_BATTERY.get());
+            cell.fill();
+            cell.setStoredJoules(cell.capacityJoules());
+        }
+        join(helper, a.east(2));
         furnace.insert(new ItemStack(ElectricModule.GRAPHITE_ELECTRODE.get()));
         furnace.setSetpoint(ElectricHeat.ARC_K);
         furnace.setOn(true);

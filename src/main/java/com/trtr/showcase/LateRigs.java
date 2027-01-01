@@ -146,6 +146,9 @@ final class LateRigs {
         // ---- electricity
         add(Hall.ELECTRIC, "power_station", 13, 6, rig -> {
             // A four-block wheel geared up five times to the dynamo; switch, fuse, meters, lamps, a battery, and a refining cell over its tank.
+            // How a small station is sized: 1600 W of water come to some 1300 W on the line. What runs all day (cell, lamp, idling motor)
+            // takes less than that and the rest fills the battery; the arc lamp, which would be too much, has a switch of its own and is
+            // lit for a few minutes out of the battery.
             rig.wheel(1, 1, 4);
             rig.set(1, 0, 2, "gearbox[axis=z,ratio=5]");
             rig.set(2, 0, 2, "dynamo");
@@ -156,7 +159,9 @@ final class LateRigs {
             rig.wire(5, 0, 3, "ammeter");
             for (int x = 6; x <= 9; x++) rig.wire(x, 0, 3, "busbar");
             rig.set(6, 0, 4, "incandescent_lamp");
-            rig.set(7, 0, 4, "arc_lamp");
+            rig.wire(7, 1, 3, "knife_switch");
+            rig.use(7, 1, 3, ItemStack.EMPTY, UP);
+            rig.set(7, 2, 3, "arc_lamp");
             rig.wire(8, 0, 4, "voltmeter");
             rig.set(6, 0, 2, "lead_acid_battery");
             if (rig.stage.level.getBlockEntity(rig.p(6, 0, 2)) instanceof com.trtr.electric.BatteryBlockEntity battery) battery.fill();

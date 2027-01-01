@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/circuit/cabinet_side",
+    "boiler_plate": "trtr:block/fire/boiler_plate",
+    "cabinet_side": "trtr:block/circuit/cabinet_side",
+    "cabinet_top": "trtr:block/circuit/cabinet_top",
+    "recorder_front_on": "trtr:block/signal/recorder_front_on",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [0, 0, 1], "to": [16, 16, 16], "faces": {"north": {"texture": "#boiler_plate"}, "south": {"texture": "#cabinet_side", "cullface": "south"}, "east": {"texture": "#cabinet_side", "cullface": "east"}, "west": {"texture": "#cabinet_side", "cullface": "west"}, "up": {"texture": "#cabinet_top", "cullface": "up"}, "down": {"texture": "#cabinet_top", "cullface": "down"}}},
+    {"from": [0.75, 0.75, 0.25], "to": [15.25, 15.25, 1], "faces": {"north": {"texture": "#recorder_front_on", "uv": [0, 0, 16, 16]}, "east": {"texture": "#cabinet_side"}, "west": {"texture": "#cabinet_side"}, "up": {"texture": "#cabinet_side"}, "down": {"texture": "#cabinet_side"}}},
+    {"from": [0.5, 2.5, 0], "to": [1.25, 4.25, 0.75], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 0.75, 1.75], "cullface": "north"}, "south": {"texture": "#trim", "uv": [0, 0, 0.75, 1.75]}, "east": {"texture": "#trim", "uv": [0, 0, 0.75, 1.75]}, "west": {"texture": "#trim", "uv": [0, 0, 0.75, 1.75]}, "up": {"texture": "#trim", "uv": [0, 0, 0.75, 0.75]}, "down": {"texture": "#trim", "uv": [0, 0, 0.75, 0.75]}}},
+    {"from": [0.5, 12.25, 0], "to": [1.25, 14, 0.75], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 0.75, 1.75], "cullface": "north"}, "south": {"texture": "#trim", "uv": [0, 0, 0.75, 1.75]}, "east": {"texture": "#trim", "uv": [0, 0, 0.75, 1.75]}, "west": {"texture": "#trim", "uv": [0, 0, 0.75, 1.75]}, "up": {"texture": "#trim", "uv": [0, 0, 0.75, 0.75]}, "down": {"texture": "#trim", "uv": [0, 0, 0.75, 0.75]}}},
+    {"from": [3, 2, -0.75], "to": [13, 3, 0.25], "faces": {"north": {"texture": "#trim", "uv": [0, 8, 4, 9]}, "south": {"texture": "#trim", "uv": [0, 8, 4, 9]}, "east": {"texture": "#trim", "uv": [0, 8, 1, 9]}, "west": {"texture": "#trim", "uv": [0, 8, 1, 9]}, "up": {"texture": "#trim", "uv": [0, 8, 4, 9]}, "down": {"texture": "#trim", "uv": [0, 8, 4, 9]}}}
+  ]
+}

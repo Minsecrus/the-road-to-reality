@@ -120,7 +120,7 @@ double  takeHeat(double J, K)  // 接旁边冷凝器、烟道、乏汽的余热�
 
 ## 管道、泵、阀
 
-管、槽、阀、泵的流量和材质写在 `PipeBlock`、`PumpBlockEntity` 里。木槽敞口，只能自流；管子受不住水头会爆（`PipeBlock.maxHead`）；泵背面进、正面出。
+管、槽、阀、泵的流量和材质写在 `PipeBlock`、`PumpBlockEntity` 里。木槽敞口，只能自流；管子受不住水头会爆（`PipeBlock.maxHead`）；泵背面进、正面出。手轮阀停得住任意开度（`ValveBlockEntity`），沿途最细的一段再乘上关得最小的那只阀的开度；过了多少水阀自己记着，就是流量的测点。
 
 `FluidTransport.push(容器)`：每个容器每秒沿相连的管道（六面相接，段数有上限）找去处，先灌最低的，送出 min(沿途最细一段的流量, 自己的液量, 对方的空余)；这一秒的量它装不完，剩下的给下一个去处。自流只流向 Y 更低的容器；路上经过运转的泵则不论高低。管道不存液体。管材对所送液体是 FAIL 时，那一段管子坏掉，这一秒的量洒掉（SLOW 和 SEEP 对管道不计）；水头超过 `PipeBlock.maxHead()` 也一样，附近的人会看到原因（`FluidTransport.burst`）。水头从源的液面算起，泵后面从这一路的最高点算起。
 
