@@ -147,8 +147,8 @@ public final class EngineRules {
     public static final double BOIL_K = 373;
     /** 机油结焦、活塞胀死的机身温度，K。 */
     public static final double SEIZE_K = 450;
-    private static final double WATER_J_PER_MB_K = 4.18;
-    private static final double STEAM_J_PER_MB = 2257;
+    private static final double WATER_J_PER_MB_K = Solutions.SPECIFIC_HEAT;
+    private static final double STEAM_J_PER_MB = Solutions.VAPORISATION_J_PER_MB;
     /** 散热器按满负荷时水温 90 ℃ 配，留三成余量。 */
     private static final double RADIATOR_MARGIN = 1.3;
     private static final double RADIATOR_DROP_K = 70;
@@ -356,6 +356,11 @@ public final class EngineRules {
                 stop("seized");
             }
             return gas;
+        }
+
+        /** 缸套里的热被旁边的水箱接走了这么多。 */
+        public void cooledBy(double joules) {
+            kelvin -= joules / (model.heatCapacity + WATER_J_PER_MB_K * water);
         }
 
         private void cool(double heat, double ambientK) {

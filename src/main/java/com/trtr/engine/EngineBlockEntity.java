@@ -156,6 +156,9 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         return output;
     }
 
+    /** 缸套水凉到这个温度就不再往外送热，机器要热着才好用。 */
+    private static final double JACKET_WARM_K = 340;
+
     @Override
     protected void work(double ratio) {
         if (!(level instanceof ServerLevel server)) return;
@@ -166,6 +169,8 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         boolean turning = motor.running();
         double load = EngineGoverning.steamFraction(governor, throttle, given * share) * motor.strength();
         Mixture exhaust = motor.step(load, Atmosphere.ambientK(level, worldPosition));
+        // A tank of water against the cylinder takes the jacket's heat before it boils the jacket dry.
+        motor.cooledBy(com.trtr.heat.WasteHeat.offer(server, worldPosition, com.trtr.heat.Fires.SIDE_W_PER_K * Math.max(0, motor.kelvin() - JACKET_WARM_K), motor.kelvin()));
         if (!turning) {
             speed.stop();
             return;

@@ -42,7 +42,8 @@ import net.minecraft.world.phys.AABB;
  * 每秒一步：溶解与反应 → 受热或冷却（蒸发、蒸馏）→ 降温析晶 → 按用途的额外动作 → 腐蚀 → 沿管道自流。
  * 全部规则在 com.trtr.process 里，这里只保存状态并把结果落到世界上。
  */
-public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device, com.trtr.measure.Filled {
+public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device, com.trtr.measure.Filled,
+        com.trtr.heat.WasteHeat.Taker {
     public static final int STEP_TICKS = 20;
     /** 日晒蒸发 mB/秒。 */
     public static final double SOLAR_MB = 2;
@@ -520,6 +521,19 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         }
     }
 
+    /** 隔着一面壁从旁边的冷凝器、烟道、乏汽管接过来的热：到水开为止。 */
+    @Override
+    public double takeHeat(double joules, double kelvin) {
+        if (solution.isEmpty()) return 0;
+        double here = solution.temperatureK(), to = solution.waterMb() > 0 ? Math.min(kelvin, Solutions.BOILING_K) : kelvin;
+        if (to <= here) return 0;
+        double capacity = Solutions.heatCapacity(solution) + WALL_J_PER_K;
+        double taken = Math.min(joules, Math.min(Fires.SIDE_W_PER_K * (kelvin - here), capacity * (to - here)));
+        solution = solution.atTemperature(here + taken / capacity);
+        setChanged();
+        return taken;
+    }
+
     /** 蒸掉一些水，析出的晶体沉底。蒸发锅每步调用；测试也可以直接推进。 */
     public void evaporate(double milliBuckets, boolean toDryness) {
         Solutions.Evaporation result = Solutions.evaporate(solution, milliBuckets, toDryness);
@@ -568,6 +582,9 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             if (level.getBlockState(condenser).is(FluidModule.CONDENSER.get())
                     && level.getBlockEntity(condenser.below()) instanceof VesselBlockEntity receiver && receiver != this) {
                 Solution condensed = Distillation.condense(vapour, CONDENSER_K);
+                if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                    com.trtr.heat.WasteHeat.shed(server, condenser, Distillation.condensingJoules(vapour, CONDENSER_K), vapour.temperatureK());
+                }
                 double accepted = receiver.fill(condensed);
                 double volume = condensed.volumeMb();
                 if (volume > EPS && accepted < volume - EPS) {

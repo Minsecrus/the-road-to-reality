@@ -177,6 +177,12 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         return null;
     }
 
+    /** 炭化室的气和一整排炉子、气柜连着，那些停着它也停着。 */
+    @Override
+    protected boolean burnsAlone() {
+        return false;
+    }
+
     @Override
     public double temperature() {
         return coking ? Coking.COKING_K : Atmosphere.ambientK(level, worldPosition);

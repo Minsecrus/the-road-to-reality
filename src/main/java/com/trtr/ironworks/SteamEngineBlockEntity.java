@@ -152,8 +152,14 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         delivered = output * load;
         // this engine's share of the load, as a fraction of its rated power; the hand throttle admits steam regardless of it
         double share = EngineGoverning.powerFraction(governed(), throttle);
-        boiler.boiler().draw(engine(), EngineGoverning.steamFraction(governed(), throttle, load * share));
+        double admitted = EngineGoverning.steamFraction(governed(), throttle, load * share);
+        double steam = boiler.boiler().draw(engine(), admitted) * engine().steamWatts() * admitted;
         boiler.setChanged();
+        // All the heat that did not become work leaves with the exhaust, or with the jet water of the condenser.
+        double spent = steam - output * load;
+        if (spent > 0 && level instanceof ServerLevel server) {
+            com.trtr.heat.WasteHeat.shed(server, worldPosition, spent, engine().condensateReturn() > 0 ? SteamRules.CONDENSATE_K : com.trtr.process.Solutions.BOILING_K);
+        }
         double asked = result.supply() <= 0 ? 0 : (result.grossDemand() + Math.max(0, result.bufferWatts())) / result.supply();
         if (speed.step(governed(), throttle, asked * share)) {
             setChanged();

@@ -140,6 +140,8 @@ public final class Fires {
     public static final double BODY_J_PER_K = 2500;
     /** 锅底接火的本事，W/K：约半平方米，明火对锅底每平方米一百多瓦。 */
     public static final double POT_W_PER_K = 120;
+    /** 只有一面壁挨着热东西时，只接得过这么多。 */
+    public static final double SIDE_W_PER_K = POT_W_PER_K / 3;
     /** 架在 pos、里面装着 load 的器皿过一秒以后几度：下面有火就从火里取热，没有就朝当地气温凉下去。 */
     public static double warm(Level level, BlockPos pos, double kelvin, Mixture load) {
         return warm(level, pos, kelvin, load, BODY_J_PER_K, Double.POSITIVE_INFINITY);

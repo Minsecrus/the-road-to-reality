@@ -194,6 +194,12 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return null;
     }
 
+    /** 电停着，它也停着。 */
+    @Override
+    protected boolean burnsAlone() {
+        return false;
+    }
+
     @Override
     public FurnaceParams params() {
         double target = ElectricHeat.reachableK(fullK(), powered() ? powerRatio : 0);

@@ -70,12 +70,16 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     /** 读档以后认过炉里装着的东西了：那些本来就是热的，往后多出来的才是刚放进来的冷料。 */
     private boolean weighed;
     private final com.trtr.heat.Flue flue = new com.trtr.heat.Flue();
+    /** 存盘那一刻的世界时间；−1 是一直有人在场。 */
+    private long asleepSince = -1;
+    private boolean alone;
 
     protected FurnaceBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
 
     public static <T extends FurnaceBlockEntity> void serverTick(Level level, BlockPos pos, BlockState state, T entity) {
+        entity.catchUp();
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
             com.trtr.integration.ReactionWatch.step(entity, entity::stepSecond);
             com.trtr.block.FireGlow.refresh(level, entity, entity.temperature());
@@ -243,6 +247,33 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return air == 1 ? here : here.toBuilder().damper(air).build();
     }
 
+    /** 炉膛里剩下的东西低到这个温度就都凝住了、也不再起变化。 */
+    private static final double QUIET_K = 500;
+
+    /** 没人在场的时候它自己接着烧、接着凉的炉子。靠鼓风机、焦炉气、电这些别的设备撑着的，那些设备停着它也停着。 */
+    protected boolean burnsAlone() {
+        return true;
+    }
+
+    /**
+     * 走远了再回来：把没人看着的那段时间补上。火把剩下的燃料烧完，料照样烧成，然后按经过的时间凉下去，
+     * 和一直守在旁边一样，也和放在炉子旁边的锻件一样。烟早散了，不补。
+     */
+    public void catchUp() {
+        if (asleepSince < 0 || level == null) return;
+        long seconds = (level.getGameTime() - asleepSince) / STEP_TICKS;
+        asleepSince = -1;
+        if (seconds <= 1 || !burnsAlone()) return;
+        alone = true;
+        try {
+            for (; seconds > 0 && (isLit() || temperature() > QUIET_K); seconds--) stepSecond();
+            if (seconds > 0) furnace.cool(stepParams(), seconds);
+        } finally {
+            alone = false;
+        }
+        setChanged();
+    }
+
     /** 取走、放进的当场过秤：刚掏出一炉热的又塞进一炉冷的，同一秒里也算得清。 */
     @Override
     public void setChanged() {
@@ -263,7 +294,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
             weighed = true;
         }
         furnace.step(here, isOpen());
-        if (level instanceof net.minecraft.server.level.ServerLevel server) flue.second(server, flueAt(), furnace.flueGas());
+        if (!alone && level instanceof net.minecraft.server.level.ServerLevel server) flue.second(server, flueAt(), furnace.flueGas());
         process();
         syncLit();
         setChanged();
@@ -302,6 +333,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         CompoundTag model = FurnaceNbt.write(furnace);
         if (!weighed) model.remove("ware"); // not looked at yet since an old save was read
         tag.put("furnace", model);
+        if (level != null) tag.putLong("asleep", level.getGameTime());
     }
 
     @Override
@@ -310,6 +342,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         CompoundTag model = tag.getCompound("furnace");
         settled = model.contains("temperature") || tag.contains("temperature");
         FurnaceNbt.read(model, furnace);
+        asleepSince = tag.contains("asleep") ? tag.getLong("asleep") : -1;
         weighed = model.contains("ware"); // an old save did not say what was in it: what is there then is as hot as the furnace
     }
 }

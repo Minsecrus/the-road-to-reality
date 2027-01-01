@@ -168,7 +168,13 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         if (level == null) return;
         feed();
         SteamRules.Failure failure = boiler.step(com.trtr.fluid.Atmosphere.ambientK(level, worldPosition));
-        if (level instanceof net.minecraft.server.level.ServerLevel server) flue.second(server, worldPosition, boiler.flueGas());
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            // The flue runs past whatever stands against the boiler: a feed tank there is warmed for nothing.
+            Mixture smoke = boiler.flueGas();
+            double spare = Combustion.gasJoulesPerK(smoke) * Math.max(0, smoke.temperatureK() - com.trtr.process.Solutions.BOILING_K);
+            if (spare > 0) com.trtr.heat.WasteHeat.offer(server, worldPosition, spare, smoke.temperatureK());
+            flue.second(server, worldPosition, smoke);
+        }
         gasRoom = boiler.fireWatts();
         DeviceBlock.setLit(level, worldPosition, boiler.lit());
         setChanged();

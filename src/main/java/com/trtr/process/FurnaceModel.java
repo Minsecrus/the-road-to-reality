@@ -395,6 +395,13 @@ public final class FurnaceModel {
         return true;
     }
 
+    /** 火灭以后没人管的这些秒一口气算完，和一秒一秒 {@link #step} 出来的一样。只在凉到什么都不再化、不再变的时候用。 */
+    public void cool(FurnaceParams params, long seconds) {
+        double conductance = params.draughtMol() * Combustion.AIR_J_PER_K + params.lossWattsPerK();
+        body = params.bodyJoulesPerK();
+        temperature = params.ambientK() + (temperature - params.ambientK()) * Math.pow(capacity() / (capacity() + conductance), seconds);
+    }
+
     private void finishPiece() {
         burnt.merge(burning, 1, Integer::sum);
         burning = null;

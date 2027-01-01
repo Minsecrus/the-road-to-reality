@@ -42,6 +42,15 @@ public final class Distillation {
         return Math.max(1, substance.vaporisationJoules());
     }
 
+    /** 这股蒸气在冷凝器里凝成 toK 度的液体，放出多少热：汽化时付的那一份，加上凉下来的那一截。 */
+    public static double condensingJoules(Mixture vapour, double toK) {
+        double joules = vapour.heatCapacity() * Math.max(0, vapour.temperatureK() - toK);
+        for (Map.Entry<Substance, Double> entry : vapour.asMap().entrySet()) {
+            if (boilingPoint(entry.getKey()) > toK) joules += entry.getValue() * entry.getKey().vaporisationJoules();
+        }
+        return joules;
+    }
+
     /**
      * 一步（1 秒）。joules 是这一秒从火里得到的热，vessel 是甑自己的热容 J/K。先把锅里热到最低的那个沸点，
      * 余下的热按汽化热算能蒸出多少；热不够就只升温，不出气。
