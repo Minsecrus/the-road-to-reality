@@ -11,7 +11,6 @@ import com.trtr.circuit.Making;
 import com.trtr.circuit.Part;
 import com.trtr.circuit.Parts;
 import com.trtr.circuit.Trial;
-import com.trtr.haulage.Carried;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
@@ -197,7 +196,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             for (Button button : boardButtons) button.active = any;
             boardButtons.get(4).active = any && menu.design() != null;
         }
-        if (make != null && making) make.active = Making.affords(minecraft.player, recipe.kind().cost(recipe));
+        if (make != null && making) make.active = Making.affords(minecraft.player, menu.materials(), recipe.kind().cost(recipe));
     }
 
     /** 试出来的结果，只在它说的就是这块板子时用。 */
@@ -370,7 +369,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         if (!view.board.parts().isEmpty()) return Component.empty();
         if (!BenchBlockEntity.suits(design, view.board.kind())) return Component.translatable("menu.trtr.bench.too_small");
         if (view.board.kind() == Board.Kind.COPPER_CLAD) return Component.translatable("menu.trtr.bench.traceable");
-        ItemStack missing = minecraft.player.hasInfiniteMaterials() ? ItemStack.EMPTY : BenchBlockEntity.missing(design, Carried.of(minecraft.player));
+        ItemStack missing = minecraft.player.hasInfiniteMaterials() ? ItemStack.EMPTY : BenchBlockEntity.missing(design, menu.materials());
         return missing.isEmpty() ? Component.translatable("menu.trtr.bench.buildable")
                 : Component.translatable("menu.trtr.bench.missing", missing.getHoverName(), Parts.describe(Parts.of(missing)));
     }
@@ -401,7 +400,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         g.drawString(font, Component.translatable("menu.trtr.bench.cost"), leftPos + SIDE_X, row, CircuitClient.INK, false);
         for (Making.Cost cost : recipe.kind().cost(recipe)) {
             row += 18;
-            int have = Making.count(minecraft.player, cost.tag());
+            int have = Making.count(menu.materials(), cost.tag());
             ItemStack[] shown = net.minecraft.world.item.crafting.Ingredient.of(cost.tag()).getItems();
             if (shown.length > 0) g.renderItem(shown[(int) (Util.getMillis() / 1500 % shown.length)], leftPos + SIDE_X, row - 5);
             boolean enough = have >= cost.count() || minecraft.player.hasInfiniteMaterials();

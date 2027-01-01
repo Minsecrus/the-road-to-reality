@@ -1,5 +1,6 @@
 package com.trtr.settler;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -126,6 +127,10 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
         if (!furnace.crucible().isEmpty()) {
             return new Task(station, 20, () -> worker.carry(cold(furnace.skim())));
         }
+        List<Need> charge = new ArrayList<>();
+        ChargeSheetRules.requirements(sheet.ops()).forEach((id, count) -> charge.add(new Need(item(id), count)));
+        ChargeSheetRules.molds(sheet.ops()).forEach(shape -> charge.add(new Need(mold(shape), 1)));
+        if (!kit(worker, level, charge.toArray(Need[]::new))) return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
         for (Map.Entry<String, Integer> entry : ChargeSheetRules.requirements(sheet.ops()).entrySet()) {
             int missing = entry.getValue() - worker.carried(item(entry.getKey()));
             if (missing > 0) return fetch(worker, level, item(entry.getKey()), missing);

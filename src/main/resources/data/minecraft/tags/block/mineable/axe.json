@@ -98,6 +98,8 @@
     "trtr:infirmary_sign",
     "trtr:school_sign",
     "trtr:watchman_clock",
-    "trtr:watch_drum"
+    "trtr:watch_drum",
+    "trtr:storage_shelf",
+    "trtr:tote"
   ]
 }

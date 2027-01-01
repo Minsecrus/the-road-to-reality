@@ -4,7 +4,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
-import com.trtr.haulage.Carried;
+import com.trtr.storage.Nearby;
 import com.trtr.life.FacingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 化验台（docs/022 化验）：手持带成分的物品右键，消耗背包里的一份试剂，给出化验单，
@@ -41,8 +42,8 @@ public class AssayBenchBlock extends FacingBlock {
     }
 
     /** 用掉身上的一份试剂；没有返回 false。 */
-    private static boolean spendReagent(ServerPlayer player) {
-        Container carried = Carried.of(player);
+    private static boolean spendReagent(ServerPlayer player, @Nullable BlockPos bench) {
+        Container carried = Nearby.of(player, bench);
         int slot = reagentSlot(carried);
         if (slot >= 0 && !player.hasInfiniteMaterials()) carried.removeItem(slot, 1);
         return slot >= 0;
@@ -50,13 +51,18 @@ public class AssayBenchBlock extends FacingBlock {
 
     /** 化验一袋土样：数写在袋子上。 */
     private static void soil(ServerPlayer player, ItemStack bag, BlockPos bench) {
-        boolean spent = spendReagent(player);
+        boolean spent = spendReagent(player, bench);
         player.displayClientMessage(spent ? com.trtr.life.SoilSample.test(player, bag) : Component.translatable("message.trtr.knowledge.assay.no_reagent"), true);
         if (spent) player.level().playSound(null, bench, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.6F, 1.2F);
     }
 
     /** 化验一叠物品：消耗一份试剂，标记这一叠，化验单进背包。服务端调用。 */
     public static Result assay(ServerPlayer player, ItemStack sample) {
+        return assay(player, sample, null);
+    }
+
+    /** 同上，试剂也可以从 bench 旁边的架上箱里拿。 */
+    private static Result assay(ServerPlayer player, ItemStack sample, @Nullable BlockPos bench) {
         Mixture mixture = Compositions.of(sample);
         if (sample.isEmpty() || mixture.isEmpty()) {
             return Result.NO_SAMPLE;
@@ -64,7 +70,7 @@ public class AssayBenchBlock extends FacingBlock {
         if (Descriptor.assayed(sample)) {
             return Result.ALREADY_ASSAYED;
         }
-        if (!spendReagent(player)) {
+        if (!spendReagent(player, bench)) {
             return Result.NO_REAGENT;
         }
         sample.set(KnowledgeModule.ASSAY.get(), true);
@@ -105,7 +111,7 @@ public class AssayBenchBlock extends FacingBlock {
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.4F, 1.5F);
                 return ItemInteractionResult.CONSUME;
             }
-            Result result = assay(server, stack);
+            Result result = assay(server, stack, pos);
             if (result == Result.ASSAYED) {
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.6F, 1.2F);
                 server.displayClientMessage(Component.translatable("message.trtr.knowledge.assayed", stack.getHoverName()), true);

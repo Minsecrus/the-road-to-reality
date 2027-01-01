@@ -134,6 +134,7 @@ public final class CircuitModule {
         Part.PART.getId(); // registers the component
         Etching.register();
         Professions.register(new AssemblerJob());
+        com.trtr.storage.Nearby.bench(BenchMenu.class, BenchMenu::at);
         ChipDesign.registerSource(CircuitModule::design);
         modBus.addListener(RegisterPayloadHandlersEvent.class, CircuitPayloads::register);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> Parts.tooltip(event.getItemStack(), event.getToolTip()));

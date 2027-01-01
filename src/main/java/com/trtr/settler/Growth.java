@@ -217,6 +217,7 @@ public final class Growth {
             ItemStack treat = onSale(level, settlement, Need.FOOD);
             double price = treat.isEmpty() ? Double.NaN : Prices.local(level, settlement, treat);
             if (!(price > 0) || price > budget || !take(level, settlement, treat, true, civ)) return;
+            com.trtr.life.LatrineBlock.eaten(level, settlement.center(), treat, true);
             budget -= price;
         }
     }
