@@ -324,6 +324,19 @@ public class WaterGameTests {
         for (int second = 0; second < 12; second++) data.dams.step(level, data, dam, 1);
         helper.assertTrue(dam.full(), "Mended, it fills again");
 
+        // A second notch, a block lower: the pool stands no higher than that, and it is still one pool.
+        BlockPos notch = new BlockPos(10, 3, 5);
+        helper.setBlock(notch, WaterModule.WEIR.get().defaultBlockState().setValue(WeirBlock.FACING, Direction.EAST));
+        data.dams.disturbed(helper.absolutePos(notch));
+        Dams.Dam twin = data.dams.at(helper.absolutePos(notch));
+        for (int i = 0; i < 4; i++) for (Dams.Dam each : List.of(dam, twin)) data.dams.step(level, data, each, 1);
+        helper.assertTrue(twin.main == dam && sources(helper, poolFrom, poolTo) == 54 && Waters.flow(level, below) > 0.99 * flow,
+                "Two weirs, one pool, as high as the lower of them: " + sources(helper, poolFrom, poolTo));
+        helper.setBlock(notch, Blocks.STONE_BRICKS);
+        data.dams.disturbed(helper.absolutePos(notch));
+        for (int i = 0; i < 8; i++) for (Dams.Dam each : List.of(dam, twin)) data.dams.step(level, data, each, 1);
+        helper.assertTrue(dam.full() && !data.dams.dams.contains(twin), "Walled up again, it rises to the first");
+
         helper.setBlock(gate, helper.getBlockState(gate).setValue(WeirBlock.OPEN, true));
         data.dams.step(level, data, dam, 1);
         helper.assertTrue(Waters.flow(level, below) > 3 * flow, "The board drawn, a flood below: " + Waters.flow(level, below));

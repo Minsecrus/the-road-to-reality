@@ -6,10 +6,12 @@ import com.trtr.process.Drainage;
 import com.trtr.process.MineWater;
 import com.trtr.rockbreak.RockBreak;
 import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ChunkPos;
@@ -37,20 +39,24 @@ final class Groundwater implements Aquifer.Land {
     private static final double SHADOW = 0.35, WET_MM = 300;
     /** 地面以下至少这么深才见水，格。 */
     private static final double DRY_CRUST = 2;
-    /** 高出河面不到这么多格的是谷地，底下是冲积土；再高是石头山。 */
-    private static final int VALLEY = 12;
+    /** 地下水面年年涨落，它上下这么多格的石头裂隙最多。 */
+    private static final int LOOSENED = 8;
     private static final int SIDES = 4;
     private static final int[] DX = {1, 0, -1, 0}, DZ = {0, 1, 0, -1};
     private static final int STEP_TICKS = 20;
 
-    /** 一格（区块）地的天然样子，问一次就记住。 */
-    private record Site(double ground, double table, double runoffMb) {}
+    /** 一格（区块）地的天然样子，问一次就记住。地有多高要问两毫秒，只在真的有井有矿的地方问；漏斗铺到的地方只问群系。 */
+    private record Site(double ground, double table) {}
+
+    /** rock：石头山；不是的底下是冲积土、风化土。 */
+    private record Soil(boolean rock, double runoffMm, double runoffMb) {}
 
     private final ServerLevel level;
     /** 海面。{@link net.minecraft.world.level.Level#getSeaLevel} 一概答 63，超平坦世界的海面却在地底下，所以问生成器。 */
     private final int sea;
     private final Rivers rivers;
-    private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<Site> sites = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+    private final Long2ObjectOpenHashMap<Site> sites = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectOpenHashMap<Soil> soils = new Long2ObjectOpenHashMap<>();
     /** 人工划定的地下水面（测试用）：区块 → 高度。 */
     private final Long2DoubleOpenHashMap laid = new Long2DoubleOpenHashMap();
     /** 上次报给河账的数。变得不多就照旧报，省得一条河从头改到尾。 */
@@ -74,6 +80,21 @@ final class Groundwater implements Aquifer.Land {
 
     // ---- 天然水面
 
+    private Soil land(long cell) {
+        Soil known = soils.get(cell);
+        if (known != null) return known;
+        if (soils.size() > 65536) soils.clear();
+        int x = (ChunkPos.getX(cell) << 4) + 8;
+        int z = (ChunkPos.getZ(cell) << 4) + 8;
+        var chunks = level.getChunkSource();
+        var biome = chunks.getGenerator().getBiomeSource().getNoiseBiome(x >> 2, sea >> 2, z >> 2, chunks.randomState().sampler());
+        var climate = biome.value().getModifiedClimateSettings();
+        double runoff = Drainage.runoffMm(AirTemperature.meanK(climate.temperature()), climate.downfall());
+        Soil soil = new Soil(biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL) || biome.is(BiomeTags.IS_BADLANDS), runoff, Drainage.runoffMb(runoff));
+        soils.put(cell, soil);
+        return soil;
+    }
+
     private Site site(long cell) {
         Site known = sites.get(cell);
         if (known != null) return known;
@@ -82,11 +103,8 @@ final class Groundwater implements Aquifer.Land {
         int z = (ChunkPos.getZ(cell) << 4) + 8;
         var chunks = level.getChunkSource();
         int ground = chunks.getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, chunks.randomState());
-        var climate = chunks.getGenerator().getBiomeSource().getNoiseBiome(x >> 2, sea >> 2, z >> 2, chunks.randomState().sampler())
-                .value().getModifiedClimateSettings();
-        double runoff = Drainage.runoffMm(AirTemperature.meanK(climate.temperature()), climate.downfall());
-        double table = ground <= sea ? sea : Math.max(sea, Math.min(ground - DRY_CRUST, sea + SHADOW * Math.min(1, runoff / WET_MM) * (ground - sea)));
-        Site site = new Site(ground, table, Drainage.runoffMb(runoff));
+        double table = ground <= sea ? sea : Math.max(sea, Math.min(ground - DRY_CRUST, sea + SHADOW * Math.min(1, land(cell).runoffMm / WET_MM) * (ground - sea)));
+        Site site = new Site(ground, table);
         sites.put(cell, site);
         return site;
     }
@@ -122,7 +140,8 @@ final class Groundwater implements Aquifer.Land {
     /** pos 那格土石朝里的一面，水位每高一米，每秒渗过来多少 mB；不透水的是 0。 */
     double face(BlockPos pos, BlockState state) {
         if (state.isAir() || !porous(state)) return 0;
-        boolean weathered = pos.getY() >= site(ChunkPos.asLong(pos)).ground - MineWater.WEATHERED;
+        Site site = site(ChunkPos.asLong(pos));
+        boolean weathered = pos.getY() >= Math.min(site.ground - MineWater.WEATHERED, site.table - LOOSENED);
         if (state.is(AQUITARD)) return MineWater.ROCK_FACE * MineWater.AQUITARD_FACTOR;
         if (state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL)) return MineWater.SAND_FACE;
         if (weathered) return ground(ChunkPos.asLong(pos)) == Aquifer.Ground.FILL ? MineWater.LOOSE_FACE : MineWater.WEATHERED_FACE;
@@ -133,7 +152,7 @@ final class Groundwater implements Aquifer.Land {
 
     @Override
     public Aquifer.Ground ground(long cell) {
-        return site(cell).ground - sea <= VALLEY ? Aquifer.Ground.FILL : Aquifer.Ground.ROCK;
+        return land(cell).rock ? Aquifer.Ground.ROCK : Aquifer.Ground.FILL;
     }
 
     @Override
@@ -143,7 +162,7 @@ final class Groundwater implements Aquifer.Land {
 
     @Override
     public double recharge(long cell) {
-        return site(cell).runoffMb * rivers.weather;
+        return land(cell).runoffMb * rivers.weather;
     }
 
     @Override

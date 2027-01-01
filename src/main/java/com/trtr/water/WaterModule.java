@@ -38,7 +38,7 @@ public final class WaterModule {
     private static double measure(Level level, BlockPos pos, Quantity quantity) {
         if (!(level instanceof ServerLevel server)) return Double.NaN;
         if (level.getBlockState(pos).getBlock() instanceof WeirBlock) {
-            Dams.Dam dam = WaterData.get(server).dams.at(pos);
+            Dams.Dam dam = WaterData.get(server).dams.of(pos);
             if (dam == null || dam.room == null) return Double.NaN;
             return switch (quantity) {
                 case FLOW -> WaterScale.litresPerSecond(dam.spilling);

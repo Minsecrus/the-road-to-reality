@@ -38,6 +38,8 @@ final class Dams {
     private static final int LOOK_AGAIN_TICKS = 1200;
     /** 堰口往下这么多格以内要见到河面。 */
     private static final int REACH_DOWN = 64;
+    /** 河床最深这么多格；再往下的是洞里的水，不从坝底下走。原版的河深五六格。 */
+    private static final int RIVER_DEPTH = 10;
     /** 闸门提起来，一米宽的口子每秒过多少：宽顶堰 Q = 1.7·b·h^1.5，m³/s。 */
     private static final double GATE = 1.7;
     private static final int GATE_STEPS = 50;
@@ -46,7 +48,9 @@ final class Dams {
 
     static final class Dam {
         final BlockPos gate;
-        final Direction facing;
+        Direction facing;
+        /** 同一道坝上开了几个堰口，水由先放的那一个管；这是别的几个记着它。 */
+        Dam main;
         /** 坝后那段河，河账上的编号。 */
         long reach = WaterLedger.NOWHERE;
         /** 蓄着多少水，mB。 */
@@ -70,6 +74,8 @@ final class Dams {
         double kept;
         /** 这一秒漫过去、放下去的，mB。 */
         double spilling;
+        /** 提着的闸板有几块。 */
+        int lifted;
         private Look look;
         long lookedAt = Long.MIN_VALUE / 2;
 
@@ -121,7 +127,20 @@ final class Dams {
     }
 
     void build(BlockPos gate, Direction facing) {
-        if (at(gate) == null) dams.add(new Dam(gate, facing));
+        for (Dam dam : dams) {
+            if (!dam.gate.equals(gate)) continue;
+            dam.facing = facing; // put back before the pool had run out
+            dam.gone = false;
+            dam.lookedAt = Long.MIN_VALUE / 2;
+            return;
+        }
+        dams.add(new Dam(gate, facing));
+    }
+
+    /** 管着这个堰口的那座坝：同一道坝上的几个堰口是一座。 */
+    Dam of(BlockPos gate) {
+        Dam dam = at(gate);
+        return dam == null || dam.main == null ? dam : dam.main;
     }
 
     /** 哪座坝把水涨到了 pos 这一格。 */
@@ -185,11 +204,19 @@ final class Dams {
     void step(ServerLevel level, WaterData data, Dam dam, double seconds) {
         long now = level.getGameTime();
         boolean here = level.isLoaded(dam.gate);
+        if (dam.main != null && (dam.main.gone || !dams.contains(dam.main))) {
+            dam.main = null;
+            dam.lookedAt = Long.MIN_VALUE / 2;
+        }
         if (here) {
             BlockState state = level.getBlockState(dam.gate);
             dam.gone |= !(state.getBlock() instanceof WeirBlock);
             dam.open = !dam.gone && state.getValue(WeirBlock.OPEN);
-            look(level, data, dam, now);
+            if (dam.main == null) look(level, data, dam, now);
+        }
+        if (dam.main != null && !dam.gone) {
+            if (here) WeirBlock.show(level, dam.gate, dam.main.full() && !dam.open && dam.main.lifted == 0 && dam.main.spilling > 0);
+            return;
         }
         if (dam.gone && dam.held.isEmpty()) {
             dams.remove(dam);
@@ -200,10 +227,11 @@ final class Dams {
         dam.inflow = dam.reach == WaterLedger.NOWHERE ? 0 : dam.kept >= 0 ? data.ledger.flow(dam.reach, key, now)
                 : Math.max(0, data.ledger.flow(dam.reach, WaterLedger.NOWHERE, now) + dam.kept);
         double before = dam.volume;
-        double filled = dam.open ? before : before + dam.inflow * seconds;
-        for (int part = 0; dam.open && part < GATE_STEPS; part++) { // the lower it stands the slower it goes: one long step would overshoot
+        dam.lifted = dam.gone ? 0 : (int) dams.stream().filter(each -> (each == dam || each.main == dam) && each.open).count();
+        double filled = dam.lifted > 0 ? before : before + dam.inflow * seconds;
+        for (int part = 0; dam.lifted > 0 && part < GATE_STEPS; part++) { // the lower it stands the slower it goes: one long step would overshoot
             filled += dam.inflow * seconds / GATE_STEPS;
-            filled = Math.max(0, filled - WaterScale.mbPerSecond(GATE * Math.pow(dam.high(filled), 1.5)) * seconds / GATE_STEPS);
+            filled = Math.max(0, filled - WaterScale.mbPerSecond(dam.lifted * GATE * Math.pow(dam.high(filled), 1.5)) * seconds / GATE_STEPS);
         }
         // A breach lets go fast, but not all in one second.
         double least = Math.max(0, before - MOVES_AT_ONCE * WaterScale.BLOCK_MB * seconds);
@@ -213,7 +241,7 @@ final class Dams {
         if (dam.reach != WaterLedger.NOWHERE) data.ledger.use(key, dam.reach, dam.kept, now);
         if (here) {
             settle(level, dam);
-            WeirBlock.show(level, dam.gate, dam.full() && !dam.open && dam.spilling > 0);
+            WeirBlock.show(level, dam.gate, dam.full() && dam.lifted == 0 && dam.spilling > 0);
         }
     }
 
@@ -239,8 +267,13 @@ final class Dams {
             if (!level.isLoaded(last)) break;
             dam.held.removeLong(dam.held.size() - 1);
             dam.index.remove(last.asLong());
-            if (level.getBlockState(last).is(Blocks.WATER)) level.setBlock(last, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            if (ours(level.getBlockState(last))) level.setBlock(last, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
+    }
+
+    /** 涨上来的水，和它冻成的冰。 */
+    private static boolean ours(BlockState state) {
+        return state.is(Blocks.WATER) || state.is(Blocks.ICE);
     }
 
     /** 从坝后取水，返回取到的：先用蓄着的。 */
@@ -258,6 +291,8 @@ final class Dams {
         final LongOpenHashSet seen = new LongOpenHashSet();
         final ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         final List<BlockPos> room = new ArrayList<>();
+        /** 挨着水的别的堰口。 */
+        final List<BlockPos> notches = new ArrayList<>();
         final it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap rises = new it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap();
         List<BlockPos> layer = new ArrayList<>();
         List<BlockPos> above = new ArrayList<>();
@@ -284,7 +319,7 @@ final class Dams {
             if (look.climbing) climb(level, data, dam, look, cell); else wade(level, data, dam, look, cell);
         }
         if (look.trouble == Trouble.NONE && !(look.queue.isEmpty() && look.climbing && look.height >= dam.gate.getY())) return;
-        finish(level, dam, look);
+        finish(level, data, dam, look);
         dam.look = null;
         dam.lookedAt = now;
     }
@@ -294,7 +329,8 @@ final class Dams {
         BlockPos.MutableBlockPos cursor = dam.gate.relative(dam.facing.getOpposite()).mutable();
         for (int down = 0; down < REACH_DOWN; down++, cursor.move(Direction.DOWN)) {
             if (!level.isLoaded(cursor)) break;
-            if (holding(cursor) == null && Standing.isWater(level, cursor) && Standing.living(level, data, cursor) == Standing.Kind.RIVER) {
+            // Ask the whole sheet of water, not this one cell: the edge of a river often lies in the biome next to it.
+            if (holding(cursor) == null && Standing.isWater(level, cursor) && Standing.find(level, data, cursor).kind == Standing.Kind.RIVER) {
                 dam.river = cursor.getY();
                 dam.reach = reachAt(data.rivers, cursor);
                 look.queue.add(cursor.immutable());
@@ -310,6 +346,7 @@ final class Dams {
     private static boolean next(Dam dam, Look look) {
         if (!look.climbing) {
             look.climbing = true;
+            look.leak = null;
             look.height = dam.river;
             look.seen.clear();
         } else {
@@ -333,14 +370,14 @@ final class Dams {
         double most = rise(data, look, dam.gate.relative(dam.facing.getOpposite())) + dam.gate.getY() - dam.river;
         for (Direction side : Direction.values()) {
             BlockPos next = cell.relative(side);
-            // Far upstream the river bed cannot leak under the wall: its surface is enough.
-            if (next.getY() > dam.river || next.getY() < dam.river && !next.closerThan(dam.gate, 48)) continue;
+            // Far upstream the river bed cannot leak under the wall: its surface is enough. Nor do flooded caves deep below count.
+            if (next.getY() > dam.river || next.getY() < dam.river && (next.getY() < dam.river - RIVER_DEPTH || !next.closerThan(dam.gate, 48))) continue;
             if (!level.isLoaded(next) || look.seen.contains(next.asLong()) || !Standing.isWater(level, next)
                     || level.getBlockState(next).getBlock() instanceof WeirBlock) continue;
             look.seen.add(next.asLong());
+            if (look.leak == null && !dam.behind(next)) look.leak = next; // the first place where it gets past the line of the wall
             if (front(dam, next)) {
                 look.trouble = Trouble.GOES_ROUND;
-                look.leak = cell;
                 return;
             }
             if (rise(data, look, next) < most) look.queue.add(next);
@@ -362,12 +399,21 @@ final class Dams {
         boolean mine = dam.index.contains(cell.asLong());
         if (level.isLoaded(cell)) {
             BlockState state = level.getBlockState(cell);
-            if (state.getBlock() instanceof WeirBlock || !Standing.passable(level, cell, state)) return;
-            if (!mine && Standing.isWater(level, cell) && Standing.living(level, data, cell) != null) {
-                if (look.upstream.contains(BlockPos.asLong(cell.getX(), 0, cell.getZ()))) return; // its own river bed
-                look.trouble = Trouble.LEAKS;
-                look.leak = cell;
+            if (state.getBlock() instanceof WeirBlock) {
+                if (!cell.equals(dam.gate)) look.notches.add(cell);
                 return;
+            }
+            if (!(mine && state.is(Blocks.ICE)) && !Standing.passable(level, cell, state)) return;
+            boolean water = !mine && Standing.isWater(level, cell);
+            if (water && cell.getY() <= dam.river && look.upstream.contains(BlockPos.asLong(cell.getX(), 0, cell.getZ()))) return; // its own river bed
+            if (water && Standing.living(level, data, cell) != null) {
+                // An arm of the same river higher up is no leak: the pool spreads over it like over the rest.
+                if (!data.ledger.upstream(reachAt(data.rivers, cell), dam.reach) || !dam.behind(cell)) {
+                    look.trouble = Trouble.LEAKS;
+                    look.leak = cell;
+                    return;
+                }
+                look.upstream.add(BlockPos.asLong(cell.getX(), 0, cell.getZ()));
             }
             mine |= Standing.canFill(state);
         } else if (!mine) {
@@ -388,8 +434,25 @@ final class Dams {
     }
 
     /** 看完了：能涨的格子换成新的，蓄着的水按新的样子摆好。 */
-    private static void finish(ServerLevel level, Dam dam, Look look) {
+    private void finish(ServerLevel level, WaterData data, Dam dam, Look look) {
         if (look.trouble == Trouble.NONE) look.room.addAll(look.layer);
+        LongArrayList standing = new LongArrayList(dam.held);
+        for (BlockPos notch : look.notches) {
+            Dam other = at(notch);
+            if (other == null || other.main != null || dams.indexOf(other) < dams.indexOf(dam) || dams.stream().anyMatch(each -> each.main == other)) continue;
+            // Another weir in the same wall: one pool, kept by the first of them.
+            other.main = dam;
+            dam.volume += other.volume;
+            standing.addAll(other.held);
+            data.ledger.use(key(other), other.reach == WaterLedger.NOWHERE ? dam.reach : other.reach, 0, level.getGameTime());
+            other.volume = 0;
+            other.kept = 0;
+            other.held.clear();
+            other.index.clear();
+        }
+        // The lowest notch is as high as it gets.
+        int lowest = look.notches.stream().filter(notch -> at(notch) != null).mapToInt(BlockPos::getY).min().orElse(Integer.MAX_VALUE);
+        look.room.removeIf(pos -> pos.getY() > lowest);
         if (look.trouble == Trouble.NO_RIVER || look.trouble == Trouble.GOES_ROUND) look.room.clear();
         look.room.sort(Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparingDouble(pos -> pos.distSqr(dam.gate)));
         dam.trouble = look.trouble;
@@ -399,11 +462,11 @@ final class Dams {
         for (BlockPos pos : look.room) dam.layers[Math.max(0, pos.getY() - dam.river - 1)]++;
         for (int i = 1; i < dam.layers.length; i++) dam.layers[i] += dam.layers[i - 1];
 
-        long[] before = dam.held.toLongArray();
+        long[] before = standing.toLongArray();
         int missing = 0; // scooped up by somebody, or built over
         for (long key : before) {
             BlockPos pos = BlockPos.of(key);
-            if (level.isLoaded(pos) && !level.getFluidState(pos).is(FluidTags.WATER)) missing++;
+            if (level.isLoaded(pos) && !level.getFluidState(pos).is(FluidTags.WATER) && !level.getBlockState(pos).is(Blocks.ICE)) missing++;
         }
         dam.volume = Math.max(0, dam.volume - missing * WaterScale.BLOCK_MB);
         int keep = Math.min(before.length - missing, look.room.size());
@@ -416,7 +479,7 @@ final class Dams {
         }
         for (long key : before) {
             BlockPos pos = BlockPos.of(key);
-            if (!dam.index.contains(key) && level.isLoaded(pos) && level.getBlockState(pos).is(Blocks.WATER)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            if (!dam.index.contains(key) && level.isLoaded(pos) && ours(level.getBlockState(pos))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
     }
 

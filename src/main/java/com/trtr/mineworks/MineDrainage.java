@@ -201,7 +201,10 @@ public final class MineDrainage {
         double closest = GAUGE_RANGE * GAUGE_RANGE + 1e-6;
         for (Mine mine : MineData.get(level).mines()) {
             for (long key : mine.cells.keySet()) {
-                double distance = pos.distSqr(BlockPos.of(key));
+                BlockPos cell = BlockPos.of(key);
+                int dx = cell.getX() - pos.getX(), dz = cell.getZ() - pos.getZ();
+                // Over the mouth of a well, however deep it goes, the gauge reads that well.
+                double distance = dx * dx + dz * dz <= 16 ? dx * dx + dz * dz : pos.distSqr(cell);
                 if (distance < closest) {
                     closest = distance;
                     best = mine;

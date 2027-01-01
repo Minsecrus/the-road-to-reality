@@ -113,9 +113,9 @@ public class WeirBlock extends Block {
     }
 
     private static Component status(ServerLevel level, BlockPos pos) {
-        Dams.Dam dam = WaterData.get(level).dams.at(pos);
+        Dams.Dam dam = WaterData.get(level).dams.of(pos);
         if (dam == null || dam.room == null) return Component.translatable("sense.trtr.weir.looking");
-        boolean open = level.getBlockState(pos).getValue(OPEN);
+        boolean open = dam.lifted > 0 || level.getBlockState(pos).getValue(OPEN);
         String high = number(dam.high());
         return switch (dam.trouble) {
             case NO_RIVER -> Component.translatable("sense.trtr.weir.no_river");
