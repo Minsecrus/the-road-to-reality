@@ -100,12 +100,12 @@ public final class SurvivalInteractions {
         BlockState state = event.getLevel().getBlockState(event.getPos());
         if (!player.getAbilities().mayBuild || !event.getLevel().mayInteract(player, event.getPos())) return;
         if (player.isShiftKeyDown() && tool.getItem() instanceof AxeItem && isStrippedLog(state)) {
-            // Splitting: a debarked log becomes four pieces of firewood (docs/012).
+            // Splitting: a debarked log becomes four pieces of firewood (docs/012), green until they have dried.
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
             if (!(event.getLevel() instanceof ServerLevel level) || player.getCooldowns().isOnCooldown(tool.getItem())) return;
             if (!level.destroyBlock(event.getPos(), false, player)) return;
-            Block.popResource(level, event.getPos(), new ItemStack(TRTRItems.FIREWOOD.get(), FIREWOOD_PER_LOG));
+            Block.popResource(level, event.getPos(), new ItemStack(com.trtr.heat.HeatModule.GREEN_FIREWOOD.get(), FIREWOOD_PER_LOG));
             tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
             player.getCooldowns().addCooldown(tool.getItem(), COOLDOWN);
         } else if (TRTRItems.isKnife(tool) && state.is(BlockTags.LOGS)) {

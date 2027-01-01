@@ -111,7 +111,7 @@ public final class BronzeModule {
 | 接住本来要散到露天的气体、往浓度读数里加自己记的气体 | `Atmosphere.registerInterceptor`、`Atmosphere.registerSource`；`Atmosphere.take / amountIn / hasGas` 读写密闭空间 |
 | 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener` |
 | 井下空气：查含氧、瓦斯比例，取所在的井下空间 | `MineAtmosphere.oxygenAt / methaneAt / spaceAt`；明火加进方块标签 `trtr:open_flames`（大火另加 `open_flames/large`），放瓦斯的方块加进 `trtr:firedamp_source` |
-| 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
+| 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / reading`；地下水面在哪里问 `Waters.table` |
 | 风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blow(多少 mol 空气, 风温 K)`，皮风箱一个冲程是 `blast()`）；`takesBlast()` 说有没有地方接风嘴，风箱的接缝和放置时的轮廓照它画；风送不进去时压的人看到 `status()`；像风口那样把风转给别的设备的，再用 `blownInto` 说出是哪台，配料单才录得下；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现 |
 | 风箱的新压法；知道玩家压了一下（手压、脚踏都算） | 方块实现 `block.Bellows`，压一下都走 `Bellows.stroke`；事件 `Bellows.StrokeEvent`。工人守炉用 `Bellows.against / tend` |
 | 沉淀里某种物质够整份时刮出一件有名字的物品（煤焦油 → 煤沥青） | `VesselBlockEntity.registerSolidForm(物质, 物品, 每件 mol)` |

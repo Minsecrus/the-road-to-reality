@@ -92,8 +92,8 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         paintedAt = t;
         looks(state, trial);
         FurnaceModel furnace = state.furnace();
-        boolean burning = furnace.isLit() && furnace.burning() != null, bright = burning && furnace.burning() != FurnaceFuel.FIREWOOD;
-        int firewood = furnace.fuelCount(FurnaceFuel.FIREWOOD);
+        boolean burning = furnace.isLit() && furnace.burning() != null, bright = burning && !furnace.burning().wood();
+        int firewood = furnace.fuelCount(FurnaceFuel.FIREWOOD) + furnace.fuelCount(FurnaceFuel.GREEN_FIREWOOD);
         int setting = setting(state);
         Look ghost = null;
         int ghostSlot = ghostSlot(state);
@@ -107,7 +107,7 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         boolean idle = plan.state() == FurnaceTrial.State.IDLE;
         KilnScene.paint(canvas, new KilnScene.View(shownK, burning, bright || state.air() > 1, firewood, furnace.fuelCount() - firewood,
                 state.ash(), state.chimney(), state.air(), setting, shown, ghost, ghostSlot, state.shards(), plan.missing(),
-                plan.fuel() == FurnaceFuel.FIREWOOD, plan.needs(), idle && !state.fuelled() ? 0 : plan.outcome().peakK(),
+                plan.fuel().wood(), plan.needs(), idle && !state.fuelled() ? 0 : plan.outcome().peakK(),
                 state.chimney() < KilnBlockEntity.WORTH_BUILDING && (planned.moreChimney > 0 || plan.state() == FurnaceTrial.State.TOO_COOL)), t);
         // Shut in with no air, or too hot for this load: the handle shows that it is the thing to move.
         boolean wrongAir = plan.state() == FurnaceTrial.State.NO_AIR || plan.state() == FurnaceTrial.State.TOO_HOT;
@@ -240,9 +240,9 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         WareFiring.Goal goal = trial.goals().get(slot);
         if (goal != null) {
             if (goal.airless()) return say("slot.airless");
-            int soaked = state.soaked()[slot];
+            double soaked = state.soaked()[slot];
             if (soaked == 0 && com.trtr.clay.Clays.wetness(stack, net.minecraft.client.Minecraft.getInstance().level.getGameTime()) > 0) return say("slot.wet");
-            return soaked > 0 ? say("slot.soaking", 100 * soaked / KilnWares.RULES.soakSeconds(stack)) : goal.endless() ? say("slot.endless") : say("slot.raw");
+            return soaked > 0 ? say("slot.soaking", (int) (100 * soaked / KilnWares.RULES.soakSeconds(stack))) : goal.endless() ? say("slot.endless") : say("slot.raw");
         }
         if (state.cracks(slot)) return say("slot.cracks");
         return say(state.kelvin() > KilnBlockEntity.FINE_CLAY_SHOCK_K ? "slot.hot" : "slot.ready");
@@ -260,6 +260,9 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
 
     private static List<Component> hotter(KilnState state, FurnaceTrial.Plan plan) {
         List<Component> ways = new ArrayList<>();
+        // Hot enough down by the fire, only not on the shelf where it stands.
+        if (plan.needs().length > 0 && plan.outcome().peakK() >= plan.needs()[plan.needs().length - 1]) ways.add(say("try.lower_shelf"));
+        if (plan.fuel().wet()) ways.add(say("try.dry"));
         if (plan.fuel() != FurnaceFuel.CHARCOAL) ways.add(say("try.charcoal"));
         if (state.damper() != KilnScene.NO_DAMPER && state.damper() < KilnScene.WIDE_OPEN) ways.add(say("try.open"));
         if (state.chimney() < KilnBlockEntity.WORTH_BUILDING) ways.add(say("try.chimney"));

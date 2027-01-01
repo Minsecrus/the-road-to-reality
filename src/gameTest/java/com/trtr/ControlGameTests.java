@@ -136,7 +136,7 @@ public class ControlGameTests {
 
         // Switched off, the output falls and the furnace is left cold: there is no holding without power.
         controller.switchOn(false);
-        for (int tick = 0; tick < 400; tick++) second(helper, furnace);
+        for (int tick = 0; tick < 800; tick++) second(helper, furnace);
         helper.assertTrue(contactor.isOpen(), "A stopped controller lets the contactor go");
         helper.assertTrue(furnace.temperature() < 600, "and the furnace cools: " + Math.round(furnace.temperature()));
         helper.succeed();

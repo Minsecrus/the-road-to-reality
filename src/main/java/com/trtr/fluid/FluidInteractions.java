@@ -88,6 +88,9 @@ public final class FluidInteractions {
 
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
+        if (event.getItemStack().getItem() instanceof net.minecraft.world.item.BlockItem item && item.getBlock() instanceof PipeBlock pipe) {
+            pipeTooltip(event.getToolTip(), pipe);
+        }
         FluidContent content = event.getItemStack().get(FluidModule.FLUID.get());
         if (content == null) {
             return;
@@ -104,6 +107,24 @@ public final class FluidInteractions {
                         .append(Component.translatable("substance.trtr." + entry.getKey().id()))
                         .append(String.format(java.util.Locale.ROOT, " %.2f mol/L", solution.concentration(entry.getKey())))
                         .withStyle(ChatFormatting.DARK_GRAY)));
+    }
+
+    /** 铺线之前就算得出的：坡多陡过多少水、送多少水一路损失多高、承得住多高。都由管径和管壁算出来。 */
+    private static void pipeTooltip(java.util.List<Component> lines, PipeBlock pipe) {
+        com.trtr.process.PipeFlow.Bore bore = pipe.bore();
+        int at = Math.min(1, lines.size());
+        if (!pipe.gravityOnly()) lines.add(at, Component.translatable("tooltip.trtr.pipe.holds", pipe.maxHead()).withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(at, Component.translatable("tooltip.trtr.pipe.bend", rounded(com.trtr.process.PipeFlow.BEND_DIAMETERS * bore.diameter())).withStyle(ChatFormatting.DARK_GRAY));
+        if (!pipe.gravityOnly()) {
+            lines.add(at, Component.translatable("tooltip.trtr.pipe.loss", Math.round(FluidTransport.PUMP_MB),
+                    rounded(com.trtr.process.PipeFlow.loss(FluidTransport.PUMP_MB, bore.resistance(100)))).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        lines.add(at, Component.translatable("tooltip.trtr.pipe.flow", Math.round(com.trtr.process.PipeFlow.flow(1, bore.resistance(10))),
+                Math.round(com.trtr.process.PipeFlow.flow(1, bore.resistance(100)))).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    private static String rounded(double value) {
+        return String.format(java.util.Locale.ROOT, value < 10 ? "%.1f" : "%.0f", value);
     }
 
     private FluidInteractions() {}

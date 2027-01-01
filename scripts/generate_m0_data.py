@@ -68,7 +68,12 @@ def drying_rack(hide=None):
                  u=('fire/pole', [0, 0, 1.5, 16], 90), d=('fire/pole', [3, 0, 4.5, 16], 90))
         for x in (1, 13):
             rack.box(x - 0.25, y - 0.5, 6.25, x + 2.25, y + 2, 9.25, 'trim:rope')
-    if hide:
+    if hide in ('green', 'pale', 'firewood'):  # four split billets leaning in front of the frame, the split face out
+        end = {'green': 'green_firewood_stack_end', 'pale': 'green_firewood_stack_end_half', 'firewood': 'firewood_stack_end'}[hide]
+        face = {'green': 'trim:dark_oak', 'pale': ('green_firewood_stack_side', [0, 11, 12, 15], 90), 'firewood': ('firewood_stack_side', [0, 11, 12, 15], 90)}[hide]
+        for n, x in enumerate((3, 5.5, 8, 10.5)):
+            rack.box(x, 1, 4.5 + n % 2 * 0.25, x + 2.25, 13 - n % 3, 6.5, 'trim:dark_oak', n=face, s=face, u=(end, [1, 1, 4, 4]), d=(end, [1, 1, 4, 4]))
+    elif hide:
         rack.box(2.5, 2, 7.5, 13.5, 13.5, 7.5, f'fire/hide_{hide}', only='ns', n=(f'fire/hide_{hide}', [0, 0, 16, 16]),
                  s=(f'fire/hide_{hide}', [16, 0, 0, 16]))
     return rack
@@ -76,8 +81,11 @@ def drying_rack(hide=None):
 
 for suffix, hide in {'': None, '_wet': 'wet', '_half': 'half', '_dry': 'dry'}.items():
     drying_rack(hide).write('drying_rack' + suffix)
-facing_states('drying_rack', {'stage=0': 'drying_rack', 'stage=1': 'drying_rack_wet', 'stage=2': 'drying_rack_half',
-                              'stage=3': 'drying_rack_dry'})
+for suffix, wood in {'_wood_wet': 'green', '_wood_half': 'pale', '_wood_dry': 'firewood'}.items():
+    drying_rack(wood).write('drying_rack' + suffix)
+facing_states('drying_rack', {
+    **{f'stage={stage},wood=false': 'drying_rack' + ['', '_wet', '_half', '_dry'][stage] for stage in range(4)},
+    **{f'stage={stage},wood=true': 'drying_rack' + ['', '_wood_wet', '_wood_half', '_wood_dry'][stage] for stage in range(4)}})
 
 
 def pool(name, conditions=None, count=1):
@@ -97,7 +105,10 @@ rack_pools = [pool('trtr:drying_rack')]
 for stage in [1, 2, 3]:
     rack_pools.append(pool('minecraft:leather' if stage == 3 else 'trtr:scraped_hide', [{
         'condition': 'minecraft:block_state_property', 'block': 'trtr:drying_rack',
-        'properties': {'stage': str(stage)}}]))
+        'properties': {'stage': str(stage), 'wood': 'false'}}]))
+    rack_pools.append(pool('trtr:firewood' if stage == 3 else 'trtr:green_firewood', [{
+        'condition': 'minecraft:block_state_property', 'block': 'trtr:drying_rack',
+        'properties': {'stage': str(stage), 'wood': 'true'}}], count=4))
 write('data/trtr/loot_table/blocks/drying_rack.json', {'type': 'minecraft:block', 'pools': rack_pools})
 write('data/minecraft/tags/block/mineable/pickaxe.json', {'replace': False, 'values': ['trtr:soft_rock']})
 write('data/minecraft/tags/block/mineable/axe.json', {'replace': False, 'values': ['trtr:drying_rack']})
@@ -134,7 +145,7 @@ translations = {
  'item.trtr.flint_blade': ('燧石刃', 'Knapped Flint Blade'), 'item.trtr.rope': ('植物绳', 'Fiber Cord'),
  'item.trtr.hide': ('兽皮', 'Raw Hide'), 'item.trtr.scraped_hide': ('刮制皮', 'Scraped Hide'),
  'item.trtr.grass_bundle': ('干草束', 'Tinder Bundle'), 'item.trtr.fire_drill': ('钻木取火器', 'Fire Drill'),
- 'block.trtr.soft_rock': ('风化软岩', 'Weathered Rock'), 'block.trtr.drying_rack': ('晾皮架', 'Hide Drying Rack'),
+ 'block.trtr.soft_rock': ('风化软岩', 'Weathered Rock'), 'block.trtr.drying_rack': ('晾架', 'Drying Rack'),
  'menu.trtr.knapping': ('燧石打制', 'Flint Knapping'), 'menu.trtr.new_flint': ('重新取材', 'New flint'),
  'menu.trtr.knapping_hint': ('保留描边的刃形，敲掉周围部分。', 'Keep the outlined blade. Chip away the surrounding flint.'),
  'menu.trtr.knapping_edge': ('从边缘开始剥片', 'Chip from an exposed edge'),

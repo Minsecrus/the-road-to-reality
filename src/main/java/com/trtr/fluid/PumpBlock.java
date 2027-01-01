@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 /**
- * 泵（docs/018 负载表「链泵、活塞泵」）：液体从背面进、正面（FACING）出，每秒 100 mB，
- * 每 8 格扬程 200 W。需要机械动力（{@link PowerConsumer}），红石信号带不动它。
+ * 活塞泵（docs/018 负载表「链泵、活塞泵」）：液体从背面进、正面（FACING）出，转多快出多少水，
+ * 要多大劲看扬程和管路（{@link PumpBlockEntity}）。需要机械动力（{@link PowerConsumer}），红石信号带不动它。
  */
 public class PumpBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -31,6 +31,18 @@ public class PumpBlock extends Block implements EntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getNearestLookingDirection());
+    }
+
+    @Override
+    protected void onPlace(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (!old.is(this) || old.getValue(FACING) != state.getValue(FACING)) FluidTransport.changed(level);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState next, boolean moved) {
+        super.onRemove(state, level, pos, next, moved);
+        if (!next.is(this)) FluidTransport.changed(level);
     }
 
     @Override

@@ -73,11 +73,11 @@ public class M2GameTests {
         kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         kiln.ignite();
         run(kiln, 100);
-        Mixture roasted = Compositions.of(kiln.getItem(0));
+        Mixture roasted = Compositions.of(kiln.getItem(2)); // the lower shelf is filled first
         helper.assertTrue(!roasted.contains(TRTRSubstances.CHALCOCITE) && Math.abs(roasted.amountOf(TRTRSubstances.COPPER_OXIDE) - 8) < 1e-3,
                 "Roasting must turn sulfide into oxide");
-        helper.assertTrue(Compositions.workHardening(kiln.getItem(1)) == 0, "Annealing clears work hardening");
-        helper.assertTrue(KilnRecipes.finished(kiln.getItem(0)), "Roasted ore is finished");
+        helper.assertTrue(Compositions.workHardening(kiln.getItem(3)) == 0, "Annealing clears work hardening");
+        helper.assertTrue(KilnRecipes.finished(kiln.getItem(2)), "Roasted ore is finished");
         player.gameMode.destroyBlock(helper.absolutePos(POS));
         helper.assertItemEntityPresent(TRTRItems.CRUSHED_ORE.get(), POS, 2);
         helper.assertItemEntityPresent(TRTRItems.CastShape.AXE.head(), POS, 2);

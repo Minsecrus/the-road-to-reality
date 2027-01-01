@@ -11,6 +11,8 @@ public final class KilnRules {
     public static final int SOAK_SECONDS = 30;
     public static final double ANNEAL_K = 700;
     /** 高过这个窑温用手掏砖，细泥砖急冷开裂（docs/017）。 */
+    /** 什么泥坯烧到这么热都成了。 */
+    public static final double HOTTEST_CLAY_K = 1600;
     public static final double FINE_CLAY_SHOCK_K = 800;
     private static final double EXCESS_AIR_MOL = 1.0e6;
     private static final ReactionRegistry KILN = TRTRReactions.kilnRegistry();

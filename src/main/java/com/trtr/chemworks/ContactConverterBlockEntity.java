@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 砷最后积在转化器里，取下的铂网带着它的中毒史（成分组件）。
  */
 public class ContactConverterBlockEntity extends BlockEntity
-        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver, com.trtr.measure.Heated {
+        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver, com.trtr.measure.Heated, com.trtr.heat.Away.Cools {
     public static final double SO2_CAP_MOL = 80;
 
     private double temperature = Heat.AMBIENT_K;
@@ -199,5 +199,17 @@ public class ContactConverterBlockEntity extends BlockEntity
     @Override
     public double measuredK() {
         return temperature;
+    }
+
+    // ---- 走远以后（heat.Away）
+
+    @Override
+    public double heldK() {
+        return temperature;
+    }
+
+    @Override
+    public void holdK(double kelvin) {
+        temperature = kelvin;
     }
 }

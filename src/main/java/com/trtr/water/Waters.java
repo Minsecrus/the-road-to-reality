@@ -54,16 +54,48 @@ public final class Waters {
             double volume = body.volumeMb();
             double taken = Standing.take(level, data, body, Math.min(milliBuckets, Standing.claim(level, data, body, milliBuckets, who.asLong())));
             if (taken <= 1e-6) return Solution.EMPTY;
-            if (body.inflow > 0) data.ledger.use(Standing.pondKey(body.cell), body.cell, Math.min(body.inflow, taken), now);
+            // What seeps in out of the ground is charged to the ground, and by it to the streams around.
+            if (body.pond.springs > 0) data.ledger.use(Standing.pondKey(body.cell), body.cell, Math.min(body.pond.springs, taken), now);
             return data.pools.drawStill(body.pond.key, taken, volume, body.depth(), naturalK, true, now);
         }
-        double taken = Math.min(milliBuckets, data.ledger.flow(body.cell, who.asLong(), now));
+        Dams.Dam dam = data.dams.over(level, body.touched);
+        double stored = dam == null ? 0 : Dams.take(dam, milliBuckets);
+        double running = Math.min(milliBuckets - stored, data.ledger.flow(body.cell, who.asLong(), now));
+        double taken = stored + running;
         if (taken <= 1e-6) return Solution.EMPTY;
-        data.ledger.use(who.asLong(), body.cell, taken, now);
+        data.ledger.use(who.asLong(), body.cell, running, now);
         data.setDirty();
         Solution water = data.ledger.drawRunning(body.cell, taken, naturalK, true, now);
         return body.kind == Kind.SEA ? salted(water) : water;
     }
+
+    /**
+     * 隔很久才结一次账的用水（浇地）：把过去 seconds 秒里用掉的一起取。河里有这么多秒的流量可取，不止一秒的；
+     * 之后一天里河账上都记着平均每秒少这么多。who 是结账的那一处，各处要不一样。
+     */
+    public static Solution drawOver(ServerLevel level, BlockPos pos, double milliBuckets, double seconds, BlockPos who) {
+        if (milliBuckets <= 0 || seconds <= 0) return Solution.EMPTY;
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null) return Solution.EMPTY;
+        long now = level.getGameTime();
+        double naturalK = Atmosphere.waterK(level, pos);
+        data.setDirty();
+        if (body.kind == Kind.POND) {
+            double volume = Math.max(WaterScale.BLOCK_MB, body.volumeMb());
+            double came = Standing.came(data, body, milliBuckets, seconds);
+            double taken = came + Standing.take(level, data, body, milliBuckets - came);
+            return taken <= 1e-6 ? Solution.EMPTY : data.pools.drawStill(body.pond.key, taken, volume, body.depth(), naturalK, true, now);
+        }
+        long key = who.asLong() ^ 1L << 62; // nobody pumps from so far out: kept apart from whoever draws here by the second
+        double taken = Math.min(milliBuckets, seconds * data.ledger.flow(body.cell, key, now));
+        if (taken <= 1e-6) return Solution.EMPTY;
+        data.ledger.use(key, body.cell, taken / seconds, DAY_TICKS, now);
+        Solution water = data.ledger.drawRunning(body.cell, taken, naturalK, true, now);
+        return body.kind == Kind.SEA ? salted(water) : water;
+    }
+
+    private static final int DAY_TICKS = 24_000;
 
     private static Solution salted(Solution water) {
         return water.withSolutes(Brines.seaWater(water.waterMb()).solutes().plusAll(water.solutes()));
@@ -90,9 +122,22 @@ public final class Waters {
         if (body == null || wanted <= 0) return 0;
         if (body.kind == Kind.POND) return Standing.claim(level, data, body, wanted, who.asLong());
         long now = level.getGameTime();
-        double granted = Math.min(wanted, data.ledger.flow(body.cell, who.asLong(), now));
-        data.ledger.use(who.asLong(), body.cell, granted, now);
-        return granted;
+        // Behind a dam there is more to be had than the river brings: what it has stored goes first.
+        Dams.Dam dam = data.dams.over(level, body.touched);
+        double stored = dam == null ? 0 : Math.min(wanted, dam.volume);
+        double running = Math.min(wanted - stored, data.ledger.flow(body.cell, who.asLong(), now));
+        data.ledger.use(who.asLong(), body.cell, running, now);
+        return stored + running;
+    }
+
+    /** who 这一秒最多能从 pos 取到多少。只看，不留也不取。 */
+    public static double available(ServerLevel level, BlockPos pos, BlockPos who) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null) return 0;
+        if (body.kind == Kind.POND) return Standing.free(level, data, body, who.asLong());
+        Dams.Dam dam = data.dams.over(level, body.touched);
+        return (dam == null ? 0 : dam.volume) + data.ledger.flow(body.cell, who.asLong(), level.getGameTime());
     }
 
     /** pos 那里有水、而且这一秒取得到一点。只看，不留也不取。 */
@@ -251,7 +296,7 @@ public final class Waters {
         Body body = Standing.find(level, data, pos);
         // A ditch dug off the river is full to its level, but the stream goes past its mouth. Close to the bank it still pulls:
         // the edges of a river often lie in the biome next to it.
-        if (body == null || body.kind != Kind.RIVER || body.touched.distManhattan(pos) > BANK) return 0;
+        if (body == null || body.kind != Kind.RIVER || body.touched.distManhattan(pos) > BANK || data.dams.over(level, body.touched) != null) return 0;
         return WaterScale.speed(data.rivers.meanMb(body.cell), data.ledger.flow(body.cell, WaterLedger.NOWHERE, level.getGameTime()));
     }
 
@@ -303,6 +348,101 @@ public final class Waters {
         return data.ledger.upstream(from, to);
     }
 
+    // ---- 地下水
+
+    /**
+     * 挖出来的坑道（mineworks.MineDrainage）：岩面渗出来多少水、放在哪里都由它管。这里的泵抽它渗出来的，抽走多少告诉它。
+     */
+    public interface Seep {
+        /** 每秒渗进来多少，mB。 */
+        double rate();
+
+        /** 渗出来了、还没聚成一格的水，mB。 */
+        double waiting();
+
+        /** 刚被取走 total，其中 fromWaiting 是还没聚成格的。 */
+        void taken(double fromWaiting, double total);
+    }
+
+    /** 谁管着 pos 那一格坑道；没有返回 null。 */
+    @FunctionalInterface
+    public interface Seeps {
+        Seep at(ServerLevel level, BlockPos pos);
+    }
+
+    private static Seeps seeps = (level, pos) -> null;
+
+    public static void registerSeeps(Seeps provider) {
+        seeps = provider;
+    }
+
+    static Seep seepAt(ServerLevel level, BlockPos pos) {
+        return seeps.at(level, pos);
+    }
+
+    /** pos 那里此刻的地下水面，方块坐标的高度；附近抽得多就比天然的低。没有地下水的维度是负无穷。 */
+    public static double table(ServerLevel level, BlockPos pos) {
+        return WaterData.get(level).ground.table(pos);
+    }
+
+    /** 没人抽水时的地下水面。 */
+    public static double naturalTable(ServerLevel level, BlockPos pos) {
+        return WaterData.get(level).ground.natural(pos);
+    }
+
+    /** 天然的土和石头：地下水渗得过来。 */
+    public static boolean porous(net.minecraft.world.level.block.state.BlockState state) {
+        return Groundwater.porous(state);
+    }
+
+    /** rock 那格土石的一面，坑里的水面每比地下水面低一米，每秒渗出来多少 mB；砌的、铺的、不透水的是 0。 */
+    public static double seepage(ServerLevel level, BlockPos rock) {
+        return WaterData.get(level).ground.face(rock, level.getBlockState(rock));
+    }
+
+    /** 从 pos 底下的地里抽走 milliBuckets（负数是渗回去）：那一带的地下水面降下去，雨和附近的河慢慢补它。 */
+    public static void drain(ServerLevel level, BlockPos pos, double milliBuckets) {
+        WaterData data = WaterData.get(level);
+        data.ground.aquifer.take(Standing.cellOf(pos), milliBuckets);
+        data.setDirty();
+    }
+
+    /**
+     * 坑道里渗出来的水聚到 lowest 一带，一格一格往上涨，最高涨到 top 那一层；涨到能流出去的地方，多的就流走。
+     * 返回正数是涨了这么多 mB（整格的），负数是流走了这么多，0 是满了，或者还不够一格。
+     */
+    public static double flood(ServerLevel level, BlockPos lowest, int top, double milliBuckets, double seconds) {
+        WaterData data = WaterData.get(level);
+        Basin pit = Standing.pit(level, data, lowest, top);
+        if (pit.free().isEmpty()) {
+            if (pit.over() == Where.CLOSED) return 0;
+            data.ledger.use(~lowest.asLong(), pit.reach(), -milliBuckets / seconds, level.getGameTime());
+            return -milliBuckets;
+        }
+        return milliBuckets - Standing.fill(level, pit, milliBuckets);
+    }
+
+    /** lowest 一带的坑道涨不起水来：水一路流得出去。 */
+    public static boolean runsOut(ServerLevel level, BlockPos lowest, int top) {
+        Basin pit = Standing.pit(level, WaterData.get(level), lowest, top);
+        return pit.free().isEmpty() && pit.over() != Where.CLOSED;
+    }
+
+    /** 没人在场时照旧抽上来、流出去的水，每秒 rate mB，回到 pos 一带的河里。 */
+    public static void giveBack(ServerLevel level, BlockPos pos, double rate) {
+        WaterData.get(level).ledger.use(~pos.asLong(), Standing.cellOf(pos), -rate, level.getGameTime());
+    }
+
+    /** 井里的水被抽下去以后，涨回原来的高度要几秒；本来就满着是 0，涨不回去是无穷大，不靠地下水的是 NaN。 */
+    public static double refillSeconds(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null || body.kind != Kind.POND || body.pond.yield <= 0) return Double.NaN;
+        double table = table(level, pos);
+        double high = body.top + 1 + Math.ceil(body.pond.missing / (double) Math.max(1, body.columns));
+        return com.trtr.process.Aquifer.refillSeconds(body.pond.yield, body.columns, body.top + 1, Math.min(high, table - 0.1), table);
+    }
+
     // ---- 水位和落差
 
     /**
@@ -315,6 +455,12 @@ public final class Waters {
         if (body == null) return pos.getY() + datum(level, pos);
         if (body.kind != Kind.POND) {
             int sheet = data.rivers.laidAt(body.touched) ? data.rivers.laidSurface(body.touched) : level.getSeaLevel();
+            if (data.dams.over(level, body.touched) != null) {
+                // Behind a dam the water stands as high as it is seen to stand.
+                BlockPos.MutableBlockPos top = body.touched.mutable();
+                while (Standing.isWater(level, top)) top.move(Direction.UP);
+                sheet = top.getY();
+            }
             return sheet + data.rivers.rise(body.cell);
         }
         return body.top + 1 + datum(level, pos);
@@ -431,6 +577,12 @@ public final class Waters {
         if (milliBuckets > 0) data.springs.put(source.asLong(), milliBuckets); else data.springs.remove(source.asLong());
         data.ponds.remove(source.asLong());
         data.setDirty();
+        Standing.recheck(level);
+    }
+
+    /** 这个区块底下的地下水面定在 height（方块坐标）；NaN 是恢复天然的。不存盘。 */
+    public static void layTable(ServerLevel level, ChunkPos chunk, double height) {
+        WaterData.get(level).ground.lay(chunk, height);
         Standing.recheck(level);
     }
 

@@ -15,6 +15,7 @@ import com.trtr.multiblock.MasonryScan;
 import com.trtr.multiblock.MasonryScanner;
 import com.trtr.multiblock.MultiblockCoreBlockEntity;
 import com.trtr.process.Coking;
+import com.trtr.process.Combustion;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
 import net.minecraft.core.BlockPos;
@@ -36,9 +37,16 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * 煤气从冷凝器沿气管进储气柜。没接冷凝器，副产品全从炉顶跑掉。
  */
 public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
+    /** 进的风只够烧自己干馏出来的气：一格炉排抽的风的一半。 */
+    private static final double AIR_SHARE = 0.5;
+    /** 焦炉一座挨一座砌在土里，装好煤就把门封死：散的热是一样大的敞口炉子的三分之一。 */
+    private static final double BANKED = 1 / 3.0;
+
     private int coal;
     private int coke;
     private int seconds;
+    /** 这一炉已经烧掉多少来热炉子，J：先是煤气，不够就是焦。 */
+    private double burntGas;
     private boolean coking;
     /** 这一炉装的是洗煤（docs/019 洗煤）：一炉只装一种煤；洗煤出的焦硫和灰都低，带成分。 */
     private boolean washedCharge;
@@ -59,7 +67,8 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
 
     @Override
     protected FurnaceParams paramsFor(MasonryScan scan, FurnaceParams.Builder fromGeometry) {
-        return fromGeometry.build();
+        // It lets in only the air its own gas needs, and it is banked in earth on every side but the door.
+        return fromGeometry.grate(AIR_SHARE * scan.crossSection()).loss(BANKED * FurnaceParams.HEARTH_LOSS_W_PER_K * scan.crossSection()).build();
     }
 
     public int capacity() {
@@ -161,6 +170,7 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         }
         coking = true;
         seconds = 0;
+        burntGas = 0;
         syncLit();
         setChanged();
         return true;
@@ -177,15 +187,20 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         return null;
     }
 
-    /** 炭化室的气和一整排炉子、气柜连着，那些停着它也停着。 */
+    /** 装着的煤、焖好的焦也要跟着热。 */
     @Override
-    protected boolean burnsAlone() {
-        return false;
+    protected Mixture ware() {
+        return Coking.coal().scaled(coal).plusAll(Coking.coke().scaled(coke + cleanCoke));
     }
 
-    @Override
-    public double temperature() {
-        return coking ? Coking.COKING_K : Atmosphere.ambientK(level, worldPosition);
+    /**
+     * 炉子烧自己干馏出来的气：从装煤口底下那一层先热，气一路放，一路烧。蜂窝炉的气全在炉里烧掉；
+     * 副产焦炉只烧够保住炉温的那些，剩下的送走。气不够，烧掉的就是焦：小炉子冷着装一炉煤，要赔进去一些。
+     */
+    private void fire() {
+        double joules = Math.min(Coking.gasJoules(coal) / Coking.COKING_SECONDS, furnace.wantedJoules(stepParams(), Coking.COKING_K));
+        burntGas += joules;
+        furnace.heat(joules);
     }
 
     @Override
@@ -204,9 +219,9 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
             coking = false; // the charge goes out; it can be lit again once the oven is whole
             return;
         }
-        if (++seconds >= Coking.COKING_SECONDS) {
-            finish();
-        }
+        fire();
+        if (temperature() >= Coking.CAKING_K) seconds++;
+        if (seconds >= Coking.COKING_SECONDS) finish();
     }
 
     private BlockPos condenser() {
@@ -222,11 +237,15 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
     private void finish() {
         Coking.Batch batch = washedCharge ? Coking.batch(coal, method(), com.trtr.process.CoalWashing.washedCoal())
                 : Coking.batch(coal, method());
-        if (washedCharge) cleanCoke += batch.coke(); else coke += batch.coke();
+        double all = Coking.gasJoules(coal), sent = 1 - Math.min(1, burntGas / Math.max(1, all));
+        int made = Math.max(0, batch.coke() - (int) Math.round(Math.max(0, burntGas - all) / FurnaceFuel.COKE.joules()));
+        if (washedCharge) cleanCoke += made; else coke += made;
         washedCharge = false;
         coal = 0;
         coking = false;
         seconds = 0;
+        burntGas = 0;
+        transformed();
         if (!(level instanceof ServerLevel server)) {
             return;
         }
@@ -234,12 +253,12 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         BlockPos condenser = method().recovers() ? condenser() : null;
         if (condenser == null) {
             Atmosphere.release(server, worldPosition,
-                    batch.gas().plusAll(sulfur).plus(IronworksChemistry.AMMONIA, batch.ammoniaMol()));
+                    Combustion.burnGas(batch.gas(), 1 - sent).plusAll(sulfur).plus(IronworksChemistry.AMMONIA, batch.ammoniaMol()));
         } else {
             Solution liquor = Solution.of(batch.ammoniaMol() * Coking.LIQUOR_WATER_MB_PER_MOL,
                     Mixture.of(Heat.AMBIENT_K, IronworksChemistry.AMMONIA, batch.ammoniaMol())
                             .plusAll(batch.tar()), Heat.AMBIENT_K);
-            Mixture uncondensed = batch.gas().plusAll(sulfur);
+            Mixture uncondensed = Combustion.burnGas(batch.gas(), 1 - sent).plusAll(sulfur);
             if (level.getBlockEntity(condenser.below()) instanceof VesselBlockEntity vessel) {
                 vessel.fill(liquor);
             } else {
@@ -313,6 +332,7 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         tag.putInt("coal", coal);
         tag.putInt("coke", coke);
         tag.putInt("seconds", seconds);
+        tag.putDouble("burnt_gas", burntGas);
         tag.putBoolean("coking", coking);
         tag.putBoolean("washed", washedCharge);
         tag.putInt("clean_coke", cleanCoke);
@@ -324,6 +344,7 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         coal = tag.getInt("coal");
         coke = tag.getInt("coke");
         seconds = tag.getInt("seconds");
+        burntGas = tag.getDouble("burnt_gas");
         coking = tag.getBoolean("coking");
         washedCharge = tag.getBoolean("washed");
         cleanCoke = tag.getInt("clean_coke");

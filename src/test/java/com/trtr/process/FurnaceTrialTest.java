@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import com.trtr.chem.Enthalpies;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.multiblock.Cell;
@@ -41,6 +42,11 @@ class FurnaceTrialTest {
         }
 
         @Override
+        public double heat(Object before, Object after) {
+            return "stone".equals(before) ? Enthalpies.fired(LimeRules.limestone(), LimeRules.quicklime()) : 0;
+        }
+
+        @Override
         public boolean finished(Object ware, boolean smothered) {
             return fired(ware, 1500, false) == null && fired(ware, 1000, false) == null;
         }
@@ -63,24 +69,24 @@ class FurnaceTrialTest {
     }
 
     private FurnaceTrial.Plan plan(FurnaceModel furnace, FurnaceParams params, FurnaceFuel fuel, Object... load) {
-        return FurnaceTrial.plan(furnace, Setup.of(params), firing.load(Arrays.asList(load), new int[load.length], params), fuel,
+        return FurnaceTrial.plan(furnace, Setup.of(params), firing.load(Arrays.asList(load), new double[load.length], params), fuel,
                 Setup.of(kiln(3, 1.25)), FurnaceFuel.CHARCOAL);
     }
 
     /** 真烧：每秒一步，烧到 until 秒；返回全部烧成的那一秒，没烧成是 −1。 */
-    private static int fire(FurnaceModel furnace, FurnaceParams params, int until, List<Object> wares, int[] soaked) {
+    private static int fire(FurnaceModel furnace, FurnaceParams params, int until, List<Object> wares, double[] soaked) {
         int fired = -1;
         furnace.ignite();
         for (int second = 1; second <= until; second++) {
             furnace.step(params, true);
-            WareFiring.soak(wares, soaked, furnace.temperature(), furnace.isLit() && params.smothered(), WARES, (before, after) -> {});
+            WareFiring.soak(wares, soaked, furnace, slot -> 0, furnace.isLit() && params.smothered(), WARES, (before, after) -> {});
             if (fired < 0 && wares.stream().allMatch(ware -> ware == null || WARES.finished(ware, false))) fired = second;
         }
         return fired;
     }
 
     private static int fire(FurnaceModel furnace, FurnaceParams params, int until, Object... load) {
-        return fire(furnace, params, until, new ArrayList<>(Arrays.asList(load)), new int[load.length]);
+        return fire(furnace, params, until, new ArrayList<>(Arrays.asList(load)), new double[load.length]);
     }
 
     private static FurnaceModel hearth(double kelvin, int firewood, int charcoal) {
@@ -93,8 +99,8 @@ class FurnaceTrialTest {
 
     @Test
     void whatTheTrialSaysIsWhatTheKilnDoes() {
-        // A cold kiln of clay and limestone, a stick of firewood already in, a damper half shut.
-        FurnaceParams kiln = kiln(1, 0.7);
+        // A cold kiln of clay and limestone, a stick of firewood already in, a tall chimney.
+        FurnaceParams kiln = kiln(3, 1);
         FurnaceTrial.Plan plan = plan(hearth(293, 1, 0), kiln, FurnaceFuel.CHARCOAL, "clay", "stone", null);
         assertEquals(State.SHORT, plan.state());
         assertTrue(plan.needs().length == 2 && WARES.fired("stone", plan.hottestNeed(), false) != null && WARES.fired("stone", plan.hottestNeed() - 1, false) == null,
@@ -107,7 +113,7 @@ class FurnaceTrialTest {
         // Half way through, with the fire alight: what is left to do from here comes to the same end.
         FurnaceModel going = hearth(293, 1, plan.missing());
         List<Object> inside = new ArrayList<>(Arrays.asList("clay", "stone", null));
-        int[] soaked = new int[3];
+        double[] soaked = new double[3];
         fire(going, kiln, 41, inside, soaked);
         FurnaceTrial.Plan rest = FurnaceTrial.plan(going, Setup.of(kiln), firing.load(inside, soaked, kiln), FurnaceFuel.CHARCOAL, null, null);
         assertEquals(State.READY, rest.state());
@@ -204,5 +210,33 @@ class FurnaceTrialTest {
             real.step(furnace, false);
         }
         assertTrue(new Crucible(real).molten(real.temperature()));
+    }
+
+    /** 石灰岩分解要的热一分不少都从火里来；窑膛越高的地方越凉、越晚热，底层先成，上层要等它吃饱。 */
+    @Test
+    void stoneTakesItsHeatFromTheFireTierByTier() {
+        FurnaceParams params = FurnaceParams.potteryKiln(3);
+        FurnaceModel furnace = hearth(293, 0, 0), empty = hearth(293, 0, 0);
+        for (FurnaceModel each : new FurnaceModel[] {furnace, empty}) {
+            each.setFuel(FurnaceFuel.CHARCOAL, 200);
+            each.divide(params);
+            each.ignite();
+        }
+        List<Object> load = new ArrayList<>(List.of("stone", "stone"));
+        double[] soaked = new double[2];
+        int[] done = {0, 0};
+        double stalled = 0;
+        for (int second = 1; second <= 2000 && (done[0] == 0 || done[1] == 0); second++) {
+            for (int tier = 0; tier < 2; tier++) furnace.setWare(tier, LimeRules.limestone(), 293);
+            furnace.step(params, true);
+            empty.step(params, true);
+            WareFiring.soak(load, soaked, furnace, slot -> slot, false, WARES, (before, after) -> {});
+            for (int slot = 0; slot < 2; slot++) if (done[slot] == 0 && "lime".equals(load.get(slot))) done[slot] = second;
+            if (done[0] == 0 && soaked[0] > 1) stalled = Math.max(stalled, furnace.temperature());
+        }
+        assertTrue(done[0] > 0 && done[1] > done[0], "The bottom first: " + Arrays.toString(done));
+        assertTrue(stalled < 1180 && empty.temperature() > 1400, "While it takes heat the stone holds the kiln at " + stalled + ", the empty one is at " + empty.temperature());
+        assertTrue(empty.temperature(1) < empty.temperature() - 30 && empty.exhaustK() == empty.temperature(1), "It is cooler higher up, and the smoke leaves as cool as that");
+        assertEquals(params.targetK(FurnaceFuel.CHARCOAL, 0, 1), empty.temperature(1), 2);
     }
 }

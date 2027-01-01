@@ -64,13 +64,15 @@ public final class FluidModule {
     }
 
     public static final DeferredBlock<Block> CONDENSER = simple("condenser", Material.COPPER, Block.box(1, 0, 1, 15, 16, 15));
-    public static final DeferredBlock<PipeBlock> WOODEN_TROUGH = pipe("wooden_trough", 50, Material.WOOD, true);
-    public static final DeferredBlock<PipeBlock> CERAMIC_PIPE = pipe("ceramic_pipe", 100, Material.GLAZED, false);
-    public static final DeferredBlock<PipeBlock> LEAD_PIPE = pipe("lead_pipe", 100, Material.LEAD, false);
-    public static final DeferredBlock<PipeBlock> CAST_IRON_PIPE = pipe("cast_iron_pipe", 300, Material.CAST_IRON, false);
+    public static final DeferredBlock<PipeBlock> WOODEN_TROUGH = pipe("wooden_trough", 60, Material.WOOD, true);
+    public static final DeferredBlock<PipeBlock> CERAMIC_PIPE = pipe("ceramic_pipe", 50, Material.GLAZED, false);
+    public static final DeferredBlock<PipeBlock> LEAD_PIPE = pipe("lead_pipe", 50, Material.LEAD, false);
+    public static final DeferredBlock<PipeBlock> CAST_IRON_PIPE = pipe("cast_iron_pipe", 80, Material.CAST_IRON, false);
     public static final DeferredBlock<ValveBlock> VALVE = withItem("valve", () -> new ValveBlock.Hand(properties(Material.IRON)));
     public static final DeferredBlock<ValveBlock> REDSTONE_VALVE = withItem("redstone_valve", () -> new ValveBlock(properties(Material.IRON), true));
     public static final DeferredBlock<PumpBlock> PUMP = withItem("pump", () -> new PumpBlock(properties(Material.IRON)));
+    /** 管路浸在水里、或者往外放水的那一头。 */
+    public static final DeferredBlock<PipeMouthBlock> PIPE_MOUTH = withItem("pipe_mouth", () -> new PipeMouthBlock(properties(Material.WOOD)));
     public static final DeferredBlock<Block> CHIMNEY = simple("chimney", Material.GLAZED, Block.box(2, 0, 2, 14, 16, 14));
     public static final DeferredBlock<FlueBlock> FLUE = withItem("flue", () -> new FlueBlock(properties(Material.GLAZED)));
     public static final DeferredBlock<GasPipeBlock> GAS_PIPE = withItem("gas_pipe", () -> new GasPipeBlock(properties(Material.IRON)));
@@ -105,6 +107,8 @@ public final class FluidModule {
                     VESSELS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PumpBlockEntity>> PUMP_ENTITY =
             TRTRBlockEntities.TYPES.register("pump", () -> BlockEntityType.Builder.of(PumpBlockEntity::new, PUMP.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PipeMouthBlockEntity>> PIPE_MOUTH_ENTITY =
+            TRTRBlockEntities.TYPES.register("pipe_mouth", () -> BlockEntityType.Builder.of(PipeMouthBlockEntity::new, PIPE_MOUTH.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ValveBlockEntity>> VALVE_ENTITY =
             TRTRBlockEntities.TYPES.register("valve", () -> BlockEntityType.Builder.of(ValveBlockEntity::new, VALVE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FlueBlockEntity>> FLUE_ENTITY =
@@ -145,11 +149,12 @@ public final class FluidModule {
         return withItem(name, () -> new com.trtr.life.LifeBlocks.SmallBlock(properties(material), shape));
     }
 
-    private static DeferredBlock<PipeBlock> pipe(String name, int flowMb, Material material, boolean gravityOnly) {
-        return withItem(name, () -> new PipeBlock(properties(material), flowMb, material, gravityOnly));
+    private static DeferredBlock<PipeBlock> pipe(String name, int millimetres, Material material, boolean gravityOnly) {
+        return withItem(name, () -> new PipeBlock(properties(material), millimetres, material, gravityOnly));
     }
 
     public static void init(IEventBus modBus) {
+        com.trtr.measure.Measures.register(FluidTransport::measure);
         StainlessSteel.init();
         WaterPails.TYPES.register(modBus);
         FluidSubstances.all();

@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 回转窑（docs/014 拜耳法最后一步；docs/018：驱动 1 kW）。机械负载，自带燃烧器：投木炭或焦炭当燃料，
  * 投氢氧化铝当料。转着才烧得起来，烧到 1300 K 起每秒 1 mol 氢氧化铝成氧化铝；空手取出氧化铝。
  */
-public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated {
+public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated, com.trtr.heat.Away.Cools {
     public static final double CAPACITY_MOL = 400;
     public static final double MAX_FUEL_KJ = 64 * Bayer.FUEL_PIECE_KJ;
     /** 每 mol 碳的热值：一块木炭 10 mol、3.9 MJ。 */
@@ -100,12 +100,13 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.
             fuelKJ = Math.max(0, fuelKJ - Bayer.KILN_FUEL_KW * ratio);
             if (level instanceof net.minecraft.server.level.ServerLevel server) {
                 flue.second(server, worldPosition, com.trtr.process.Combustion.flueGas(Mixture.of(temperature, TRTRSubstances.CARBON, carbon),
-                        carbon / com.trtr.process.Combustion.OXYGEN_IN_AIR * 1.3, 0.03)); // three tenths more air than it needs, like any hand-fired grate
+                        carbon / com.trtr.process.Combustion.OXYGEN_IN_AIR * Bayer.KILN_EXCESS_AIR, 0.03));
             }
         }
         temperature = Bayer.kilnStep(temperature, ratio, burning, Atmosphere.ambientK(level, worldPosition));
         Bayer.Calcination result = Bayer.calcine(charge, temperature, ratio);
         charge = result.charge();
+        temperature = result.temperatureK();
         // whatever came in with the hydroxide (a little red mud) goes out with the alumina
         if (!charge.contains(SynthesisSubstances.GIBBSITE) && !charge.isEmpty() && !result.product().isEmpty()) {
             product = product.plusAll(charge);
@@ -216,5 +217,22 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.
     @Override
     public double measuredK() {
         return temperature;
+    }
+
+    // ---- 走远以后（heat.Away）
+
+    @Override
+    public double heldK() {
+        return temperature;
+    }
+
+    @Override
+    public void holdK(double kelvin) {
+        temperature = kelvin;
+    }
+
+    @Override
+    public double keptEachSecond() {
+        return 1 - Bayer.KILN_LOSS / Bayer.KILN_KJ_PER_K;
     }
 }
