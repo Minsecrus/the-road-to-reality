@@ -326,7 +326,7 @@ public class LifeGameTests {
     }
 
     /** 食物放在哪里都按同一条规则变：箱子里没人碰过的也变，热带快、冰窖慢，隔很久才看一次和天天看一样；坏肉烤了还是坏的，没人吃。 */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", timeoutTicks = 600)
     public static void foodGoesOffWhereverItLiesAndBadMeatStaysBad(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos[] places = {POS, POS.east(2), POS.west(2)};
@@ -376,7 +376,10 @@ public class LifeGameTests {
         sour.set(LifeModule.MADE_DAY.get(), today - 30);
         helper.assertTrue(recipes.getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(sour, new ItemStack(LifeModule.SALT.get()))), level).isEmpty(),
                 "Sour milk makes no cheese");
-        helper.succeed();
+
+        // Nobody calls: the round comes by of itself, and dates what a hopper has dropped in.
+        ((Container) shelves.get(0)).setItem(1, new ItemStack(Items.PORKCHOP));
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(((Container) shelves.get(0)).getItem(1).has(LifeModule.MADE_DAY.get()), "Not seen yet")).thenSucceed();
     }
 
     // ================= 四、衣、制革、纺织、油脂 =================
