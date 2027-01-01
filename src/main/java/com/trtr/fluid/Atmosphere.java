@@ -455,6 +455,12 @@ public final class Atmosphere {
         return com.trtr.process.AirTemperature.drying(ambientK(level, pos), humidity(level, pos));
     }
 
+    /** 昼夜平均的天气晒得多快，平原是 1：一天蒸掉多少水、按天结算的都用它，不随查看的时刻变。 */
+    public static double dailyDrying(Level level, BlockPos pos) {
+        double here = dailyK(level, pos);
+        return com.trtr.process.AirTemperature.drying(here, level == null ? com.trtr.process.AirTemperature.meanHumidity(0.4) : NaturalAir.meanHumidity(level, pos, here));
+    }
+
     /** 这里的水靠蒸发最多凉到几度，K。冷却塔、喷淋的底线。 */
     public static double wetBulbK(Level level, BlockPos pos) {
         return com.trtr.process.AirTemperature.wetBulbK(ambientK(level, pos), humidity(level, pos));

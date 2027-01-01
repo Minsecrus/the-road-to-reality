@@ -26,10 +26,26 @@
     },
     {
       "when": {
-        "fodder": "true"
+        "fodder": "1"
       },
       "apply": {
-        "model": "trtr:block/manure_pen_fodder"
+        "model": "trtr:block/manure_pen_fodder_1"
+      }
+    },
+    {
+      "when": {
+        "fodder": "2"
+      },
+      "apply": {
+        "model": "trtr:block/manure_pen_fodder_2"
+      }
+    },
+    {
+      "when": {
+        "fodder": "3"
+      },
+      "apply": {
+        "model": "trtr:block/manure_pen_fodder_3"
       }
     }
   ]

@@ -402,6 +402,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
             return;
         }
         if (feed(fodderOf(held))) {
+            com.trtr.life.PlantFood.droppings(this, held);
             held.consume(1, player);
             level.playSound(null, worldPosition, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
         }

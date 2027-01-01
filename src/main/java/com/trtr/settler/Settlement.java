@@ -438,6 +438,7 @@ public final class Settlement {
                     Comparator.comparingLong(stack -> com.trtr.life.Perishables.daysLeft(stack, day)));
             if (food.isEmpty()) return false;
             foodBuffer += Store.nutrition(food.getFirst());
+            com.trtr.life.LatrineBlock.eaten(level, center, food.getFirst(), true);
         }
         foodBuffer -= SettlerRules.RATION_NUTRITION;
         return true;
