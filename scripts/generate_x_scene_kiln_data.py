@@ -59,6 +59,8 @@ lang({'trial.trtr.' + key: value for key, value in {
     'too_cool': ('这样烧只到%s，还差一截。加%s没有用，%s', 'This fire only gets to %s, short of what is needed. More %s will not help: %s'),
     'too_cool_at_best': ('这样烧只到%s。这种炉子怎么改也烧不到要的火色，得换大的、封得严的',
                          'This fire only gets to %s. Nothing done to this kind of furnace makes it hot enough: it takes a bigger, tighter one'),
+    'long': ('火色够了（%s），可这一窑吃热太多，%s添满了也烧不透：烧着接着添，压风箱，或者少装些',
+             'Hot enough (%s), but this load drinks heat: a hearth full of %s will not see it through. Keep feeding the fire, use bellows, or load less'),
     'too_hot': ('这样烧到%s，过了头：里头有的东西只在%s上下烧得成。%s', 'This fire gets to %s, which is too much: part of this load only works at about %s. Try: %s'),
     'no_air': ('闷着烧，炉里见不到空气，有的东西烧不成。把风门开大', 'The fire is smothered and there is no air in the furnace, which part of this load needs. Open the damper'),
     'comma': ('、', ', '),

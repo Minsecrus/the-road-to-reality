@@ -111,10 +111,10 @@ public class HeatGameTests {
             kilns[1].catchUp();
             helper.assertTrue(Math.abs(kilns[0].temperature() - kilns[1].temperature()) < 1e-3 && kilns[0].isLit() == kilns[1].isLit()
                     && kilns[0].fuelCount() == kilns[1].fuelCount() && kilns[0].ash() == kilns[1].ash()
-                    && ItemStack.matches(kilns[0].getItem(0), kilns[1].getItem(0)), "After " + away + " s: " + kilns[0].temperature() + " K and "
-                    + kilns[0].getItem(0) + " watched, " + kilns[1].temperature() + " K and " + kilns[1].getItem(0) + " left alone");
+                    && ItemStack.matches(kilns[0].getItem(2), kilns[1].getItem(2)), "After " + away + " s: " + kilns[0].temperature() + " K and "
+                    + kilns[0].getItem(2) + " watched, " + kilns[1].temperature() + " K and " + kilns[1].getItem(2) + " left alone");
         }
-        helper.assertTrue(kilns[1].getItem(0).is(Items.BRICK) && kilns[1].temperature() < Heat.AMBIENT_K + 100, "Fired, out and cold");
+        helper.assertTrue(kilns[1].getItem(2).is(Items.BRICK) && kilns[1].temperature() < Heat.AMBIENT_K + 100, "Fired, out and cold");
         helper.succeed();
     }
 }

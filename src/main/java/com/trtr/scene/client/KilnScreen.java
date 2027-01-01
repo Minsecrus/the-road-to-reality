@@ -240,8 +240,8 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         WareFiring.Goal goal = trial.goals().get(slot);
         if (goal != null) {
             if (goal.airless()) return say("slot.airless");
-            int soaked = state.soaked()[slot];
-            return soaked > 0 ? say("slot.soaking", 100 * soaked / KilnWares.RULES.soakSeconds(stack)) : goal.endless() ? say("slot.endless") : say("slot.raw");
+            double soaked = state.soaked()[slot];
+            return soaked > 0 ? say("slot.soaking", (int) (100 * soaked / KilnWares.RULES.soakSeconds(stack))) : goal.endless() ? say("slot.endless") : say("slot.raw");
         }
         if (state.cracks(slot)) return say("slot.cracks");
         return say(state.kelvin() > KilnBlockEntity.FINE_CLAY_SHOCK_K ? "slot.hot" : "slot.ready");

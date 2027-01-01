@@ -188,7 +188,8 @@ public class LimeGameTests {
         helper.assertTrue(kiln.scan().valid() && kiln.scan().openTop(), "Still an open shaft: " + kiln.scan().failure());
         run(kiln, 30, false);
         int left = hopper.getItem(0).getCount() + hopper.getItem(1).getCount();
-        helper.assertTrue(left < 16 && kiln.column().size() == 16 - left && hopper.getItem(1).getCount() < 4, "Laid in layers: " + kiln.column() + ", left " + left);
+        helper.assertTrue(left < 16 && kiln.column().size() + kiln.fuelCount() == 16 - left && kiln.column().size() > 4 && hopper.getItem(1).getCount() < 4,
+                "As much charcoal as the stones want: " + kiln.column() + " over " + kiln.fuelCount() + ", left " + left);
         helper.succeed();
     }
 
@@ -283,7 +284,7 @@ public class LimeGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.getBlockState(bellows).useWithoutItem(helper.getLevel(), player, hit(helper, bellows, Direction.UP));
         helper.assertTrue(kiln.furnace().blastSeconds() == 5, "One pump, five seconds of blast");
-        run(kiln, 160, true);
+        for (int dbg = 0; dbg < 8; dbg++) { run(kiln, 20, true); System.out.println("DBG " + kiln.temperature() + " " + kiln.furnace().temperature(1) + " " + kiln.furnace().temperature(2) + " fuel " + kiln.fuelCount() + " lit " + kiln.isLit() + " col " + kiln.column() + " blast " + kiln.furnace().blastSeconds() + " sm " + kiln.params().smothered()); }
         helper.assertTrue(kiln.temperature() > 1500, "Charcoal and bellows: " + kiln.temperature());
         helper.assertTrue(kiln.furnace().liningWear() > 0 && kiln.furnace().liningLeft(kiln.params()) > 0,
                 "Firing refractory in red brick shortens the kiln's life: " + kiln.furnace().liningWear());

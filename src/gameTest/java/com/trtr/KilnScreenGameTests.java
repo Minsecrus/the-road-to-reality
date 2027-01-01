@@ -53,7 +53,7 @@ public class KilnScreenGameTests {
         FurnaceModel furnace = new FurnaceModel();
         furnace.setFuel(FurnaceFuel.CHARCOAL, 4);
         return new KilnState(furnace, Heat.AMBIENT_K, chimney, air, KilnScene.NO_DAMPER,
-                List.of(ware, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), new int[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
+                List.of(ware, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), new double[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
     }
 
     private static void click(ServerPlayer player, Item item, ClickType how) {
@@ -103,8 +103,8 @@ public class KilnScreenGameTests {
         helper.assertTrue(kiln.getItem(2).getCount() == 2, "The jars went in");
 
         // The handle works the narrower of the two dampers.
-        touch(player, KilnMenu.VENT, 0, 1);
-        helper.assertBlockProperty(KILN.west(), DamperBlock.SETTING, 1);
+        touch(player, KilnMenu.VENT, 0, 2);
+        helper.assertBlockProperty(KILN.west(), DamperBlock.SETTING, 2);
         helper.assertBlockProperty(KILN.east(), DamperBlock.SETTING, 3);
 
         // What the client is sent is enough to work the whole firing out; the shift click adds just the firewood it asks for.

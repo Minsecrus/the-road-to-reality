@@ -33,7 +33,15 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
             ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "chimney"));
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-    private final int[] soak = new int[SLOTS];
+    private final double[] soak = new double[SLOTS];
+
+    /** 下层的两格挨着火膛，先热也最热；上层靠走上来的烟气，凉几十度，慢一步。 */
+    public static int tierOf(int slot) {
+        return slot < SLOTS / 2 ? 1 : 0;
+    }
+
+    /** 随手塞进去的先放下层。 */
+    private static final int[] FILLING = {2, 3, 0, 1};
 
     public KilnBlockEntity(BlockPos pos, BlockState state) {
         super(TRTRBlockEntities.KILN.get(), pos, state);
@@ -68,13 +76,20 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     }
 
     @Override
-    protected com.trtr.chem.Mixture ware() {
-        return com.trtr.component.HeatLoad.of(items);
+    protected com.trtr.chem.Mixture ware(int tier) {
+        return load(items, tier);
+    }
+
+    /** 这四格里第 tier 层的两格有多重的料。 */
+    private static com.trtr.chem.Mixture load(java.util.List<ItemStack> items, int tier) {
+        com.trtr.chem.Mixture all = com.trtr.chem.Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+        for (int slot = 0; slot < SLOTS; slot++) if (tierOf(slot) == tier) all = all.plusAll(com.trtr.component.HeatLoad.of(items.get(slot)));
+        return all;
     }
 
     @Override
     protected void process() {
-        WareFiring.soak(items, soak, temperature(), smothered(), KilnWares.RULES,
+        WareFiring.soak(items, soak, furnace, KilnBlockEntity::tierOf, smothered(), KilnWares.RULES,
                 (before, after) -> KilnRecipes.notifyFired(level, worldPosition, before, after));
     }
 
@@ -90,7 +105,8 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         }
         int moved = 0;
         for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
-            for (int slot = 0; slot < SLOTS && !stack.isEmpty(); slot++) {
+            for (int slot : FILLING) {
+                if (stack.isEmpty()) break;
                 if (items.get(slot).isEmpty() == (pass == 1)) moved += insert(slot, stack, stack.getCount());
             }
         }
@@ -143,7 +159,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
 
     /** 这一格此刻掏出来见冷风会裂：窑还通红，里头是细泥砖。 */
     public boolean cracksIfTaken(int slot) {
-        return temperature() > KilnWares.RULES.shockK(items.get(slot));
+        return furnace.temperature(tierOf(slot)) > KilnWares.RULES.shockK(items.get(slot));
     }
 
     /** 此刻装不装得下这一件（漏斗先问再给）。 */
@@ -176,7 +192,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     }
 
     /** 这一格够热以后已经保温了几秒。 */
-    public int soaked(int slot) {
+    public double soaked(int slot) {
         return soak[slot];
     }
 
@@ -192,13 +208,14 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     }
 
     /** 同一个问题，窑的样子由人给出：界面在客户端拿发过来的状态问。 */
-    public static Trial trial(WareFiring<ItemStack> firing, com.trtr.process.FurnaceModel furnace, FurnaceParams params, java.util.List<ItemStack> load, int[] soak, FurnaceFuel fuel) {
+    public static Trial trial(WareFiring<ItemStack> firing, com.trtr.process.FurnaceModel furnace, FurnaceParams params, java.util.List<ItemStack> load, double[] soak, FurnaceFuel fuel) {
         java.util.List<ItemStack> wares = new java.util.ArrayList<>();
         for (ItemStack stack : load) wares.add(stack.isEmpty() ? null : stack.copy());
-        var charge = firing.load(wares, soak, params);
+        var charge = firing.load(wares, soak, KilnBlockEntity::tierOf, params);
         // The cold ware may have gone in since the last step; the fire has to warm it, so the trial must know of it.
         furnace = furnace.copy();
-        furnace.setWare(com.trtr.component.HeatLoad.of(load), params.ambientK());
+        furnace.divide(params);
+        for (int tier = 0; tier < furnace.tiers(); tier++) furnace.setWare(tier, load(load, tier), params.ambientK());
         FurnaceParams best = params.toBuilder().stack(Math.max(WORTH_BUILDING, params.stackCells())).damper(com.trtr.furnacegear.DamperBlock.air(com.trtr.furnacegear.DamperBlock.WIDE_OPEN)).build();
         return new Trial(com.trtr.process.FurnaceTrial.plan(furnace, com.trtr.process.FurnaceTrial.Setup.of(params), charge, fuel,
                 com.trtr.process.FurnaceTrial.Setup.of(best), FurnaceFuel.CHARCOAL), charge.goals(), charge.endless());
@@ -293,7 +310,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, items, registries);
-        tag.putIntArray("soak", soak);
+        tag.putIntArray("soak_ms", WareFiring.milliseconds(soak));
     }
 
     @Override
@@ -301,9 +318,6 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         super.loadAdditional(tag, registries);
         items.clear();
         ContainerHelper.loadAllItems(tag, items, registries);
-        int[] saved = tag.getIntArray("soak");
-        for (int slot = 0; slot < SLOTS; slot++) {
-            soak[slot] = slot < saved.length ? saved[slot] : 0;
-        }
+        WareFiring.recall(soak, tag.getIntArray("soak_ms"), tag.getIntArray("soak"));
     }
 }

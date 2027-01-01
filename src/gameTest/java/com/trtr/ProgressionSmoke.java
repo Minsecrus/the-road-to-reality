@@ -497,7 +497,7 @@ final class ProgressionSmoke {
         // The same kiln roasts the iron ore the bloomery will want: rich hematite as geology drops it, lump for lump.
         ItemStack lumps = GeoOres.drop(OreType.HEMATITE, Ores.Grade.RICH).copyWithCount(3);
         check(lumps.is(Items.RAW_IRON) && use(KILN, lumps).isEmpty(), "Lump iron ore goes into the kiln");
-        fire(KILN, kiln, 180);
+        fire(KILN, kiln, 300);
         for (int i = 0; i < 4; i++) unload(KILN);
         ItemStack roastedLumps = need(BloomeryModule.ROASTED_IRON_ORE.get(), "The kiln roasts the ore");
         check(roastedLumps.getCount() == 3, "Three roasted lumps: " + roastedLumps);

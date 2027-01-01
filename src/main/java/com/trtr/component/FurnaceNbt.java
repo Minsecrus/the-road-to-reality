@@ -27,6 +27,14 @@ public final class FurnaceNbt {
         model.put("burnt", burnt);
         model.put("contents", MixtureNbt.write(furnace.contents()));
         model.put("ware", MixtureNbt.write(furnace.ware()));
+        net.minecraft.nbt.ListTag tiers = new net.minecraft.nbt.ListTag();
+        for (int tier = 1; tier < furnace.tiers(); tier++) {
+            CompoundTag each = new CompoundTag();
+            each.putDouble("temperature", furnace.temperature(tier));
+            each.put("ware", MixtureNbt.write(furnace.ware(tier)));
+            tiers.add(each);
+        }
+        if (!tiers.isEmpty()) model.put("tiers", tiers);
         return model;
     }
 
@@ -55,6 +63,11 @@ public final class FurnaceNbt {
         }
         furnace.setContents(MixtureNbt.read(model.getCompound("contents")));
         furnace.recallWare(MixtureNbt.read(model.getCompound("ware")));
+        net.minecraft.nbt.ListTag tiers = model.getList("tiers", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int tier = 1; tier <= tiers.size(); tier++) {
+            CompoundTag each = tiers.getCompound(tier - 1);
+            furnace.recallWare(tier, MixtureNbt.read(each.getCompound("ware")), each.getDouble("temperature"));
+        }
     }
 
     private FurnaceNbt() {}

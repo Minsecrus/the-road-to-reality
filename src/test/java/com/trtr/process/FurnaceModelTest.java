@@ -245,7 +245,7 @@ class FurnaceModelTest {
         for (boolean sealed : new boolean[] {false, true}) {
             FurnaceParams params = FurnaceParams.builder().reactions(lime).sealed(sealed).build();
             FurnaceModel model = new FurnaceModel();
-            for (int i = 0; i < 3; i++) model.addFuel(FurnaceFuel.CHARCOAL, params);
+            for (int i = 0; i < 12; i++) model.addFuel(FurnaceFuel.CHARCOAL, params);
             model.ignite();
             model.charge(stone, params);
             double vented = 0;

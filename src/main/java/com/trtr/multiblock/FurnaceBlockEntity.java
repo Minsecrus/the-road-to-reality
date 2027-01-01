@@ -149,6 +149,11 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     }
 
     /** 炉里除了炉膛内容物还装着什么（坯、工件、另记的料）：它们跟着炉子一起热，要吃热。 */
+    protected com.trtr.chem.Mixture ware(int tier) {
+        return tier == 0 ? ware() : com.trtr.chem.Mixture.empty(Heat.AMBIENT_K);
+    }
+
+    /** 同上，火膛那一层；窑膛只有一层的炉子只管这一个。 */
     protected com.trtr.chem.Mixture ware() {
         return com.trtr.chem.Mixture.empty(Heat.AMBIENT_K);
     }
@@ -178,16 +183,16 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     @org.jetbrains.annotations.Nullable
     public com.trtr.process.Flame flame() {
         double around = ambientK();
-        if (furnace.temperature() < around + 50) return null;
+        if (furnace.exhaustK() < around + 50) return null;
         return new com.trtr.process.Flame() {
             @Override
             public double kelvin() {
-                return furnace.temperature();
+                return furnace.exhaustK();
             }
 
             @Override
             public double give(double joules) {
-                return furnace.draw(joules, around);
+                return furnace.draw(furnace.tiers() - 1, joules, around);
             }
         };
     }
@@ -255,6 +260,10 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return air == 1 ? here : here.toBuilder().damper(air).build();
     }
 
+    private void weigh(double coldK) {
+        for (int tier = 0; tier < furnace.tiers(); tier++) furnace.setWare(tier, ware(tier), coldK);
+    }
+
     /** 炉膛里剩下的东西低到这个温度就都凝住了、也不再起变化。 */
     private static final double QUIET_K = 500;
 
@@ -286,7 +295,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     @Override
     public void setChanged() {
         super.setChanged();
-        if (weighed && level != null && !level.isClientSide()) furnace.setWare(ware(), ambientK());
+        if (weighed && level != null && !level.isClientSide()) weigh(ambientK());
     }
 
     /** 一步 = 一秒。测试直接调用它，不必等真实时间。 */
@@ -296,9 +305,10 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         }
         FurnaceParams here = stepParams();
         if (weighed) {
-            furnace.setWare(ware(), here.ambientK());
+            weigh(here.ambientK());
         } else {
-            furnace.recallWare(ware());
+            furnace.divide(here);
+            for (int tier = 0; tier < furnace.tiers(); tier++) furnace.recallWare(tier, ware(tier), furnace.temperature(tier));
             weighed = true;
         }
         furnace.step(here, isOpen());

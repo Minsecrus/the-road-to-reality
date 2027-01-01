@@ -108,7 +108,7 @@ public class MoldGameTests {
         for (int fuel = 0; fuel < 3; fuel++) kiln.addFuel(FurnaceFuel.CHARCOAL);
         kiln.ignite();
         for (int second = 0; second < 120; second++) kiln.stepSecond();
-        helper.assertTrue(kiln.getItem(0).is(CastShape.SWORD.mold()), "The kiln fires it: " + kiln.getItem(0));
+        helper.assertTrue(kiln.getItem(2).is(CastShape.SWORD.mold()), "The kiln fires it: " + kiln.getItem(2));
 
         // with the blade it casts, the next is pressed: on the table or with both hands, and all of them are the same thing
         ItemStack blade = new ItemStack(CastShape.SWORD.head());

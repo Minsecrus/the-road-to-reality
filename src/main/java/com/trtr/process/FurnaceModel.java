@@ -51,6 +51,8 @@ public final class FurnaceModel {
     /** 装着的东西：坯、工件、坩埚里另记的料。它们和炉子一样热。 */
     private Mixture ware = Mixture.empty(Heat.AMBIENT_K);
     private double body = FurnaceParams.HEARTH_BODY_J_PER_K;
+    /** 火膛以上的几层；单层的炉子没有。 */
+    private KilnTiers upper = new KilnTiers();
     private double burntPieces;
     /** 别处送进来、还没算进账的热。 */
     private double given;
@@ -73,6 +75,7 @@ public final class FurnaceModel {
         out.flueGas = flueGas;
         out.ware = ware;
         out.body = body;
+        out.upper = upper.copy();
         out.burntPieces = burntPieces;
         out.given = given;
         out.liningWear = liningWear;
@@ -202,6 +205,7 @@ public final class FurnaceModel {
     /** 冷炉子和周围一样凉：新砌的炉子、试算的起点。 */
     public void startAt(double temperatureK) {
         temperature = temperatureK;
+        for (int tier = 0; tier < upper.count(); tier++) upper.setKelvin(tier, temperatureK);
     }
 
     public Mixture contents() {
@@ -260,6 +264,78 @@ public final class FurnaceModel {
         temperature = solve(heat + Math.max(0, fusedBefore - fusedNow) + added * kelvin, 0);
     }
 
+    // ---- 窑膛的各层：0 是火膛那一层，往上数
+
+    public int tiers() {
+        return 1 + upper.count();
+    }
+
+    /** 分成这么多层。新砌的窑膛从炉温起；步进时按参数自己分，读档、试算才要先调它。 */
+    public void divide(FurnaceParams params) {
+        body = params.tierBodyJoulesPerK();
+        upper.resize(params.tiers() - 1, temperature, body);
+    }
+
+    public double temperature(int tier) {
+        return tier <= 0 || upper.count() == 0 ? temperature : upper.kelvin(Math.min(tier, upper.count()) - 1);
+    }
+
+    /** 烟气出窑时几度：最上一层有多热就多热。 */
+    public double exhaustK() {
+        return temperature(upper.count());
+    }
+
+    public Mixture ware(int tier) {
+        return tier <= 0 ? ware : upper.ware(tier - 1);
+    }
+
+    /** 第 tier 层此刻装着什么，同 {@link #setWare(Mixture, double)}。 */
+    public void setWare(int tier, Mixture now, double kelvin) {
+        if (tier <= 0) {
+            setWare(now, kelvin);
+            return;
+        }
+        int t = tier - 1;
+        double here = upper.kelvin(t), stored = upper.stored(t), added = Math.max(0, now.heatCapacity() - upper.ware(t).heatCapacity());
+        double fusedBefore = upper.ware(t).fusedJoules(here), fusedNow = now.fusedJoules(here);
+        upper.setWare(t, now);
+        if (added > 1e-9) upper.store(t, stored + Math.max(0, fusedBefore - fusedNow) + added * kelvin);
+    }
+
+    public void recallWare(int tier, Mixture now, double kelvin) {
+        if (tier <= 0) {
+            ware = now;
+            return;
+        }
+        if (upper.count() < tier) upper.resize(tier, kelvin, body);
+        upper.setWare(tier - 1, now);
+        upper.setKelvin(tier - 1, kelvin);
+    }
+
+    /** 第 tier 层交出 joules，最多凉到 floorK；返回交出来的。 */
+    public double draw(int tier, double joules, double floorK) {
+        if (tier <= 0 || upper.count() == 0) return draw(joules, floorK);
+        int t = Math.min(tier, upper.count()) - 1;
+        double stored = upper.stored(t), spare = stored - upper.capacity(t) * floorK - upper.ware(t).fusedJoules(floorK);
+        double taken = Math.min(joules, spare);
+        if (taken <= 0) return 0;
+        upper.store(t, stored - taken);
+        return taken;
+    }
+
+    /** 第 tier 层里的东西自己放出来的热（硫化矿焙烧）。 */
+    public void give(int tier, double joules) {
+        if (tier <= 0 || upper.count() == 0) temperature = solve(heat() + joules, 0);
+        else upper.store(Math.min(tier, upper.count()) - 1, upper.stored(Math.min(tier, upper.count()) - 1) + joules);
+    }
+
+    /** 第 tier 层交出 joules 以后会是几度。 */
+    public double kelvinAfter(int tier, double joules) {
+        if (tier <= 0 || upper.count() == 0) return solve(heat() - joules, 0);
+        int t = Math.min(tier, upper.count()) - 1;
+        return upper.ware(t).settled(upper.stored(t) - joules, upper.capacity(t));
+    }
+
     /** 读档以后认一遍装着的东西，不当作新放进来的。 */
     public void recallWare(Mixture now) {
         ware = now;
@@ -309,7 +385,7 @@ public final class FurnaceModel {
 
     /** 这一秒要多少热，才能把炉子连料顶到 kelvin，炉壁散掉的也补上；已经更热了是 0。调温器照它开关。 */
     public double wantedJoules(FurnaceParams params, double kelvin) {
-        body = params.bodyJoulesPerK();
+        divide(params);
         return Math.max(0, capacity() * kelvin + fused(kelvin) + params.lossWattsPerK() * (kelvin - params.ambientK()) - heat());
     }
 
@@ -361,7 +437,7 @@ public final class FurnaceModel {
      * 一步 = 一秒。open：炉盖或炉门开着（决定进入炉料的空气量）。
      */
     public void step(FurnaceParams params, boolean open) {
-        body = params.bodyJoulesPerK();
+        divide(params);
         double unforced = params.damper() <= 0 ? 0 : params.draughtMol() / params.damper();
         double draught = params.draughtMol() * (params.powered() || !lit ? 1 : params.draughtKept(burning, temperature)), blast = params.blastAllowed() ? bag.release() : 0;
         air = unforced <= 0 ? 0 : (draught + blast) / unforced;
@@ -397,8 +473,12 @@ public final class FurnaceModel {
 
     /** 火灭以后没人管的这些秒一口气算完，和一秒一秒 {@link #step} 出来的一样。只在凉到什么都不再化、不再变的时候用。 */
     public void cool(FurnaceParams params, long seconds) {
-        double conductance = params.draughtMol() * Combustion.AIR_J_PER_K + params.lossWattsPerK();
-        body = params.bodyJoulesPerK();
+        double air = params.draughtMol() * Combustion.AIR_J_PER_K, conductance = air + params.lossWattsPerK();
+        divide(params);
+        for (double around = params.ambientK(); upper.count() > 0 && seconds > 0 && Math.abs(temperature - around) + Math.abs(exhaustK() - around) > 0.01; seconds--) {
+            temperature = solve(heat() + conductance * around, conductance);
+            upper.pass(air, temperature, params.tierLossWattsPerK(), around);
+        }
         temperature = params.ambientK() + (temperature - params.ambientK()) * Math.pow(capacity() / (capacity() + conductance), seconds);
     }
 
@@ -434,7 +514,7 @@ public final class FurnaceModel {
         joules += Combustion.AIR_J_PER_K * (draught * (params.airK() - ambient) + blast * (bag.kelvin(params.airK()) - ambient));
         double conductance = gas + params.lossWattsPerK();
         temperature = Math.max(0, Math.min(solve(heat() + joules + conductance * ambient, conductance), Math.max(params.maxTargetK(), ambient)));
-        flueGas = flueGas.atTemperature(temperature);
+        flueGas = flueGas.atTemperature(upper.pass(gas, temperature, params.tierLossWattsPerK(), ambient));
     }
 
     /** 电炉：不进空气，炉温由电推向设定值；一秒用掉一份"燃料"。 */
@@ -504,6 +584,7 @@ public final class FurnaceModel {
     /** left：正在烧的那一件还剩几成；blastMol：皮囊里没送完的风。 */
     public void restore(double temperature, FurnaceFuel burning, double left, boolean lit, double blastMol, double liningWear) {
         this.temperature = temperature;
+        upper = new KilnTiers(); // a kiln saved before it had tiers is as hot above as below
         this.burning = burning;
         this.left = burning == null ? 0 : Math.max(1e-6, Math.min(1, left));
         this.lit = lit;
