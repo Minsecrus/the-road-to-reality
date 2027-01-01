@@ -136,6 +136,31 @@ public class InstrumentItem extends Item {
         };
     }
 
+    /** 手上这件东西量不量得出这种量：温度计、高温计、比重计，还有夹在线上的电流表、电压表。 */
+    public static boolean measures(ItemStack held, Quantity quantity) {
+        return !held.isEmpty() && reading(held, quantity) != null;
+    }
+
+    private static Instrument reading(ItemStack held, Quantity quantity) {
+        List<Instrument> fit = switch (quantity) {
+            case TEMPERATURE -> List.of(Instrument.MERCURY_THERMOMETER, Instrument.PYROMETER);
+            case DENSITY -> List.of(Instrument.HYDROMETER);
+            case CURRENT -> List.of(Instrument.AMMETER);
+            case VOLTAGE -> List.of(Instrument.VOLTMETER);
+            default -> List.of();
+        };
+        for (Instrument instrument : fit) if (InstrumentReach.is(held, instrument)) return instrument;
+        return null;
+    }
+
+    /** 拿手上这件去对另一只表：真值在这里读成多少，连它自己的零点差一起。 */
+    public static Gauge.Reading compare(ItemStack held, Quantity quantity, double truth, net.minecraft.util.RandomSource random) {
+        Instrument instrument = reading(held, quantity);
+        if (instrument == null) return Gauge.Reading.NOTHING;
+        Gauge gauge = gauge(instrument, held);
+        return gauge.read(truth, settleZero(held, gauge, random), random.nextGaussian());
+    }
+
     /** 石蕊只分三档：pH &lt; 6 变红，&gt; 8 变蓝，其间不变色。返回语言键后缀。 */
     public static String litmus(double ph) {
         return ph < 6 ? "red" : ph > 8 ? "blue" : "unchanged";

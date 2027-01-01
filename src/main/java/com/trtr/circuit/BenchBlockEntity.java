@@ -111,6 +111,11 @@ public class BenchBlockEntity extends BlockEntity {
      * 印刷板的线是蚀好的，不改；图纸对不上就由它去。
      */
     public static ItemStack assemble(Board design, ItemStack blank, Player maker) {
+        return assemble(design, blank, maker, Carried.of(maker));
+    }
+
+    /** 同上，元件从 carried 里拿：随身的，加上台子旁边架上箱里的。 */
+    static ItemStack assemble(Board design, ItemStack blank, Player maker, Container carried) {
         Board board = Board.of(blank);
         if (board == null || !board.parts().isEmpty() || !suits(design, board.kind())) return ItemStack.EMPTY;
         ItemStack made = blank.copyWithCount(board.kind() == Board.Kind.COPPER_CLAD ? blank.getCount() : 1);
@@ -118,7 +123,6 @@ public class BenchBlockEntity extends BlockEntity {
         List<Board.Placed> parts = new ArrayList<>();
         if (board.kind() != Board.Kind.COPPER_CLAD) {
             boolean free = maker.hasInfiniteMaterials();
-            Container carried = Carried.of(maker);
             if (!free && !missing(design, carried).isEmpty()) return ItemStack.EMPTY;
             for (Board.Placed placed : design.parts()) {
                 ItemStack part = placed.stack().copyWithCount(1);

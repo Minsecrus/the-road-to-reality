@@ -136,7 +136,7 @@ public final class ValveMakerJob extends Profession {
                 return deposit(worker, level, any);
             }
             Need[] needs = parts.stream().map(part -> new Need(part, 1)).toArray(Need[]::new);
-            if (!available(worker, level, needs)) {
+            if (!kit(worker, level, needs)) {
                 report(worker, level, "message.trtr.valve_maker.no_parts");
                 return deposit(worker, level, any);
             }

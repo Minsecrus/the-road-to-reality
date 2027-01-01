@@ -94,7 +94,7 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
         if (!complete) {
             // Something is not to be had: put back what he took, and wait. He looks first, or he would carry the rest to and fro all day.
             Need[] needs = needed.entrySet().stream().map(entry -> new Need(item(entry.getKey()), entry.getValue())).toArray(Need[]::new);
-            if (!available(worker, level, needs)) return deposit(worker, level, stack -> false);
+            if (!kit(worker, level, needs)) return deposit(worker, level, stack -> false);
             for (Need need : needs) {
                 if (!need.met(worker)) return fetch(worker, level, need.what(), need.count() - worker.carried(need.what()));
             }

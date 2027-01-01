@@ -1611,6 +1611,50 @@ public final class ClientCheck {
                     array(program ? "ProgramScreen, a four-step batch on a card" : "ControllerScreen holding a furnace at 1300 K")));
             plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
         }
+        planSignals(plan);
+    }
+
+    /** 走线的仪表：长图记录仪、变送器的铭牌（量程写得最长的那一种），和两张叠着看的记录纸。 */
+    private static void planSignals(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        for (boolean plate : new boolean[] {false, true}) {
+            plan.add(onServer(plate ? "read a transmitter's plate" : "open a chart recorder", server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos at = player.blockPosition().above(3);
+                var level = player.serverLevel();
+                level.setBlock(at, (plate ? com.trtr.control.ControlModule.TRANSMITTER.get().defaultBlockState().setValue(com.trtr.control.MountedBlock.FACING, net.minecraft.core.Direction.WEST)
+                        : com.trtr.control.ControlModule.CHART_RECORDER.get().defaultBlockState().setValue(com.trtr.control.ControlBlock.FACING, net.minecraft.core.Direction.EAST)), 3);
+                if (level.getBlockEntity(at) instanceof com.trtr.control.RecorderBlockEntity recorder && level.getBlockEntity(at.west()) instanceof com.trtr.electric.ElectricFurnaceBlockEntity furnace) {
+                    recorder.settings(com.trtr.measure.Quantity.TEMPERATURE, 0, com.trtr.control.RecorderBlockEntity.Feed.LEVEL, 1);
+                    for (int second = 0; second < 220; second++) {
+                        furnace.supply(second < 120 ? 1 : 0);
+                        furnace.stepSecond();
+                        recorder.settled(new com.trtr.network.ElectricSettlement.Result(400, 8, 0, 0, 1), 1, 1);
+                    }
+                    com.trtr.control.ControlPayloads.open(player, recorder);
+                }
+                if (level.getBlockEntity(at) instanceof com.trtr.control.SenderBlockEntity head) {
+                    head.dial(com.trtr.measure.Quantity.ENERGY, 3);
+                    head.second();
+                    com.trtr.control.ControlPayloads.open(player, head);
+                }
+            }));
+            plan.add(waitTicks(40));
+            plan.addAll(shot(plate ? "screen_transmitter.png" : "screen_recorder.png", "screen", "control",
+                    array(plate ? "PlainScreen of a transmitter with the longest scale there is" : "RecorderScreen: a furnace heated and let go")));
+            plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
+        }
+        plan.add(act("lay one chart over another", () -> com.trtr.control.client.ControlClient.read(strip(1, false), strip(2, true))));
+        plan.add(waitTicks(10));
+        plan.addAll(shot("screen_chart.png", "screen", "control", array("ChartScreen, yesterday's good shift in red behind today's")));
+        plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
+    }
+
+    private static com.trtr.control.Chart strip(int day, boolean good) {
+        StringBuilder pen = new StringBuilder();
+        for (int k = 0; k < 240; k++) pen.append(k < 12 || !good && k > 150 && k < 175 ? ' ' : (char) ('!' + Math.round(50 + 20 * Math.sin(k / 9.0) - (good || k < 120 ? 0 : (k - 120) / 4.0))));
+        return new com.trtr.control.Chart(com.trtr.measure.Quantity.PRESSURE, 0, 1000, good ? Double.NaN : 500, 10, pen.toString(), "",
+                new com.trtr.process.NotebookData.Stamp(day * 24_000L, "minecraft:overworld", 120, 64, -30, "block.trtr.iron_boiler", 0));
     }
 
     private ClientCheck() {}

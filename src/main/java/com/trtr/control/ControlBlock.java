@@ -19,10 +19,10 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 仪表柜的方块：正面是表盘，背面贴着被测的设备，左右两面收信号，另外几面送红石。
- * 接线和控制柜一个规矩，省得玩家记两套。
+ * 接线和控制柜一个规矩，省得玩家记两套。仪表线也一样好记：背后进来，柜顶出去，底下进电。
  */
-public class ControlBlock extends ElectricBlock {
-    public enum Kind { CONTROLLER, SEQUENCER }
+public class ControlBlock extends ElectricBlock implements com.trtr.signal.SignalPort {
+    public enum Kind { CONTROLLER, SEQUENCER, RECORDER, POSITIONER }
 
     public ControlBlock(Properties properties, Kind kind, VoxelShape shape, BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
         super(properties.lightLevel(state -> RunningState.light(state, 3)), kind, shape, factory);
@@ -33,6 +33,20 @@ public class ControlBlock extends ElectricBlock {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(RunningState.RUNNING);
+    }
+
+    /** 执行机构背后是它要拨的阀，信号从柜顶和正面进；别的柜子背后进、柜顶出，可编程控制器只进不出。 */
+    @Override
+    public boolean port(BlockState state, Direction side) {
+        Kind kind = kind();
+        if (kind == Kind.POSITIONER) return side == Direction.UP || side == state.getValue(FACING);
+        return side == state.getValue(FACING).getOpposite() || side == Direction.UP && kind != Kind.SEQUENCER;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
+        if (level instanceof net.minecraft.server.level.ServerLevel server && !now.is(this)) com.trtr.signal.SignalLines.get(server).detach(pos);
+        super.onRemove(state, level, pos, now, moved);
     }
 
     @Override
@@ -56,7 +70,6 @@ public class ControlBlock extends ElectricBlock {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level.isClientSide()) return;
-        if (level.getBlockEntity(pos) instanceof ProcessControllerBlockEntity controller) controller.pickMeasure();
-        if (level.getBlockEntity(pos) instanceof SequencerBlockEntity sequencer) sequencer.pickMeasure();
+        if (level.getBlockEntity(pos) instanceof ControllerBlockEntity controller) controller.placed();
     }
 }

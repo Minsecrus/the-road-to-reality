@@ -32,6 +32,7 @@ HALLS = {
     'grid': ('交流电网', 'Alternating current', '交流发电机、变压器、高压线、并网', 'Alternators, transformers, high-voltage lines, bringing machines into step'),
     'organic': ('煤焦油', 'Coal tar', '焦油蒸馏、染料、药、电木', 'Tar distillation, dyes, medicine, Bakelite'),
     'petroleum': ('石油与内燃机', 'Petroleum and engines', '钻井、炼油、塑料橡胶、内燃机', 'Drilling, refining, plastics and rubber, engines'),
+    'automation': ('自动控制', 'Automation', '调节器、程序卡、仪表线、记录纸', 'Controllers, program cards, instrument wire, charts'),
     'electronics': ('电子', 'Electronics', '电路板、电子管、收音机、晶体管', 'Circuit boards, valves, radio, transistors'),
     'nuclear': ('放射性与核能', 'Radioactivity and nuclear power', '铀矿、计数器、反应堆、废料', 'Uranium ore, counters, reactors, waste'),
     'environment': ('环境', 'Environment', '尾矿池、中和池、废渣利用', 'Tailings pond, neutralisation pond, waste put to use'),

@@ -30,8 +30,13 @@ public abstract class Profession {
 
     /**
      * 一步工作：走到 target，花 playerTicks（玩家做这个动作的用时，工人按效率折算）后执行 action。
+     * due 不是 0 的，是到那一刻（游戏刻）才做的事，和他手脚快慢无关；走过去的工夫也算在里面。
      */
-    public record Task(BlockPos target, int playerTicks, Runnable action) {}
+    public record Task(BlockPos target, int playerTicks, long due, Runnable action) {
+        public Task(BlockPos target, int playerTicks, Runnable action) {
+            this(target, playerTicks, 0, action);
+        }
+    }
 
     public final String id() {
         return id;
@@ -66,6 +71,14 @@ public abstract class Profession {
 
     /** 夜里、下雨也照样干活（值班的）。 */
     public boolean roundTheClock() {
+        return false;
+    }
+
+    /**
+     * 手上的活撂不下：火烧着，料还在锅里、砧上。天黑了也做完这一炉再歇；没轮到动手就守在工位旁，不走开——
+     * 鼓风断了料就凉，回火过了头刀就软。新的一炉天黑了不开。
+     */
+    public boolean busy(SettlerEntity worker, ServerLevel level, BlockPos station) {
         return false;
     }
 
@@ -112,18 +125,29 @@ public abstract class Profession {
                 store -> worker.deposit(store, keep));
     }
 
-    /** 从第一处有的仓库取最多 count 件；哪处都没有返回 null。那里不够数，剩下的下一步再到别处去取。 */
+    /** 簿子上怎么写他：名字和行当。 */
+    private static Component signature(SettlerEntity worker) {
+        Profession profession = worker.profession();
+        return profession == null ? worker.getName().copy() : Component.translatable("message.trtr.claimed_by", worker.getName(), profession.name());
+    }
+
+    /**
+     * 从第一处有的仓库领最多 count 件；哪处都没有返回 null。那里不够数，剩下的下一步再到别处去取。
+     * 动身之前就在簿子上记到自己名下（{@link Stockroom}），路上别人拿不走。
+     */
     @Nullable
     protected static Task fetch(SettlerEntity worker, ServerLevel level, Predicate<ItemStack> filter, int count) {
-        return count <= 0 ? null : worker.stores().stream().filter(store -> store.has(filter)).findFirst()
-                .map(found -> visit(found, store -> store.take(filter, count).forEach(worker::carry))).orElse(null);
+        Store found = count <= 0 ? null : worker.stores().stream().filter(store -> store.has(filter)).findFirst().orElse(null);
+        if (found == null) return null;
+        found.reserve(signature(worker), filter, count);
+        return visit(found, store -> store.take(filter, count).forEach(worker::carry));
     }
 
     /** 一趟要带齐的一样东西：身上凑到 count 件为止。 */
     protected record Need(Predicate<ItemStack> what, int count) {
         public Need {} // jobs of other modules make them too
 
-        boolean met(SettlerEntity worker) {
+        public boolean met(SettlerEntity worker) {
             return worker.carried(what) >= count;
         }
     }
@@ -139,11 +163,36 @@ public abstract class Profession {
         return lacking.stream().allMatch(need -> worker.carried(need.what()) + stores.stream().mapToInt(store -> store.count(need.what())).sum() >= need.count());
     }
 
+    /** 把还差的都记到自己名下。 */
+    private static void reserve(SettlerEntity worker, List<Need> lacking) {
+        for (Need need : lacking) {
+            int left = need.count() - worker.carried(need.what());
+            for (Store store : worker.stores()) left -= left <= 0 ? 0 : store.reserve(signature(worker), need.what(), left);
+        }
+    }
+
+    /**
+     * 整份料都凑得齐就全记到自己名下，再一样一样去领；凑不齐一样也不留，免得各占一半、谁都开不了工。
+     */
+    protected static boolean kit(SettlerEntity worker, ServerLevel level, Need... needs) {
+        if (!available(worker, level, needs)) return false;
+        reserve(worker, lacking(worker, needs));
+        return true;
+    }
+
+    /** 这样东西挂了常备牌，走得到的仓库里又已经够数：照订单做的歇手。 */
+    protected static boolean enough(SettlerEntity worker, ItemStack product) {
+        Settlement settlement = worker.settlement();
+        return settlement != null && !product.isEmpty() && worker.stores().stream()
+                .anyMatch(store -> settlement.stockroom().cards(store.site()).stream().anyMatch(card -> card.matches(product)) && store.shortOf(product) == 0);
+    }
+
     /** 去仓库一趟：到第一处有他还缺的东西的，先交掉不属于 keep 的，再把 needs 里还差的带上；一处凑不齐，下一步再去别处。已经齐了返回 null。 */
     @Nullable
     protected static Task equip(SettlerEntity worker, ServerLevel level, Predicate<ItemStack> keep, Need... needs) {
         List<Need> lacking = lacking(worker, needs);
         List<Store> stores = lacking.isEmpty() ? List.of() : worker.stores();
+        reserve(worker, lacking);
         return stores.isEmpty() ? null : visit(choose(stores, store -> lacking.stream().anyMatch(need -> store.has(need.what()))), store -> {
             worker.deposit(store, keep);
             for (Need need : lacking(worker, needs)) store.take(need.what(), need.count() - worker.carried(need.what())).forEach(worker::carry);

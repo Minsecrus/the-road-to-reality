@@ -77,6 +77,11 @@ public final class SteamLocomotive extends Locomotive {
     }
 
     @Override
+    protected double watts() {
+        return SteamRules.Engine.HIGH_PRESSURE.watts();
+    }
+
+    @Override
     protected boolean serve(Player player, InteractionHand hand, ItemStack held) {
         if (FirewoodStackBlock.isTorch(held)) {
             stoke();

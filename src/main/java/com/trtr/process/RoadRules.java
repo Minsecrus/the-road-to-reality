@@ -52,7 +52,12 @@ public final class RoadRules {
 
     /** 装着 kg 千克货的驳船拖行多快，格/刻。 */
     public static double bargeSpeed(double kg) {
-        return BARGE_EMPTY / (1 + (BARGE_EMPTY / BARGE_LADEN - 1) * Math.max(0, kg) / BARGE_LOAD_KG);
+        return BARGE_EMPTY * HaulageRules.pace(kg, BARGE_LOAD_KG, 1 - BARGE_LADEN / BARGE_EMPTY);
+    }
+
+    /** 船工往驳船上最多装这么重。 */
+    public static double bargeBest() {
+        return HaulageRules.best(BARGE_LOAD_KG, 1 - BARGE_LADEN / BARGE_EMPTY);
     }
 
     /** 驳船走一趟的刻数；kg 是货重。比空身坐小船慢，可是一趟装 108 格。 */

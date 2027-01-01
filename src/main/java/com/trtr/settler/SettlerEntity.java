@@ -559,6 +559,7 @@ public class SettlerEntity extends PathfinderMob {
     public void unassign() {
         Profession old = profession();
         if (old != null) old.release(this);
+        if (settlement() != null) settlement().stockroom().release(getUUID());
         entityData.set(PROFESSION, "");
         workstation = null;
         jobData = new CompoundTag();
@@ -594,10 +595,11 @@ public class SettlerEntity extends PathfinderMob {
     @Nullable
     Profession.Task planTask() {
         Profession profession = profession();
-        if (isTrader() || profession == null || workstation == null || !(level() instanceof ServerLevel server)
-                || offWorkDays > 0 || avoidingFumes() || com.trtr.radiation.Exposure.stoodDown(this) || settlement() == null || !server.isLoaded(workstation)) {
-            return null;
+        // Out of work: what he still has on him belongs to the store.
+        if (profession == null && !isTrader() && offWorkDays == 0 && settlement() != null && carriedCount() > 0) {
+            return Profession.deposit(this, (ServerLevel) level(), stack -> false);
         }
+        if (profession == null || !fit() || !(level() instanceof ServerLevel server)) return null;
         if (!profession.isWorkstation(server, workstation, server.getBlockState(workstation))) {
             unassign();
             return null;
@@ -609,6 +611,18 @@ public class SettlerEntity extends PathfinderMob {
         }
         Profession.Task task = profession.plan(this, server, workstation);
         return task == null || Awake.joined(server, blockPosition(), task.target()) ? task : null;
+    }
+
+    /** 有工位、上得了工：没病没伤，工位的空气也没坏。 */
+    private boolean fit() {
+        return !isTrader() && workstation != null && offWorkDays <= 0 && !avoidingFumes() && !com.trtr.radiation.Exposure.stoodDown(this)
+                && settlement() != null && level().isLoaded(workstation);
+    }
+
+    /** 手上的活撂不下（{@link Profession#busy}）。 */
+    private boolean busy() {
+        Profession profession = profession();
+        return profession != null && fit() && level() instanceof ServerLevel server && profession.busy(this, server, workstation);
     }
 
     /**
@@ -675,7 +689,8 @@ public class SettlerEntity extends PathfinderMob {
     /** 他走得到的仓库，离他的工位近的在前。 */
     public List<Store> stores() {
         Settlement settlement = settlement();
-        return settlement == null ? List.of() : settlement.stores((ServerLevel) level(), workstation == null ? blockPosition() : workstation, blockPosition());
+        return settlement == null ? List.of() : settlement.stores((ServerLevel) level(), workstation == null ? blockPosition() : workstation, blockPosition())
+                .stream().map(store -> store.as(getUUID())).toList();
     }
 
     /** 把不属于 keep 的东西交进仓库；满了的留在身上。 */
@@ -982,6 +997,8 @@ public class SettlerEntity extends PathfinderMob {
      * 夜里不干活（值班的除外）；走不到（{@link Reach#GIVE_UP_TICKS} 刻没靠近）就放弃这一步，过一会儿重新计划；同一处接连走不到就告诉主人。
      */
     static final class WorkGoal extends Goal {
+        /** 守着火等，不动手。 */
+        private static final Runnable STAND_BY = () -> {};
         private final SettlerEntity settler;
         private final Reach reach;
         @Nullable
@@ -998,11 +1015,13 @@ public class SettlerEntity extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            if (settler.isTrader() || settler.profession() == null || settler.tickCount < idleUntil
-                    || !settler.level().isDay() && !settler.profession().roundTheClock()) {
+            boolean idle = settler.profession() == null;
+            if (settler.isTrader() || idle && (settler.carriedCount() == 0 || settler.settlement() == null) || settler.tickCount < idleUntil
+                    || !settler.level().isDay() && (idle || !settler.profession().roundTheClock() && !settler.busy())) {
                 return false;
             }
             task = settler.planTask();
+            if (task == null && settler.busy()) task = new Profession.Task(settler.workstation(), settler.profession().pause(), STAND_BY);
             if (task == null) {
                 Profession profession = settler.profession();
                 idleUntil = settler.tickCount + (profession == null ? 100 : profession.pause());
@@ -1043,10 +1062,10 @@ public class SettlerEntity extends PathfinderMob {
                 return;
             }
             settler.getNavigation().stop();
-            if (--wait <= 0) {
+            if (task.due() > 0 ? settler.level().getGameTime() >= task.due() : --wait <= 0) {
                 task.action().run();
                 settler.markWorked();
-                settler.swing(InteractionHand.MAIN_HAND);
+                if (task.action() != STAND_BY) settler.swing(InteractionHand.MAIN_HAND);
                 task = null;
             }
         }
