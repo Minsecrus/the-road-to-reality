@@ -74,7 +74,14 @@ public final class Stockroom {
         }
     }
 
+    /** 维修工要的一样备件：几件，给哪台机器。 */
+    public record Want(ItemStack sample, int count, Component why) {}
+
+    private record Posted(BlockPos board, @Nullable BlockPos site, Want want) {}
+
     private final List<Claim> claims = new ArrayList<>();
+    /** 各处检修牌挂出来要的，修好了、不缺了就撤。 */
+    private final List<Posted> posted = new ArrayList<>();
     private final List<Card> cards = new ArrayList<>();
     private final Runnable changed;
 
@@ -137,8 +144,35 @@ public final class Stockroom {
         return List.copyOf(cards);
     }
 
+    /** site 那处要留住、要补齐的：挂着的常备牌，和检修牌上要的备件。 */
     List<Card> cards(@Nullable BlockPos site) {
-        return cards.stream().filter(card -> Objects.equals(card.site(), site)).toList();
+        List<Card> here = new ArrayList<>(cards.stream().filter(card -> Objects.equals(card.site(), site)).toList());
+        for (Posted each : posted) {
+            if (!Objects.equals(each.site, site)) continue;
+            Card same = here.stream().filter(card -> card.matches(each.want.sample())).findFirst().orElse(null);
+            if (same != null) here.remove(same);
+            here.add(new Card(site, each.want.sample(), (same == null ? 0 : same.keep()) + each.want.count()));
+        }
+        return here;
+    }
+
+    /** board 那块检修牌此刻要的备件，换掉它上次要的；记在 store 那处仓库名下。 */
+    public void want(BlockPos board, @Nullable Store store, List<Want> wants) {
+        List<Posted> now = store == null ? List.of() : wants.stream().map(want -> new Posted(board.immutable(), store.site(), want)).toList();
+        List<Posted> before = posted.stream().filter(each -> each.board.equals(board)).toList();
+        boolean same = before.size() == now.size();
+        for (int i = 0; i < now.size() && same; i++) {
+            same = before.get(i).want.count() == now.get(i).want.count() && ItemStack.isSameItemSameComponents(before.get(i).want.sample(), now.get(i).want.sample());
+        }
+        if (same) return;
+        posted.removeAll(before);
+        posted.addAll(now);
+        changed.run();
+    }
+
+    /** site 那处仓库里，检修牌在要的。 */
+    List<Want> wants(@Nullable BlockPos site) {
+        return posted.stream().filter(each -> Objects.equals(each.site, site)).map(Posted::want).toList();
     }
 
     /** 挂一块牌；这处仓库里同一样东西原来的牌换下来，返回换下的那块。 */
@@ -165,7 +199,7 @@ public final class Stockroom {
 
     // ---- 存档
 
-    CompoundTag save(HolderLookup.Provider registries) {
+    public CompoundTag save(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         ListTag held = new ListTag();
         for (Claim claim : claims) {
@@ -188,6 +222,17 @@ public final class Stockroom {
             hung.add(each);
         }
         tag.put("cards", hung);
+        ListTag asked = new ListTag();
+        for (Posted each : posted) {
+            CompoundTag entry = new CompoundTag();
+            entry.putLong("board", each.board.asLong());
+            if (each.site != null) entry.putLong("site", each.site.asLong());
+            entry.put("sample", each.want.sample().save(registries));
+            entry.putInt("count", each.want.count());
+            entry.putString("why", Component.Serializer.toJson(each.want.why(), registries));
+            asked.add(entry);
+        }
+        tag.put("wants", asked);
         return tag;
     }
 
@@ -202,6 +247,12 @@ public final class Stockroom {
             CompoundTag each = (CompoundTag) entry;
             ItemStack sample = ItemStack.parseOptional(registries, each.getCompound("sample"));
             if (!sample.isEmpty()) cards.add(new Card(site(each), sample, each.getInt("keep")));
+        }
+        for (Tag entry : tag.getList("wants", Tag.TAG_COMPOUND)) {
+            CompoundTag each = (CompoundTag) entry;
+            ItemStack sample = ItemStack.parseOptional(registries, each.getCompound("sample"));
+            Component why = Component.Serializer.fromJson(each.getString("why"), registries);
+            if (!sample.isEmpty()) posted.add(new Posted(BlockPos.of(each.getLong("board")), site(each), new Want(sample, each.getInt("count"), why == null ? Component.empty() : why)));
         }
     }
 

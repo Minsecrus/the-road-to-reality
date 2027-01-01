@@ -20,6 +20,11 @@ public final class DepositGenerator {
         /** 放矿石方块；方块没有品位状态时忽略 grade。 */
         void place(int x, int y, int z, String block, Ores.Grade grade);
 
+        /** 这座矿床已经被人挖掉了几成，0～1。生成区块的线程会问，答的人自己保证不碰存档。 */
+        default double worked(DepositInstance deposit) {
+            return 0;
+        }
+
         /** 在地面上放一个地表迹象（转石、指示植物）；放不下返回 false。 */
         boolean placeOnSurface(int x, int z, String block);
     }
@@ -30,12 +35,26 @@ public final class DepositGenerator {
         }
     }
 
+    /** 采空区回填用的废石。 */
+    static final String BACKFILL = "trtr:waste_rock";
+    /** 一间采房四格见方；为了看得出来是人挖的，不是零星少了几块。 */
+    private static final int ROOM = 2;
+
+    /**
+     * 这一格在不在采空了的采房里。早年采矿是房柱法：一间一间地挖，中间留下矿柱，挖空的拿废石填上。
+     * 哪几间先挖由矿床的种子定，所以挖得多了只会多几间，先后生成的区块接得上。
+     */
+    public static boolean workedOut(DepositInstance deposit, double share, int x, int y, int z) {
+        return share > 0 && GeoNoise.unit(deposit.seed() ^ 0x5EA3L, x >> ROOM, y >> ROOM, z >> ROOM) < share;
+    }
+
     /** 在 [minX, maxX] × [minZ, maxZ] 内生成这处矿床落进来的部分。 */
     public static Stats generate(DepositInstance deposit, int minX, int minZ, int maxX, int maxZ, BlockSink sink) {
         DepositType type = deposit.type();
         int ore = 0;
         int accessory = 0;
         int indicators = 0;
+        double worked = sink.worked(deposit);
         int fromX = Math.max(minX, deposit.minX());
         int toX = Math.min(maxX, deposit.maxX());
         int fromZ = Math.max(minZ, deposit.minZ());
@@ -48,6 +67,10 @@ public final class DepositGenerator {
                 for (int y = deposit.maxY(surface); y >= bottom; y--) {
                     DepositInstance.Sample sample = deposit.sample(x, y, z, surface);
                     if (sample == null || !sink.canReplace(x, y, z, type)) continue;
+                    if (workedOut(deposit, worked, x, y, z)) {
+                        sink.place(x, y, z, BACKFILL, sample.grade());
+                        continue;
+                    }
                     sink.place(x, y, z, sample.block(), sample.grade());
                     if (sample.accessory()) accessory++;
                     else ore++;

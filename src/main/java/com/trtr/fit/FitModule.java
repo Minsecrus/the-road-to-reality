@@ -196,6 +196,14 @@ public final class FitModule {
         return stack.is(ToolKind.FILE.tool());
     }
 
+    /** 换上这副瓦，machine 的轴是不是比现在好：抱死的、磨穿的换了能转，旷的换了旷得少。 */
+    public static boolean betters(MechanicalBlockEntity machine, ItemStack seat) {
+        Fits.Bearing bearing = machine.bearing();
+        if (bearing == null || Parts.feature(seat) != Feature.SEAT) return false;
+        double now = bearing.fit().play(), then = Assembly.refitted(Assembly.parts(machine), bearing, seat).play();
+        return then < machine.wornOut() && (bearing.stuck() || now >= machine.wornOut() || then <= 0.8 * now);
+    }
+
     /**
      * 停着的机器上轴承的活：锉一把，或者换一副瓦。换瓦要先把轴承拆开，装上去的轴还没正、没上油（{@link com.trtr.power.Journal}）。
      * 返回要对玩家说的话；这件东西在这台机器上没有这样的用处返回 null。没记用料的机器换瓦由 Journal 管。
@@ -208,13 +216,10 @@ public final class FitModule {
         if (bearing == null) return file ? Component.translatable("message.trtr.fit.nothing_to_file") : null;
         List<ItemStack> parts = Assembly.parts(machine);
         if (seat && parts.isEmpty()) return null;
-        if (seat) {
-            double now = bearing.fit().play();
-            if (!bearing.stuck() && now < machine.wornOut() && Assembly.refitted(parts, bearing, held).play() > 0.8 * now) {
-                if (machine.wants(held)) return null; // on a grinder it may have come to be ground
-                boolean wide = Parts.size(held).spare() < -bearing.journal() - Fits.CLEARANCE;
-                return Component.translatable("message.trtr.fit." + (wide ? "too_wide" : "no_better"));
-            }
+        if (seat && !betters(machine, held)) {
+            if (machine.wants(held)) return null; // on a grinder it may have come to be ground
+            boolean wide = Parts.size(held).spare() < -bearing.journal() - Fits.CLEARANCE;
+            return Component.translatable("message.trtr.fit." + (wide ? "too_wide" : "no_better"));
         }
         if (machine.speed() > 0) return Component.translatable("message.trtr.fit.stop_first");
         int needed = Assembly.bushings(parts);
