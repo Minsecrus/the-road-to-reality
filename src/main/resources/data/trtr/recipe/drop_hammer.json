@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "BRB",
+    "BFB"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:steel_shaft"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "B": {
+      "item": "trtr:i_beam"
+    },
+    "R": {
+      "item": "minecraft:iron_block"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:drop_hammer",
+    "count": 1
+  }
+}

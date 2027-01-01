@@ -183,6 +183,7 @@ public final class FluidTransport {
         BlockPos pos = (cell == null ? source : cell.pos).relative(side);
         if (pos.equals(source)) return SOURCE;
         if (!level.isLoaded(pos)) return NOTHING;
+        if (cell != null && !com.trtr.steel.Threading.joined(level, cell.pos, pos)) return NOTHING; // threads of two shops: not screwed together
         BlockState state = level.getBlockState(pos);
         boolean trough = state.getBlock() instanceof PipeBlock pipe && pipe.gravityOnly();
         if (side == Direction.UP && (trough || cell != null && cell.trough)) return NOTHING;

@@ -53,20 +53,9 @@ public class PigCasterBlockEntity extends MechanicalBlockEntity implements HotMe
 
     /** 有没有水淋；take 时从容器里真的取走。 */
     private boolean water(double milliBuckets, boolean take) {
-        BlockPos open = com.trtr.water.Waters.beside(level, worldPosition);
-        if (open != null) {
-            return !take || !(level instanceof net.minecraft.server.level.ServerLevel server)
-                    || com.trtr.water.Waters.draw(server, open, milliBuckets, worldPosition).waterMb() > milliBuckets / 2;
-        }
-        for (Direction side : Direction.values()) {
-            BlockPos next = worldPosition.relative(side);
-            if (!level.isLoaded(next)) continue;
-            if (level.getBlockEntity(next) instanceof VesselBlockEntity vessel && vessel.solution().waterMb() >= milliBuckets) {
-                if (take) vessel.drain(milliBuckets);
-                return true;
-            }
-        }
-        return false;
+        if (com.trtr.fluid.Cooling.available(level, worldPosition, milliBuckets) < milliBuckets - 1e-6) return false;
+        if (take) com.trtr.fluid.Cooling.take(level, worldPosition, milliBuckets);
+        return true;
     }
 
     @Override

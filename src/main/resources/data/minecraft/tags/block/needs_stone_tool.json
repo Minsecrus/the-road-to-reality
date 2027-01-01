@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:strand_mould",
+    "trtr:strand_guide",
+    "trtr:strand_rolls",
+    "trtr:drop_hammer"
+  ]
+}

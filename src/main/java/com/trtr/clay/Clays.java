@@ -90,6 +90,10 @@ public final class Clays {
             if (mixed != null) with(made, mixed);
             return;
         }
+        if (made.is(com.trtr.fluid.FluidModule.UNFIRED_GLAZED_JAR.get())) { // a fired jar dipped in ash: the same jar
+            input.items().stream().filter(stack -> stack.has(ClayModule.BODY.get())).findFirst().ifPresent(jar -> with(made, body(jar)));
+            return;
+        }
         if (!made.is(GREENWARE)) return;
         ClayBody body = null;
         int lumps = 0;

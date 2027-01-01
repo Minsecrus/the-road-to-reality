@@ -42,7 +42,7 @@ public class IngotTrimRecipe extends CustomRecipe {
             Mixture each = Compositions.of(bar).scaled(1.0 / bars);
             ingots.set(TRTRComponents.COMPOSITION.get(), Composition.of(each.withoutGases()));
         }
-        return ingots;
+        return com.trtr.ironworks.Castings.with(ingots, com.trtr.ironworks.Castings.flaw(bar));
     }
 
     @Override

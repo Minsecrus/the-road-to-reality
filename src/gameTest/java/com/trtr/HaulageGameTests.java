@@ -153,6 +153,92 @@ public class HaulageGameTests {
                 }).thenSucceed();
     }
 
+    private static SteamLocomotive engine(GameTestHelper helper, ServerPlayer driver, int x, int z, float yaw, String name) {
+        SteamLocomotive engine = SteamLocomotive.onRail(helper.getLevel(), helper.absolutePos(new BlockPos(x, 2, z)), yaw);
+        engine.setCustomName(net.minecraft.network.chat.Component.literal(name));
+        helper.getLevel().addFreshEntity(engine);
+        use(driver, engine, WaterPails.fullWooden());
+        use(driver, engine, new ItemStack(Items.COAL, 16));
+        use(driver, engine, new ItemStack(Items.TORCH));
+        return engine;
+    }
+
+    /**
+     * 单线：第一列拿着路签过去，路签留在那一头，第二列在这头等着；两座架子接通仪表线就放行。司机不看臂板硬闯，两头响铃。
+     * 装了闸的车摘下来停得住；没人看着的机车撞上丢在线上的空车，把它掀出轨道，货一件不少。区间记在存档里。
+     */
+    @GameTest(template = "plant", batch = "haulage_line", timeoutTicks = 3000)
+    public static void oneTrainAtATimeOnASingleLine(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 6; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            if (x < 13) rail(helper, x, 2, 2, RailShape.EAST_WEST);
+            else helper.setBlock(new BlockPos(x, 2, 2), Blocks.POWERED_RAIL.defaultBlockState().setValue(PoweredRailBlock.SHAPE, RailShape.EAST_WEST)); // a platform
+        }
+        BlockPos west = new BlockPos(5, 2, 1), east = new BlockPos(11, 2, 1);
+        for (BlockPos post : new BlockPos[] {west, east}) helper.setBlock(post, HaulageModule.TOKEN_POST.get());
+        com.trtr.haulage.Sections sections = com.trtr.haulage.Sections.get(level);
+        helper.assertTrue(sections.link(level, helper.absolutePos(west), helper.absolutePos(east)) == null && sections.of(helper.absolutePos(west)).length() == 5,
+                "Five rails between the posts: " + sections.tell(level, helper.absolutePos(west)));
+        ServerPlayer driver = TestPlayers.mock(helper);
+        SteamLocomotive[] trains = new SteamLocomotive[3];
+        trains[0] = engine(helper, driver, 2, 2, -90, "First");
+        trains[0].setRegulator(1);
+        var clear = com.trtr.haulage.TokenPostBlock.CLEAR;
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(helper.relativeVec(trains[0].position()).x > 6 && helper.relativeVec(trains[0].position()).x < 11,
+                        "the first is in the section: " + helper.relativeVec(trains[0].position())))
+                .thenExecute(() -> helper.assertTrue(!helper.getBlockState(west).getValue(clear) && !helper.getBlockState(east).getValue(clear), "both arms are down behind it"))
+                .thenWaitUntil(() -> helper.assertTrue(helper.getBlockState(east).getValue(clear), "it is out at the far end, and the staff with it"))
+                .thenWaitUntil(() -> helper.assertTrue(trains[0].speed() == 0, "it stands at the platform"))
+                .thenExecute(() -> {
+                    trains[0].discard();
+                    trains[1] = engine(helper, driver, 1, 2, -90, "Second");
+                    trains[1].setRegulator(1);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(trains[1].speed() == 0 && helper.relativeVec(trains[1].position()).x > 3, "the second has pulled up: " + helper.relativeVec(trains[1].position())))
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    helper.assertTrue(helper.relativeVec(trains[1].position()).x < 6 && trains[1].regulator() == 1, "short of the post, still wanting to go: " + helper.relativeVec(trains[1].position()));
+                    helper.assertTrue(sections.tell(level, helper.absolutePos(west)).size() == 2, "and the post says who waits: " + sections.tell(level, helper.absolutePos(west)));
+                    for (int x = 6; x < 11; x++) helper.setBlock(new BlockPos(x, 2, 1), com.trtr.signal.SignalModule.SIGNAL_WIRE.get());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(helper.relativeVec(trains[1].position()).x > 11.5 && trains[1].speed() == 0, "with a wire between the posts it goes through: " + helper.relativeVec(trains[1].position())))
+                .thenExecute(() -> {
+                    CompoundTag saved = new CompoundTag();
+                    sections.save(saved, level.registryAccess());
+                    helper.assertTrue(saved.getList("sections", 10).size() >= 1, "the section is in the save");
+                    // ---- a brake on a cart: let go on the slope of nothing, it stays where it is left
+                    for (int x = 6; x < 11; x++) helper.setBlock(new BlockPos(x, 2, 1), Blocks.AIR);
+                    trains[1].discard();
+                    MinecartChest stray = helper.spawn(EntityType.CHEST_MINECART, new Vec3(9.5, 2.0625, 2.5));
+                    stray.setItem(0, new ItemStack(Items.IRON_INGOT, 5));
+                    com.trtr.haulage.Brakes.fit(stray, new ItemStack(HaulageModule.BRAKE_GEAR.get()));
+                    stray.setDeltaMovement(0.3, 0, 0);
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    MinecartChest stray = level.getEntitiesOfClass(MinecartChest.class, new AABB(helper.absolutePos(new BlockPos(9, 2, 2))).inflate(1)).getFirst();
+                    helper.assertTrue(Math.abs(helper.relativeVec(stray.position()).x - 9.5) < 0.1, "a braked cart does not run away: " + helper.relativeVec(stray.position()));
+                    helper.assertTrue(!helper.getBlockState(east).getValue(clear) && sections.tell(level, helper.absolutePos(east)).toString().contains("token.stray"),
+                            "and with it standing there the section is shut, though the staff hangs at this end");
+                    trains[2] = engine(helper, driver, 1, 2, -90, "Third");
+                    driver.startRiding(trains[2], true);
+                    trains[2].setRegulator(1);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(sections.tell(level, helper.absolutePos(east)).stream().anyMatch(line -> line.toString().contains("token.trespasser")),
+                        "the staff is at the far end, and he drives in without it: " + sections.tell(level, helper.absolutePos(east)) + helper.relativeVec(trains[2].position())))
+                .thenWaitUntil(() -> {
+                    MinecartChest stray = level.getEntitiesOfClass(MinecartChest.class, new AABB(helper.absolutePos(new BlockPos(9, 2, 2))).inflate(5)).getFirst();
+                    helper.assertTrue(Math.abs(helper.relativeVec(stray.position()).z - 2.5) > 1, "he runs into the cart left on the line and throws it off: " + helper.relativeVec(stray.position()));
+                    helper.assertTrue(stray.countItem(Items.IRON_INGOT) == 5 && trains[2].speed() == 0, "nothing is lost, and the engine is stopped dead");
+                })
+                .thenExecute(() -> {
+                    trains[2].discard();
+                    for (BlockPos post : new BlockPos[] {west, east}) helper.setBlock(post, Blocks.AIR);
+                    helper.assertTrue(sections.of(helper.absolutePos(west)) == null && sections.of(helper.absolutePos(east)) == null, "No posts, no section");
+                }).thenSucceed();
+    }
+
     private static void rail(GameTestHelper helper, int x, int y, int z, RailShape shape) {
         helper.setBlock(new BlockPos(x, y, z), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape));
     }

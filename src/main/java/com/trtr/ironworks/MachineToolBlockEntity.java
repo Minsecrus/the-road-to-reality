@@ -223,6 +223,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         com.trtr.process.Size size = MachineTools.cut(setup(ratio), measuring(), finishing ? com.trtr.fit.Parts.size(input).spare() : Double.POSITIVE_INFINITY,
                 measuring() == MachineTools.Measuring.GAUGE ? com.trtr.fit.Parts.size(measure).form() : Double.NaN, level.getRandom().nextGaussian());
         IronworksModule.Machined done = IronworksModule.machining(tool(), input, wanted, size);
+        if (done.part().is(com.trtr.steel.SteelModule.TAPS_AND_DIES.get())) com.trtr.steel.Threading.mark(done.part(), screw);
         done.chips().forEach(bit -> pile(chips, bit));
         input.shrink(1);
         pile(made, done.part());

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,loading=false": {
+      "model": "trtr:block/yard_board"
+    },
+    "facing=north,loading=true": {
+      "model": "trtr:block/yard_board_loading"
+    },
+    "facing=east,loading=false": {
+      "model": "trtr:block/yard_board",
+      "y": 90
+    },
+    "facing=east,loading=true": {
+      "model": "trtr:block/yard_board_loading",
+      "y": 90
+    },
+    "facing=south,loading=false": {
+      "model": "trtr:block/yard_board",
+      "y": 180
+    },
+    "facing=south,loading=true": {
+      "model": "trtr:block/yard_board_loading",
+      "y": 180
+    },
+    "facing=west,loading=false": {
+      "model": "trtr:block/yard_board",
+      "y": 270
+    },
+    "facing=west,loading=true": {
+      "model": "trtr:block/yard_board_loading",
+      "y": 270
+    }
+  }
+}
