@@ -316,6 +316,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         if (pressureGauge) drop(new ItemStack(IronworksModule.PRESSURE_GAUGE.get()));
         if (waterGauge) drop(new ItemStack(IronworksModule.WATER_GAUGE.get()));
         if (feedPump) drop(new ItemStack(IronworksModule.BOILER_FEED_PUMP.get()));
+        FurnaceBlockEntity.piecesIn(boiler.grate()).forEach(this::drop);
     }
 
     private void drop(ItemStack stack) {

@@ -775,6 +775,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
     @Override
     public void dropContents() {
         spillHearth();
+        for (Burden layer : column) IronworksModule.burden(layer).forEach(this::drop);
         column.clear();
     }
 

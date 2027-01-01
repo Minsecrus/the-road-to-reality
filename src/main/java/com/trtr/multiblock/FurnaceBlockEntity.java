@@ -56,6 +56,26 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return item == null ? Items.AIR : item.get();
     }
 
+    /** 炉排上按成分记着的一堆燃料，还分得出几件完整的；烧剩的零头不算。 */
+    public static List<ItemStack> piecesIn(com.trtr.chem.Mixture grate) {
+        List<ItemStack> out = new java.util.ArrayList<>();
+        // Coal holds all that charcoal holds and more: take out the fuels of many substances first. Coke and charcoal are one
+        // carbon in the grate, and what cannot be told apart is given back as charcoal.
+        List<String> ids = FUEL_ITEMS.keySet().stream().filter(id -> FurnaceFuel.byId(id) != null && !FurnaceFuel.byId(id).made().isEmpty())
+                .sorted(java.util.Comparator.comparingInt((String id) -> -FurnaceFuel.byId(id).made().asMap().size()).thenComparing(java.util.Comparator.naturalOrder())).toList();
+        for (String id : ids) {
+            FurnaceFuel fuel = FurnaceFuel.byId(id);
+            double pieces = Double.MAX_VALUE;
+            for (var part : fuel.made().asMap().entrySet()) pieces = Math.min(pieces, grate.amountOf(part.getKey()) / part.getValue());
+            int whole = (int) Math.floor(pieces + 1e-6);
+            if (whole <= 0) continue;
+            grate = grate.minus(fuel.made().scaled(whole));
+            ItemStack one = new ItemStack(FUEL_ITEMS.get(id).get());
+            for (; whole > 0; whole -= one.getMaxStackSize()) out.add(one.copyWithCount(Math.min(whole, one.getMaxStackSize())));
+        }
+        return out;
+    }
+
     public static FurnaceFuel fuelOf(ItemStack stack) {
         for (var rule : FUEL_RULES) {
             FurnaceFuel fuel = rule.apply(stack);

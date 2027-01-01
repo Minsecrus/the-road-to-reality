@@ -61,6 +61,7 @@ public final class BronzeModule {
 | 多个模块都会用到的物质 | `TRTRSubstances.defineIfAbsent(...)`：已登记则返回已有的，不抛重复 id |
 | 新的炉窑（单方块或自由砌筑） | 继承 `FurnaceBlockEntity` 或 `MultiblockCoreBlockEntity`，见 [025](025-furnace-api.md) |
 | 新炉子点火前能试算（缺几份燃料、多久成、够不够热） | `process.FurnaceTrial`：给 `Setup` 和 `Charge`，一件件保温的用 `WareFiring`；说明文字用 `scene.client.TrialWords`（[025](025-furnace-api.md#点火前的试算)） |
+| 给机器做一个界面 | 先看该不该做（[022](022-knowledge-and-instruments.md#哪些机器要界面)）。服务端继承 `scene.SceneMenu`，客户端继承 `scene.client.SceneScreen`，画法写成只用 JDK 的 `scene.XxxScene`，在测试目录的 `SceneSheets` 里登记几个关键状态离线画出来看。动作走 `SceneMenu.useInWorld`；没做成就记一次，客户端让那个部位亮一下。没有界面的核心方块空手打开界面：`FurnaceStation.open` |
 | 热着取出来会裂的成品 | `WareFiring.Wares.shockK`，陶窑的写在 `crafting.KilnWares` |
 | 掺进陶泥防裂的料 | 物品标签 `trtr:clay_temper`（沙子、碎陶、碎燧石、熟料），哪一种掺料在 `clay.Clays.temper` 里说 |
 | 新的陶坯 | 物品标签 `trtr:greenware`：合成时自动记泥料、要晾、烧坏的成碎陶；不从合成格里出来的用 `clay.Clays.shaped(泥, 坯, level, pos)`。成品的好坏读 `Clays.body(物品)` |
@@ -77,7 +78,7 @@ public final class BronzeModule {
 | 选矿设备收一种不按矿物粒度分选的料（洗煤） | `DressingMachineBlockEntity.registerSpecialFeed`（先于选矿自己的规则） |
 | 炉料的酸碱性 | `SlagChemistry.register(物质 id, 每 mol 碱度)` |
 | 新的炉壁材料、炉门、内膛里允许的方块 | 生成脚本里往方块标签 `trtr:refractory/tier_1..5`、`trtr:lining/acidic\|basic`、`trtr:mortar_bonded`、`trtr:furnace_opening`、`trtr:furnace_interior` 追加 |
-| 打制界面的新形状、撤销用的工具 | `KnappingMenu.registerShape(Shape)`、`KnappingMenu.setUndoTool`（序号 0 永远是刃） |
+| 打制界面的新形状、撤销用的工具 | `KnappingMenu.registerShape(Shape)`、`KnappingMenu.setUndoTool`（序号 0 永远是刃）；样式栏和石头都照 `mask` 画，不用另画图 |
 | 石磨盘能碾的东西 | `Quern.register(输入, 产物)`（生活模块） |
 | 会腐坏的食物及其保质期类别 | `Perishables.register(物品, Freshness.Kind)`（生活模块） |
 | 做出会坏的东西 | 成品过一遍 `Perishables.made(成品, 原料)`：记上今天，料坏了成品也坏；数据包配方用 `trtr:tainted_smelting / smoking / cooking / mixing` |
