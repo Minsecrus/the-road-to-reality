@@ -78,6 +78,7 @@ public class SteamGameTests {
         furnace.setOn(true);
 
         SteamEngineBlockEntity turbine = helper.getBlockEntity(turbineAt);
+        helper.assertTrue(turbine.fitGovernor(), "A governor, or it would swallow steam for a full load whatever the load");
         double[] open = new double[2];
         helper.startSequence().thenExecuteAfter(1800, () -> {
             double radiated = 0;
