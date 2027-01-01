@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 石灰用光或室温太高时氯气收不住，往低处漏——氯是第一种会主动杀人的产品。
  */
 public class BleachChamberBlockEntity extends BlockEntity
-        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver, com.trtr.fluid.ItemPort.Device {
+        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated {
     public static final double CHLORINE_CAP_MOL = 40;
     /** 每秒转化的"反应次数"上限。 */
     public static final double RATE_PER_SECOND = 1;
@@ -151,7 +151,7 @@ public class BleachChamberBlockEntity extends BlockEntity
 
     @Override
     public Component status() {
-        return Component.translatable("message.trtr.bleach_chamber.status", Math.round(temperature),
+        return Component.translatable("message.trtr.bleach_chamber.status", com.trtr.knowledge.Senses.heat(this, temperature),
                 String.format(java.util.Locale.ROOT, "%.1f", lime),
                 String.format(java.util.Locale.ROOT, "%.1f", chlorine),
                 String.format(java.util.Locale.ROOT, "%.1f", powder));
@@ -190,5 +190,11 @@ public class BleachChamberBlockEntity extends BlockEntity
         lime = tag.getDouble("lime");
         chlorine = tag.getDouble("chlorine");
         powder = tag.getDouble("powder");
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return temperature;
     }
 }

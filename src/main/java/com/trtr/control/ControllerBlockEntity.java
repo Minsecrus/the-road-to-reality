@@ -60,6 +60,11 @@ public abstract class ControllerBlockEntity extends ElectricBlockEntity {
         return worldPosition.relative(facing().getOpposite());
     }
 
+    /** 表贴着设备的哪一面。 */
+    public Direction measuredSide() {
+        return facing();
+    }
+
     /** 左手边、右手边：人站在正面看，和控制柜一个规矩。 */
     public Direction side(int k) {
         return k == 0 ? facing().getClockWise() : facing().getCounterClockWise();
@@ -124,11 +129,17 @@ public abstract class ControllerBlockEntity extends ElectricBlockEntity {
         if (clicked) level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, 1.5F);
     }
 
+    /** 看了一眼表盘：此刻的读数抄进笔记本。 */
+    protected abstract void note(ServerPlayer player);
+
     // ---- 手
 
     @Override
     public void useEmpty(Player player) {
-        if (player instanceof ServerPlayer server) ControlPayloads.open(server, this);
+        if (player instanceof ServerPlayer server) {
+            ControlPayloads.open(server, this);
+            note(server);
+        }
         else player.displayClientMessage(status(), true);
     }
 

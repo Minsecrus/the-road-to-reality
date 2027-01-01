@@ -1291,6 +1291,17 @@ public final class ClientCheck {
         Minecraft minecraft = Minecraft.getInstance();
         for (String stage : new String[] {"short_of_fuel", "firing", "done_hot"}) {
             plan.add(act("point away", () -> pointAt(0, 0)));
+            // One of them with a loaded basket on the back, in the narrow window: the pack's cells sit beside the carried ones.
+            // The pack reaches the client with the inventory, so it goes on before the screen opens.
+            plan.add(onServer("the basket on or off", server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                boolean packed = stage.equals("firing");
+                com.trtr.haulage.WornPack.wear(player, packed ? new ItemStack(com.trtr.haulage.HaulageModule.BACK_BASKET.get()) : ItemStack.EMPTY);
+                for (int slot = 0; packed && slot < 50; slot++) {
+                    com.trtr.haulage.PackContainer.of(player).setItem(slot, new ItemStack(slot % 2 == 0 ? Items.CLAY_BALL : Items.CHARCOAL, 64 - slot));
+                }
+            }));
+            plan.add(waitTicks(5));
             plan.add(onServer("a kiln, " + stage, server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 ServerLevel level = player.serverLevel();
@@ -1313,12 +1324,6 @@ public final class ClientCheck {
                     kiln.ignite();
                     int seconds = stage.equals("firing") ? 42 : 225;
                     for (int second = 0; second < seconds; second++) kiln.stepSecond();
-                }
-                // One of them with a loaded basket on the back, in the narrow window: the pack's cells sit beside the carried ones.
-                boolean packed = stage.equals("firing");
-                com.trtr.haulage.WornPack.wear(player, packed ? new ItemStack(com.trtr.haulage.HaulageModule.BACK_BASKET.get()) : ItemStack.EMPTY);
-                for (int slot = 0; packed && slot < 50; slot++) {
-                    com.trtr.haulage.PackContainer.of(player).setItem(slot, new ItemStack(slot % 2 == 0 ? Items.CLAY_BALL : Items.CHARCOAL, 64 - slot));
                 }
                 player.openMenu(com.trtr.scene.KilnMenu.of(kiln));
             }));
@@ -1521,13 +1526,13 @@ public final class ClientCheck {
                     for (int second = 0; second < 90; second++) furnace.stepSecond();
                 }
                 if (level.getBlockEntity(at) instanceof com.trtr.control.ProcessControllerBlockEntity controller) {
-                    controller.settings(com.trtr.control.Measure.TEMPERATURE, 1300, 20, 60, 10, false);
+                    controller.settings(com.trtr.measure.Quantity.TEMPERATURE, 1300, 20, 60, 10, false);
                     for (int second = 0; second < 200; second++) controller.settled(
                             new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
                     com.trtr.control.ControlPayloads.open(player, controller);
                 }
                 if (level.getBlockEntity(at) instanceof com.trtr.control.SequencerBlockEntity sequencer) {
-                    sequencer.setMeasure(com.trtr.control.Measure.TEMPERATURE);
+                    sequencer.setQuantity(com.trtr.measure.Quantity.TEMPERATURE);
                     sequencer.load(new com.trtr.control.Program(List.of(
                             new com.trtr.control.Program.Step(0, com.trtr.process.ControlRules.Test.WAIT, 8, 1),
                             new com.trtr.control.Program.Step(0b011, com.trtr.process.ControlRules.Test.ABOVE, 1350, 2),

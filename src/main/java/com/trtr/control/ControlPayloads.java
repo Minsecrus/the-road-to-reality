@@ -24,7 +24,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ControlPayloads {
     /** 面板上的动作。 */
     public static final int REFRESH = 0, SWITCH = 1, SETPOINT = 2, BAND = 3, RESET = 4, CYCLE = 5, ACTION = 6, MEASURE = 7,
-            STEP_ADD = 8, STEP_REMOVE = 9, STEP_TEST = 10, STEP_VALUE = 11, STEP_OUTPUT = 12, STEP_NEXT = 13, REWIND = 14;
+            STEP_ADD = 8, STEP_REMOVE = 9, STEP_TEST = 10, STEP_VALUE = 11, STEP_OUTPUT = 12, STEP_NEXT = 13, REWIND = 14, RANGE = 15;
 
     /** 服务端 → 客户端：一台仪表此刻的面板。 */
     public record Panel(BlockPos pos, CompoundTag data) implements CustomPacketPayload {

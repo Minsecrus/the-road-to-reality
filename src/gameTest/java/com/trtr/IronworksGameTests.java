@@ -538,6 +538,12 @@ public class IronworksGameTests {
         helper.assertTrue(middle < start - 0.5 && middle > 0.3, "Carbon comes down slowly: " + start + " -> " + middle);
         use(helper, player, new ItemStack(IronworksModule.SAMPLING_SPOON.get()), CORE);
         helper.assertTrue(player.getMainHandItem().is(IronworksModule.SAMPLING_SPOON.get()), "Sampling keeps the spoon");
+        ItemStack sample = find(player, ForgeModule.IRON_SCRAP.get());
+        helper.assertTrue(Math.abs(Workpieces.carbon(sample).surface() - middle) < 0.02 && Math.abs(furnace.carbonPercent() - middle) < 0.001
+                && Math.abs(IronProperties.ironMol(Compositions.of(sample)) + Steelmaking.ironMol(furnace.bath()) - 200) < 0.01,
+                "A piece of the same steel, taken out of the bath: C " + Workpieces.carbon(sample).surface() + " against " + middle);
+        helper.assertTrue(sample.get(com.trtr.knowledge.KnowledgeModule.SAMPLED.get()).subject().equals(IronworksModule.OPEN_HEARTH.get().getDescriptionId()),
+                "Marked with where and when it was taken");
         // ore hurries it along
         use(helper, player, GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM), CORE);
         double drop = 0;
@@ -608,7 +614,7 @@ public class IronworksGameTests {
         MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(enginePos));
         helper.assertTrue(engine.output() == 0 && engine.stopped().equals("no_flywheel"), "A Watt engine needs a flywheel: " + engine.stopped());
         place(helper, flywheelPos, PowerModule.FLYWHEEL.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X));
-        boiler.addWater(Solution.water(3000));
+        boiler.addWater(com.trtr.chem.Solution.water(3000));
         double fuelBefore = boiler.boiler().fuelJoules(), waterBefore = boiler.boiler().waterMb();
         for (int second = 0; second < 12; second++) {
             boiler.stepSecond();

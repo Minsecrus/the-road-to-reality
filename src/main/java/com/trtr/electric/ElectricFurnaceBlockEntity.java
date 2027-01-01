@@ -502,8 +502,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
 
     public Component status() {
         return Component.translatable(on ? "message.trtr.electric_furnace_on" : "message.trtr.electric_furnace_off",
-                String.format(java.util.Locale.ROOT, "%.0f", temperature()), String.format(java.util.Locale.ROOT, "%.0f", fullK()),
-                String.format(java.util.Locale.ROOT, "%.0f", wantedWatts() * powerRatio), electrodeSeconds);
+                com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, temperature(), fullK()), String.format(java.util.Locale.ROOT, "%.0f", fullK()),
+                ElectricBlockEntity.gridStatus(this, electric), electrodeSeconds);
     }
 
     @Override

@@ -28,23 +28,17 @@ public class RectifierBlockEntity extends TransformerCoilBlockEntity {
         return volts <= 0 ? null : new ElectricSupply(volts, 0);
     }
 
+    /** 电弧上掉的那一截由对面多送。 */
     @Override
-    public double generationWatts() {
+    protected double passes() {
         ElectricSupply out = supply();
-        return out == null ? 0 : super.generationWatts() * out.volts() / (out.volts() + ARC_DROP);
+        return out == null ? 1 : out.volts() / (out.volts() + ARC_DROP);
     }
 
     @Override
     protected void work(com.trtr.network.ElectricSettlement.Result result, double ratio, double amperes) {
         super.work(result, ratio, amperes);
-        com.trtr.block.RunningState.show(this, generationWatts() > 0); // the arc burns only while current passes
-    }
-
-    /** 直流网要多少，对面就得多送电弧上掉的那一截。 */
-    @Override
-    public void gridWants(double watts) {
-        ElectricSupply out = supply();
-        super.gridWants(out == null ? watts : watts * (out.volts() + ARC_DROP) / out.volts());
+        com.trtr.block.RunningState.show(this, sentWatts() > 0); // the arc burns only while current passes
     }
 
     /** 直流那一侧有别的电源也不会倒灌回去。 */

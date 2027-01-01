@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 调速和蒸汽机一样（{@link EngineGoverning}）：装了离心调速器油门跟着负荷走，没装就是手定的油门。
  * 废气只从头顶走，要接烟囱、烟道；水、油从管子来，煤气从气管来（{@link Gas}）。
  */
-public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPort, Paced {
+public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPort, Paced, com.trtr.measure.Heated {
     private final Motor motor;
     private final EngineGoverning.Speed speed = new EngineGoverning.Speed();
     private boolean governor;
@@ -298,5 +298,11 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         throttle = tag.contains("throttle") ? Math.max(0.25, Math.min(1, tag.getDouble("throttle"))) : 1;
         speed.restore(tag.getDouble("speed"), tag.getInt("racing"), false);
         powered = tag.getBoolean("powered");
+    }
+
+    /** 测点：冷却水的温度。 */
+    @Override
+    public double measuredK() {
+        return motor.kelvin();
     }
 }

@@ -41,7 +41,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 成了以后罐里是培养液：滤掉菌丝，在蒸发锅里晾着浓缩，青霉素结晶出来刮成一支一支。加热浓缩只会把它水解掉
  * （{@link PharmaReactions#PENICILLIN_HYDROLYSIS}，40 ℃ 以上）。
  */
-public class FermenterBlockEntity extends SynthesisBlockEntity implements LiquidPort {
+public class FermenterBlockEntity extends SynthesisBlockEntity implements LiquidPort, com.trtr.measure.Heated {
     /** 一炉走到哪一步。 */
     public enum Phase {
         /** 空罐、或者料还没配齐。 */
@@ -363,7 +363,7 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
         return Component.translatable("message.trtr.fermenter.status",
                 Component.translatable("message.trtr.fermenter." + phase.key()),
                 String.format(Locale.ROOT, "%.0f", broth.waterMb()),
-                String.format(Locale.ROOT, "%.0f", broth.temperatureK()),
+                com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, broth.temperatureK(), 200),
                 Component.translatable("message.trtr.fermenter.cooling." + cooling()),
                 feed + "/" + MedicineRules.FEED_PER_BATCH, salt + "/" + MedicineRules.NUTRIENT_SALT_PER_BATCH,
                 Component.translatable("message.trtr.fermenter." + (filter ? "filter_on" : "filter_off")), left);
@@ -407,5 +407,11 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
         phase = tag.contains("phase") ? Phase.valueOf(tag.getString("phase")) : Phase.CHARGING;
         seconds = tag.getInt("seconds");
         warmSeconds = tag.getInt("warm");
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return broth.isEmpty() ? Double.NaN : broth.temperatureK();
     }
 }

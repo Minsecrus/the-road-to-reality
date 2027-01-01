@@ -52,6 +52,8 @@ public final class FurnaceModel {
     private Mixture ware = Mixture.empty(Heat.AMBIENT_K);
     private double body = FurnaceParams.HEARTH_BODY_J_PER_K;
     private double burntPieces;
+    /** 别处送进来、还没算进账的热。 */
+    private double given;
     private double liningWear;
     private Atmosphere atmosphere = Atmosphere.NEUTRAL;
 
@@ -71,6 +73,8 @@ public final class FurnaceModel {
         out.flueGas = flueGas;
         out.ware = ware;
         out.body = body;
+        out.burntPieces = burntPieces;
+        out.given = given;
         out.liningWear = liningWear;
         out.atmosphere = atmosphere;
         return out;
@@ -294,6 +298,21 @@ public final class FurnaceModel {
         return taken;
     }
 
+    /**
+     * 从别处进来的热，J：电流在料里、在电阻丝上变成的热，弧光，别的设备送来的余热。下一步算进炉子的账，和燃料放的热没有两样。
+     * 电炉的用法（docs/057）：每秒按 {@link #wantedJoules} 向电网要电，给多少瓦就 heat 多少焦，再 step；
+     * 参数用 {@code FurnaceParams.builder().grate(0).loss(炉壁每度散几瓦)}，不抽风、不烧东西。
+     */
+    public void heat(double joules) {
+        given += Math.max(0, joules);
+    }
+
+    /** 这一秒要多少热，才能把炉子连料顶到 kelvin，炉壁散掉的也补上；已经更热了是 0。调温器照它开关。 */
+    public double wantedJoules(FurnaceParams params, double kelvin) {
+        body = params.bodyJoulesPerK();
+        return Math.max(0, capacity() * kelvin + fused(kelvin) + params.lossWattsPerK() * (kelvin - params.ambientK()) - heat());
+    }
+
     /** 上一步燃料烧出来的烟气，氮和没用完的氧都在内，温度就是炉温。{@link #offGas} 是炉料自己放的，另算。 */
     public Mixture flueGas() {
         return flueGas;
@@ -385,7 +404,8 @@ public final class FurnaceModel {
     /** 第 1～3 步：进来的空气烧掉多少燃料，热往哪里去。 */
     private void burn(FurnaceParams params, double draught, double blast) {
         double ambient = params.ambientK();
-        double airIn = draught + blast, joules = 0, gas = 0;
+        double airIn = draught + blast, joules = given, gas = 0;
+        given = 0;
         flueGas = Mixture.empty(temperature);
         burntPieces = 0;
         while (lit && airIn > 1e-9 && feed()) {
@@ -410,6 +430,7 @@ public final class FurnaceModel {
     /** 电炉：不进空气，炉温由电推向设定值；一秒用掉一份"燃料"。 */
     private void burnPowered(FurnaceParams params) {
         flueGas = Mixture.empty(temperature);
+        given = 0;
         boolean on = lit && feed();
         temperature = Heat.step(temperature, on ? Math.max(params.ambientK(), params.maxTargetK()) : params.ambientK());
         if (on) finishPiece();

@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 鼓风气从炉顶走：上面接气管、储气柜就收下来当氮源，什么都不接就放空。
  */
 public class GasProducerBlockEntity extends SynthesisBlockEntity
-        implements com.trtr.forge.BlastTarget, com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
+        implements com.trtr.forge.BlastTarget, com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated {
     public static final double MAX_CARBON_MOL = 640;
     public static final double MAX_WATER_MB = 4000;
 
@@ -185,7 +185,7 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity
     public Component status() {
         String mode = blowing() ? "blow" : temperature >= com.trtr.chem.SynthesisReactions.WATER_GAS_K && waterMb > 0 && carbon > 0
                 ? "steam" : temperature >= SynGas.IGNITION_K ? "idle" : "cold";
-        return Component.translatable("message.trtr.gas_producer", Math.round(temperature), number(carbon), Math.round(waterMb),
+        return Component.translatable("message.trtr.gas_producer", com.trtr.knowledge.Senses.heat(this, temperature), number(carbon), Math.round(waterMb),
                 Component.translatable("message.trtr.gas_producer." + mode));
     }
 
@@ -207,5 +207,11 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity
         waterMb = tag.getDouble("water");
         temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
         blast.set(tag.contains("wind") ? tag.getDouble("wind") : tag.getInt("blast") * com.trtr.process.FurnaceModel.STROKE_MOL / com.trtr.process.FurnaceModel.BLAST_PER_PUMP);
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return temperature;
     }
 }

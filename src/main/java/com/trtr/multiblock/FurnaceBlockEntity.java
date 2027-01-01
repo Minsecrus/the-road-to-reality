@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * 燃料物品与模型燃料的对应、LIT 方块状态同步。方块必须带 {@link BlockStateProperties#LIT}。
  * 单方块设备直接继承它；自由砌筑设备继承 {@link MultiblockCoreBlockEntity}。
  */
-public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr.forge.BlastTarget {
+public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr.forge.BlastTarget, com.trtr.measure.Heated {
     public static final int STEP_TICKS = 20;
 
     private static final List<Function<ItemStack, FurnaceFuel>> FUEL_RULES = new CopyOnWriteArrayList<>();
@@ -160,6 +160,12 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return furnace.temperature();
     }
 
+    /** 测点：炉膛的温度。 */
+    @Override
+    public double measuredK() {
+        return temperature();
+    }
+
     public boolean isLit() {
         return furnace.isLit();
     }
@@ -264,7 +270,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     }
 
     public Component fireColorText() {
-        return Component.translatable("fire.trtr." + Heat.FireColor.of(furnace.temperature()).key());
+        return com.trtr.knowledge.Senses.heat(this, temperature());
     }
 
     public void dropFuel() {

@@ -95,8 +95,7 @@ public final class LineSupport implements ElectricNode, ElectricNetwork.Protecti
     @Override
     public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
         // An alternating supply that is there but not drawn on is live all the same; a dynamo says nothing about whether it turns.
-        boolean live = result.generation() > 0 || result.battery() > 0 || result.supply().alternating() && result.sources() > 0;
-        volts = live && !result.fault() ? result.supply().volts() : 0;
+        volts = result.live() ? result.supply().volts() : 0;
         this.amperes = amperes;
         settledAt = data.level().getGameTime();
         for (LineSpan span : spans) {

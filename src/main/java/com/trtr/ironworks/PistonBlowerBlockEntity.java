@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 旁边挨着两座蓄热室时风从热的那座穿过去（3 kW，风温 700 K），另一座烧炉顶煤气，凉了就换。
  * 对着别的炉子时，风要从一只风嘴里挤过去，吹得进的只有额定的一小半，也只费那么多力。
  */
-public class PistonBlowerBlockEntity extends MechanicalBlockEntity {
+public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements com.trtr.measure.Heated {
     /** 一只内径五厘米的风嘴，3 kPa 的风压下每秒过得去这么多空气，mol：约 0.16 m³，顶三只不停压的皮风箱。 */
     public static final double NOZZLE_MOL = 3 * FurnaceModel.STROKE_MOL / FurnaceModel.BLAST_PER_PUMP;
     /** 送这么多风要的轴功率：同样的风压，和三只凸轮风箱一样。 */
@@ -132,6 +132,12 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity {
     public void useEmpty(Player player) {
         player.displayClientMessage(furnace() == null && other() == null
                 ? Component.translatable("message.trtr.piston_blower.no_target")
-                : Component.translatable("message.trtr.piston_blower.status", (int) lastBlastK, status()), true);
+                : Component.translatable("message.trtr.piston_blower.status", com.trtr.knowledge.Senses.heat(this, lastBlastK), status()), true);
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return lastBlastK;
     }
 }

@@ -132,6 +132,29 @@ class FurnaceModelTest {
         double hot = model.temperature();
         assertTrue(model.charge(cold, params) && model.temperature() < hot - 50);
         assertEquals(before + cold.heatCapacity() * Heat.AMBIENT_K, stored(model), 1);
+
+        // Nothing burns in an electric furnace: the current is the only heat, and the thermostat asks for no more than the charge and the walls take.
+        FurnaceParams electric = FurnaceParams.builder().grate(0).loss(2.5).body(5000).build();
+        double[] used = new double[2];
+        for (int load = 0; load < 2; load++) {
+            FurnaceModel hearth = new FurnaceModel();
+            hearth.setContents(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 20 * (load + 1)));
+            hearth.step(electric, false); // it takes the size of this furnace
+            double start = stored(hearth), walls = 0;
+            int second = 0;
+            for (; hearth.temperature() < 1449; second++) {
+                double watts = Math.min(3000, hearth.wantedJoules(electric, 1450));
+                hearth.heat(watts);
+                hearth.step(electric, false);
+                used[load] += watts;
+                walls += electric.lossWattsPerK() * (hearth.temperature() - Heat.AMBIENT_K);
+            }
+            assertEquals(used[load], stored(hearth) - start + walls, 1e-6 * used[load], "every watt is in the charge or through the walls");
+            hearth.heat(hearth.wantedJoules(electric, 1450));
+            hearth.step(electric, false);
+            assertEquals(1450, hearth.temperature(), 1e-3, "and it holds where it is set");
+        }
+        assertTrue(used[1] > used[0] + 20 * TRTRSubstances.COPPER.fusionJoules(), "more metal, more current");
     }
 
     private static double stored(FurnaceModel model) {

@@ -10,7 +10,6 @@ import com.trtr.cold.EvaporatorBlockEntity;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.forge.ForgeModule;
 import com.trtr.forge.Workpieces;
-import com.trtr.knowledge.InstrumentItem;
 import com.trtr.life.LifeGaps.CottonCropBlock;
 import com.trtr.process.AirTemperature;
 import com.trtr.process.FurnaceFuel;
@@ -123,8 +122,6 @@ public class AirGameTests {
                 kiln = helper.getBlockEntity(pos);
                 kiln.stepSecond(); // one cold second: a new kiln takes the temperature of its place
                 double air = Atmosphere.ambientK(level, helper.absolutePos(pos));
-                String read = InstrumentItem.thermometer(air, true, ItemStack.EMPTY).args().getFirst();
-                helper.assertTrue(read.equals(String.valueOf(Math.round(air))), "The thermometer reads the same air: " + read);
                 runs[i] = fire(helper, kiln, air);
                 helper.assertTrue(i > 0 || runs[i][0] < 273 && Atmosphere.waterK(level, helper.absolutePos(pos)) == 273,
                         "It freezes on the snow plains at noon, and the water stands at the ice: " + runs[i][0]);

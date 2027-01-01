@@ -69,6 +69,6 @@ public final class AssayerJob extends Profession {
         if (sample.isEmpty() || reagent.isEmpty() || mixture.isEmpty()) return;
         reagent.shrink(1);
         sample.set(KnowledgeModule.ASSAY.get(), true);
-        worker.carry(AssaySlipItem.of(new AssayReport(sample.getDescriptionId(), Composition.of(mixture))));
+        worker.carry(AssaySlipItem.of(AssayReport.of(sample, Composition.of(mixture), worker.level(), worker.blockPosition())));
     }
 }

@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** 铅锅：保存锅里的料和锅温；规则在 process.LeadSmelting。 */
-public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
+public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source, com.trtr.measure.Heated {
     public static final int STEP_TICKS = 20;
     /** 篝火和明火上的锅温：暗红，与堆烧同温，刚好落在方铅矿焙烧的窗口里。 */
 
@@ -172,5 +172,11 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
     public void setChanged() {
         super.setChanged();
         com.trtr.block.Looks.refresh(this);
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return temperature;
     }
 }

@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class CarbonatingTowerBlockEntity extends BlockEntity
         implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver,
-        com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
+        com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Filled {
     public static final double CAPACITY_MB = 2000;
     public static final double CO2_CAP_MOL = 80;
     /** 管道送来的盐水，氨与盐的摩尔比至少这么多才收：没氨化的盐水进了塔只会原样流走。 */
@@ -179,7 +179,7 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
     @Override
     public Component status() {
         return Component.translatable("message.trtr.carbonating_tower.status",
-                Math.round(liquor.volumeMb()), Math.round(CAPACITY_MB), Math.round(liquor.temperatureK()),
+                Math.round(liquor.volumeMb()), Math.round(CAPACITY_MB), com.trtr.knowledge.Senses.heat(this, liquor.temperatureK()),
                 String.format(java.util.Locale.ROOT, "%.1f", co2),
                 String.format(java.util.Locale.ROOT, "%.1f", sediment.totalMoles()));
     }
@@ -209,5 +209,17 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
                 tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K);
         sediment = MixtureNbt.read(tag.getCompound("sediment"));
         co2 = tag.getDouble("co2");
+    }
+
+    // ---- 测点：液面、液温、比重、酸碱
+
+    @Override
+    public Solution measuredLiquor() {
+        return liquor;
+    }
+
+    @Override
+    public double measuredCapacityMb() {
+        return CAPACITY_MB;
     }
 }

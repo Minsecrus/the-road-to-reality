@@ -91,11 +91,16 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
 
     @Override
     public boolean accepts(ItemStack stack) {
-        return IronworksModule.ironCharge(stack) != null;
+        return IronworksModule.ironCharge(stack) != null || stack.is(IronworksModule.SAMPLING_SPOON.get());
     }
 
     @Override
     public boolean useItem(ItemStack stack, Player player, InteractionHand hand) {
+        if (stack.is(IronworksModule.SAMPLING_SPOON.get())) {
+            charge = Samples.scoop(player, this, charge, Steelmaking.crucibleMelt(charge), melted());
+            setChanged();
+            return true;
+        }
         Mixture piece = IronworksModule.ironCharge(stack);
         if (piece != null && add(piece)) {
             stack.consume(1, player);
@@ -121,9 +126,9 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
 
     @Override
     public Component status() {
-        return Component.translatable("message.trtr.crucible_steel.status", fireColorText(), (int) furnace.temperature(),
+        return Component.translatable("message.trtr.crucible_steel.status", fireColorText(),
                 fuelCount(), String.format(Locale.ROOT, "%.1f", IronProperties.ironMol(charge) / Steelmaking.INGOT_FE_MOL),
-                String.format(Locale.ROOT, "%.2f", charge.isEmpty() ? 0 : IronProperties.carbonPercent(charge)),
+                Component.translatable("sense.trtr.crucible." + (charge.isEmpty() ? "empty" : melted() ? "quiet" : soak > 0 ? "melting" : "solid")),
                 Math.max(0, Steelmaking.CRUCIBLE_SECONDS - soak));
     }
 

@@ -115,7 +115,7 @@ lang({
     'tooltip.trtr.deacon_reactor': ('下面架篝火（650～750 K），装氯化铜；氯化氢从气管进来，出氯气——总有三成氯化氢没反应，过水洗塔收回',
                                     'Set it over a campfire (650-750 K) and charge cupric chloride; hydrogen chloride comes in by gas pipe and '
                                     'chlorine leaves - about a third of the acid gas passes unreacted, wash it out in a water tower'),
-    'message.trtr.deacon_reactor.status': ('%s K · 氯化铜 %s mol · HCl %s mol · %s', '%s K · cupric chloride %s mol · HCl %s mol · %s'),
+    'message.trtr.deacon_reactor.status': ('%s · 氯化铜 %s mol · HCl %s mol · %s', '%s · cupric chloride %s mol · HCl %s mol · %s'),
     'message.trtr.deacon_reactor.in_window': ('在温度窗口里', 'in the window'),
     'message.trtr.deacon_reactor.too_cold': ('不到 650 K，催化剂不起作用', 'below 650 K the catalyst does nothing'),
     'message.trtr.deacon_reactor.too_hot': ('超过 750 K，氯化铜在挥发', 'above 750 K the cupric chloride is boiling off'),

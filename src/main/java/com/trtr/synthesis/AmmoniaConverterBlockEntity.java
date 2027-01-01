@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 下面垫篝火开车。普通碳钢壳体在高压热氢里 20 分钟后爆裂；装了软铁内衬或含铬钢内筒就没事。
  * 潜行空手放空回路（CO、CO2 这些惰性气只能这样排掉）。
  */
-public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements CatalystBlock.Holder, CompressorBlockEntity.Target {
+public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements CatalystBlock.Holder, CompressorBlockEntity.Target, com.trtr.measure.Measured {
     private Mixture loop = Mixture.empty(Heat.AMBIENT_K);
     private double temperature = Heat.AMBIENT_K;
     private ItemStack catalyst = ItemStack.EMPTY;
@@ -218,7 +218,7 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements
 
     @Override
     public Component status() {
-        return SynthesisModule.sinterWarning(top(Component.translatable("message.trtr.ammonia_converter", Math.round(temperature), number(pressureAtm()),
+        return SynthesisModule.sinterWarning(top(Component.translatable("message.trtr.ammonia_converter", com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, temperature, Sintering.IRON_K), com.trtr.knowledge.Senses.atmDial(this, pressureAtm(), 200),
                 Math.round(activity() * 100), Component.translatable("message.trtr.shell." + shell().name().toLowerCase(java.util.Locale.ROOT)),
                 number(ammoniaMade)), loop), catalyst, temperature, Sintering.IRON_K);
     }
@@ -248,5 +248,21 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements
     @Override
     public boolean hasCatalyst() {
         return !catalyst.isEmpty();
+    }
+
+    // ---- 测点
+
+    @Override
+    public java.util.Set<com.trtr.measure.Quantity> quantities(net.minecraft.core.Direction side) {
+        return java.util.Set.of(com.trtr.measure.Quantity.TEMPERATURE, com.trtr.measure.Quantity.PRESSURE);
+    }
+
+    @Override
+    public double measure(com.trtr.measure.Quantity quantity, net.minecraft.core.Direction side) {
+        return switch (quantity) {
+            case TEMPERATURE -> temperature;
+            case PRESSURE -> com.trtr.measure.Quantity.ATM_KPA * Math.max(0, pressureAtm() - 1);
+            default -> Double.NaN;
+        };
     }
 }

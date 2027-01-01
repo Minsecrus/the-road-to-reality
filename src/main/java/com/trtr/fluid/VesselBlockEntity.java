@@ -42,7 +42,7 @@ import net.minecraft.world.phys.AABB;
  * 每秒一步：溶解与反应 → 受热或冷却（蒸发、蒸馏）→ 降温析晶 → 按用途的额外动作 → 腐蚀 → 沿管道自流。
  * 全部规则在 com.trtr.process 里，这里只保存状态并把结果落到世界上。
  */
-public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device {
+public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device, com.trtr.measure.Filled {
     public static final int STEP_TICKS = 20;
     /** 日晒蒸发 mB/秒。 */
     public static final double SOLAR_MB = 2;
@@ -746,7 +746,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
     /** 同上；浓度读得多细看手边的仪器（docs/022：比重计一位小数、滴定管两位小数，都没有只有约数）。 */
     public Component status(java.util.Set<com.trtr.process.Instrument> instruments) {
         MutableComponent text = Component.translatable("message.trtr.vessel", Math.round(solution.volumeMb()),
-                Math.round(capacityMb()), Math.round(solution.temperatureK()));
+                Math.round(capacityMb()), com.trtr.knowledge.Senses.heat(this, solution.temperatureK()));
         solution.solutes().asMap().entrySet().stream()
                 .sorted((a, b) -> Double.compare(b.getValue(), a.getValue())).limit(3)
                 .forEach(entry -> text.append(" · ").append(name(entry.getKey()))
@@ -882,5 +882,17 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
 
     static Composition composition(Mixture mixture) {
         return Composition.of(mixture);
+    }
+
+    // ---- 测点：液面、液温、比重、酸碱
+
+    @Override
+    public Solution measuredLiquor() {
+        return solution;
+    }
+
+    @Override
+    public double measuredCapacityMb() {
+        return capacityMb();
     }
 }

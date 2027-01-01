@@ -2,6 +2,8 @@ package com.trtr.control;
 
 import java.util.List;
 
+import com.trtr.measure.Gauge;
+import com.trtr.measure.Quantity;
 import com.trtr.process.ControlRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +33,7 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
      */
     public static final int CONTACT_LIFE = 6000;
 
-    private Measure measure = Measure.TEMPERATURE;
+    private final Channel channel = new Channel();
     private double setpoint = 1300;
     private double band = 20;
     private double reset;
@@ -40,14 +42,24 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
 
     private ControlRules.State state = ControlRules.State.RESET;
     private double reading = Double.NaN;
-    private final double[] seen = new double[8];
-    private int taken;
     private int position;
     private boolean contact;
     private int wear;
-    private final byte[] trend = new byte[TREND];
-    private final byte[] opening = new byte[TREND];
+    /** 记录纸上的两条线，满刻度的百分数；{@link #BLANK} 是没读到、没电、没人在的那几秒，纸上留白。 */
+    private final byte[] trend = blankPaper();
+    private final byte[] opening = blankPaper();
     private int wrote;
+    /** 最后一笔落在哪一刻。 */
+    private long wroteAt = -1;
+
+    /** 曲线上的空白：不是 0，是那时不知道。 */
+    public static final byte BLANK = -1;
+
+    private static byte[] blankPaper() {
+        byte[] paper = new byte[TREND];
+        java.util.Arrays.fill(paper, BLANK);
+        return paper;
+    }
 
     public ProcessControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ControlModule.CONTROLLER_ENTITY.get(), pos, state);
@@ -58,8 +70,8 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
         return WATTS;
     }
 
-    public Measure measure() {
-        return measure;
+    public Quantity quantity() {
+        return channel.quantity();
     }
 
     public double setpoint() {
@@ -82,40 +94,29 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     }
 
     /** 摆鸡架和游戏测试用：一次把表调好。 */
-    public void settings(Measure measure, double setpoint, double band, double reset, int cycle, boolean reverse) {
-        this.measure = measure;
-        this.setpoint = Math.clamp(setpoint, measure.low, measure.high);
+    public void settings(Quantity quantity, double setpoint, double band, double reset, int cycle, boolean reverse) {
+        channel.set(quantity);
+        this.setpoint = inRange(setpoint);
         this.band = Math.clamp(band, ControlRules.MIN_BAND, ControlRules.MAX_BAND);
         this.reset = Math.clamp(reset, 0, ControlRules.MAX_RESET);
         this.cycle = Math.clamp(cycle, ControlRules.MIN_CYCLE, ControlRules.MAX_CYCLE);
         this.reverse = reverse;
         this.state = ControlRules.State.RESET;
-        this.taken = 0;
         setChanged();
+    }
+
+    private double inRange(double value) {
+        return Math.clamp(value, channel.dial().low(), channel.dial().high());
     }
 
     /** 放下去的时候看一眼背后是什么，能量什么就量什么。 */
     public void pickMeasure() {
-        for (Measure option : Measure.values()) {
-            if (Double.isNaN(option.read(level, measuredPos()))) continue;
-            measure = option;
-            // 一个说得过去的起点：液位守半满（进料，测高了就关小），温度守 1300 K，压力守半压。
-            setpoint = switch (option) {
-                case LEVEL -> 50;
-                case TEMPERATURE -> 1300;
-                case PRESSURE -> 50;
-            };
-            reverse = option != Measure.TEMPERATURE;
-            setChanged();
-            return;
-        }
-    }
-
-    /** 表上此刻的数：测量元件慢几秒，所以是几秒前的那个。 */
-    public double shown() {
-        if (taken == 0) return Double.NaN;
-        int back = Math.min(measure.lag, Math.min(taken, seen.length));
-        return seen[Math.floorMod(taken - back, seen.length)];
+        if (!channel.pick(level, measuredPos(), measuredSide())) return;
+        // 一个说得过去的起点：炉温守 1300 K，别的守在量程正中；液位、压力多半是放掉多的，所以测高了开大。
+        Gauge dial = channel.dial();
+        setpoint = quantity() == Quantity.TEMPERATURE && dial.high() > 1300 && dial.low() < 1300 ? 1300 : (dial.low() + dial.high()) / 2;
+        reverse = quantity() != Quantity.TEMPERATURE || dial.high() < 1300;
+        setChanged();
     }
 
     public boolean burnt() {
@@ -124,24 +125,17 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
 
     @Override
     protected void second(boolean powered) {
-        double now = measure.read(level, measuredPos());
-        if (!Double.isNaN(now)) {
-            seen[taken % seen.length] = now;
-            taken++;
-        } else {
-            taken = 0;
-        }
-        reading = shown();
+        reading = channel.second(level, measuredPos(), measuredSide());
         if (!powered || Double.isNaN(reading) || burnt()) {
             state = new ControlRules.State(state.integral(), 0);
             set(false);
-            record();
+            record(powered);
             return;
         }
-        state = ControlRules.step(state, reading, setpoint, measure.span(), band, reset, reverse);
+        state = ControlRules.step(state, reading, setpoint, channel.dial().span(), band, reset, reverse);
         position++;
         set(ControlRules.on(state.output(), cycle, position));
-        record();
+        record(true);
     }
 
     private void set(boolean now) {
@@ -151,12 +145,26 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
         flipped(true);
     }
 
-    private void record() {
-        trend[wrote % TREND] = (byte) (Double.isNaN(reading) ? 0
-                : Math.clamp(Math.round(100 * (reading - measure.low) / measure.span()), 0, 100));
-        opening[wrote % TREND] = (byte) Math.round(100 * state.output());
-        wrote++;
+    /** 记一秒。没电时笔抬着，没读数时笔不落纸；离开了几秒就空几格，曲线上看得出断在哪里。 */
+    private void record(boolean powered) {
+        long now = level == null ? 0 : level.getGameTime();
+        for (long gap = wroteAt < 0 ? 0 : Math.min(TREND, (now - wroteAt) / 20 - 1); gap > 0; gap--) pen(BLANK, BLANK);
+        wroteAt = now;
+        Gauge dial = channel.dial();
+        pen(!powered || Double.isNaN(reading) ? BLANK : (byte) Math.clamp(Math.round(100 * (reading - dial.low()) / dial.span()), 0, 100),
+                powered ? (byte) Math.round(100 * state.output()) : BLANK);
         setChanged();
+    }
+
+    private void pen(byte measured, byte output) {
+        trend[wrote % TREND] = measured;
+        opening[wrote % TREND] = output;
+        wrote = (wrote + 1) % TREND;
+    }
+
+    /** 记录纸上测得的那条线，从最早到最新，满刻度的百分数；没读到的那几秒是 {@link #BLANK}。 */
+    public byte[] trend() {
+        return ordered(trend);
     }
 
     /** 趋势图，从最早到最新。 */
@@ -164,6 +172,11 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
         byte[] out = new byte[TREND];
         for (int k = 0; k < TREND; k++) out[k] = ring[(wrote + k) % TREND];
         return out;
+    }
+
+    @Override
+    protected void note(ServerPlayer player) {
+        channel.note(player, level, measuredPos(), reading, "process_controller");
     }
 
     /** 背面贴着设备、底下是进线，其余四面一齐送出去。 */
@@ -207,10 +220,10 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     protected void report(List<Component> lines) {
         // 第一行是读数，面板的抬头写的就是它；后面才是旋钮和毛病。
         if (Double.isNaN(reading)) {
-            lines.add(Component.translatable("message.trtr.control.no_reading", measure.label()));
+            lines.add(Component.translatable("message.trtr.control.no_reading", channel.label()));
         } else {
-            lines.add(Component.translatable("message.trtr.control.holding", measure.label(), measure.show(reading),
-                    measure.show(setpoint), (int) Math.round(100 * state.output())));
+            lines.add(Component.translatable("message.trtr.control.holding", channel.label(), channel.show(reading),
+                    channel.show(setpoint), (int) Math.round(100 * state.output())));
         }
         if (burnt()) lines.add(Component.translatable("message.trtr.control.contacts_burnt"));
         if (!isOn()) lines.add(Component.translatable("message.trtr.control.switched_off"));
@@ -226,10 +239,7 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     public CompoundTag panel(HolderLookup.Provider registries) {
         CompoundTag tag = common(registries);
         tag.putString("screen", "controller");
-        tag.putString("measure", measure.getSerializedName());
-        tag.putString("unit", measure.unit);
-        tag.putDouble("low", measure.low);
-        tag.putDouble("high", measure.high);
+        channel.panel(tag);
         tag.putDouble("setpoint", setpoint);
         tag.putDouble("reading", Double.isNaN(reading) ? Double.NaN : reading);
         tag.putDouble("band", band);
@@ -249,16 +259,20 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     public void act(ServerPlayer player, ControlPayloads.Action action) {
         switch (action.what()) {
             case ControlPayloads.SWITCH -> switchOn(action.value() > 0);
-            case ControlPayloads.SETPOINT -> setpoint = Math.clamp(setpoint + (double) action.value() * measure.stepBy, measure.low, measure.high);
+            case ControlPayloads.SETPOINT -> setpoint = inRange(setpoint + action.value() * channel.knob());
             case ControlPayloads.BAND -> band = Math.clamp(band + action.value() * 5.0, ControlRules.MIN_BAND, ControlRules.MAX_BAND);
             case ControlPayloads.RESET -> reset = Math.clamp(reset + action.value() * 10.0, 0, ControlRules.MAX_RESET);
             case ControlPayloads.CYCLE -> cycle = Math.clamp(cycle + action.value() * 2, ControlRules.MIN_CYCLE, ControlRules.MAX_CYCLE);
             case ControlPayloads.ACTION -> reverse = !reverse;
             case ControlPayloads.MEASURE -> {
-                measure = Measure.values()[Math.floorMod(measure.ordinal() + 1, Measure.values().length)];
-                setpoint = Math.clamp(setpoint, measure.low, measure.high);
+                channel.next(level, measuredPos(), measuredSide());
+                setpoint = inRange(setpoint);
                 state = ControlRules.State.RESET;
-                taken = 0;
+            }
+            case ControlPayloads.RANGE -> {
+                channel.nextRange();
+                setpoint = inRange(setpoint);
+                state = ControlRules.State.RESET;
             }
             case ControlPayloads.REWIND -> state = ControlRules.State.RESET;
             default -> {
@@ -271,7 +285,10 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putString("measure", measure.getSerializedName());
+        channel.save(tag);
+        tag.putByteArray("trend", ordered(trend));
+        tag.putByteArray("opening", ordered(opening));
+        tag.putLong("wrote_at", wroteAt);
         tag.putDouble("setpoint", setpoint);
         tag.putDouble("band", band);
         tag.putDouble("reset", reset);
@@ -285,8 +302,12 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        for (Measure option : Measure.values()) {
-            if (option.getSerializedName().equals(tag.getString("measure"))) measure = option;
+        channel.load(tag);
+        if (tag.getByteArray("trend").length == TREND && tag.getByteArray("opening").length == TREND) {
+            System.arraycopy(tag.getByteArray("trend"), 0, trend, 0, TREND);
+            System.arraycopy(tag.getByteArray("opening"), 0, opening, 0, TREND);
+            wrote = 0;
+            wroteAt = tag.getLong("wrote_at");
         }
         if (tag.contains("setpoint")) setpoint = tag.getDouble("setpoint");
         if (tag.contains("band")) band = tag.getDouble("band");

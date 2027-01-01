@@ -34,6 +34,11 @@ public final class FurnaceTrial {
             return false;
         }
 
+        /** 再往下推也不会有新结果了，可以停：化开稳住了，或者烧到头也就这么热。不知道就一直推到炉凉。 */
+        default boolean settled(FurnaceModel furnace, Setup setup) {
+            return false;
+        }
+
         /** 炉子凉到多少度，里头的东西才经得起开门取出；不怕急冷的是无穷大。 */
         default double safeK() {
             return Double.POSITIVE_INFINITY;
@@ -137,7 +142,8 @@ public final class FurnaceTrial {
         return many;
     }
 
-    private static FurnaceModel stoked(FurnaceModel now, FurnaceFuel fuel, int extra) {
+    /** 抄一份，添上这么多燃料。 */
+    static FurnaceModel stoked(FurnaceModel now, FurnaceFuel fuel, int extra) {
         FurnaceModel out = now.copy();
         if (extra > 0) out.setFuel(fuel, out.fuelCount(fuel) + extra);
         return out;
@@ -145,14 +151,18 @@ public final class FurnaceTrial {
 
     /** 从这一刻一直推到火灭炉凉。light：先点上火。 */
     public static Outcome run(FurnaceModel now, Setup setup, Charge start, boolean light) {
-        FurnaceModel furnace = now.copy();
-        Charge charge = start.copy();
+        return drive(now.copy(), setup, start.copy(), light);
+    }
+
+    /** 同上，推的就是手里这一份：推完看得到炉子和料停在什么样子。所有试算的逐秒循环只有这一处。 */
+    static Outcome drive(FurnaceModel furnace, Setup setup, Charge charge, boolean light) {
         FurnaceParams params = setup.params;
         if (params.draughtMol() <= 0) furnace.extinguish(); // no air at all: nothing burns, and the fire would never end
         else if (light) furnace.ignite();
         double peak = furnace.temperature(), surroundings = params.targetK(null, false);
         int second = 0, hotUntil = furnace.temperature() > charge.safeK() ? 1 : 0, doneAfter = charge.done(furnace) ? 0 : -1;
-        while (furnace.isLit() || furnace.temperature() > surroundings + 1 && (doneAfter < 0 || furnace.temperature() > charge.safeK())) {
+        while ((furnace.isLit() || furnace.temperature() > surroundings + 1 && (doneAfter < 0 || furnace.temperature() > charge.safeK()))
+                && !charge.settled(furnace, setup)) {
             setup.tending.second(furnace);
             furnace.step(params, setup.open);
             charge.second(furnace, params);
