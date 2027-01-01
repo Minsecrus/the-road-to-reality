@@ -37,6 +37,8 @@ final class Standing {
     private static final int WATER_LIMIT = 16384;
     /** 放出去的水漫开这么多格、这么远还没碰到围堰，就是淌走了。 */
     private static final int BASIN_LIMIT = 32768;
+    /** 一条渠通不通河，沿着它找这么多格水。 */
+    private static final int FED_LIMIT = 4096;
     private static final int BASIN_RANGE = 96;
     private static final int CACHE_TICKS = 100;
     private static final int OPEN_CACHE_TICKS = 600;
@@ -95,6 +97,10 @@ final class Standing {
         final Long2ObjectOpenHashMap<Body> bodies = new Long2ObjectOpenHashMap<>();
         final Long2ObjectOpenHashMap<Basin> basins = new Long2ObjectOpenHashMap<>();
         final Long2IntOpenHashMap surfaces = new Long2IntOpenHashMap();
+        /** 问过的水：通着河海的、是死水的。 */
+        final LongOpenHashSet fed = new LongOpenHashSet();
+        final LongOpenHashSet still = new LongOpenHashSet();
+        long knownAt = Long.MIN_VALUE / 2;
     }
 
     private static final Map<ServerLevel, Cache> CACHES = new WeakHashMap<>();
@@ -112,6 +118,7 @@ final class Standing {
         Cache cache = cache(level);
         cache.bodies.clear();
         cache.basins.clear();
+        cache.knownAt = Long.MIN_VALUE / 2;
     }
 
     /** 一格里的泉和井在河账上用的名字。方块坐标的编号不会是这样的负数。 */
@@ -146,10 +153,39 @@ final class Standing {
         return kind;
     }
 
-    /** 给液体自己续水的那条原版规则用：只有河、海和通着河海的水能续。 */
+    /**
+     * 给液体自己续水的那条原版规则用：只有河、海和通着河海的水能续。水一流动就要问许多格，
+     * 所以找过一遍的整片水一起记几秒，不一格一格重新找。
+     */
     static boolean replenishes(ServerLevel level, BlockPos pos) {
-        Body body = find(level, WaterData.get(level), pos);
-        return body != null && body.kind != Kind.POND;
+        Cache cache = cache(level);
+        long now = level.getGameTime();
+        if (now < cache.knownAt || now >= cache.knownAt + CACHE_TICKS) {
+            cache.fed.clear();
+            cache.still.clear();
+            cache.knownAt = now;
+        }
+        if (cache.fed.contains(pos.asLong())) return true;
+        if (cache.still.contains(pos.asLong())) return false;
+        WaterData data = WaterData.get(level);
+        LongOpenHashSet seen = new LongOpenHashSet();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(pos.immutable());
+        seen.add(pos.asLong());
+        boolean fed = false;
+        while (!queue.isEmpty() && !fed && seen.size() < FED_LIMIT) {
+            BlockPos cell = queue.poll();
+            fed = living(level, data, cell) != null || cache.fed.contains(cell.asLong());
+            for (Direction side : Direction.values()) {
+                BlockPos next = cell.relative(side);
+                if (!seen.contains(next.asLong()) && isWater(level, next)) {
+                    seen.add(next.asLong());
+                    queue.add(next);
+                }
+            }
+        }
+        (fed ? cache.fed : cache.still).addAll(seen);
+        return fed;
     }
 
     // ---- 这片水有多大
@@ -418,7 +454,8 @@ final class Standing {
             seeds = new ArrayList<>();
             List<BlockPos> layer = new ArrayList<>();
             while (!queue.isEmpty()) {
-                BlockPos cell = queue.poll();
+                // Last in, first out: on open ground this runs straight for the edge instead of searching the whole field.
+                BlockPos cell = queue.pollLast();
                 BlockState state = level.getBlockState(cell);
                 if (state.getFluidState().is(FluidTags.WATER)) {
                     Kind kind = living(level, data, cell);

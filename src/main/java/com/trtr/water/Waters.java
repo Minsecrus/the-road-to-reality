@@ -242,12 +242,16 @@ public final class Waters {
         return speed(level, pos) > 0.1;
     }
 
+    /** 离河这么多格以内的水跟着河走。 */
+    private static final int BANK = 8;
+
     /** 河水在 pos 流得多快，m/s；死水和海是 0。 */
     public static double speed(ServerLevel level, BlockPos pos) {
         WaterData data = WaterData.get(level);
         Body body = Standing.find(level, data, pos);
-        // A ditch dug off the river is full to its level, but the stream goes past its mouth.
-        if (body == null || body.kind != Kind.RIVER || !body.touched.equals(pos)) return 0;
+        // A ditch dug off the river is full to its level, but the stream goes past its mouth. Close to the bank it still pulls:
+        // the edges of a river often lie in the biome next to it.
+        if (body == null || body.kind != Kind.RIVER || body.touched.distManhattan(pos) > BANK) return 0;
         return WaterScale.speed(data.rivers.meanMb(body.cell), data.ledger.flow(body.cell, WaterLedger.NOWHERE, level.getGameTime()));
     }
 

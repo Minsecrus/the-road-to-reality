@@ -23,8 +23,8 @@ public final class Drainage {
     public interface Terrain {
         Spot at(int x, int z);
 
-        /** 这个世界里有没有河、有没有海。没有就不必勘察。 */
-        default boolean hasRivers() {
+        /** 这个世界里有没有河或者海。都没有就不必勘察。 */
+        default boolean hasWaters() {
             return true;
         }
     }
@@ -135,12 +135,7 @@ public final class Drainage {
      */
     public static Map survey(Terrain terrain, int coreX, int coreZ, int core, int margin, int maxMargin) {
         Map result = new Map(coreX, coreZ, core);
-        if (!terrain.hasRivers()) {
-            for (int z = 0; z < core; z++) {
-                for (int x = 0; x < core; x++) result.ground[z * core + x] = (byte) terrain.at(coreX + x, coreZ + z).ground().ordinal();
-            }
-            return result;
-        }
+        if (!terrain.hasWaters()) return result;
         int around = margin;
         while (true) {
             int size = core + 2 * around;

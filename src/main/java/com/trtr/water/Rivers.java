@@ -89,7 +89,7 @@ final class Rivers implements WaterLedger.Network {
                 }
 
                 @Override
-                public boolean hasRivers() {
+                public boolean hasWaters() {
                     return false;
                 }
             }, ChunkPos.getX(key) * TILE, ChunkPos.getZ(key) * TILE, TILE, 0, 0);

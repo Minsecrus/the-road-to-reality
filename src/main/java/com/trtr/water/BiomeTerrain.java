@@ -20,14 +20,14 @@ final class BiomeTerrain implements Drainage.Terrain {
     private final BiomeSource source;
     private final Climate.Sampler sampler;
     private final int quartY;
-    private final boolean rivers;
+    private final boolean waters;
     private final Map<Holder<Biome>, Drainage.Spot> spots = new ConcurrentHashMap<>();
 
     BiomeTerrain(BiomeSource source, Climate.Sampler sampler, int seaLevel) {
         this.source = source;
         this.sampler = sampler;
         this.quartY = QuartPos.fromBlock(seaLevel);
-        this.rivers = source.possibleBiomes().stream().anyMatch(biome -> biome.is(BiomeTags.IS_RIVER));
+        this.waters = source.possibleBiomes().stream().anyMatch(biome -> biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_OCEAN));
     }
 
     private Holder<Biome> biome(int x, int z) {
@@ -45,7 +45,7 @@ final class BiomeTerrain implements Drainage.Terrain {
     }
 
     @Override
-    public boolean hasRivers() {
-        return rivers;
+    public boolean hasWaters() {
+        return waters;
     }
 }

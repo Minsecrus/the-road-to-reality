@@ -279,6 +279,13 @@ public final class Pollution {
         }
     }
 
+    /** 加碱水（赤泥里的残碱），按烧碱记，units 份废水当量。 */
+    public static void addAlkali(ServerLevel level, BlockPos pos, double units) {
+        if (enabled(level) && units > 0) {
+            foul(level, pos, EMPTY.plus(com.trtr.chem.FluidSubstances.SODIUM_HYDROXIDE, units), EMPTY, 0);
+        }
+    }
+
     /** 泥渣进了水：尾矿、淘砂搅起的泥。 */
     public static void addSludge(ServerLevel level, BlockPos pos, Mixture solids) {
         if (enabled(level) && !solids.isEmpty()) {

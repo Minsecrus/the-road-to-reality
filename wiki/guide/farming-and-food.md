@@ -61,7 +61,7 @@ icon: trtr:wooden_plough
 
 ## 水
 
-- <Item id="trtr:irrigation_channel" />（土渠）从贴着水的一格开始，一格一格接出去，渠里有水，周围四格的耕地照常湿润。土渠渗漏，最多引五格；<Item id="trtr:lined_irrigation_channel" />（衬砌的）引十五格。
+- <Item id="trtr:irrigation_channel" />（土渠）从贴着水的一格开始，一格一格接出去，渠里有水，周围四格的耕地照常湿润。土渠渗漏，最多引五格；<Item id="trtr:lined_irrigation_channel" />（衬砌的）引十五格。渠里漏掉、庄稼喝掉的水都从源头扣：土渠七格一天用掉一格水，衬过的省一半。接在河上不用管，接在小池子上，旱天会见底。
 - 种水稻就把耕地挖在渠边或水边。
 
 <Recipe id="trtr:irrigation_channel" />
