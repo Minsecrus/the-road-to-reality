@@ -7127,5 +7127,7 @@
   "upkeep.trtr.fault_turning": "%s：%s，停不下来：轴上要一只离合器，旁边立拉杆",
   "message.trtr.fitter_cannot_stop": "%s 停不下要修的机器：给它的轴上装一只离合器，旁边立一根拉杆",
   "message.trtr.fitter_cannot_start": "%s 修好了，可是发动机盘不着：看看油和水",
-  "message.trtr.steam_engine.shut": "停汽阀关着，潜行空手右键打开"
+  "message.trtr.steam_engine.shut": "停汽阀关着，潜行空手右键打开",
+  "message.trtr.miner_fire_in_the_hole": "%s 喊：放炮了！退到 %s 格以外他才点火",
+  "message.trtr.miner_waits_for": "%s 点不了炮：%s 一直在炮眼边上（%s, %s, %s），走不开"
 }
