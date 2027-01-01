@@ -310,8 +310,8 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
 
     protected void syncLit() {
         if (level != null && getBlockState().hasProperty(BlockStateProperties.LIT)
-                && getBlockState().getValue(BlockStateProperties.LIT) != furnace.isLit()) {
-            level.setBlock(worldPosition, getBlockState().setValue(BlockStateProperties.LIT, furnace.isLit()), 3);
+                && getBlockState().getValue(BlockStateProperties.LIT) != isLit()) {
+            level.setBlock(worldPosition, getBlockState().setValue(BlockStateProperties.LIT, isLit()), 3);
         }
     }
 

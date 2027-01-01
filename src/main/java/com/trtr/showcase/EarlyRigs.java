@@ -236,7 +236,7 @@ final class EarlyRigs {
             rig.use(1, 0, 1, new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 9), NORTH);
             rig.use(3, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
-            // Limestone and charcoal by a hopper on the east: the kiln takes them into its column in layers (three stones to a
+            // Limestone and charcoal by a hopper on the east: the kiln takes them into its column in layers (two stones to a
             // piece of charcoal, which keeps the fire in), and the drawn lime goes down a hopper under the hearth into a chest.
             rig.hopper(2, 0, 1, "west", rig.stack("limestone", 64), new ItemStack(Items.CHARCOAL, 64), rig.stack("limestone", 64),
                     rig.stack("limestone", 64), new ItemStack(Items.CHARCOAL, 32));

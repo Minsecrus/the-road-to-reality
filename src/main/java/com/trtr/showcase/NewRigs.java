@@ -179,10 +179,11 @@ final class NewRigs {
             rig.set(1, 0, 4, "ceramic_pipe");
             rig.set(0, 0, 3, "ceramic_pipe");
             rig.vessel(0, 0, 2, "stoneware_vat", null);
-            // The boiler: valve, gauge and feed pump, water from the basin under it, coal from the hopper on top.
-            rig.water(7, -1, 2);
+            // The boiler: valve, gauge and feed pump, water from a spring under it (the well drinks ten tonnes of hot water to
+            // a tonne of sulfur), coal from the hopper on top.
+            rig.spring(7, -1, 2);
             rig.set(7, 0, 2, "steel_boiler");
-            for (int i = 0; i < 4; i++) rig.use(7, 0, 2, new ItemStack(Items.WATER_BUCKET), UP);
+            for (int i = 0; i < 12; i++) rig.use(7, 0, 2, new ItemStack(Items.WATER_BUCKET), UP);
             for (String part : new String[] {"safety_valve", "pressure_gauge", "water_gauge", "boiler_feed_pump"}) rig.use(7, 0, 2, rig.stack(part), UP);
             for (int i = 0; i < 12; i++) rig.use(7, 0, 2, new ItemStack(Items.COAL), UP);
             rig.use(7, 0, 2, new ItemStack(Items.TORCH), UP);

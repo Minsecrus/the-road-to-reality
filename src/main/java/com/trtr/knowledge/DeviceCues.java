@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * 炉窑    刚点着、还在赶水汽：白烟，噼啪；炉膛缺氧（还原气氛）：黑烟；到了 1300 K：呼呼
  * 铅、汞  没接烟囱的铅炉、装着铅水的坩埚：贴地的白烟
  * 转炉    硅期噼啪，碳期翻滚轰鸣，声音一停就该出钢
+ * 锅炉    水快没了：哧哧地冒汽，锅里空响；烧干了：铁板咯咯响，冒黑烟
  * 气体    放到露天的二氧化硫黄、二氧化氮棕红、氯黄绿贴地、砒霜白而贴地；气管敞口嘶嘶响（看不见的煤气也听得到）
  * </pre>
  */
@@ -58,6 +59,10 @@ final class DeviceCues {
             }
             return;
         }
+        if (entity instanceof com.trtr.ironworks.BoilerBlockEntity vessel) {
+            boiler(level, pos, vessel.boiler());
+            return;
+        }
         if (fuming(level, entity)) Cues.smoke(level, pos, Smoke.WHITE_HEAVY);
         if (!entity.getBlockState().hasProperty(BlockStateProperties.LIT) || !entity.getBlockState().getValue(BlockStateProperties.LIT)) return;
         double temperature;
@@ -78,6 +83,22 @@ final class DeviceCues {
             Cues.smoke(level, pos, Smoke.BLACK_DENSE);
         }
         if (temperature >= ROAR_FROM_K && level.getRandom().nextInt(3) == 0) Cues.sound(level, pos, Sound.ROAR);
+    }
+
+    /** 水面低到这一成，火管露出来，试水的小龙头放出来的是汽不是水。 */
+    private static final double BOILER_LOW = 0.1;
+
+    /** 没装水位表也知道要添水了：先是空响和漏汽声，烧干以后板子烧得胀起来，咯咯地响，漆和垢烧着冒黑烟。再过半分钟就炸。 */
+    private static void boiler(ServerLevel level, BlockPos pos, com.trtr.process.SteamRules.Boiler boiler) {
+        if (!boiler.lit() || boiler.waterFraction() > BOILER_LOW) return;
+        if (boiler.drySeconds() > 0) {
+            Cues.sound(level, pos, Sound.CREAK);
+            Cues.smoke(level, pos, Smoke.BLACK_DENSE);
+        } else {
+            Cues.sound(level, pos, Sound.HISS);
+            Cues.sound(level, pos, Sound.BOIL);
+            Cues.smoke(level, pos, Smoke.WHITE_LIGHT);
+        }
     }
 
     private static boolean fuming(ServerLevel level, BlockEntity entity) {
