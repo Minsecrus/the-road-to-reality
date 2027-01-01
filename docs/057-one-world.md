@@ -69,6 +69,8 @@
 | `steel.Tapping`、`steel.HotStock` | 成形 | 炼钢炉、电弧炉，轧机、落锤 |
 | `network.PowerNode` | 力 | 水轮、风车、蒸汽机、电动机和所有工作机 |
 | `process.Wear`、`power.Journal`、`process.Muscle` | 力 | 一切会磨的东西，一切要上油的机器，一切靠人和牲口使劲的活 |
+| `upkeep.Upkeep.register` | 人与货 | 一切会坏、要人修的东西：说出看得见的毛病、要的备件和修法，检修牌和维修工就管它 |
+| `settler.Stockroom.want / cards`、`settler.Store.room` | 人与货 | 缺料要补的设备和工人；往仓库里卸货的 |
 | `fit.Parts.size`、`process.Fits` | 成形 | 零件装上去松多少：轴瓦、气缸；磨多快由力那边算 |
 | `measure.Measured` 与 `Quantity` | 看与算 | 仪器、传感器、调节器、面板、记录 |
 | `signal.SignalLines` | 电与信号 | 变送器、记录仪、调节器、执行机构，和自己想听信号、送信号的设备 |

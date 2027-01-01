@@ -138,6 +138,20 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         return true;
     }
 
+    /** 有蓄电池就按钮，没有就盘一把；着了返回 true。 */
+    public boolean crank() {
+        if (electricStart() || pull(Servicing.PULL_JOULES)) return true;
+        level.playSound(null, worldPosition, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.4F, 0.7F);
+        setChanged();
+        return false;
+    }
+
+    /** 关车。 */
+    public void switchOff() {
+        motor.stop("switched_off");
+        setChanged();
+    }
+
     private boolean ready() {
         motor.setCompression(EngineRules.compression(cylinderForm()));
         if (motor.model.needsFlywheel && !hasFlywheel()) {

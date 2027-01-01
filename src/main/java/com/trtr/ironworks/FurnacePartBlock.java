@@ -97,7 +97,9 @@ public class FurnacePartBlock extends Block {
         switch (part) {
             case TAP_HOLE -> player.displayClientMessage(furnace.tap(pos), true);
             case SLAG_NOTCH -> player.displayClientMessage(furnace.tapSlag(pos), true);
-            default -> player.displayClientMessage(furnace.status(), true);
+            default -> {
+                if (player.isShiftKeyDown() || !com.trtr.scene.BlastMenu.open(player, furnace, pos)) player.displayClientMessage(furnace.status(), true);
+            }
         }
         return InteractionResult.CONSUME;
     }

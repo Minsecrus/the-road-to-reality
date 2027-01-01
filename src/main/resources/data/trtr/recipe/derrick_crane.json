@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLY",
+    "L R",
+    "GPP"
+  ],
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "Y": {
+      "item": "trtr:pulley"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "G": {
+      "item": "trtr:wooden_gear"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:derrick_crane",
+    "count": 1
+  }
+}

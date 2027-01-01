@@ -222,6 +222,30 @@ def copper_ring() -> Image.Image:
     return img
 
 
+def brake_gear() -> Image.Image:
+    """Two pairs of curved wooden brake blocks on an iron cross rod, as they hang between the wheels."""
+    iron = {"i": IRON["H"], "I": IRON["M"], "j": IRON["D"]}
+    return item(
+        {**SPLIT_WOOD, **iron},
+        "................",
+        "................",
+        "..aap......paa..",
+        ".aapq......qpaa.",
+        ".appq......qppa.",
+        ".apqiiiiiiiiqpa.",
+        ".apqIIIjjIIIqpa.",
+        ".appq..ij..qppa.",
+        ".aapq..ij..qpaa.",
+        "..aap..ij..paa..",
+        "..aaqiiIjiiqaa..",
+        "..apqIIIjIIqpa..",
+        "..apq......qpa..",
+        "..aapq....qpaa..",
+        "...aap....paa...",
+        "................",
+    )
+
+
 # Four round cavities (#) gated onto one shallow runner (+).
 COIN_CAVITY = (
     "....++....",
@@ -1261,6 +1285,7 @@ def build_items() -> dict[str, Image.Image]:
         "supply_contract": supply_contract(),
         "blueprint": blueprint(),
         "copper_ring": copper_ring(),
+        "brake_gear": brake_gear(),
         "raw_coin_mold": paint_coin_mold(RAW_CLAY),
         "coin_mold": paint_coin_mold(FIRED_CLAY),
         **{f"{kind}_flag": flag_item(kind) for kind in FLAGS},

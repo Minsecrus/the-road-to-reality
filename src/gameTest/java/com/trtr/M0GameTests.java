@@ -183,6 +183,10 @@ public class M0GameTests {
         helper.succeed();
     }
 
+    private static void knap(FakePlayer player, KnappingMenu menu, int cell) {
+        menu.act(player, new com.trtr.scene.ScenePayloads.Act(menu.containerId, KnappingMenu.STONE, 0, false, cell, new byte[0]));
+    }
+
     @GameTest(template = "empty")
     public static void knappingEscrowAndPacketReplayAreSafe(GameTestHelper helper) {
         FakePlayer player = player(helper);
@@ -191,18 +195,39 @@ public class M0GameTests {
         abandoned.removed(player);
         helper.assertTrue(player.getInventory().countItem(Items.FLINT) == 2, "Unworked material must be refunded");
         KnappingMenu menu = new KnappingMenu(2, player.getInventory(), InteractionHand.MAIN_HAND);
-        helper.assertFalse(menu.clickMenuButton(player, -1), "Negative action must fail");
-        helper.assertFalse(menu.clickMenuButton(player, 100), "Unknown action must fail");
+        knap(player, menu, -1);
+        knap(player, menu, 100);
+        knap(player, menu, 12);
+        helper.assertTrue(menu.mask() == KnappingPattern.FULL, "Nothing comes off where no edge is");
+        // Half done and put away: the flint keeps its shape, and is taken up again where it was left.
+        knap(player, menu, 0);
+        int half = menu.mask();
+        menu.removed(player);
+        ItemStack begun = ItemStack.EMPTY;
+        for (ItemStack stack : player.getInventory().items) if (stack.has(com.trtr.scene.KnapModule.KNAPPED.get())) begun = stack;
+        helper.assertTrue(!begun.isEmpty() && player.getInventory().countItem(Items.FLINT) == 2, "The half-worked flint comes back as it is");
+        player.setItemInHand(InteractionHand.OFF_HAND, begun.split(1));
+        menu = new KnappingMenu(3, player.getInventory(), InteractionHand.OFF_HAND);
+        helper.assertTrue(menu.mask() == half, "and is taken up where it was left");
         for (int pass = 0; pass < 25 && menu.hasMaterial(); pass++) {
             for (int cell = 0; cell < 25; cell++) {
-                if ((KnappingPattern.BLADE & (1 << cell)) == 0) menu.clickMenuButton(player, cell);
+                if ((KnappingPattern.BLADE & (1 << cell)) == 0) knap(player, menu, cell);
             }
         }
         helper.assertTrue(player.getInventory().countItem(TRTRItems.FLINT_BLADE.get()) == 1, "One flint yields one blade");
-        for (int cell = 0; cell < 25; cell++) menu.clickMenuButton(player, cell);
-        menu.removed(player);
+        for (int cell = 0; cell < 25; cell++) knap(player, menu, cell);
         helper.assertTrue(player.getInventory().countItem(TRTRItems.FLINT_BLADE.get()) == 1, "Replay must not duplicate output");
         helper.assertTrue(player.getInventory().countItem(Items.FLINT) == 1, "Worked material must not be refunded");
+        // A slip: the blade is lost, a smaller thing is still in the stone; then that is lost too, and chips are left.
+        menu.act(player, new com.trtr.scene.ScenePayloads.Act(3, KnappingMenu.SPARE, 0, false, 0, new byte[0]));
+        knap(player, menu, 2);
+        int arrowhead = KnappingMenu.shapes().stream().map(KnappingMenu.Shape::id).toList().indexOf("arrowhead");
+        helper.assertTrue(menu.hasMaterial() && !menu.leaves(0) && menu.leaves(arrowhead) && !menu.scrap(), "The tip is off: no blade, but an arrowhead yet");
+        menu.act(player, new com.trtr.scene.ScenePayloads.Act(3, KnappingMenu.STYLE + arrowhead, 0, false, 0, new byte[0]));
+        knap(player, menu, 7);
+        helper.assertTrue(menu.scrap(), "Nothing is left in it now");
+        menu.removed(player);
+        helper.assertTrue(player.getInventory().countItem(com.trtr.handwork.HandworkModule.FLINT_CHIPS.get()) == 1 && player.getInventory().countItem(Items.FLINT) == 0, "but a handful of chips");
         helper.succeed();
     }
 

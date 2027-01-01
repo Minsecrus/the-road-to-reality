@@ -84,6 +84,7 @@ public class TuyereBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         BloomeryBlockEntity furnace = BloomeryBlockEntity.find(level, pos);
+        if (furnace != null && !player.isShiftKeyDown() && furnace.open(player)) return InteractionResult.CONSUME;
         player.displayClientMessage(furnace == null ? Component.translatable("message.trtr.bloomery.no_furnace")
                 : furnace.status(), true);
         return InteractionResult.CONSUME;

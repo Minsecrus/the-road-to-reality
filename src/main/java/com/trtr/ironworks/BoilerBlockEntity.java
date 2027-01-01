@@ -61,6 +61,19 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         return waterGauge;
     }
 
+    public boolean hasFeedPump() {
+        return feedPump;
+    }
+
+    /** 给水泵此刻想抽水；{@link #badWater} 是旁边的水喂不得锅。 */
+    public boolean pumping() {
+        return pumping;
+    }
+
+    public boolean badWater() {
+        return badWater;
+    }
+
     public boolean fitFeedPump() {
         if (feedPump) return false;
         feedPump = true;
@@ -225,14 +238,11 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
                 waterGauge = true;
                 held.consume(1, player);
             }
-        } else if (fuel != null && !boiler.lit() && FurnaceFuel.kindlingK(fuel) > 0) {
-            // anthracite will not take from a torch: it goes on a fire that is already burning
-            player.displayClientMessage(Component.translatable("message.trtr.boiler.needs_fire"), true);
-            return;
         } else if (fuel != null) {
-            boiler.addFuel(fuel);
-            held.consume(1, player);
-            level.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
+            if (stoke(player, held, 1) == 0) {
+                player.displayClientMessage(Component.translatable("message.trtr.boiler.needs_fire"), true);
+                return;
+            }
         } else if (FirewoodStackBlock.isTorch(held)) {
             if (boiler.ignite()) {
                 level.playSound(null, worldPosition, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
@@ -262,9 +272,22 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         player.displayClientMessage(status(), true);
     }
 
+    /** 往炉排上添至多 most 件，返回添了几件。无烟煤火把点不着，只能添到已经烧着的火上。 */
+    public int stoke(Player player, ItemStack held, int most) {
+        FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(held);
+        if (fuel == null || !boiler.lit() && FurnaceFuel.kindlingK(fuel) > 0) return 0;
+        int added = Math.min(most, held.getCount());
+        for (int i = 0; i < added; i++) boiler.addFuel(fuel);
+        held.consume(added, player);
+        level.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
+        setChanged();
+        return added;
+    }
+
+    /** 空手打开界面（{@link com.trtr.scene.BoilerMenu}）；潜行空手还是只说一句炉况。 */
     @Override
     public void useEmpty(Player player) {
-        player.displayClientMessage(status(), true);
+        if (player.isShiftKeyDown()) player.displayClientMessage(status(), true); else com.trtr.scene.BoilerMenu.open(player, worldPosition);
     }
 
     public Component status() {
@@ -293,6 +316,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         if (pressureGauge) drop(new ItemStack(IronworksModule.PRESSURE_GAUGE.get()));
         if (waterGauge) drop(new ItemStack(IronworksModule.WATER_GAUGE.get()));
         if (feedPump) drop(new ItemStack(IronworksModule.BOILER_FEED_PUMP.get()));
+        FurnaceBlockEntity.piecesIn(boiler.grate()).forEach(this::drop);
     }
 
     private void drop(ItemStack stack) {
