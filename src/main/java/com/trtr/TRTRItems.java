@@ -149,41 +149,39 @@ public final class TRTRItems {
             });
 
     /**
-     * 浇铸形状（docs/012 压范表）：用铜量、生坯范、陶范、工具头、成品。
-     * 耐久系数见 docs/017：锄、刀 0.8，其余 1.0。
+     * 陶范浇得出的形状（docs/012 压范表）各有哪些物品：生坯范、陶范、工具头、成品。形状本身（用料、厚薄、脱不脱得了模）
+     * 在 {@link com.trtr.process.CastForm}，和砂型、木模是同一份。耐久系数见 docs/017：锄、刀 0.8，其余 1.0。
      */
     public enum CastShape {
-        INGOT(10, 1.0, null),
-        PICKAXE(30, 1.0, COPPER_PICKAXE),
-        AXE(30, 1.0, COPPER_AXE),
-        SHOVEL(10, 1.0, COPPER_SHOVEL),
-        HOE(20, 0.8, COPPER_HOE),
-        KNIFE(10, 0.8, COPPER_KNIFE),
+        INGOT(1.0, null),
+        PICKAXE(1.0, COPPER_PICKAXE),
+        AXE(1.0, COPPER_AXE),
+        SHOVEL(1.0, COPPER_SHOVEL),
+        HOE(0.8, COPPER_HOE),
+        KNIFE(0.8, COPPER_KNIFE),
         /** 失蜡法的钟范（docs/012 青铜、020 失蜡法）：蜡模裹泥烧成，只浇一次；压范压不出来。 */
-        BELL(40, 1.0, null, 1),
-        SWORD(20, 1.0, COPPER_SWORD),
+        BELL(1.0, null, 1),
+        SWORD(1.0, COPPER_SWORD),
         /** 甲片：浇成微拱的薄片，冷锻够了再拼成甲（docs/047）。没有成品工具，只有这一片。 */
-        PLATE(20, 1.0, null, 8, true);
+        PLATE(1.0, null, 8, true);
 
         public static final int MOLD_USES = 8;
 
-        private final double metalMol;
         private final double toolFactor;
         private final Supplier<? extends Item> tool;
         private final DeferredItem<Item> rawMold;
         private final DeferredItem<Item> mold;
         private final DeferredItem<Item> head;
 
-        CastShape(double metalMol, double toolFactor, Supplier<? extends Item> tool) {
-            this(metalMol, toolFactor, tool, 8);
+        CastShape(double toolFactor, Supplier<? extends Item> tool) {
+            this(toolFactor, tool, 8);
         }
 
-        CastShape(double metalMol, double toolFactor, Supplier<? extends Item> tool, int uses) {
-            this(metalMol, toolFactor, tool, uses, tool != null);
+        CastShape(double toolFactor, Supplier<? extends Item> tool, int uses) {
+            this(toolFactor, tool, uses, tool != null);
         }
 
-        CastShape(double metalMol, double toolFactor, Supplier<? extends Item> tool, int uses, boolean hasHead) {
-            this.metalMol = metalMol;
+        CastShape(double toolFactor, Supplier<? extends Item> tool, int uses, boolean hasHead) {
             this.toolFactor = toolFactor;
             this.tool = tool;
             String name = name().toLowerCase(java.util.Locale.ROOT);
@@ -197,8 +195,12 @@ public final class TRTRItems {
             return name().toLowerCase(java.util.Locale.ROOT);
         }
 
+        public com.trtr.process.CastForm form() {
+            return com.trtr.process.CastForm.valueOf(name());
+        }
+
         public double metalMol() {
-            return metalMol;
+            return form().mol();
         }
 
         public double toolFactor() {
@@ -215,7 +217,7 @@ public final class TRTRItems {
 
         /** 型腔敞着、能直接脱模：泥上刻得出，也压得出。钟是空心的，只能失蜡。 */
         public boolean open() {
-            return this != BELL;
+            return form().open();
         }
 
         /** 工具头；锭范没有。 */
@@ -262,8 +264,12 @@ public final class TRTRItems {
             return shape != null ? shape : ofTool(stack);
         }
 
-        /** 压范用的样板：石器、铜器和铸出来还没装柄的工具头都行，砖和锭压出锭范，木剑压出剑范，碗底压出甲片范。 */
+        /** 压范用的样板：木模、石器、铜器和铸出来还没装柄的工具头都行，砖和锭压出锭范，木剑压出剑范，碗底压出甲片范。 */
         public static CastShape ofPattern(ItemStack stack) {
+            if (stack.is(com.trtr.ironworks.IronworksModule.WOODEN_PATTERN.get())) {
+                com.trtr.process.CastForm form = com.trtr.ironworks.PatternItem.kind(stack);
+                return form.open() ? valueOf(form.name()) : null;
+            }
             if (stack.is(Items.BRICK) || stack.is(Tags.Items.INGOTS)) return INGOT;
             if (stack.is(CRUDE_STONE_PICKAXE.get())) return PICKAXE;
             if (stack.is(FLINT_AXE.get())) return AXE;

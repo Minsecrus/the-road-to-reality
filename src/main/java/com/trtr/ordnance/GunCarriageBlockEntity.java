@@ -157,7 +157,7 @@ public class GunCarriageBlockEntity extends BlockEntity {
         Vec3 aim = new Vec3(facing.getStepX() * Math.cos(angle), Math.sin(angle), facing.getStepZ() * Math.cos(angle));
         Vec3 muzzle = Vec3.atLowerCornerOf(worldPosition).add(0.5, 0.75, 0.5).add(aim.scale(0.75));
         Player owner = by != null ? by : gunner == null ? null : server.getPlayerByUUID(gunner);
-        if (server.random.nextDouble() < Gunnery.burstChance(charge, Gunnery.weakness(Compositions.of(barrel)))) {
+        if (server.random.nextDouble() < Gunnery.burstChance(charge, Gunnery.weakness(Compositions.of(barrel), com.trtr.ironworks.Castings.flaw(barrel).voids()))) {
             barrel = ItemStack.EMPTY;
             server.removeBlock(worldPosition, false);
             server.explode(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.7, worldPosition.getZ() + 0.5, BURST_POWER, Level.ExplosionInteraction.BLOCK);

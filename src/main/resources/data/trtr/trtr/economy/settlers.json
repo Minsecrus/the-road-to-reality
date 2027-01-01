@@ -1166,7 +1166,20 @@
       "min_level": 1
     },
     {
-      "id": "refractory_brick_21",
+      "id": "test_tile_21",
+      "output": "trtr:test_tile",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_test_tile": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "refractory_brick_22",
       "output": "trtr:refractory_brick",
       "count": 1,
       "inputs": {
@@ -1179,7 +1192,7 @@
       "min_level": 1
     },
     {
-      "id": "silica_brick_22",
+      "id": "silica_brick_23",
       "output": "trtr:silica_brick",
       "count": 1,
       "inputs": {
@@ -1192,7 +1205,7 @@
       "min_level": 1
     },
     {
-      "id": "dolomite_brick_23",
+      "id": "dolomite_brick_24",
       "output": "trtr:dolomite_brick",
       "count": 1,
       "inputs": {
@@ -1205,7 +1218,7 @@
       "min_level": 1
     },
     {
-      "id": "iron_catalyst_24",
+      "id": "iron_catalyst_25",
       "output": "trtr:iron_catalyst",
       "count": 1,
       "inputs": {
@@ -1218,7 +1231,7 @@
       "min_level": 1
     },
     {
-      "id": "carbon_anode_25",
+      "id": "carbon_anode_26",
       "output": "trtr:carbon_anode",
       "count": 1,
       "inputs": {
@@ -1231,7 +1244,7 @@
       "min_level": 1
     },
     {
-      "id": "graphite_electrode_26",
+      "id": "graphite_electrode_27",
       "output": "trtr:graphite_electrode",
       "count": 1,
       "inputs": {
@@ -1244,7 +1257,7 @@
       "min_level": 1
     },
     {
-      "id": "porcelain_insulator_27",
+      "id": "porcelain_insulator_28",
       "output": "trtr:porcelain_insulator",
       "count": 1,
       "inputs": {
@@ -1257,7 +1270,7 @@
       "min_level": 1
     },
     {
-      "id": "stoneware_vat_28",
+      "id": "stoneware_vat_29",
       "output": "trtr:stoneware_vat",
       "count": 1,
       "inputs": {
@@ -1270,7 +1283,7 @@
       "min_level": 1
     },
     {
-      "id": "ceramic_pipe_29",
+      "id": "ceramic_pipe_30",
       "output": "trtr:ceramic_pipe",
       "count": 1,
       "inputs": {
@@ -1283,7 +1296,7 @@
       "min_level": 1
     },
     {
-      "id": "chamotte_30",
+      "id": "chamotte_31",
       "output": "trtr:chamotte",
       "count": 1,
       "inputs": {
@@ -1296,7 +1309,7 @@
       "min_level": 1
     },
     {
-      "id": "ingot_mold_31",
+      "id": "ingot_mold_32",
       "output": "trtr:ingot_mold",
       "count": 1,
       "inputs": {
@@ -1309,7 +1322,7 @@
       "min_level": 1
     },
     {
-      "id": "pickaxe_mold_32",
+      "id": "pickaxe_mold_33",
       "output": "trtr:pickaxe_mold",
       "count": 1,
       "inputs": {
@@ -1322,7 +1335,7 @@
       "min_level": 1
     },
     {
-      "id": "axe_mold_33",
+      "id": "axe_mold_34",
       "output": "trtr:axe_mold",
       "count": 1,
       "inputs": {
@@ -1335,7 +1348,7 @@
       "min_level": 1
     },
     {
-      "id": "shovel_mold_34",
+      "id": "shovel_mold_35",
       "output": "trtr:shovel_mold",
       "count": 1,
       "inputs": {
@@ -1348,7 +1361,7 @@
       "min_level": 1
     },
     {
-      "id": "hoe_mold_35",
+      "id": "hoe_mold_36",
       "output": "trtr:hoe_mold",
       "count": 1,
       "inputs": {
@@ -1361,7 +1374,7 @@
       "min_level": 1
     },
     {
-      "id": "knife_mold_36",
+      "id": "knife_mold_37",
       "output": "trtr:knife_mold",
       "count": 1,
       "inputs": {
@@ -1374,7 +1387,7 @@
       "min_level": 1
     },
     {
-      "id": "quicklime_37",
+      "id": "quicklime_38",
       "output": "trtr:quicklime",
       "count": 1,
       "inputs": {
@@ -1387,7 +1400,7 @@
       "min_level": 1
     },
     {
-      "id": "hydraulic_lime_38",
+      "id": "hydraulic_lime_39",
       "output": "trtr:hydraulic_lime",
       "count": 1,
       "inputs": {
@@ -1400,7 +1413,7 @@
       "min_level": 1
     },
     {
-      "id": "slaked_lime_39",
+      "id": "slaked_lime_40",
       "output": "trtr:slaked_lime",
       "count": 1,
       "inputs": {
@@ -1411,7 +1424,7 @@
       "min_level": 1
     },
     {
-      "id": "fresh_lime_putty_40",
+      "id": "fresh_lime_putty_41",
       "output": "trtr:fresh_lime_putty",
       "count": 1,
       "inputs": {
@@ -1422,7 +1435,7 @@
       "min_level": 1
     },
     {
-      "id": "lime_putty_41",
+      "id": "lime_putty_42",
       "output": "trtr:lime_putty",
       "count": 1,
       "inputs": {
@@ -1433,7 +1446,7 @@
       "min_level": 1
     },
     {
-      "id": "agricultural_lime_42",
+      "id": "agricultural_lime_43",
       "output": "trtr:agricultural_lime",
       "count": 1,
       "inputs": {
@@ -1444,7 +1457,7 @@
       "min_level": 1
     },
     {
-      "id": "glass_bottle_43",
+      "id": "glass_bottle_44",
       "output": "minecraft:glass_bottle",
       "count": 1,
       "inputs": {
@@ -1457,7 +1470,7 @@
       "min_level": 4
     },
     {
-      "id": "glass_flask_44",
+      "id": "glass_flask_45",
       "output": "trtr:glass_flask",
       "count": 1,
       "inputs": {
@@ -1470,7 +1483,7 @@
       "min_level": 4
     },
     {
-      "id": "glass_retort_45",
+      "id": "glass_retort_46",
       "output": "trtr:glass_retort",
       "count": 1,
       "inputs": {
@@ -1483,7 +1496,7 @@
       "min_level": 4
     },
     {
-      "id": "glass_tube_46",
+      "id": "glass_tube_47",
       "output": "trtr:glass_tube",
       "count": 1,
       "inputs": {
@@ -1496,7 +1509,7 @@
       "min_level": 4
     },
     {
-      "id": "glass_lens_47",
+      "id": "glass_lens_48",
       "output": "trtr:glass_lens",
       "count": 1,
       "inputs": {
@@ -1509,7 +1522,7 @@
       "min_level": 4
     },
     {
-      "id": "lamp_chimney_48",
+      "id": "lamp_chimney_49",
       "output": "trtr:lamp_chimney",
       "count": 1,
       "inputs": {
@@ -1522,7 +1535,7 @@
       "min_level": 4
     },
     {
-      "id": "glass_cylinder_49",
+      "id": "glass_cylinder_50",
       "output": "trtr:glass_cylinder",
       "count": 1,
       "inputs": {
@@ -1535,7 +1548,7 @@
       "min_level": 4
     },
     {
-      "id": "glass_pane_50",
+      "id": "glass_pane_51",
       "output": "minecraft:glass_pane",
       "count": 4,
       "inputs": {
@@ -1548,7 +1561,7 @@
       "min_level": 4
     },
     {
-      "id": "coke_51",
+      "id": "coke_52",
       "output": "trtr:coke",
       "count": 1,
       "inputs": {
@@ -1559,7 +1572,7 @@
       "min_level": 5
     },
     {
-      "id": "charcoal_powder_52",
+      "id": "charcoal_powder_53",
       "output": "trtr:charcoal_powder",
       "count": 1,
       "inputs": {
@@ -1570,7 +1583,7 @@
       "min_level": 0
     },
     {
-      "id": "stone_blank_53",
+      "id": "stone_blank_54",
       "output": "trtr:stone_blank",
       "count": 1,
       "inputs": {
@@ -1582,7 +1595,7 @@
       "min_level": 2
     },
     {
-      "id": "squared_stone_54",
+      "id": "squared_stone_55",
       "output": "trtr:squared_stone",
       "count": 1,
       "inputs": {
@@ -1593,7 +1606,7 @@
       "min_level": 2
     },
     {
-      "id": "cut_stone_slab_55",
+      "id": "cut_stone_slab_56",
       "output": "trtr:cut_stone_slab",
       "count": 2,
       "inputs": {
@@ -1604,7 +1617,7 @@
       "min_level": 2
     },
     {
-      "id": "millstone_wheel_56",
+      "id": "millstone_wheel_57",
       "output": "trtr:millstone_wheel",
       "count": 1,
       "inputs": {
@@ -1615,7 +1628,7 @@
       "min_level": 2
     },
     {
-      "id": "rubble_57",
+      "id": "rubble_58",
       "output": "trtr:rubble",
       "count": 1,
       "inputs": {
@@ -1626,7 +1639,7 @@
       "min_level": 0
     },
     {
-      "id": "turned_bushing_58",
+      "id": "turned_bushing_59",
       "output": "trtr:turned_bushing",
       "count": 1,
       "inputs": {
@@ -1637,7 +1650,7 @@
       "min_level": 4
     },
     {
-      "id": "crude_lead_screw_59",
+      "id": "crude_lead_screw_60",
       "output": "trtr:crude_lead_screw",
       "count": 1,
       "inputs": {
@@ -1648,7 +1661,7 @@
       "min_level": 4
     },
     {
-      "id": "lead_screw_60",
+      "id": "lead_screw_61",
       "output": "trtr:lead_screw",
       "count": 1,
       "inputs": {
@@ -1659,7 +1672,7 @@
       "min_level": 6
     },
     {
-      "id": "precision_lead_screw_61",
+      "id": "precision_lead_screw_62",
       "output": "trtr:precision_lead_screw",
       "count": 1,
       "inputs": {
@@ -1670,7 +1683,7 @@
       "min_level": 6
     },
     {
-      "id": "steel_shaft_62",
+      "id": "steel_shaft_63",
       "output": "trtr:steel_shaft",
       "count": 1,
       "inputs": {
@@ -1681,7 +1694,7 @@
       "min_level": 6
     },
     {
-      "id": "bored_cylinder_63",
+      "id": "bored_cylinder_64",
       "output": "trtr:bored_cylinder",
       "count": 1,
       "inputs": {
@@ -1692,7 +1705,7 @@
       "min_level": 6
     },
     {
-      "id": "cannon_barrel_64",
+      "id": "cannon_barrel_65",
       "output": "trtr:cannon_barrel",
       "count": 1,
       "inputs": {
@@ -1703,7 +1716,7 @@
       "min_level": 6
     },
     {
-      "id": "cut_gear_65",
+      "id": "cut_gear_66",
       "output": "trtr:cut_gear",
       "count": 1,
       "inputs": {
@@ -1714,7 +1727,7 @@
       "min_level": 6
     },
     {
-      "id": "machined_frame_66",
+      "id": "machined_frame_67",
       "output": "trtr:machined_frame",
       "count": 1,
       "inputs": {
@@ -1725,7 +1738,7 @@
       "min_level": 6
     },
     {
-      "id": "bearing_67",
+      "id": "bearing_68",
       "output": "trtr:bearing",
       "count": 1,
       "inputs": {
@@ -1736,7 +1749,7 @@
       "min_level": 6
     },
     {
-      "id": "valve_gear_68",
+      "id": "valve_gear_69",
       "output": "trtr:valve_gear",
       "count": 1,
       "inputs": {
@@ -1747,7 +1760,7 @@
       "min_level": 6
     },
     {
-      "id": "limit_gauge_69",
+      "id": "limit_gauge_70",
       "output": "trtr:limit_gauge",
       "count": 1,
       "inputs": {
@@ -1758,7 +1771,7 @@
       "min_level": 6
     },
     {
-      "id": "angle_iron_70",
+      "id": "angle_iron_71",
       "output": "trtr:angle_iron",
       "count": 1,
       "inputs": {
@@ -1769,7 +1782,7 @@
       "min_level": 5
     },
     {
-      "id": "i_beam_71",
+      "id": "i_beam_72",
       "output": "trtr:i_beam",
       "count": 1,
       "inputs": {
@@ -1780,7 +1793,7 @@
       "min_level": 5
     },
     {
-      "id": "iron_girder_72",
+      "id": "iron_girder_73",
       "output": "trtr:iron_girder",
       "count": 1,
       "inputs": {
@@ -1791,7 +1804,7 @@
       "min_level": 5
     },
     {
-      "id": "steel_girder_73",
+      "id": "steel_girder_74",
       "output": "trtr:steel_girder",
       "count": 1,
       "inputs": {
@@ -1802,7 +1815,7 @@
       "min_level": 6
     },
     {
-      "id": "steel_rail_74",
+      "id": "steel_rail_75",
       "output": "trtr:steel_rail",
       "count": 1,
       "inputs": {
@@ -1813,7 +1826,7 @@
       "min_level": 5
     },
     {
-      "id": "overhead_wire_75",
+      "id": "overhead_wire_76",
       "output": "trtr:overhead_wire",
       "count": 4,
       "inputs": {
@@ -1824,7 +1837,7 @@
       "min_level": 8
     },
     {
-      "id": "busbar_76",
+      "id": "busbar_77",
       "output": "trtr:busbar",
       "count": 1,
       "inputs": {
@@ -1835,7 +1848,7 @@
       "min_level": 8
     },
     {
-      "id": "refractory_bricks_77",
+      "id": "refractory_bricks_78",
       "output": "trtr:refractory_bricks",
       "count": 1,
       "inputs": {
@@ -1846,7 +1859,7 @@
       "min_level": 1
     },
     {
-      "id": "mortared_bricks_78",
+      "id": "mortared_bricks_79",
       "output": "trtr:mortared_bricks",
       "count": 1,
       "inputs": {
@@ -1858,7 +1871,7 @@
       "min_level": 4
     },
     {
-      "id": "mortared_refractory_bricks_79",
+      "id": "mortared_refractory_bricks_80",
       "output": "trtr:mortared_refractory_bricks",
       "count": 1,
       "inputs": {
@@ -1870,7 +1883,7 @@
       "min_level": 4
     },
     {
-      "id": "cement_clinker_80",
+      "id": "cement_clinker_81",
       "output": "trtr:cement_clinker",
       "count": 1,
       "inputs": {
@@ -1883,7 +1896,7 @@
       "min_level": 5
     },
     {
-      "id": "ground_clinker_81",
+      "id": "ground_clinker_82",
       "output": "trtr:ground_clinker",
       "count": 1,
       "inputs": {
@@ -1894,7 +1907,7 @@
       "min_level": 5
     },
     {
-      "id": "slag_bricks_82",
+      "id": "slag_bricks_83",
       "output": "trtr:slag_bricks",
       "count": 1,
       "inputs": {
@@ -1905,7 +1918,7 @@
       "min_level": 5
     },
     {
-      "id": "slag_paving_83",
+      "id": "slag_paving_84",
       "output": "trtr:slag_paving",
       "count": 1,
       "inputs": {
@@ -1916,7 +1929,7 @@
       "min_level": 5
     },
     {
-      "id": "assay_reagent_84",
+      "id": "assay_reagent_85",
       "output": "trtr:assay_reagent",
       "count": 4,
       "inputs": {

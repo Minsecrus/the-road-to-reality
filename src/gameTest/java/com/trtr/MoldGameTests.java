@@ -98,7 +98,10 @@ public class MoldGameTests {
         click(menu, player, MoldMenu.CLAY);
         player.closeContainer();
         helper.assertTrue(count(player, raw) == 1 && count(player, blank) == 0, "Four strokes of the scraper make one sword mould, once: " + player.getInventory().items);
-        ItemStack carved = player.getInventory().removeItem(player.getInventory().findSlotMatchingItem(new ItemStack(raw)), 1);
+        int lies = 0;
+        while (!player.getInventory().getItem(lies).is(raw)) lies++;
+        ItemStack carved = player.getInventory().removeItem(lies, 1);
+        helper.assertTrue(com.trtr.clay.Clays.wetness(carved, helper.getLevel().getGameTime()) > 0 && com.trtr.clay.Clays.settle(carved, Long.MAX_VALUE), "Fresh from the knife it is damp, and dries");
         player.getInventory().setItem(20, carved); // out of the hand that held the blank
 
         // fired in the kiln it is a mould like any other
@@ -122,7 +125,10 @@ public class MoldGameTests {
         player.closeContainer();
         player.setItemInHand(InteractionHand.OFF_HAND, blade);
         player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(count(player, raw) == 3 && carved.getCount() == 3 && count(player, blank) == 1, "Carved and pressed moulds stack: " + carved);
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (com.trtr.clay.Clays.settle(player.getInventory().getItem(slot), Long.MAX_VALUE)) com.trtr.haulage.Carried.regroup(player, slot);
+        }
+        helper.assertTrue(count(player, raw) == 3 && carved.getCount() == 3 && count(player, blank) == 1, "Dry, carved and pressed moulds stack: " + carved);
 
         // whoever drops off the line leaves his work at his feet: his pockets are saved by then
         player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);

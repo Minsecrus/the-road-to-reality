@@ -1,0 +1,81 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trtr:item/tile/body_0",
+    "layer1": "trtr:item/tile/edge_0"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:tile": 0.0
+      },
+      "model": "trtr:item/test_tile_00"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.01
+      },
+      "model": "trtr:item/test_tile_01"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.02
+      },
+      "model": "trtr:item/test_tile_02"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.03
+      },
+      "model": "trtr:item/test_tile_10"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.04
+      },
+      "model": "trtr:item/test_tile_11"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.05
+      },
+      "model": "trtr:item/test_tile_12"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.06
+      },
+      "model": "trtr:item/test_tile_20"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.07
+      },
+      "model": "trtr:item/test_tile_21"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.08
+      },
+      "model": "trtr:item/test_tile_22"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.09
+      },
+      "model": "trtr:item/test_tile_30"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.1
+      },
+      "model": "trtr:item/test_tile_31"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.11
+      },
+      "model": "trtr:item/test_tile_32"
+    }
+  ]
+}

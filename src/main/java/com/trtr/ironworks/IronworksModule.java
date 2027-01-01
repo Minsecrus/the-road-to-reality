@@ -29,7 +29,7 @@ import com.trtr.power.MachineBlock;
 import com.trtr.ordnance.OrdnanceModule;
 import com.trtr.process.Carburising.Profile;
 import com.trtr.process.CastIron;
-import com.trtr.process.CastIron.Casting;
+import com.trtr.process.CastForm;
 import com.trtr.process.Coking;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.MachineTools;
@@ -181,10 +181,14 @@ public final class IronworksModule {
     public static final DeferredBlock<DeviceBlock> SAND_BED = block("sand_bed",
             () -> new LookBlocks.SandBed(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.SAND).noOcclusion()
                     .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 9 : 0)));
-    /** 砂型或木模上的铸件种类（CastIron.Casting 的 key）。 */
+    /** 砂型或木模上的铸件种类（CastForm 的 key）。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MOLD_KIND =
             TRTRComponents.COMPONENTS.registerComponentType("sand_mold_kind",
                     builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    /** 砂型上扎着几只冒口（process.Soundness）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> RISERS =
+            TRTRComponents.COMPONENTS.registerComponentType("risers",
+                    builder -> builder.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SandMoldRecipe>> SAND_MOLD_RECIPE =
             TRTRRecipes.SERIALIZERS.register("sand_mold", () -> new SimpleCraftingRecipeSerializer<>(SandMoldRecipe::new));
 
@@ -344,10 +348,10 @@ public final class IronworksModule {
         if (stack.is(STEEL_SHAFT.get())) return mediumSteel().scaled(MachineTools.SHAFT_KEPT);
         if (stack.is(BEARING.get())) return mediumSteel().scaled(MachineTools.SHAFT_KEPT * MachineTools.BEARING_KEPT);
         if (stack.is(VALVE_GEAR.get())) return mediumSteel().scaled(MachineTools.VALVE_KEPT);
-        if (stack.is(BORED_CYLINDER.get())) return defaultPig().scaled(Casting.CYLINDER.ingots() * MachineTools.CYLINDER_KEPT);
-        if (stack.is(CUT_GEAR.get())) return defaultPig().scaled(Casting.GEAR_BLANK.ingots() * MachineTools.GEAR_KEPT);
-        if (stack.is(MACHINED_FRAME.get())) return defaultPig().scaled(Casting.FRAME.ingots() * MachineTools.FRAME_KEPT);
-        Casting casting = castingOf(stack);
+        if (stack.is(BORED_CYLINDER.get())) return defaultPig().scaled(CastForm.CYLINDER.ingots() * MachineTools.CYLINDER_KEPT);
+        if (stack.is(CUT_GEAR.get())) return defaultPig().scaled(CastForm.GEAR_BLANK.ingots() * MachineTools.GEAR_KEPT);
+        if (stack.is(MACHINED_FRAME.get())) return defaultPig().scaled(CastForm.FRAME.ingots() * MachineTools.FRAME_KEPT);
+        CastForm casting = castingOf(stack);
         if (casting != null) return defaultPig().scaled(casting.ingots() / (double) casting.count());
         return null;
     }
@@ -387,7 +391,7 @@ public final class IronworksModule {
     }
 
     /** 铸件对应的物品（生铁锭除外：它按成分分生铁和镜铁）。 */
-    public static Item castingItem(Casting casting) {
+    public static Item castingItem(CastForm casting) {
         return switch (casting) {
             case PIG -> PIG_IRON_ITEM.get();
             case GRATE -> FIRE_GRATE.get();
@@ -402,47 +406,64 @@ public final class IronworksModule {
             case CANNON -> OrdnanceModule.CANNON_CASTING.get();
             case CANNON_BALL -> OrdnanceModule.CANNON_BALL.get();
             case RAIL_CHAIR -> OrdnanceModule.RAIL_CHAIR.get();
+            default -> throw new IllegalArgumentException(casting + " is cast in clay: TRTRItems.CastShape knows its items");
         };
     }
 
     /** 这件物品是哪种铸件（只认本模块登记的铸件物品）。 */
-    public static Casting castingOf(ItemStack stack) {
-        if (stack.is(FIRE_GRATE.get())) return Casting.GRATE;
-        if (stack.is(CAST_IRON_POT.get())) return Casting.POT;
-        if (stack.is(GEAR_BLANK.get())) return Casting.GEAR_BLANK;
-        if (stack.is(MILL_ROLL.get())) return Casting.ROLL;
-        if (stack.is(ROUGH_CYLINDER.get())) return Casting.CYLINDER;
-        if (stack.is(MACHINE_FRAME.get())) return Casting.FRAME;
-        if (stack.is(JAW_PLATE.get())) return Casting.JAW_PLATE;
-        if (stack.is(OrdnanceModule.CANNON_CASTING.get())) return Casting.CANNON;
-        if (stack.is(OrdnanceModule.CANNON_BALL.get())) return Casting.CANNON_BALL;
-        if (stack.is(OrdnanceModule.RAIL_CHAIR.get())) return Casting.RAIL_CHAIR;
+    public static CastForm castingOf(ItemStack stack) {
+        if (stack.is(FIRE_GRATE.get())) return CastForm.GRATE;
+        if (stack.is(CAST_IRON_POT.get())) return CastForm.POT;
+        if (stack.is(GEAR_BLANK.get())) return CastForm.GEAR_BLANK;
+        if (stack.is(MILL_ROLL.get())) return CastForm.ROLL;
+        if (stack.is(ROUGH_CYLINDER.get())) return CastForm.CYLINDER;
+        if (stack.is(MACHINE_FRAME.get())) return CastForm.FRAME;
+        if (stack.is(JAW_PLATE.get())) return CastForm.JAW_PLATE;
+        if (stack.is(OrdnanceModule.CANNON_CASTING.get())) return CastForm.CANNON;
+        if (stack.is(OrdnanceModule.CANNON_BALL.get())) return CastForm.CANNON_BALL;
+        if (stack.is(OrdnanceModule.RAIL_CHAIR.get())) return CastForm.RAIL_CHAIR;
         return null;
     }
 
-    /** 铸出来的物品，带着这一份铁水的成分和重量（灰口白口看它）。 */
-    public static ItemStack castItem(Casting casting, Mixture metal) {
+    /** 铸出来的物品，带着这一份铁水的成分和重量（灰口白口看它），和里面的空洞。 */
+    public static ItemStack castItem(CastForm casting, Mixture metal, com.trtr.process.Flaw flaw) {
+        ItemStack made = castItem(casting, metal);
+        if (casting == CastForm.PIG || made.getItem() instanceof net.minecraft.world.item.BlockItem) return made; // laid as blocks, nothing asks them
+        if (casting == CastForm.JAW_PLATE) {
+            int life = made.getOrDefault(net.minecraft.core.component.DataComponents.MAX_DAMAGE, 1);
+            made.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE, Math.max(1, (int) Math.round(life * Math.max(0.2, 1 - 0.15 * flaw.voids())))); // it breaks from the holes
+        }
+        return Castings.with(made, flaw);
+    }
+
+    public static ItemStack castItem(CastForm casting, Mixture metal) {
         Mixture each = metal.scaled(1.0 / casting.count()).atTemperature(Heat.AMBIENT_K).withoutGases();
-        if (casting == Casting.PIG) {
+        if (casting == CastForm.PIG) {
             return pigIngot(each);
         }
         ItemStack stack = new ItemStack(castingItem(casting), casting.count());
         stack.set(TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(each));
-        if (casting == Casting.JAW_PLATE) {
+        if (casting == CastForm.JAW_PLATE) {
             stack.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE, com.trtr.process.JawPlates.life(each));
         }
         return stack;
     }
 
-    public static ItemStack sandMold(Casting casting) {
+    /** 干透的砂型，不带冒口。 */
+    public static ItemStack sandMold(CastForm casting) {
+        return sandMold(casting, 0);
+    }
+
+    public static ItemStack sandMold(CastForm casting, int risers) {
         ItemStack stack = new ItemStack(SAND_MOLD.get());
         stack.set(MOLD_KIND.get(), casting.key());
+        if (risers > 0) stack.set(RISERS.get(), risers);
         return stack;
     }
 
-    public static Casting moldKind(ItemStack stack) {
+    public static CastForm moldKind(ItemStack stack) {
         String key = stack.get(MOLD_KIND.get());
-        return key == null ? null : Casting.byKey(key);
+        return key == null ? null : CastForm.byKey(key);
     }
 
     /**
@@ -582,7 +603,9 @@ public final class IronworksModule {
     private static Machined cut(ItemStack blank, Item part, double kept) {
         Mixture stock = Compositions.of(blank).withoutGases();
         Mixture made = stock.scaled(kept);
-        return new Machined(Compositions.ingot(part, made), List.of(chips(stock.minus(made))));
+        ItemStack piece = Compositions.ingot(part, made);
+        if (Castings.isCast(blank)) Castings.with(piece, Castings.flaw(blank)); // the cutter goes round the holes, it does not fill them
+        return new Machined(piece, List.of(chips(stock.minus(made))));
     }
 
     /** 切下来的屑。 */
@@ -655,9 +678,10 @@ public final class IronworksModule {
         if (!id.getNamespace().equals(TRTR.MODID)) {
             return;
         }
-        Casting mold = moldKind(stack);
+        CastForm mold = moldKind(stack);
         if (mold != null) {
             event.getToolTip().add(Component.translatable("casting.trtr." + mold.key()).withStyle(ChatFormatting.GRAY));
+            if (Castings.risers(stack) > 0) event.getToolTip().add(Component.translatable("tooltip.trtr.risers", Castings.risers(stack)).withStyle(ChatFormatting.GRAY));
         }
         if (stack.is(JAW_PLATE.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.jaw_plate_life",
@@ -692,6 +716,7 @@ public final class IronworksModule {
         KilnRecipes.register(firing(RAW_SILICA_BRICK, SILICA_BRICK));
         KilnRecipes.register(firing(RAW_DOLOMITE_BRICK, DOLOMITE_BRICK));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, IronworksModule::tooltip);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem.class, Castings::tap);
         registerEconomy();
     }
 

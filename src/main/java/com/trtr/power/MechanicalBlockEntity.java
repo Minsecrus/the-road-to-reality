@@ -59,7 +59,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     private static final double SAVED_WEAR = 1;
 
     private com.trtr.process.Fits.Bearing bearing;
-    private double cylinder;
+    private double cylinder, voids, strain;
     private boolean fitted;
     private double savedGap;
 
@@ -68,6 +68,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         fitted = true;
         java.util.List<ItemStack> parts = com.trtr.fit.Assembly.parts(this);
         cylinder = com.trtr.fit.Assembly.cylinder(parts);
+        voids = com.trtr.fit.Assembly.cylinderVoids(parts);
         com.trtr.process.Fits.Bearing began = com.trtr.fit.Assembly.fresh(parts, com.trtr.fluid.Atmosphere.ambientK(level, worldPosition));
         // What use has made of it comes from the save, or with the item; the parts only say how it began.
         bearing = began == null || bearing == null ? began
@@ -85,6 +86,24 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     public double cylinderForm() {
         readParts();
         return cylinder;
+    }
+
+    /** 裂纹长这么多才记到零件上。 */
+    private static final int CRACK_STEP = 5;
+
+    /**
+     * 气缸顶着 atm 个大气压干了一秒。铸件里有空洞的，裂纹从孔边上一点一点长，裂通了汽就全漏光（{@link com.trtr.process.Soundness#cracking}）。
+     */
+    protected void strainCylinder(double atm) {
+        readParts();
+        if (voids <= 0) return;
+        strain += 100 * com.trtr.process.Soundness.cracking(voids, atm);
+        if (strain < CRACK_STEP) return;
+        int grown = (int) strain;
+        strain -= grown;
+        boolean split = com.trtr.fit.Assembly.crack(this, grown);
+        fitted = false; // the crack is a leak: read the parts again
+        level.playSound(null, worldPosition, split ? SoundEvents.ANVIL_DESTROY : SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, split ? 1 : 0.3F, split ? 0.6F : 1.5F);
     }
 
     /** 换了一副轴瓦。 */
@@ -268,6 +287,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         super.saveAdditional(tag, registries);
         if (oiledUntil > 0) tag.putLong("oiled_until", oiledUntil);
         if (speed > 0) tag.putDouble("shaft_speed", speed);
+        if (strain > 0) tag.putDouble("strain", strain);
         com.trtr.process.Fits.Bearing now = bearing();
         if (now != null) {
             net.minecraft.nbt.CompoundTag fit = new net.minecraft.nbt.CompoundTag();
@@ -285,6 +305,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         super.loadAdditional(tag, registries);
         oiledUntil = tag.getLong("oiled_until");
         speed = savedSpeed = tag.getDouble("shaft_speed");
+        strain = tag.getDouble("strain");
         net.minecraft.nbt.CompoundTag fit = tag.getCompound("bearing");
         bearing = fit.isEmpty() ? null : new com.trtr.process.Fits.Bearing(new com.trtr.process.Fits.Running(fit.getDouble("gap"), fit.getDouble("form")), fit.getDouble("journal"), 1,
                 fit.getDouble("kelvin"), fit.getBoolean("seized"));

@@ -57,11 +57,12 @@ public final class Crucible {
     /** 见 {@link #onceMolten()}。 */
     private double fused;
     private int heats;
+    private int life = HEATS;
     private boolean hot;
 
     /**
-     * docs/017 抗热震：夹砂坩埚受得住 20 次急冷急热。烧过 {@link #HOT_K} 再凉到 {@link #COLD_K} 以下算一次；
-     * 一直不熄火就不磨损。第 20 次凉下来时开裂。
+     * docs/017 抗热震：三份河泥一份沙的坩埚受得住 20 次急冷急热，别的泥料按 {@link ClayBody#heats} 增减。
+     * 烧过 {@link #HOT_K} 再凉到 {@link #COLD_K} 以下算一次；一直不熄火就不磨损。到了数，凉下来时开裂。
      */
     public static final int HEATS = 20;
     public static final double HOT_K = 1000;
@@ -72,32 +73,33 @@ public final class Crucible {
      * 存盘、换炉、以后端着走，都只交接这一份。现在的炉窑模型里坩埚和炉膛同温，所以 {@link #restore} 不动炉温；
      * 搬到别的炉子里怎么与炉膛换热，由那座炉子拿 temperatureK 去算。
      */
-    public record State(Mixture contents, double temperatureK, double onceMolten, int heats, boolean hot) {
-        /** 一只新坩埚，放进这个温度的炉子里。 */
-        public static State fresh(double temperatureK) {
-            return new State(Mixture.empty(Heat.AMBIENT_K), temperatureK, 0, 0, temperatureK > HOT_K);
+    public record State(Mixture contents, double temperatureK, double onceMolten, int heats, int life, boolean hot) {
+        /** 一只新坩埚，放进这个温度的炉子里；life 是它的泥料经得起几次冷热。 */
+        public static State fresh(double temperatureK, int life) {
+            return new State(Mixture.empty(Heat.AMBIENT_K), temperatureK, 0, 0, life, temperatureK > HOT_K);
         }
     }
 
     public State state(double temperatureK) {
-        return new State(contents(), temperatureK, onceMolten(), heats, hot);
+        return new State(contents(), temperatureK, onceMolten(), heats, life, hot);
     }
 
     public void restore(State state) {
         furnace.setContents(state.contents());
         fused = Math.max(0, state.onceMolten());
         heats = state.heats();
+        life = Math.max(1, state.life());
         hot = state.hot();
     }
 
     /** 裂了兜不住东西。 */
     public boolean cracked() {
-        return heats >= HEATS;
+        return heats >= life;
     }
 
     /** 还能受几次冷热。 */
     public int heatsLeft() {
-        return Math.max(0, HEATS - heats);
+        return Math.max(0, life - heats);
     }
 
     /** 在这个温度下又过了一秒：记下化开了多少、冷热了几次。正好这一秒裂开时返回 true。 */
@@ -107,7 +109,7 @@ public final class Crucible {
             hot = true;
         } else if (hot && temperatureK < COLD_K) {
             hot = false;
-            return !cracked() && ++heats >= HEATS;
+            return !cracked() && ++heats >= life;
         }
         return false;
     }
