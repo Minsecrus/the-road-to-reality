@@ -65,6 +65,8 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
     private Mixture pending = Mixture.empty(Heat.AMBIENT_K);
     private ItemStack last = ItemStack.EMPTY;
     private boolean running;
+    /** 这一炉的头一根已经剪下来了。 */
+    private boolean begun;
     /** 漏在机器里凝住的钢，和漏的时候。 */
     private Mixture skull = Mixture.empty(Heat.AMBIENT_K);
     private long leakedAt;
@@ -154,8 +156,8 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
             pending = pending.minus(each.scaled(cut));
             for (int i = 0; i < cut; i++) {
                 push(last);
-                last = bar(each, running ? flaw : SteelCasting.head()); // the very first is the head
-                running = true;
+                last = bar(each, begun ? flaw : SteelCasting.head());
+                begun = true;
             }
             level.playSound(null, worldPosition, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.5F, 0.6F);
         }
@@ -196,7 +198,7 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
 
     private void stop(@Nullable Line line) {
         pending = Mixture.empty(Heat.AMBIENT_K);
-        running = false;
+        running = begun = false;
         state = Strand.SOUND;
         if (line != null) show(line, false);
         setChanged();
@@ -319,6 +321,7 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
         tag.put("pending", MixtureNbt.write(pending));
         if (!last.isEmpty()) tag.put("last", last.save(registries));
         tag.putBoolean("casting", running);
+        tag.putBoolean("begun", begun);
         tag.put("skull", MixtureNbt.write(skull));
         tag.putLong("leaked_at", leakedAt);
         tag.putBoolean("burnt", burnt);
@@ -331,6 +334,7 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
         pending = MixtureNbt.read(tag.getCompound("pending"));
         last = ItemStack.parseOptional(registries, tag.getCompound("last"));
         running = tag.getBoolean("casting");
+        begun = tag.getBoolean("begun");
         skull = MixtureNbt.read(tag.getCompound("skull"));
         leakedAt = tag.getLong("leaked_at");
         burnt = tag.getBoolean("burnt");
