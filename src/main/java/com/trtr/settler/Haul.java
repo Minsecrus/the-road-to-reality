@@ -113,6 +113,11 @@ final class Haul {
         return vehicle.getPersistentData().hasUUID(CREW) ? vehicle.getPersistentData().getUUID(CREW) : null;
     }
 
+    static boolean crewed(ServerLevel level, Entity vehicle) {
+        UUID crew = crew(vehicle);
+        return crew != null && level.getEntity(crew) instanceof SettlerEntity man && man.isAlive() && man.profession() instanceof CarterJob;
+    }
+
     private static boolean takenByOther(ServerLevel level, Entity vehicle, SettlerEntity worker) {
         UUID crew = crew(vehicle);
         return crew != null && !crew.equals(worker.getUUID()) && level.getEntity(crew) instanceof SettlerEntity other
@@ -134,14 +139,6 @@ final class Haul {
 
     // ---- 装卸
 
-    static int stacks(Container hold) {
-        int used = 0;
-        for (int slot = 0; slot < hold.getContainerSize(); slot++) {
-            if (!hold.getItem(slot).isEmpty()) used++;
-        }
-        return used;
-    }
-
     /** 这一趟要装什么：这样的东西还要几件；装上了说一声，好接着数。 */
     interface Order {
         Order EVERYTHING = stack -> Integer.MAX_VALUE;
@@ -161,25 +158,30 @@ final class Haul {
                 : vehicle instanceof Lorry ? 1000 * EngineRules.LORRY_RATED_TONNES : Double.POSITIVE_INFINITY;
     }
 
-    /** 照单子往货舱里装，装到 vehicle 该装的重量为止。simulate 只问装不装得进一件。返回装了（装得进）没有。 */
-    static boolean load(List<Store.Free> from, Container hold, @Nullable Entity vehicle, Order order, boolean simulate) {
-        boolean any = false;
-        double left = rated(vehicle) - (vehicle == null ? 0 : Weights.kg(hold));
+    /**
+     * 照单子往货舱里装，装到 vehicle 该装的重量为止；一口气最多 most 千克，一件就比这重的单独搬。返回装了多少千克，0 是没得装。
+     * simulate 只估一口气装得了多少。
+     */
+    static double load(List<Store.Free> from, Container hold, @Nullable Entity vehicle, Order order, double most, boolean simulate) {
+        double left = rated(vehicle) - (vehicle == null ? 0 : Weights.kg(hold)), moved = 0;
         for (Store.Free free : from) {
+            if (moved >= most) break;
             ItemStack present = free.stack();
             int wanted = present.isEmpty() ? 0 : Math.min(free.count(), order.wants(present));
-            int bearable = (int) Math.min(wanted, left / Weights.kgEach(present));
-            if (bearable <= 0 && wanted > 0 && !laden(hold)) bearable = 1; // one thing heavier than the whole load still has to go
+            if (wanted <= 0) continue;
+            double each = Weights.kgEach(present);
+            int bearable = (int) Math.min(wanted, Math.min(left, most - moved) / each);
+            if (bearable <= 0 && moved == 0 && (left >= each || !laden(hold))) bearable = 1; // one thing heavier than a whole load still has to go
             int room = bearable <= 0 ? 0 : bearable - stow(hold, present.copyWithCount(bearable), vehicle != null, true).getCount();
             ItemStack taken = room <= 0 ? ItemStack.EMPTY : free.chest().extractItem(free.slot(), room, simulate);
             if (taken.isEmpty()) continue;
-            any = true;
-            if (simulate) return true;
-            order.loaded(taken);
             left -= Weights.kg(taken);
+            moved += Weights.kg(taken);
+            if (simulate) continue;
+            order.loaded(taken);
             stow(hold, taken, vehicle != null, false);
         }
-        return any;
+        return moved;
     }
 
     /** 装进货舱：车船上有没封的周转箱就先装箱（crates），一箱一卸；背着走的不装，一个人抱不动几箱。返回装不下的。 */
@@ -193,41 +195,44 @@ final class Haul {
         return ItemHandlerHelper.insertItemStacked(new net.neoforged.neoforge.items.wrapper.InvWrapper(hold), rest, simulate);
     }
 
-    private static ItemStack put(ItemStack stack, List<IItemHandler> to, boolean simulate) {
-        ItemStack rest = stack.copy();
+    /** 往 to 里放至多 budget 千克（一件也没搬过的时候，再重也搬一件）。返回剩下的。 */
+    private static ItemStack put(ItemStack stack, List<IItemHandler> to, double[] budget, boolean simulate) {
+        if (stack.isEmpty() || budget[0] <= 0) return stack;
+        double each = Weights.kgEach(stack);
+        int count = (int) Math.min(stack.getCount(), budget[0] / each);
+        if (count <= 0 && budget[1] > 0) return stack;
+        count = Math.max(1, count);
+        ItemStack rest = stack.copyWithCount(count);
         for (IItemHandler handler : to) {
             if (rest.isEmpty()) break;
             rest = ItemHandlerHelper.insertItemStacked(handler, rest, simulate);
         }
-        return rest;
+        double kg = (count - rest.getCount()) * each;
+        budget[0] -= kg;
+        budget[1] += kg;
+        return stack.copyWithCount(stack.getCount() - count + rest.getCount());
     }
 
     /**
-     * 货舱里的东西尽量卸进容器，卸不下的留在车上。没封的周转箱把货取出来，空箱留在车上下趟用；封着的整箱交到。
-     * simulate 只问卸不卸得下一件。
+     * 货舱里的东西卸进容器，一口气最多 most 千克，卸不下的留在车上。没封的周转箱把货取出来，空箱留在车上下趟用；封着的整箱交到。
+     * 返回卸了多少千克，0 是一件也卸不下。simulate 只问。
      */
-    static boolean unload(Container hold, List<IItemHandler> to, boolean simulate) {
-        boolean[] any = {false};
-        for (int slot = 0; slot < hold.getContainerSize(); slot++) {
+    static double unload(Container hold, List<IItemHandler> to, double most, boolean simulate) {
+        double[] budget = {most, 0};
+        for (int slot = 0; slot < hold.getContainerSize() && budget[0] > 0; slot++) {
             ItemStack present = hold.getItem(slot);
             if (present.isEmpty()) continue;
             if (ToteItem.open(present)) {
+                if (ToteItem.empty(present)) continue;
                 ItemStack box = present.copy();
-                ToteItem.rewrite(box, inside -> {
-                    ItemStack rest = inside.isEmpty() ? inside : put(inside, to, simulate);
-                    any[0] |= rest.getCount() < inside.getCount();
-                    return rest;
-                });
+                ToteItem.rewrite(box, inside -> put(inside, to, budget, simulate));
                 if (!simulate) hold.setItem(slot, box);
             } else {
-                ItemStack rest = put(present, to, simulate);
-                if (rest.getCount() == present.getCount()) continue;
-                any[0] = true;
-                if (!simulate) hold.setItem(slot, rest);
+                ItemStack rest = put(present, to, budget, simulate);
+                if (!simulate && rest.getCount() != present.getCount()) hold.setItem(slot, rest);
             }
-            if (simulate && any[0]) return true;
         }
-        return any[0];
+        return budget[1];
     }
 
     /** 车上有没有要卸的货；没封的空周转箱是家什，不算货。 */

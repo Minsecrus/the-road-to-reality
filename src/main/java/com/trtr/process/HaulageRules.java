@@ -60,6 +60,25 @@ public final class HaulageRules {
         return pace(kg, BARROW_LOAD_KG, BARROW_DRAG);
     }
 
+    /** 一个人一天扛十五吨上下，是码头、车站装卸工一个班的常数；一个班十分钟，合一秒二十五公斤。 */
+    private static final double HANDLED_KG_PER_TICK = 15_000 / Freight.WORKDAY_TICKS;
+    private static final int LEAST_TICKS = 20;
+
+    /** 一个人把 kg 千克货装上车、卸下车要多少刻：看多重，不看几件、装在什么里。 */
+    public static int handlingTicks(double kg) {
+        return (int) Math.max(LEAST_TICKS, Math.ceil(kg / HANDLED_KG_PER_TICK));
+    }
+
+    /** 吊车把货提过船舷、车帮的高度，米；滑轮和绞盘吃掉的。 */
+    private static final double LIFT_METRES = 4, HOIST_EFFICIENCY = 0.6;
+    /** 甩臂、挂钩、摘钩。 */
+    public static final int SLEW_SECONDS = 4;
+
+    /** 吊起 kg 千克货，轴上要送来多少焦。 */
+    public static double liftJoules(double kg) {
+        return kg * GRAVITY * LIFT_METRES / HOIST_EFFICIENCY;
+    }
+
     /**
      * 要让动物走到 speed 格/秒，移动速度属性该是多少。平地上每刻速度约是推力的 2.16 倍；
      * 自己走的动物推力是属性的平方，被人骑着时就是属性本身。

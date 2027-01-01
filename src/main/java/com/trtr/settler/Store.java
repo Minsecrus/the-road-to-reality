@@ -300,6 +300,14 @@ public final class Store {
         return found;
     }
 
+    /** center 四周 {@link #RADIUS} 格内收得进货的箱子，近的在前；封着的、贴着别人名字的周转箱不收。 */
+    public static List<IItemHandler> room(ServerLevel level, BlockPos center) {
+        return BlockPos.betweenClosedStream(center.offset(-RADIUS, -HEIGHT, -RADIUS), center.offset(RADIUS, HEIGHT, RADIUS)).map(BlockPos::immutable)
+                .sorted(Comparator.comparingDouble(cell -> cell.distSqr(center))).filter(level::isLoaded)
+                .map(pos -> level.getBlockEntity(pos) instanceof BlockEntity entity && !(entity instanceof ToteBlockEntity tote && tote.owner() != null) ? storage(level, pos, entity) : null)
+                .filter(java.util.Objects::nonNull).toList();
+    }
+
     /** 封着的周转箱：当作一件东西整只拿走，地上就没有这只箱子了。 */
     private record WholeTote(ServerLevel level, ToteBlockEntity tote) implements IItemHandler {
         @Override
