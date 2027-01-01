@@ -86,7 +86,7 @@
   "tooltip.trtr.mold": "Use on an open crucible furnace to cast",
   "tooltip.trtr.raw_crucible": "Needs an orange-red kiln: firewood with a three-block brick chimney, or charcoal",
   "tooltip.trtr.kiln": "Use to load ware and fuel, light with a torch, empty hand to unload. Bricks stacked above act as a chimney.",
-  "tooltip.trtr.crucible_furnace": "Side: fuel and ignition. Top: lid, charge, skim (shovel), cast (mold)",
+  "tooltip.trtr.crucible_furnace": "Use the side with an empty hand to work it up close. Side: fuel and ignition. Top: lid, charge, skim (shovel), cast (mold)",
   "tooltip.trtr.bellows": "Aim at the side of a furnace: an outline shows where the nozzle will fit. Use to press",
   "tooltip.trtr.stone_hammer": "Breaks ore laid on a rock, or held in the other hand. Other hand holding a copper tool head: cold-work.",
   "tooltip.trtr.sieve": "Set it down in water, tip in crushed ore and shake it empty-handed; or hold the ore in the other hand and use on water",

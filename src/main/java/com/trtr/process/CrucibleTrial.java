@@ -13,8 +13,6 @@ public final class CrucibleTrial {
     public static final int POURING_SECONDS = 20;
     /** 还原炭只差这么一点（四分之一块）不催人添：那点铜留在渣里，不值得再开一次盖。 */
     private static final double SLACK_MOL = CharcoalHeap.CHARCOAL_PIECE_MOL / 4;
-    /** 一秒变不了这么多，炉温就算到顶了。 */
-    private static final double STEADY_K = 0.05;
     /** 料全部还原看的温度：鼓风烧木炭到得了，铜、锡、铅的氧化物都还原得了。 */
     private static final double REDUCED_K = 1400;
 
@@ -112,16 +110,25 @@ public final class CrucibleTrial {
         model.step(params, false);
     }
 
+    /**
+     * 再烧也不会更热了：到了模型给这种燃料的目标温度，火膛里也没有火焰更高的等着接上。只用来少走几步；
+     * 看的是目标温度，不看炉温还动不动，所以料吸热熔化、炉温停住的时候不会误当成到头。
+     */
+    private static boolean spent(FurnaceModel model, FurnaceParams params, boolean blast) {
+        FurnaceFuel burning = model.burning();
+        return burning != null && model.temperature() >= params.targetK(burning, blast) - 1
+                && model.fuelBed().keySet().stream().noneMatch(next -> next.flameK() > burning.flameK());
+    }
+
     /** 添上这么多燃料，合着盖烧下去，化不化得开。 */
     private static Run melt(FurnaceModel now, FurnaceParams params, FurnaceFuel fuel, int extra, boolean blast) {
         FurnaceModel model = stoked(now, fuel, extra);
         Crucible pot = new Crucible(model);
         int held = 0;
         while (model.isLit() && held < POURING_SECONDS) {
-            double before = model.temperature();
             second(model, params, blast);
             if (pot.molten(model.temperature())) held++;
-            else if (Math.abs(model.temperature() - before) < STEADY_K) break; // as hot as it gets
+            else if (spent(model, params, blast)) break;
         }
         return new Run(held >= POURING_SECONDS, pot.metal().totalMoles() > 1e-6 ? pot.liquidus() : Double.NaN);
     }
@@ -132,10 +139,9 @@ public final class CrucibleTrial {
         FurnaceModel model = stoked(now, fuel, extra);
         double peak = 0;
         while (model.isLit()) {
-            double before = model.temperature();
             second(model, heat, blast);
             if (model.burning() != null) peak = Math.max(peak, Math.min(model.temperature(), heat.targetK(model.burning(), blast)));
-            if (Math.abs(model.temperature() - before) < STEADY_K) break;
+            if (spent(model, heat, blast)) break;
         }
         return peak;
     }

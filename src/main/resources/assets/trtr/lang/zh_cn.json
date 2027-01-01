@@ -86,7 +86,7 @@
   "tooltip.trtr.mold": "对着开盖的坩埚炉右键浇铸",
   "tooltip.trtr.raw_crucible": "要烧到橙红色以上：木柴加三节砖烟囱，或用木炭",
   "tooltip.trtr.kiln": "右键装坯、加燃料，火把点火，空手取出。上方的砖块是烟囱。",
-  "tooltip.trtr.crucible_furnace": "侧面加燃料和点火；顶面开盖、装料、扒渣（锹）、浇铸（陶范）",
+  "tooltip.trtr.crucible_furnace": "空手点侧面凑近操作。侧面加燃料和点火；顶面开盖、装料、扒渣（锹）、浇铸（陶范）",
   "tooltip.trtr.bellows": "拿着对准炉子侧面，轮廓显出来就能接上。右键压一下",
   "tooltip.trtr.stone_hammer": "敲开放在石头上的矿块，也可以另一只手拿着矿块敲。另一只手拿铜工具头：冷锻。",
   "tooltip.trtr.sieve": "搁进水里，倒进碎矿，空手摇洗；也可以另一只手拿碎矿，对着水右键",

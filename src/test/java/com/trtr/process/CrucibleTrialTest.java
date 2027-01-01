@@ -37,9 +37,7 @@ class CrucibleTrialTest {
 
     @Test
     void whatTheTrialPromisesTheFurnaceDelivers() {
-        long start = System.nanoTime();
         CrucibleTrial.Plan raw = CrucibleTrial.plan(cold(4, 0), PARAMS);
-        System.out.printf("trial %.1f ms %s%n", (System.nanoTime() - start) / 1e6, raw);
         assertEquals(2, raw.charcoal(), "the ore wants two pieces in the pot");
         assertTrue(raw.blast() && raw.fuelShort() > 0 && raw.stillK() < raw.needK() && raw.needK() < raw.blownK(), raw.toString());
         assertEquals(0, CrucibleTrial.pour(cold(4, 0)).most(), "no charcoal, no copper");
