@@ -56,7 +56,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class UpkeepGameTests {
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "upkeep")
     public static void theFitterHearsItKnockAndChangesTheBearing(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         floor(helper, Blocks.STONE);
@@ -87,7 +87,9 @@ public class UpkeepGameTests {
         helper.assertTrue(engine.speed() > 1 && driving.stopped().equals("running"), "The second turns with the first: " + engine.speed() + driving.stopped());
         helper.setBlock(board, UpkeepModule.BOARD.get());
         RepairBoardBlockEntity notice = helper.getBlockEntity(board);
-        helper.assertTrue(notice.look().isEmpty(), "Well fitted: nothing to mend");
+        // The board hears sixteen blocks, and so the worn machines other tests have done with: this batch is its own, they can go.
+        notice.look().stream().filter(fault -> !helper.getBounds().contains(fault.at().getCenter())).forEach(fault -> level.removeBlock(fault.at(), false));
+        helper.assertTrue(notice.look().isEmpty(), "Well fitted: nothing to mend: " + notice.lines());
 
         engine.refit(new Fits.Bearing(new Fits.Running(0.7 * Fits.WORN_OUT, 0), engine.bearing().journal(), 1, 293));
         helper.assertTrue(notice.look().size() == 1 && notice.lines().toString().contains("bearing.knocking"), "It knocks: " + notice.lines());

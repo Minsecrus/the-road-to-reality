@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.trtr.settler.Settlement;
+import com.trtr.settler.SettlementData;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.upkeep.Fault.Spare;
 import net.minecraft.core.BlockPos;
@@ -91,7 +93,12 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
     /** 走一圈看看。 */
     public List<Fault> look() {
         if (!(level instanceof ServerLevel server)) return faults;
-        faults = Upkeep.around(server, worldPosition);
+        // What stands on another settlement's land is theirs to stop and mend, however loud it is.
+        Settlement ours = SettlementData.get(server).at(worldPosition);
+        faults = Upkeep.around(server, worldPosition).stream().filter(fault -> {
+            Settlement owner = SettlementData.get(server).at(fault.at());
+            return owner == null || owner == ours;
+        }).toList();
         lacking = new HashMap<>(lacking);
         lacking.keySet().removeIf(at -> faults.stream().noneMatch(fault -> fault.at().equals(at)));
         taken.keySet().removeIf(at -> faults.stream().noneMatch(fault -> fault.at().equals(at)));
