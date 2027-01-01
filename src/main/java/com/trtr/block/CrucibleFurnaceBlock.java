@@ -41,8 +41,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * 坩埚炉（docs/012）。侧面是炉膛：加燃料、点火、看炉况。顶面是炉口：开合盖、装料、扒渣、浇铸。
  * 同一块木炭，从侧面进去是燃料，从顶面进去是还原剂。空手点侧面打开界面（{@link com.trtr.scene.CrucibleMenu}）。
+ * 炉体多热、炉膛里有没有炭在方块状态里；揭开盖看见的炉料由 {@code client.FurnaceContents} 照成分画
+ * （见 {@link com.trtr.process.ChargeLook}）。
  */
-public class CrucibleFurnaceBlock extends Block implements EntityBlock {
+public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.Source {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
@@ -53,12 +55,20 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
 
     public CrucibleFurnaceBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(OPEN, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(OPEN, false)
+                .setValue(Looks.HEAT, 0).setValue(Looks.FUEL, Looks.Fuel.NONE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT, OPEN, FireGlow.GLOW);
+        builder.add(FACING, LIT, OPEN, Looks.HEAT, Looks.FUEL);
+    }
+
+    @Override
+    public BlockState look(BlockState state, BlockEntity entity) {
+        return !(entity instanceof CrucibleFurnaceBlockEntity furnace) ? state
+                : state.setValue(Looks.HEAT, com.trtr.process.SensoryCues.heatStep(furnace.temperature()))
+                        .setValue(Looks.FUEL, Looks.Fuel.in(furnace.furnace()));
     }
 
     @Override

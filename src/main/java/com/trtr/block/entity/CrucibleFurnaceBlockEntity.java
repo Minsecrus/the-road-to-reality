@@ -6,12 +6,15 @@ import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
+import com.trtr.process.ChargeLook;
 import com.trtr.process.Crucible;
 import com.trtr.process.FurnaceParams;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
@@ -131,8 +134,50 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
     @Override
     protected void process() {
         wearCrucible();
-        crucible.trackMelting(temperature());
+        crucible.noteMelt(temperature());
         dies.cool();
+    }
+
+    // ---- 揭开盖看见的炉料
+
+    private ChargeLook look = ChargeLook.EMPTY;
+
+    /** 锅里看上去是什么样。服务端随炉料更新，客户端由同步得来；世界里和界面里画的是同一份。 */
+    public ChargeLook look() {
+        return look;
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (level == null || level.isClientSide() || isRemoved()) return;
+        com.trtr.block.Looks.refresh(this);
+        ChargeLook now = ChargeLook.of(crucible, temperature());
+        if (now.equals(look)) return;
+        look = now;
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putIntArray("look", ChargeLook.of(crucible, temperature()).encode());
+        return tag;
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+        look = ChargeLook.decode(tag.getIntArray("look"));
+    }
+
+    @Override
+    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        handleUpdateTag(packet.getTag(), registries);
     }
 
     /** 这件物品能否从炉口装进坩埚。 */
@@ -261,7 +306,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         super.saveAdditional(tag, registries);
         tag.putInt("heats", heats);
         tag.putBoolean("hot", hot);
-        tag.putDouble("melted", crucible.melted());
+        tag.putDouble("once_molten", crucible.onceMolten());
         tag.put("dies", dies.save(registries));
     }
 
@@ -273,7 +318,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         }
         heats = tag.getInt("heats");
         hot = tag.getBoolean("hot");
-        crucible.setMelted(tag.getDouble("melted"));
+        crucible.restoreMolten(tag.getDouble("once_molten")); // 旧存档没记：还化着的下一秒就补上
         dies.load(tag.getList("dies", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
     }
 }

@@ -5,11 +5,15 @@ import java.util.Locale;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Oils;
 import com.trtr.chem.Solution;
+import com.trtr.process.FurnaceFuel;
+import com.trtr.process.FurnaceModel;
+import com.trtr.process.SensoryCues;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -34,6 +38,34 @@ public final class Looks {
     /** 床、炉膛到了工作温度。不用原版的 lit：下面的方块带 lit 会被当成火（DeviceBlock.heatBelowK）。 */
     public static final BooleanProperty HOT = BooleanProperty.create("hot");
     public static final BooleanProperty RUNNING = RunningState.RUNNING;
+    /** 小炉的炉体多热，见 {@link SensoryCues#heatStep}：0 凉透，1 烫手不发光，2 起暗红到黄白。火灭了照样一档一档退下来。 */
+    public static final IntegerProperty HEAT = IntegerProperty.create("heat", 0, SensoryCues.HOTTEST_STEP);
+    /** 炉膛里还没烧到的那些是什么。 */
+    public static final EnumProperty<Fuel> FUEL = EnumProperty.create("fuel", Fuel.class);
+    /** 炉膛里攒下的灰够掏一份。 */
+    public static final BooleanProperty ASH = BooleanProperty.create("ash");
+
+    public enum Fuel implements StringRepresentable {
+        NONE, WOOD, CHARCOAL;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+
+        /** 两样都有，看见的是多的那样。 */
+        public static Fuel in(FurnaceModel furnace) {
+            int wood = furnace.fuelCount(FurnaceFuel.FIREWOOD);
+            int other = furnace.fuelCount() - wood;
+            return wood + other == 0 ? NONE : wood > other ? WOOD : CHARCOAL;
+        }
+    }
+
+    /** 带 {@link #HEAT} 的小炉发多少光：炉体的火色，刚点着时至少有火苗的光。与 {@link FireGlow#light} 一致。 */
+    public static int furnaceLight(BlockState state) {
+        int glow = SensoryCues.heatLight(state.getValue(HEAT));
+        return state.getValue(BlockStateProperties.LIT) ? Math.max(FireGlow.KINDLING_LIGHT, glow) : glow;
+    }
 
     /** 液体的颜色类别。颜色给客户端的方块着色器用（tintindex 0）。 */
     public enum Liquid implements StringRepresentable {

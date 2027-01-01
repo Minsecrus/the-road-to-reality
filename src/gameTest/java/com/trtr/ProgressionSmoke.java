@@ -376,7 +376,8 @@ final class ProgressionSmoke {
         BlockPos pos = helper.absolutePos(HEAP);
         for (int step = 0; step < CharcoalHeap.STEPS; step++) helper.getBlockState(HEAP).tick(level, pos, level.random);
         BlockState done = helper.getBlockState(HEAP);
-        check(done.is(TRTRBlocks.CHARCOAL_HEAP.get()) && done.getValue(CharcoalHeapBlock.COUNT) == 3, "A sealed heap burns to three charcoal: " + done);
+        check(done.is(TRTRBlocks.CHARCOAL_HEAP.get()) && done.getValue(CharcoalHeapBlock.COUNT) == 3 && done.getValue(com.trtr.block.Looks.HOT),
+                "A sealed heap burns to three charcoal, still hot: " + done);
         helper.setBlock(HEAP.above(), Blocks.AIR);
         player.gameMode.destroyBlock(pos);
         int got = 0;
