@@ -7,6 +7,9 @@
     "trtr:withe": {
       "chance": 0.3
     },
+    "trtr:pliant_twig": {
+      "chance": 0.3
+    },
     "trtr:bark": {
       "chance": 0.3
     },

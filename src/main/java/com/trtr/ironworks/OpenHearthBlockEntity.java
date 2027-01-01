@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 平炉（docs/014）：硅砖或白云石砖（≥2000 K）砌的封闭反射炉，核心旁边挨着两座蓄热室，炉顶上立烟囱。
  * 有蓄热室预热空气，焦炭和煤才烧得到 1900 K 以上。装生铁、废钢，加矿石加速脱碳，碱性炉底加石灰去磷；
- * 至多 200 锭，约十分钟一炉。用取样勺看含碳量，到了想要的成分空手出钢。
+ * 至多 200 锭，约十分钟一炉。用取样勺舀试样看含碳量，到了想要的成分空手出钢。
  */
 public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
     /** 经蓄热室预热的炉气：火温 1700 K，极限 1950 K。 */
@@ -180,7 +180,9 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     @Override
     public boolean useItem(ItemStack stack, Player player, InteractionHand hand) {
         if (stack.is(IronworksModule.SAMPLING_SPOON.get())) {
-            return !bath.isEmpty(); // the status line that follows is the assay
+            bath = Samples.scoop(player, this, bath, hot());
+            setChanged();
+            return true;
         }
         int moved = 0;
         while (!stack.isEmpty() && charge(stack)) {
@@ -202,9 +204,17 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         if (!structureValid()) {
             return structureStatus();
         }
-        return Component.translatable("message.trtr.open_hearth.status", fireColorText(), (int) furnace.temperature(), fuelCount(),
+        return Component.translatable("message.trtr.open_hearth.status", fireColorText(), fuelCount(),
                 regenerators(), String.format(Locale.ROOT, "%.0f", Steelmaking.ironMol(bath) / Steelmaking.INGOT_FE_MOL),
-                String.format(Locale.ROOT, "%.2f", carbonPercent()), seconds);
+                Component.translatable("sense.trtr.bath." + boil()), seconds);
+    }
+
+    /** 熔池的样子：碳和渣里的氧化铁碰上就冒一氧化碳，碳越少泡越少。含碳到底多少，舀一勺试样去看（{@link Samples}）。 */
+    private String boil() {
+        if (bath.isEmpty()) return "empty";
+        if (!hot()) return "pasty";
+        double carbon = carbonPercent();
+        return carbon >= 1 ? "rolling" : carbon >= 0.4 ? "bubbling" : carbon >= 0.1 ? "winking" : "flat";
     }
 
     @Override

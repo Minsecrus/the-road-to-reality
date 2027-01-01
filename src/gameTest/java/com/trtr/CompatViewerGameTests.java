@@ -128,7 +128,7 @@ public class CompatViewerGameTests {
         for (String state : List.of("running", "strained", "stalled", "idle")) {
             used.add("jade.trtr.network." + state);
         }
-        used.addAll(List.of("jade.trtr.temperature", "jade.trtr.blast", "jade.trtr.blast_hard", "jade.trtr.fire_fuel",
+        used.addAll(List.of("jade.trtr.blast", "jade.trtr.blast_hard", "jade.trtr.fire_fuel",
                 "jade.trtr.structure_valid", "jade.trtr.structure_invalid", "jade.trtr.pot_empty", "jade.trtr.pot_melting",
                 "jade.trtr.pot_ready"));
         for (int stage = 0; stage <= 3; stage++) {

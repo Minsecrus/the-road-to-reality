@@ -8,7 +8,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import com.trtr.civ.Civilization;
-import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import com.trtr.process.SettlerRules;
 import com.trtr.process.TradeRules;
 import net.minecraft.core.BlockPos;
@@ -80,7 +80,7 @@ interface Dealer {
             if (Livestock.typeOf(offer.stack()) != null) return Trading.buyAnimal(level, settlement, trader, offer, buyer) != null;
             ItemStack goods = Trading.buy(level, settlement, trader, index);
             if (goods.isEmpty()) return false;
-            KnappingMenu.give(buyer, goods);
+            Carried.give(buyer, goods);
             return true;
         }
 
@@ -184,7 +184,7 @@ interface Dealer {
             List<ItemStack> taken = settlement.store(level).draw(stack -> ItemStack.isSameItemSameComponents(stack, kind), 1);
             if (taken.isEmpty()) return false;
             settlement.addBalance(buyer.getUUID(), -price);
-            KnappingMenu.give(buyer, taken.getFirst());
+            Carried.give(buyer, taken.getFirst());
             return true;
         }
 
@@ -270,7 +270,7 @@ interface Dealer {
         public boolean buy(int index, Player buyer) {
             ItemStack bought = Towns.buy(level, town, buyer.getUUID(), goods().get(index));
             if (bought.isEmpty()) return false;
-            KnappingMenu.give(buyer, bought);
+            Carried.give(buyer, bought);
             return true;
         }
 

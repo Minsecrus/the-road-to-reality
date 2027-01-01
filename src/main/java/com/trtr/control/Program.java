@@ -35,14 +35,14 @@ public record Program(List<Step> steps) {
      * @param value   条件里的那个数
      * @param next    走完去第几步，从 0 数
      */
-    public record Step(int outputs, ControlRules.Test test, int value, int next) {
+    public record Step(int outputs, ControlRules.Test test, double value, int next) {
         /** 条件按名字存，加一种条件不会把旧卡读错。 */
         private static final Codec<ControlRules.Test> TEST = Codec.STRING.xmap(Step::test, ControlRules.Test::key);
 
         public static final Codec<Step> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.INT.optionalFieldOf("outputs", 0).forGetter(Step::outputs),
                 TEST.optionalFieldOf("test", ControlRules.Test.WAIT).forGetter(Step::test),
-                Codec.INT.optionalFieldOf("value", 0).forGetter(Step::value),
+                Codec.DOUBLE.optionalFieldOf("value", 0.0).forGetter(Step::value),
                 Codec.INT.optionalFieldOf("next", 0).forGetter(Step::next)).apply(instance, Step::new));
 
         private static ControlRules.Test test(String key) {

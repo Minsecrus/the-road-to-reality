@@ -5,7 +5,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
 
-import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import com.trtr.process.SettlerRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -801,14 +801,14 @@ public class SettlerEntity extends PathfinderMob {
             ItemStack old = getItemBySlot(slot);
             setItemSlot(slot, held.split(1));
             setDropChance(slot, 2.0F);
-            if (!old.isEmpty()) KnappingMenu.give(player, old);
+            if (!old.isEmpty()) Carried.give(player, old);
             say(player, Component.translatable("message.trtr.gear_given", getName()));
         } else if (held.is(SettlerModule.BLUEPRINT.get())) {
             if (!held.has(SettlerModule.WALL_PLAN.get())) {
                 say(player, Component.translatable("message.trtr.blueprint_blank"));
             } else {
                 ItemStack old = giveSheet(held.split(1));
-                if (!old.isEmpty()) KnappingMenu.give(player, old);
+                if (!old.isEmpty()) Carried.give(player, old);
                 say(player, Component.translatable("message.trtr.blueprint_given", getName()));
             }
         } else if (held.is(SettlerModule.WORK_ORDER.get())) {
@@ -816,7 +816,7 @@ public class SettlerEntity extends PathfinderMob {
                 say(player, Component.translatable("message.trtr.order_blank"));
             } else {
                 ItemStack old = giveSheet(held.split(1));
-                if (!old.isEmpty()) KnappingMenu.give(player, old);
+                if (!old.isEmpty()) Carried.give(player, old);
                 say(player, Component.translatable("message.trtr.order_given", getName()));
             }
         } else if (held.is(SettlerModule.CHARGE_SHEET.get())) {
@@ -824,7 +824,7 @@ public class SettlerEntity extends PathfinderMob {
                 say(player, Component.translatable("message.trtr.sheet_blank"));
             } else {
                 ItemStack old = giveSheet(held.split(1));
-                if (!old.isEmpty()) KnappingMenu.give(player, old);
+                if (!old.isEmpty()) Carried.give(player, old);
                 say(player, Component.translatable("message.trtr.sheet_given", getName()));
             }
         } else {

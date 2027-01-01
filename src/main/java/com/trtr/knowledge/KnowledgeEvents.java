@@ -57,6 +57,9 @@ public final class KnowledgeEvents {
         if (hint != null) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.knowledge." + hint).withStyle(ChatFormatting.GRAY));
         }
+        if (stack.has(KnowledgeModule.SAMPLED.get())) {
+            event.getToolTip().add(com.trtr.measure.Stamps.text(stack.get(KnowledgeModule.SAMPLED.get())).withStyle(ChatFormatting.GRAY));
+        }
         if (Descriptor.assayed(stack)) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.knowledge.assayed").withStyle(ChatFormatting.DARK_AQUA));
         }
@@ -72,6 +75,12 @@ public final class KnowledgeEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             Milestones.onEarned(player, event.getAdvancement().id());
         }
+    }
+
+    /** 旧版本在炉子上方放过一块悬浮的状态文字，存档里读出来的直接丢掉：炉况看炉子本身，说明按查看键。 */
+    @SubscribeEvent
+    public static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && event.getEntity().getTags().contains("trtr_core_status")) event.setCanceled(true);
     }
 
     /** 钻木取火：钻完之后身边有刚点着的篝火。 */

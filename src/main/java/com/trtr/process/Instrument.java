@@ -19,6 +19,9 @@ public enum Instrument {
     BURETTE(null),
     SPECTROSCOPE(null),
     MICROSCOPE(null),
+    /** 带在身上的电流表、电压表：夹在线上、并在线间就有读数。 */
+    AMMETER(null),
+    VOLTMETER(null),
     /** 点着的安全灯、笼中鸟：4 格内有它们，井下的坏空气才会报到动作栏（docs/022 六·警告）。 */
     SAFETY_LAMP(null),
     CAGED_BIRD(null);

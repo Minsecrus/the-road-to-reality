@@ -298,7 +298,7 @@ public class DiffusionFurnaceBlockEntity extends LabBlockEntity implements GasRe
 
     @Override
     public Component status() {
-        var text = Component.translatable("message.trtr.diffusion_furnace", kelvin(temperature), kelvin(setpoint),
+        var text = Component.translatable("message.trtr.diffusion_furnace", furnaceDial(), kelvin(setpoint),
                 Component.translatable("message.trtr.diffusion_furnace." + valve.name().toLowerCase(java.util.Locale.ROOT)));
         if (valve == Planar.Ambient.OXYGEN && gas.amountOf(TRTRSubstances.OXYGEN) < OXYGEN_PER_SECOND
                 || valve == Planar.Ambient.STEAM && water < 1) text.append(" · ").append(Component.translatable("message.trtr.diffusion_furnace.no_gas"));

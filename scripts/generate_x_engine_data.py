@@ -136,7 +136,7 @@ T.update({
     'message.trtr.engine.heavy_fuel': ('点不着：油太重，化油器蒸不出来，要汽油', 'Will not fire: the oil is too heavy for the carburettor, it wants petrol'),
     'message.trtr.engine.light_fuel': ('点不着：油太轻，压不出火，要柴油', 'Will not fire: the oil is too light to light by compression, it wants diesel oil'),
     'message.trtr.engine.bag': ('气囊 %s%%', 'gas %s%%'), 'message.trtr.engine.tank': ('油箱 %s%%', 'fuel %s%%'),
-    'message.trtr.engine.water': ('水 %s%%，%s ℃', 'water %s%% at %s °C'), 'message.trtr.engine.oil': ('机油 %s%%', 'oil %s%%'),
+    'message.trtr.engine.water': ('水 %s%%，水温表 %s ℃', 'water %s%%, gauge at %s °C'), 'message.trtr.engine.oil': ('机油 %s%%', 'oil %s%%'),
     'message.trtr.engine.no_oil': ('没有机油！', 'no oil!'), 'message.trtr.engine.battery': ('电池 %s%%', 'battery %s%%'),
     'message.trtr.engine.governed': ('%s W，调速器', '%s W, governed'), 'message.trtr.engine.hand_throttle': ('%s W，手定油门 %s%%，转速 %s%%', '%s W, hand throttle %s%%, speed %s%%'),
     'message.trtr.engine.fitted': ('装上了%s', 'Fitted: %s'), 'message.trtr.engine.already_fitted': ('已经有%s了', 'It already has: %s'),

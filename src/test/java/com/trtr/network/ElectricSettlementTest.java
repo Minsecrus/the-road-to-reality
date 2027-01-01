@@ -128,6 +128,63 @@ class ElectricSettlementTest {
         assertEquals(0, battery.stored, 1e-9);
     }
 
+    /** A machine with a shaft: takes what it lacks for the coming second, and never more than the shaft gives. */
+    private static final class Machine implements ElectricNode {
+        final double shaft;
+        final Unspent rotor = new Unspent();
+        double wanted, taken, sent;
+
+        Machine(double shaft) {
+            this.shaft = shaft;
+        }
+
+        void turn() {
+            double asked = Math.min(shaft, rotor.lacking(wanted, 100));
+            taken += asked;
+            rotor.take(asked);
+        }
+
+        @Override public double generationWatts() { return rotor.joules(); }
+
+        @Override
+        public void supplied(double watts) {
+            sent += watts;
+            rotor.give(watts);
+        }
+    }
+
+    @Test
+    void whatTheShaftsGiveIsExactlyWhatIsUsedLostStoredOrStillTurning() {
+        NetworkGraph<Integer, ElectricNode, String> grid = new NetworkGraph<>();
+        Machine weak = new Machine(600), strong = new Machine(20_000);
+        Part lamp = Part.load(0), wire = Part.wire(0.05), battery = Part.battery(50_000, 20_000);
+        grid.add(0, weak, Map.of());
+        grid.add(1, strong, Map.of(0, "wire"));
+        grid.add(2, battery, Map.of(1, "wire"));
+        grid.add(3, wire, Map.of(2, "wire"));
+        grid.add(4, lamp, Map.of(3, "wire"));
+        java.util.Random random = new java.util.Random(3);
+        double used = 0, lost = 0, charged = 0, before = battery.stored;
+        for (int second = 0; second < 3000; second++) {
+            if (second % 40 == 0) lamp.demand = random.nextInt(4) == 0 ? 0 : 4000 * random.nextDouble();
+            weak.turn();
+            strong.turn();
+            ElectricSettlement.Result result = ElectricSettlement.settle(grid, grid.component(0));
+            used += result.delivered();
+            lost += result.lineLoss();
+            charged -= result.battery();
+            double wanted = result.demand() * 1.02;
+            weak.wanted = wanted * weak.shaft / (weak.shaft + strong.shaft);
+            strong.wanted = wanted * strong.shaft / (weak.shaft + strong.shaft);
+            if (second % 40 > 2) assertEquals(1, result.ratio(), 1e-9, "the two carry it between them");
+        }
+        double made = weak.taken + strong.taken, turning = weak.rotor.joules() + strong.rotor.joules();
+        assertEquals(made, weak.sent + strong.sent + turning, 1e-3);
+        assertEquals(made, used + lost + charged + turning, 1e-3, "nothing vanishes and nothing comes from nowhere");
+        assertTrue(battery.stored - before <= Math.max(0, charged) + 1e-6, "a battery gives back no more than went in");
+        assertTrue(weak.sent > 0 && strong.sent > 5 * weak.sent, "each by what it can: " + weak.sent + " and " + strong.sent);
+    }
+
     @Test
     void aSeriesCellGroupShouldFillTheBusVoltage() {
         // Copper refining cells at 0.3 V would need hundreds; chlor-alkali cells at 4.4 V need 25.

@@ -15,15 +15,20 @@ import com.trtr.compat.recipes.ProcessCategory;
 import com.trtr.compat.recipes.ProcessEntry;
 import com.trtr.compat.recipes.Stacks;
 import com.trtr.compat.recipes.client.EntryDraw;
+import com.trtr.haulage.client.PackPanel;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
@@ -103,6 +108,18 @@ public class TrtrJeiPlugin implements IModPlugin {
                 registration.addRecipeCatalyst(station, TYPES.get(category));
             }
         }
+    }
+
+    /** 容器界面右边的背包格子，别盖住。 */
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGenericGuiContainerHandler(AbstractContainerScreen.class, new IGuiContainerHandler<AbstractContainerScreen<?>>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(AbstractContainerScreen<?> shown) {
+                Rect2i area = PackPanel.area(shown);
+                return area == null ? List.of() : List.of(area);
+            }
+        });
     }
 
     @Override

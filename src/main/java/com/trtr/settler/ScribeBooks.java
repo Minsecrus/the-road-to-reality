@@ -17,6 +17,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.trtr.TRTR;
+import com.trtr.haulage.Carried;
 import com.trtr.knowledge.Milestones;
 import com.trtr.knowledge.Notebook;
 import com.trtr.process.Economy;
@@ -39,7 +40,6 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -182,13 +182,7 @@ public final class ScribeBooks {
                 yield holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
             }
             case ITEM -> {
-                Inventory inventory = player.getInventory();
-                boolean found = false;
-                for (int slot = 0; slot < inventory.getContainerSize() && !found; slot++) {
-                    ItemStack stack = inventory.getItem(slot);
-                    found = !stack.isEmpty() && proof.item().test(stack);
-                }
-                yield found;
+                yield Carried.of(player).hasAnyMatching(stack -> !stack.isEmpty() && proof.item().test(stack));
             }
             case TRADE -> Mastery.has(player.serverLevel(), player.getUUID(), proof.id());
             case REACTION -> Notebook.of(player).knowsReaction(proof.id());

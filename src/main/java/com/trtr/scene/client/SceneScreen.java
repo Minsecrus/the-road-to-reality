@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
+import com.trtr.haulage.PackLayout;
+import com.trtr.haulage.PackSlot;
+import com.trtr.haulage.client.ScrollSlots;
 import com.trtr.scene.Pal;
 import com.trtr.scene.SceneCanvas;
 import com.trtr.scene.SceneMenu;
@@ -14,7 +17,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -66,8 +68,9 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
     private List<Part> parts = List.of();
     private Part hovered, pressed;
     private long paintedAt, openedAt = net.minecraft.Util.getMillis();
-    private int packRow;
-    private boolean scrolling;
+    private ScrollSlots grid;
+    /** 上次排版时背包有几格。 */
+    private int packSize;
     private int bumped = -1;
     private long bumpedUntil;
     private ItemStack rejected = ItemStack.EMPTY;
@@ -166,61 +169,64 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         return width >= 352 ? 9 : 7;
     }
 
-    private int packRows() {
-        return Mth.positiveCeilDiv(menu.packSize(), packColumns());
-    }
-
     private int sceneX() {
         return (width - SceneCanvas.WIDTH) / 2;
     }
 
     @Override
     protected void init() {
+        if (grid == null) grid = new PackGrid(this, menu.slots.stream().filter(PackSlot.class::isInstance).map(PackSlot.class::cast).toList());
+        packSize = grid.size();
         int columns = packColumns();
-        imageWidth = menu.packSize() == 0 ? 172 : 5 + 162 + 3 + columns * CELL + 2 + 6 + 4;
+        imageWidth = packSize == 0 ? 172 : 170 + columns * CELL + PackLayout.BAR + 4;
         imageHeight = SceneCanvas.HEIGHT + PACK_HEIGHT;
         super.init();
-        packRow = Mth.clamp(packRow, 0, Math.max(0, packRows() - VISIBLE_ROWS));
         place();
+        grid.place(170, SceneCanvas.HEIGHT + 4, columns, VISIBLE_ROWS);
+        addRenderableWidget(grid);
         if (texture == null) texture = new SceneTexture(canvas);
         paintedAt = 0;
     }
 
     private void place() {
         int top = SceneCanvas.HEIGHT + 5;
-        for (int index = 0; index < menu.slots.size(); index++) {
+        for (int index = 0; index < SceneMenu.CARRIED; index++) {
             Slot slot = menu.slots.get(index);
-            if (index < SceneMenu.ROWS) {
-                slot.x = 6 + index % 9 * CELL;
-                slot.y = top + index / 9 * CELL;
-            } else if (index < SceneMenu.CARRIED) {
-                slot.x = 6 + (index - SceneMenu.ROWS) * CELL;
-                slot.y = top + 58;
-            } else {
-                int at = index - SceneMenu.CARRIED, row = at / packColumns() - packRow;
-                boolean shown = row >= 0 && row < VISIBLE_ROWS;
-                slot.x = shown ? 171 + at % packColumns() * CELL : -10000;
-                slot.y = shown ? top + row * CELL : -10000;
-            }
+            boolean hotbar = index >= SceneMenu.ROWS;
+            slot.x = 6 + index % 9 * CELL;
+            slot.y = hotbar ? top + 58 : top + index / 9 * CELL;
         }
     }
 
-    private void scrollTo(int row) {
-        int fresh = Mth.clamp(row, 0, Math.max(0, packRows() - VISIBLE_ROWS));
-        if (fresh != packRow) {
-            packRow = fresh;
-            place();
+    /** 背包那片，配色跟着画面走。滚动、拖动和换包都由 {@link ScrollSlots} 管。 */
+    private static final class PackGrid extends ScrollSlots {
+        PackGrid(AbstractContainerScreen<?> screen, List<PackSlot> slots) {
+            super(screen, slots);
+        }
+
+        @Override
+        protected void drawCell(GuiGraphics graphics, int x, int y) {
+            cell(graphics, x, y);
+        }
+
+        @Override
+        protected void drawBar(GuiGraphics graphics, int x, int y, int height, int thumb, int thumbHeight) {
+            graphics.fill(x, y, x + 6, y + height, 0xFF261E21);
+            graphics.fill(x + 1, thumb + 1, x + 5, thumb + thumbHeight - 1, 0xFFD9B889);
         }
     }
 
-    private int barX() {
-        return leftPos + imageWidth - 11;
+    private static void cell(GuiGraphics graphics, int x, int y) {
+        graphics.fill(x, y, x + CELL, y + CELL, 0xFFD9B889);
+        graphics.fill(x, y, x + CELL - 1, y + CELL - 1, 0xFF261E21);
+        graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0xFF655349);
     }
 
     // ---- 画
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (grid.size() != packSize) rebuildWidgets(); // a pack put on or taken off
         parts = parts();
         hovered = partAt(mouseX, mouseY);
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -282,19 +288,7 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         graphics.fill(x, y, x + imageWidth, y + PACK_HEIGHT, 0xFF261E21);
         graphics.fill(x + 1, y + 1, x + imageWidth - 1, y + PACK_HEIGHT - 1, 0xFF97816A);
         graphics.fill(x + 1, y + 1, x + imageWidth - 1, y + 2, 0xFFD9B889);
-        for (Slot slot : menu.slots) {
-            if (slot.x < 0) continue;
-            int u = x + slot.x - 1, v = topPos + slot.y - 1;
-            graphics.fill(u, v, u + CELL, v + CELL, 0xFFD9B889);
-            graphics.fill(u, v, u + CELL - 1, v + CELL - 1, 0xFF261E21);
-            graphics.fill(u + 1, v + 1, u + CELL - 1, v + CELL - 1, 0xFF655349);
-        }
-        if (packRows() > VISIBLE_ROWS) {
-            int length = VISIBLE_ROWS * CELL, thumb = Math.max(10, length * VISIBLE_ROWS / packRows());
-            int at = y + 4 + (length - thumb) * packRow / (packRows() - VISIBLE_ROWS);
-            graphics.fill(barX(), y + 4, barX() + 6, y + 4 + length, 0xFF261E21);
-            graphics.fill(barX() + 1, at + 1, barX() + 5, at + thumb - 1, 0xFFD9B889);
-        }
+        for (Slot slot : menu.slots.subList(0, SceneMenu.CARRIED)) cell(graphics, x + slot.x - 1, topPos + slot.y - 1);
     }
 
     @Override
@@ -332,10 +326,6 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         return null;
     }
 
-    private boolean overPack(double mouseX, double mouseY) {
-        return menu.packSize() > 0 && mouseX >= leftPos + 169 && mouseX < leftPos + imageWidth && mouseY >= topPos + SceneCanvas.HEIGHT && mouseY < topPos + imageHeight;
-    }
-
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         Part part = partAt(mouseX, mouseY);
@@ -343,20 +333,11 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
             if (press(part, button, mouseX - sceneX(), mouseY - topPos)) pressed = part;
             return true;
         }
-        if (button == 0 && packRows() > VISIBLE_ROWS && mouseX >= barX() && mouseX < barX() + 7 && overPack(mouseX, mouseY)) {
-            scrolling = true;
-            return mouseDragged(mouseX, mouseY, button, 0, 0);
-        }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
-        if (scrolling) {
-            double share = (mouseY - topPos - SceneCanvas.HEIGHT - 8) / (VISIBLE_ROWS * CELL - 8.0);
-            scrollTo((int) Math.round(share * (packRows() - VISIBLE_ROWS)));
-            return true;
-        }
         if (pressed != null) {
             drag(pressed, button, mouseX - sceneX(), mouseY - topPos);
             return true;
@@ -366,10 +347,6 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (scrolling) {
-            scrolling = false;
-            return true;
-        }
         if (pressed != null) {
             Part part = pressed;
             pressed = null;
@@ -381,10 +358,6 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        if (overPack(mouseX, mouseY) && packRows() > VISIBLE_ROWS) {
-            scrollTo(packRow - (int) Math.signum(vertical));
-            return true;
-        }
         Part part = partAt(mouseX, mouseY);
         return part != null && wheel(part, vertical) || super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
     }

@@ -7,4 +7,9 @@ public interface EnergyBuffer {
     double capacityJoules();
 
     void setStoredJoules(double joules);
+
+    /** 充电时一秒最多吃得下多少，W。 */
+    default double chargeWatts() {
+        return Double.POSITIVE_INFINITY;
+    }
 }

@@ -7,7 +7,7 @@ import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
-import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import com.trtr.process.Coinage;
 import com.trtr.process.Economy;
 import com.trtr.process.SettlerRules;
@@ -95,7 +95,7 @@ public final class Coins {
         }
         held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
         ChargeSheets.note(level, event.getPos(), player, com.trtr.process.ChargeSheetRules.Kind.CAST, SHAPE);
-        KnappingMenu.give(player, coins);
+        Carried.give(player, coins);
         level.playSound(null, event.getPos(), SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 0.7F, 1.4F);
         player.displayClientMessage(furnace.status(), true);
     }

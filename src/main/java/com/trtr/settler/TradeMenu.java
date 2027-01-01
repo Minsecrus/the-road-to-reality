@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import com.trtr.process.TradeRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -264,7 +264,7 @@ public class TradeMenu extends AbstractContainerMenu {
             ItemStack sample = samples.get(piece.getKey());
             int given = dealer.pay(sample, piece.getValue(), values.get(piece.getKey()), player);
             for (int left = given; left > 0; left -= sample.getMaxStackSize()) {
-                KnappingMenu.give(player, sample.copyWithCount(Math.min(left, sample.getMaxStackSize())));
+                Carried.give(player, sample.copyWithCount(Math.min(left, sample.getMaxStackSize())));
             }
             handed += given;
         }

@@ -128,7 +128,8 @@ public class SettlerEconomyGameTests {
                 && Math.abs(kg.applyAsDouble(Items.OAK_LOG) - 4 * kg.applyAsDouble(TRTRItems.FIREWOOD.get())) < 1e-9, "A chest is its eight planks, a log its four billets");
         ItemStack basket = new ItemStack(com.trtr.haulage.HaulageModule.BACK_BASKET.get());
         double empty = com.trtr.component.Weights.kgEach(basket);
-        com.trtr.haulage.BackBasketItem.insert(basket, new ItemStack(Items.COPPER_INGOT, 64));
+        basket.set(net.minecraft.core.component.DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(Items.COPPER_INGOT, 64))));
         helper.assertTrue(Math.abs(com.trtr.component.Weights.kgEach(basket) - empty - 64 * kg.applyAsDouble(Items.COPPER_INGOT)) < 1e-6, "A basket weighs what is in it");
         helper.succeed();
     }
@@ -215,7 +216,7 @@ public class SettlerEconomyGameTests {
                 && stored(helper, Items.BREAD) == 9 && settlement.balance(stranger.getUUID()) < 2 * leather, "He buys bread with it: " + bread);
         helper.assertTrue(settlement.credit() == credit, "The settlement's account is untouched by a stranger's dealings");
         // The residents buy too, when a jar breaks and not before, and pay with the coins they have been paid in.
-        stock(helper, new ItemStack(BronzeModule.JAR.get(), 32));
+        stock(helper, new ItemStack(BronzeModule.JAR.get(), 16), new ItemStack(BronzeModule.JAR.get(), 16));
         Facilities.Survey survey = Facilities.survey(level, settlement);
         Growth.household(level, settlement, survey, SettlerRules.MARKET_POPULATION);
         helper.assertTrue(stored(helper, BronzeModule.JAR.get()) == 32, "No jar is broken on the first day, and nobody has any money");

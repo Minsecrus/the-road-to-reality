@@ -1,5 +1,6 @@
 package com.trtr.settler;
 
+import com.trtr.haulage.Carried;
 import com.trtr.life.FacingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -120,7 +121,7 @@ public class MarketStallBlock extends FacingBlock {
         for (Settlement.Order order : settlement.orders().reversed()) {
             if (!order.seller().equals(buyer.getUUID())) continue;
             settlement.removeOrder(order);
-            buyer.getInventory().placeItemBackInInventory(order.goods().copy());
+            Carried.give(buyer, order.goods().copy());
             buyer.displayClientMessage(Component.translatable("message.trtr.order_withdrawn",
                     order.goods().getCount(), order.goods().getHoverName()), true);
             return true;
@@ -136,7 +137,7 @@ public class MarketStallBlock extends FacingBlock {
             settlement.addBalance(buyer.getUUID(), -price);
             settlement.addBalance(order.seller(), price);
             settlement.removeOrder(order);
-            buyer.getInventory().placeItemBackInInventory(order.goods().copy());
+            Carried.give(buyer, order.goods().copy());
             buyer.displayClientMessage(Component.translatable("message.trtr.order_filled",
                     order.goods().getCount(), order.goods().getHoverName(), Trading.number(price)), true);
             return true;

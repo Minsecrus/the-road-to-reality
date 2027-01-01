@@ -357,8 +357,8 @@ public final class ChargeSheets {
         }
     }
 
-    /** 不经过坩埚炉方块自己的交互做成的操作（铸币）直接记一笔。 */
-    static void note(ServerLevel level, BlockPos pos, Player player, Kind kind, String item) {
+    /** 不经过坩埚炉方块自己的交互做成的操作（铸币、坩埚炉界面里的动作）直接记一笔。 */
+    public static void note(ServerLevel level, BlockPos pos, Player player, Kind kind, String item) {
         Recording recording = recordings(level).get(pos);
         if (recording != null && recording.player.equals(player.getUUID())) {
             resolve(level, pos, recording);

@@ -218,7 +218,7 @@ T.update({
     'message.trtr.valve_bench.sealed_in': ('封好了：%s，还没抽气', 'Sealed in: %s, not yet exhausted'),
     'message.trtr.sintering.empty': ('空着，氢气 %s mol。放一根压制条', 'Empty, %s mol of hydrogen. Put in a pressed bar'),
     'message.trtr.sintering.no_hydrogen': ('没有氢气，不敢通电：红热的条会烧成氧化物', 'No hydrogen, no current: the hot bar would burn to oxide'),
-    'message.trtr.sintering.running': ('%s K，要 %s K 以上才收得紧 · %s%% · 氢气 %s mol', '%s K, closes up above %s K · %s%% · %s mol of hydrogen'),
+    'message.trtr.sintering.running': ('%s，要 %s K 以上才收得紧 · %s%% · 氢气 %s mol', '%s, closes up above %s K · %s%% · %s mol of hydrogen'),
     'message.trtr.sintering.done': ('取出：%s', 'Ready: %s'),
     'message.trtr.swaging.no_die': ('装一只钻石拉模', 'Fit a diamond die'), 'message.trtr.swaging.no_gas': ('要煤气或氢气把条烧红，凉着一打就碎', 'Needs fuel gas to heat the bar: struck cold it shatters'),
     'message.trtr.swaging.empty': ('等着烧结条，已拉 %s 卷', 'Waiting for a sintered bar; %s coils drawn'), 'message.trtr.swaging.running': ('正在锻拉 %s%%，已拉 %s 卷', 'Working, %s%%; %s coils drawn'),

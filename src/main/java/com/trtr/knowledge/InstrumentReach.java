@@ -9,9 +9,10 @@ import java.util.WeakHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
+import com.trtr.haulage.Carried;
 import com.trtr.process.Instrument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -43,6 +44,15 @@ public final class InstrumentReach {
         ITEMS.add(new ItemRule(instrument, test));
     }
 
+    /** 这件物品算不算这种仪器。 */
+    public static boolean is(ItemStack stack, Instrument instrument) {
+        if (stack.isEmpty()) return false;
+        for (ItemRule rule : ITEMS) {
+            if (rule.instrument() == instrument && rule.test().test(stack)) return true;
+        }
+        return false;
+    }
+
     /** 扩展点：这种方块在 4 格内时等于手边有这些仪器（化验台带天平）。 */
     public static void registerBlock(Predicate<BlockState> test, Instrument... instruments) {
         BLOCKS.add(new BlockRule(test, EnumSet.copyOf(List.of(instruments))));
@@ -62,7 +72,7 @@ public final class InstrumentReach {
 
     public static Set<Instrument> compute(Player player) {
         EnumSet<Instrument> found = EnumSet.noneOf(Instrument.class);
-        Inventory inventory = player.getInventory();
+        Container inventory = Carried.of(player);
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack.isEmpty()) continue;

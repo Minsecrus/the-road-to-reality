@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import com.trtr.component.Compositions;
 import com.trtr.component.Weights;
-import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import com.trtr.process.Freight;
 import com.trtr.process.SettlerRules;
 import com.trtr.process.TradeRules;
@@ -210,10 +210,12 @@ public final class Trading {
         Town town = settlement.neighbour();
         if (town == null) return 0;
         UUID owner = settlement.owner();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            if (stack.isEmpty() || stack.is(SettlerModule.COIN.get())) continue;
-            if (Towns.sell(level, town, owner, stack) > 0) inventory.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
+        for (boolean sheets : new boolean[] {true, false}) { // a sheet is worth more to them than one more bar of metal
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                ItemStack stack = inventory.getItem(slot);
+                if (stack.isEmpty() || stack.is(SettlerModule.COIN.get()) || stack.has(SettlerModule.SHEET.get()) != sheets) continue;
+                if (Towns.sell(level, town, owner, stack) > 0) inventory.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
+            }
         }
         InvWrapper hold = new InvWrapper(inventory);
         int bought = 0;
@@ -284,7 +286,7 @@ public final class Trading {
             say(player, offer.stack().isEmpty() ? Component.translatable("message.trtr.trader_sold_out")
                     : Component.translatable("message.trtr.trader_too_dear", number(settlement.credit()), number(price)));
         } else {
-            KnappingMenu.give(player, bought);
+            Carried.give(player, bought);
             say(player, Component.translatable("message.trtr.trader_sold", name, number(price), number(settlement.credit())));
         }
     }

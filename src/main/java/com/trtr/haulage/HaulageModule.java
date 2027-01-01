@@ -2,6 +2,7 @@ package com.trtr.haulage;
 
 import com.trtr.TRTR;
 import com.trtr.TRTRItems;
+import com.trtr.TRTRMenus;
 import com.trtr.module.Module;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -11,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.phys.Vec3;
@@ -18,6 +20,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -25,14 +28,18 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 运输（docs/018 固体物流）：背篓、牛车、蒸汽机车。
+ * 运输（docs/018 固体物流）：背包、牛车、蒸汽机车。
  * 车是实体（本包），模型是方块模型（assets/trtr/models/block/haulage_*），由 client 子包画出来。
  */
 @Module
 public final class HaulageModule {
-    // —— 背篓 ——
-    public static final DeferredItem<BackBasketItem> BACK_BASKET = TRTRItems.ITEMS.registerItem("back_basket", BackBasketItem::new,
-            new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
+    // —— 随身收纳（docs/053）——
+    public static final DeferredItem<PackItem> GRASS_SATCHEL = pack("grass_satchel", 27);
+    public static final DeferredItem<PackItem> BACK_BASKET = pack("back_basket", 81);
+    /** 常见树上折的嫩枝，和柳条一样编筐。 */
+    public static final DeferredItem<Item> PLIANT_TWIG = TRTRItems.ITEMS.registerItem("pliant_twig", Item::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<PackMenu>> PACK_MENU =
+            TRTRMenus.MENUS.register("pack", () -> IMenuTypeExtension.create(PackMenu::read));
 
     // —— 牛车 ——
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, TRTR.MODID);
@@ -50,11 +57,12 @@ public final class HaulageModule {
     public static final DeferredItem<Locomotive.LocomotiveItem> STEAM_LOCOMOTIVE_ITEM = TRTRItems.ITEMS.registerItem("steam_locomotive",
             properties -> new Locomotive.LocomotiveItem(properties, SteamLocomotive::onRail), new Item.Properties().stacksTo(1));
 
-    private static final java.util.Set<String> HINTS = java.util.Set.of("back_basket", "ox_cart", "steam_locomotive");
+    private static final java.util.Set<String> HINTS = java.util.Set.of("ox_cart", "steam_locomotive");
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, event -> event.enqueueWork(com.trtr.component.ItemWeights::register));
+        WornPack.ATTACHMENTS.register(modBus);
         modBus.addListener(HaulagePayloads::register);
         // hoppers and every other machine that asks for the vehicle's inventory
         modBus.addListener(RegisterCapabilitiesEvent.class, event -> {
@@ -68,6 +76,11 @@ public final class HaulageModule {
                 event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
             }
         });
+    }
+
+    private static DeferredItem<PackItem> pack(String name, int slots) {
+        return TRTRItems.ITEMS.registerItem(name, properties -> new PackItem(properties, slots),
+                new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
     }
 
     static ResourceLocation id(String path) {

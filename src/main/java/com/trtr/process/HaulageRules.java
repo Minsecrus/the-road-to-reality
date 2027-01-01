@@ -33,8 +33,6 @@ public final class HaulageRules {
         return OX_SPEED * (horse ? HORSE_FACTOR : 1) * roadFactor(surface) * cartPace(kg);
     }
 
-    /** 背篓里每公斤慢多少：一格寻常货物约 74 kg，慢 0.5%。玩家随身带东西要方便，所以只拖慢一点点。 */
-    public static final double BASKET_SLOWDOWN = 0.005 / 74;
     /** 独轮车装满寻常货物（18 格，一吨三）时慢三成，路上推得动。 */
     public static final double BARROW_KG = 3100;
 
