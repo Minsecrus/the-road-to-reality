@@ -24,11 +24,13 @@ public interface RoomHeater {
 
     static void join(ServerLevel level, RoomHeater heater) {
         ALL.computeIfAbsent(level, key -> new HashSet<>()).add(heater);
+        com.trtr.life.Greenhouses.join(level, heater.getBlockPos());
     }
 
     static void leave(ServerLevel level, RoomHeater heater) {
         Set<RoomHeater> known = ALL.get(level);
         if (known != null) known.remove(heater);
+        com.trtr.life.Greenhouses.leave(level, heater.getBlockPos());
     }
 
     /** center 周围方圆 radius 格里加载着的。 */

@@ -27,7 +27,12 @@ public final class Lagging {
     public static double bare(Level level, BlockPos pos, double kelvin) {
         double open = 0;
         for (Direction side : Direction.values()) {
-            BlockState state = level.getBlockState(pos.relative(side));
+            BlockPos next = pos.relative(side);
+            if (!level.isLoaded(next)) { // never pull a chunk in just to feel its wall
+                open++;
+                continue;
+            }
+            BlockState state = level.getBlockState(next);
             open += state.is(HOT) || kelvin < CHARS_K && state.is(ColdRooms.INSULATION) ? LEFT : 1;
         }
         return open / Direction.values().length;

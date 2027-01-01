@@ -147,8 +147,11 @@ public class SenderBlockEntity extends MountedBlockEntity implements TestLeadsIt
     }
 
     @Override
-    protected List<ControlPayloads.Knob> knobs() {
-        return scaleKnobs();
+    protected void face(CompoundTag tag) {
+        tag.putString("kind", "current");
+        Panel.put(tag, "needle", Double.isNaN(reading) ? Double.NaN : fraction(reading) + zero);
+        tag.putDouble("milliamps", Math.round(probe().milliamps() * 10) / 10.0);
+        tag.putBoolean("broken", broken);
     }
 
     @Override

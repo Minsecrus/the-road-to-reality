@@ -424,6 +424,26 @@ def cable_block() -> Image.Image:
     return img
 
 
+def worn_cable(open_to_copper: bool) -> Image.Image:
+    """Rubber left in the sun: bloomed grey, crossed by cracks, and in the end the copper showing in the bottom of them."""
+    img = cable_block()
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = px[x, y]
+            lift = 26 if open_to_copper else 16
+            px[x, y] = (r + lift, g + lift, b + lift - 6, a)
+    rng = Random('cracks')
+    for x in range(1, 16, 3 if open_to_copper else 5):
+        at = x
+        for y in range(16):
+            px[at % 16, y] = (18, 17, 20, 255)
+            if open_to_copper and y % 5 in (1, 2, 3):
+                px[at % 16, y] = (206, 120, 70, 255) if y % 5 == 2 else (150, 82, 46, 255)
+            at += rng.choice((-1, 0, 0, 1))
+    return img
+
+
 def tapped_log(ready: bool) -> Image.Image:
     """Jungle bark with a herring-bone cut and the cup under it; full of white latex when ready."""
     bark = ramp((110, 84, 50), (92, 68, 40), (74, 54, 32), (58, 42, 26), (40, 28, 18), **KIT)
@@ -528,7 +548,7 @@ def pneumatic_tread_block() -> Image.Image:
 
 def blocks() -> dict[str, Image.Image]:
     out = {'tapped_jungle_log': tapped_log(False), 'tapped_jungle_log_ready': tapped_log(True),
-           'film_sheet': film_block(), 'insulated_cable': cable_block(), 'pvc_pipe': pvc_pipe_sheet(),
+           'film_sheet': film_block(), 'insulated_cable': cable_block(), 'insulated_cable_crazed': worn_cable(False), 'insulated_cable_cracked': worn_cable(True), 'pvc_pipe': pvc_pipe_sheet(),
            'plastic_pail_side': plastic(PAIL_TONES, 'pail side'), 'plastic_pail_inner': plastic(
                ((104, 150, 184), (82, 124, 158), (64, 100, 130)), 'pail inner'), 'plastic_pail_top': pail_top(),
            'plastic_tank_side': plastic(PE_TONES, 'tank side'), 'plastic_tank_top': tank_top(PE_TONES),

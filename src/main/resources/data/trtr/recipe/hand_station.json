@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IAI",
+    "IBI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "A": {
+      "item": "trtr:slider_coil"
+    },
+    "B": {
+      "item": "trtr:triode"
+    }
+  },
+  "result": {
+    "id": "trtr:hand_station",
+    "count": 1
+  }
+}

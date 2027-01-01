@@ -132,7 +132,8 @@ public final class SteamMains {
         if (state.getBlock() instanceof SteamPipeBlock pipe) return pipe.live();
         if (!(state.getBlock() instanceof SteamValveBlock)) return null;
         for (Direction side : Direction.values()) {
-            if (level.getBlockState(cell.relative(side)).getBlock() instanceof SteamPipeBlock pipe) return pipe.live();
+            BlockPos next = cell.relative(side);
+            if (level.isLoaded(next) && level.getBlockState(next).getBlock() instanceof SteamPipeBlock pipe) return pipe.live();
         }
         return null;
     }
@@ -282,7 +283,8 @@ public final class SteamMains {
             if (led) continue;
             main.leader = port.getBlockPos().immutable();
             main.stepped = level.getGameTime();
-            step(level, main);
+            if (main.cells.stream().allMatch(level::isLoaded)) step(level, main);
+            else changed(); // part of it has gone to sleep: see what is left
         }
     }
 
@@ -363,7 +365,7 @@ public final class SteamMains {
     /** 疏水器放水；水积高了，汽推着它撞。 */
     private static void drain(ServerLevel level, Main main, double moving) {
         for (Tap tap : main.taps) {
-            if (!main.low[tap.cell] || !(level.getBlockEntity(tap.at) instanceof SteamPort port)) continue;
+            if (!main.low[tap.cell] || !level.isLoaded(tap.at) || !(level.getBlockEntity(tap.at) instanceof SteamPort port)) continue;
             Pool pool = main.pools.get(main.pool[tap.cell]);
             double taken = Math.min(pool.water, port.drainRoom());
             if (taken <= 0) continue;

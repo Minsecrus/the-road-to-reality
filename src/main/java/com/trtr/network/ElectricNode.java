@@ -35,6 +35,24 @@ public interface ElectricNode {
         return 0;
     }
 
+    /** 对地的绝缘电阻，欧姆：绕组、电缆皮潮了老了就小。无穷大是不漏。 */
+    default double leakOhms() {
+        return Double.POSITIVE_INFINITY;
+    }
+
+    /** 接地极：它和大地之间的电阻，欧姆。别的设备不接地，是无穷大。 */
+    default double earthOhms() {
+        return Double.POSITIVE_INFINITY;
+    }
+
+    /**
+     * 经过这一段漏到地里去的电流，A：它自己漏的，和它往下那些设备漏的加起来。在 {@link #settled} 之前告诉它。
+     *
+     * @param earthOhms 这张网的接地电阻；没打接地极是无穷大，那就漏不出电流，只是外壳带着电
+     */
+    default void leaking(double amperes, double earthOhms) {
+    }
+
     /** 这一秒最多给得出多少，W。实际送出去的由 {@link #supplied} 告知。 */
     default double generationWatts() {
         return 0;

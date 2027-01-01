@@ -1,0 +1,156 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "trtr:block/bolter"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fitted": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_cloth"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_meal_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_meal_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "trtr:block/bolter",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fitted": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_cloth",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_meal_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_meal_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "trtr:block/bolter",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fitted": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_cloth",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_meal_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_meal_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "trtr:block/bolter",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fitted": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_cloth",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_meal_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/bolter_meal_2",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -41,7 +41,8 @@ import org.jetbrains.annotations.Nullable;
  * 平时不加：他只认阳极效应这个信号，所以一份氧化铝吃完才有下一份。</li>
  * <li><b>出槽</b>：阴极上攒下的产物到 {@value #TAP_MOL} mol 就出一次槽，连同阳极泥交回仓库。</li>
  * <li><b>巡线</b>：工位周围 {@value #ROUND} 格内，烧断的熔断器换熔丝；电堆、丹尼尔电池的锌快用完了补锌，
- * 丹尼尔电池添硫酸铜溶液（用乏了先拿空罐舀出一罐硫酸锌）、取下铜极上沉的铜；没灌酸的铅酸电池灌 30% 硫酸。</li>
+ * 丹尼尔电池添硫酸铜溶液（用乏了先拿空罐舀出一罐硫酸锌）、取下铜极上沉的铜；没灌酸的铅酸电池灌 30% 硫酸。
+ * 附近有绕组烧坏的机器时不换熔丝：换上也是当场再断，先喊人来重绕。</li>
  * <li><b>并网</b>：同步灯左右两边都有交流发电机在转、中间的闸刀拉开着，他守在闸刀旁，灯全暗的那一刻合上。
  * 两边频率一点不差，灯就永远不变，他去把没带负载的那台调速器拨一档。</li>
  * <li><b>电容器</b>：线上的电动机开了、停了，电容器组就该换档，换到剩下的无功最少那一档。</li>
@@ -117,7 +118,11 @@ public final class ElectricianJob extends Profession {
         }
         BlockPos fuse = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(),
                 (pos, state) -> level.getBlockEntity(pos) instanceof ConductorBlockEntity wire && wire.isFuse() && wire.isOpen());
-        if (fuse != null) {
+        // A winding that has broken down blows a new link the moment it is in: nothing to be done here but call for a rewind.
+        BlockPos burnt = fuse == null ? null : Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(), (pos, state) ->
+                level.getBlockEntity(pos) instanceof com.trtr.electric.ElectricEndpoint device && device.electricNode() instanceof com.trtr.electric.Insulated machine && !machine.skin().sound());
+        if (burnt != null) report(worker, level, "message.trtr.electrician_burnt_out");
+        if (fuse != null && burnt == null) {
             if (worker.carried(FUSE_LINK) > 0) {
                 settled(worker);
                 return new Task(fuse, 40, () -> Hands.click(worker, level, fuse, FUSE_LINK));

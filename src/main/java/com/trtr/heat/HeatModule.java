@@ -117,6 +117,7 @@ public final class HeatModule {
     private static double cooled(net.minecraft.world.level.Level level, java.util.List<net.minecraft.core.BlockPos> pipes, double departK, double milliBuckets) {
         double wattsPerK = 0;
         for (net.minecraft.core.BlockPos pos : pipes) {
+            if (!level.isLoaded(pos)) continue;
             var state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof com.trtr.fluid.PipeBlock pipe)) continue;
             wattsPerK += pipe.gravityOnly() ? com.trtr.process.PipeHeat.OPEN_TROUGH

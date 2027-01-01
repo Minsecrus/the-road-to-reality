@@ -408,6 +408,9 @@ public final class SteamDevices {
         private static final double WATTS_PER_K = 60;
         private boolean open = true;
         private double watts, got, given;
+        /** 屋里的空气和墙慢慢才热起来；散多少热按这么多秒匀开，屋子和暖气片才不会一秒冷一秒热地打架。 */
+        private static final double SMOOTH_SECONDS = 20;
+        private double steady;
 
         public Radiator(BlockPos pos, BlockState state) {
             super(HeatModule.RADIATOR_ENTITY.get(), pos, state);
@@ -462,12 +465,13 @@ public final class SteamDevices {
             watts = got;
             given += got;
             got = 0;
+            steady += (watts - steady) / SMOOTH_SECONDS;
             hot(watts > WATTS_PER_K * 15);
         }
 
         @Override
         public double watts() {
-            return watts;
+            return steady;
         }
 
         @Override

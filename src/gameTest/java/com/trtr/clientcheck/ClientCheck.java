@@ -748,6 +748,19 @@ public final class ClientCheck {
         planTurning(plan);
         plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
 
+        // 田里看得出的毛病（docs/020“看得见”）：真的耕地上种着熟麦子，每样毛病一块、好的一块；一头壮牛、一头瘦牛。俯拍一张。
+        plan.add(onServer("lay out the fields", ClientCheck::layFields));
+        plan.add(waitTicks(30));
+        plan.add(onServer("camera over the fields", server -> camera(server, 9.5, floorY + 11, 9.0, 180, 58)));
+        plan.add(waitTicks(15));
+        plan.addAll(shot("life_fields.png", "world", "life", array("trtr field looks on farmland sown with ripe wheat, west to east: "
+                + String.join(", ", FIELD_PLOTS) + "; behind them a cow in good flesh (west) and a thin one (east)."
+                + " Drowned needs a swamp and chilled a cold biome, so those two are not staged here.")));
+        plan.add(onServer("clear the fields", server -> {
+            clearStage(server.overworld());
+            camera(server, 8, floorY + 6, 12, 180, 40);
+        }));
+
         // 物品表
         for (var entry : itemsByModule.entrySet()) {
             List<Cell> all = entry.getValue();
@@ -952,6 +965,56 @@ public final class ClientCheck {
             if (index == 3) model.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(com.trtr.arms.ArmsModule.SHIELD.get()));
             level.addEntity(model);
             index++;
+        }
+    }
+
+    /** 摆拍的几块田，从西往东。 */
+    private static final String[] FIELD_PLOTS = {"healthy", "short of nitrogen (yellow)", "short of phosphorus (purple)",
+            "short of potassium (scorched edges)", "too acid (stunted)", "too alkaline (veined)", "salted, with a salt crust",
+            "wheat after wheat (sparse, blighted)", "over-fertilised (a fertiliser crust on the soil)", "in a closed glass box (mould)"};
+
+    /** 一排耕地，每块隔一格；土壤账按各样毛病写好，麦子种熟，马上算一遍样子送出去。 */
+    private static void layFields(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        clearStage(level);
+        var holds = com.trtr.process.SoilRules.HOLDS;
+        com.trtr.process.SoilRules.Soil good = com.trtr.process.SoilRules.Soil.filled(90, 90, 90, 6.5);
+        com.trtr.process.SoilRules.Soil[] soils = {
+                good,
+                com.trtr.process.SoilRules.Soil.filled(5, 90, 90, 6.5),
+                com.trtr.process.SoilRules.Soil.filled(90, 4, 90, 6.5),
+                com.trtr.process.SoilRules.Soil.filled(90, 90, 4, 6.5),
+                good.withPh(4.6),
+                good.withPh(8.7),
+                good.withSalt(12 * com.trtr.process.SoilRules.SALT_PER_DS),
+                good.sickFor("cereal", 1),
+                good.with(new com.trtr.process.Nutrients(holds.n() * 1.6, holds.p() * 1.6, holds.k() * 1.6)),
+                good};
+        for (int i = 0; i < soils.length; i++) {
+            BlockPos farmland = new BlockPos(i * 2, floorY + 1, 4);
+            level.setBlock(farmland, Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7), PLACE_FLAGS);
+            level.setBlock(farmland.above(), ((net.minecraft.world.level.block.CropBlock) Blocks.WHEAT).getStateForAge(7), PLACE_FLAGS);
+            if (i == soils.length - 1) {
+                // A box of glass shut tight over the last plot: the leaves breathe it damp.
+                for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    level.setBlock(farmland.above().relative(side), Blocks.GLASS.defaultBlockState(), PLACE_FLAGS);
+                }
+                level.setBlock(farmland.above(2), Blocks.GLASS.defaultBlockState(), PLACE_FLAGS);
+            }
+            com.trtr.life.Soils.set(level, farmland, soils[i]);
+        }
+        for (int i = 0; i < soils.length; i++) com.trtr.life.FieldLooks.showNow(level, new BlockPos(i * 2, floorY + 1, 4));
+        double[] flesh = {1, 0.2};
+        for (int i = 0; i < flesh.length; i++) {
+            var cow = net.minecraft.world.entity.EntityType.COW.create(level);
+            if (cow == null) throw new IllegalStateException("cow could not be created");
+            cow.setNoAi(true);
+            cow.setPersistenceRequired();
+            cow.moveTo(5.5 + i * 7, floorY + 1, 1.5, 90, 0);
+            cow.setYHeadRot(90);
+            cow.setYBodyRot(90);
+            level.addFreshEntity(cow);
+            com.trtr.life.Husbandry.setCondition(cow, flesh[i]);
         }
     }
 
@@ -1634,7 +1697,7 @@ public final class ClientCheck {
                     controller.settings(com.trtr.measure.Quantity.TEMPERATURE, 1300, 20, 60, 10, false);
                     for (int second = 0; second < 200; second++) controller.settled(
                             new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
-                    com.trtr.control.ControlPayloads.open(player, controller);
+                    com.trtr.control.ControlMenu.open(player, controller);
                 }
                 if (level.getBlockEntity(at) instanceof com.trtr.control.SequencerBlockEntity sequencer) {
                     sequencer.setQuantity(com.trtr.measure.Quantity.TEMPERATURE);
@@ -1645,7 +1708,7 @@ public final class ClientCheck {
                             new com.trtr.control.Program.Step(0b010, com.trtr.process.ControlRules.Test.BELOW, 1000, 0)))
                             .on(new ItemStack(com.trtr.control.ControlModule.PROGRAM_CARD.get())));
                     sequencer.settled(new com.trtr.network.ElectricSettlement.Result(400, 40, 0, 0, 1), 1, 1);
-                    com.trtr.control.ControlPayloads.open(player, sequencer);
+                    com.trtr.control.ControlMenu.open(player, sequencer);
                 }
             }));
             plan.add(waitTicks(40));
@@ -1673,23 +1736,61 @@ public final class ClientCheck {
                         furnace.stepSecond();
                         recorder.settled(new com.trtr.network.ElectricSettlement.Result(400, 8, 0, 0, 1), 1, 1);
                     }
-                    com.trtr.control.ControlPayloads.open(player, recorder);
+                    com.trtr.control.ControlMenu.open(player, recorder);
                 }
                 if (level.getBlockEntity(at) instanceof com.trtr.control.SenderBlockEntity head) {
                     head.dial(com.trtr.measure.Quantity.ENERGY, 3);
                     head.second();
-                    com.trtr.control.ControlPayloads.open(player, head);
+                    com.trtr.control.ControlMenu.open(player, head);
                 }
             }));
             plan.add(waitTicks(40));
             plan.addAll(shot(plate ? "screen_transmitter.png" : "screen_recorder.png", "screen", "control",
-                    array(plate ? "PlainScreen of a transmitter with the longest scale there is" : "RecorderScreen: a furnace heated and let go")));
+                    array(plate ? "HeadScreen of a transmitter with the longest scale there is" : "RecorderScreen: a furnace heated and let go")));
             plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
         }
+        planWall(plan);
         plan.add(act("lay one chart over another", () -> com.trtr.control.client.ControlClient.read(strip(1, false), strip(2, true))));
         plan.add(waitTicks(10));
         plan.addAll(shot("screen_chart.png", "screen", "control", array("ChartScreen, yesterday's good shift in red behind today's")));
         plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
+    }
+
+    /** 控制屏：表头点开的样子，和出过一次事以后的事件记录仪。 */
+    private static void planWall(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        for (boolean events : new boolean[] {false, true}) {
+            plan.add(onServer(events ? "open an event recorder after a trip" : "open a panel meter", server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos at = player.blockPosition().above(3);
+                var level = player.serverLevel();
+                var wall = new java.util.ArrayList<com.trtr.electric.ElectricBlockEntity>();
+                net.minecraft.world.level.block.Block[] panels = {com.trtr.control.ControlModule.EVENT_RECORDER.get(), com.trtr.control.ControlModule.WALL_METER.get(),
+                        com.trtr.control.ControlModule.WALL_LAMP.get(), com.trtr.control.ControlModule.WALL_LAMP.get()};
+                for (int k = 0; k < panels.length; k++) {
+                    level.setBlock(at.south(k), panels[k].defaultBlockState().setValue(com.trtr.control.WallBlock.FACING, net.minecraft.core.Direction.EAST), 3);
+                    wall.add((com.trtr.electric.ElectricBlockEntity) level.getBlockEntity(at.south(k)));
+                }
+                com.trtr.control.WallMeterBlockEntity meter = (com.trtr.control.WallMeterBlockEntity) wall.get(1);
+                meter.settings(com.trtr.measure.Quantity.LEVEL, 0);
+                meter.limits(0.3, 0.85);
+                level.setBlock(at.south().west(), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.LARGE_BARREL).defaultBlockState(), 3);
+                com.trtr.fluid.VesselBlockEntity tank = (com.trtr.fluid.VesselBlockEntity) level.getBlockEntity(at.south().west());
+                tank.fill(com.trtr.chem.Solution.water(0.7 * tank.freeMb()));
+                com.trtr.control.EventRecorderBlockEntity recorder = (com.trtr.control.EventRecorderBlockEntity) wall.get(0);
+                for (int second = 0; second < 8; second++) for (var panel : wall) panel.settled(new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
+                if (events) {
+                    level.setBlock(at.south(2).west(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+                    tank.drain(0.6 * tank.volumeMb());
+                    for (int second = 0; second < 8; second++) for (var panel : wall) panel.settled(new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
+                }
+                com.trtr.control.ControlMenu.open(player, events ? recorder : meter);
+            }));
+            plan.add(waitTicks(40));
+            plan.addAll(shot(events ? "screen_events.png" : "screen_wall_meter.png", "screen", "control",
+                    array(events ? "EventsScreen: a lamp went first, the level after it" : "MeterScreen with both alarm pointers set")));
+            plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
+        }
     }
 
     private static com.trtr.control.Chart strip(int day, boolean good) {

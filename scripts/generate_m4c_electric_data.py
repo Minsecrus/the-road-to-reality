@@ -20,7 +20,7 @@ BLOCKS = ['overhead_wire', 'busbar', 'knife_switch', 'fuse_box', 'ammeter', 'vol
           'air_filled_lamp', 'mercury_vacuum_pump']
 CARRIES = {'overhead_wire': ['trtr:composition'], 'busbar': ['trtr:composition'],
            'lead_acid_battery': ['trtr:cell_contents'], 'daniell_cell': ['trtr:cell_contents'],
-           'dynamo': ['trtr:winding', 'trtr:core_loss'], 'electric_motor': ['trtr:winding', 'trtr:core_loss']}
+           'dynamo': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state'], 'electric_motor': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state']}
 ITEMS = ['anode_slime', 'raw_porcelain_insulator', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
          'graphite_electrode', 'filament_pack', 'carbon_filament']
 
@@ -150,7 +150,7 @@ t = {
  'item.trtr.draw_plate': ('拉丝板', 'Draw Plate'), 'item.trtr.fuse_link': ('熔丝', 'Fuse Link'),
  'item.trtr.green_electrode': ('生电极', 'Green Electrode'), 'item.trtr.graphite_electrode': ('石墨电极', 'Graphite Electrode'),
  'message.trtr.switch_open': ('开关拉开', 'Switch open'), 'message.trtr.switch_closed': ('开关合上', 'Switch closed'),
- 'message.trtr.fuse_blown': ('熔丝烧断了，换一根', 'The fuse has blown; fit a new link'),
+ 'message.trtr.fuse_blown': ('熔丝烧断了，换一根（%s A）', 'The fuse has blown; fit a new link (%s A)'),
  'message.trtr.fuse_ok': ('熔丝好着，额定 %s A', 'The link is whole, rated %s A'), 'message.trtr.fuse_replaced': ('换上了新熔丝', 'New fuse link fitted'),
  'message.trtr.ammeter': ('%s A', '%s A'), 'message.trtr.voltmeter': ('%s V', '%s V'),
  'message.trtr.cell_full': ('装不下了', 'No room for more'),
@@ -180,7 +180,7 @@ t = {
  'tooltip.trtr.overhead_wire': ('裸线，带电时别碰；每段最多 100 A', 'Bare wire: do not touch when live; 100 A at most'),
  'tooltip.trtr.busbar': ('电阻是同材料导线的 1/20，最多 2000 A', 'A twentieth of the wire\'s resistance; 2000 A at most'),
  'tooltip.trtr.knife_switch': ('空手右键开合', 'Right-click to open or close'),
- 'tooltip.trtr.fuse_box': ('超过 60 A 就断，保住导线', 'Blows above 60 A and saves the wire'),
+ 'tooltip.trtr.fuse_box': ('超过熔丝的额定电流就断。装 60 A 的护得住导线；蹲下空手换一种熔丝，总路上的要比支路的大一倍半以上。顶上有一对触点，断了就合上', 'Blows above the rating of its link. One of 60 A saves the wire; sneak-use with an empty hand fits another, and the one on the main must be more than half as large again as those on the branches. A contact on top closes when it has blown'),
  'tooltip.trtr.ammeter': ('串在线路上，右键读电流；带在身上，电机和导线的状态里也读得到', 'Put it in the line and use it to read the current; carried, it reads wires and machines as you look at them'),
  'tooltip.trtr.voltmeter': ('接在线上，右键读电压；带在身上，电机和导线的状态里也读得到', 'Join it to the line and use it to read the voltage; carried, it reads wires and machines as you look at them'),
  'tooltip.trtr.voltaic_pile': ('加锌片；10 W，很快极化', 'Feed it zinc; 10 W, polarises quickly'),

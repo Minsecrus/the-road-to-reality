@@ -19,10 +19,11 @@ public final class Warmth {
     public static double dryingBeside(Level level, BlockPos pos) {
         // A radiator beside the rack or under it: the same warm air, off waste steam.
         for (Direction side : Direction.values()) {
-            if (side != Direction.UP && level.getBlockEntity(pos.relative(side)) instanceof SteamDevices.Radiator radiator && radiator.watts() > DRIES_W) return BESIDE;
+            if (side != Direction.UP && level.isLoaded(pos.relative(side)) && level.getBlockEntity(pos.relative(side)) instanceof SteamDevices.Radiator radiator && radiator.watts() > DRIES_W) return BESIDE;
         }
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos at = pos.relative(side);
+            if (!level.isLoaded(at)) continue;
             BlockState state = level.getBlockState(at);
             while (state.is(KilnBlockEntity.CHIMNEY)) state = level.getBlockState(at = at.below());
             if (level.getBlockEntity(at) instanceof FurnaceBlockEntity furnace && furnace.furnace().exhaustK() > HOT_K) return BESIDE;

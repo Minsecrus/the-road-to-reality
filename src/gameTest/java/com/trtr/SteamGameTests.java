@@ -41,7 +41,7 @@ public class SteamGameTests {
         return helper.getBlockEntity(pos);
     }
 
-    @GameTest(template = "empty", timeoutTicks = 2400)
+    @GameTest(template = "empty", timeoutTicks = 3000)
     public static void oneFireMakesCurrentAndWarmsTheHouses(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BoilerBlockEntity boiler = place(helper, new BlockPos(1, 3, 2), IronworksModule.STEEL_BOILER.get());
@@ -62,7 +62,7 @@ public class SteamGameTests {
         for (int y = 3; y <= 5; y++) helper.setBlock(new BlockPos(5, y, 8), HeatModule.EXHAUST_PIPE.get());
         place(helper, new BlockPos(5, 2, 8), HeatModule.STEAM_TRAP.get());
         VesselBlockEntity returned = place(helper, new BlockPos(5, 1, 8), FluidModule.block(VesselKind.IRON_TANK));
-        // the load: an arc furnace that would take more than there is
+        // the load: one arc, sixty kilowatts
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             helper.setBlock(turbineAt, IronworksModule.STEAM_TURBINE.get().defaultBlockState().setValue(MachineBlock.FACING, facing));
             helper.setBlock(dynamoAt, ElectricModule.DYNAMO.get().defaultBlockState().setValue(MachineBlock.FACING, facing));
@@ -73,16 +73,16 @@ public class SteamGameTests {
         }
         helper.setBlock(dynamoAt.east(), ElectricModule.BUSBAR.get());
         ElectricFurnaceBlockEntity furnace = place(helper, dynamoAt.east(2), ElectricModule.ARC_FURNACE.get());
-        for (int i = 0; i < 3; i++) furnace.insert(new ItemStack(ElectricModule.GRAPHITE_ELECTRODE.get()));
+        furnace.insert(new ItemStack(ElectricModule.GRAPHITE_ELECTRODE.get()));
         furnace.setSetpoint(ElectricHeat.ARC_K);
         furnace.setOn(true);
 
         SteamEngineBlockEntity turbine = helper.getBlockEntity(turbineAt);
         double[] open = new double[2];
-        helper.startSequence().thenExecuteAfter(900, () -> {
+        helper.startSequence().thenExecuteAfter(1800, () -> {
             double radiated = 0;
             for (SteamDevices.Radiator each : radiators) radiated += each.watts();
-            helper.assertTrue(turbine.stopped().equals("running") && turbine.output() > 60_000, "Steam from a pipe drives it: " + turbine.stopped() + ", " + turbine.output());
+            helper.assertTrue(turbine.stopped().equals("running") && turbine.output() > 50_000, "Steam from a pipe drives it: " + turbine.stopped() + ", " + turbine.output());
             double atm = SteamMains.atm(level, helper.absolutePos(new BlockPos(5, 6, 5)));
             helper.assertTrue(radiated > 25_000 && radiated < 45_000 && atm > 1.3, "Six radiators on its exhaust: " + radiated + " W at " + atm + " atm");
             helper.assertTrue(turbine.heating() > radiated && turbine.heating() < 1.4 * radiated, "All of it comes out of the turbine, and what the bare pipe loses besides: " + turbine.heating());

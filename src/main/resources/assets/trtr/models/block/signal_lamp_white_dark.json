@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/control/wall_side",
+    "boiler_plate": "trtr:block/fire/boiler_plate",
+    "wall_side": "trtr:block/control/wall_side",
+    "wall_lamp": "trtr:block/control/wall_lamp",
+    "lens_white": "trtr:block/control/lens_white"
+  },
+  "elements": [
+    {"from": [0, 0, 0.5], "to": [16, 16, 16], "faces": {"north": {"texture": "#boiler_plate"}, "south": {"texture": "#wall_side", "cullface": "south"}, "east": {"texture": "#wall_side", "cullface": "east"}, "west": {"texture": "#wall_side", "cullface": "west"}, "up": {"texture": "#wall_side", "cullface": "up"}, "down": {"texture": "#wall_side", "cullface": "down"}}},
+    {"from": [0.25, 0.25, 0], "to": [15.75, 15.75, 0.5], "faces": {"north": {"texture": "#wall_lamp", "uv": [0, 0, 16, 16], "cullface": "north"}, "east": {"texture": "#wall_side"}, "west": {"texture": "#wall_side"}, "up": {"texture": "#wall_side"}, "down": {"texture": "#wall_side"}}},
+    {"from": [6.55, 6, -1.5], "to": [9.45, 13, 0.25], "faces": {"north": {"texture": "#lens_white", "uv": [4.686, 0, 11.314, 16]}, "up": {"texture": "#lens_white", "uv": [6.55, 14.25, 9.45, 16]}, "down": {"texture": "#lens_white", "uv": [6.55, 14.25, 9.45, 16]}}},
+    {"from": [4.5, 8.05, -1.48], "to": [11.5, 10.95, 0.23], "faces": {"north": {"texture": "#lens_white", "uv": [0, 4.686, 16, 11.314]}, "east": {"texture": "#lens_white", "uv": [14.29, 5.05, 16, 7.95]}, "west": {"texture": "#lens_white", "uv": [14.29, 5.05, 16, 7.95]}}},
+    {"from": [6.55, 6, -1.46], "to": [9.45, 13, 0.21], "rotation": {"origin": [8, 9.5, -0.625], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#lens_white", "uv": [4.686, 0, 11.314, 16]}, "up": {"texture": "#lens_white", "uv": [6.55, 14.33, 9.45, 16]}, "down": {"texture": "#lens_white", "uv": [6.55, 14.33, 9.45, 16]}}},
+    {"from": [4.5, 8.05, -1.44], "to": [11.5, 10.95, 0.19], "rotation": {"origin": [8, 9.5, -0.625], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#lens_white", "uv": [0, 4.686, 16, 11.314]}, "east": {"texture": "#lens_white", "uv": [14.37, 5.05, 16, 7.95]}, "west": {"texture": "#lens_white", "uv": [14.37, 5.05, 16, 7.95]}}}
+  ]
+}

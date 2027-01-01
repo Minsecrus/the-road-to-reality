@@ -342,7 +342,7 @@ final class MidRigs {
             rig.set(1, 0, 1, "quern");
             rig.set(3, 0, 1, "brick_oven[facing=north]");
             rig.use(2, 3, 0, 1, "firewood", NORTH);
-            rig.use(4, 3, 0, 1, "flour", NORTH);
+            rig.use(3, 0, 1, rig.stack("flour", 12), NORTH); // three measures to a loaf: four loaves of dough in one go
             rig.campfire(5, 0, 1);
             rig.set(5, 1, 1, "clay_pot");
             rig.set(7, 0, 1, "meat_rack");

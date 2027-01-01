@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/control/leak_core",
+    "current_relay": "trtr:block/current_relay",
+    "relay_coil": "trtr:block/relay_coil",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [1, 0, 3], "to": [15, 2, 14], "faces": {"north": {"texture": "#current_relay"}, "south": {"texture": "#current_relay"}, "east": {"texture": "#current_relay"}, "west": {"texture": "#current_relay"}, "up": {"texture": "#current_relay"}, "down": {"texture": "#current_relay", "cullface": "down"}}},
+    {"from": [2, 2, 11], "to": [14, 14, 13.5], "faces": {"north": {"texture": "#current_relay"}, "south": {"texture": "#current_relay"}, "east": {"texture": "#current_relay"}, "west": {"texture": "#current_relay"}, "up": {"texture": "#current_relay"}, "down": {"texture": "#current_relay"}}},
+    {"from": [5.722, 2.5, 4.5], "to": [10.278, 4.25, 11], "faces": {"north": {"texture": "#relay_coil"}, "south": {"texture": "#relay_coil"}, "up": {"texture": "#relay_coil"}, "down": {"texture": "#relay_coil"}}},
+    {"from": [5.722, 11.75, 4.5], "to": [10.278, 13.5, 11], "faces": {"north": {"texture": "#relay_coil"}, "south": {"texture": "#relay_coil"}, "up": {"texture": "#relay_coil"}, "down": {"texture": "#relay_coil"}}},
+    {"from": [2.5, 5.722, 4.5], "to": [4.25, 10.278, 11], "faces": {"north": {"texture": "#relay_coil"}, "south": {"texture": "#relay_coil"}, "east": {"texture": "#relay_coil"}, "west": {"texture": "#relay_coil"}}},
+    {"from": [11.75, 5.722, 4.5], "to": [13.5, 10.278, 11], "faces": {"north": {"texture": "#relay_coil"}, "south": {"texture": "#relay_coil"}, "east": {"texture": "#relay_coil"}, "west": {"texture": "#relay_coil"}}},
+    {"from": [5.722, 2.5, 4.52], "to": [10.278, 4.25, 10.98], "rotation": {"origin": [8, 8, 7.75], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#relay_coil"}, "south": {"texture": "#relay_coil"}, "up": {"texture": "#relay_coil"}, "down": {"texture": "#relay_coil"}}},
+    {"from": [5.722, 11.75, 4.52], "to": [10.278, 13.5, 10.98], "rotation": {"origin": [8, 8, 7.75], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#relay_coil"}, "south": {"texture": "#relay_coil"}, "up": {"texture": "#relay_coil"}, "down": {"texture": "#relay_coil"}}},
+    {"from": [2.5, 5.722, 4.52], "to": [4.25, 10.278, 10.98], "rotation": {"origin": [8, 8, 7.75], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#relay_coil"}, "south": {"texture": "#relay_coil"}, "east": {"texture": "#relay_coil"}, "west": {"texture": "#relay_coil"}}},
+    {"from": [11.75, 5.722, 4.52], "to": [13.5, 10.278, 10.98], "rotation": {"origin": [8, 8, 7.75], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#relay_coil"}, "south": {"texture": "#relay_coil"}, "east": {"texture": "#relay_coil"}, "west": {"texture": "#relay_coil"}}},
+    {"from": [6.5, 7.4, 2], "to": [7.5, 8.6, 11], "faces": {"north": {"texture": "#trim", "uv": [0, 4, 1, 5.2]}, "east": {"texture": "#trim", "uv": [0, 4, 4, 5.2]}, "west": {"texture": "#trim", "uv": [0, 4, 4, 5.2]}, "up": {"texture": "#trim", "uv": [0, 4, 1, 8]}, "down": {"texture": "#trim", "uv": [0, 4, 1, 8]}}},
+    {"from": [8.5, 7.4, 2], "to": [9.5, 8.6, 11], "faces": {"north": {"texture": "#trim", "uv": [0, 4, 1, 5.2]}, "east": {"texture": "#trim", "uv": [0, 4, 4, 5.2]}, "west": {"texture": "#trim", "uv": [0, 4, 4, 5.2]}, "up": {"texture": "#trim", "uv": [0, 4, 1, 8]}, "down": {"texture": "#trim", "uv": [0, 4, 1, 8]}}},
+    {"from": [3, 13.25, 9], "to": [13, 14.25, 12], "faces": {"north": {"texture": "#trim", "uv": [0, 8, 4, 9]}, "south": {"texture": "#trim", "uv": [0, 8, 4, 9]}, "east": {"texture": "#trim", "uv": [0, 8, 3, 9]}, "west": {"texture": "#trim", "uv": [0, 8, 3, 9]}, "up": {"texture": "#trim", "uv": [0, 8, 4, 11]}, "down": {"texture": "#trim", "uv": [0, 8, 4, 11]}}}
+  ]
+}
