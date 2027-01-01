@@ -10,6 +10,7 @@ import com.trtr.process.Nutrients;
 import com.trtr.process.SoilRules;
 import com.trtr.process.SoilRules.Needs;
 import com.trtr.process.SoilRules.Soil;
+import com.trtr.process.Strain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,6 +37,7 @@ import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.CropGrowEvent;
 
 /**
  * 土壤肥力接到世界里的地方（docs/020 第三节）：收获按产量系数折算，拿走多少扣多少，种子带着养分落土，
@@ -53,8 +55,27 @@ public final class SoilEvents {
 
     /** 这株作物现在收获能有几成。 */
     public static double yieldFactor(Level level, BlockPos cropPos) {
-        return SoilRules.yieldFactor(Soils.get(level, cropPos.below()), needsOf(level.getBlockState(cropPos)))
+        Soil soil = Soils.get(level, cropPos.below());
+        return SoilRules.yieldFactor(soil, needsOf(level.getBlockState(cropPos)).of(Strain.parse(soil.strain())))
                 * Soils.yieldMultiplier(level, cropPos.below());
+    }
+
+    /** 沼泽地的水就在脚下，不挖沟，根沤着，只剩这么多。水稻不怕。 */
+    private static final double SODDEN = 0.5;
+
+    static double soddenFactor(Level level, BlockPos farmland, BlockState crop) {
+        if (crop.is(LifeGaps.RICE_CROP.get()) || !level.getBiome(farmland).is(net.neoforged.neoforge.common.Tags.Biomes.IS_SWAMP)) return 1;
+        return new Drains(level).outlet(farmland) == null ? SODDEN : 1;
+    }
+
+    /** 这粒种子是什么品种。寻常的种子没有这一项。 */
+    public static Strain strainOf(ItemStack seed) {
+        return Strain.parse(seed.getOrDefault(LifeModule.STRAIN.get(), ""));
+    }
+
+    private static ItemStack ofStrain(ItemStack seed, Strain strain) {
+        if (!strain.common()) seed.set(LifeModule.STRAIN.get(), strain.code());
+        return seed;
     }
 
     /** 一次收获落在哪块土上、按哪种作物结算、熟了没有。 */
@@ -124,17 +145,24 @@ public final class SoilEvents {
         if (plot == null) return drops;
         Soil soil = Soils.get(level, plot.ground());
         if (!plot.ripe()) {
-            Soils.set(level, plot.ground(), soil.with(soil.store().minus(PlantFood.ofAll(drops)).positive()));
+            Soils.set(level, plot.ground(), soil.with(soil.store().minus(PlantFood.ofAll(drops)).positive()).sownWith(Strain.COMMON));
+            Strain strain = Strain.parse(soil.strain());
+            if (!strain.common()) for (ItemStack stack : drops) if (isSeedOf(level, pos, state, stack)) ofStrain(stack, strain);
             return drops;
         }
-        double factor = SoilRules.yieldFactor(soil, plot.needs()) * Soils.yieldMultiplier(level, plot.ground());
+        Strain strain = state.getBlock() instanceof CropBlock ? Strain.parse(soil.strain()) : Strain.COMMON;
+        Needs needs = plot.needs().of(strain);
+        double grown = SoilRules.yieldFactor(soil, needs) * Soils.yieldMultiplier(level, plot.ground());
+        double factor = grown * strain.bears();
         Item seed = state.getBlock() instanceof CropBlock crop ? crop.getCloneItemStack(level, pos, state).getItem() : Items.AIR;
         List<ItemStack> kept = reaped(drops, seed, state.is(Blocks.SUGAR_CANE), factor, level.random::nextDouble);
         // 庄稼要的总是比带走的多，平常够；零头进位进出来的、时运多掉出来的，以地里除了那一粒种子真还有的为限。
         Nutrients one = drops.stream().anyMatch(stack -> stack.is(seed)) ? PlantFood.of(new ItemStack(seed)) : Nutrients.NONE;
-        double share = SoilRules.affords(soil.with(soil.store().minus(one).positive()), plot.needs(), PlantFood.ofAll(kept).minus(one).positive());
+        double share = SoilRules.affords(soil.with(soil.store().minus(one).positive()), needs, PlantFood.ofAll(kept).minus(one).positive());
         if (share < 1) kept = reaped(kept, seed, state.is(Blocks.SUGAR_CANE), share, () -> 1);
-        Soils.set(level, plot.ground(), SoilRules.harvest(soil, plot.needs(), PlantFood.ofAll(kept), factor));
+        FieldStake.record(level, plot.ground(), state, kept, grown);
+        Soils.set(level, plot.ground(), SoilRules.harvest(soil, needs, PlantFood.ofAll(kept), grown).sownWith(Strain.COMMON));
+        for (ItemStack stack : kept) if (stack.is(seed)) ofStrain(stack, strain);
         return kept;
     }
 
@@ -181,15 +209,77 @@ public final class SoilEvents {
 
     @SubscribeEvent
     public static void onPlanted(BlockEvent.EntityPlaceEvent event) {
-        if (event.getLevel() instanceof ServerLevel level) sown(level, event.getPos());
+        if (!(event.getLevel() instanceof ServerLevel level) || !isCrop(event.getPlacedBlock())) return;
+        // The event hands over the block, not the seed: it is still in the hand of whoever planted it.
+        ItemStack seed = ItemStack.EMPTY;
+        if (event.getEntity() instanceof net.minecraft.world.entity.LivingEntity planter) {
+            for (InteractionHand hand : InteractionHand.values()) {
+                if (seed.isEmpty() && isSeedOf(level, event.getPos(), event.getPlacedBlock(), planter.getItemInHand(hand))) seed = planter.getItemInHand(hand);
+            }
+        }
+        sown(level, event.getPos(), seed, event.getEntity() instanceof Player);
     }
 
-    /** pos 刚种上东西：种子里的养分回到地里。居民和机器种的也要说一声。 */
-    public static void sown(ServerLevel level, BlockPos pos) {
+    private static boolean isSeedOf(ServerLevel level, BlockPos pos, BlockState crop, ItemStack stack) {
+        return !stack.isEmpty() && stack.is(crop.getBlock().getCloneItemStack(level, pos, crop).getItem());
+    }
+
+    /**
+     * pos 刚种上 seed：种子里的养分回到地里，长出来的是它的品种。居民和机器种的也要说一声。
+     *
+     * @param watched 亲手种、亲手收的田里，偶尔有一株和邻居不一样，留得下来；居民和机器混着收，不挑
+     */
+    public static void sown(ServerLevel level, BlockPos pos, ItemStack seed, boolean watched) {
         BlockState crop = level.getBlockState(pos);
-        if (isCrop(crop) && level.getBlockState(pos.below()).is(Blocks.FARMLAND)) {
-            Soils.add(level, pos.below(), PlantFood.dose(crop.getBlock().getCloneItemStack(level, pos, crop)));
+        BlockPos ground = pos.below();
+        if (!isCrop(crop) || !level.getBlockState(ground).is(Blocks.FARMLAND) || !Soils.enabled(level)) return;
+        ItemStack one = crop.getBlock().getCloneItemStack(level, pos, crop);
+        Strain strain = crop.getBlock() instanceof CropBlock ? strainOf(seed) : Strain.COMMON;
+        if (watched && crop.getBlock() instanceof CropBlock) strain = strain.sprout(level.random.nextDouble(), level.random.nextDouble());
+        Soils.set(level, ground, SoilRules.apply(Soils.get(level, ground), PlantFood.dose(one)).sownWith(strain));
+    }
+
+    public static void sown(ServerLevel level, BlockPos pos, ItemStack seed) {
+        sown(level, pos, seed, false);
+    }
+
+    /** 同上，种的是寻常的种子。 */
+    public static void sown(ServerLevel level, BlockPos pos) {
+        sown(level, pos, ItemStack.EMPTY, false);
+    }
+
+    /** 这个品种长什么样：叶上挂蜡粉的耐盐，苗贴着地长的耐寒，抽穗早的早熟，秆矮穗大的多产。寻常的返回 null。 */
+    public static net.minecraft.network.chat.MutableComponent describe(Strain strain) {
+        if (strain.common()) return null;
+        var text = net.minecraft.network.chat.Component.empty();
+        for (Strain.Trait trait : Strain.Trait.values()) {
+            if (strain.of(trait) == 0) continue;
+            if (!text.getSiblings().isEmpty()) text.append(net.minecraft.network.chat.Component.translatable("describe.trtr.separator"));
+            text.append(net.minecraft.network.chat.Component.translatable("strain.trtr." + trait.name().toLowerCase(java.util.Locale.ROOT)));
+            if (strain.of(trait) > 1) text.append(" ×" + strain.of(trait));
         }
+        return text;
+    }
+
+    /** 冷了长得慢，冷到头就不长；早熟的品种、暖和的地方快一点。 */
+    @SubscribeEvent
+    public static void onGrow(CropGrowEvent.Pre event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !isCrop(event.getState()) || !Soils.enabled(level)) return;
+        if (level.random.nextDouble() >= pace(level, event.getPos(), event.getState())) event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
+    }
+
+    @SubscribeEvent
+    public static void onGrown(CropGrowEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !Soils.enabled(level)) return;
+        BlockState grown = level.getBlockState(event.getPos());
+        if (!(grown.getBlock() instanceof CropBlock crop) || crop.isMaxAge(grown)) return;
+        if (level.random.nextDouble() < pace(level, event.getPos(), grown) - 1) level.setBlock(event.getPos(), crop.getStateForAge(crop.getAge(grown) + 1), 2);
+    }
+
+    /** 这一株此刻长得多快，平原上寻常的品种是 1。 */
+    static double pace(ServerLevel level, BlockPos pos, BlockState crop) {
+        Strain strain = crop.getBlock() instanceof CropBlock ? Strain.parse(Soils.get(level, pos.below()).strain()) : Strain.COMMON;
+        return SoilRules.warmthFactor(com.trtr.fluid.Atmosphere.dailyK(level, pos), needsOf(crop).of(strain)) * strain.hurries();
     }
 
     /** 骨粉对耕地上的作物不再催熟，改为给土壤补磷。 */
@@ -222,6 +312,19 @@ public final class SoilEvents {
         if (!Soils.enabled(level) || !player.getAbilities().mayBuild || !level.mayInteract(player, pos)) return;
         BlockState state = level.getBlockState(pos);
 
+        if (held.getItem() instanceof LifeItems.SickleItem sickle && (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS))) {
+            // 拿镰刀割草：一下一片，留着茬
+            if (level instanceof ServerLevel server) {
+                ItemStack hay = Pasture.mow(server, state.is(Blocks.GRASS_BLOCK) ? pos : pos.below(), sickle.radius());
+                if (hay.isEmpty()) return;
+                cancel(event);
+                com.trtr.crafting.KnappingMenu.give(player, hay);
+                held.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(event.getHand()));
+                player.swing(event.getHand(), true);
+                server.playSound(null, pos, SoundEvents.GRASS_BREAK, SoundSource.BLOCKS, 1.0F, 0.9F);
+            }
+            return;
+        }
         if (held.is(Items.TORCH) && LifeEvents.isBrush(state) && isSoil(level.getBlockState(pos.below()))) {
             // 刀耕火种
             cancel(event);

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:hay_bale"
+    }
+  ],
+  "result": {
+    "id": "trtr:plant_fiber",
+    "count": 9
+  }
+}

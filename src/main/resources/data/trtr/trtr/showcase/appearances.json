@@ -3468,11 +3468,8 @@
   ],
   "trtr:manure_pen": [
     "trtr:manure_pen[fill=0,fodder=true]",
-    "trtr:manure_pen[fill=0,fodder=false]",
     "trtr:manure_pen[fill=1,fodder=true]",
-    "trtr:manure_pen[fill=1,fodder=false]",
-    "trtr:manure_pen[fill=2,fodder=true]",
-    "trtr:manure_pen[fill=2,fodder=false]"
+    "trtr:manure_pen[fill=2,fodder=true]"
   ],
   "trtr:marble": [
     "trtr:marble"

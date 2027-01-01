@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "trtr:block/hay_bale_damp_side",
+    "end": "trtr:block/hay_bale_damp_end"
+  }
+}

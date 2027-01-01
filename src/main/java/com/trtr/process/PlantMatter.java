@@ -60,6 +60,8 @@ public final class PlantMatter {
         put("trtr:cotton_fiber", 0.05, 0.93, 0.2, 0.03, 0.5);
         put("trtr:rubber_root", 0.1, 0.25, 0.4, 0.07, 0.6);
         put("minecraft:hay_block", 2.43, 0.87, 1.9, 0.35, 0.4); // 九件小麦捆成的
+        put("trtr:hay_bale", 0.9, 0.87, 0.7, 0.08, 1.1); // 九件割来的草捆成的
+        put("trtr:mouldy_hay", 0.9, 0.87, 0.7, 0.08, 1.1); // 霉掉的是牲口肯吃的那部分，养分还在
         // 粪土：粪在 DUNG，这里是别的
         put("trtr:compost", 0.5, 0.5, 1.4, 0.19, 1.2);
         put("trtr:guano", 0.15, 0.8, 9, 4, 1.5);
