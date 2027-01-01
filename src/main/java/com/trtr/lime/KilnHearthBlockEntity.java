@@ -62,10 +62,16 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     }
 
     private static boolean columnCharge(ItemStack stack) {
-        return LimeModule.stoneOf(stack) != null || stack.is(net.minecraft.world.item.Items.CHARCOAL);
+        return LimeModule.stoneOf(stack) != null || columnFuel(stack) != null;
     }
 
-    /** 往料柱顶上码一件。不是石灰岩、木炭，或者料柱满了，返回 false。 */
+    /** 能和石头一层层码在一起的燃料：木炭、煤、焦炭。木柴太长，只进火膛。不是燃料返回 null。 */
+    private static FurnaceFuel columnFuel(ItemStack stack) {
+        FurnaceFuel fuel = fuelOf(stack);
+        return fuel == FurnaceFuel.FIREWOOD ? null : fuel;
+    }
+
+    /** 往料柱顶上码一件。不是石灰岩、炭，或者料柱满了，返回 false。 */
     public boolean chargeColumn(ItemStack one) {
         if (!columnCharge(one) || column.size() >= columnCapacity()) {
             return false;
@@ -112,8 +118,9 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
                 (before, after) -> KilnRecipes.notifyFired(level, worldPosition, before, after));
         // The fire reaches for the nearest charcoal as soon as it wants some; what lies right above it falls in by itself.
         for (int index = 0; index < column.size() && (columnTier(index) == 0 || furnace.fuelCount() == 0); index++) {
-            if (!column.get(index).is(net.minecraft.world.item.Items.CHARCOAL)) continue;
-            if (!furnace.addFuel(FurnaceFuel.CHARCOAL, params())) break;
+            FurnaceFuel fuel = columnFuel(column.get(index));
+            if (fuel == null) continue;
+            if (!furnace.addFuel(fuel, params())) break;
             takeFromColumn(index--);
         }
         while (!column.isEmpty() && drawnCount() < DRAWN_LIMIT && !columnCharge(column.getFirst())) {
@@ -133,7 +140,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     /** 扔进窑口的、窑口上架着的漏斗里的石灰岩和木炭收进料柱；漏斗每次一件，按层次来。 */
     private void collectThrown() {
         MasonryScan current = scan();
-        if (level == null || current == null || !current.valid() || column.size() >= columnCapacity()) {
+        if (level == null || current == null || !current.valid()) {
             return;
         }
         int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE,
@@ -155,6 +162,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
                 }
             }
         }
+        if (column.size() >= columnCapacity()) return;
         // 内膛本身，加上窑口上方一格：扔在窑外的东西不收。
         net.minecraft.world.phys.AABB shaft = new net.minecraft.world.phys.AABB(x0, y0, z0, x1 + 1, y1 + 2, z1 + 1);
         for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, shaft,
@@ -175,23 +183,20 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     @Override
     public boolean insertItem(ItemStack one, boolean simulate) {
-        if (!columnCharge(one) || column.size() >= columnCapacity() || !layered(one)) {
-            return false;
+        if (!columnCharge(one)) return false;
+        int stones = 0;
+        for (ItemStack each : column) if (columnFuel(each) == null) stones++;
+        int room = columnCapacity(), wanted = stones * LimeRules.CHARCOAL_PER_STONE;
+        FurnaceFuel fuel = columnFuel(one);
+        // Stone never takes the places that the charcoal to burn it needs, however long the kiln takes to get hot: a
+        // hopper used to fill the column with stone while the charcoal in it went to warm the kiln, and then the fire died.
+        if (fuel == null) {
+            return stones < Math.max(1, room / (1 + LimeRules.CHARCOAL_PER_STONE)) && column.size() < room && (simulate || chargeColumn(one));
         }
-        return simulate || chargeColumn(one);
-    }
-
-    /**
-     * A hopper charges the column the way the kiln is meant to be charged: charcoal as long as there is less of it in the
-     * column and the hearth than the stones in there need, stone otherwise. Without this a hopper emptied its first slot
-     * into the column, all stone and nothing to burn it with, or heaped its charcoal into the hearth.
-     */
-    private boolean layered(ItemStack one) {
-        int charcoal = furnace.fuelCount(), stones = 0;
-        for (ItemStack each : column) {
-            if (each.is(net.minecraft.world.item.Items.CHARCOAL)) charcoal++; else stones++;
-        }
-        return one.is(net.minecraft.world.item.Items.CHARCOAL) == (charcoal < LimeRules.CHARCOAL_PER_STONE * stones);
+        if (column.size() - stones + furnace.fuelCount() >= Math.max(1, wanted)) return false;
+        if (column.size() < room) return simulate || chargeColumn(one);
+        // A column that somebody has thrown full of stone: the charcoal goes down between the stones to the hearth.
+        return simulate || addFuel(fuel);
     }
 
     @Override
@@ -296,8 +301,9 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
                 LimeModule.saltFumes(level, worldPosition, before.getCount());
             }
         });
-        collectThrown();
         if (!column.isEmpty()) descend();
+        transformed();
+        collectThrown();
         while (furnace.burntCount(FurnaceFuel.FIREWOOD) >= LimeRules.FIREWOOD_PER_ASH) {
             furnace.takeBurnt(FurnaceFuel.FIREWOOD, LimeRules.FIREWOOD_PER_ASH);
             ash++;

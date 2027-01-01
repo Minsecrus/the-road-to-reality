@@ -604,12 +604,14 @@ final class ProgressionSmoke {
         }
         KilnHearthBlockEntity kiln = helper.getBlockEntity(LIME_KILN);
         check(kiln.scan().valid() && kiln.slots() == 9, "A three-high brick shaft: " + kiln.scan().failure());
-        check(use(LIME_KILN, new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 12)).isEmpty(), "Limestone goes into the kiln");
-        for (int i = 0; i < 3; i++) check(use(LIME_KILN, charcoal()).isEmpty(), "The lime kiln burns the heap's charcoal");
+        for (int i = 0; i < 6; i++) check(use(LIME_KILN, charcoal()).isEmpty(), "The lime kiln burns the heap's charcoal");
         use(LIME_KILN, torch);
         helper.assertBlockProperty(LIME_KILN, FurnaceCoreBlock.LIT, true);
-        for (int second = 0; second < 900 && (second % 10 > 0 || kiln.trial(com.trtr.process.FurnaceFuel.CHARCOAL).state() != com.trtr.process.FurnaceTrial.State.IDLE); second++) {
-            while (kiln.fuelCount() < 2) check(use(LIME_KILN, charcoal()).isEmpty(), "More of it as it burns down");
+        // Stone and charcoal go in at the mouth, two pieces of charcoal to a stone, as the column goes down.
+        ItemStack stone = new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 12), coal = new ItemStack(Items.CHARCOAL);
+        for (int second = 0; second < 3600 && kiln.drawnCount() < 12; second++) {
+            if (!stone.isEmpty() && kiln.insertItem(stone.copyWithCount(1), false)) stone.shrink(1);
+            else if (kiln.insertItem(coal, true)) kiln.insertItem(charcoal(), false);
             kiln.stepSecond();
             Pacing.seconds(1);
         }
@@ -1007,6 +1009,7 @@ final class ProgressionSmoke {
         ItemStack shaft = ItemStack.EMPTY;
         for (Item product : cut) {
             check(use(lathePos, screw).isEmpty(), "The screw is fitted");
+            if (product == IronworksModule.STEEL_SHAFT.get()) lathe.choose(product);
             check(use(lathePos, steelBars.removeFirst()).isEmpty() && lathe.demandWatts() == 500, "A converter bar on the screw lathe");
             run(lathe);
             use(lathePos, ItemStack.EMPTY);
@@ -1017,7 +1020,7 @@ final class ProgressionSmoke {
         run(grinder);
         use(grinderPos, ItemStack.EMPTY);
         bearing = need(IronworksModule.BEARING.get(), "The grinder makes a bearing");
-        check(bearing.is(IronworksModule.precisionTag(4)), "A precision-4 part");
+        check(com.trtr.fit.Parts.size(bearing).form() <= 10, "Ground true to a hundredth of a millimetre: " + com.trtr.fit.Parts.size(bearing));
     }
 
     // ---- stage 8: the dynamo, built round that bearing with the crucible's copper, refines the crude copper

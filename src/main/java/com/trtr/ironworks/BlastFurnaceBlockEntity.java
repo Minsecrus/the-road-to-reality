@@ -71,8 +71,8 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
     private Mixture slag = Mixture.empty(Heat.AMBIENT_K);
     private boolean lit;
     private boolean frozen;
-    private int blowIn;
-    private int chill;
+    /** 炉缸热透过，开始出铁了。 */
+    private boolean blown;
     private double hearthK = Heat.AMBIENT_K;
     private double blastRatio;
     private double blastK = Heat.AMBIENT_K;
@@ -312,8 +312,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
             return false;
         }
         lit = true;
-        blowIn = 0;
-        chill = 0;
+        blown = false;
         syncLit();
         setChanged();
         return true;
@@ -329,7 +328,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
     }
 
     public boolean blownIn() {
-        return lit && blowIn >= BlastFurnaceRules.BLOW_IN_SECONDS;
+        return lit && blown;
     }
 
     @Override
@@ -382,17 +381,60 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         return null;
     }
 
-    /** 炉子靠鼓风机和上料机撑着：整座厂停在那里，它也停着。 */
-    @Override
-    protected boolean burnsAlone() {
-        return false;
+    /** 炉缸的热容，J/K：最下面那一圈砖，加上存着的铁水和渣。铁水越多，停风越耐得住。 */
+    private double hearthCapacity() {
+        return params().bodyJoulesPerK() * BlastFurnaceRules.HEARTH_COURSES / Math.max(1, height()) + iron.heatCapacity() + slag.heatCapacity();
+    }
+
+    private void hearth(double watts, double flow, double flowK, double lossWattsPerK) {
+        hearthK = BlastFurnaceRules.hearthStep(hearthK, hearthCapacity(), watts, flow, flowK, lossWattsPerK, ambientK());
+    }
+
+    /** 风口前烧掉 carbon mol 的碳；没有碳可烧，风就只是把炉缸吹凉。 */
+    private void burnAtTuyere(double carbon, double ratio) {
+        if (carbon > 1e-9) {
+            hearth(carbon * BlastFurnaceRules.tuyereJoules(blastK), carbon * BlastFurnaceRules.tuyereGasJoulesPerK(), Heat.AMBIENT_K, BlastFurnaceRules.HEARTH_LOSS_W_PER_K);
+        } else {
+            hearth(0, BlastFurnaceRules.blastOxygen(blastK, ratio) * BlastFurnaceRules.AIR_PER_O2 * BlastFurnaceRules.AIR_CP * 1000, blastK, BlastFurnaceRules.HEARTH_LOSS_W_PER_K);
+        }
+    }
+
+    /**
+     * 烘炉：烧的是炉底那几层焦，所以开炉要先垫底焦。这时炉料还没热，矿还原不了：焦先烧没了的那一层，剩下的矿落进上面几层，
+     * 往后每一层的焦都摊薄了。
+     */
+    private void blowingIn(double ratio) {
+        double wanted = 2 * BlastFurnaceRules.blastOxygen(blastK, ratio), burnt = 0;
+        while (burnt < wanted - 1e-9 && !column.isEmpty()) {
+            Burden bottom = column.getFirst();
+            double carbon = bottom.coke().amountOf(TRTRSubstances.CARBON), taken = Math.min(carbon, wanted - burnt);
+            burnt += taken;
+            Mixture ash = bottom.coke().filter(substance -> substance != TRTRSubstances.CARBON);
+            double share = carbon <= 1e-9 ? 1 : taken / carbon;
+            slag = slag.plusAll(ash.scaled(share).filter(IronProperties::isSlag));
+            Burden rest = new Burden(bottom.ore(), bottom.coke().scaled(1 - share), bottom.flux());
+            if (share < 1 - 1e-9) {
+                column.set(0, rest);
+                break;
+            }
+            column.removeFirst();
+            for (int i = 0; i < column.size(); i++) column.set(i, column.get(i).plus(rest.scaled(1.0 / column.size())));
+            if (column.isEmpty() && !rest.all().isEmpty()) {
+                column.add(rest);
+                break;
+            }
+        }
+        burnAtTuyere(burnt, ratio);
+        if (burnt > 0) topGas(Mixture.of(BlastFurnaceRules.TOP_K, TRTRSubstances.CARBON_MONOXIDE, burnt));
+        blown = hearthK >= BlastFurnaceRules.PIG_MELT_K;
     }
 
     @Override
     protected void process() {
         if (level == null) return;
         if (!lit) {
-            hearthK += (Atmosphere.ambientK(level, worldPosition) - hearthK) * 0.03;
+            // blown out: the tuyeres and the tap hole stand open, and a draught goes through
+            hearth(0, FurnaceParams.HEARTH_AIR_MOL * com.trtr.process.Combustion.AIR_J_PER_K, ambientK(), BlastFurnaceRules.HEARTH_LOSS_W_PER_K);
             stoveGas = 0;
             return;
         }
@@ -401,45 +443,36 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
             return;
         }
         double ratio = currentBlast();
-        if (blowIn < BlastFurnaceRules.BLOW_IN_SECONDS) {
-            // drying and heating the lining: the fire needs blast but makes no iron yet
-            if (ratio > 0) blowIn++;
-            hearthK += (BlastFurnaceRules.PIG_MELT_K - hearthK) * 0.05;
+        if (!blown) {
+            if (ratio > 0) blowingIn(ratio); else hearth(0, 0, 0, BlastFurnaceRules.HEARTH_LOSS_W_PER_K);
             return;
         }
-        if (column.isEmpty() || ratio <= 0) {
-            last = BlastFurnaceRules.solve(Burden.empty(), blastK, height(), 0);
-            if (++chill >= BlastFurnaceRules.CHILL_SECONDS * 5) {
-                freeze();
-            }
-            hearthK += (BlastFurnaceRules.PIG_MELT_K - hearthK) * 0.02;
+        if (hearthK < BlastFurnaceRules.FREEZE_K) {
+            freeze();
             return;
         }
-        if (slag.totalMoles() >= HEARTH_SLAG_MOL) {
+        if (column.isEmpty() || ratio <= 0 || slag.totalMoles() >= HEARTH_SLAG_MOL) {
+            // Off the blast, or slag up to the tuyeres that lets no blast in: it lives on the heat it has. Blown with
+            // nothing to burn it is only cooled.
             last = BlastFurnaceRules.solve(Burden.empty(), blastK, height(), 0);
-            return; // slag up to the tuyeres: no blast gets in until it is run off
+            if (column.isEmpty() && ratio > 0) burnAtTuyere(0, ratio); else hearth(0, 0, 0, BlastFurnaceRules.HEARTH_LOSS_W_PER_K);
+            stoveGas = 0;
+            return;
         }
         Burden bottom = column.getFirst();
         Result result = BlastFurnaceRules.solve(bottom, blastK, height(), ratio);
         last = result;
-        switch (result.state()) {
-            case FROZEN -> {
-                freeze();
-                return;
-            }
-            case IDLE -> {
-                burnBlank(bottom, ratio);
-                return;
-            }
-            case COLD -> {
-                if (++chill >= BlastFurnaceRules.CHILL_SECONDS) {
-                    freeze();
-                    return;
-                }
-            }
-            default -> chill = Math.max(0, chill - 1);
+        if (result.state() == BlastFurnaceRules.State.FROZEN) {
+            freeze();
+            return;
         }
-        hearthK += (result.hearthK() - hearthK) * 0.1;
+        if (result.state() == BlastFurnaceRules.State.IDLE || result.fraction() <= 0) {
+            burnBlank(bottom, ratio);
+            return;
+        }
+        // What runs through the hearth brings it to the heat the balance gives; a burden short of coke takes the rest out of it.
+        double flow = (result.hotMetal().heatCapacity() + result.slag().heatCapacity()) + com.trtr.process.Combustion.gasJoulesPerK(result.topGas());
+        hearth(Math.min(0, result.heatKW()) * 1000, flow, result.hearthK(), 0);
         if (result.fraction() > 0) {
             double fraction = Math.min(1, result.fraction());
             double scale = fraction / result.fraction();
@@ -473,7 +506,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         double carbon = bottom.coke().amountOf(TRTRSubstances.CARBON);
         if (carbon <= 1e-9) {
             // nothing that burns in front of the tuyeres: the hearth goes cold
-            if (++chill >= BlastFurnaceRules.CHILL_SECONDS) freeze();
+            burnAtTuyere(0, ratio);
             if (BlastFurnaceRules.ironMol(bottom.all()) <= 1e-9) {
                 slag = slag.plusAll(bottom.all().filter(substance -> substance.phaseAt(2000) != com.trtr.chem.Substance.Phase.GAS));
                 column.removeFirst();
@@ -482,6 +515,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         }
         double burnt = 2 * BlastFurnaceRules.blastOxygen(blastK, ratio);
         double fraction = Math.min(1, burnt / carbon);
+        burnAtTuyere(carbon * fraction, ratio);
         Mixture rest = bottom.all().filter(substance -> substance != TRTRSubstances.CARBON).scaled(fraction);
         slag = slag.plusAll(rest.filter(IronProperties::isSlag));
         topGas(Mixture.of(BlastFurnaceRules.TOP_K, TRTRSubstances.CARBON_MONOXIDE, carbon * fraction));
@@ -530,8 +564,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
     /** 停炉：火灭了，要重新烘炉。 */
     public void blowOut() {
         lit = false;
-        blowIn = 0;
-        chill = 0;
+        blown = false;
         if (level != null && bell != null && level.getBlockState(bell).getBlock() instanceof FurnacePartBlock) {
             level.setBlock(bell, level.getBlockState(bell).setValue(FurnacePartBlock.LIT, false), 3);
         }
@@ -688,7 +721,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         if (!ready()) return "unbuilt";
         if (frozen) return "frozen";
         if (!lit) return "out";
-        if (blowIn < BlastFurnaceRules.BLOW_IN_SECONDS) return "blowing_in";
+        if (!blown) return "blowing_in";
         if (currentBlast() <= 0) return "no_blast";
         if (slag.totalMoles() >= HEARTH_SLAG_MOL) return "slag_bound";
         return last.state() == State.COLD ? "cold" : last.state() == State.RUNNING ? "running" : "no_burden";
@@ -748,8 +781,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         tag.put("hearth_slag", MixtureNbt.write(slag));
         tag.putBoolean("blast_lit", lit);
         tag.putBoolean("frozen", frozen);
-        tag.putInt("blow_in", blowIn);
-        tag.putInt("chill", chill);
+        tag.putBoolean("blown", blown);
         tag.putDouble("hearth_k", hearthK);
     }
 
@@ -767,8 +799,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         slag = MixtureNbt.read(tag.getCompound("hearth_slag"));
         lit = tag.getBoolean("blast_lit");
         frozen = tag.getBoolean("frozen");
-        blowIn = tag.getInt("blow_in");
-        chill = tag.getInt("chill");
+        blown = tag.contains("blow_in") ? tag.getInt("blow_in") >= 120 : tag.getBoolean("blown"); // saved when blowing in was a count of seconds
         hearthK = tag.contains("hearth_k") ? tag.getDouble("hearth_k") : Heat.AMBIENT_K;
     }
 }

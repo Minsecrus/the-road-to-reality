@@ -172,11 +172,6 @@ tag('block', 'chimney', ['trtr:silica_bricks', 'trtr:dolomite_bricks'])
 tag('block', 'furnace_opening', ['trtr:blast_tuyere', 'trtr:iron_tap_hole', 'trtr:slag_notch', 'trtr:charging_bell'])
 # a gas offtake beside the bell lies over the throat; gas pipes and flues let into a furnace count as openings
 tag('block', 'furnace_opening', ['trtr:gas_pipe', 'trtr:flue'])
-PRECISION = {1: ['turned_bushing', 'crude_lead_screw'], 2: ['bored_cylinder', 'lead_screw'],
-             3: ['precision_lead_screw', 'steel_shaft', 'cut_gear', 'machined_frame'], 4: ['bearing', 'valve_gear']}
-for level in PRECISION:
-    # precision/n holds every part of precision n or better
-    tag('item', f'precision/{level}', [f'trtr:{name}' for grade in PRECISION if grade >= level for name in PRECISION[grade]])
 tag('item', 'materials/pig_iron', ['trtr:pig_iron', 'trtr:spiegeleisen'])
 tag('item', 'materials/coke', ['trtr:coke'])
 tag('item', 'materials/pitch', ['trtr:coal_tar_pitch'])
@@ -242,12 +237,12 @@ for name in ['safety_valve', 'pressure_gauge', 'water_gauge']:
 recipe('copper_boiler', ['CCC', 'C C', 'CGC'], {'C': COPPER, 'G': 'fire_grate'}, 'fire_grate')
 recipe('iron_boiler', ['PPP', 'P P', 'PGP'], {'P': PLATE, 'G': 'fire_grate'}, 'fire_grate')
 recipe('steel_boiler', ['PIP', 'PIP', 'PGP'], {'P': PLATE, 'I': PIPE, 'G': 'fire_grate'}, 'fire_grate')
-recipe('atmospheric_engine', ['P', 'C', 'F'], {'P': PLANKS, 'C': 'rough_cylinder', 'F': 'machine_frame'}, 'rough_cylinder')
-recipe('watt_engine', ['PK', 'BF'], {'P': PLANKS, 'K': 'condenser', 'B': 'bored_cylinder', 'F': 'machine_frame'},
+recipe('atmospheric_engine', ['P', 'C', 'F'], {'P': PLANKS, 'C': '#trtr:cylinders', 'F': 'machine_frame'}, 'rough_cylinder')
+recipe('watt_engine', ['PK', 'BF'], {'P': PLANKS, 'K': 'condenser', 'B': '#trtr:cylinders', 'F': 'machine_frame'},
        'bored_cylinder')
-recipe('high_pressure_engine', ['SG', 'BF'], {'S': 'steel_shaft', 'G': 'cut_gear', 'B': 'bored_cylinder',
+recipe('high_pressure_engine', ['SG', 'BF'], {'S': 'steel_shaft', 'G': 'cut_gear', 'B': '#trtr:cylinders',
                                               'F': 'machined_frame'}, 'steel_shaft')
-recipe('compound_engine', ['BSB', 'GFG'], {'S': 'steel_shaft', 'G': 'cut_gear', 'B': 'bored_cylinder',
+recipe('compound_engine', ['BSB', 'GFG'], {'S': 'steel_shaft', 'G': 'cut_gear', 'B': '#trtr:cylinders',
                                            'F': 'machined_frame'}, 'steel_shaft')
 recipe('steam_turbine', ['BSB', 'VFV'], {'S': 'steel_shaft', 'V': 'valve_gear', 'B': 'bearing', 'F': 'machined_frame'},
        'bearing')
@@ -311,11 +306,11 @@ T.update({
     'tooltip.trtr.high_pressure_engine': ('30 kW，效率 8%；要铆接锅炉和飞轮', '30 kW at 8%; needs a riveted boiler and a flywheel'),
     'tooltip.trtr.compound_engine': ('60 kW，效率 12%；要水管锅炉和飞轮', '60 kW at 12%; needs a water-tube boiler and a flywheel'),
     'tooltip.trtr.steam_turbine': ('150 kW，效率 18%；只带发电机', '150 kW at 18%; drives generators only'),
-    'tooltip.trtr.treadle_lathe': ('空手踩踏板；精度 1', 'Work the treadle with an empty hand; precision 1'),
-    'tooltip.trtr.boring_mill': ('600 W；镗灰口铁气缸，精度 2', '600 W; bores grey-iron cylinders, precision 2'),
-    'tooltip.trtr.screw_lathe': ('500 W；装一根丝杠，出品精度是它加一，至多 3', '500 W; fit a lead screw: the work is one grade better, up to 3'),
-    'tooltip.trtr.planer': ('800 W；刨机架、铣齿轮，精度 3', '800 W; planes frames and cuts gears, precision 3'),
-    'tooltip.trtr.grinder': ('500 W；磨轴承和阀面，精度 4。装一份碳化硅当砂轮，磨得快三倍', '500 W; grinds bearings and valve faces, precision 4. Fit a lot of silicon carbide as the wheel and it grinds three times as fast'),
+    'tooltip.trtr.treadle_lathe': ('空手踩踏板。手拿着刀车，车不圆；装一根丝杠走刀就准得多', 'Work the treadle with an empty hand. A tool held in the hand turns nothing round; a lead screw to carry it is far truer'),
+    'tooltip.trtr.boring_mill': ('600 W；镗灰口铁气缸。装一根丝杠走刀，镗得更圆', '600 W; bores grey-iron cylinders. A lead screw to feed it bores them rounder'),
+    'tooltip.trtr.screw_lathe': ('500 W；要装一根丝杠走刀，丝杠越准，车出来的越准。潜行空手右键换一样活', '500 W; needs a lead screw to feed the tool, and the truer the screw the truer the work. Sneak with an empty hand to change the job'),
+    'tooltip.trtr.planer': ('800 W；刨机架、铣齿轮。装一根丝杠走刀更准', '800 W; planes frames and cuts gears, truer with a lead screw to feed it'),
+    'tooltip.trtr.grinder': ('500 W；磨轴承和阀面，车过、镗过的零件再磨一遍更准。装一份碳化硅当砂轮，磨得快三倍', '500 W; grinds bearings and valve faces, and finishes what was turned or bored. Fit a lot of silicon carbide as its wheel and it grinds three times as fast'),
     'tooltip.trtr.silica_bricks': ('耐温 2000 K，酸性炉衬', 'Rated 2000 K, acid lining'),
     'tooltip.trtr.dolomite_bricks': ('耐温 2100 K，碱性炉衬', 'Rated 2100 K, basic lining'),
     'tooltip.trtr.spiegeleisen': ('吹完的钢水里加它：回碳、脱氧', 'Added to blown steel: restores carbon, takes up oxygen'),
@@ -394,7 +389,6 @@ T.update({
     'message.trtr.boiler.feed_off': ('给水泵停着', 'feed pump idle'),
     'tooltip.trtr.centrifugal_governor': ('装在蒸汽机上：汽门跟着负荷走，不超速、不白耗汽', 'Fit it to a steam engine: the throttle follows the load, no racing and no wasted steam'),
     'tooltip.trtr.boiler_feed_pump': ('装在锅炉上，挨着水或装水的容器：水位低于一半自己补水（要有汽压）', 'Fit it to a boiler beside water or a vessel of water: it feeds when the level falls below half (needs steam pressure)'),
-    'message.trtr.machine_tool.status': ('精度 %s · 料 %s · 成品 %s · 进度 %s%%', 'Precision %s · stock %s · done %s · progress %s%%'),
 })
 # substances this module defines that show in gas-holder and vessel status lines (docs/035 section 4.2)
 T['substance.trtr.methane'] = ('甲烷', 'Methane')
@@ -422,9 +416,9 @@ T.update({
                                   'Use on a boiler to fit it: vents above 1.1 times the drum; without it the boiler bursts at 1.5'),
     'tooltip.trtr.pressure_gauge': ('对着锅炉右键装上，读得到汽压', 'Use on a boiler to fit it and read the pressure'),
     'tooltip.trtr.water_gauge': ('对着锅炉右键装上，读得到水位；烧干 30 秒锅炉就炸', 'Use on a boiler to fit it and read the water; thirty seconds dry and the boiler blows'),
-    'tooltip.trtr.crude_lead_screw': ('装进丝杠车床（精度 1），车铁条出丝杠', 'Fit it in the screw lathe (precision 1) to turn a bar into a lead screw'),
-    'tooltip.trtr.lead_screw': ('装进丝杠车床（精度 2），车铁条出精密丝杠；刨铣床也要它', 'Fit it in the screw lathe (precision 2) to turn a bar into a precision screw; the planer needs one too'),
-    'tooltip.trtr.precision_lead_screw': ('装进丝杠车床（精度 3），车铁条出钢轴', 'Fit it in the screw lathe (precision 3) to turn bars into steel shafts'),
+    'tooltip.trtr.crude_lead_screw': ('螺距有宽有窄。装在机床上走刀，比手摇的准得多', 'Its pitch wanders. Fitted to a machine tool it still feeds the cutter far truer than a hand can'),
+    'tooltip.trtr.lead_screw': ('装在机床上走刀。拿它车出来的丝杠比它自己还匀', 'Fit it to a machine tool to feed the cutter. The screws it cuts come out truer than itself'),
+    'tooltip.trtr.precision_lead_screw': ('螺距匀到百分之几毫米。装在机床上走刀，也是千分尺的芯子', 'Its pitch is even to a few hundredths of a millimetre. It feeds a machine tool, and is the heart of a micrometer'),
 })
 write('data/trtr/trtr/economy/gaps_ironworks.json', {'values': {'trtr:jaw_plate': {'0': 10.0, '8': 4.0}}})
 lang(T)

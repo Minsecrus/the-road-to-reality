@@ -17,7 +17,12 @@ public final class Bayer {
     public static final double DIGESTER_MAX_K = 430;
     /** 回转窑：驱动功率、燃料功率、热容、散热、每秒煅烧量。 */
     public static final double KILN_WATTS = 1000;
-    public static final double KILN_FUEL_KW = 30;
+    /** 一格大小的窑头，烧得和一格炉排一样旺。 */
+    public static final double KILN_FUEL_KW = 120;
+    /** 料从冷端进来，烟气先把它烘热，出窑时只剩一半的热。 */
+    public static final double KILN_GAS_HEAT_KEPT = 0.5;
+    /** 手烧的炉子都多送三成风。 */
+    public static final double KILN_EXCESS_AIR = 1.3;
     /** 一块木炭或焦炭 3.9 MJ（014 计量）。 */
     public static final double FUEL_PIECE_KJ = 3900;
     public static final double KILN_KJ_PER_K = 4;
@@ -51,22 +56,29 @@ public final class Bayer {
 
     /** 回转窑温度走一步：转着并烧着才升温。 */
     public static double kilnStep(double temperatureK, double ratio, boolean burning, double ambientK) {
-        double heat = burning ? KILN_FUEL_KW * Math.max(0, Math.min(1, ratio)) : 0;
-        return temperatureK + (heat - KILN_LOSS * (temperatureK - ambientK)) / KILN_KJ_PER_K;
+        double heat = burning ? KILN_FUEL_KW * Math.max(0, Math.min(1, ratio)) : 0, carbon = heat * 1000 / Combustion.joules(Mixture.of(Heat.AMBIENT_K, com.trtr.chem.TRTRSubstances.CARBON, 1));
+        double smoke = Combustion.gasJoulesPerK(Combustion.flueGas(Mixture.of(Heat.AMBIENT_K, com.trtr.chem.TRTRSubstances.CARBON, carbon), carbon / Combustion.OXYGEN_IN_AIR * KILN_EXCESS_AIR, 0)) / 1000;
+        return temperatureK + (heat - (KILN_LOSS + smoke * (1 - KILN_GAS_HEAT_KEPT)) * (temperatureK - ambientK)) / KILN_KJ_PER_K;
     }
 
-    public record Calcination(Mixture charge, Mixture product) {}
+    /** temperatureK 是煅烧吃掉热以后的窑温。 */
+    public record Calcination(Mixture charge, Mixture product, double temperatureK) {}
 
-    /** 一秒的煅烧：≥ 1300 K 时至多 1 mol × ratio 的氢氧化铝变成氧化铝，水汽散失。 */
+    /** 一份氢氧化铝从常温烘热、脱水，一共要吸多少热，kJ/mol（合每吨氧化铝四 GJ 上下，和真窑差不多）。 */
+    private static final double CALCINE_KJ = SynthesisReactions.ALUMINA_CALCINATION.absorbsJoules() / 2000
+            + SynthesisSubstances.GIBBSITE.heatCapacity(Heat.AMBIENT_K) * (SynthesisReactions.CALCINATION_K - Heat.AMBIENT_K) / 1000;
+
+    /** 一秒的煅烧：≥ 1300 K 时氢氧化铝变成氧化铝，水汽散失。转得快，料走得快，可是热只够多少就烧多少。 */
     public static Calcination calcine(Mixture charge, double temperatureK, double ratio) {
         double available = charge.amountOf(SynthesisSubstances.GIBBSITE);
         if (temperatureK < SynthesisReactions.CALCINATION_K || available <= 0 || ratio <= 0) {
-            return new Calcination(charge, Mixture.empty(Heat.AMBIENT_K));
+            return new Calcination(charge, Mixture.empty(Heat.AMBIENT_K), temperatureK);
         }
-        double burned = Math.min(available, KILN_MOL_PER_SECOND * Math.min(1, ratio));
+        double burned = Math.min(Math.min(available, KILN_MOL_PER_SECOND * Math.min(1, ratio)), (temperatureK - SynthesisReactions.CALCINATION_K) * KILN_KJ_PER_K / CALCINE_KJ);
+        if (burned <= 1e-9) return new Calcination(charge, Mixture.empty(Heat.AMBIENT_K), temperatureK);
         com.trtr.chem.ReactionLog.record(SynthesisReactions.ALUMINA_CALCINATION);
         return new Calcination(charge.plus(SynthesisSubstances.GIBBSITE, -burned),
-                Mixture.of(Heat.AMBIENT_K, SynthesisSubstances.ALUMINA, burned / 2));
+                Mixture.of(Heat.AMBIENT_K, SynthesisSubstances.ALUMINA, burned / 2), temperatureK - burned * CALCINE_KJ / KILN_KJ_PER_K);
     }
 
     private Bayer() {}

@@ -91,6 +91,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     protected void process() {
         WareFiring.soak(items, soak, furnace, KilnBlockEntity::tierOf, smothered(), KilnWares.RULES,
                 (before, after) -> KilnRecipes.notifyFired(level, worldPosition, before, after));
+        transformed();
     }
 
     /** 烧成了，可以取走。闷着烧的窑里，等着还原的矿还不算。 */

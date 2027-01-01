@@ -11,7 +11,7 @@
       "tag": "minecraft:planks"
     },
     "C": {
-      "item": "trtr:rough_cylinder"
+      "tag": "trtr:cylinders"
     },
     "F": {
       "item": "trtr:machine_frame"

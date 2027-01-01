@@ -260,6 +260,11 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return air == 1 ? here : here.toBuilder().damper(air).build();
     }
 
+    /** 炉里的东西自己变了样（坯烧成陶，石头烧成灰）：还是那么热，只是重量不同了，不当成新放进来的冷料。 */
+    protected void transformed() {
+        for (int tier = 0; tier < furnace.tiers(); tier++) furnace.recallWare(tier, ware(tier), furnace.temperature(tier));
+    }
+
     private void weigh(double coldK) {
         for (int tier = 0; tier < furnace.tiers(); tier++) furnace.setWare(tier, ware(tier), coldK);
     }
@@ -320,8 +325,8 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
 
     protected void syncLit() {
         if (level != null && getBlockState().hasProperty(BlockStateProperties.LIT)
-                && getBlockState().getValue(BlockStateProperties.LIT) != furnace.isLit()) {
-            level.setBlock(worldPosition, getBlockState().setValue(BlockStateProperties.LIT, furnace.isLit()), 3);
+                && getBlockState().getValue(BlockStateProperties.LIT) != isLit()) {
+            level.setBlock(worldPosition, getBlockState().setValue(BlockStateProperties.LIT, isLit()), 3);
         }
     }
 

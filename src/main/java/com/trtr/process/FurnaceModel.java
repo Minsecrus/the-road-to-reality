@@ -439,13 +439,9 @@ public final class FurnaceModel {
     public void step(FurnaceParams params, boolean open) {
         divide(params);
         double unforced = params.damper() <= 0 ? 0 : params.draughtMol() / params.damper();
-        double draught = params.draughtMol() * (params.powered() || !lit ? 1 : params.draughtKept(burning, temperature)), blast = params.blastAllowed() ? bag.release() : 0;
+        double draught = params.draughtMol() * (!lit ? 1 : params.draughtKept(burning, temperature)), blast = params.blastAllowed() ? bag.release() : 0;
         air = unforced <= 0 ? 0 : (draught + blast) / unforced;
-        if (params.powered()) {
-            burnPowered(params);
-        } else {
-            burn(params, draught, blast);
-        }
+        burn(params, draught, blast);
         // 4-5 chemistry and phase separation
         react(params, temperature, open, true);
         // 6 lining
@@ -515,15 +511,6 @@ public final class FurnaceModel {
         double conductance = gas + params.lossWattsPerK();
         temperature = Math.max(0, Math.min(solve(heat() + joules + conductance * ambient, conductance), Math.max(params.maxTargetK(), ambient)));
         flueGas = flueGas.atTemperature(upper.pass(gas, temperature, params.tierLossWattsPerK(), ambient));
-    }
-
-    /** 电炉：不进空气，炉温由电推向设定值；一秒用掉一份"燃料"。 */
-    private void burnPowered(FurnaceParams params) {
-        flueGas = Mixture.empty(temperature);
-        given = 0;
-        boolean on = lit && feed();
-        temperature = Heat.step(temperature, on ? Math.max(params.ambientK(), params.maxTargetK()) : params.ambientK());
-        if (on) finishPiece();
     }
 
     /** 第 4、5 步单独做一次：给定温度下进空气、反应到稳态、排走气体，温度由外面保着。算例和配方查看器用它看"这个温度下一秒会怎样"。 */

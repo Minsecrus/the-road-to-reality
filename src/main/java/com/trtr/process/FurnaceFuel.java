@@ -58,11 +58,6 @@ public final class FurnaceFuel {
         this.gasJoulesPerK = Combustion.gasJoulesPerK(flueGas);
     }
 
-    /** 不是燃料、只在炉窑模型里占个位置的热源（电）。 */
-    public static FurnaceFuel powered(String id) {
-        return register(new FurnaceFuel(id, Mixture.empty(Heat.AMBIENT_K), 1));
-    }
-
     private static Mixture of(com.trtr.chem.Substance substance, double mol) {
         return Mixture.of(Heat.AMBIENT_K, substance, mol);
     }

@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * CaF2 + H2SO4 → CaSO4 + 2HF，每秒至多 1 mol 萤石，氟化氢从出口那一面出去（接铅衬洗涤塔用水吸收）。
  * 有酸时料温停在 500 K，铅不会化。铅怕 78% 以上的浓硫酸，酸太浓甑会蚀穿。
  */
-public class LeadRetortBlockEntity extends SynthesisBlockEntity implements com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Filled {
+public class LeadRetortBlockEntity extends SynthesisBlockEntity implements com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Filled, com.trtr.heat.Away.Cools {
     public static final double CAPACITY_MB = 1000;
     public static final double CHARGE_MAX_K = 500;
     public static final double FLUORITE_MOL_PER_SECOND = 1;
@@ -234,5 +234,22 @@ public class LeadRetortBlockEntity extends SynthesisBlockEntity implements com.t
     @Override
     public double measuredCapacityMb() {
         return CAPACITY_MB;
+    }
+
+    // ---- 走远以后（heat.Away）
+
+    @Override
+    public double heldK() {
+        return solution.temperatureK();
+    }
+
+    @Override
+    public void holdK(double kelvin) {
+        solution = solution.atTemperature(kelvin);
+    }
+
+    @Override
+    public double restK() {
+        return solution.waterMb() > 0 ? com.trtr.fluid.Atmosphere.liquorK(level, worldPosition) : com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
     }
 }

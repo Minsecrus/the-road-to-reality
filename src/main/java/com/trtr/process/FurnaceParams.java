@@ -125,7 +125,6 @@ public final class FurnaceParams {
     /** 同上，鼓风每秒送进 blastMol 的空气。 */
     public double targetK(FurnaceFuel fuel, double blastMol) {
         if (fuel == null) return b.ambientK;
-        if (b.powered) return Math.max(b.ambientK, b.maxTargetK);
         double blast = b.blastAllowed ? blastMol : 0, air = draughtMol() + blast;
         if (air <= 0) return b.ambientK;
         double slipped = blast * (1 - fuel.blastShare()), pieces = (air - slipped) / fuel.airMol();
@@ -137,7 +136,7 @@ public final class FurnaceParams {
     /** 同上，火膛往上第 tier 层（0 是火膛那一层）。 */
     public double targetK(FurnaceFuel fuel, double blastMol, int tier) {
         double hearth = targetK(fuel, blastMol);
-        if (tier <= 0 || fuel == null || b.powered) return hearth;
+        if (tier <= 0 || fuel == null) return hearth;
         double blast = b.blastAllowed ? blastMol : 0, slipped = blast * (1 - fuel.blastShare());
         double gas = (draughtMol() + blast - slipped) / fuel.airMol() * fuel.gasJoulesPerK() + slipped * Combustion.AIR_J_PER_K;
         return b.ambientK + (hearth - b.ambientK) * Math.pow(gas / (gas + tierLossWattsPerK()), Math.min(tier, b.tiers - 1));
@@ -189,8 +188,6 @@ public final class FurnaceParams {
     public double bodyJoulesPerK() { return b.bodyJoulesPerK; }
     public boolean blastAllowed() { return b.blastAllowed; }
     public double maxTargetK() { return b.maxTargetK; }
-    /** 电炉：炉温由电按设定值管着，不烧东西。 */
-    public boolean powered() { return b.powered; }
     public double ratingK() { return b.ratingK; }
     public Cell.Lining lining() { return b.lining; }
     public double liningCapacity() { return b.liningCapacity; }
@@ -214,7 +211,6 @@ public final class FurnaceParams {
         private double airK = Double.NaN;
         private boolean blastAllowed;
         private double maxTargetK = Double.POSITIVE_INFINITY;
-        private boolean powered;
         private double ratingK = Double.POSITIVE_INFINITY;
         private Cell.Lining lining = Cell.Lining.NEUTRAL;
         private double liningCapacity = LINING_CAPACITY;
@@ -293,12 +289,6 @@ public final class FurnaceParams {
         public Builder maxTarget(double kelvin) {
             this.maxTargetK = kelvin;
             return this;
-        }
-
-        /** 电炉：炉温由电推向 kelvin。 */
-        public Builder powered(double kelvin) {
-            this.powered = true;
-            return maxTarget(kelvin);
         }
 
         public Builder lining(double ratingK, Cell.Lining lining) {

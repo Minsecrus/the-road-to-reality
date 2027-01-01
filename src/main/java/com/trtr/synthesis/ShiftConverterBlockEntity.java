@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 垫炉子则太热。炉里要有水：水汽化吸的热与变换放的热大致相抵。
  */
 public class ShiftConverterBlockEntity extends SynthesisBlockEntity
-        implements GasReceiver, CatalystBlock.Holder, com.trtr.fluid.LiquidPort, com.trtr.measure.Heated {
+        implements GasReceiver, CatalystBlock.Holder, com.trtr.fluid.LiquidPort, com.trtr.measure.Heated, com.trtr.heat.Away.Cools {
     public static final double MAX_WATER_MB = 4000;
     /** 每秒过炉的气体 mol。 */
     public static final double THROUGHPUT_MOL = 20;
@@ -185,5 +185,22 @@ public class ShiftConverterBlockEntity extends SynthesisBlockEntity
     @Override
     public double measuredK() {
         return temperature;
+    }
+
+    // ---- 走远以后（heat.Away）
+
+    @Override
+    public double heldK() {
+        return temperature;
+    }
+
+    @Override
+    public void holdK(double kelvin) {
+        temperature = kelvin;
+    }
+
+    @Override
+    public double keptEachSecond() {
+        return 1 - SynGas.REACTOR_LOSS / SynGas.REACTOR_KJ_PER_K;
     }
 }

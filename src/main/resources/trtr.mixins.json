@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractContainerMenuMixin",
+    "AssembledRecipeMixin",
     "CraftingMenuMixin",
     "InventoryMenuMixin",
     "MenuAccessor",
