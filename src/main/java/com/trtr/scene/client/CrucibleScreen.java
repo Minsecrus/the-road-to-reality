@@ -2,8 +2,6 @@ package com.trtr.scene.client;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 import com.trtr.TRTRItems;
 import com.trtr.block.Bellows;
@@ -13,24 +11,26 @@ import com.trtr.block.entity.CastingDies;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.block.entity.SmallFurnaceBlockEntity;
 import com.trtr.chem.Mixture;
-import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
+import com.trtr.life.Provisions;
 import com.trtr.process.CharcoalHeap;
+import com.trtr.process.ChargeLook;
 import com.trtr.process.Crucible;
 import com.trtr.process.CrucibleTrial;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceModel;
 import com.trtr.process.OreDressing;
 import com.trtr.process.Ores;
+import com.trtr.process.PourEstimate;
 import com.trtr.process.ProductForm;
 import com.trtr.scene.CrucibleMenu;
 import com.trtr.scene.CrucibleScene;
 import com.trtr.scene.CrucibleScene.Die;
-import com.trtr.scene.CrucibleScene.Kind;
 import com.trtr.scene.CrucibleScene.Stuff;
 import com.trtr.scene.Pal;
 import com.trtr.scene.SceneCanvas;
+import com.trtr.settler.SettlerModule;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -54,14 +54,13 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
     private static final long REPLAN = 350;
     /** 一份寻常的精矿：连它都装不进，就算装满了。 */
     private static final Mixture ONE_MORE = OreDressing.wash(Ores.malachite(Ores.Grade.MEDIUM));
-    /** 没有颜色可认的石头和铁的氧化物，都算脉石。 */
-    private static final Set<Substance> GANGUE = Set.of(TRTRSubstances.SILICA, TRTRSubstances.CALCIUM_SILICATE, TRTRSubstances.CALCIUM_OXIDE,
-            TRTRSubstances.CALCIUM_CARBONATE, TRTRSubstances.HEMATITE, TRTRSubstances.MAGNETITE, TRTRSubstances.KAOLINITE,
-            TRTRSubstances.METAKAOLIN, TRTRSubstances.MULLITE);
-    private static final double QUARTZ_CM3 = TRTRSubstances.SILICA.molarMass() / TRTRSubstances.SILICA.density();
+    /** 画一块合多少体积，cm³：一摩尔石英。 */
+    private static final double LUMP_CM3 = TRTRSubstances.SILICA.molarMass() / TRTRSubstances.SILICA.density();
 
     private CrucibleTrial.Plan plan;
-    private CrucibleTrial.Yield yield = new CrucibleTrial.Yield(0, 0);
+    private PourEstimate pour = PourEstimate.NOTHING;
+    /** 这锅料炼完是哪种金属的颜色。 */
+    private int[] metal = Pal.COPPER;
     private int planned = -1, seen = -1, fuel, refusals;
     private final int[] setting = new int[CastingDies.COUNT];
     private final long[] pouredAt = new long[CastingDies.COUNT];
@@ -104,7 +103,8 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
             planned = seen;
             plannedAt = now;
             plan = CrucibleTrial.plan(furnace().furnace(), CrucibleMenu.params(furnace()));
-            yield = furnace().cracked() ? new CrucibleTrial.Yield(0, 0) : CrucibleTrial.yield(furnace().furnace());
+            pour = furnace().cracked() ? PourEstimate.NOTHING : CrucibleTrial.pour(furnace().furnace());
+            metal = five(CrucibleTrial.finished(furnace().furnace()).metal());
         }
     }
 
@@ -125,8 +125,8 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         boolean molten = crucible.molten(kelvin) && !furnace.cracked();
         int room = molten || crucible.isEmpty() ? 0 : pieces(Crucible.reductantRoom(crucible.contents()));
         CrucibleScene.Pot pot = new CrucibleScene.Pot(menu.lidOpen(), furnace.cracked(), furnace.heatsLeft(),
-                crucible.contents().totalMoles() / Crucible.CAPACITY_MOL, charge(crucible), crucible.slag().totalMoles(),
-                crucible.metal().totalMoles(), crucible.melted(), molten, five(crucible.metal()),
+                crucible.contents().totalMoles() / Crucible.CAPACITY_MOL, charge(crucible, kelvin), crucible.slag().totalMoles(),
+                crucible.metal().totalMoles(), crucible.onceMolten(), molten, five(crucible.metal()),
                 !crucible.isEmpty() && !crucible.fits(ONE_MORE), room, now - askedAt < ASKED);
         CrucibleScene.Hearth hearth = new CrucibleScene.Hearth(furnace.isLit(), model.blastSeconds() > 0,
                 model.fuelCount(FurnaceFuel.CHARCOAL) + (model.burning() == FurnaceFuel.CHARCOAL ? 1 : 0),
@@ -172,21 +172,13 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         return (int) Math.round(mol / CharcoalHeap.CHARCOAL_PIECE_MOL);
     }
 
-    private static List<Stuff> charge(Crucible crucible) {
+    /** 认料、配色和世界里揭开盖看见的是同一份（{@link ChargeLook#parts}），这里只把体积换成块数。金属粒另画。 */
+    private static List<Stuff> charge(Crucible crucible, double kelvin) {
         List<Stuff> out = new ArrayList<>();
-        Mixture metal = crucible.metal();
-        for (Map.Entry<Substance, Double> entry : crucible.contents().asMap().entrySet()) {
-            Substance what = entry.getKey();
-            double mol = entry.getValue();
-            if (metal.contains(what)) continue;
-            if (what.equals(TRTRSubstances.CARBON)) out.add(new Stuff(Kind.CARBON, Pal.COAL, mol * 1.1));
-            else if (what.equals(TRTRSubstances.MALACHITE)) out.add(new Stuff(Kind.ORE, Pal.MALACHITE, mol * 3));
-            else if (what.equals(TRTRSubstances.COPPER_OXIDE) || what.equals(TRTRSubstances.CUPROUS_OXIDE)) out.add(new Stuff(Kind.BLACK, Pal.BLACK_ORE, mol * 1.6));
-            else if (GANGUE.contains(what)) out.add(new Stuff(Kind.GANGUE, Pal.GANGUE, mol));
-            else { // by volume, one lump to as much as a mole of quartz takes up
-                double volume = Double.isNaN(what.density()) ? 1.6 : what.molarMass() / what.density() / QUARTZ_CM3;
-                out.add(new Stuff(Kind.ORE, CrucibleScene.four(what.colorTint()), mol * Math.max(1.6, volume)));
-            }
+        for (ChargeLook.Part part : ChargeLook.parts(crucible, kelvin)) {
+            if (part.shape() == ChargeLook.Shape.BEAD) continue;
+            boolean coal = part.shape() == ChargeLook.Shape.COAL;
+            out.add(new Stuff(coal ? Pal.COAL : CrucibleScene.four(part.tint()), part.volume() / LUMP_CM3, coal, part.gangue()));
         }
         return out;
     }
@@ -206,10 +198,10 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         boolean preview = die.casting().isEmpty() && (aimed || flashed == index && now - flashedAt < FLASH || TRTRItems.CastShape.ofMold(candidate()) == shape);
         ItemStack worn = ghost ? offered : mold;
         Mixture cast = Compositions.of(die.casting());
-        int[] metal = die.casting().isEmpty() ? null : cast.isEmpty() ? CrucibleScene.five(0xe0ac45) : five(cast); // the one casting without a composition is the vanilla bell
+        int[] casting = die.casting().isEmpty() ? null : cast.isEmpty() ? CrucibleScene.five(0xe0ac45) : five(cast); // the one casting without a composition is the vanilla bell
         return new Die(shape.key(), !mold.isEmpty(), ghost, worn.isDamageableItem() ? worn.getDamageValue() / (double) worn.getMaxDamage() : 0,
-                metal, die.setting() / (double) CastingDies.SETTING_SECONDS, now - pouredAt[index] < STREAM, preview,
-                Math.min(1, yield.sure() / shape.metalMol()), Math.min(1, yield.most() / shape.metalMol()), yield.exact());
+                casting, die.setting() / (double) CastingDies.SETTING_SECONDS, now - pouredAt[index] < STREAM, preview ? this.metal : null,
+                pour.sureOf(shape.metalMol()), pour.mostOf(shape.metalMol()), pour.exact());
     }
 
     @Override
@@ -261,9 +253,9 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         if (!die.casting().isEmpty()) return part.holding(die.casting()).noting(text(die.setting() > 0 ? "cast.setting" : "cast.ready"));
         if (die.mold().isEmpty()) return part.noting(text("die.note"));
         double need = die.shape().metalMol();
-        Component enough = yield.most() < .01 * need ? text("die.nothing") : yield.sure() >= need - 1e-9 ? text("die.enough")
-                : yield.most() >= need ? text("die.likely")
-                : yield.exact() ? text("die.part", percent(yield.sure() / need)) : text("die.between", percent(yield.sure() / need), percent(yield.most() / need));
+        Component enough = pour.mostOf(need) < .01 ? text("die.nothing") : pour.sure() >= need - 1e-9 ? text("die.enough")
+                : pour.most() >= need ? text("die.likely")
+                : pour.exact() ? text("die.part", percent(pour.sureOf(need))) : text("die.between", percent(pour.sureOf(need)), percent(pour.mostOf(need)));
         return part.holding(die.mold()).noting(text("die.takes", Math.round(need / Compositions.INGOT_MOL)), enough,
                 text("die.left", die.mold().getMaxDamage() - die.mold().getDamageValue()), text("die.hands"));
     }
@@ -285,6 +277,7 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         CrucibleFurnaceBlockEntity furnace = furnace();
         if (furnace.cracked()) return stack.is(TRTRItems.CRUCIBLE.get());
         if (stack.getItem() instanceof ShovelItem) return !furnace.crucible().isEmpty();
+        if (stack.is(SettlerModule.COIN_MOLD.get()) || Provisions.dipped(stack) != null) return plan.molten(); // minting and tinning, as at the furnace itself
         return CrucibleFurnaceBlockEntity.chargeable(stack) && furnace.wouldCharge(stack);
     }
 
@@ -296,14 +289,14 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         if (crucible.isEmpty()) lines.add(text("pot.empty"));
         else if (plan.molten()) lines.add(CrucibleFurnaceBlockEntity.moltenText(crucible.metal(), crucible.pourable() / Compositions.INGOT_MOL));
         else {
-            boolean raw = crucible.contents().contains(TRTRSubstances.MALACHITE), full = !crucible.fits(ONE_MORE);
+            boolean raw = crucible.contents().contains(TRTRSubstances.MALACHITE), black = crucible.contents().contains(TRTRSubstances.COPPER_OXIDE), full = !crucible.fits(ONE_MORE);
             if (plan.charcoal() > 0) {
-                lines.add(text(raw ? "pot.raw" : crucible.metal().totalMoles() > 1 ? "pot.partly" : "pot.black", plan.charcoal()));
+                lines.add(text(raw ? "pot.raw" : crucible.metal().totalMoles() > 1 ? "pot.partly" : black ? "pot.black" : "pot.unreduced", plan.charcoal()));
                 if (full) lines.add(text("pot.room"));
-            } else if (yield.most() <= 0) lines.add(text("pot.no_metal"));
+            } else if (pour.most() <= 0) lines.add(text("pot.no_metal"));
             else if (plan.fuelShort() > 0) lines.add(fuelShort());
             else if (plan.blownK() < plan.needK()) lines.add(text("pot.too_hot"));
-            else if (crucible.melted() > .5) lines.add(text("pot.set"));
+            else if (crucible.frozen(furnace.temperature())) lines.add(text("pot.set"));
             else if (!furnace.isLit()) lines.add(text("pot.ready"));
             else lines.add(text(wantsBlast() ? "pot.blow" : "pot.wait"));
         }

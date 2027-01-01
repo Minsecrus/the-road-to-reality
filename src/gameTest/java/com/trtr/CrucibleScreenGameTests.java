@@ -11,6 +11,7 @@ import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.chem.Element;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
+import com.trtr.environment.Pollution;
 import com.trtr.process.Ores;
 import com.trtr.scene.CrucibleMenu;
 import com.trtr.scene.ScenePayloads;
@@ -25,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -67,7 +69,8 @@ public class CrucibleScreenGameTests {
     @GameTest(template = "empty")
     public static void theCrucibleScreenTakesAColdChargeToFinishedCastings(GameTestHelper helper) {
         helper.setBlock(FURNACE, TRTRBlocks.CRUCIBLE_FURNACE.get());
-        helper.setBlock(FURNACE.south(), TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, Direction.NORTH));
+        BlockState bellows = TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, Direction.NORTH);
+        helper.setBlock(FURNACE.south(), bellows);
         CrucibleFurnaceBlockEntity furnace = helper.getBlockEntity(FURNACE);
         BlockPos pos = helper.absolutePos(FURNACE);
         FakePlayer player = player(helper, "founder"), other = player(helper, "looker-on");
@@ -101,20 +104,26 @@ public class CrucibleScreenGameTests {
         helper.assertBlockProperty(FURNACE, CrucibleFurnaceBlock.LIT, true);
 
         for (int second = 0; second < 120; second++) furnace.stepSecond();
-        helper.assertTrue(furnace.crucible().metal().totalMoles() > 39 && furnace.crucible().melted() == 0, "Copper, not yet run together");
+        helper.assertTrue(furnace.crucible().metal().totalMoles() > 39 && furnace.crucible().onceMolten() == 0, "Copper, not yet run together");
         click(menu, player, CrucibleMenu.DIE);
         helper.assertTrue(furnace.dies().get(0).casting().isEmpty(), "A closed, unmelted pot pours nothing");
+        click(menu, player, CrucibleMenu.BELLOWS);
+        click(seen, other, CrucibleMenu.BELLOWS);
+        helper.assertTrue(furnace.blastSeconds() == 5, "One bag, one breath: it has to fill again before anyone can press it, got " + furnace.blastSeconds());
         for (int second = 0; second < 45; second++) {
-            if (second % 5 == 0) click(menu, player, CrucibleMenu.BELLOWS);
+            if (second % 5 == 0) {
+                helper.setBlock(FURNACE.south(), bellows); // the whole batch runs within one tick, so the bag is put back by hand
+                click(menu, player, CrucibleMenu.BELLOWS);
+            }
             furnace.stepSecond();
         }
-        helper.assertTrue(furnace.crucible().melted() > 39, "The blast melts it, at " + furnace.temperature());
+        helper.assertTrue(furnace.crucible().onceMolten() > 39, "The blast melts it, at " + furnace.temperature());
         click(menu, player, CrucibleMenu.LID);
         click(menu, player, CrucibleMenu.DIE);
         click(menu, player, CrucibleMenu.DIE + 2);
         CastingDies dies = furnace.dies();
         helper.assertTrue(dies.get(0).mold().getDamageValue() == 1 && dies.get(2).mold().getDamageValue() == 1, "Each pour wears its mould once");
-        helper.assertTrue(Math.abs(furnace.crucible().melted() - (mined - 30)) < 1e-6, "Three ingots' worth is out of the pot: " + furnace.crucible().melted());
+        helper.assertTrue(Math.abs(furnace.crucible().onceMolten() - (mined - 30)) < 1e-6, "Three ingots' worth is out of the pot: " + furnace.crucible().onceMolten());
         click(seen, other, CrucibleMenu.DIE + 2);
         helper.assertTrue(other.getInventory().isEmpty(), "It is still setting");
 
@@ -126,9 +135,9 @@ public class CrucibleScreenGameTests {
         helper.assertTrue(dies.get(0).mold().is(swordMold) && dies.get(0).mold().getDamageValue() == 1 && dies.get(0).setting() == CastingDies.SETTING_SECONDS
                 && dies.get(1).shape() == null && dies.get(2).casting().is(Items.COPPER_INGOT), "The moulds and what is in them come back");
         for (int second = 0; second < CastingDies.SETTING_SECONDS; second++) furnace.stepSecond();
-        double melted = furnace.crucible().melted();
+        double melted = furnace.crucible().onceMolten();
         furnace.loadWithComponents(furnace.saveWithoutMetadata(registries), registries);
-        helper.assertTrue(melted > 9 && furnace.crucible().melted() == melted, "So does the mark of having been molten");
+        helper.assertTrue(melted > 9 && furnace.crucible().onceMolten() == melted, "So does the mark of having been molten");
         click(menu, player, CrucibleMenu.DIE);
         click(menu, player, CrucibleMenu.DIE + 2);
         click(seen, other, CrucibleMenu.DIE + 2);
@@ -142,6 +151,23 @@ public class CrucibleScreenGameTests {
         helper.assertTrue(sheet != null && sheet.summary().charge().equals(java.util.Map.of("trtr:crushed_ore", 4, "minecraft:charcoal", 2))
                 && sheet.summary().fuel().equals(java.util.Map.of("minecraft:charcoal", 8)) && sheet.summary().molds().equals(List.of("sword", "ingot")),
                 "What was done in the screen is on the sheet: " + (sheet == null ? null : sheet.summary()));
+
+        // A worn copper tool goes back into the pot, and its handle into the very slot the tool came out of.
+        click(menu, player, CrucibleMenu.LID);
+        for (int slot = 0; slot < 9; slot++) player.getInventory().setItem(slot, new ItemStack(Items.DIRT));
+        player.getInventory().setItem(9, new ItemStack(TRTRItems.COPPER_SHOVEL.get()));
+        menu.quickMoveStack(player, 0);
+        helper.assertTrue(player.getInventory().getItem(9).is(Items.STICK), "The handle is not lost: " + player.getInventory().getItem(9));
+        // Skimmed with the shovel, as at the furnace itself; the sulfur an unroasted charge gives off goes into the air.
+        menu.setCarried(new ItemStack(TRTRItems.FLINT_SHOVEL.get()));
+        click(menu, player, CrucibleMenu.POT);
+        helper.assertTrue(carried(player, TRTRItems.SLAG.get()) > 0 && menu.getCarried().getDamageValue() == 1, "The shovel clears the pot and wears");
+        furnace.crucible().setContents(Ores.chalcocite());
+        furnace.furnace().restore(1500, null, 0, false, 0, 0);
+        double before = Pollution.at(helper.getLevel(), pos).acidGas();
+        for (int second = 0; second < 30; second++) furnace.stepSecond();
+        helper.assertTrue(Pollution.at(helper.getLevel(), pos).acidGas() > before, "Blowing matte smells of sulfur");
+
         helper.setBlock(FURNACE, Blocks.AIR);
         helper.assertItemEntityPresent(swordMold, FURNACE, 2);
         helper.assertItemEntityPresent(ingotMold, FURNACE, 2);

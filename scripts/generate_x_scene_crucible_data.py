@@ -15,6 +15,7 @@ lang({K + key: words for key, words in {
     'pot.cracked': ('坩埚裂了，兜不住料。拿一只新坩埚换上', 'The crucible has cracked. Put in a new one'),
     'pot.raw': ('绿矿还没分解，要炼出铜还缺约 %s 块木炭', 'The green ore has not broken down yet; to give copper it wants about %s more charcoal'),
     'pot.black': ('矿已烧黑，没有金属粒。还缺约 %s 块木炭还原', 'The ore has burnt black, with no metal in it. It wants about %s more charcoal to reduce it'),
+    'pot.unreduced': ('矿还没还原，没有金属粒。缺约 %s 块木炭', 'The ore is not reduced yet, with no metal in it. It wants about %s more charcoal'),
     'pot.partly': ('还有矿没还原出来，缺约 %s 块木炭', 'Some of the ore is still not reduced; it wants about %s more charcoal'),
     'pot.room': ('剩下的地方要留给木炭，矿装不进了', 'The room left is for charcoal; no more ore fits'),
     'pot.no_metal': ('这锅料里炼不出金属', 'There is no metal to be had from this charge'),

@@ -18,7 +18,6 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -195,7 +194,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
                 return ItemInteractionResult.CONSUME;
             }
             ItemStack one = stack.copyWithCount(1);
-            if (!furnace.charge(one)) {
+            if (!furnace.chargeFrom(player, stack)) {
                 int charcoal = furnace.charcoalWantedFor(one);
                 if (charcoal > 0) {
                     player.displayClientMessage(Component.translatable("message.trtr.crucible_needs_charcoal", charcoal), true);
@@ -203,10 +202,6 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
                     say(player, "crucible_full");
                 }
                 return ItemInteractionResult.CONSUME;
-            }
-            stack.consume(1, player);
-            if (TRTRItems.CastShape.ofTool(one) != null && !player.hasInfiniteMaterials()) {
-                KnappingMenu.give(player, new ItemStack(Items.STICK));
             }
             level.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.6F, 1.1F);
         } else {

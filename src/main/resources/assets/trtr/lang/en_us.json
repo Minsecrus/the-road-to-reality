@@ -6073,5 +6073,6 @@
   "scene.trtr.crucible.die.left": "Good for %s more pours",
   "scene.trtr.crucible.die.hands": "Left click pours; right click takes the mold away",
   "scene.trtr.crucible.cast.setting": "Setting",
-  "scene.trtr.crucible.cast.ready": "Set; it can be taken out"
+  "scene.trtr.crucible.cast.ready": "Set; it can be taken out",
+  "scene.trtr.crucible.pot.unreduced": "The ore is not reduced yet, with no metal in it. It wants about %s more charcoal"
 }

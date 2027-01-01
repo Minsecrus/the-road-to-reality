@@ -6073,5 +6073,6 @@
   "scene.trtr.crucible.die.left": "还能浇 %s 次",
   "scene.trtr.crucible.die.hands": "左键浇铸，右键收起陶范",
   "scene.trtr.crucible.cast.setting": "正在凝固",
-  "scene.trtr.crucible.cast.ready": "凝住了，可以取"
+  "scene.trtr.crucible.cast.ready": "凝住了，可以取",
+  "scene.trtr.crucible.pot.unreduced": "矿还没还原，没有金属粒。缺约 %s 块木炭"
 }

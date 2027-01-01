@@ -21,6 +21,7 @@ import com.trtr.process.FurnaceParams;
 import com.trtr.process.MechanicalPower;
 import com.trtr.settler.ChargeSheets;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -36,7 +37,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -193,19 +193,13 @@ public final class CrucibleMenu extends SceneMenu {
         boolean one = act.button() == 1;
         switch (act.part()) {
             case BELLOWS -> pump(who);
-            case LID -> {
-                BlockState state = who.serverLevel().getBlockState(pos);
-                who.serverLevel().setBlock(pos, state.cycle(CrucibleFurnaceBlock.OPEN), 3);
-                sound(SoundEvents.DECORATED_POT_PLACE, 0.7F, state.getValue(CrucibleFurnaceBlock.OPEN) ? 0.8F : 1.1F);
-                note(who, Kind.LID, "");
-            }
+            case LID -> useInWorld(who, ItemStack.EMPTY, pos, Direction.UP);
             case POT -> {
-                if (held.getItem() instanceof ShovelItem) skim(who, furnace, held);
-                else if (!held.isEmpty()) charge(who, furnace, held, one ? 1 : held.getCount());
+                if (!held.isEmpty()) mouth(who, furnace, held, one ? 1 : held.getCount());
             }
             case COALS -> {
-                if (held.isEmpty() ? carries(FirewoodStackBlock::isTorch) : FirewoodStackBlock.isTorch(held)) light(who, furnace);
-                else if (!held.isEmpty()) stoke(who, furnace, held, one ? 1 : held.getCount());
+                if (SmallFurnaceBlockEntity.smallFuelOf(held) != null) stoke(who, furnace, held, one ? 1 : held.getCount());
+                else light(who, furnace, held.isEmpty() ? find(FirewoodStackBlock::isTorch) : held);
             }
             case ASH -> {
                 ItemStack ash = furnace.takeAsh();
@@ -232,7 +226,7 @@ public final class CrucibleMenu extends SceneMenu {
         CrucibleFurnaceBlockEntity furnace = workable(who);
         if (furnace == null) return 0;
         if (FirewoodStackBlock.isTorch(stack)) {
-            light(who, furnace);
+            light(who, furnace, stack);
             return 0;
         }
         if (TRTRItems.CastShape.ofMold(stack) != null) {
@@ -244,6 +238,7 @@ public final class CrucibleMenu extends SceneMenu {
                     return 1;
                 }
             }
+            refuse(DIE);
             return 0;
         }
         boolean fuel = SmallFurnaceBlockEntity.smallFuelOf(stack) != null;
@@ -252,8 +247,8 @@ public final class CrucibleMenu extends SceneMenu {
             CrucibleTrial.Plan plan = CrucibleTrial.plan(furnace.furnace(), params(furnace));
             return stoke(who, furnace, stack, plan.fuel() == SmallFurnaceBlockEntity.smallFuelOf(stack) ? Math.max(1, plan.fuelShort()) : 1);
         }
-        if (stack.is(TRTRItems.CRUCIBLE.get()) || CrucibleFurnaceBlockEntity.chargeable(stack)) return charge(who, furnace, stack, stack.getCount());
-        return 0;
+        return fuel || stack.is(TRTRItems.CRUCIBLE.get()) && furnace.cracked() || CrucibleFurnaceBlockEntity.chargeable(stack)
+                ? mouth(who, furnace, stack, stack.getCount()) : 0;
     }
 
     private static int reductant(CrucibleFurnaceBlockEntity furnace) {
@@ -267,14 +262,10 @@ public final class CrucibleMenu extends SceneMenu {
         }
     }
 
-    private void light(ServerPlayer who, CrucibleFurnaceBlockEntity furnace) {
-        if (furnace.isLit()) return;
-        if (!furnace.ignite()) {
-            refuse(COALS);
-            return;
-        }
-        sound(SoundEvents.FLINTANDSTEEL_USE, 0.8F, 1.0F);
-        note(who, Kind.LIGHT, "");
+    private void light(ServerPlayer who, CrucibleFurnaceBlockEntity furnace, ItemStack torch) {
+        if (!FirewoodStackBlock.isTorch(torch) || furnace.isLit()) return;
+        useInWorld(who, torch, pos, who.serverLevel().getBlockState(pos).getValue(CrucibleFurnaceBlock.FACING));
+        if (!furnace.isLit()) refuse(COALS);
     }
 
     private int stoke(ServerPlayer who, CrucibleFurnaceBlockEntity furnace, ItemStack stack, int wanted) {
@@ -290,49 +281,34 @@ public final class CrucibleMenu extends SceneMenu {
         return added;
     }
 
-    private int charge(ServerPlayer who, CrucibleFurnaceBlockEntity furnace, ItemStack stack, int wanted) {
-        if (furnace.cracked()) {
-            if (!stack.is(TRTRItems.CRUCIBLE.get())) {
-                refuse(POT);
-                return 0;
-            }
-            give(who, furnace.replaceCrucible());
-            stack.consume(1, who);
-            sound(SoundEvents.DECORATED_POT_PLACE, 0.8F, 1.0F);
-            return 1;
-        }
-        if (!CrucibleFurnaceBlockEntity.chargeable(stack)) return 0;
-        if (!furnace.lidOpen()) {
+    /**
+     * 拿着东西对着炉口。矿和炭一次能装好几件，逐件走 {@link CrucibleFurnaceBlockEntity#charge}；别的（扒渣的铲子、新坩埚、
+     * 直接浇进手里的范、币范、要镀锡的铁板，和以后的模块加的）都照世界里右键顶面办。返回装进去几件。
+     */
+    private int mouth(ServerPlayer who, CrucibleFurnaceBlockEntity furnace, ItemStack stack, int wanted) {
+        boolean charge = CrucibleFurnaceBlockEntity.chargeable(stack);
+        if (!furnace.lidOpen() && !stack.is(TRTRItems.CRUCIBLE.get())) {
             refuse(LID);
             return 0;
+        }
+        if (!charge || furnace.cracked()) {
+            int before = stack.getCount();
+            boolean broken = furnace.cracked();
+            useInWorld(who, stack, pos, Direction.UP);
+            if (broken && furnace.cracked()) refuse(POT);
+            return before - stack.getCount();
         }
         // A handful of charcoal is measured out to what the ore still wants; the rest stays in the hand.
         int most = Math.min(stack.getCount(), stack.is(Items.CHARCOAL) ? Math.min(wanted, Math.max(1, reductant(furnace))) : wanted);
         String id = id(stack);
         int added = 0;
         for (; added < most; added++) {
-            ItemStack piece = stack.copyWithCount(1);
-            Watchers.charging(who, furnace, piece);
-            if (!furnace.charge(piece)) break;
-            stack.consume(1, who);
-            if (TRTRItems.CastShape.ofTool(piece) != null && !who.hasInfiniteMaterials()) give(who, new ItemStack(Items.STICK));
+            Watchers.charging(who, furnace, stack.copyWithCount(1));
+            if (!furnace.chargeFrom(who, stack)) break;
             note(who, Kind.CHARGE, id);
         }
         if (added > 0) sound(SoundEvents.GRAVEL_PLACE, 0.6F, 1.1F); else refuse(POT);
         return added;
-    }
-
-    private void skim(ServerPlayer who, CrucibleFurnaceBlockEntity furnace, ItemStack shovel) {
-        if (!furnace.lidOpen() || furnace.cracked()) {
-            refuse(furnace.lidOpen() ? POT : LID);
-            return;
-        }
-        ItemStack slag = furnace.skim();
-        if (slag.isEmpty()) return;
-        shovel.hurtAndBreak(1, who.serverLevel(), who, item -> sound(SoundEvents.ITEM_BREAK, 0.8F, 1.0F));
-        give(who, slag);
-        sound(SoundEvents.GRAVEL_BREAK, 0.7F, 0.8F);
-        note(who, Kind.SKIM, "");
     }
 
     /** 拿着范点：放上或换下。空手点：有铸件就取，没有就浇；右键或 Shift 把空范收回来。 */

@@ -17,31 +17,18 @@ public final class CrucibleTrial {
     private static final double STEADY_K = 0.05;
     /** 料全部还原看的温度：鼓风烧木炭到得了，铜、锡、铅的氧化物都还原得了。 */
     private static final double REDUCED_K = 1400;
-    /**
-     * 眼睛分辨成色的细度。矿块分得出贫、中、富三档，相邻两档含铜差四成；锅里的料是按量画的，比一块矿看得细一倍，
-     * 所以一格是四成的一半（比例上取平方根）。
-     */
-    private static final double EYE = Math.sqrt(Ores.malachite(Ores.Grade.RICH).amountOf(TRTRSubstances.MALACHITE)
-            / Ores.malachite(Ores.Grade.MEDIUM).amountOf(TRTRSubstances.MALACHITE));
 
     /**
      * @param molten    已经化开，下面几项缺料都是 0
      * @param charcoal  坩埚里还缺几块还原用的木炭
      * @param fuel      火膛缺的是哪种燃料
      * @param fuelShort 还缺几份；再加也化不开时是 0，看 needK 和 blownK 的差
-     * @param needK     这锅料化开要的温度
+     * @param needK     这锅料化开要的温度；空锅、炼不出金属的料是 0
      * @param stillK    照现在的备料（缺的补齐，怎么也化不开就按装满算），不鼓风烧得到的炉温；没有燃料是 0
      * @param blownK    同上，一直鼓着风
      * @param blast     不鼓风化不开
      */
     public record Plan(boolean molten, int charcoal, FurnaceFuel fuel, int fuelShort, double needK, double stillK, double blownK, boolean blast) {}
-
-    /** 能倒出多少金属，mol。化开了两个数相等；没化开时是眼睛估的下界和上界。 */
-    public record Yield(double sure, double most) {
-        public boolean exact() {
-            return most - sure < 1e-9;
-        }
-    }
 
     private record Run(boolean melted, double needK) {}
 
@@ -52,7 +39,7 @@ public final class CrucibleTrial {
         FurnaceFuel kind = onlyFirewood(now) ? FurnaceFuel.FIREWOOD : FurnaceFuel.CHARCOAL;
         int missing = 0, stocked = 0;
         boolean blast = false;
-        double need = pot.metal().totalMoles() > 1e-6 ? pot.liquidus() : TRTRSubstances.COPPER.meltK();
+        double need = pot.metal().totalMoles() > 1e-6 ? pot.liquidus() : 0;
         if (!molten && !pot.isEmpty()) {
             // The charcoal the ore still wants is counted as there: what is short in the pot and under it are shown apart.
             FurnaceModel ready = copy(now);
@@ -82,16 +69,18 @@ public final class CrucibleTrial {
                 peak(now, params, kind, stocked, false), peak(now, params, kind, stocked, true), blast);
     }
 
-    public static Yield yield(FurnaceModel now) {
+    /** 锅里现有的炭把料还原完以后的那只坩埚：炼出来的是什么金属、有多少，都从它看。化开了就是现在这一锅。 */
+    public static Crucible finished(FurnaceModel now) {
         Crucible pot = new Crucible(copy(now));
-        if (pot.molten(now.temperature())) return new Yield(pot.pourable(), pot.pourable());
-        pot.step(REDUCED_K, false);
-        double pourable = pot.pourable();
-        if (pourable < 1e-6) return new Yield(0, 0);
-        if (pot.slag().totalMoles() < 1e-6) return new Yield(pourable, pourable); // clean metal put back: the pieces can be counted
-        // The bounds are the edges of the step the eye can tell, not the true figure give or take: they do not move until the look does.
-        double step = Math.floor(Math.log(pourable) / Math.log(EYE) + 1e-9);
-        return new Yield(Math.pow(EYE, step), Math.pow(EYE, step + 1));
+        if (!pot.molten(now.temperature())) pot.step(REDUCED_K, false);
+        return pot;
+    }
+
+    /** 这一锅能倒出多少：化开了是准数；回炉的干净金属数得清；还在矿里的只能估。 */
+    public static PourEstimate pour(FurnaceModel now) {
+        Crucible pot = finished(now);
+        boolean counted = new Crucible(now).molten(now.temperature()) || pot.slag().totalMoles() < 1e-6;
+        return counted ? PourEstimate.measured(pot.pourable()) : PourEstimate.byEye(pot.pourable());
     }
 
     private static int pieces(double mol) {

@@ -7,7 +7,8 @@ import static com.trtr.scene.SceneArt.*;
 
 /**
  * 坩埚炉的画面（docs/056 炉前看什么）：左边风箱，中间炉子，右边火色标尺和三只范。照 {@link View} 画一帧，不认游戏类，
- * 所以能在 SceneSheets 里直接看。坩埚里按实际成分画：脉石、带颜色的矿、烧黑的矿、炭、金属粒、液面、凝住的金属饼。
+ * 所以能在 SceneSheets 里直接看。坩埚里按实际成分画：脉石、带颜色的矿、烧黑的矿、炭、金属粒、液面、凝住的金属饼；
+ * 颜色由调用的人给，这里不认是哪种金属。
  */
 public final class CrucibleScene {
     /** 坩埚口的中心；横向收窄一点，炉口看着是圆的。 */
@@ -17,10 +18,8 @@ public final class CrucibleScene {
     /** 坩埚里画得下的炭、火膛里画得下的炭和木柴。再多的看件数。 */
     public static final int POT_COAL = 8, BED_COAL = 8, BED_WOOD = 4;
 
-    public enum Kind { GANGUE, ORE, BLACK, CARBON }
-
-    /** 锅里没化开的一种料：four 是四档配色，amount 是画几块（照体积折算）。 */
-    public record Stuff(Kind kind, int[] four, double amount) {}
+    /** 锅里没化开的一种料：four 是四档配色，amount 是画几块（照体积折算）。coal 是木炭，gangue 是脉石。 */
+    public record Stuff(int[] four, double amount, boolean coal, boolean gangue) {}
 
     /**
      * 坩埚。full 是装了几成，metal 是金属相的 mol，melted 是其中化过的，five 是这种金属的五档配色。
@@ -35,17 +34,17 @@ public final class CrucibleScene {
     /**
      * 一处放范的位置。shape 是空串就是空位；mold 是范还在（浇最后一次会碎），wear 是磨掉了几成。
      * cast 是铸件的五档配色，没有是 null；setting 1 是刚浇，0 是凝住了；pouring 是铜液还在往里流。
-     * preview 时画出能浇到哪里：sure、most 是几成，exact 是准数。
+     * metal 不是 null 就画出这种金属能浇到哪里：sure、most 是几成，exact 是准数（已经化开）。
      */
-    public record Die(String shape, boolean mold, boolean ghost, double wear, int[] cast, double setting, boolean pouring, boolean preview,
+    public record Die(String shape, boolean mold, boolean ghost, double wear, int[] cast, double setting, boolean pouring, int[] metal,
             double sure, double most, boolean exact) {
-        public static final Die EMPTY = new Die("", false, false, 0, null, 0, false, false, 0, 0, false);
+        public static final Die EMPTY = new Die("", false, false, 0, null, 0, false, null, 0, 0, false);
     }
 
     /** 炉边那只风箱怎么压：没有、手压、站上踏板踩、凸轮轴带。 */
     public enum Blower { NONE, HAND, TREADLE, SHAFT }
 
-    /** sunk 是皮囊瘪了几成；press 是该压一下了。reach 是照现在的备料烧得到的炉温，need 是这锅料要的。 */
+    /** sunk 是皮囊瘪了几成；press 是该压一下了。reach 是照现在的备料烧得到的炉温，need 是这锅料要的，没有要化的东西是 0。 */
     public record View(double kelvin, Pot pot, Hearth hearth, Blower blower, double sunk, boolean press, double reach, double need, List<Die> dies) {}
 
     /** 第几只范的框。 */
@@ -64,7 +63,7 @@ public final class CrucibleScene {
         if (view.blower != Blower.NONE) bellows(c, t, view.blower, view.sunk, view.press && view.sunk <= 0);
         hearth(c, t, view.hearth);
         pot(c, t, view.pot, view.hearth.lit, view.kelvin);
-        fireScale(c, t, SCALE_X, SCALE_TOP, SCALE_BOTTOM, view.kelvin, view.reach, view.need);
+        fireScale(c, t, SCALE_X, SCALE_TOP, SCALE_BOTTOM, view.kelvin, view.reach, view.need > 0 ? new double[] {view.need} : new double[0]);
         for (int i = 0; i < view.dies.size(); i++) die(c, i, view.dies.get(i), view.kelvin);
         if (view.hearth.stoked > 0) c.glow(PX, 120, 60, 0xff8b17, .5 * view.hearth.stoked);
     }
@@ -298,13 +297,20 @@ public final class CrucibleScene {
         return mix(five[tone], Pal.fire(kelvin + more), Math.clamp((kelvin - 760) / 480, 0, .97));
     }
 
+    /** 化着的金属，五档。 */
+    private static int[] liquid(int[] five, double kelvin) {
+        int[] out = new int[five.length];
+        for (int i = 0; i < out.length; i++) out[i] = wet(five, kelvin, i, (i - 2) * 110);
+        return out;
+    }
+
     private static void inside(SceneCanvas c, double t, Pot pot, double kelvin) {
         double full = Math.clamp(pot.full, .05, 1), grow = Math.clamp(.62 + full * .62, .62, 1);
         long drop = Math.round((1 - Math.clamp(full * 1.7, 0, 1)) * 6);
         int[] slag = hot(SLAG, kelvin - 120, .34);
         long chips = Math.round(Math.clamp(pot.slag / 3, 0, 20));
         double carbon = 0;
-        for (Stuff stuff : pot.charge) if (stuff.kind == Kind.CARBON) carbon += stuff.amount;
+        for (Stuff stuff : pot.charge) if (stuff.coal) carbon += stuff.amount;
         c.seed(958);
         if (pot.molten) {
             double y = 4 + drop;
@@ -323,14 +329,14 @@ public final class CrucibleScene {
         }
         boolean caked = pot.melted > .5;
         if (caked) cake(c, pot, hot(pot.five, kelvin - 60), grow, drop, chips, slag);
-        // 脉石先画在底下，带颜色的矿、黑料和炭盖在上面；凝住的金属饼上只有新加的料，旧渣都在边上
+        // 脉石先画在底下，矿、黑料盖在上面，炭最后；凝住的金属饼上只有新加的料，旧渣都在边上
         double sum = 0;
-        for (Stuff stuff : pot.charge) if (!caked || stuff.kind != Kind.GANGUE) sum += stuff.amount;
+        for (Stuff stuff : pot.charge) if (!caked || !stuff.gangue) sum += stuff.amount;
         double press = Math.min(1, 110 / Math.max(1, sum));
-        for (Kind kind : Kind.values()) {
+        for (int layer = 0; layer < 3; layer++) {
             for (Stuff stuff : pot.charge) {
-                if (stuff.kind != kind || caked && kind == Kind.GANGUE) continue;
-                int[] p = kind == Kind.ORE ? hot(stuff.four, kelvin - 60) : hot(stuff.four, kelvin - 380, kind == Kind.CARBON ? .4 : kind == Kind.BLACK ? .14 : .3);
+                if ((stuff.coal ? 2 : stuff.gangue ? 0 : 1) != layer || caked && stuff.gangue) continue;
+                int[] p = hot(stuff.four, kelvin - 380, stuff.coal ? .4 : .22);
                 for (int i = 0; i < Math.round(stuff.amount * press); i++) {
                     double a = c.random() * Math.PI * 2, d = Math.sqrt(c.random());
                     rock(c, PX + Math.cos(a) * d * 45 * KX * grow, 63 + drop + Math.sin(a) * d * 14 * grow, c.random(3, 6), p);
@@ -352,7 +358,7 @@ public final class CrucibleScene {
             c.seed(77);
             if (most != null) for (int i = 0; i < 13; i++) rock(c, PX - 40 + i * 6.6, 51 - Math.round(9 * Math.sin(Math.PI * i / 12)), c.random(4, 6), hot(most.four, kelvin - 380, .3));
         }
-        if (kelvin > 800) c.glow(PX, 70, 62, Pal.fire(kelvin), Math.clamp((kelvin - 800) / 1600, 0, .34));
+        if (kelvin > 800) c.glow(PX, 70, 62, Pal.fire(kelvin), Math.clamp((kelvin - 800) / 3200, 0, .2));
     }
 
     private static void rim(SceneCanvas c, long chips, int[] p, double grow, double drop) {
@@ -408,8 +414,8 @@ public final class CrucibleScene {
         if (die.wear > 0) cracks(c, x, y, w, h, die.wear);
         if (die.cast != null) {
             CastArt.metal(c, die.shape, x, y, w, h, hotCast(die, kelvin));
-        } else if (die.preview && die.most > .01) {
-            preview(c, die, x, y, w, h);
+        } else if (die.metal != null && die.most > .01) {
+            preview(c, die, kelvin, x, y, w, h);
         }
         if (die.setting <= 0) return;
         double glow = Math.clamp((kelvin - 760) / 480, .15, 1);
@@ -423,18 +429,18 @@ public final class CrucibleScene {
     /** 刚浇进去的和炉里一样亮，凝固时慢慢暗下来。 */
     private static int[] hotCast(Die die, double kelvin) {
         if (die.setting <= 0) return die.cast;
-        int[] out = new int[die.cast.length];
-        for (int i = 0; i < out.length; i++) out[i] = mix(die.cast[i], wet(die.cast, kelvin, i, (i - 2) * 110), .35 + .65 * die.setting);
+        int[] out = liquid(die.cast, kelvin);
+        for (int i = 0; i < out.length; i++) out[i] = mix(die.cast[i], out[i], .35 + .65 * die.setting);
         return out;
     }
 
     /** 照现在的料能浇到哪里：准数到 sure 为止，sure 到 most 之间是看成色估不准的一截。 */
-    private static void preview(SceneCanvas c, Die die, int x, int y, int w, int h) {
+    private static void preview(SceneCanvas c, Die die, double kelvin, int x, int y, int w, int h) {
         double[] span = CastArt.span(die.shape, w, h);
         double left = x + span[0], wide = span[1] - span[0];
-        part(c, die, x, y, w, h, x, left + wide * die.sure, die.exact ? .8 : .5, die.exact ? MOLTEN : COPPER);
+        part(c, die, x, y, w, h, x, left + wide * die.sure, die.exact ? .8 : .5, die.exact ? liquid(die.metal, kelvin) : die.metal);
         if (die.most > die.sure) {
-            part(c, die, x, y, w, h, left + wide * die.sure, left + wide * die.most, .24, COPPER);
+            part(c, die, x, y, w, h, left + wide * die.sure, left + wide * die.most, .24, die.metal);
             for (int q = 0; q < 22; q += 2) c.rect(left + wide * die.most, y + 7 + q, 1, 1, 0xffe6ae);
         }
         if (die.sure < 1) for (int q = 0; q < 24; q++) c.rect(left + wide * die.sure, y + 6 + q, 1, 1, q % 4 < 2 ? 0xfff3c9 : 0x7a3a22);
