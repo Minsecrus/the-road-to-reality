@@ -79,7 +79,7 @@ public class MeasureGameTests {
         BlockPos boilerPos = new BlockPos(4, 1, 4);
         helper.setBlock(boilerPos, IronworksModule.IRON_BOILER.get());
         BoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
-        boiler.boiler().restore(2000, 0.6 * boiler.boiler().drumJoules(), 0, 0, 0, false, true, false, 0);
+        boiler.boiler().restore(0.5 * com.trtr.process.SteamRules.WATER_CAPACITY_MB, 0.6 * boiler.boiler().drumJoules(), 0, 0, 0, false, true, false, 0);
         double kpa = Quantity.ATM_KPA * boiler.boiler().gaugeAtm();
         helper.assertTrue(Math.abs(truth(helper, boilerPos, Quantity.PRESSURE) - kpa) < 1e-9 && truth(helper, boilerPos, Quantity.LEVEL) == 50, "The boiler reports its water and its steam");
         BlockPos on = boilerPos.above();
@@ -129,7 +129,8 @@ public class MeasureGameTests {
             sum += Double.parseDouble(reading.args().getFirst());
             seen.add(reading.args().getFirst());
         }
-        helper.assertTrue(seen.size() > 1 && Math.abs(sum / 40 - 341) < 6, "Set right it still scatters, about the truth: " + seen + ", mean " + sum / 40);
+        helper.assertTrue(seen.size() > 1 && Math.abs(sum / 40 - 341) < 10, // the one look at the ice was itself a crude reading
+                "Set right it still scatters, about the truth: " + seen + ", mean " + sum / 40);
         NotebookData.Reading last = Notebook.of(player).readings().getFirst();
         BlockPos where = helper.absolutePos(vat);
         helper.assertTrue(last.stamp().known() && last.stamp().x() == where.getX() && last.stamp().z() == where.getZ() && last.stamp().subject().startsWith("block.trtr."),

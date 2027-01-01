@@ -18,7 +18,7 @@ import com.trtr.petroleum.PetroleumBlocks.DerrickBlock;
 import com.trtr.petroleum.PetroleumBlocks.DeviceBlock;
 import com.trtr.petroleum.PetroleumBlocks.GasSeepBlock;
 import com.trtr.petroleum.PetroleumBlocks.WellPhase;
-import com.trtr.process.IronworksFuels;
+import com.trtr.process.Combustion;
 import com.trtr.process.PetroleumRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -177,21 +177,21 @@ public final class PetroleumModule {
         Oils.bootstrap();
 
         // 锅炉认油气为燃料：油田气、裂化气、油雾（docs/039 的低热值表）
-        IronworksFuels.registerGasFuel(PetroleumSubstances.ETHANE, PetroleumSubstances.ETHANE_JOULES);
-        IronworksFuels.registerGasFuel(PetroleumSubstances.PROPANE, PetroleumSubstances.PROPANE_JOULES);
-        IronworksFuels.registerGasFuel(PetroleumSubstances.BUTANE, PetroleumSubstances.BUTANE_JOULES);
-        IronworksFuels.registerGasFuel(PetroleumSubstances.ETHYLENE, PetroleumSubstances.ETHYLENE_JOULES);
-        IronworksFuels.registerGasFuel(PetroleumSubstances.PROPYLENE, PetroleumSubstances.PROPYLENE_JOULES);
-        IronworksFuels.registerGasFuel(PetroleumSubstances.BUTADIENE, PetroleumSubstances.BUTADIENE_JOULES);
-        IronworksFuels.registerGasFuel(PetroleumSubstances.HYDROGEN_SULFIDE, PetroleumSubstances.HYDROGEN_SULFIDE_JOULES);
+        Combustion.register(PetroleumSubstances.ETHANE, PetroleumSubstances.ETHANE_JOULES);
+        Combustion.register(PetroleumSubstances.PROPANE, PetroleumSubstances.PROPANE_JOULES);
+        Combustion.register(PetroleumSubstances.BUTANE, PetroleumSubstances.BUTANE_JOULES);
+        Combustion.register(PetroleumSubstances.ETHYLENE, PetroleumSubstances.ETHYLENE_JOULES);
+        Combustion.register(PetroleumSubstances.PROPYLENE, PetroleumSubstances.PROPYLENE_JOULES);
+        Combustion.register(PetroleumSubstances.BUTADIENE, PetroleumSubstances.BUTADIENE_JOULES);
+        Combustion.register(PetroleumSubstances.HYDROGEN_SULFIDE, PetroleumSubstances.HYDROGEN_SULFIDE_JOULES);
         // 油雾（燃油喷嘴喷进炉膛的）：热值同 Oils 的登记
-        IronworksFuels.registerGasFuel(Oils.OCTANE, 5.075e6);
-        IronworksFuels.registerGasFuel(Oils.DODECANE, 7.515e6);
-        IronworksFuels.registerGasFuel(Oils.HEXADECANE, 9.951e6);
-        IronworksFuels.registerGasFuel(PetroleumSubstances.ICOSANE, 12.44e6);
-        IronworksFuels.registerGasFuel(PetroleumSubstances.PENTACOSANE, 15.5e6);
-        IronworksFuels.registerGasFuel(PetroleumSubstances.ETHYLBENZENE, 4.345e6);
-        IronworksFuels.registerGasFuel(PetroleumSubstances.BENZOTHIOPHENE, 4.7e6);
+        Combustion.register(Oils.OCTANE, 5.075e6);
+        Combustion.register(Oils.DODECANE, 7.515e6);
+        Combustion.register(Oils.HEXADECANE, 9.951e6);
+        Combustion.register(PetroleumSubstances.ICOSANE, 12.44e6);
+        Combustion.register(PetroleumSubstances.PENTACOSANE, 15.5e6);
+        Combustion.register(PetroleumSubstances.ETHYLBENZENE, 4.345e6);
+        Combustion.register(PetroleumSubstances.BENZOTHIOPHENE, 4.7e6);
 
         // 蜡和沥青在罐底凝住，刮出来成件
         VesselBlockEntity.registerSolidForm(PetroleumSubstances.PENTACOSANE, PARAFFIN_WAX, WAX_ITEM_MOL);

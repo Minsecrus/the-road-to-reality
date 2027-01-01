@@ -76,7 +76,7 @@ class SolutionsTest {
         assertEquals(1000 + Solution.WATER_MOLAR_MASS, salt.waterMb(), 1e-6, "one mole of water formed");
         assertEquals(7, salt.pH(), 1e-9);
         assertEquals(57_000, mixed.heatJ(), 1e-6);
-        assertEquals(293 + 57_000 / (salt.massG() * 4.18), salt.temperatureK(), 1e-6);
+        assertEquals(293 + 57_000 / (salt.massG() * Solutions.SPECIFIC_HEAT), salt.temperatureK(), 1e-6);
         assertFalse(mixed.spatter());
         Solutions.Mixed excess = Solutions.mix(Solution.of(500, SODIUM_HYDROXIDE, 1), Solution.of(500, SULFURIC_ACID, 1),
                 FluidReactions.AQUEOUS);
@@ -128,13 +128,18 @@ class SolutionsTest {
         }
     }
 
+    /** 一秒里火给甑的热：火温减锅温，乘锅底接火的本事。 */
+    private static double heat(double fireK, Solution pot) {
+        return Math.max(0, 120 * (fireK - pot.temperatureK()));
+    }
+
     @Test
     void theStillSeparatesByBoilingPoint() {
         Solution pot = Solution.of(180, NITRIC_ACID, 1).plusSolute(SULFURIC_ACID, 1).plusSolute(SODIUM_CHLORIDE, 0.2);
         Mixture distillate = Mixture.empty(293);
         List<String> order = new ArrayList<>();
         for (int i = 0; i < 400 && order.size() < 3; i++) {
-            Distillation.Step step = Distillation.step(pot, 900, 0.5);
+            Distillation.Step step = Distillation.step(pot, heat(900, pot), 2500);
             pot = step.pot();
             for (var substance : step.vapour().components()) {
                 if (!order.contains(substance.id())) order.add(substance.id());
@@ -146,7 +151,7 @@ class SolutionsTest {
         Solution second = Solution.of(180, NITRIC_ACID, 1).plusSolute(SULFURIC_ACID, 1).plusSolute(SODIUM_CHLORIDE, 0.2);
         Mixture over = Mixture.empty(293);
         for (int i = 0; i < 400; i++) {
-            Distillation.Step step = Distillation.step(second, 500, 0.5);
+            Distillation.Step step = Distillation.step(second, heat(500, second), 2500);
             second = step.pot();
             over = over.plusAll(step.vapour());
         }
@@ -160,11 +165,14 @@ class SolutionsTest {
         assertEquals(180, condensed.waterMb(), 1e-6);
         assertEquals(1, condensed.solutes().amountOf(NITRIC_ACID), 1e-9);
         // a fire below the boiling point only warms the pot
-        Distillation.Step warm = Distillation.step(Solution.water(100), 350, 1);
+        Distillation.Step warm = Distillation.step(Solution.water(100), 5e3, 2500);
         assertTrue(warm.vapour().isEmpty());
         assertTrue(warm.pot().temperatureK() > 293);
         // dissolved gas is driven off first
-        Distillation.Step degas = Distillation.step(Solution.of(1000, AMMONIA, 1).atTemperature(329), 900, 5);
+        Distillation.Step degas = Distillation.step(Solution.of(1000, AMMONIA, 1).atTemperature(329), 6e4, 2500);
         assertEquals(1, degas.vapour().amountOf(AMMONIA), 1e-9);
+        // and boiling takes its heat: a litre and more needs its 2.26 MJ
+        Distillation.Step boiling = Distillation.step(Solution.water(2000).atTemperature(373), 2.2564e6, 2500);
+        assertEquals(1000, boiling.vapour().amountOf(TRTRSubstances.WATER) * Solution.WATER_MOLAR_MASS, 5);
     }
 }

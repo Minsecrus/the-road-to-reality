@@ -21,7 +21,7 @@ public class AnnealingOvenBlockEntity extends FurnaceBlockEntity implements Furn
     public static final int SLOTS = 8;
     public static final int SLOT_LIMIT = 16;
     public static final double MAX_K = 900;
-    public static final FurnaceParams PARAMS = FurnaceParams.builder().stack(0, 0).maxTarget(MAX_K).build();
+    public static final FurnaceParams PARAMS = FurnaceParams.builder().maxTarget(MAX_K).build();
 
     private final WareSlots ware = new WareSlots(SLOTS, SLOT_LIMIT);
 
@@ -32,6 +32,11 @@ public class AnnealingOvenBlockEntity extends FurnaceBlockEntity implements Furn
     @Override
     public FurnaceParams params() {
         return PARAMS;
+    }
+
+    @Override
+    protected com.trtr.chem.Mixture ware() {
+        return ware.heatLoad();
     }
 
     @Override

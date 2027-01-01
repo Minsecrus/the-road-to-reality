@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.Substance;
@@ -27,8 +26,8 @@ public final class FractionatingTower {
     public static final double TOP_K = 310;
     /** 一座塔最多数到这么多层板；再高蒸气顶不上去。 */
     public static final int MAX_TRAYS = 8;
-    /** 一步（一秒）最多汽化这么多 mol：再沸器传热面定的，和甑一个量级。 */
-    public static final double STEP_MOL = 2.0;
+    /** 再沸器接火的本事，W/K：一整块釜底坐在火上，比锅底大。 */
+    public static final double REBOILER_W_PER_K = 250;
 
     /** 第 index 块板（1 起数，releaseK 自下而上递减）的温度。 */
     public static double trayK(double bottomK, int trays, int index) {
@@ -45,39 +44,47 @@ public final class FractionatingTower {
      */
     public record Split(List<Mixture> trays, Mixture overhead, Solution bottoms) {}
 
-    /** 蒸出的水算进哪块板：按水的沸点，和别的成分一个规矩。 */
-    public static Split step(Solution pot, double fireK, int trays, double maxMol) {
-        double next = Heat.step(pot.temperatureK(), fireK);
+    /**
+     * 过一秒。joules 是再沸器从火里得到的热，vessel 是它自己的热容。沸点低的先走，走一样付一样的汽化热；
+     * 走完了，余下的热把釜液热到下一个沸点。蒸出的水按水的沸点算进哪块板，和别的成分一个规矩。
+     */
+    public static Split step(Solution pot, double fireK, int trays, double joules, double vessel) {
+        double next = pot.temperatureK();
         double profile = fireK; // 板温按火温的稳态剖面算，见类注释
         List<Mixture> condensed = new ArrayList<>();
         for (int i = 0; i < trays; i++) condensed.add(Mixture.empty(next));
         Mixture overhead = Mixture.empty(next);
         Solution bottoms = pot.atTemperature(next);
-        double room = maxMol;
-        // 沸点最低的先走，和甑一致；一步的量用完就停。
-        while (room > 1e-9) {
+        double left = joules;
+        while (left > 1e-6) {
             Substance lightest = null;
             double lightestBoil = Double.NaN;
             for (Map.Entry<Substance, Double> entry : bottoms.solutes().asMap().entrySet()) {
                 double boil = Distillation.boilingPoint(entry.getKey());
-                if (Double.isNaN(boil) || boil > next || entry.getValue() <= 1e-9) continue;
+                if (Double.isNaN(boil) || boil > fireK || entry.getValue() <= 1e-9) continue;
                 if (lightest == null || boil < lightestBoil) {
                     lightest = entry.getKey();
                     lightestBoil = boil;
                 }
             }
             double waterBoil = Distillation.boilingPoint(TRTRSubstances.WATER);
-            boolean water = bottoms.waterMb() > 1e-6 && waterBoil <= next
+            boolean water = bottoms.waterMb() > 1e-6 && waterBoil <= fireK
                     && (lightest == null || waterBoil < lightestBoil);
             if (water) {
                 lightest = TRTRSubstances.WATER;
                 lightestBoil = waterBoil;
-            } else if (lightest == null) {
-                break;
             }
+            double capacity = Solutions.heatCapacity(bottoms) + vessel;
+            double to = lightest == null ? fireK : lightestBoil;
+            if (to > next) {
+                double warmed = Math.min(to, next + left / capacity);
+                left -= (warmed - next) * capacity;
+                next = warmed;
+            }
+            if (lightest == null || next < to - 1e-9) break;
             double available = water ? bottoms.waterMb() / Solution.WATER_MOLAR_MASS : bottoms.solutes().amountOf(lightest);
-            double moles = Math.min(room, available);
-            room -= moles;
+            double moles = Math.min(left / Distillation.vaporisationJoules(lightest), available);
+            left -= moles * Distillation.vaporisationJoules(lightest);
             if (water) {
                 bottoms = bottoms.withWater(bottoms.waterMb() - moles * Solution.WATER_MOLAR_MASS);
             } else {
@@ -91,7 +98,7 @@ public final class FractionatingTower {
                 condensed.set(tray, condensed.get(tray).plus(lightest, moles));
             }
         }
-        return new Split(condensed, overhead, bottoms);
+        return new Split(condensed, overhead, bottoms.atTemperature(next));
     }
 
     /** 沸点 boil 的蒸气凝在哪块板（0 起数，自下而上）：上行到第一块比它沸点冷的板。比塔顶还轻返回 -1。 */

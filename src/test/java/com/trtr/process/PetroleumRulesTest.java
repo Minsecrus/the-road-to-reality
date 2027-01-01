@@ -38,7 +38,7 @@ class PetroleumRulesTest {
         Mixture crude = field.crude(40, Heat.AMBIENT_K).plusAll(field.gas(40, Heat.AMBIENT_K));
         Solution pot = Solution.of(200, crude, Heat.AMBIENT_K).atTemperature(700);
         int trays = 6;
-        FractionatingTower.Split split = FractionatingTower.step(pot, 700, trays, 1e9);
+        FractionatingTower.Split split = FractionatingTower.step(pot, 700, trays, 1e9, 2500);
         // 守恒：釜 + 各板 + 塔顶 = 进料
         Atoms after = Atoms.of(split.bottoms(), split.overhead());
         for (Mixture cut : split.trays()) after.add(cut);

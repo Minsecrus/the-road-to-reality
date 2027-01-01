@@ -832,6 +832,9 @@ public class PipingGameTests {
         Runnable second = () -> {
             producer.addWater(4000);
             shift.addWater(4000);
+            for (BlockPos fire : List.of(shiftPos.below(), converterPos.below())) { // somebody keeps the campfires fed
+                com.trtr.heat.Fires.feedCampfire(helper.getLevel(), helper.absolutePos(fire), com.trtr.process.FurnaceFuel.FIREWOOD);
+            }
             second(helper, plant);
             liquefier.settled(FULL_POWER);
             compressor.settled(FULL_POWER);
@@ -841,7 +844,7 @@ public class PipingGameTests {
         for (int round = 1; round <= 3; round++) {
             for (int i = 0; i < 600 && holders.stream().anyMatch(holder -> holder.gas().totalMoles() < 40 - 1e-6); i++) {
                 if (producer.temperatureK() < com.trtr.chem.SynthesisReactions.WATER_GAS_K && !producer.blowing()) {
-                    producer.pump();
+                    producer.blow(50, Double.NaN); // a blower on it
                 }
                 second.run();
             }
@@ -891,18 +894,19 @@ public class PipingGameTests {
         helper.assertTrue(shift.waterMb() == 0 && producer.waterMb() == 0 && boiler.boiler().waterMb() == 0,
                 "Brine is not feed water for any of them");
         near(helper, 3, barrel.solution().solutes().amountOf(FluidSubstances.SODIUM_CHLORIDE), 1e-9, "It stays in the barrel");
+        boiler.boiler().addWater(com.trtr.process.SteamRules.WATER_CAPACITY_MB - 4000, false); // most of it came in buckets
         barrel.setSolution(Solution.water(8000));
         for (int second = 0; second < 30; second++) {
             barrel.stepSecond();
         }
-        helper.assertTrue(boiler.boiler().waterMb() > 2500 && shift.waterMb() < 100,
+        helper.assertTrue(boiler.boiler().waterMb() > com.trtr.process.SteamRules.WATER_CAPACITY_MB - 1500 && shift.waterMb() < 100,
                 "The lowest takes the pipe's hundred a second first: boiler " + boiler.boiler().waterMb() + ", converter " + shift.waterMb());
         for (int second = 0; second < 100; second++) {
             barrel.stepSecond();
         }
         near(helper, com.trtr.process.SteamRules.WATER_CAPACITY_MB, boiler.boiler().waterMb(), 1e-6, "The boiler is full");
         near(helper, com.trtr.synthesis.ShiftConverterBlockEntity.MAX_WATER_MB, shift.waterMb(), 1e-6, "then the shift converter");
-        near(helper, 8000 - com.trtr.process.SteamRules.WATER_CAPACITY_MB - com.trtr.synthesis.ShiftConverterBlockEntity.MAX_WATER_MB
+        near(helper, 8000 - 4000 - com.trtr.synthesis.ShiftConverterBlockEntity.MAX_WATER_MB
                 - barrel.volumeMb(), producer.waterMb(), 1e-6, "and the rest went to the gas producer: nothing made, nothing lost");
         step(helper, producerPos.above());
         step(helper, producerPos.above());

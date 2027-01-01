@@ -50,7 +50,7 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
         BlockPos plate = kiln.narrowestDamper();
         Describing.FireReading reading = com.trtr.knowledge.Senses.fire(viewer, kiln.temperature());
         boolean read = reading.kind() != Describing.FireKind.COLOUR;
-        return new KilnState(kiln.furnace().copy(), ambient, here.stackCells(), here.air(false),
+        return new KilnState(kiln.furnace().copy(), ambient, here.stackCells(), here.damper(),
                 plate == null ? KilnScene.NO_DAMPER : kiln.getLevel().getBlockState(plate).getValue(DamperBlock.SETTING),
                 load, soaked, armed, shards, read ? reading.lowK() : 0, read ? reading.highK() : 0);
     }

@@ -65,7 +65,7 @@ public class FinalEarlyGameTests {
         CrucibleFurnaceBlockEntity furnace = helper.getBlockEntity(FURNACE);
         use(helper, player, FURNACE, ItemStack.EMPTY, Direction.UP);
         use(helper, player, FURNACE, new ItemStack(BronzeModule.TIN_INGOT.get()), Direction.UP);
-        furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+        for (int i = 0; i < 2; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         furnace.ignite();
         for (int i = 0; i < 60; i++) furnace.stepSecond();
         double tin = furnace.crucible().metal().amountOf(TRTRSubstances.TIN);
@@ -141,7 +141,7 @@ public class FinalEarlyGameTests {
         helper.runAfterDelay(100, () -> {
             helper.assertTrue(overKiln.countItem(Items.CLAY_BALL) == 11, "The full kiln takes one and no more: " + overKiln.getItem(0));
             helper.assertTrue(furnaceCopper(furnace, overCrucible) > copper - 1e-3, "Copper: " + furnaceCopper(furnace, overCrucible) + " of " + copper);
-            for (int i = 0; i < 4; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+            for (int i = 0; i < 16; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
             kiln.ignite();
             for (int i = 0; i < 3600 && (kiln.isLit() || kiln.cracksIfTaken(0)); i++) kiln.stepSecond(); // hoppers let glowing bricks be
         });

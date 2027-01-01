@@ -38,6 +38,7 @@ public class CementKilnBlockEntity extends MechanicalBlockEntity implements IIte
     public static final int FUEL = 2;
 
     private final FurnaceModel furnace = new FurnaceModel();
+    private final com.trtr.heat.Flue flue = new com.trtr.heat.Flue();
     private ItemStack meal = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
     private ItemStack fuel = ItemStack.EMPTY;
@@ -101,6 +102,7 @@ public class CementKilnBlockEntity extends MechanicalBlockEntity implements IIte
             feedFire();
         }
         furnace.step(CementRules.kilnParams(ratio).withAmbient(com.trtr.fluid.Atmosphere.ambientK(level, worldPosition)), false);
+        if (level instanceof ServerLevel out) flue.second(out, worldPosition, furnace.flueGas());
         boolean burning = ratio > 0 && !meal.isEmpty() && outputRoom()
                 && CementRules.makesClinker(Compositions.of(meal), furnace.temperature());
         if (burning) {
@@ -238,7 +240,7 @@ public class CementKilnBlockEntity extends MechanicalBlockEntity implements IIte
         tag.putDouble("progress", progress);
         tag.putDouble("temperature", furnace.temperature());
         tag.putBoolean("lit", furnace.isLit());
-        tag.putInt("burn_left", furnace.burnLeft());
+        tag.putDouble("left", furnace.left());
         if (furnace.burning() != null) tag.putString("burning", furnace.burning().id());
         furnace.fuelBed().keySet().stream().findFirst().ifPresent(kind -> tag.putString("next_fuel", kind.id()));
     }
@@ -251,8 +253,9 @@ public class CementKilnBlockEntity extends MechanicalBlockEntity implements IIte
         fuel = ItemStack.parseOptional(registries, tag.getCompound("fuel"));
         progress = tag.getDouble("progress");
         FurnaceFuel burning = tag.contains("burning") ? FurnaceFuel.byId(tag.getString("burning")) : null;
-        furnace.restore(tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K, burning,
-                burning == null ? 0 : tag.getInt("burn_left"), tag.getBoolean("lit"), 0, 0);
+        double temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
+        if (tag.contains("left")) furnace.restore(temperature, burning, tag.getDouble("left"), tag.getBoolean("lit"), 0.0, 0);
+        else furnace.restore(temperature, burning, tag.getInt("burn_left"), tag.getBoolean("lit"), 0, 0);
         FurnaceFuel next = tag.contains("next_fuel") ? FurnaceFuel.byId(tag.getString("next_fuel")) : null;
         if (next != null) furnace.setFuel(next, 1);
     }

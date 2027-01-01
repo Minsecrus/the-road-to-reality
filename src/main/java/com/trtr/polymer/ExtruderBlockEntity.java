@@ -12,6 +12,7 @@ import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.ItemPort;
 import com.trtr.haulage.Carried;
+import com.trtr.heat.Fires;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.PolymerRules;
 import net.minecraft.core.BlockPos;
@@ -214,7 +215,7 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
     }
 
     private double barrelK() {
-        return level == null ? Double.NaN : PolymerEntities.fireBelowK(level, worldPosition);
+        return level == null ? Double.NaN : Fires.underK(level, worldPosition);
     }
 
     @Override

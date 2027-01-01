@@ -35,7 +35,7 @@ lang({'screen.trtr.kiln.' + key: value for key, value in {
     'scale': ('火色标尺 · %s', 'Fire colours · %s'),
     'scale.now': ('现在%s', 'Now: %s'),
     'chimney': ('烟囱 · %s 节', 'Chimney · %s high'),
-    'chimney.note': ('在世界里往窑顶上叠。每节都让窑更热，最多算 %s 节', 'Build it up on top of the kiln, out in the world. Each block makes the kiln hotter, up to %s'),
+    'chimney.note': ('在世界里往窑顶上叠。越高抽风越急，窑越热，柴也烧得越快；一节比一节添得少', 'Build it up on top of the kiln, out in the world. The taller it is the harder it draws: a hotter kiln that burns its wood faster, each block adding less than the last'),
 
     'empty': ('窑是空的', 'The kiln is empty'),
     'done': ('已烧成，可以取', 'Fired and ready to take'),

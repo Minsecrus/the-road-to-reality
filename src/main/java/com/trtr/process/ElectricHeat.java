@@ -40,9 +40,8 @@ public final class ElectricHeat {
     public static final double ARC_CAPACITY_MOL = 400;
 
     /** 电当燃料：每份一秒，不要抽风，不吃鼓风。 */
-    public static final FurnaceFuel RESISTANCE = FurnaceFuel.register(
-            new FurnaceFuel("electric_resistance", 1, GRAPHITISING_K, 0, 0, GRAPHITISING_K, 0));
-    public static final FurnaceFuel ARC = FurnaceFuel.register(new FurnaceFuel("electric_arc", 1, ARC_K, 0, 0, ARC_K, 0));
+    public static final FurnaceFuel RESISTANCE = FurnaceFuel.powered("electric_resistance");
+    public static final FurnaceFuel ARC = FurnaceFuel.powered("electric_arc");
 
     /** 电阻炉保持 setpoint 要的功率：与温升成正比，1500 K 时 3 kW。 */
     public static double resistanceWatts(double setpointK) {
@@ -71,11 +70,11 @@ public final class ElectricHeat {
     }
 
     public static FurnaceParams resistanceParams(double targetK) {
-        return FurnaceParams.builder().stack(0, 0).maxTarget(targetK).air(0, 0).fuelCapacity(1).build();
+        return FurnaceParams.builder().powered(targetK).air(0, 0).fuelCapacity(1).build();
     }
 
     public static FurnaceParams arcParams(double targetK) {
-        return FurnaceParams.builder().stack(0, 0).maxTarget(targetK).air(0, 0).fuelCapacity(1)
+        return FurnaceParams.builder().powered(targetK).air(0, 0).fuelCapacity(1)
                 .reactions(ElectricReactions.arcFurnace()).contentsCapacity(ARC_CAPACITY_MOL).build();
     }
 

@@ -1,8 +1,8 @@
 package com.trtr.chem;
 
 /**
- * 炉窑热模型的常数（docs/012）：早期两种燃料、火色分档、升降温速率、烟囱抽风。
- * 目标温度由 {@code process.FurnaceParams.targetK} 算。
+ * 火色分档，和小件东西在空气里、在火上冷热的快慢（docs/012）。炉子自己的冷热按焦耳算，见 {@code process.FurnaceModel}；
+ * 燃料见 {@code process.FurnaceFuel}。
  */
 public final class Heat {
     /**
@@ -12,35 +12,6 @@ public final class Heat {
     public static final double AMBIENT_K = 293;
     public static final double HEATING_RATE = 0.06;
     public static final double COOLING_RATE = 0.03;
-    public static final double CHIMNEY_BONUS_K = 40;
-    public static final int MAX_CHIMNEY = 3;
-
-    public enum Fuel {
-        FIREWOOD(40, 1150, 100),
-        CHARCOAL(90, 1300, 250);
-
-        private final int burnSeconds;
-        private final double flameK;
-        private final double blastBonusK;
-
-        Fuel(int burnSeconds, double flameK, double blastBonusK) {
-            this.burnSeconds = burnSeconds;
-            this.flameK = flameK;
-            this.blastBonusK = blastBonusK;
-        }
-
-        public int burnSeconds() {
-            return burnSeconds;
-        }
-
-        public double flameK() {
-            return flameK;
-        }
-
-        public double blastBonusK() {
-            return blastBonusK;
-        }
-    }
 
     /** 黑体火色分档：没有温度计时玩家只看到这个。 */
     public enum FireColor {
