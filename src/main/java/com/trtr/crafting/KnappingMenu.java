@@ -146,8 +146,10 @@ public final class KnappingMenu extends AbstractContainerMenu {
         return true;
     }
 
+    /** 放进随身，装不下就掉在脚边。人死了或者断了线，随身已经掉完、存好了，再放进去就没了：也掉在脚边。 */
     public static void give(Player player, ItemStack stack) {
-        if (!player.getInventory().add(stack)) player.drop(stack, false);
+        boolean here = player.isAlive() && !(player instanceof ServerPlayer server && server.hasDisconnected());
+        if (!here || !player.getInventory().add(stack)) player.drop(stack, false);
     }
 
     @Override

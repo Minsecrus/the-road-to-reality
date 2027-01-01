@@ -151,6 +151,11 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         graphics.fill(RenderType.guiGhostRecipeOverlay(), x, y, x + 16, y + 16, 0x70FFFFFF);
     }
 
+    /** 下一帧就重画，不等那十五分之一秒：手在画面上拖着的时候用。 */
+    protected final void repaint() {
+        paintedAt = 0;
+    }
+
     protected final double seconds() {
         return (net.minecraft.Util.getMillis() - openedAt) / 1000.0;
     }

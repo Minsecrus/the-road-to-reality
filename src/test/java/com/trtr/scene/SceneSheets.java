@@ -5,10 +5,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
 import javax.imageio.ImageIO;
+
+import com.trtr.crafting.MoldClay;
 
 /**
  * 不开客户端就把机器界面的画面画成图片来看：每个名字一张 build/scenes/名字.png，放大三倍。
@@ -35,6 +38,18 @@ public final class SceneSheets {
             SceneArt.fireScale(c, 0, 280, 10, 138, 1120, 1190, 1250);
             SceneArt.fireScale(c, 0, 315, 10, 138, 1200, 1320, 1050);
         });
+        List<String> styles = List.of("ingot", "pickaxe", "axe", "shovel", "hoe", "knife", "sword", "plate");
+        SHEETS.put("mold_empty", c -> MoldScene.paint(c, new MoldScene.View(styles, "ingot", null, null, false, 2)));
+        SHEETS.put("mold_press", c -> MoldScene.paint(c, new MoldScene.View(styles, "ingot", new MoldClay(), "sword", false, 1)));
+        for (String style : styles) {
+            SHEETS.put("mold_fresh_" + style, c -> MoldScene.paint(c, new MoldScene.View(styles, style, new MoldClay(), null, false, 3)));
+            MoldClay half = new MoldClay(), done = new MoldClay();
+            MoldClayTest.sweep(half, MoldArt.outline(style), 0.5, false, MoldClayTest.GENEROUS);
+            MoldClayTest.sweep(done, MoldArt.outline(style), 1, false, MoldClayTest.GENEROUS);
+            MoldClayTest.sweep(done, MoldArt.outline(style), 1, true, 0);
+            SHEETS.put("mold_half_" + style, c -> MoldScene.paint(c, new MoldScene.View(styles, style, half, null, true, 0)));
+            SHEETS.put("mold_done_" + style, c -> MoldScene.paint(c, new MoldScene.View(styles, style, done, null, false, 0)));
+        }
         CrucibleSheets.register(SHEETS);
     }
 

@@ -91,7 +91,7 @@ public abstract class SceneMenu extends AbstractContainerMenu {
     /** Shift 点格子：把这一摞尽量送进机器，直接从 stack 里扣，返回送了几件。收不下就返回 0，改在随身、快捷栏和背包之间挪。 */
     protected abstract int feed(ServerPlayer player, ItemStack stack);
 
-    /** 这类东西归机器管：机器此刻收不下，Shift 点它也不改在格子之间挪，免得东西跳走。两端都会问。 */
+    /** 这类东西归机器管：机器此刻收不下，Shift 点它也不改在格子之间挪，免得东西跳走。 */
     protected boolean claims(ItemStack stack) {
         return false;
     }
@@ -99,10 +99,11 @@ public abstract class SceneMenu extends AbstractContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player who, int index) {
         Slot slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
+        // only the server knows what the machine takes: a guess here would throw the stack across the pack and back
+        if (!slot.hasItem() || !(who instanceof ServerPlayer server)) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
-        if (who instanceof ServerPlayer server && feed(server, stack) > 0) {
+        if (feed(server, stack) > 0) {
             // What the machine gave back may already lie in this slot, if the stack was used up.
             if (slot.getItem() == stack) slot.set(stack.isEmpty() ? ItemStack.EMPTY : stack); else slot.setChanged();
             return ItemStack.EMPTY; // one helping per click: what is left stays in its slot

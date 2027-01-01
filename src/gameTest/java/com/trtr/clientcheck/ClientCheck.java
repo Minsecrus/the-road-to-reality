@@ -994,6 +994,7 @@ public final class ClientCheck {
         }));
         plan.add(waitTicks(5));
 
+        planMold(plan);
         planCrucible(plan);
 
         // 笔记本：先空的，再记上几样东西，每章一张。
@@ -1144,6 +1145,52 @@ public final class ClientCheck {
             tabs.add(act("close the advancements", () -> minecraft.setScreen(HOLD)));
             plan(tabs);
         }));
+    }
+
+    /** 刻范：用鼠标在泥上刮，走的是玩家那条路（先画、抬手送出、服务端重放）。刮了两刀拍一张，四刀刮成再拍一张。 */
+    private static void planMold(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        plan.add(onServer("open the mold carving table", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.setGameMode(GameType.CREATIVE);
+            player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TRTRItems.MOLD_BLANK.get(), 3));
+            player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.BRICK, 4));
+            player.getInventory().add(new ItemStack(TRTRItems.FLINT_AXE.get()));
+            com.trtr.scene.MoldMenu.open(player, InteractionHand.MAIN_HAND);
+        }));
+        plan.add(await("mold carving screen", () -> minecraft.screen instanceof com.trtr.scene.client.MoldScreen screen && screen.getMenu().hasBlank(), 20 * 20));
+        plan.add(waitFrames(3));
+        plan.add(act("pick the sword", () -> {
+            int[] tile = com.trtr.scene.MoldScene.tile(com.trtr.scene.MoldMenu.STYLES.indexOf(TRTRItems.CastShape.SWORD), com.trtr.scene.MoldMenu.STYLES.size());
+            dragInScene(30, tile[0] + 4, 30, tile[0] + 4);
+        }));
+        plan.add(await("the sword outline", () -> minecraft.screen instanceof com.trtr.scene.client.MoldScreen screen && screen.getMenu().shape() == TRTRItems.CastShape.SWORD, 20 * 20));
+        for (int stroke = 0; stroke < com.trtr.MoldGameTests.SWORD.length; stroke++) {
+            double[] line = com.trtr.MoldGameTests.SWORD[stroke];
+            plan.add(act("scrape stroke " + (stroke + 1), () -> dragInScene(com.trtr.scene.MoldScene.GRID_X + line[0] * 2, com.trtr.scene.MoldScene.GRID_Y + line[1] * 2,
+                    com.trtr.scene.MoldScene.GRID_X + line[2] * 2, com.trtr.scene.MoldScene.GRID_Y + line[3] * 2)));
+            plan.add(waitTicks(10));
+            if (stroke == 1) plan.addAll(shot("screen_mold_1.png", "screen", "scene", array("MoldScreen, half of a sword scraped out")));
+        }
+        plan.add(await("the server calls the sword finished", () -> minecraft.screen instanceof com.trtr.scene.client.MoldScreen screen && screen.getMenu().finished(), 20 * 20));
+        plan.addAll(shot("screen_mold_2.png", "screen", "scene", array("MoldScreen, the sword is done and ready to take")));
+        plan.add(act("close the mold carving table", () -> {
+            pointAt(0, 0);
+            if (minecraft.player != null) minecraft.player.closeContainer();
+        }));
+        plan.add(waitTicks(5));
+        plan.add(onServer("clear the table", server -> server.getPlayerList().getPlayers().getFirst().getInventory().clearContent()));
+    }
+
+    /** 在机器界面的画面里按下左键拖一段再松开，坐标是画面里的像素。 */
+    private static void dragInScene(double x0, double y0, double x1, double y1) throws ReflectiveOperationException {
+        if (!(Minecraft.getInstance().screen instanceof com.trtr.scene.client.SceneScreen<?> screen)) throw new IllegalStateException("no machine screen is open");
+        double left = (screen.width - com.trtr.scene.SceneCanvas.WIDTH) / 2, top = screen.getGuiTop();
+        screen.mouseClicked(left + x0, top + y0, 0);
+        for (int step = 1; step <= 20; step++) screen.mouseDragged(left + x0 + (x1 - x0) * step / 20, top + y0 + (y1 - y0) * step / 20, 0, 0, 0);
+        screen.mouseReleased(left + x1, top + y1, 0);
+        pointAt((int) (left + x1), (int) (top + y1)); // the ring shows where the scraper is
     }
 
     /** 订书的界面（docs/048）：一间有十二架书的书房，抄到一半的一本，排着两本；看写得出的一本和还差两件事的一本。 */

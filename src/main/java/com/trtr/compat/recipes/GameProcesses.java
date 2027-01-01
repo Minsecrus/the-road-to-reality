@@ -493,6 +493,7 @@ public final class GameProcesses {
                 .in(Stacks.slot(stacks))
                 .out(Stacks.slot(new ItemStack(shape.rawMold())))
                 .cond("mold_press")
+                .cond("mold_carve")
                 .cond("mold_fire")
                 .build()));
         Mixture bronze = PureProcesses.bronzeCharge(9, 1);
