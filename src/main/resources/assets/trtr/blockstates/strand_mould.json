@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "running=false": {
+      "model": "trtr:block/strand_mould"
+    },
+    "running=true": {
+      "model": "trtr:block/strand_mould_running"
+    }
+  }
+}

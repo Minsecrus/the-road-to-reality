@@ -179,6 +179,7 @@ public final class ClayGameTests {
             helper.assertTrue(sound ? before > 0.8 && second == 3600 && engine.kept() == before : before < 0.7 && second < 3600 && second > 60,
                     (sound ? "A sound cylinder does an hour and is as good as ever: " : "A hollow one splits within it: ") + before + " to " + engine.kept() + " after " + second + " s");
             helper.assertTrue(sound || Assembly.parts(engine).stream().anyMatch(part -> Castings.flaw(part).broken()), "and comes out of the engine cracked");
+            helper.assertTrue(!engine.bearingStuck(), "The gear and the shaft were sound");
             boiler.boiler().extinguish();
             helper.setBlock(at.west(), net.minecraft.world.level.block.Blocks.AIR);
         }

@@ -610,7 +610,7 @@ public class IronworksGameTests {
         use(helper, player, IronworksModule.castItem(com.trtr.process.CastForm.ROLL, Steelmaking.pig(com.trtr.process.CastForm.ROLL.mol(), 3, 2, 0.5, 0)), millPos);
         helper.assertTrue(mill.rolls() == 2 && player.getMainHandItem().isEmpty(), "Two rolls fitted");
         helper.assertTrue(Math.abs(mill.rollWear()) < 1e-6, "Both are new, whatever iron they were cast of: " + mill.rollWear());
-        Mixture steel = Steelmaking.steel(IronProperties.withCarbonPercent(Mixture.of(1800, TRTRSubstances.IRON, 60), 0.2));
+        Mixture steel = Steelmaking.steel(IronProperties.withCarbonPercent(Mixture.of(1800, TRTRSubstances.IRON, 70), 0.2)); // the seventh is the head of the ingot
         long now = helper.getLevel().getGameTime();
         ItemStack cold = IronworksModule.steelBars(steel, 293, now, 293).getFirst();
         ItemStack hot = IronworksModule.steelBars(steel, 1400, now, 293).getFirst();

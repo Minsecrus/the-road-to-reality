@@ -208,17 +208,12 @@ public final class ValveRules {
 
     // —— 封接 ——
 
-    /** 玻璃和引线的膨胀系数差到这么多（1e-6/K）还封得住：冷下来时玻璃里的应力约 50 MPa，再多就裂。 */
-    public static final double MAX_MISMATCH = 1.5;
-
-    /** 玻璃的膨胀系数，1e-6/K（Pyrex 3.3，铅玻璃 8.9，钠钙 9.0）。 */
+    /** 玻璃的膨胀系数，1e-6/K，由成分算（chem.MaterialProperties）；type 是 GlassType 的 key，不认得的当钠钙。 */
     public static double glassExpansion(String type) {
-        return switch (type) {
-            case "borosilicate" -> 3.3;
-            case "lead" -> 8.9;
-            case "potash_lime" -> 9.4;
-            default -> 9.0;
-        };
+        for (com.trtr.process.GlassRules.GlassType kind : com.trtr.process.GlassRules.GlassType.values()) {
+            if (kind.key().equals(type) && kind.workable()) return com.trtr.process.Fusing.glass(kind);
+        }
+        return com.trtr.process.Fusing.glass(com.trtr.process.GlassRules.GlassType.SODA_LIME);
     }
 
     /** 镍钢的膨胀系数，1e-6/K，按镍的重量百分比（Guillaume；300 ℃ 以内）。 */
@@ -242,9 +237,9 @@ public final class ValveRules {
         return (core * coreExpansion + copper * COPPER_EXPANSION) / (core + copper);
     }
 
-    /** 没退火的芯柱自己就带着压制时冻住的应力，配得再好也裂。 */
+    /** 引线封不封得住，同釉、搪瓷一条规律（process.Fusing）。没退火的芯柱自己就带着压制时冻住的应力，配得再好也裂。 */
     public static boolean sealHolds(String glass, double leadExpansion, boolean annealed) {
-        return annealed && Math.abs(glassExpansion(glass) - leadExpansion) <= MAX_MISMATCH + 1e-9;
+        return annealed && com.trtr.process.Fusing.seals(glassExpansion(glass), leadExpansion);
     }
 
     private ValveRules() {}

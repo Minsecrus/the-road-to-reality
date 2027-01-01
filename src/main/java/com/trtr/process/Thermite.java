@@ -14,10 +14,15 @@ import com.trtr.chem.SynthesisSubstances;
  */
 public final class Thermite {
     /** 钢包每秒自然降温、每加 1 mol 冷料使每 mol 钢水降的温度。 */
-    public static final double LADLE_COOLING_K = 2;
+    private static final double LADLE_COOLING_K = 2;
     public static final double CHILL_K_PER_MOL_FRACTION = 1200;
-    /** 钢包容量 mol。 */
-    public static final double LADLE_CAPACITY_MOL = 400;
+    /** 钢包容量 mol：装得下平炉的一整炉，连合金料。 */
+    public static final double LADLE_CAPACITY_MOL = 2400;
+
+    /** 盖着渣的钢水每秒凉几度。四百 mol 以上，装得越多，摊到每份钢上的表面越小，凉得越慢（表面比体积是三分之一次方）。 */
+    public static double ladleCooling(double mol) {
+        return LADLE_COOLING_K * Math.cbrt(400 / Math.max(400, mol));
+    }
 
     public record Fired(Mixture metal, Mixture slag) {}
 

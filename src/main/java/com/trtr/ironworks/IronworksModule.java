@@ -452,7 +452,7 @@ public final class IronworksModule {
         if (casting == CastForm.PIG || made.getItem() instanceof net.minecraft.world.item.BlockItem) return made; // laid as blocks, nothing asks them
         if (casting == CastForm.JAW_PLATE) {
             int life = made.getOrDefault(net.minecraft.core.component.DataComponents.MAX_DAMAGE, 1);
-            made.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE, Math.max(1, (int) Math.round(life * Math.max(0.2, 1 - 0.15 * flaw.voids())))); // it breaks from the holes
+            made.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE, Math.max(1, (int) Math.round(life * com.trtr.process.Soundness.keeps(flaw.voids())))); // it breaks from the holes
         }
         return Castings.with(made, flaw);
     }
@@ -488,7 +488,8 @@ public final class IronworksModule {
     }
 
     /**
-     * 把一炉钢分成钢锭：锻造模块的铁条，每根 10 mol 铁，带成分、均匀的含碳分布和夹渣量；热的。
+     * 把一炉钢浇成钢锭：锻造模块的铁条，每根 10 mol 铁，带成分、均匀的含碳分布和夹渣量；热的。最前面几根是锭头，
+     * 里头有缩管（process.SteelCasting），回炉或者做不受力的东西；沸腾钢锭头少，可是每根都有气孔。
      * 碳和合金差一点就是另一种钢，所以照原样平分，不取档；不足一根的余料是最后一块碎铁。ambientK 是它们凉下来时周围的气温。
      */
     public static List<ItemStack> steelBars(Mixture steel, double temperatureK, long gameTime, double ambientK) {
@@ -505,17 +506,20 @@ public final class IronworksModule {
         if (count <= 0) {
             return bars;
         }
-        double carbon = IronProperties.carbonPercent(each);
-        double slag = IronProperties.slagPercent(each);
-        for (int left = count; left > 0; left -= 64) {
-            ItemStack stack = new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), Math.min(64, left));
-            Workpieces.setComposition(stack, each);
-            Workpieces.setCarbon(stack, Profile.uniform(carbon));
-            Workpieces.setSlag(stack, slag);
-            Workpieces.setTemperature(stack, temperatureK, gameTime, ambientK);
-            bars.add(stack);
-        }
+        int heads = com.trtr.process.SteelCasting.heads(each, count);
+        for (int left = count - heads; left > 0; left -= 64) bars.add(steelBar(each, com.trtr.process.SteelCasting.body(each), Math.min(64, left), temperatureK, gameTime, ambientK));
+        for (int left = heads; left > 0; left -= 64) bars.add(steelBar(each, com.trtr.process.SteelCasting.head(), Math.min(64, left), temperatureK, gameTime, ambientK));
         return bars;
+    }
+
+    /** count 根热钢条，每根的成分是 each，里头的空洞是 flaw。 */
+    public static ItemStack steelBar(Mixture each, com.trtr.process.Flaw flaw, int count, double temperatureK, long gameTime, double ambientK) {
+        ItemStack stack = new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), count);
+        Workpieces.setComposition(stack, each.atTemperature(Heat.AMBIENT_K).withoutGases());
+        Workpieces.setCarbon(stack, Profile.uniform(IronProperties.carbonPercent(each)));
+        Workpieces.setSlag(stack, IronProperties.slagPercent(each));
+        Workpieces.setTemperature(stack, temperatureK, gameTime, ambientK);
+        return Castings.with(stack, flaw);
     }
 
     /** 能装进炼钢炉的铁料：生铁、镜铁、锻造模块的铁件。返回一件的成分，不是铁料返回 null。 */
@@ -559,6 +563,8 @@ public final class IronworksModule {
                 if (Workpieces.isBar(input)) jobs.add(new Job(tool == MachineTools.Tool.SCREW_LATHE ? LEAD_SCREW.get() : CRUDE_LEAD_SCREW.get(), MachineTools.SCREW_KEPT));
                 // A shaft is bent at every turn, and the threads of slag in wrought iron are where it cracks: melted steel only.
                 if (steel) jobs.add(new Job(STEEL_SHAFT.get(), MachineTools.SHAFT_KEPT));
+                // The lathe cuts its own lead screw's pitch on them: every shop its own thread, until the screws are true.
+                if (steel && tool == MachineTools.Tool.SCREW_LATHE) jobs.add(new Job(com.trtr.steel.SteelModule.TAPS_AND_DIES.get(), MachineTools.SCREW_KEPT));
             }
             case BORING_MILL -> {
                 if (input.is(ROUGH_CYLINDER.get())) jobs.add(new Job(BORED_CYLINDER.get(), MachineTools.CYLINDER_KEPT));
@@ -569,6 +575,7 @@ public final class IronworksModule {
             case PLANER -> {
                 if (input.is(GEAR_BLANK.get())) jobs.add(new Job(CUT_GEAR.get(), MachineTools.GEAR_KEPT));
                 if (input.is(MACHINE_FRAME.get())) jobs.add(new Job(MACHINED_FRAME.get(), MachineTools.FRAME_KEPT));
+                if (input.is(com.trtr.steel.SteelModule.DIE_BLANK.get())) jobs.add(new Job(com.trtr.steel.SteelModule.FORGING_DIE.get(), MachineTools.DIE_KEPT));
             }
             case GRINDER -> {
                 if (isBlunt(input)) jobs.add(new Job(input.getItem(), MachineTools.FINISHING_KEPT));
@@ -598,6 +605,7 @@ public final class IronworksModule {
                 ? size.form() <= MachineTools.PRECISE_SCREW ? PRECISION_LEAD_SCREW.get() : LEAD_SCREW.get() : job.part();
         Machined made = cut(input, part, job.kept());
         if (com.trtr.fit.Parts.feature(made.part()) != null) com.trtr.fit.Parts.sized(made.part(), size);
+        if (made.part().is(com.trtr.steel.SteelModule.FORGING_DIE.get())) com.trtr.steel.Dies.sunk(input, made.part());
         return made;
     }
 
@@ -627,7 +635,7 @@ public final class IronworksModule {
         Mixture stock = Compositions.of(blank).withoutGases();
         Mixture made = stock.scaled(kept);
         ItemStack piece = Compositions.ingot(part, made);
-        if (Castings.isCast(blank)) Castings.with(piece, Castings.flaw(blank)); // the cutter goes round the holes, it does not fill them
+        Castings.with(piece, Castings.flaw(blank)); // the cutter goes round the holes, it does not fill them
         return new Machined(piece, List.of(chips(stock.minus(made))));
     }
 
