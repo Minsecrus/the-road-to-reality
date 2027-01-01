@@ -144,7 +144,8 @@ public class CrucibleScreenGameTests {
         ItemStack blade = player.getInventory().items.stream().filter(stack -> stack.is(TRTRItems.CastShape.SWORD.head())).findFirst().orElse(ItemStack.EMPTY);
         helper.assertTrue(blade.getCount() == 1 && carried(player, Items.COPPER_INGOT) == 1 && other.getInventory().isEmpty()
                 && dies.get(2).casting().isEmpty(), "Both castings go to the one who took them");
-        double out = copper(blade) + copper(new ItemStack(Items.COPPER_INGOT)) + copper(furnace.crucible().contents());
+        ItemStack ingot = player.getInventory().items.stream().filter(stack -> stack.is(Items.COPPER_INGOT)).findFirst().orElseThrow();
+        double out = copper(blade) + copper(ingot) + copper(furnace.crucible().contents());
         helper.assertTrue(Math.abs(out - mined) < 1e-6, "No copper made or lost: " + mined + " in, " + out + " out");
 
         ChargeSheet sheet = ChargeSheets.finish(helper.getLevel(), pos);

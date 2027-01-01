@@ -13,7 +13,7 @@ public final class CivLedger {
     public static final int MAX_LEVEL = 11;
     /** 全服范围，也是没有队伍的玩家所属的范围。 */
     public static final String SERVER = "";
-    /** 青铜里程碑要求的最低锡含量，原子百分比。 */
+    /** 青铜里程碑要求的最低锡含量，重量百分数。 */
     public static final double BRONZE_MIN_TIN_PERCENT = 5.0;
 
     private final Map<String, Integer> levels = new TreeMap<>();

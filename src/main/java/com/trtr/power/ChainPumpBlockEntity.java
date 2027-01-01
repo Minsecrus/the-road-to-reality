@@ -60,6 +60,12 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
         return worldPosition.relative(getBlockState().getValue(MachineBlock.FACING));
     }
 
+    /** 链轮慢慢转，快了水都甩在半路。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         return canLift(level, worldPosition, intake(), outlet()) ? MechanicalPower.pump(head()) : 0;

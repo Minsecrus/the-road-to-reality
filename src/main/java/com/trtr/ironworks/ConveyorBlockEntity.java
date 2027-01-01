@@ -125,6 +125,12 @@ public class ConveyorBlockEntity extends MechanicalBlockEntity {
         carried++;
     }
 
+    /** 带鼓慢慢转。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         if (level == null || !isHead()) return 0;

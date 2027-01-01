@@ -15,7 +15,7 @@ public enum OreType {
     MALACHITE("trtr:malachite_ore", true, ore("malachite", 5), minor("hematite", 0.4), gangue("silica", 12)),
     /**
      * 硫化铜矿带一点贵金属（docs/016 电化学：比铜惰性的 Ag、Au、Pt 落入阳极泥）：每块矿银百分之几 mol、金和铂千分之几 mol。
-     * 真实矿石里少得多；这里取成分表记得住的最小量级（0.001 mol），重选、焙烧、熔炼、精炼一路都跟着铜走。
+     * 真实矿石里少得多；这里取千分之几 mol，重选、焙烧、熔炼、精炼一路都跟着铜走。
      */
     CHALCOCITE("minecraft:copper_ore", true, ore("chalcocite", 4), minor("troilite", 1.5),
             minor("silver", 0.03), minor("gold", 0.002), minor("platinum", 0.002), minor("copper_selenide", 0.02), gangue("silica", 10)),

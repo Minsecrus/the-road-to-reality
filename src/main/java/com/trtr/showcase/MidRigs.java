@@ -173,7 +173,8 @@ final class MidRigs {
             rig.vessel(7, 0, 1, "wooden_bucket", Solution.water(1000));
             rig.set(7, 1, 1, "pump[facing=up]");
             rig.set(6, 0, 1, "minecraft:stone_bricks");
-            rig.set(6, 1, 1, "hand_crank");
+            rig.set(6, 1, 1, "gearbox[axis=x,ratio=3]"); // straight on the pump a man cannot turn it
+            rig.set(6, 1, 2, "hand_crank");
             rig.vessel(7, 2, 1, "stoneware_vat", null);
             rig.set(9, 0, 1, "lead_pipe");
             rig.set(10, 0, 1, "cast_iron_pipe");
@@ -262,12 +263,9 @@ final class MidRigs {
             for (int ditch = 0; ditch < 3; ditch++) {
                 for (int x = 1; x <= 8; x++) rig.water(x, -1, 3 + 3 * ditch);
             }
-            long day = rig.stage.level.getDayTime() / 24000L;
             SoilRules.Soil[] soils = {
-                    new SoilRules.Soil(90, 60, 60, 6.5, 1, false, SoilRules.NOT_FALLOW),
-                    new SoilRules.Soil(5, 5, 5, 6.5, 1, false, SoilRules.NOT_FALLOW),
-                    new SoilRules.Soil(60, 60, 60, 4.5, 1, false, SoilRules.NOT_FALLOW),
-                    new SoilRules.Soil(40, 40, 40, 6.8, 1, false, day - 2L * SoilRules.SEASON_DAYS)};
+                    SoilRules.Soil.filled(90, 60, 60, 6.5), SoilRules.Soil.filled(5, 5, 5, 6.5),
+                    SoilRules.Soil.filled(60, 60, 60, 4.5), SoilRules.Soil.filled(40, 40, 40, 6.8)};
             for (int plot = 0; plot < soils.length; plot++) {
                 rig.loose(10, -1, 1 + 2 * plot, "minecraft:farmland[moisture=7]");
                 Soils.set(rig.stage.level, rig.p(10, -1, 1 + 2 * plot), soils[plot]);
@@ -302,6 +300,7 @@ final class MidRigs {
             rig.set(8, 0, 1, "minecraft:stone");
             rig.set(8, 1, 1, "tallow_candle");
             rig.set(10, 0, 1, "manure_pen");
+            rig.use(10, 0, 1, rig.stack("plant_fiber", 16), UP);
             rig.chain(0, 3, "hide", "scraped_hide", "limed_hide", "delimed_hide", "bark", "tanned_leather", "alum", "tawed_leather");
             rig.chain(8, 3, "flax_fiber", "spindle", "thread", "cloth");
             rig.supply("scraped_hide", 8);
@@ -597,9 +596,9 @@ final class MidRigs {
             rig.supply("minecraft:torch", 4);
         });
         add(Hall.IRONWORKS, "machine_shop", 12, 7, rig -> {
-            // A two-block wheel turns a line of gearboxes and shafts; one machine tool on each gearbox.
+            // A two-block wheel, geared up five times, turns a line of gearboxes and shafts; one machine tool on each gearbox.
             rig.wheel(1, 1, 2);
-            rig.set(1, 0, 2, "gearbox");
+            rig.set(1, 0, 2, "gearbox[axis=z,ratio=5]");
             String[] tools = {"boring_mill", "screw_lathe", "planer", "grinder"};
             for (int index = 0; index < tools.length; index++) {
                 int x = 3 + 2 * index;

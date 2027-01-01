@@ -83,10 +83,11 @@ public final class ForgeEvents {
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        List<Component> lines = event.getToolTip();
         if (!id.getNamespace().equals(TRTR.MODID)) {
+            if (event.getEntity() != null) heat(stack, lines, event.getEntity().level().getGameTime()); // 原版的铜锭、金锭也从坩埚里出来
             return;
         }
-        List<Component> lines = event.getToolTip();
         String hint = hintOf(stack, id.getPath());
         if (hint != null) {
             lines.add(Component.translatable("tooltip.trtr.forge." + hint).withStyle(ChatFormatting.GRAY));
@@ -113,6 +114,18 @@ public final class ForgeEvents {
         }
         if (Workpieces.isPiece(stack) || Workpieces.isIronTool(stack)) {
             describe(stack, lines, now, event.getFlags().hasShiftDown());
+        } else if (stack.has(ForgeComponents.TEMPERATURE.get())) {
+            heat(stack, lines, now);
+        }
+    }
+
+    /** 铸件、渣、生铁还烫着：发红的报火色，不红了只说烫手。 */
+    private static void heat(ItemStack stack, List<Component> lines, long now) {
+        double temperature = Workpieces.temperature(stack, now);
+        Heat.FireColor color = Heat.FireColor.of(temperature);
+        if (Workpieces.tooHotToTouch(temperature)) {
+            lines.add((color == Heat.FireColor.NONE ? Component.translatable("tooltip.trtr.forge.hot")
+                    : Component.translatable("fire.trtr." + color.key())).withStyle(ChatFormatting.RED));
         }
     }
 

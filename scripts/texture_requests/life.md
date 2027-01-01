@@ -51,6 +51,7 @@ All are 16x16. This file is written by the generator; edit the descriptions ther
 | `assets/trtr/textures/item/hemp_fiber.png` | item `hemp_fiber` (Hemp Fibre) | A hank of coarse grey-tan fibres, thicker than flax_fiber. |
 | `assets/trtr/textures/item/manure.png` | item `manure` (Manure) | A dark brown lump with bits of straw. |
 | `assets/trtr/textures/item/river_mud.png` | item `river_mud` (River Mud) | A wet, glossy grey-brown lump of mud. |
+| `assets/trtr/textures/item/soil_sample.png` | item `soil_sample` (Soil Sample) | A small undyed cloth bag tied at the neck, crumbs of dark soil at its foot and a paper label on its side. |
 | `assets/trtr/textures/item/agricultural_lime.png` | item `agricultural_lime` (Agricultural Lime) | A heap of chalk-white powder. |
 | `assets/trtr/textures/item/gypsum_powder.png` | item `gypsum_powder` (Gypsum Powder) | A heap of white powder with a faint pink-grey tint. |
 | `assets/trtr/textures/item/superphosphate.png` | item `superphosphate` (Superphosphate) | A heap of light grey granules. |

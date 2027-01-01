@@ -386,7 +386,7 @@ public class ForgeAnvilBlockEntity extends BlockEntity implements com.trtr.power
             result.remove(ForgeComponents.TREATMENT.get());
             piece = result;
         } else {
-            piece = new ItemStack(item, product.count());
+            piece = Compositions.with(item, Compositions.of(piece).scaled(1.0 / product.count())).copyWithCount(product.count());
         }
         return new Blow("finished", true);
     }

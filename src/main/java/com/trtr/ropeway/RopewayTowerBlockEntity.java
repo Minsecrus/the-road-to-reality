@@ -218,6 +218,12 @@ public class RopewayTowerBlockEntity extends MechanicalBlockEntity {
 
     // ---------------------------------------------------------------- running
 
+    /** 绳轮慢慢转。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         RopewayTowerBlockEntity owner = homeTower();

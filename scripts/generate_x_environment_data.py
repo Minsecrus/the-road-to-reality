@@ -130,8 +130,8 @@ lang({
     'commands.trtr.pollution.off': ('关闭', 'off'),
 })
 
-# Keep vanilla recipe IDs, cooking times and experience while carrying mercury from raw fish to cooked fish.
-for fish in ('cod', 'salmon'):
+# Keep vanilla recipe IDs, cooking times and experience while carrying mercury and rot from raw to cooked.
+for fish in ('cod', 'salmon', 'beef', 'porkchop', 'mutton', 'chicken', 'rabbit'):
     for suffix, method, ticks in [('_from_campfire_cooking', 'cooking', 600), ('', 'smelting', 200),
                                   ('_from_smoking', 'smoking', 100)]:
         write(f'data/minecraft/recipe/cooked_{fish}{suffix}.json', {

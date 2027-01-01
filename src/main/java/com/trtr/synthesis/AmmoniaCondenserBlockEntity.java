@@ -59,7 +59,7 @@ public class AmmoniaCondenserBlockEntity extends MechanicalBlockEntity {
 
     @Override
     protected void work(double ratio) {
-        running = lastResult().supply() > 0 ? ratio : 0; // an idle network without a source counts as satisfied
+        running = ratio;
     }
 
     @Override

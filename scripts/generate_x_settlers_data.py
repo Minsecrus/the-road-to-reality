@@ -309,7 +309,7 @@ TRTR_RAW.update({
     'gearbox': 3.0, 'camshaft': 2.0, 'clutch': 2.0, 'pulley': 1.0, 'flywheel': 4.0, 'animal_whim': 5.0, 'undershot_wheel': 5.0,
     'overshot_wheel': 6.0, 'windmill': 8.0, 'powered_bellows': 4.0, 'bellows_beam': 1.0, 'trip_hammer': 6.0, 'stamp_mill': 6.0, 'millstone': 5.0,
     'saw': 5.0, 'chain_pump': 5.0, 'winch': 5.0, 'barrel': 1.5, 'brine_pot': 0.5, 'steamer': 0.6, 'oil_lamp': 0.5,
-    'balance': 3.0, 'hydrometer': 2.0, 'mercury_thermometer': 8.0, 'pyrometer': 6.0, 'burette': 2.0, 'spectroscope': 10.0, 'microscope': 8.0, 'cementation_crucible': 1.0,
+    'balance': 3.0, 'hydrometer': 2.0, 'mercury_thermometer': 8.0, 'pyrometer': 6.0, 'dynamometer': 10.0, 'burette': 2.0, 'spectroscope': 10.0, 'microscope': 8.0, 'cementation_crucible': 1.0,
     'superphosphate': 0.5, 'thomas_phosphate': 0.3, 'cast_concrete': 0.6, 'reinforced_concrete': 1.5, 'platinum_gauze': 300.0,
     'lead_glaze': 0.5,
 })
@@ -364,7 +364,7 @@ ROUTES = [
     ('steel_shaft', 1, {'trtr:wrought_iron_bar': 1}, 1.0, {}, 6), ('bored_cylinder', 1, {'trtr:rough_cylinder': 1}, 1.0, {}, 6),
     ('cannon_barrel', 1, {'trtr:cannon_casting': 1}, 2.0, {}, 6),
     ('cut_gear', 1, {'trtr:gear_blank': 1}, 1.0, {}, 6), ('machined_frame', 1, {'trtr:machine_frame': 1}, 1.0, {}, 6),
-    ('bearing', 1, {'trtr:steel_shaft': 1}, 1.0, {}, 6), ('valve_gear', 1, {'trtr:bored_cylinder': 1}, 1.0, {}, 6),
+    ('bearing', 1, {'trtr:steel_shaft': 1}, 1.0, {}, 6), ('valve_gear', 1, {'trtr:iron_plate': 1}, 1.0, {}, 6),
     # the rolling mill and the draw plate
     ('angle_iron', 1, {'trtr:wrought_iron_bar': 1}, 0.2, {}, 5), ('i_beam', 1, {'trtr:wrought_iron_bar': 2}, 0.3, {}, 5),
     ('iron_girder', 1, {'trtr:wrought_iron_bar': 3}, 0.3, {}, 5), ('steel_girder', 1, {'trtr:wrought_iron_bar': 3}, 0.5, {}, 6),

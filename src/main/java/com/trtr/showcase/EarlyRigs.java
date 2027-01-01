@@ -412,7 +412,7 @@ final class EarlyRigs {
         // ---- mechanical power
         add(Hall.POWER, "water_mill", 12, 10, rig -> {
             // Wheel, shaft, gearbox, camshaft with trip hammer and stamps, flywheel, millstone on the end of the line.
-            rig.wheel(2, 1, 2);
+            rig.wheel(2, 1, 3); // less would not start them all at once
             rig.set(2, 0, 2, "wooden_shaft[axis=z]");
             rig.set(2, 0, 3, "gearbox");
             rig.set(3, 0, 3, "saw[facing=north]");
@@ -436,10 +436,10 @@ final class EarlyRigs {
             rig.supply("minecraft:wheat", 32);
         });
         add(Hall.POWER, "windmill", 6, 3, rig -> {
-            // The sails turn a horizontal axle; a gearbox turns it down a vertical shaft to the stones.
+            // The sails turn a horizontal axle; a gearbox turns it down a vertical shaft to the stones, at half the speed: the wind is light here.
             rig.posts(1, 1, 3);
             rig.set(1, 3, 1, "windmill[axis=x]");
-            rig.set(2, 3, 1, "gearbox");
+            rig.set(2, 3, 1, "gearbox[axis=y,ratio=2]");
             rig.set(2, 2, 1, "wooden_shaft[axis=y]");
             rig.set(2, 1, 1, "wooden_shaft[axis=y]");
             rig.set(2, 0, 1, "gearbox");

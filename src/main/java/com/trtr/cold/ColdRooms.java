@@ -1,7 +1,6 @@
 package com.trtr.cold;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -18,7 +17,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,10 +29,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 容器、碳化塔、漂白粉室每秒问它该向哪个温度趋近。别的模块要问一个地方算不算冷库，用 {@link #coldStore}。
  */
 public final class ColdRooms {
-    /** 一间库最多这么多格；再大就当露天（和气体的房间上限一个道理）。 */
-    public static final int ROOM_LIMIT = 1024;
-    /** 一间库里最多照看这么多只容器。 */
-    public static final int CONTAINER_LIMIT = 64;
+    /** 一间库最多这么多格，和气体算密闭房间用同一个数。 */
+    public static final int ROOM_LIMIT = com.trtr.process.GasRules.ROOM_LIMIT;
     /** 算得上"冷藏"的温度上限：真实冷藏库 0～+4 ℃，放宽到 +7 ℃。 */
     public static final double COLD_STORE_MAX_K = 280;
 
@@ -46,12 +42,22 @@ public final class ColdRooms {
             ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "cold/jacketed"));
 
     /**
-     * 一间库：空格、围护面里保温的比例、库里的容器。传热面积按外包络算（2(wh+wd+hd)），
+     * 一间库：空格、围护面里保温的比例。传热面积按外包络算（2(wh+wd+hd)），
      * 所以库里摆的箱子、机器不会被当成额外的墙。outside 是六面墙外各取一处，库外的气温在那里量。
      */
-    public record Room(Set<BlockPos> cells, double insulatedFaces, double plainFaces, List<BlockPos> containers, List<BlockPos> outside) {
+    public record Room(Set<BlockPos> cells, double insulatedFaces, double plainFaces, List<BlockPos> outside) {
         public int size() {
             return cells.size();
+        }
+
+        /** pos 在库里：是库里的空处，或者是摆在库里、嵌在墙上朝库里开的箱子和机器。 */
+        public boolean holds(Level level, BlockPos pos) {
+            if (cells.contains(pos)) return true;
+            if (!level.getBlockState(pos).hasBlockEntity()) return false;
+            for (Direction side : Direction.values()) {
+                if (cells.contains(pos.relative(side))) return true;
+            }
+            return false;
         }
 
         /** 库外的气温：六面的平均。埋在地下的那几面就是岩土的温度。 */
@@ -105,7 +111,6 @@ public final class ColdRooms {
         }
         int insulated = 0;
         int faces = 0;
-        List<BlockPos> containers = new ArrayList<>();
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
         for (BlockPos cell : cells) {
@@ -123,10 +128,6 @@ public final class ColdRooms {
                 BlockState wall = level.getBlockState(next);
                 faces++;
                 if (wall.is(INSULATION)) insulated++;
-                if (containers.size() < CONTAINER_LIMIT && wall.hasBlockEntity()
-                        && level.getBlockEntity(next) instanceof Container && !containers.contains(next)) {
-                    containers.add(next.immutable());
-                }
             }
         }
         double width = maxX - minX + 1;
@@ -138,7 +139,7 @@ public final class ColdRooms {
         int x = (minX + maxX) / 2, y = (minY + maxY) / 2, z = (minZ + maxZ) / 2;
         List<BlockPos> outside = List.of(new BlockPos(minX - 2, y, z), new BlockPos(maxX + 2, y, z), new BlockPos(x, minY - 2, z),
                 new BlockPos(x, maxY + 2, z), new BlockPos(x, y, minZ - 2), new BlockPos(x, y, maxZ + 2));
-        return new Room(cells, envelope * share, envelope * (1 - share), containers, outside);
+        return new Room(cells, envelope * share, envelope * (1 - share), outside);
     }
 
     /**
@@ -182,6 +183,18 @@ public final class ColdRooms {
             }
         }
         return coldest;
+    }
+
+    /**
+     * pos 这一格是不是一个冷源，够贴着它的东西用：冰、装着冰的冰窖、冷着的冷藏柜、正在出冷的盘管。
+     * 停了机的、化空了的不算。
+     */
+    public static boolean coldSource(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.is(com.trtr.life.LifeGaps.ICE_BOX.get())) return com.trtr.life.LifeGaps.IceBoxBlock.stocked(level, pos);
+        if (!state.is(ColdModule.COLD_STORE)) return false;
+        return level.getBlockEntity(pos) instanceof EvaporatorBlockEntity coil ? coil.fed()
+                : !(level.getBlockEntity(pos) instanceof RefrigeratorBlockEntity cabinet) || cabinet.insideK() <= COLD_STORE_MAX_K;
     }
 
     /** 这个地方算不算在一间够冷的冷库里（别的模块要"冷而洁净的地方"时问这个）。雪地里不算。 */

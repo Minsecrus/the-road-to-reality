@@ -5,13 +5,14 @@ import java.util.Map;
 
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
-import com.trtr.chem.MaterialProperties;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * 成分的呈现（docs/022 信息层次）：平时只给一行成色描述，按住 Shift 列出成分。
@@ -30,7 +31,8 @@ public final class MaterialTooltips {
 
     public static void append(ItemStack stack, List<Component> lines, boolean shift) {
         String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-        if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("trtr")) {
+        boolean ours = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("trtr");
+        if (!ours && !stack.has(TRTRComponents.COMPOSITION.get())) {
             return;
         }
         String hint = HINTS.get(path);
@@ -40,14 +42,14 @@ public final class MaterialTooltips {
         if (hint != null) {
             lines.add(Component.translatable("tooltip.trtr." + hint).withStyle(ChatFormatting.GRAY));
         }
-        boolean metal = TRTRItems.CastShape.ofMetalItem(stack) != null || stack.is(TRTRItems.CRUDE_COPPER.get());
+        boolean metal = TRTRItems.CastShape.ofMetalItem(stack) != null || stack.is(TRTRItems.CRUDE_COPPER.get()) || stack.is(Items.COPPER_INGOT);
         if (metal) {
             Mixture mixture = Compositions.of(stack);
-            lines.add(Component.translatable("tooltip.trtr.copper." + MaterialProperties.copperAppearance(mixture))
+            lines.add(Component.translatable("tooltip.trtr.copper." + CopperAlloy.appearance(mixture))
                     .withStyle(ChatFormatting.GOLD));
             if (TRTRItems.CastShape.ofMetalItem(stack) != null) {
                 lines.add(Component.translatable("tooltip.trtr.work_hardening", Compositions.workHardening(stack),
-                        MaterialProperties.copperWorkLimit(mixture)).withStyle(ChatFormatting.GRAY));
+                        CopperAlloy.workLimit(mixture)).withStyle(ChatFormatting.GRAY));
             }
         }
         Composition composition = stack.get(TRTRComponents.COMPOSITION.get());

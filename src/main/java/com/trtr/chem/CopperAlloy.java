@@ -2,10 +2,10 @@ package com.trtr.chem;
 
 /**
  * 铜基合金的属性（docs/017 铜基公式的完整形式，docs/012 第六节）。纯函数，百分数均为重量百分数。
- * 青铜不是一种登记的材料：同一套公式，锡够 5% 就按青铜材料族取基础耐久和速度。
- * 不含锡、砷、锌时，各项结果与 {@link MaterialProperties} 的铜公式相同。
+ * 青铜不是一种登记的材料：同一套公式，锡够 5% 就按青铜材料族取基础耐久和速度；纯铜、带铁的坏铜也走这里。
  */
 public final class CopperAlloy {
+    public static final double COPPER_MELT_K = TRTRSubstances.COPPER.meltK();
     public static final double BASE_HARDNESS = 3.0;
     public static final double COPPER_BASE_SPEED = 5.0;
     public static final double COPPER_FAMILY_HARDNESS = 4.0;
@@ -13,28 +13,36 @@ public final class CopperAlloy {
     public static final double BRONZE_BASE_SPEED = 5.5;
     public static final double BRONZE_FAMILY_HARDNESS = 5.5;
     public static final int BRONZE_BASE_DURABILITY = 320;
+    /** 铜够这么多就浇成铜锭，不到是粗铜。 */
+    public static final double INGOT_GRADE_PERCENT = 98.0;
+    /** 色泽红亮要铜够这么多。 */
+    public static final double BRIGHT_PERCENT = 99.5;
     /** 锡达到这个含量就算青铜。 */
     public static final double BRONZE_MIN_TIN = 5.0;
     public static final double MIN_TOUGHNESS = 0.15;
-    public static final double TIN_MELT_K = 505;
+    public static final double TIN_MELT_K = TRTRSubstances.TIN.meltK();
     public static final double TIN_HARDENING_PEAK = 25.0;
     public static final double PURE_TIN_HARDNESS = 1.5;
 
     public static double tin(Mixture metal) {
-        return MaterialProperties.weightPercent(metal, Element.SN);
+        return metal.weightPercent(Element.SN);
     }
 
     public static double arsenic(Mixture metal) {
-        return MaterialProperties.weightPercent(metal, Element.AS);
+        return metal.weightPercent(Element.AS);
     }
 
     public static double zinc(Mixture metal) {
-        return MaterialProperties.weightPercent(metal, Element.ZN);
+        return metal.weightPercent(Element.ZN);
+    }
+
+    public static boolean isIngotGrade(Mixture metal) {
+        return metal.weightPercent(Element.CU) >= INGOT_GRADE_PERCENT - 1e-9;
     }
 
     /** 青铜：铜为基体（≥ 50%），锡 ≥ 5%。 */
     public static boolean isBronze(Mixture metal) {
-        return tin(metal) >= BRONZE_MIN_TIN - 1e-9 && MaterialProperties.weightPercent(metal, Element.CU) >= 50.0;
+        return tin(metal) >= BRONZE_MIN_TIN - 1e-9 && metal.weightPercent(Element.CU) >= 50.0;
     }
 
     /**
@@ -55,7 +63,7 @@ public final class CopperAlloy {
         return tinHardening(tin(metal))
                 + 0.10 * Math.min(arsenic(metal), 6.0)
                 + 0.04 * Math.min(zinc(metal), 30.0)
-                + Math.min(0.4, 0.08 * MaterialProperties.weightPercent(metal, Element.FE));
+                + Math.min(0.4, 0.08 * metal.weightPercent(Element.FE));
     }
 
     /** H = 3.0 + 合金项 + 0.2 × 冷锻次数。 */
@@ -81,18 +89,18 @@ public final class CopperAlloy {
     /** 冷锻上限：锡决定的上限 − ⌊铁% ÷ 2⌋ − ⌊硫% × 2⌋，最低 0。 */
     public static int workLimit(Mixture metal) {
         int limit = tinWorkLimit(tin(metal))
-                - (int) Math.floor(MaterialProperties.weightPercent(metal, Element.FE) / 2.0 + 1e-9)
-                - (int) Math.floor(MaterialProperties.weightPercent(metal, Element.S) * 2.0 + 1e-9);
+                - (int) Math.floor(metal.weightPercent(Element.FE) / 2.0 + 1e-9)
+                - (int) Math.floor(metal.weightPercent(Element.S) * 2.0 + 1e-9);
         return Math.max(0, limit);
     }
 
     /** τ = 1 − 0.08 × max(0, Fe% − 1) − 0.25 × S% − 0.04 × max(0, Sn% − 10) − 0.05 × Pb%，最低 0.15。 */
     public static double toughness(Mixture metal) {
         double toughness = 1.0
-                - 0.08 * Math.max(0, MaterialProperties.weightPercent(metal, Element.FE) - 1.0)
-                - 0.25 * MaterialProperties.weightPercent(metal, Element.S)
+                - 0.08 * Math.max(0, metal.weightPercent(Element.FE) - 1.0)
+                - 0.25 * metal.weightPercent(Element.S)
                 - 0.04 * Math.max(0, tin(metal) - 10.0)
-                - 0.05 * MaterialProperties.weightPercent(metal, Element.PB);
+                - 0.05 * metal.weightPercent(Element.PB);
         return Math.max(MIN_TOUGHNESS, toughness);
     }
 
@@ -123,8 +131,8 @@ public final class CopperAlloy {
      * Fe 3% 以内每 1% +3 K，之上每 1% +25 K。线性近似，下限取锡的熔点。
      */
     public static double liquidus(Mixture metal) {
-        double iron = MaterialProperties.weightPercent(metal, Element.FE);
-        double liquidus = MaterialProperties.COPPER_MELT_K
+        double iron = metal.weightPercent(Element.FE);
+        double liquidus = COPPER_MELT_K
                 - 8.0 * tin(metal) - 4.0 * zinc(metal) - 10.0 * arsenic(metal)
                 + 3.0 * Math.min(iron, 3.0) + 25.0 * Math.max(0, iron - 3.0);
         return Math.max(TIN_MELT_K, liquidus);
@@ -132,12 +140,15 @@ public final class CopperAlloy {
 
     /**
      * 成色与断口描述（docs/017），返回语言键 tooltip.trtr.copper.&lt;后缀&gt; 的后缀。
-     * 缺陷（硫、铁）先于合金色；不含锡和砷时与铜的描述相同。
+     * 缺陷（硫、铁）先于合金色；不含锡和砷的按铜的红亮、暗红、灰暗。
      */
     public static String appearance(Mixture metal) {
-        String copper = MaterialProperties.copperAppearance(metal);
-        if (copper.equals("sulfur") || copper.equals("brittle")) {
-            return copper;
+        double iron = metal.weightPercent(Element.FE);
+        if (metal.weightPercent(Element.S) > 0.5) {
+            return "sulfur";
+        }
+        if (iron > 3.0) {
+            return "brittle";
         }
         double tin = tin(metal);
         if (tin > 15.0) {
@@ -155,7 +166,10 @@ public final class CopperAlloy {
         if (arsenic(metal) >= 2.0) {
             return "arsenical";
         }
-        return copper;
+        if (iron >= 1.0) {
+            return "dull";
+        }
+        return metal.weightPercent(Element.CU) >= BRIGHT_PERCENT - 1e-9 ? "bright" : "ruddy";
     }
 
     private CopperAlloy() {}

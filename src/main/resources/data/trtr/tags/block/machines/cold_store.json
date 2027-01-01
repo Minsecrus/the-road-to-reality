@@ -4,6 +4,8 @@
     "minecraft:ice",
     "minecraft:packed_ice",
     "minecraft:blue_ice",
-    "trtr:evaporator_coil"
+    "trtr:evaporator_coil",
+    "trtr:refrigerator",
+    "trtr:ice_box"
   ]
 }

@@ -208,6 +208,12 @@ public final class MineGearEntities {
             return piston() ? MineWater.pistonWatts(head) : MechanicalPower.pump(head);
         }
 
+        /** 泵杆一上一下，每分钟二三十个来回。 */
+        @Override
+        public double ratedSpeed() {
+            return com.trtr.process.Shafting.MILL;
+        }
+
         @Override
         public double demandWatts() {
             return ChainPumpBlockEntity.canLift(level, worldPosition, intake(), outlet()) ? watts() : 0;
@@ -265,6 +271,12 @@ public final class MineGearEntities {
         public int rise() {
             AbstractMinecart cart = cart();
             return cart == null ? 0 : Math.max(1, worldPosition.getY() - cart.blockPosition().getY());
+        }
+
+        /** 绳鼓慢慢卷。 */
+        @Override
+        public double ratedSpeed() {
+            return com.trtr.process.Shafting.MILL;
         }
 
         @Override
@@ -415,6 +427,12 @@ public final class MineGearEntities {
 
         private boolean brineReady() {
             return kind() == Kind.BRINE && struck && !exhausted && waterMb > 1e-6 && brineMb < MineWater.WELL_TANK_MB - 1e-6;
+        }
+
+        /** 冲击钻每分钟起落三十来下。 */
+        @Override
+        public double ratedSpeed() {
+            return com.trtr.process.Shafting.MILL;
         }
 
         @Override

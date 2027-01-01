@@ -4,7 +4,7 @@
       "model": "trtr:block/iron_shaft"
     },
     "axis=y,running=true": {
-      "model": "trtr:block/iron_shaft_running"
+      "model": "trtr:block/iron_shaft_frame"
     },
     "axis=x,running=false": {
       "model": "trtr:block/iron_shaft",
@@ -12,7 +12,7 @@
       "y": 90
     },
     "axis=x,running=true": {
-      "model": "trtr:block/iron_shaft_running",
+      "model": "trtr:block/iron_shaft_frame",
       "x": 90,
       "y": 90
     },
@@ -21,7 +21,7 @@
       "x": 90
     },
     "axis=z,running=true": {
-      "model": "trtr:block/iron_shaft_running",
+      "model": "trtr:block/iron_shaft_frame",
       "x": 90
     }
   }

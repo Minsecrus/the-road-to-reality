@@ -23,9 +23,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import com.trtr.TRTRRecipes;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.process.Crucible;
-import com.trtr.process.NobleMetals;
 import com.trtr.process.Ores;
 import com.trtr.process.geo.OreType;
 import com.trtr.chem.ElectricSubstances;
@@ -113,16 +111,13 @@ public final class LateChemModule {
         KilnRecipes.register(new ChloroplatinateIgnition());
         KilnRecipes.registerFiredListener(LateChemModule::kilnFired);
         Compositions.registerDefault(LateChemModule::defaultComposition);
-        // 贵金属痕量跟着铜走：金、铂在坩埚里算金属相（银已由铅银模块登记）；够锭级的铜若带着贵金属，浇出的铜锭记着成分。
+        // 贵金属痕量跟着铜走：金、铂在坩埚里算金属相（银已由铅银模块登记），浇出的铜锭记着它们。
         Crucible.registerMetalPhase(ElectricSubstances.GOLD);
         Crucible.registerMetalPhase(ElectricSubstances.PLATINUM);
         // 金锭能回坩埚（铸金币），浇回去还是金锭。
         CrucibleFurnaceBlockEntity.registerChargeable(stack -> stack.is(Items.GOLD_INGOT));
         CrucibleFurnaceBlockEntity.registerCastResult((shape, poured) -> shape == TRTRItems.CastShape.INGOT
-                && poured.amountOf(ElectricSubstances.GOLD) >= 0.95 * poured.totalMoles() ? new ItemStack(Items.GOLD_INGOT) : null);
-        CrucibleFurnaceBlockEntity.registerCastResult((shape, poured) -> shape == TRTRItems.CastShape.INGOT
-                && MaterialProperties.isIngotGrade(poured) && NobleMetals.worthKeeping(poured)
-                ? Compositions.with(Items.COPPER_INGOT, poured) : null);
+                && poured.weightPercent(com.trtr.chem.Element.AU) >= 95 ? Compositions.ingot(Items.GOLD_INGOT, poured) : null);
         // 钡链（docs/014 M4e 过氧化氢）：重晶石在电弧炉配炭还原成 BaS；BaS 液加纯碱沉 BaCO3（水溶液表）；
         // BaCO3 晶体入窑 ≥1450 K 成 BaO；BaO 在管式炉里通氧成 BaO2（Brin 法）；BaO2 投进稀硫酸得 H2O2（水溶液表）。
         com.trtr.chem.ElectricReactions.registerArcReaction(LateChemReactions.BARITE_REDUCTION);
@@ -158,7 +153,11 @@ public final class LateChemModule {
      */
     private static Mixture defaultComposition(ItemStack stack) {
         if (stack.is(Items.IRON_INGOT)) return Workpieces.wroughtIron(Compositions.INGOT_MOL);
+        if (stack.is(Items.IRON_BLOCK)) return Workpieces.wroughtIron(9 * Compositions.INGOT_MOL);
+        if (stack.is(Items.IRON_NUGGET)) return Workpieces.wroughtIron(Compositions.INGOT_MOL / 9);
         if (stack.is(Items.GOLD_INGOT)) return Mixture.of(Heat.AMBIENT_K, ElectricSubstances.GOLD, Compositions.INGOT_MOL);
+        if (stack.is(Items.GOLD_BLOCK)) return Mixture.of(Heat.AMBIENT_K, ElectricSubstances.GOLD, 9 * Compositions.INGOT_MOL);
+        if (stack.is(Items.GOLD_NUGGET)) return Mixture.of(Heat.AMBIENT_K, ElectricSubstances.GOLD, Compositions.INGOT_MOL / 9);
         // 原版粗铜是中品位的辉铜矿：按地质的成分表算（M2 的数加上贵金属痕量），不然中品位矿掉的粗铜没有痕量。
         // 氨氧化的铂网：磨掉的铂随气流走了，剩下的都在网上，旧网可以投进王水回收。
         if (stack.is(SynthesisModule.PLATINUM_GAUZE.get())) return PlatinumRecovery.gauzeMetal(SynthesisModule.activity(stack));

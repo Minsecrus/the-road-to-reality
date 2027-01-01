@@ -16,8 +16,8 @@ import com.trtr.TRTRItems;
 import com.trtr.arms.SteelCrossbowItem;
 import com.trtr.arms.SteelStock;
 import com.trtr.arms.SuitItem;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Heat;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Notation;
 import com.trtr.chem.TRTRSubstances;
@@ -235,7 +235,7 @@ public final class WikiDump {
         if (works != null) {
             if (works == Blocks.STONE) row.addProperty("hardness", RockHardness.ofTool(stack));
             double speed = stack.getDestroySpeed(works.defaultBlockState()) * RockHardness.speedFactor(stack);
-            if (TRTRItems.isCopperTool(stack)) speed *= MaterialProperties.copperSpeedFactor(Compositions.of(stack), Compositions.workHardening(stack));
+            if (TRTRItems.isCopperTool(stack)) speed *= CopperAlloy.speed(Compositions.of(stack), Compositions.workHardening(stack)) / CopperAlloy.COPPER_BASE_SPEED;
             row.addProperty("dig", speed);
         }
         if (held.containsKey(Attributes.ARMOR.value())) {

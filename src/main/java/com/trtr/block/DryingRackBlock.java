@@ -87,7 +87,7 @@ public class DryingRackBlock extends Block implements com.trtr.interaction.WorkS
             if (!level.isClientSide()) {
                 stack.consume(1, player);
                 level.setBlock(pos, state.setValue(STAGE, 1), 3);
-                level.scheduleTick(pos, this, DRYING_STEP_TICKS);
+                level.scheduleTick(pos, this, step(level, pos, DRYING_STEP_TICKS));
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
@@ -106,13 +106,24 @@ public class DryingRackBlock extends Block implements com.trtr.interaction.WorkS
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int stage = state.getValue(STAGE);
         if (stage > 0 && stage < 3) {
-            if (!level.isRainingAt(pos.above()) && level.getFluidState(pos).isEmpty()) {
+            boolean wet = wet(level, pos);
+            if (!wet) {
                 stage++;
                 level.setBlock(pos, state.setValue(STAGE, stage), 3);
             }
             if (stage < 3) {
-                level.scheduleTick(pos, this, DRYING_STEP_TICKS);
+                level.scheduleTick(pos, this, wet ? DRYING_STEP_TICKS : step(level, pos, DRYING_STEP_TICKS));
             }
         }
+    }
+
+    /** 淋着雨、泡在水里，什么也晾不干。 */
+    public static boolean wet(ServerLevel level, BlockPos pos) {
+        return level.isRainingAt(pos.above()) || !level.getFluidState(pos).isEmpty();
+    }
+
+    /** 平原平均的天气里要 ticks 刻的一步，照这里此刻的冷热、干湿要多少刻。再潮也隔半天看一次，天气会变。 */
+    public static int step(Level level, BlockPos pos, int ticks) {
+        return (int) Math.min(12000, Math.ceil(ticks / Math.max(1e-3, com.trtr.fluid.Atmosphere.dryingPower(level, pos))));
     }
 }

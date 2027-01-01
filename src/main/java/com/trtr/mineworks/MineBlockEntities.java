@@ -43,9 +43,21 @@ public final class MineBlockEntities {
             return super.connects(side, other) && !other.isReciprocating();
         }
 
+        /** 木叶风扇，水轮和牲口带的。 */
+        @Override
+        public double ratedSpeed() {
+            return com.trtr.process.Shafting.MILL;
+        }
+
         @Override
         public double demandWatts() {
             return MineAir.FAN_WATTS;
+        }
+
+        /** 风的阻力随转速平方涨，慢转几乎不吃力。 */
+        @Override
+        public com.trtr.network.TorqueCurve resistance() {
+            return com.trtr.network.TorqueCurve.fan(MineAir.FAN_WATTS / ratedSpeed(), ratedSpeed());
         }
 
         @Override

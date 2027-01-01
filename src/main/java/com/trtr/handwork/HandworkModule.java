@@ -47,6 +47,9 @@ public final class HandworkModule {
                     .noOcclusion()));
     public static final DeferredItem<BlockItem> SCRAPING_BEAM_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(SCRAPING_BEAM);
 
+    /** 敲坏的燧石留下的碎片（{@link Sherds}）。 */
+    public static final DeferredItem<net.minecraft.world.item.Item> FLINT_CHIPS = TRTRItems.ITEMS.registerSimpleItem("flint_chips");
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HandworkBlockEntity>> ENTITY =
             TRTRBlockEntities.TYPES.register("handwork", () -> BlockEntityType.Builder
                     .of(HandworkBlockEntity::new, ORE_ON_ROCK.get(), RESTING_SIEVE.get(), SCRAPING_BEAM.get()).build(null));
@@ -54,6 +57,9 @@ public final class HandworkModule {
     private static final VoxelShape ORE_SPOT = Block.box(2, 0, 2, 14, 3, 14);
 
     public static void init(IEventBus modBus) {
+        // 燧石是隐晶质的二氧化硅，和石英砂一样能当掺料、玻璃料。
+        com.trtr.component.Compositions.registerDefault(stack -> stack.is(FLINT_CHIPS.get())
+                ? com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K, com.trtr.chem.TRTRSubstances.SILICA, 2) : null);
         WorkSpots.registerTarget(HandworkModule::oreSpot);
         WorkSpots.registerTarget(HandworkModule::sieveSpot);
     }

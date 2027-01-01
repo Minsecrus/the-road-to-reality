@@ -116,7 +116,7 @@ public final class DeviceStatus {
         }
     }
 
-    /** 机械网络成员：转还是不转，加上空手右键本来就显示的网络读数。 */
+    /** 机械网络成员：转还是不转，加上空手右键本来就显示的轴速。 */
     private static void mechanical(List<Component> lines, MechanicalBlockEntity machine) {
         if (!machine.networkRefused()) {
             lines.add(Component.translatable("jade.trtr.network." + networkState(machine.lastResult())));
@@ -125,10 +125,12 @@ public final class DeviceStatus {
     }
 
     public static String networkState(PowerSettlement.Result result) {
-        if (result.ratio() > 0) {
-            return result.overloaded() ? "strained" : "running";
+        if (result.line().jammed()) return "jammed";
+        if (result.speed() > 0) {
+            // a machine with work in it that turns well below its rated speed; a plain shaft has no speed of its own
+            return result.torque() > 0 && result.ratio() < 0.9 ? "strained" : "running";
         }
-        return result.supply() > 0 ? "stalled" : "idle";
+        return result.stalled() ? "stalled" : "idle";
     }
 
     /** 没有方块实体、状态都在方块状态里的方块：客户端直接读。不认识的方块返回 null。 */

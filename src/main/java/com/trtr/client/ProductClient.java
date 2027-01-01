@@ -54,15 +54,27 @@ public final class ProductClient {
 
     @SubscribeEvent
     public static void onItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(tinted(ProductForm::tintOfMetal), ElectricModule.METAL_BUTTON.get(), SynthesisModule.THERMITE_REGULUS.get());
+        event.register(hot(tinted(ProductForm::tintOfMetal)), ElectricModule.METAL_BUTTON.get(), SynthesisModule.THERMITE_REGULUS.get());
         event.register(tinted(ProductForm::tintOfLoose), FluidModule.CRYSTALS.get());
-        event.register(tinted(ProductForm::tintOfSteel), SynthesisModule.ALLOY_STEEL_INGOT.get());
+        event.register(hot(tinted(ProductForm::tintOfSteel)), SynthesisModule.ALLOY_STEEL_INGOT.get());
         event.register(tinted(ProductClient::conductor), ElectricModule.OVERHEAD_WIRE.get(), ElectricModule.BUSBAR.get());
         // 原来各只有一张固定图的通用物品：粗铜、生铁、玻璃料……按成分或活性染第 0 层。
         com.trtr.integration.ProductTints.all().forEach((item, tint) ->
-                event.register((stack, layer) -> layer == 0 ? 0xFF000000 | tint.applyAsInt(stack) : -1, item.get()));
+                event.register(hot((stack, layer) -> layer == 0 ? 0xFF000000 | tint.applyAsInt(stack) : -1), item.get()));
         // 碎矿、精矿、炉渣不止一种东西混在一起，每层各有颜色；后登记的盖过上面整件一个颜色的那条。
-        ItemLooks.layers().forEach((item, tint) -> event.register((stack, layer) -> 0xFF000000 | tint.of(stack, layer), item.get()));
+        ItemLooks.layers().forEach((item, tint) -> event.register(hot((stack, layer) -> 0xFF000000 | tint.of(stack, layer)), item.get()));
+        // 铸件没有别的颜色要染，只管烧红。
+        event.register(hot((stack, layer) -> -1), com.trtr.integration.HotCastings.items());
+    }
+
+    /** 刚出炉的铸件、渣、生铁按火色染，和锻件同一支温度计、同一张火色表；凉下来褪回本来的颜色。 */
+    private static ItemColor hot(ItemColor cold) {
+        return (stack, layer) -> {
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level == null || !stack.has(com.trtr.forge.ForgeComponents.TEMPERATURE.get())
+                    || com.trtr.forge.ForgeLooks.glow(stack, level.getGameTime()) <= 0) return cold.getColor(stack, layer);
+            return com.trtr.forge.ForgeLooks.tint(stack, level.getGameTime());
+        };
     }
 
     /** 导线和母线是拿什么金属拉的就是什么颜色。 */

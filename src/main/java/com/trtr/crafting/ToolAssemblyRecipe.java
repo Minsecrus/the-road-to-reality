@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
 import com.trtr.TRTRRecipes;
-import com.trtr.chem.MaterialProperties;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
@@ -49,7 +49,7 @@ public class ToolAssemblyRecipe extends ShapedRecipe {
         if (workHardening > 0) {
             tool.set(TRTRComponents.WORK_HARDENING.get(), workHardening);
         }
-        tool.set(DataComponents.MAX_DAMAGE, MaterialProperties.copperDurability(metal, shape == null ? 1.0 : shape.toolFactor()));
+        tool.set(DataComponents.MAX_DAMAGE, CopperAlloy.durability(metal, shape == null ? 1.0 : shape.toolFactor()));
         for (var finisher : FINISHERS) {
             tool = finisher.apply(tool);
         }

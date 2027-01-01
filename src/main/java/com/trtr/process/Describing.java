@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 描述器的规则（docs/022 一）：同一份成分按信息层次给出不同的文字。纯函数，不依赖 Minecraft；
+ * 描述器的规则（docs/022 一）：同一份成分按信息层次给出不同的文字。百分数一律按重量，天平称的就是重量。纯函数，不依赖 Minecraft；
  * 输出是"语言键 + 参数"，由 com.trtr.knowledge.Descriptor 变成界面文字。
  *
  * <ul>
@@ -63,19 +63,24 @@ public final class Describing {
         Map<String, Double> masses = new java.util.LinkedHashMap<>();
         double total = 0;
         for (Map.Entry<String, Double> entry : amounts.entrySet()) {
-            if (entry.getValue() <= 0) continue;
-            com.trtr.chem.Substance substance = com.trtr.chem.TRTRSubstances.byId(entry.getKey());
-            // A substance this version does not know has no molar mass: a middling one keeps it from vanishing off the list.
-            double mass = entry.getValue() * (substance == null ? 100 : substance.molarMass());
-            masses.put(entry.getKey(), mass);
-            total += mass;
+            total += grams(entry);
         }
         List<Share> shares = new ArrayList<>();
-        for (Map.Entry<String, Double> entry : masses.entrySet()) {
-            shares.add(new Share(entry.getKey(), 100.0 * entry.getValue() / total));
+        if (total <= 0) {
+            return shares;
+        }
+        for (Map.Entry<String, Double> entry : amounts.entrySet()) {
+            if (grams(entry) > 0) {
+                shares.add(new Share(entry.getKey(), 100.0 * grams(entry) / total));
+            }
         }
         shares.sort(Comparator.comparingDouble(Share::percent).reversed().thenComparing(Share::id));
         return shares;
+    }
+
+    /** 这种物质有多重，克。认不出的物质不知道多重，不列。 */
+    private static double grams(Map.Entry<String, Double> entry) {
+        return Math.max(0, entry.getValue()) * com.trtr.chem.TRTRSubstances.orUnknown(entry.getKey()).molarMass();
     }
 
     private static Phrase name(String substanceId) {
@@ -92,6 +97,9 @@ public final class Describing {
         List<Share> shares = shares(amounts);
         double step = step(BALANCE_STEP_PERCENT, 0.5, balance);
         List<Phrase> lines = new ArrayList<>();
+        if (level != InfoLevel.SENSORY && amounts.keySet().stream().anyMatch(id -> com.trtr.chem.TRTRSubstances.byId(id) == null)) {
+            lines.add(Phrase.of("describe.trtr.unidentified"));
+        }
         if (shares.isEmpty() || level == InfoLevel.SENSORY) {
             return lines;
         }

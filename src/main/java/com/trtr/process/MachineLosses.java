@@ -1,5 +1,6 @@
 package com.trtr.process;
 
+import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 
 /**
@@ -16,7 +17,7 @@ public final class MachineLosses {
 
     /** 绕组的相对电阻；没记绕组的（旧存档的机器）按电解铜。 */
     public static double windingResistance(Mixture winding) {
-        return winding.isEmpty() ? 1 : Conductors.relativeResistance(winding);
+        return winding.isEmpty() ? 1 : MaterialProperties.relativeResistance(winding);
     }
 
     /** 轴功率与电功率之间剩下的比例，0～1。 */

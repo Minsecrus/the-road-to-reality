@@ -1,12 +1,19 @@
 package com.trtr.power;
 
 import java.util.Map;
-import com.trtr.network.PowerSettlement;
+import java.util.concurrent.ConcurrentHashMap;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -14,9 +21,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** 皮带轮：记住皮带另一头的位置。皮带是一条不相邻的连接，损耗 5%，拉杆松开时断开。 */
+/**
+ * 皮带轮：记住皮带另一头的位置。皮带是一条不相邻的连接，靠摩擦带，拉杆松开时断开。
+ * 拉力过了皮带的本事就打滑：带这头的轮照转，那头的慢下来、停住，皮带在轮上磨得发烫，冒烟，久了焦断。
+ */
 public class PulleyBlockEntity extends MechanicalBlockEntity {
-    /** 挂得上的皮带：皮的，和聚合物模块的橡胶帆布带（更耐用便宜，传动上一样）。 */
+    /** 挂得上的皮带：皮的，和聚合物模块的橡胶帆布带、尼龙带。 */
     public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> BELTS =
             net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "drive_belts"));
@@ -24,6 +34,15 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
     private BlockPos partner;
     /** 挂着的那条皮带的物品 id；旧存档里没有，按皮带算。 */
     private String beltItem;
+    /** 皮带绕在这只轮上的那一段多热，K；没打过滑的是 NaN，按气温算。 */
+    private double beltK = Double.NaN;
+
+    private static final Map<String, Double> PULLS = new ConcurrentHashMap<>();
+
+    /** 扩展点：一种皮带（物品 id）拉得动多少，N；没登记的按双层牛皮带算。 */
+    public static void registerBelt(String item, double newtons) {
+        PULLS.put(item, newtons);
+    }
 
     public PulleyBlockEntity(BlockPos pos, BlockState state) {
         super(PowerModule.PULLEY_ENTITY.get(), pos, state);
@@ -55,13 +74,110 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         }
     }
 
+    // ---- 皮带
+
+    /** 皮带绕在第几级上。 */
+    public int step() {
+        return getBlockState().getValue(PulleyBlock.STEP);
+    }
+
+    @Override
+    public double beltRadius() {
+        return Shafting.coneRadius(step());
+    }
+
+    @Override
+    public double beltPull() {
+        return beltItem == null ? Shafting.LEATHER_BELT_PULL : PULLS.getOrDefault(beltItem, Shafting.LEATHER_BELT_PULL);
+    }
+
+    /** 皮带此刻多热，K。 */
+    public double beltKelvin() {
+        return Double.isNaN(beltK) ? Atmosphere.ambientK(level, worldPosition) : beltK;
+    }
+
+    @Override
+    public void beltRan(double slip, double heatWatts, boolean slipping) {
+        if (Double.isNaN(beltK) && !slipping) return;
+        double ambient = Atmosphere.ambientK(level, worldPosition);
+        beltK = Shafting.beltTemperature(beltKelvin(), heatWatts / 2, ambient); // each end rubs off half of it
+        if (!slipping && beltK < ambient + 1) beltK = Double.NaN;
+        if (!(level instanceof ServerLevel server)) return;
+        if (slipping) {
+            level.playSound(null, worldPosition, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.5F, 1.8F);
+        }
+        if (beltK > Shafting.BELT_SMOKES_K) {
+            server.sendParticles(beltK > (Shafting.BELT_SMOKES_K + Shafting.BELT_BURNS_K) / 2 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
+                    worldPosition.getX() + 0.5, worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5, 4, 0.3, 0.1, 0.3, 0.01);
+        }
+        if (beltK > Shafting.BELT_BURNS_K) burnt = true;
+    }
+
+    /** 焦了：等这一秒结算完再摘，结算中不动连接。 */
+    private boolean burnt;
+
+    @Override
+    protected void work(double ratio) {
+        if (!burnt) return;
+        burnt = false;
+        PulleyBlockEntity other = partnerEntity();
+        unlink();
+        beltItem = null;
+        beltK = Double.NaN;
+        if (other != null) other.beltItem = null;
+        level.playSound(null, worldPosition, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 1.0F, 0.5F);
+    }
+
+    /** 把皮带拨到另一级；那一头跟着到对着的一级。松着的时候才拨得动。 */
+    public boolean shiftBelt(int step) {
+        if (engaged()) return false;
+        PulleyBlockEntity other = partnerEntity();
+        level.setBlock(worldPosition, getBlockState().setValue(PulleyBlock.STEP, step), 3);
+        if (other != null) other.face(this);
+        return true;
+    }
+
+    /** 配合皮带那一头：塔轮掉头对着它，带绕在对着的一级上。 */
+    private void face(PulleyBlockEntity other) {
+        level.setBlock(worldPosition, getBlockState().setValue(PulleyBlock.STEP, Shafting.facingStep(other.step()))
+                .setValue(PulleyBlock.FLIPPED, !other.getBlockState().getValue(PulleyBlock.FLIPPED)), 3);
+    }
+
+    @Override
+    protected boolean turnsInView() {
+        return true;
+    }
+
+    @Override
+    protected boolean hasPace() {
+        return false;
+    }
+
+    /** 客户端要画皮带：挂上、摘下时把另一头告诉它。 */
+    private void showBelt() {
+        setChanged();
+        if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        if (partner != null) tag.putLong("partner", partner.asLong());
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
     /** 沿垂直于轴的四个方向找最近的、同向且没挂皮带的皮带轮；中间不能有东西挡着。 */
     private PulleyBlockEntity findFree() {
         PulleyBlockEntity best = null;
         int bestDistance = Integer.MAX_VALUE;
         for (Direction side : Direction.values()) {
             if (side.getAxis() == axis()) continue;
-            for (int distance = 1; distance <= PowerSettlement.BELT_SPAN && distance < bestDistance; distance++) {
+            for (int distance = 1; distance <= Shafting.BELT_SPAN && distance < bestDistance; distance++) {
                 BlockPos next = worldPosition.relative(side, distance);
                 if (!level.isLoaded(next)) break;
                 if (level.getBlockEntity(next) instanceof PulleyBlockEntity other) {
@@ -82,8 +198,9 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         if (partner != null || other.partner != null || other == this) return false;
         partner = other.worldPosition;
         other.partner = worldPosition;
-        setChanged();
-        other.setChanged();
+        other.face(this);
+        showBelt();
+        other.showBelt();
         rejoinNetwork();
         other.rejoinNetwork();
         return true;
@@ -100,10 +217,10 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         if (partner == null) return false;
         PulleyBlockEntity other = partnerEntity();
         partner = null;
-        setChanged();
+        showBelt();
         if (other != null) {
             other.partner = null;
-            other.setChanged();
+            other.showBelt();
             other.rejoinNetwork();
         }
         rejoinNetwork();
@@ -138,14 +255,18 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
             level.playSound(null, worldPosition, SoundEvents.LEASH_KNOT_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
             player.displayClientMessage(Component.translatable("message.trtr.belt_hung"), true);
         } else {
-            player.displayClientMessage(Component.translatable("message.trtr.belt_no_pulley", PowerSettlement.BELT_SPAN), true);
+            player.displayClientMessage(Component.translatable("message.trtr.belt_no_pulley", Shafting.BELT_SPAN), true);
         }
     }
 
     @Override
     public void useEmpty(Player player) {
         if (player.isShiftKeyDown()) {
-            super.useEmpty(player);
+            if (partner != null && shiftBelt((step() + 1) % Shafting.CONE_STEPS)) {
+                level.playSound(null, worldPosition, SoundEvents.LEASH_KNOT_PLACE, SoundSource.BLOCKS, 0.6F, 1.1F);
+            }
+            player.displayClientMessage(Component.translatable(engaged() ? "message.trtr.pulley.tight" : "message.trtr.pulley.shifted",
+                    Component.translatable("message.trtr.pulley.step." + step())).append(" · ").append(status()), true);
             return;
         }
         setEngaged(!engaged());
@@ -171,6 +292,7 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         if (beltItem != null) {
             tag.putString("belt_item", beltItem);
         }
+        if (!Double.isNaN(beltK)) tag.putDouble("belt_kelvin", beltK);
     }
 
     @Override
@@ -178,5 +300,6 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         super.loadAdditional(tag, registries);
         partner = tag.contains("partner") ? BlockPos.of(tag.getLong("partner")) : null;
         beltItem = tag.contains("belt_item") ? tag.getString("belt_item") : null;
+        beltK = tag.contains("belt_kelvin") ? tag.getDouble("belt_kelvin") : Double.NaN;
     }
 }

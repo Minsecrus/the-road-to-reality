@@ -48,6 +48,21 @@ public final class MachineTools {
         }
     }
 
+    /**
+     * 切完以后零件占毛坯的重量，其余成切屑，一克不少。车轴只光一刀外圆，丝杠要车出牙槽，轴套从实心锭里车成一圈，
+     * 铸好孔的气缸和机架只刮掉表皮，炮管从实心铸件里镗出膛来，齿槽占去齿坯的一小半圆周，轴承是一段轴切开磨出来的。
+     */
+    public static final double SHAFT_KEPT = 0.85, SCREW_KEPT = 0.7, BUSHING_KEPT = 0.5, CYLINDER_KEPT = 0.9, FRAME_KEPT = 0.93,
+            BARREL_KEPT = 0.75, GEAR_KEPT = 0.8, BEARING_KEPT = 0.6, VALVE_KEPT = 0.7;
+    /** 车一件轴套夹上这么多 mol 的铜料，大块的先锯下这一截。 */
+    public static final double BUSHING_MOL = 10;
+
+    /** 做轴套的料：铜、青铜、黄铜。铜要占六成以上；脆得一夹就裂的不行。 */
+    public static boolean bushingStock(com.trtr.chem.Mixture metal) {
+        return metal.totalMoles() >= BUSHING_MOL - 1e-6 && metal.weightPercent(com.trtr.chem.Element.CU) >= 60
+                && com.trtr.chem.CopperAlloy.toughness(metal) >= 0.5;
+    }
+
     /** 设备所需的精度（docs/014）。 */
     public static final int WATT_ENGINE_PRECISION = 2;
     public static final int HIGH_PRESSURE_PRECISION = 3;

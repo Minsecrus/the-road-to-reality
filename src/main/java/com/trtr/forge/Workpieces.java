@@ -171,6 +171,23 @@ public final class Workpieces {
         }
     }
 
+    /**
+     * 刚从 pos 这座炉子里出来的东西（铸件、渣、生铁、钢条都一样）：记下此刻的温度，从这一刻起在那里的空气里凉。
+     * 谁先用到谁算，放着不管也照凉（{@link Temperature}）。
+     */
+    public static ItemStack hot(ItemStack stack, double temperatureK, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level level,
+            net.minecraft.core.BlockPos pos) {
+        if (level != null && !stack.isEmpty()) {
+            setTemperature(stack, temperatureK, level.getGameTime(), com.trtr.fluid.Atmosphere.ambientK(level, pos));
+        }
+        return stack;
+    }
+
+    /** 这一件此刻的料：成分连着它的冷热。没记温度的当和周围一样。 */
+    public static Mixture contents(ItemStack stack, long gameTime, double ambientK) {
+        return Compositions.of(stack).atTemperature(stack.has(ForgeComponents.TEMPERATURE.get()) ? temperature(stack, gameTime) : ambientK);
+    }
+
     public static boolean tooHotToTouch(double temperatureK) {
         return temperatureK >= ForgeHeat.SAFE_TO_TOUCH_K;
     }

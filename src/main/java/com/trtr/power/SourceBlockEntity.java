@@ -2,7 +2,9 @@ package com.trtr.power;
 
 import com.trtr.chem.Solution;
 import com.trtr.compat.api.Climate;
+import com.trtr.network.TorqueCurve;
 import com.trtr.process.MechanicalPower;
+import com.trtr.process.Shafting;
 import com.trtr.process.WaterScale;
 import com.trtr.water.Waters;
 import net.minecraft.core.BlockPos;
@@ -28,10 +30,39 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * 动力源（docs/018 动力源）：人力曲柄、畜力绞盘、下击水轮、上击水轮、风车。
- * 功率规则在 process.MechanicalPower，这里只负责从世界里读出条件。
+ * 额定转速下有多少功率在 process.MechanicalPower，这里从世界里读出条件，再按 {@link Kind} 换成随转速变的扭矩。
  */
 public class SourceBlockEntity extends MechanicalBlockEntity {
-    public enum Kind { CRANK, WHIM, UNDERSHOT, OVERSHOT, WINDMILL }
+    /**
+     * 每种动力源的劲怎么随转速变：停着时使得出额定扭矩的 stall 倍，到额定转速的 runaway 倍就使不上劲。
+     * <ul>
+     * <li>人：停着能把全身压上去，约两倍；手跟不上每分钟六十转。</li>
+     * <li>牲口：起步能拉出平时两倍的劲，走得再快也快不出几成。</li>
+     * <li>下击轮：水推桨叶，轮缘追上水流就没劲了，走到水流一半快时功率最大。</li>
+     * <li>上击轮：靠水的重量。转得越慢每只斗里的水越满，所以慢下来功率也不掉，直到斗满为止；快了水被甩出来。</li>
+     * <li>风车：和下击轮一个道理，帆尖追上风就空转。功率是风速的立方，合适的转速跟着风速走，所以风小的时候主要是转得慢，
+     * 劲只掉到风速的平方。</li>
+     * </ul>
+     */
+    public enum Kind {
+        CRANK(2, 2, 1), WHIM(2, 1.4, 30), UNDERSHOT(2, 2, 30), OVERSHOT(2, 1.5, 40), WINDMILL(2, 2, 150);
+
+        private final double stall, runaway, inertia;
+
+        Kind(double stall, double runaway, double inertia) {
+            this.stall = stall;
+            this.runaway = runaway;
+            this.inertia = inertia;
+        }
+
+        private TorqueCurve curve(double watts) {
+            double best = Shafting.MILL * (this == WINDMILL ? Math.cbrt(watts / MechanicalPower.WINDMILL_MAX_WATTS) : 1);
+            double torque = watts / best;
+            TorqueCurve prime = TorqueCurve.prime(torque, best, stall, runaway);
+            if (this != OVERSHOT) return prime;
+            return speed -> speed >= Shafting.MILL ? prime.at(speed) : Math.min(stall * torque, watts / speed);
+        }
+    }
 
     private static final int CRANK_HOLD_TICKS = 30;
     private static final int ANIMAL_RANGE = 5;
@@ -44,7 +75,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     /** 这一秒给轮子留下的水，mB；上击水轮记在最上面那一格。 */
     private double reserved;
     private long reservedAt = -1;
-    /** 水轮为什么没有出力，客户端靠它的样子、玩家右键靠它的话。 */
+    /** 水轮为什么没有出力：看样子知道，右键也说。 */
     private Trouble trouble = Trouble.NONE;
     /** 风车的帆：收着、破了；这场雷雨从什么时候开始扯着张开的帆。 */
     private boolean furled;
@@ -72,7 +103,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         return super.connects(side, other) && !other.isReciprocating();
     }
 
-    @Override
+    /** 此刻在额定转速下出得了多少功率，W。转得快慢、使多大劲由 {@link #drive} 换算。 */
     public double supplyWatts() {
         output = level == null ? 0 : switch (kind()) {
             case CRANK -> level.getGameTime() <= crankedUntil ? MechanicalPower.CRANK_WATTS : 0;
@@ -83,6 +114,27 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         };
         if (kind() == Kind.WINDMILL) storm();
         return output;
+    }
+
+    @Override
+    public TorqueCurve drive() {
+        double watts = supplyWatts();
+        return watts > 0 ? kind().curve(watts) : null;
+    }
+
+    @Override
+    public double ratedSpeed() {
+        return Shafting.MILL;
+    }
+
+    @Override
+    public double inertia() {
+        return kind().inertia;
+    }
+
+    @Override
+    protected boolean turnsInView() {
+        return true;
     }
 
     @Override
@@ -228,7 +280,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     /** 轴上用了几成的力，就放过几成的水：守轮子的人会收小闸门。用过的水从轮底走。 */
     private void spend() {
         if (!(level instanceof ServerLevel server) || reserved <= 0) return;
-        double water = reserved * drawn();
+        double water = reserved * drawn(output);
         reserved = 0;
         reservedAt = -1;
         if (kind() == Kind.UNDERSHOT) {
@@ -375,13 +427,28 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
                     return;
                 }
                 recheckWater();
-                Component line = Component.translatable("message.trtr.source_status", watts(supplyWatts()), status());
-                if (trouble != Trouble.NONE) {
-                    line = Component.translatable("message.trtr.wheel_" + trouble.name().toLowerCase(java.util.Locale.ROOT)).append(" · ").append(line);
-                }
-                player.displayClientMessage(line, true);
+                Component strength = strength();
+                player.displayClientMessage(Component.translatable("message.trtr.source_status", trouble == Trouble.NONE ? strength
+                        : Component.translatable("message.trtr.wheel_" + trouble.name().toLowerCase(java.util.Locale.ROOT)), status()), true);
             }
         }
+    }
+
+    /** 大河下游的流速，m/s：下击水轮的劲足不足和它比。 */
+    private static final double BIG_RIVER_SPEED = 1.1;
+
+    /** 水斗满不满、帆绷得紧不紧，看得出它使得上多大劲。 */
+    private Component strength() {
+        double most = switch (kind()) {
+            case CRANK -> MechanicalPower.CRANK_WATTS;
+            case WHIM -> MechanicalPower.WHIM_WATTS;
+            case UNDERSHOT -> WaterScale.undershotWatts(WaterScale.undershotIntakeMb(BIG_RIVER_SPEED), BIG_RIVER_SPEED);
+            case OVERSHOT -> WaterScale.overshotWatts(WaterScale.overshotIntakeMb(), 1);
+            case WINDMILL -> MechanicalPower.WINDMILL_MAX_WATTS;
+        };
+        double share = supplyWatts() / most;
+        return Component.translatable("sense.trtr." + (kind() == Kind.WINDMILL ? "sails." : "wheel.")
+                + (share <= 0 ? "none" : share < 0.3 ? "weak" : share < 0.75 ? "half" : "full"));
     }
 
     @Override

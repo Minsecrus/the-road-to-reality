@@ -118,8 +118,9 @@ final class PowerLineRigs {
             battery.fill();
             battery.setStoredJoules(battery.capacityJoules());
             rig.wheel(6, 5, 2);
-            rig.set(6, 0, 4, "wooden_shaft[axis=z]");
-            rig.set(6, 0, 3, "dynamo[facing=south]");
+            rig.set(6, 0, 4, "gearbox[axis=z,ratio=5]");
+            rig.set(7, 0, 4, "dynamo[facing=south]");
+            rig.wire(7, 0, 3, "insulated_cable");
             rig.set(5, 0, 2, "telegraph");
             rig.set(3, 0, 2, "minecraft:stone");
             FinalRigs.dust(rig, new int[][] {{4, 0, 2}});

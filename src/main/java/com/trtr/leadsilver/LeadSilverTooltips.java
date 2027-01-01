@@ -9,7 +9,6 @@ import com.trtr.TRTR;
 import com.trtr.TRTRComponents;
 import com.trtr.chem.Element;
 import com.trtr.chem.LeadAlloys;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.process.Cementation;
@@ -47,7 +46,7 @@ public final class LeadSilverTooltips {
                     number(LeadSmelting.silverPerHundredLead(mixture), 2)).withStyle(ChatFormatting.YELLOW));
         } else if (stack.is(LeadSilverModule.SOLDER.get())) {
             lines.add(at, Component.translatable("tooltip.trtr.solder_liquidus",
-                    number(MaterialProperties.weightPercent(mixture, Element.SN), 0), number(LeadAlloys.liquidus(mixture), 0))
+                    number(mixture.weightPercent(Element.SN), 0), number(LeadAlloys.liquidus(mixture), 0))
                     .withStyle(ChatFormatting.YELLOW));
         } else if (stack.is(LeadSilverModule.BRASS_INGOT.get())) {
             lines.add(at, Component.translatable("tooltip.trtr.brass_zinc", number(Cementation.zincPercent(mixture), 0))

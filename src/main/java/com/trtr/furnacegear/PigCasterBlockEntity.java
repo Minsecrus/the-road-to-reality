@@ -108,7 +108,7 @@ public class PigCasterBlockEntity extends MechanicalBlockEntity implements HotMe
 
     private ItemStack takePig() {
         Mixture each = CastIron.portion(metal, BlastFurnaceRules.INGOT_FE_MOL);
-        metal = metal.scaled(Math.max(0, 1 - BlastFurnaceRules.INGOT_FE_MOL / ironMol()));
+        metal = metal.minus(each);
         return IronworksModule.pigIngot(each);
     }
 
@@ -132,7 +132,8 @@ public class PigCasterBlockEntity extends MechanicalBlockEntity implements HotMe
 
     @Override
     public void dropContents() {
-        while (ingots() > 0) drop(takePig());
+        IronworksModule.pigs(metal).forEach(this::drop);
+        metal = Mixture.empty(Heat.AMBIENT_K);
     }
 
     @Override

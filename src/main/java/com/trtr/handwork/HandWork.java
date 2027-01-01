@@ -69,6 +69,11 @@ public enum HandWork {
         };
     }
 
+    /** 一件料做完还剩下什么：淘出来的尾矿，没拿到的铜都在里面。别的活不剩。 */
+    public ItemStack leavings(ItemStack piece) {
+        return this == WASH ? DressingEvents.washedOut(piece) : ItemStack.EMPTY;
+    }
+
     /** 黑曜石片比燧石锋利：快一倍（docs/020 材料）。 */
     private static boolean keen(Item tool) {
         return tool == LifeGaps.OBSIDIAN_FLAKE.get();
@@ -105,9 +110,11 @@ public enum HandWork {
         if (player.level().isClientSide()) return InteractionResult.SUCCESS;
         Item item = tool.getItem();
         if (player.getCooldowns().isOnCooldown(item)) return InteractionResult.CONSUME;
-        ItemStack made = finish(material.consumeAndReturn(1, player), tool, player,
-                broken -> player.onEquippedItemBroken(broken, LivingEntity.getSlotForHand(hand)));
+        ItemStack piece = material.consumeAndReturn(1, player);
+        ItemStack left = leavings(piece);
+        ItemStack made = finish(piece, tool, player, broken -> player.onEquippedItemBroken(broken, LivingEntity.getSlotForHand(hand)));
         if (!made.isEmpty()) com.trtr.crafting.KnappingMenu.give(player, made);
+        if (!left.isEmpty()) com.trtr.crafting.KnappingMenu.give(player, left);
         player.getCooldowns().addCooldown(item, ticks(item));
         return InteractionResult.CONSUME;
     }

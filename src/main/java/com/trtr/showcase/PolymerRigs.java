@@ -37,11 +37,11 @@ final class PolymerRigs {
             rig.vessel(6, 0, 3, "settling_tank", Solution.of(800,
                     Mixture.of(Heat.AMBIENT_K, PolymerSubstances.LATEX_RUBBER, 6)
                             .plus(com.trtr.chem.FluidSubstances.SULFURIC_ACID, 1), Heat.AMBIENT_K));
-            // wheel and shaft to the calender (the wheel column stands at z = 1; its race runs east)
+            // wheel and gears up to the calender (the wheel column stands at z = 1; its race runs east)
             rig.wheel(5, 1, 4);
-            rig.set(5, 0, 2, "wooden_shaft[axis=z]");
-            rig.set(5, 0, 3, "calender[facing=north]");
-            com.trtr.polymer.CalenderBlockEntity calender = rig.be(5, 0, 3);
+            rig.set(5, 0, 2, "gearbox[axis=z,ratio=5]");
+            rig.set(6, 0, 2, "calender[facing=north]");
+            com.trtr.polymer.CalenderBlockEntity calender = rig.be(6, 0, 2);
             calender.insertItem(rig.stack("rubber_coagulum"), false);
             calender.insertItem(rig.stack("rubber_coagulum"), false);
             calender.insertItem(rig.stack("rubber_sheet"), false);

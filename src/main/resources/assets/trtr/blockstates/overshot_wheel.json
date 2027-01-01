@@ -4,14 +4,14 @@
       "model": "trtr:block/overshot_wheel"
     },
     "axis=z,down=false,running=true,up=false": {
-      "model": "trtr:block/overshot_wheel_running"
+      "model": "trtr:block/overshot_wheel_frame"
     },
     "axis=x,down=false,running=false,up=false": {
       "model": "trtr:block/overshot_wheel",
       "y": 90
     },
     "axis=x,down=false,running=true,up=false": {
-      "model": "trtr:block/overshot_wheel_running",
+      "model": "trtr:block/overshot_wheel_frame",
       "y": 90
     },
     "axis=z,down=true,running=false,up=false": {

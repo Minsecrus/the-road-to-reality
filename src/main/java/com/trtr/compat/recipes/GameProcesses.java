@@ -13,10 +13,10 @@ import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.bronze.BronzeModule;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronProperties;
 import com.trtr.chem.LateChemSubstances;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.Substance;
@@ -526,7 +526,7 @@ public final class GameProcesses {
         for (TRTRItems.CastShape shape : TRTRItems.CastShape.values()) {
             if (shape.head() == null) continue;
             Mixture metal = Compositions.of(new ItemStack(shape.head()));
-            int limit = MaterialProperties.copperWorkLimit(metal);
+            int limit = CopperAlloy.workLimit(metal);
             ItemStack soft = Compositions.with(shape.head(), metal);
             ItemStack hard = soft.copy();
             hard.set(TRTRComponents.WORK_HARDENING.get(), limit);

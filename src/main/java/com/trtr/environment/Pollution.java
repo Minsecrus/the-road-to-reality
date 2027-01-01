@@ -129,8 +129,9 @@ public final class Pollution {
         WaterLedger.Reading water = Waters.read(level, pos);
         double waste = waterUnits(water.dissolved(), water.solids());
         double mercury = mercuryIn(water.dissolved()) + mercuryIn(water.solids());
-        return waste <= 0 && mercury <= 0 && water.nutrients() <= 0 ? air
-                : new Load(air.acidGas(), air.dust(), waste, air.solidWaste(), air.lead(), air.arsenic(), water.nutrients(), mercury);
+        double nutrients = water.nutrients() + com.trtr.process.Nutrients.of(water.dissolved()).algae();
+        return waste <= 0 && mercury <= 0 && nutrients <= 0 ? air
+                : new Load(air.acidGas(), air.dust(), waste, air.solidWaste(), air.lead(), air.arsenic(), nutrients, mercury);
     }
 
     /** 水里的东西算多少废水当量：溶着的酸碱、重金属、有机物，加上泥渣（重金属只溶出一成）。汞另记。 */
@@ -298,7 +299,7 @@ public final class Pollution {
         addSludge(level, pos, EMPTY.plus(TRTRSubstances.SILICA, units / PollutionRules.SUSPENDED_WASTE_WEIGHT));
     }
 
-    /** 加肥分（化肥溢出）：同废水一样顺水走，多了就是藻华。 */
+    /** 加肥分，折成氮的 mol（{@link com.trtr.process.Nutrients#algae}）：同废水一样顺水走，多了就是藻华。溶在液体里的不用另加，{@link #stored} 照成分算。 */
     public static void addNutrients(ServerLevel level, BlockPos pos, double amount) {
         if (enabled(level) && amount > 0) {
             foul(level, pos, EMPTY, EMPTY, amount);

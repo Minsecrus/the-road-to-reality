@@ -2,6 +2,7 @@ package com.trtr.measure;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.NotebookData.Stamp;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -19,12 +20,14 @@ public final class Stamps {
             Codec.INT.optionalFieldOf("x", 0).forGetter(Stamp::x),
             Codec.INT.optionalFieldOf("y", 0).forGetter(Stamp::y),
             Codec.INT.optionalFieldOf("z", 0).forGetter(Stamp::z),
-            Codec.STRING.optionalFieldOf("subject", "").forGetter(Stamp::subject)).apply(instance, Stamp::new));
+            Codec.STRING.optionalFieldOf("subject", "").forGetter(Stamp::subject),
+            Codec.INT.optionalFieldOf("heat", 0).forGetter(Stamp::heat)).apply(instance, Stamp::new));
     public static final StreamCodec<ByteBuf, Stamp> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
 
     /** 此刻、这里、对着 subject（语言键）。 */
     public static Stamp here(Level level, BlockPos pos, String subject) {
-        return new Stamp(level.getDayTime(), level.dimension().location().toString(), pos.getX(), pos.getY(), pos.getZ(), subject);
+        return new Stamp(level.getDayTime(), level.dimension().location().toString(), pos.getX(), pos.getY(), pos.getZ(), subject,
+                level.getBlockEntity(pos) instanceof FurnaceBlockEntity furnace ? furnace.heatNumber() : 0);
     }
 
     /** 对着 pos 的那个方块。 */
@@ -32,11 +35,17 @@ public final class Stamps {
         return here(level, pos, level.getBlockState(pos).isAir() ? "" : level.getBlockState(pos).getBlock().getDescriptionId());
     }
 
-    /** “第 3 天 14:05 · (12, 64, -30) 平炉”。没记过的返回空。 */
+    /** 在野地里写的料签：没有对着什么，记脚下。 */
+    public static Stamp spot(Level level, BlockPos pos) {
+        return here(level, pos, "stamp.trtr.spot");
+    }
+
+    /** “第 3 天 14:05 · (12, 64, -30) 平炉 第 5 炉”。没记过的返回空。 */
     public static MutableComponent text(Stamp stamp) {
         if (!stamp.known()) return Component.empty();
         MutableComponent text = Component.translatable("stamp.trtr.when", stamp.day(), stamp.hour(), stamp.x(), stamp.y(), stamp.z());
-        return stamp.subject().isEmpty() ? text : text.append(" ").append(Component.translatable(stamp.subject()));
+        if (!stamp.subject().isEmpty()) text.append(" ").append(Component.translatable(stamp.subject()));
+        return stamp.heat() <= 0 ? text : text.append(" ").append(Component.translatable("stamp.trtr.heat", stamp.heat()));
     }
 
     private Stamps() {}

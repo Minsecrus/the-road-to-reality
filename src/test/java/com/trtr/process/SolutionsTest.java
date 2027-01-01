@@ -59,7 +59,7 @@ class SolutionsTest {
         double nitre = chilled.solids().amountOf(POTASSIUM_NITRATE);
         assertEquals(10 - Solubility.maxMoles(POTASSIUM_NITRATE, 411, 293), nitre, 1e-6, "everything above saturation");
         assertEquals(nitre / 10, chilled.solids().amountOf(SODIUM_CHLORIDE), 1e-6, "impurity comes down in proportion");
-        assertEquals(10.0 / 11, chilled.solids().purityOf(POTASSIUM_NITRATE), 1e-6, "no purer than before");
+        assertEquals(hot.solutes().purityOf(POTASSIUM_NITRATE), chilled.solids().purityOf(POTASSIUM_NITRATE), 1e-6, "no purer than before");
         Solutions.Separation pond = Solutions.crystallise(hot, 293);
         assertTrue(pond.solids().purityOf(POTASSIUM_NITRATE) > chilled.solids().purityOf(POTASSIUM_NITRATE));
         assertTrue(Solutions.crystallise(Solution.of(1000, SODIUM_CHLORIDE, 1).atTemperature(373), 293).solids().isEmpty(),

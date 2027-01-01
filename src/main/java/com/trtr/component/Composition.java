@@ -8,15 +8,16 @@ import java.util.TreeMap;
 import com.mojang.serialization.Codec;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
-import com.trtr.chem.Substance;
+import com.trtr.chem.Portions;
 import com.trtr.chem.TRTRSubstances;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * 物品上的成分表（ADR-006）：物质 id → mol。不可变、按 id 排序、量取整到 0.001，
- * 保证成分相同的物品可以堆叠。未知 id 原样保留（存档向前兼容，docs/023）。
+ * 物品上的成分表（ADR-006）：物质 id → mol。不可变、按 id 排序。未知 id 原样保留（存档向前兼容，docs/023）。
+ * 写入时只抹掉浮点的尾数（{@link Portions#QUANTUM}），好让同一份料分出来的几件叠得起来；这点误差称不出来，反复拆合也攒不成量。
+ * 想让先后两炉的东西也叠在一起，靠取料时按档取、零头留在锅里（{@link Portions#pour}），不靠这里抹。
  */
 public record Composition(Map<String, Double> amounts) {
     public static final Composition EMPTY = new Composition(Map.of());
@@ -29,7 +30,7 @@ public record Composition(Map<String, Double> amounts) {
     public Composition {
         TreeMap<String, Double> sorted = new TreeMap<>();
         amounts.forEach((id, amount) -> {
-            double rounded = Math.round(amount * 1000.0) / 1000.0;
+            double rounded = Portions.rounded(amount);
             if (rounded > 0) {
                 sorted.put(id, rounded);
             }
@@ -46,10 +47,7 @@ public record Composition(Map<String, Double> amounts) {
     public Mixture toMixture() {
         Mixture mixture = Mixture.empty(Heat.AMBIENT_K);
         for (Map.Entry<String, Double> entry : amounts.entrySet()) {
-            Substance substance = TRTRSubstances.byId(entry.getKey());
-            if (substance != null) {
-                mixture = mixture.plus(substance, entry.getValue());
-            }
+            mixture = mixture.plus(TRTRSubstances.orUnknown(entry.getKey()), entry.getValue());
         }
         return mixture;
     }

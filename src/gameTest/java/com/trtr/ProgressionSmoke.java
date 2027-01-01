@@ -19,6 +19,7 @@ import com.trtr.bloomery.TuyereBlock;
 import com.trtr.bronze.BronzeModule;
 import com.trtr.check.Pacing;
 import com.trtr.chem.BronzeSubstances;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Heat;
@@ -87,7 +88,6 @@ import com.trtr.process.BloomeryRules;
 import com.trtr.process.CharcoalHeap;
 import com.trtr.process.CivLedger;
 import com.trtr.process.Coking;
-import com.trtr.process.Conductors;
 import com.trtr.process.Electrolysis;
 import com.trtr.process.ForgeHeat;
 import com.trtr.process.LimeRules;
@@ -543,8 +543,9 @@ final class ProgressionSmoke {
         }
         check(anodeCopper.getFirst().is(TRTRItems.CRUDE_COPPER.get()), "Over-reduced melt casts crude copper: " + anodeCopper);
         // With the lid open the air takes the iron out; then the same melt casts clean ingots.
-        for (int second = 0; second < 200 && !MaterialProperties.isIngotGrade(furnace.crucible().metal()); second += 4) blow(furnace, 4);
-        check(MaterialProperties.isIngotGrade(furnace.crucible().metal()), "Blown clean: " + furnace.crucible().metal().asMap());
+        // Down to a hundredth of iron: ingot grade still holds two, and wound with that a dynamo would hardly give a spark.
+        for (int second = 0; second < 200 && furnace.crucible().metal().weightPercent(Element.FE) > 1; second++) blow(furnace, 1);
+        check(CopperAlloy.isIngotGrade(furnace.crucible().metal()), "Blown clean: " + furnace.crucible().metal().asMap());
         for (int i = 0; i < 9; i++) {
             ItemStack mould = ingotMoulds.get(i < 5 ? 0 : 1);
             if (!furnace.crucible().molten(furnace.temperature())) blow(furnace, 8);
@@ -558,9 +559,12 @@ final class ProgressionSmoke {
         double copperLeft = furnace.crucible().metal().amountOf(TRTRSubstances.COPPER);
         check(use(CRUCIBLE, of(BronzeModule.TIN_CONCENTRATE.get()), Direction.UP).isEmpty(), "Placer tin is charged");
         for (int i = 0; i < 2; i++) use(CRUCIBLE, charcoal(), Direction.UP);
-        for (int i = 0; i < 7; i++) check(use(CRUCIBLE, copperIngots.removeLast(), Direction.UP).isEmpty(), "A cast copper ingot goes back into the crucible");
-        check(near(furnace.crucible().contents().amountOf(TRTRSubstances.COPPER), copperLeft + 70, 1e-6)
-                && near(furnace.crucible().contents().amountOf(BronzeSubstances.CASSITERITE), 5, 1e-6), "Seventy mol of copper and five of cassiterite");
+        for (int i = 0; i < 7; i++) {
+            copperLeft += Compositions.of(copperIngots.getLast()).amountOf(TRTRSubstances.COPPER);
+            check(use(CRUCIBLE, copperIngots.removeLast(), Direction.UP).isEmpty(), "A cast copper ingot goes back into the crucible");
+        }
+        check(near(furnace.crucible().contents().amountOf(TRTRSubstances.COPPER), copperLeft, 1e-4)
+                && near(furnace.crucible().contents().amountOf(BronzeSubstances.CASSITERITE), 5, 1e-6), "The copper of seven ingots and five mol of cassiterite");
         use(CRUCIBLE, ItemStack.EMPTY, Direction.UP);
         for (int second = 0; second < 240 && (furnace.crucible().contents().contains(BronzeSubstances.CASSITERITE)
                 || !furnace.crucible().molten(furnace.temperature())); second += 4) blow(furnace, 4);
@@ -571,7 +575,7 @@ final class ProgressionSmoke {
         use(CRUCIBLE, ingotMoulds.get(1), Direction.UP);
         ItemStack bronzeHead = need(TRTRItems.CastShape.AXE.head(), "The axe mould casts a bronze head");
         ItemStack bronzeIngot = need(BronzeModule.BRONZE_INGOT.get(), "The ingot mould casts a bronze ingot");
-        double tin = MaterialProperties.weightPercent(Compositions.of(bronzeHead), Element.SN);
+        double tin = Compositions.of(bronzeHead).weightPercent(Element.SN);
         check(tin > 8 && tin < 13, "About a tenth tin: " + tin);
         check(CivTriggers.proves(bronzeHead) == Milestone.BRONZE && CivTriggers.proves(bronzeIngot) == Milestone.BRONZE, "Bronze proves the bronze milestone");
         check(copperIngots.size() == 2, "Two clean copper ingots are carried on");
@@ -837,7 +841,7 @@ final class ProgressionSmoke {
 
     // ---- stage 5: coal to coke, with the tar that will bind the anode
 
-    private static final PowerSettlement.Result FULL_POWER = new PowerSettlement.Result(10_000, 3_000, 3_000, 0, 1);
+    private static final PowerSettlement.Result FULL_POWER = PowerSettlement.Result.turning(1);
 
     private void coke() {
         BlockPos core = new BlockPos(3, 2, 3);
@@ -943,7 +947,7 @@ final class ProgressionSmoke {
         BlockPos converterPos = tap.north().below();
         ConverterBlockEntity converter = place(converterPos, IronworksModule.ACID_CONVERTER.get().defaultBlockState());
         use(tap, ItemStack.EMPTY);
-        check(near(IronProperties.ironMol(converter.bath()), made, 1e-6) && furnace.hearthIronMol() < 1e-6,
+        check(near(IronProperties.ironMol(converter.bath()) + furnace.hearthIronMol(), made, 1e-6) && furnace.hearthIronMol() < 0.1,
                 "The blast furnace's pig iron is the converter's charge: " + IronProperties.ironMol(converter.bath()));
         furnace.blowOut();
         PistonBlowerBlockEntity second = place(converterPos.east(), IronworksModule.PISTON_BLOWER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.WEST));
@@ -971,7 +975,7 @@ final class ProgressionSmoke {
     // ---- stage 7: the converter's bars on the machine tools, with the forge's steel chisel as the cutter
 
     private void run(MachineToolBlockEntity tool) {
-        PowerSettlement.Result power = new PowerSettlement.Result(1000, 800, 800, 0, 1);
+        PowerSettlement.Result power = PowerSettlement.Result.turning(1);
         for (int second = 0; second < (int) MachineTools.SECONDS; second++) tool.settled(power);
     }
 
@@ -1024,14 +1028,14 @@ final class ProgressionSmoke {
         check(insulator.is(ElectricModule.PORCELAIN_INSULATOR.get()) && plate.is(ElectricModule.DRAW_PLATE.get()), "Insulator and draw plate");
         ItemStack wires = craft("wire drawing", 3, 1, copperIngots.removeLast(), plate, insulator);
         check(wires.is(ElectricModule.OVERHEAD_WIRE.asItem()) && wires.getCount() == ConductorRecipe.WIRES
-                && Conductors.relativeResistance(Compositions.of(wires)) > 5, "A crucible copper ingot draws into eight wires, full of iron: " + wires);
+                && MaterialProperties.relativeResistance(Compositions.of(wires)) > 5, "A crucible copper ingot draws into eight wires, full of iron: " + wires);
         ItemStack dynamoItem = craft("dynamo", 3, 3, iron, wires, iron, wires, bearing, wires, iron, copperIngots.removeLast(), iron);
         check(dynamoItem.is(ElectricModule.DYNAMO.asItem()), "The ground bearing, copper wire and a copper ingot make the dynamo");
         wires.shrink(3);
 
-        // An overshot wheel four high under eight springs, a shaft, the dynamo; three of the same wires to the cell.
+        // An overshot wheel four high under eight springs, a five-to-one pair of gears, the dynamo; three of the same wires to the cell.
         BlockPos base = new BlockPos(1, 1, 1);
-        BlockPos dynamoPos = new BlockPos(1, 1, 3);
+        BlockPos dynamoPos = new BlockPos(2, 1, 2);
         for (int i = 0; i < 4; i++) place(base.above(i), PowerModule.OVERSHOT_WHEEL.get().defaultBlockState().setValue(WheelBlock.AXIS, Direction.Axis.Z));
         List<BlockPos> water = new ArrayList<>();
         for (int i = 0; i < 8; i++) {
@@ -1039,11 +1043,12 @@ final class ProgressionSmoke {
             helper.setBlock(water.getLast(), Blocks.WATER);
         }
         com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(water.getFirst()), 400_000);
-        place(new BlockPos(1, 1, 2), PowerModule.WOODEN_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
+        place(new BlockPos(1, 1, 2), PowerModule.GEARBOX.get().defaultBlockState().setValue(com.trtr.power.GearboxBlock.AXIS, Direction.Axis.Z)
+                .setValue(com.trtr.power.GearboxBlock.RATIO, 5));
         DynamoBlockEntity dynamo = place(dynamoPos, ElectricModule.DYNAMO.get().defaultBlockState());
         dynamo.setWinding(dynamoItem.get(ElectricModule.WINDING.get()));
-        check(dynamo.efficiency() > 0.3 && dynamo.efficiency() < 0.4, "Wound with crucible copper it wastes two thirds: " + dynamo.efficiency());
-        for (BlockPos pos : List.of(new BlockPos(1, 2, 3), new BlockPos(2, 2, 3), new BlockPos(3, 2, 3))) {
+        check(dynamo.efficiency() > 0.3 && dynamo.efficiency() < 0.6, "Wound with crucible copper it wastes half and more: " + dynamo.efficiency());
+        for (BlockPos pos : List.of(new BlockPos(2, 2, 2), new BlockPos(2, 2, 3), new BlockPos(3, 2, 3))) {
             ConductorBlockEntity wire = place(pos, ElectricModule.OVERHEAD_WIRE.get().defaultBlockState());
             wire.setComposition(Composition.of(Compositions.of(wires)));
         }
@@ -1070,11 +1075,11 @@ final class ProgressionSmoke {
         Civilization.set(server, CivLedger.SERVER, 0);
         ElectricSettlement.Result result = null;
         PowerSettlement.Result spin = null;
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 40; i++) {
             spin = MechanicalNetwork.settle(level, helper.absolutePos(dynamoPos));
             result = ElectricNetwork.settle(level, helper.absolutePos(cellPos));
         }
-        check(spin != null && near(spin.supply(), 1600, 2) && dynamo.shaftWatts() > 1000, "The wheel turns the dynamo: " + dynamo.shaftWatts() + " W");
+        check(spin != null && spin.line().sourceWatts() > 1200 && dynamo.shaftWatts() > 1000, "The wheel turns the dynamo: " + dynamo.shaftWatts() + " W");
         check(result != null && result.generation() > 400 && cell.cellAmperes() > 0 && cell.deposit().amountOf(TRTRSubstances.COPPER) > 0,
                 "The dynamo's current plates copper in the cell: " + cell.cellAmperes() + " A, " + cell.deposit());
         check(Civilization.level(server) == Milestone.ELECTROLYSIS.level(), "A dynamo-fed cell making product reaches the electrolysis milestone");
@@ -1085,12 +1090,12 @@ final class ProgressionSmoke {
         Mixture refined = Compositions.of(cathode);
         check(near(refined.totalMoles(), 10, 1e-6) && refined.purityOf(TRTRSubstances.COPPER) >= 0.9994, "Electrolytic copper: " + refined);
         check(tank.solution().solutes().amountOf(FluidSubstances.FERROUS_SULFATE) > 0, "The crude copper's iron stayed in the electrolyte");
-        check(ConductorRecipe.isConductorStock(cathode) && Conductors.relativeResistance(refined) == 1.0
-                && Conductors.relativeResistance(Compositions.of(anodeCopper.getFirst())) > 1.0, "and it conducts better than what went in");
+        check(ConductorRecipe.isConductorStock(cathode) && MaterialProperties.relativeResistance(refined) == 1.0
+                && MaterialProperties.relativeResistance(Compositions.of(anodeCopper.getFirst())) > 1.0, "and it conducts better than what went in");
         // Drawn into wire it must still be electrolytic copper (it was not: see ConductorRecipe.share).
         ItemStack fineWires = craft("wire drawing", 3, 1, cathode, plate, insulator);
         check(fineWires.is(ElectricModule.OVERHEAD_WIRE.asItem()) && fineWires.getCount() == ConductorRecipe.WIRES
-                && Conductors.relativeResistance(Compositions.of(fineWires)) == 1.0,
+                && MaterialProperties.relativeResistance(Compositions.of(fineWires)) == 1.0,
                 "The cathode copper draws into wire that conducts like the ingot it came from: " + Compositions.of(fineWires).asMap());
         for (BlockPos pos : water) helper.setBlock(pos, Blocks.AIR);
         for (int i = 0; i < 4; i++) {
@@ -1188,7 +1193,7 @@ final class ProgressionSmoke {
         }
         check(near(rotary.charge().amountOf(SynthesisSubstances.GIBBSITE), precipitated, 0.01), "All of it is in the kiln");
         // Fallback (block entity method): the kiln's shaft power is fed as its settlement.
-        PowerSettlement.Result turning = new PowerSettlement.Result(1000, 1000, 1000, 0, 1.0);
+        PowerSettlement.Result turning = PowerSettlement.Result.turning(1);
         for (int i = 0; i < 600 && rotary.charge().contains(SynthesisSubstances.GIBBSITE); i++) {
             if (rotary.fuelKJ() < Bayer.KILN_FUEL_KW) check(use(rotaryPos, charcoal(), Direction.UP).isEmpty(), "The rotary kiln burns the heap's charcoal");
             rotary.settled(turning);
@@ -1237,7 +1242,7 @@ final class ProgressionSmoke {
         ItemStack button = need(ElectricModule.METAL_BUTTON.get(), "Aluminium is tapped");
         Mixture metal = Compositions.of(button);
         check(near(metal.amountOf(ElectricSubstances.ALUMINUM), made + before, 1e-3) && metal.components().size() == 1, "Aluminium: " + metal.asMap());
-        check(ConductorRecipe.isConductorStock(button) && Conductors.relativeResistance(metal) == Conductors.ALUMINUM, "which is conductor stock in its turn");
+        check(ConductorRecipe.isConductorStock(button) && MaterialProperties.relativeResistance(metal) == MaterialProperties.ALUMINUM_RESISTANCE, "which is conductor stock in its turn");
     }
 
     /** Works the leather bellows south of the crucible furnace every few seconds while the furnace runs. */

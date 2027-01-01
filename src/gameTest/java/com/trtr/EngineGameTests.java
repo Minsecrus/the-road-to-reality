@@ -123,7 +123,7 @@ public class EngineGameTests {
             for (int second = 0; second < 30; second++) MechanicalNetwork.TYPE.settle(level, engine.getBlockPos());
             helper.assertTrue(alternator.hertz() > 55, "one lamp is no load for twenty kilowatts: without a governor it races, " + alternator.hertz() + " Hz");
             click(engine, player, new ItemStack(IronworksModule.CENTRIFUGAL_GOVERNOR.get()));
-            for (int second = 0; second < 3; second++) MechanicalNetwork.TYPE.settle(level, engine.getBlockPos());
+            for (int second = 0; second < 60; second++) MechanicalNetwork.TYPE.settle(level, engine.getBlockPos());
             helper.assertTrue(Math.abs(alternator.hertz() - 50) < 0.5, "the governor holds " + alternator.hertz() + " Hz");
 
             // Shut in a glass box the carbon monoxide gathers; a stack through the roof carries it off.

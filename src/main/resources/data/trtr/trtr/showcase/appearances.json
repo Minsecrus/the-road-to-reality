@@ -2278,8 +2278,7 @@
     "trtr:gay_lussac_tower[facing=east]"
   ],
   "trtr:gearbox": [
-    "trtr:gearbox[running=true]",
-    "trtr:gearbox[running=false]"
+    "trtr:gearbox[running=true]"
   ],
   "trtr:glass_furnace": [
     "trtr:glass_furnace[facing=north,glow=0,lit=true]",
@@ -4130,18 +4129,7 @@
     "trtr:puddling_furnace[facing=east,glow=0,lit=false]"
   ],
   "trtr:pulley": [
-    "trtr:pulley[axis=x,engaged=true,running=true]",
-    "trtr:pulley[axis=x,engaged=true,running=false]",
-    "trtr:pulley[axis=x,engaged=false,running=true]",
-    "trtr:pulley[axis=x,engaged=false,running=false]",
-    "trtr:pulley[axis=y,engaged=true,running=true]",
-    "trtr:pulley[axis=y,engaged=true,running=false]",
-    "trtr:pulley[axis=y,engaged=false,running=true]",
-    "trtr:pulley[axis=y,engaged=false,running=false]",
-    "trtr:pulley[axis=z,engaged=true,running=true]",
-    "trtr:pulley[axis=z,engaged=true,running=false]",
-    "trtr:pulley[axis=z,engaged=false,running=true]",
-    "trtr:pulley[axis=z,engaged=false,running=false]"
+    "trtr:pulley[axis=x,engaged=true,running=true]"
   ],
   "trtr:pump": [
     "trtr:pump[facing=north,running=true]",

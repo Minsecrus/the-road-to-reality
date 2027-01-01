@@ -119,11 +119,12 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
             return new Task(station, 20, () -> {
                 worker.findCarried(crucible).shrink(1);
                 ItemStack rest = furnace.replaceCrucible();
-                if (!rest.isEmpty()) worker.carry(rest);
+                if (!rest.isEmpty()) worker.carry(cold(rest));
+                worker.carry(com.trtr.handwork.Sherds.crucible());
             });
         }
         if (!furnace.crucible().isEmpty()) {
-            return new Task(station, 20, () -> worker.carry(furnace.skim()));
+            return new Task(station, 20, () -> worker.carry(cold(furnace.skim())));
         }
         for (Map.Entry<String, Integer> entry : ChargeSheetRules.requirements(sheet.ops()).entrySet()) {
             int missing = entry.getValue() - worker.carried(item(entry.getKey()));
@@ -198,7 +199,7 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
             case SKIM -> {
                 if (furnace.lidOpen()) {
                     ItemStack slag = furnace.skim();
-                    if (!slag.isEmpty()) worker.carry(slag);
+                    if (!slag.isEmpty()) worker.carry(cold(slag));
                 }
             }
             case CLICK -> { } // sheets recorded on other devices are the chemist's
@@ -216,9 +217,15 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
             cast = form != null && furnace.canCast(form) ? furnace.cast(form) : ItemStack.EMPTY;
         }
         if (cast.isEmpty()) return;
-        mold.hurtAndBreak(1, level, worker, item -> { });
-        worker.carry(cast);
+        mold.hurtAndBreak(1, level, worker, item -> worker.carry(com.trtr.handwork.Sherds.mold()));
+        worker.carry(cold(cast));
         worker.hotWork(); // molten metal spits: sparks every few pours, an apron stops them
+    }
+
+    /** 他把铸件和渣搁在炉边凉透了才收，仓库里才归得成一摞；那一两分钟不另算。 */
+    private static ItemStack cold(ItemStack made) {
+        made.remove(com.trtr.forge.ForgeComponents.TEMPERATURE.get());
+        return made;
     }
 
     @Override

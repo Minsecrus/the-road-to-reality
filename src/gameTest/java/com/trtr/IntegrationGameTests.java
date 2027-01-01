@@ -101,38 +101,43 @@ public class IntegrationGameTests {
 
     // ---- wiring
 
-    /** 流体泵是机械网络的负载：手摇曲柄接在泵侧面，泵就按网络给的比例抽液；没人摇就停。 */
+    /** 流体泵是机械网络的负载：手摇曲柄直接接在泵侧面摇不动，中间减速三倍就摇得动，泵按转速抽液；没人摇就停。 */
     @GameTest(template = "empty")
     public static void theFluidPumpRunsOffTheMechanicalNetwork(GameTestHelper helper) {
         BlockPos pumpPos = new BlockPos(2, 2, 2);
-        BlockPos crankPos = new BlockPos(3, 2, 2);
+        BlockPos gearsPos = new BlockPos(3, 2, 2);
+        BlockPos crankPos = new BlockPos(3, 2, 3);
         helper.setBlock(pumpPos.below(), FluidModule.block(VesselKind.WOODEN_BUCKET));
         helper.setBlock(pumpPos, FluidModule.PUMP.get().defaultBlockState().setValue(com.trtr.fluid.PumpBlock.FACING, Direction.UP));
         helper.setBlock(pumpPos.above(), FluidModule.block(VesselKind.STONEWARE_VAT));
         helper.setBlock(crankPos.below(), Blocks.STONE);
         helper.setBlock(crankPos, com.trtr.power.PowerModule.HAND_CRANK.get());
+        helper.setBlock(gearsPos, com.trtr.power.PowerModule.GEARBOX.get().defaultBlockState().setValue(com.trtr.power.GearboxBlock.AXIS, Direction.Axis.X));
         VesselBlockEntity low = helper.getBlockEntity(pumpPos.below());
         VesselBlockEntity high = helper.getBlockEntity(pumpPos.above());
         com.trtr.fluid.PumpBlockEntity pump = helper.getBlockEntity(pumpPos);
         com.trtr.power.SourceBlockEntity crank = helper.getBlockEntity(crankPos);
-        helper.assertTrue(crank.ensureJoined() && pump.ensureJoined(), "Both join the mechanical network");
-        crank.rejoinNetwork();
-        helper.assertTrue(pump.networkComponent().size() == 2, "Crank and pump are one network: " + pump.networkComponent().size());
+        com.trtr.power.TransmissionBlockEntity gears = helper.getBlockEntity(gearsPos);
+        helper.assertTrue(crank.ensureJoined() && pump.ensureJoined() && gears.ensureJoined(), "All join the mechanical network");
+        gears.rejoinNetwork();
+        helper.assertTrue(pump.networkComponent().size() == 3, "Crank, gears and pump are one network: " + pump.networkComponent().size());
         low.fill(com.trtr.chem.Solution.water(1000));
         FakePlayer player = player(helper);
 
         var idle = com.trtr.power.MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pumpPos));
-        helper.assertTrue(near(idle.ratedDemand(), 200, 1e-9) && idle.supply() == 0, "The pump asks the network for 200 W");
+        helper.assertTrue(near(pump.demandWatts(), 200, 1e-9) && idle.speed() == 0 && !idle.stalled(), "The pump would take 200 W, nobody gives it any");
         low.stepSecond();
         helper.assertTrue(high.volumeMb() == 0, "Nobody at the crank: nothing is pumped");
 
         use(helper, player, ItemStack.EMPTY, crankPos);
-        var turning = com.trtr.power.MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pumpPos));
-        helper.assertTrue(near(turning.supply(), com.trtr.process.MechanicalPower.CRANK_WATTS, 1e-9) && near(turning.ratio(), 75.0 / 200, 1e-9),
-                "75 W against 200 W: " + turning.ratio());
-        helper.assertTrue(near(pump.activeRatio(), turning.ratio(), 1e-9), "The pump runs at the network's ratio");
+        helper.assertTrue(com.trtr.power.MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pumpPos)).stalled(), "Straight on the pump the crank will not turn");
+        gears.setRatio(3);
+        var turning = com.trtr.power.MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pumpPos), 5);
+        helper.assertTrue(turning.ratio() > 0.2 && turning.ratio() < 0.45 && near(crank.speed(), 3 * pump.speed(), 1e-9),
+                "Geared down three times it turns, a third as fast: " + turning.ratio());
+        helper.assertTrue(near(pump.activeRatio(), turning.ratio(), 1e-9), "The pump runs at the shaft's speed");
         low.stepSecond();
-        helper.assertTrue(near(high.volumeMb(), 100 * turning.ratio(), 1e-6), "37.5 mB lifted in a second: " + high.volumeMb());
+        helper.assertTrue(near(high.volumeMb(), 100 * turning.ratio(), 1e-6), "A second's worth lifted: " + high.volumeMb());
         helper.assertTrue(near(low.volumeMb() + high.volumeMb(), 1000, 1e-6), "Liquid is conserved");
         helper.succeed();
     }

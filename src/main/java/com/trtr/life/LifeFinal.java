@@ -5,7 +5,6 @@ import com.trtr.TRTRItems;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.module.Module;
 import com.trtr.process.ProtectionRules.Gear;
-import com.trtr.process.SoilRules.Fertilizer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -287,7 +286,7 @@ public final class LifeFinal {
     }
 
     public static void init(IEventBus modBus) {
-        Soils.registerFertilizer(() -> COMPOST.get(), Fertilizer.MANURE);
+        Soils.registerFertilizer(COMPOST);
         // 缆的用处（docs/020 麻绳、缆：提升、起重）：绞车、畜力绞盘可以拿一根缆代替两条绳。登记要等物品都登记完。
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
             com.trtr.power.WoodworkingRecipes.recipe("winch_cable", com.trtr.power.PowerModule.WINCH.get(), 1)

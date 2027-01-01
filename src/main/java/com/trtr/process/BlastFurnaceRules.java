@@ -42,7 +42,7 @@ public final class BlastFurnaceRules {
     public static final double WUSTITE_STEP_K = 1000;
 
     // —— 风口与炉缸（kJ/mol）——
-    public static final double PIG_MELT_K = 1420;
+    public static final double PIG_MELT_K = com.trtr.chem.AlloySteel.liquidusK(4.3);
     public static final double CO_HEAT = 110.5;
     public static final double COKE_SENSIBLE = 24.0;
     public static final double AIR_CP = 0.030;

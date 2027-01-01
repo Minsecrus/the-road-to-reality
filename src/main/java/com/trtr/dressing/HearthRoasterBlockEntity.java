@@ -65,6 +65,12 @@ public class HearthRoasterBlockEntity extends MechanicalBlockEntity implements I
                 && output.getCount() < output.getMaxStackSize()));
     }
 
+    /** 耙臂一分钟才转一两圈，接慢轴。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         return canWork() ? Roasting.HEARTH_WATTS : 0;

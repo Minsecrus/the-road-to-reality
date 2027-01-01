@@ -94,8 +94,8 @@ final class NewRigs {
         add(Hall.ELECTRIC, "switchgear", 13, 6, rig -> {
             // Dynamo, relay (trips above its set current and lights the lamp beside it), contactor closed by a lever, lamps.
             rig.wheel(1, 1, 4);
-            rig.set(1, 0, 2, "wooden_shaft[axis=z]");
-            rig.set(1, 0, 3, "dynamo");
+            rig.set(1, 0, 2, "gearbox[axis=z,ratio=5]");
+            rig.set(2, 0, 2, "dynamo");
             rig.wire(2, 0, 3, "overhead_wire");
             rig.wire(3, 0, 3, "current_relay");
             rig.set(3, 0, 4, "minecraft:redstone_lamp");
@@ -117,7 +117,7 @@ final class NewRigs {
             rig.wheel(2, 1, 4);
             rig.wheel(2, 5, 4);
             rig.set(2, 0, 2, "wooden_shaft[axis=z]");
-            rig.set(2, 0, 3, "gearbox");
+            rig.set(2, 0, 3, "gearbox[axis=z,ratio=5]");
             rig.set(2, 0, 4, "wooden_shaft[axis=z]");
             rig.set(3, 0, 3, "air_compressor[facing=east]");
             rig.set(4, 0, 3, "air_receiver");
@@ -153,7 +153,7 @@ final class NewRigs {
             // Percussion drill on top of a pile of strata (sneak with an empty hand reads the core). Brine well over rock
             // salt, fed with water from a barrel, its brine running into a vat. Frasch well over native sulfur
             // beside its boiler and air receiver. The flat world is four blocks deep: the beds lie right under the floor.
-            rig.wheel(2, 4, 1, 1);
+            rig.wheel(2, 4, 1, 2);
             rig.posts(2, 2, 4);
             rig.set(2, 4, 2, "wooden_shaft[axis=z]");
             rig.set(2, 4, 3, "gearbox");

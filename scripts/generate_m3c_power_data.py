@@ -124,21 +124,40 @@ for name, low, high in (('clutch', 3, 13), ('clutch_open', 0.5, 15.5)):
     m.save()
 axis_states('clutch', {(('powered', False),): 'clutch', (('powered', True),): 'clutch_open'})
 
-# Flanged belt wheel; the lever carries an idler roller that presses on the belt or swings clear.
+# Stepped cone: three belt steps, 14, 10 and 7 across (process.Shafting.coneRadius). The cone at the other end of the belt
+# is set the other way round (flipped), so the belt runs straight on every step. The lever carries an idler roller that
+# presses on the belt or swings clear. The cone turns (pulley_rotor, drawn by power.client.ShaftClient), the lever stays.
+def cone(m):
+    m.log('y', 0, 3.5)
+    m.log('y', 12.5, 16)
+    for (lo, hi), size in zip(((3.5, 6.5), (6.5, 9.5), (9.5, 12.5)), (14, 10, 7)):
+        m.disc('y', CENTRE, size, lo, hi, 'mech_pulley_face' if size == 14 else 'mech_oak_round', Coil('mech_belt_drum', 'y'))
+
+
+def idler(m, swing):
+    pivot = (8, 13, 8)
+    m.box((3.5, 12.6, 6.5), (12.5, 14, 9.5), Beam(IRON, 'x'))
+    m.box((12, 12.7, 7), (16, 13.8, 9), Beam(OAK, 'x'), rot=('z', swing, pivot))
+    m.box((14.5, 5.8, 7.5), (15.5, 12.7, 8.5), Beam(IRON, 'y'), rot=('z', swing, pivot))
+    m.disc('y', (15, 8), 4, 6.8, 9.4, Shift('mech_dark_round', -7), Beam(DARK, 'y'), rot=('z', swing, pivot))
+
+
 for name, swing in (('pulley', 0), ('pulley_released', 22.5)):
     m = Shape(name, 'mech_oak_boards')
-    m.log('y', 0, 4)
-    m.log('y', 12, 16)
-    for y in (4, 10.5):
-        m.disc('y', CENTRE, 14, y, y + 1.5, 'mech_pulley_face', Band(OAK, 'y'))
-    m.disc('y', CENTRE, 12, 5.5, 10.5, 'mech_oak_round', Coil('mech_belt_drum', 'y'), caps=(False, False))
-    pivot = (8, 13, 8)
-    m.box((3.5, 12, 6.5), (12.5, 13.5, 9.5), Beam(IRON, 'x'))
-    m.box((12, 12.2, 7), (16, 13.3, 9), Beam(OAK, 'x'), rot=('z', swing, pivot))
-    m.box((14.5, 5.8, 7.5), (15.5, 12.2, 8.5), Beam(IRON, 'y'), rot=('z', swing, pivot))
-    m.disc('y', (15, 8), 4, 6.2, 9.8, Shift('mech_dark_round', -7), Beam(DARK, 'y'), rot=('z', swing, pivot))
+    cone(m)
+    idler(m, swing)
     m.save()
-axis_states('pulley', {(('engaged', True),): 'pulley', (('engaged', False),): 'pulley_released'})
+    m = Shape(name + '_frame', 'mech_oak_boards')
+    idler(m, swing)
+    m.save()
+m = Shape('pulley_rotor', 'mech_oak_boards')
+cone(m)
+m.save()
+states('pulley', {key({'axis': axis, 'engaged': engaged, 'flipped': flipped}): variant('pulley' if engaged else 'pulley_released', **rotation)
+                  for engaged in (True, False) for flipped in (False, True)
+                  for axis, rotation in ({'y': {'x': 180}, 'x': {'x': 270, 'y': 90}, 'z': {'x': 270}} if flipped
+                                         else {'y': {}, 'x': {'x': 90, 'y': 90}, 'z': {'x': 90}}).items()})
+item_from_block('pulley')
 
 m = Shape('flywheel', 'mech_dark_boards')
 m.log('y')
@@ -151,30 +170,48 @@ m.ring('y', CENTRE, 7.0, 7.95, 5.8, 10.2, IRON)
 m.save()
 axis_states('flywheel')
 
-# Open timber frame with a cog wheel on every face, all on stub axles meeting in the middle.
-m = Shape('gearbox', 'mech_dark_boards')
-for x in (0, 14):
-    for z in (0, 14):
-        m.box((x, 2, z), (x + 2, 14, z + 2), Beam(DARK, 'y'))
-for y in (0, 14):
+# Open timber frame. The wheel sits on the box's own axis (Y here), the pinions on the other four faces; the bigger the
+# wheel against the pinions, the more they gain on it. The wheels turn: one model per size, drawn by power.client.ShaftClient.
+GEARS = {1: (8, 8), 2: (10, 7), 3: (10, 5), 4: (12, 7), 5: (12, 6), 6: (12, 5)}
+
+
+def timber(m):
     for x in (0, 14):
-        m.box((x, y, 2), (x + 2, y + 2, 14), Beam(DARK, 'z'))
-    for z in (0, 14):
-        m.box((0, y, z), (16, y + 2, z + 2), Beam(DARK, 'x'))
-m.box((2.5, 2.5, 2.5), (13.5, 13.5, 13.5), 'mech_gearbox_inside')
-for axis in 'xyz':
+        for z in (0, 14):
+            m.box((x, 2, z), (x + 2, 14, z + 2), Beam(DARK, 'y'))
+    for y in (0, 14):
+        for x in (0, 14):
+            m.box((x, y, 2), (x + 2, y + 2, 14), Beam(DARK, 'z'))
+        for z in (0, 14):
+            m.box((0, y, z), (16, y + 2, z + 2), Beam(DARK, 'x'))
+    m.box((2.5, 2.5, 2.5), (13.5, 13.5, 13.5), 'mech_gearbox_inside')
+
+
+def wheels(m, axis, size):
+    """The two wheels of one axis and the stub axles they sit on."""
     for lo, hi, tip in ((1, 2.5, 0), (13.5, 15, 16)):
-        m.gear(axis, CENTRE, 8, lo, hi, 'mech_gear_face', Band(OAK, axis), OAK, teeth=1.6)
-        m.disc(axis, CENTRE, 4, min(tip, lo), max(tip, hi), 'mech_iron_round', Beam(IRON, axis),
-               caps=(tip == 0, tip == 16))
+        m.gear(axis, CENTRE, size, lo, hi, 'mech_gear_face' if size == 8 else 'mech_oak_round', Band(OAK, axis), OAK, teeth=1.6 if size < 12 else 1)
+        m.disc(axis, CENTRE, 4, min(tip, lo), max(tip, hi), 'mech_iron_round', Beam(IRON, axis), caps=(tip == 0, tip == 16))
+
+
+m = Shape('gearbox_frame', 'mech_dark_boards')
+timber(m)
 m.save()
-states('gearbox', {'': variant('gearbox')})
-item_from_block('gearbox')
+for size in sorted({size for pair in GEARS.values() for size in pair}):
+    m = Shape(f'gearbox_wheels_{size}', 'mech_dark_boards')
+    wheels(m, 'y', size)
+    m.save()
+for ratio, (wheel, pinion) in GEARS.items():
+    m = Shape('gearbox' if ratio == 1 else f'gearbox_{ratio}', 'mech_dark_boards')
+    timber(m)
+    for axis in 'xyz':
+        wheels(m, axis, wheel if axis == 'y' else pinion)
+    m.save()
+axis_states('gearbox', {(('ratio', ratio),): 'gearbox' if ratio == 1 else f'gearbox_{ratio}' for ratio in GEARS})
 
 # ---- sources
 # Trestle with a cranked axle: the handle is on the player's side, the axle runs out at the far side.
-for suffix in STROKE.values():
-    m = Shape('hand_crank' + suffix, 'mech_oak_boards')
+def trestle(m):
     for x in (2, 12):
         m.box((x, 0, 2), (x + 2, 2, 13), Beam(DARK, 'z'))
     for z in (3, 10):
@@ -182,65 +219,51 @@ for suffix in STROKE.values():
             m.box((x + 0.3, 2, z), (x + 1.7, 11, z + 2), Beam(OAK, 'y'))
         m.box((2, 9.5, z + 0.3), (14, 12.5, z + 1.7), Beam(OAK, 'x'))
         m.box((3.7, 3.5, z + 0.5), (12.3, 5, z + 1.5), Beam(OAK, 'x'))
+
+
+def crank(m):
     m.log('z', 0, 13, size=4)
     m.hoop('z', 4, 0.5, 2)
+    m.lobe('z', CENTRE, -1, 1, -1, 7, 13, 14.2, 0, 0, IRON)
+    m.lobe('z', CENTRE, -0.7, 0.7, 5, 6.4, 14.2, 16, 0, 0, OAK, along='w')
 
-    def crank(side, turn=0):
-        """Arm and handle; sides 0 up, 1 right, 2 down, 3 left as seen from behind, then turned."""
-        m.lobe('z', CENTRE, -1, 1, -1, 7, 13, 14.2, side, turn, IRON)
-        m.lobe('z', CENTRE, -0.7, 0.7, 5, 6.4, 14.2, 16, side, turn, OAK, along='w')
 
-    if suffix:
-        crank(1, -45)
-        with m.ghost():
-            crank(1)
-        with m.ghost(faint=True):
-            crank(1, 45)
-            crank(0)
-    else:
-        crank(0)
+for name, parts in {'hand_crank': (trestle, crank), 'hand_crank_frame': (trestle,), 'hand_crank_rotor': (crank,)}.items():
+    m = Shape(name, 'mech_oak_boards')
+    for part in parts:
+        part(m)
     m.save()
-stroke_states('hand_crank')
+facing_states('hand_crank')
 item_from_block('hand_crank', gui=((30, 45, 0), (0, 0, 0), 0.7))
 
-# Upright capstan with a long sweep for the animal and a lantern pinion on top.
-for suffix in STROKE.values():
-    m = Shape('animal_whim' + suffix, 'mech_oak_boards')
+# Upright capstan with a long sweep for the animal and a lantern pinion on top; only the sill stands still.
+def sill(m):
     m.box((0, 0, 6), (16, 2, 10), Beam(DARK, 'x'))
     m.box((6, 0.05, 0), (10, 1.95, 16), Beam(DARK, 'z'))
+
+
+def capstan(m):
     m.log('y', 2, 15.5, size=6)
-    m.disc('y', CENTRE, 8, 2, 7, 'mech_oak_round', Coil('look/spin/mech_rope_coil' if suffix else 'mech_rope_coil', 'y'))
+    m.disc('y', CENTRE, 8, 2, 7, 'mech_oak_round', Coil('mech_rope_coil', 'y'))
     m.hoop('y', 8, 7, 8, grow=0)
-
-    def sweep(turn=0):
-        """The long arm with the breast bar and its traces, turned about the capstan."""
-        rot = ('y', turn)
-        m.beam((7, 9, -12), (9, 11, 24), 'z', OAK, rot=rot)
-        m.box((5, 8.2, -11.5), (11, 9, -10.5), Beam(DARK, 'x'), rot=rot)
-        for x in (5, 10.2):
-            m.box((x, 5, -11.4), (x + 0.8, 8.2, -10.6), Coil('mech_rope_coil', 'x'), rot=rot)
-
-    turn = 45 if suffix else 0
-    sweep(turn)
-    m.box((6.5, 8.5, 6), (9.5, 11.5, 10), Beam(IRON, 'z'), rot=('y', turn))
-    if suffix:  # a brace cannot lean and turn at once: a knee under the arm instead
-        m.box((7.4, 7, 11), (8.6, 9, 13), Beam(OAK, 'z'), rot=('y', turn))
-        with m.ghost():
-            sweep(22.5)
-        with m.ghost(faint=True):
-            sweep()
-    else:
-        m.box((7.4, 2.6, 13), (8.6, 10.5, 14.2), Beam(OAK, 'y'), rot=('x', 45, (8, 10, 14)))
-    wood = 'look/spin/mech_dark' if suffix else DARK
+    # the long arm with the breast bar and its traces
+    m.beam((7, 9, -12), (9, 11, 24), 'z', OAK)
+    m.box((5, 8.2, -11.5), (11, 9, -10.5), Beam(DARK, 'x'))
+    for x in (5, 10.2):
+        m.box((x, 5, -11.4), (x + 0.8, 8.2, -10.6), Coil('mech_rope_coil', 'x'))
+    m.box((6.5, 8.5, 6), (9.5, 11.5, 10), Beam(IRON, 'z'))
+    m.box((7.4, 2.6, 13), (8.6, 10.5, 14.2), Beam(OAK, 'y'), rot=('x', 45, (8, 10, 14)))
     for lo in (12.5, 15):
-        m.disc('y', CENTRE, 10, lo, lo + 1, wood + '_round', Band(wood, 'y'))
-    if suffix:  # the staves of the lantern pinion run together
-        with m.ghost():
-            m.disc('y', CENTRE, 8, 13.5, 15, 'mech_iron_round', Band(IRON, 'y'), caps=(False, False), grow=0.4)
-    else:
-        m.rays('y', CENTRE, -0.5, 0.5, 3.4, 4.4, 13.5, 15, IRON, count=8, along='w')
+        m.disc('y', CENTRE, 10, lo, lo + 1, DARK + '_round', Band(DARK, 'y'))
+    m.rays('y', CENTRE, -0.5, 0.5, 3.4, 4.4, 13.5, 15, IRON, count=8, along='w')
+
+
+for name, parts in {'animal_whim': (sill, capstan), 'animal_whim_frame': (sill,), 'animal_whim_rotor': (capstan,)}.items():
+    m = Shape(name, 'mech_oak_boards')
+    for part in parts:
+        part(m)
     m.save()
-stroke_states('animal_whim')
+facing_states('animal_whim')
 item_from_block('animal_whim', gui=((30, 225, 0), (0, 0, 0), 0.45), scale=0.7)
 
 # Paddles dip into the race below: the wheel is larger than its block.
@@ -425,18 +448,27 @@ for suffix in STROKE.values():
 stroke_states('stamp_mill', toward_player=True)
 item_from_block('stamp_mill')
 
-# Runner on bed stone inside a meal tray, driven by the spindle through the eye.
-m = Shape('millstone', 'mech_stone')
-m.disc('y', CENTRE, 16, 0, 2, 'mech_oak_round', Band(DARK, 'y'))
-m.disc('y', CENTRE, 14, 2, 6, 'mech_millstone_bed', 'mech_stone')
-m.disc('y', CENTRE, 14, 6.6, 11.6, 'mech_millstone_top', 'mech_millstone_rim')
-m.disc('y', CENTRE, 12, 6, 6.6, 'mech_millstone_bed', 'mech_millstone_gap', caps=(False, False))
-m.disc('y', CENTRE, 4, 11.6, 16, 'mech_iron_round', Beam(IRON, 'y'))
-m.box((4.5, 11.6, 7.2), (11.5, 12.8, 8.8), Beam(IRON, 'x'))
-m.box((6, 2, -0.5), (10, 2.8, 2), Boards('mech_oak_boards', 'z'))
-for x in (5.2, 10):
-    m.box((x, 2, -0.5), (x + 0.8, 4, 2), Beam(OAK, 'z'))
-m.save()
+# Runner on bed stone inside a meal tray, driven by the spindle through the eye: runner and spindle turn.
+def bed(m):
+    m.disc('y', CENTRE, 16, 0, 2, 'mech_oak_round', Band(DARK, 'y'))
+    m.disc('y', CENTRE, 14, 2, 6, 'mech_millstone_bed', 'mech_stone')
+    m.disc('y', CENTRE, 12, 6, 6.6, 'mech_millstone_bed', 'mech_millstone_gap', caps=(False, False))
+    m.box((6, 2, -0.5), (10, 2.8, 2), Boards('mech_oak_boards', 'z'))
+    for x in (5.2, 10):
+        m.box((x, 2, -0.5), (x + 0.8, 4, 2), Beam(OAK, 'z'))
+
+
+def runner(m):
+    m.disc('y', CENTRE, 14, 6.6, 11.6, 'mech_millstone_top', 'mech_millstone_rim')
+    m.disc('y', CENTRE, 4, 11.6, 16, 'mech_iron_round', Beam(IRON, 'y'))
+    m.box((4.5, 11.6, 7.2), (11.5, 12.8, 8.8), Beam(IRON, 'x'))
+
+
+for name, parts in {'millstone': (bed, runner), 'millstone_frame': (bed,), 'millstone_rotor': (runner,)}.items():
+    m = Shape(name, 'mech_stone')
+    for part in parts:
+        part(m)
+    m.save()
 facing_states('millstone', toward_player=True)
 item_from_block('millstone')
 
@@ -579,11 +611,37 @@ t = {
  'block.trtr.saw': ('水力锯', 'Sawmill'), 'block.trtr.chain_pump': ('链泵', 'Chain Pump'),
  'block.trtr.winch': ('提升机', 'Winch'), 'block.trtr.woodworking_bench': ('木工台', 'Woodworking Bench'),
  'block.trtr.barrel': ('储物木桶', 'Storage Barrel'),
- 'message.trtr.network_status': ('供给 %s W · 需求 %s W · 转速 %s%% · %s 个部件',
-                                 'Supply %s W · demand %s W · speed %s%% · %s parts'),
+ 'message.trtr.shaft.turning': ('%s · %s 个部件', '%s · %s parts'),
+ 'message.trtr.shaft.machine': ('%s，%s（铭牌 %s r/min）· %s 个部件', '%s, %s (built for %s r/min) · %s parts'),
+ 'message.trtr.shaft.stalled': ('%s · %s 个部件', '%s · %s parts'),
+ # what the eye makes of a shaft: knowledge.Senses.turning, straining
+ 'sense.trtr.shaft.creeping': ('慢得像钟针，十几秒才一圈', 'creeping round like a clock hand, ten seconds and more a turn'),
+ 'sense.trtr.shaft.lazy': ('慢悠悠，三五秒一圈', 'turning lazily, several seconds a turn'),
+ 'sense.trtr.shaft.steady': ('一两秒一圈', 'a turn every second or two'),
+ 'sense.trtr.shaft.brisk': ('一秒一两圈', 'a turn or two a second'),
+ 'sense.trtr.shaft.quick': ('一秒两三圈，数不清了', 'two or three turns a second, too quick to count'),
+ 'sense.trtr.shaft.racing': ('飞转，只见一片影子', 'racing, nothing but a blur'),
+ 'sense.trtr.shaft.nearly': ('拧着劲不动，差一点就转起来', 'twisted tight and not turning: it wants a little more'),
+ 'sense.trtr.shaft.short': ('拧着劲不动，差一两倍的力气', 'twisted tight and not turning: it wants two or three times the pull'),
+ 'sense.trtr.shaft.hopeless': ('纹丝不动，差得远', 'not a hair: far too heavy'),
+ 'sense.trtr.pace.crawling': ('对它来说慢得没法干活', 'far too slow for it'), 'sense.trtr.pace.slow': ('比它该有的慢', 'slower than it should be'),
+ 'sense.trtr.pace.right': ('正合适', 'about right for it'), 'sense.trtr.pace.fast': ('快过头了', 'faster than it can use'),
+ 'sense.trtr.wheel.none': ('没有力', 'no pull at all'), 'sense.trtr.wheel.weak': ('劲很小', 'very little pull'),
+ 'sense.trtr.wheel.half': ('使着一半的劲', 'about half its pull'), 'sense.trtr.wheel.full': ('劲使足了', 'pulling its full'),
+ 'sense.trtr.sails.none': ('帆上没有风', 'no wind in the sails'), 'sense.trtr.sails.weak': ('风弱，帆松松的', 'light wind, slack sails'),
+ 'sense.trtr.sails.half': ('帆鼓着', 'the sails are drawing'), 'sense.trtr.sails.full': ('风大，帆绷得紧紧的', 'strong wind, the sails taut'),
+ 'message.trtr.shaft.idle': ('停着，没有力 · %s 个部件', 'At rest, nothing drives it · %s parts'),
+ 'message.trtr.shaft.jammed': ('齿轮别死了：绕一圈回来，两头的转速对不上', 'The gears are locked: round the loop the speeds do not agree'),
+ 'message.trtr.gearbox': ('大齿轮 %s 齿，四周小齿轮 %s 齿，%s:1', 'Wheel %s teeth, pinions all round %s teeth, %s:1'),
+ 'message.trtr.gearbox.turning': ('转着呢，换齿轮要先停下来', 'It is turning: stop it before you change the wheel'),
+ 'message.trtr.pulley.step.0': ('皮带在大级上，那一头在小级上：那头快一倍', 'Belt on the big step here, the small one there: the far end turns twice as fast'),
+ 'message.trtr.pulley.step.1': ('皮带在中间一级：两头一样快', 'Belt on the middle step: both ends turn alike'),
+ 'message.trtr.pulley.step.2': ('皮带在小级上，那一头在大级上：那头慢一半，劲大一倍', 'Belt on the small step here, the big one there: the far end turns half as fast with twice the torque'),
+ 'message.trtr.pulley.tight': ('%s。要换级先松开皮带', '%s. Slacken the belt to shift it'),
+ 'message.trtr.pulley.shifted': ('%s', '%s'),
  'message.trtr.network_too_large': ('这个传动网络已经有 %s 个部件，接不上了', 'This drive train already has %s parts; it cannot take more'),
- 'message.trtr.source_status': ('出力 %s W · %s', 'Output %s W · %s'),
- 'message.trtr.flywheel_status': ('储能 %s / %s kJ · %s', 'Stored %s / %s kJ · %s'),
+ 'message.trtr.source_status': ('%s · %s', '%s · %s'),
+ 'message.trtr.flywheel_status': ('存着 %s kJ · %s', 'Holds %s kJ · %s'),
  'message.trtr.whim_fodder': ('草料还够 %s 分钟', 'Fodder for %s more minutes'),
  'message.trtr.whim_no_animal': ('附近没有拴着的牛或马（草料 %s 分钟）', 'No leashed ox or horse nearby (fodder: %s minutes)'),
  'message.trtr.belt_hung': ('皮带挂上了', 'Belt hung'),
@@ -600,17 +658,18 @@ t = {
  'message.trtr.woodworking_item': ('%s ×%s', '%s ×%s'),
  'message.trtr.woodworking_separator': ('、', ', '),
  'message.trtr.woodworking_missing': ('材料不够。%s', 'Not enough material. %s'),
- 'tooltip.trtr.wooden_shaft': ('直线传动，每格损耗 1%', 'Carries power in a straight line; loses 1% per block'),
- 'tooltip.trtr.iron_shaft': ('直线传动，每格损耗 0.3%', 'Carries power in a straight line; loses 0.3% per block'),
- 'tooltip.trtr.gearbox': ('六面相接，转向和分流；每个损耗 3%', 'Connects on all six sides to turn and split power; loses 3%'),
+ 'tooltip.trtr.wooden_shaft': ('直线传动；每格的轴承都磨掉一点力', 'Carries rotation in a straight line; the bearings of every block rub a little of it away'),
+ 'tooltip.trtr.iron_shaft': ('直线传动；比木轴轻，磨掉的力少一半', 'Carries rotation in a straight line; lighter than a wooden one, its bearings take half as much'),
+ 'tooltip.trtr.gearbox': ('六面相接，拐弯、分流、变速。停着时蹲下空手右键换大齿轮：大齿轮在放下时点着的那根轴上，四周四面快几倍，扭矩小几倍；反过来传就是减速',
+                          'Connects on all six sides to turn corners, split and change speed. Sneak-use it at rest to fit a bigger wheel: the wheel sits on the axis you placed it against, the other four sides turn that much faster with that much less torque; driven from those sides it gears down'),
  'tooltip.trtr.camshaft': ('把转动变成往复：风箱、锻锤、捣矿机接在它的侧面',
                            'Turns rotation into strokes: bellows, hammers and stamps attach to its sides'),
  'tooltip.trtr.clutch': ('串在轴上；接到红石信号时断开', 'Sits in a shaft line; disengages on a redstone signal'),
- 'tooltip.trtr.pulley': ('用传动皮带连到 8 格内的另一只皮带轮；空手右键扳拉杆',
-                         'Link to another pulley within 8 blocks with a drive belt; empty hand works the lever'),
- 'tooltip.trtr.drive_belt': ('对着皮带轮右键挂上；每条损耗 5%', 'Use on a pulley to hang it; loses 5%'),
- 'tooltip.trtr.flywheel': ('储能 20 kJ，吸收负载波动', 'Stores 20 kJ and evens out load swings'),
- 'tooltip.trtr.hand_crank': ('75 W：按住右键摇，消耗饥饿', '75 W: hold use to crank; costs hunger'),
+ 'tooltip.trtr.pulley': ('用传动皮带连到 8 格内的另一只皮带轮；空手右键扳拉杆，松着时蹲下右键把皮带拨到另一级，变快或变慢一倍',
+                         'Link to another pulley within 8 blocks with a drive belt; empty hand works the lever, and sneak-use with the belt slack shifts it to another step, twice or half the speed'),
+ 'tooltip.trtr.drive_belt': ('对着皮带轮右键挂上。拉不动时打滑，磨得发烫冒烟，久了烧断', 'Use on a pulley to hang it. Pulled too hard it slips, rubs itself hot, smokes, and in the end burns through'),
+ 'tooltip.trtr.flywheel': ('一大块转动惯量：转速翻倍，存的功是四倍，所以装在快轴上', 'A great turning mass: twice the speed holds four times the work, so put it on a quick shaft'),
+ 'tooltip.trtr.hand_crank': ('75 W，每分钟三十转：按住右键摇，消耗饥饿。重的活先用齿轮减速', '75 W at thirty turns a minute: hold use to crank; costs hunger. Gear down for heavy work'),
  'tooltip.trtr.animal_whim': ('400 W：附近拴一头牛或马，并喂小麦或干草块',
                               '400 W: leash an ox or horse nearby and feed it wheat or hay bales'),
  'tooltip.trtr.undershot_wheel': ('400 W：轮底浸在流水里', '400 W: set its foot in flowing water'),
@@ -638,8 +697,8 @@ t = {
  'tooltip.trtr.millstone': ('300 W：4 秒磨一份', '300 W: grinds one portion every 4 seconds'),
  'tooltip.trtr.saw': ('300 W：6 秒锯一根原木，出 6 块板', '300 W: saws a log into 6 planks every 6 seconds'),
  'tooltip.trtr.chain_pump': ('每 8 格扬程 200 W：把正下方的水提到出水口', '200 W per 8 blocks of head: lifts the water below to its spout'),
- 'tooltip.trtr.winch': ('每 10 格 300 W：把井底容器里的东西提上来，2 秒一件',
-                        '300 W per 10 blocks: hoists items out of a container at the shaft bottom, one every 2 seconds'),
+ 'tooltip.trtr.winch': ('把井底容器里的东西提上来，2 秒一件；越深、越重越费力，一公斤多的货提十格约 300 W',
+                        'Hoists items out of a container at the shaft bottom, one every 2 seconds; deeper and heavier takes more, about 300 W for a kilogram over ten blocks'),
  'tooltip.trtr.woodworking_bench': ('空手右键翻样板，拿着材料右键制作；锯、刨、凿右键挂到台子上（或带在身上）',
                                     'Empty hand flips the pattern; use with materials in hand to make it. Hang a saw, a plane and a chisel on it (or carry them)'),
  'item.trtr.hand_plane': ('刨', 'Plane'),
@@ -649,15 +708,28 @@ t = {
  'tooltip.trtr.barrel': ('桶板加铁箍，容量 8000 mB', 'Staves and hoops; holds 8000 mB'),
 }
 lang(t)
-# ---- running: every part of the mechanical network has a `running` state. What turns as a whole (shafts,
-# wheels, sails) is drawn blurred all over; machines blur only the sheets of their moving parts. Machines whose work
-# is a stroke rather than a turn (hammer, stamps, crank, whim) build their second model above; the bellows show their bag.
-from trtr_gen import running_states  # noqa: E402
+# ---- running: every part of the mechanical network has a `running` state. What turns is drawn at the speed of its shaft
+# (power.client.ShaftClient), so that slow, fast and stuck look different, and its block model keeps only the frame. Other
+# machines blur the sheets of their moving parts; machines whose work is a stroke rather than a turn (hammer, stamps) build
+# their second model above; the bellows show their bag.
+from trtr_gen import ROOT, read_states, running_states, turning_states  # noqa: E402
 
-for name in ['wooden_shaft', 'iron_shaft', 'camshaft', 'clutch', 'pulley', 'flywheel', 'undershot_wheel', 'overshot_wheel', 'windmill']:
-    running_states(name)
-for name, moving in {'gearbox': ['mech_gear_face', 'mech_iron_round'], 'saw': ['mech_saw_blade'], 'winch': ['mech_rope_coil'],
-                     'millstone': ['mech_millstone_top', 'mech_millstone_rim', 'mech_millstone_gap'], 'chain_pump': ['mech_water']}.items():
+for name in ['wooden_shaft', 'iron_shaft', 'camshaft', 'clutch', 'flywheel', 'undershot_wheel', 'windmill']:
+    turning_states(name)
+turning_states('pulley', {'pulley': 'pulley_frame', 'pulley_released': 'pulley_released_frame'})
+turning_states('gearbox', {model: 'gearbox_frame' for model in ['gearbox'] + [f'gearbox_{ratio}' for ratio in range(2, 7)]})
+for name in ['hand_crank', 'animal_whim', 'millstone']:
+    turning_states(name, {name: name + '_frame'})
+# One overshot wheel turns; several stacked draw a long loop of buckets that no turn fits, and stay a blur.
+running_states('overshot_wheel')
+loops = read_states('overshot_wheel')['variants']
+write('assets/trtr/models/block/overshot_wheel_frame.json', {'textures': {'particle': 'trtr:block/mech_wet_boards'}})
+for when, shown in loops.items():
+    if 'running=true' in when and shown['model'] == 'trtr:block/overshot_wheel_running':
+        shown['model'] = 'trtr:block/overshot_wheel_frame'
+(ROOT / 'assets/trtr/models/block/overshot_wheel_running.json').unlink()
+write('assets/trtr/blockstates/overshot_wheel.json', {'variants': loops})
+for name, moving in {'saw': ['mech_saw_blade'], 'winch': ['mech_rope_coil'], 'chain_pump': ['mech_water']}.items():
     running_states(name, moving)
 
 # One usage line each (shown by integration.UsageTooltips): power.WoodworkingRecipes (saw, plane and chisel), the

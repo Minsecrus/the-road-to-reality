@@ -4,14 +4,14 @@
       "model": "trtr:block/undershot_wheel"
     },
     "axis=z,running=true": {
-      "model": "trtr:block/undershot_wheel_running"
+      "model": "trtr:block/undershot_wheel_frame"
     },
     "axis=x,running=false": {
       "model": "trtr:block/undershot_wheel",
       "y": 90
     },
     "axis=x,running=true": {
-      "model": "trtr:block/undershot_wheel_running",
+      "model": "trtr:block/undershot_wheel_frame",
       "y": 90
     }
   }

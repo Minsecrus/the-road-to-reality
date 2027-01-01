@@ -7,7 +7,10 @@ import com.trtr.compat.api.Climate;
 import com.trtr.knowledge.Senses;
 import com.trtr.measure.Measured;
 import com.trtr.measure.Quantity;
+import com.trtr.network.TorqueCurve;
 import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.process.EngineGoverning;
+import com.trtr.process.Shafting;
 import com.trtr.process.WaterScale;
 import com.trtr.water.Waters;
 import net.minecraft.core.BlockPos;
@@ -23,7 +26,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * 水轮机（docs/058）：机械动力源，接轴带发电机。正上方连着一根水柱（压力钢管），用过的水从底下或侧面出去。
  * 出力 = 流量 × 落差。落差是水柱顶上那片水面到尾水面：蓄在高处的水按格数算；引的是河水，
  * 还要加上这条河从取水口到尾水口一路降下来的那一份，所以把河湾的两头接起来就有落差。
- * 水头越高过的水越多（{@link WaterScale#turbineIntakeMb}）；轴上用多少，闸门就开多少。
+ * 水头越高过的水越多（{@link WaterScale#turbineIntakeMb}）。
+ *
+ * <p>导叶由机座里的调速器开关，轴上用多少就开多大，转速稳在额定上：十九世纪八十年代起，带发电机的水轮机都配着调速器，
+ * 因为电灯受不了转速忽快忽慢。
  */
 public class TurbineBlockEntity extends MechanicalBlockEntity implements Measured {
     private double head;
@@ -82,7 +88,28 @@ public class TurbineBlockEntity extends MechanicalBlockEntity implements Measure
         head = Math.max(0, head);
     }
 
+    /** 水轮机的劲停着时最大，约额定的两倍。 */
+    private static final double STALL = 2;
+    /** 转轮和轴的惯量按这么大的机器算，W：一格机座里的转轮就这么大，不随水头变。 */
+    private static final double FRAME_WATTS = 100_000;
+
     @Override
+    public TorqueCurve drive() {
+        double rated = ratedSpeed(), torque = supplyWatts() / rated;
+        return torque <= 0 ? null : speed -> torque * EngineGoverning.torque(true, 1, speed / rated, STALL);
+    }
+
+    @Override
+    public double inertia() {
+        return Shafting.rotor(FRAME_WATTS, ratedSpeed(), 0.5);
+    }
+
+    /** 导叶开了几成：上一秒真正用掉的水占水头、流量给得出的比例。 */
+    public double gate() {
+        return output <= 0 ? 0 : drawn(output);
+    }
+
+    /** 导叶全开、额定转速下出得了多少，W。 */
     public double supplyWatts() {
         flow = 0;
         output = 0;
@@ -106,7 +133,7 @@ public class TurbineBlockEntity extends MechanicalBlockEntity implements Measure
         passed = 0;
         delivered = 0;
         if (ratio <= 0 || flow <= 0 || !(level instanceof ServerLevel server)) return;
-        Solution used = Waters.draw(server, intake, flow * drawn(), worldPosition);
+        Solution used = Waters.draw(server, intake, flow * drawn(output), worldPosition);
         passed = used.waterMb();
         delivered = WaterScale.turbineWatts(passed, head);
         if (used.isEmpty()) return;

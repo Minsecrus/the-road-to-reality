@@ -11,12 +11,12 @@ import com.trtr.chem.Solution;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.measure.Measures;
 import com.trtr.measure.Quantity;
+import com.trtr.network.PowerSettlement;
 import com.trtr.power.ChainPumpBlockEntity;
 import com.trtr.power.MachineBlock;
 import com.trtr.power.MechanicalBlockEntity;
-import com.trtr.power.MechanicalNetwork;
 import com.trtr.power.PowerModule;
-import com.trtr.power.ShaftBlock;
+import com.trtr.power.SourceBlockEntity;
 import com.trtr.power.WheelBlock;
 import com.trtr.process.Drainage;
 import com.trtr.process.WaterScale;
@@ -83,8 +83,6 @@ public class WaterGameTests {
         BlockPos pumpPos = new BlockPos(2, 5, 2);
         helper.setBlock(new BlockPos(2, 4, 2), Blocks.AIR);
         ChainPumpBlockEntity pump = place(helper, pumpPos, PowerModule.CHAIN_PUMP.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
-        place(helper, pumpPos.above(), PowerModule.GEARBOX.get().defaultBlockState());
-        place(helper, pumpPos.above(2), PowerModule.HAND_CRANK.get().defaultBlockState());
         helper.assertTrue(pump.head() == 3 && pump.demandWatts() == 200, "Three blocks down to the water: " + pump.head());
         int before = sources(helper, pitFrom, pitTo);
         helper.assertTrue(before == 18, "The pit is full");
@@ -128,24 +126,17 @@ public class WaterGameTests {
         BlockPos troughFrom = new BlockPos(1, 6, 1), troughTo = new BlockPos(4, 6, 1);
         fill(helper, troughFrom, troughTo, Blocks.WATER);
         Waters.recheck(level);
-        MechanicalBlockEntity wheel = (MechanicalBlockEntity) helper.getBlockEntity(foot);
-        helper.assertTrue(Math.abs(MechanicalNetwork.settle(level, helper.absolutePos(foot)).supply() - 1600) < 2, "Full while the water lasts: " + wheel.lastResult().supply());
-        helper.assertTrue(sources(helper, troughFrom, troughTo) == 4, "An idle wheel lets nothing through");
-
-        place(helper, foot.above(3).south(), PowerModule.WOODEN_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
-        place(helper, foot.above(3).south(2), PowerModule.SAW.get().defaultBlockState()); // a load to have something to turn
+        SourceBlockEntity wheel = (SourceBlockEntity) helper.getBlockEntity(foot);
+        helper.assertTrue(Math.abs(wheel.supplyWatts() - 400) < 1, "Full while the water lasts: " + wheel.supplyWatts());
+        helper.assertTrue(sources(helper, troughFrom, troughTo) == 4, "Looking at the water does not use it");
         double joules = 0;
         int seconds = 0;
         for (; seconds < 60; seconds++) {
             double supply = wheel.supplyWatts();
             if (supply <= 0) break;
             // Everything it can give is taken: the fastest way to spend a trough.
-            for (int i = 0; i < 4; i++) {
-                ((MechanicalBlockEntity) helper.getBlockEntity(foot.above(i))).supplyWatts();
-            }
-            for (int i = 0; i < 4; i++) {
-                ((MechanicalBlockEntity) helper.getBlockEntity(foot.above(i))).settled(new com.trtr.network.PowerSettlement.Result(4 * supply, 4 * supply, 4 * supply, 0, 1));
-            }
+            for (int i = 0; i < 4; i++) ((SourceBlockEntity) helper.getBlockEntity(foot.above(i))).supplyWatts();
+            for (int i = 0; i < 4; i++) ((SourceBlockEntity) helper.getBlockEntity(foot.above(i))).settled(PowerSettlement.Result.turning(1, supply));
             joules += 4 * supply;
         }
         double potential = WaterScale.watts(4000, 4);
@@ -247,7 +238,7 @@ public class WaterGameTests {
         helper.assertTrue(Math.abs(sets[0].head() - 5) < 1e-3, "Five cells of river, a block each: " + sets[0].head());
         helper.assertTrue(Math.abs(watts[0] - WaterScale.turbineWatts(WaterScale.turbineIntakeMb(5), 5)) < 1 && watts[0] > 30_000, "Flow times fall: " + watts[0]);
         helper.assertTrue(Math.abs(sets[0].flow() + sets[1].flow() - flow) < 1 && watts[1] < 0.5 * watts[0], "The second gets what is left: " + watts[1]);
-        for (int i = 0; i < 2; i++) sets[i].settled(new com.trtr.network.PowerSettlement.Result(watts[i], watts[i], watts[i], 0, 1));
+        for (int i = 0; i < 2; i++) sets[i].settled(PowerSettlement.Result.turning(1, watts[i]));
         helper.assertTrue(Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.FLOW) - 805) < 2
                 && Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.PRESSURE) - 49) < 1, "Its own dials say so: litres a second, kilopascals");
         WaterData data = WaterData.get(level);
