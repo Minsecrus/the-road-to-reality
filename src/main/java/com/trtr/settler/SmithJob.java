@@ -70,7 +70,7 @@ public final class SmithJob extends Profession {
     /** 焊合温度只多留这么点：鼓风的炭火也就比它高几十度。 */
     private static final double GOOD_WELD_K = 20;
     /** 鼓风只剩这么多秒就再压一下：断了风炉温就掉，烧不到焊合温度。压得这么勤，风叠着送，火比一下一下压的白。 */
-    private static final int BLAST_LEFT = 2;
+    private static final int BLAST_LEFT = 4;
     private static final Predicate<ItemStack> TONGS = HotHands.TONGS;
     private static final Predicate<ItemStack> PUNCH = stack -> stack.is(ForgeModule.PUNCH.get());
     private static final Predicate<ItemStack> CHARCOAL = stack -> stack.is(Items.CHARCOAL);

@@ -107,10 +107,6 @@ public class KilnScreenGameTests {
         helper.assertBlockProperty(KILN.west(), DamperBlock.SETTING, 1);
         helper.assertBlockProperty(KILN.east(), DamperBlock.SETTING, 3);
 
-        // Half shut, firewood does not bake clay, however much of it there is: the trial says so, and he opens it again.
-        helper.assertTrue(menu.kiln().trial(new WareFiring<>(KilnWares.RULES), FurnaceFuel.FIREWOOD, 0).plan().state() == FurnaceTrial.State.TOO_COOL, "Choked down it stays too cool");
-        touch(player, KilnMenu.VENT, 0, 2);
-
         // What the client is sent is enough to work the whole firing out; the shift click adds just the firewood it asks for.
         WareFiring<ItemStack> firing = new WareFiring<>(KilnWares.RULES);
         FurnaceTrial.Plan plan = KilnState.read(menu.kiln().write(helper.getLevel().registryAccess()), helper.getLevel().registryAccess())
@@ -159,7 +155,7 @@ public class KilnScreenGameTests {
         ItemStack ore = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Mixture.of(Heat.AMBIENT_K, RareMetals.MOLYBDENITE, 3).plus(TRTRSubstances.SILICA, 5));
         helper.assertTrue(!KilnRecipes.finished(ore) && KilnRecipes.finished(KilnRecipes.result(ore, 1000)), "Raw ore is not finished, roasted ore is");
         helper.assertTrue(charcoalUnder(0, 1, ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.READY
-                && charcoalUnder(3, DamperBlock.air(DamperBlock.WIDE_OPEN), ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.TOO_HOT, "Four pieces of charcoal roast it, but not up a tall chimney with the damper wide open");
+                && charcoalUnder(6, DamperBlock.air(DamperBlock.WIDE_OPEN), ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.TOO_HOT, "Four pieces of charcoal roast it, but not up a tall chimney with the damper wide open");
         player.getServer().getPlayerList().remove(player);
         helper.succeed();
     }

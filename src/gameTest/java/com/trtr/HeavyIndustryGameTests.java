@@ -254,7 +254,7 @@ public class HeavyIndustryGameTests {
         // the same boiler on soft water does not scale
         BoilerBlockEntity soft = shelledBoiler(helper, IronworksModule.STEEL_BOILER.get(), true);
         state = soft.boiler();
-        state.restore(2000, 0, state.fuelJoules(), 0, SteamRules.SCALE_LIMIT - 5 * SteamRules.SCALE_PER_SECOND, false, true, true, 0);
+        state.restore(SteamRules.WATER_CAPACITY_MB, 0, state.fuelJoules(), 0, SteamRules.SCALE_LIMIT - 5 * SteamRules.SCALE_PER_SECOND, false, true, true, 0);
         for (int second = 0; second < 60; second++) soft.stepSecond();
         helper.assertBlockPresent(IronworksModule.STEEL_BOILER.get(), BOILER);
         soft.boiler().extinguish();

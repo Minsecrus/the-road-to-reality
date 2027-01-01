@@ -243,6 +243,13 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return air == 1 ? here : here.toBuilder().damper(air).build();
     }
 
+    /** 取走、放进的当场过秤：刚掏出一炉热的又塞进一炉冷的，同一秒里也算得清。 */
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (weighed && level != null && !level.isClientSide()) furnace.setWare(ware(), ambientK());
+    }
+
     /** 一步 = 一秒。测试直接调用它，不必等真实时间。 */
     public void stepSecond() {
         if (!canRun() && furnace.isLit()) {

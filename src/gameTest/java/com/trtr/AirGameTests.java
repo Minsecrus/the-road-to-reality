@@ -52,10 +52,10 @@ public class AirGameTests {
     private static double[] fire(GameTestHelper helper, KilnBlockEntity kiln, double air) {
         ItemStack clay = new ItemStack(Items.CLAY_BALL, 32);
         com.trtr.chem.Mixture load = com.trtr.component.HeatLoad.of(clay);
+        double start = kiln.temperature();
         helper.assertTrue(kiln.insert(clay) == 32, "The kiln takes the batch");
         FurnaceModel forecast = new FurnaceModel();
         FurnaceParams params = FurnaceParams.potteryKiln(0).withAmbient(air);
-        double start = kiln.temperature();
         forecast.startAt(start);
         forecast.setWare(load, air);
         for (int i = 0; i < 8; i++) {

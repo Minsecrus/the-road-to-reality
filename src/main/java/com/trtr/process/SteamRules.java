@@ -335,7 +335,9 @@ public final class SteamRules {
                 followWatts = 0;
                 lastDraw = 0;
                 if (!heated) { // 熄火后汽慢慢凉下去，水跟着凉
-                    steamJoules *= 0.98;
+                    double condensed = steamJoules * 0.02;
+                    steamJoules -= condensed;
+                    waterMb = Math.min(WATER_CAPACITY_MB, waterMb + condensed / Solutions.VAPORISATION_J_PER_MB);
                     waterK += (ambientK - waterK) * 0.001;
                 }
                 heated = false;
