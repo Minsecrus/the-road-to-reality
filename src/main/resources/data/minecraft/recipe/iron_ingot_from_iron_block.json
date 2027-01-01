@@ -1,0 +1,14 @@
+{
+  "type": "trtr:recast",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_block"
+    }
+  ],
+  "result": {
+    "id": "minecraft:iron_ingot",
+    "count": 9
+  },
+  "group": "iron_ingot"
+}

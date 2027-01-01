@@ -846,6 +846,9 @@
     "trtr:pyrometer": {
       "0": 6.0
     },
+    "trtr:dynamometer": {
+      "0": 10.0
+    },
     "trtr:burette": {
       "0": 2.0
     },
@@ -1734,7 +1737,7 @@
       "output": "trtr:valve_gear",
       "count": 1,
       "inputs": {
-        "trtr:bored_cylinder": 1
+        "trtr:iron_plate": 1
       },
       "hours": 1.0,
       "fuel": {},

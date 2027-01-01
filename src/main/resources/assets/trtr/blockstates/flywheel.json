@@ -4,7 +4,7 @@
       "model": "trtr:block/flywheel"
     },
     "axis=y,running=true": {
-      "model": "trtr:block/flywheel_running"
+      "model": "trtr:block/flywheel_frame"
     },
     "axis=x,running=false": {
       "model": "trtr:block/flywheel",
@@ -12,7 +12,7 @@
       "y": 90
     },
     "axis=x,running=true": {
-      "model": "trtr:block/flywheel_running",
+      "model": "trtr:block/flywheel_frame",
       "x": 90,
       "y": 90
     },
@@ -21,7 +21,7 @@
       "x": 90
     },
     "axis=z,running=true": {
-      "model": "trtr:block/flywheel_running",
+      "model": "trtr:block/flywheel_frame",
       "x": 90
     }
   }

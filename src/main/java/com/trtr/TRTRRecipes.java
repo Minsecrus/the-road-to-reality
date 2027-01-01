@@ -11,5 +11,7 @@ public final class TRTRRecipes {
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, TRTR.MODID);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ToolAssemblyRecipe>> TOOL_ASSEMBLY =
             SERIALIZERS.register("tool_assembly", ToolAssemblyRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<com.trtr.crafting.RecastRecipe>> RECAST =
+            SERIALIZERS.register("recast", com.trtr.crafting.RecastRecipe.Serializer::new);
     private TRTRRecipes() {}
 }

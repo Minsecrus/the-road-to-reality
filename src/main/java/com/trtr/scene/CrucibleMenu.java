@@ -351,7 +351,10 @@ public final class CrucibleMenu extends SceneMenu {
             refuse(POT);
         } else if (!furnace.crucible().molten(furnace.temperature())) {
             refuse(bellows() != null ? BELLOWS : COALS);
-        } else if (!furnace.castInto(index, who.serverLevel(), who, () -> sound(SoundEvents.DECORATED_POT_SHATTER, 0.8F, 1.0F))) {
+        } else if (!furnace.castInto(index, who.serverLevel(), who, () -> {
+            sound(SoundEvents.DECORATED_POT_SHATTER, 0.8F, 1.0F);
+            give(who, com.trtr.handwork.Sherds.mold());
+        })) {
             refuse(POT, index);
         } else {
             sound(SoundEvents.BUCKET_EMPTY_LAVA, 0.7F, 1.2F);

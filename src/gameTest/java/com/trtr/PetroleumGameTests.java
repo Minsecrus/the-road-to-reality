@@ -37,7 +37,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class PetroleumGameTests {
     /** 富余的机械功率：ratio = 1。 */
-    private static final PowerSettlement.Result FULL = new PowerSettlement.Result(10_000, 3_000, 3_000, 0, 1);
+    private static final PowerSettlement.Result FULL = PowerSettlement.Result.turning(1);
 
     @SuppressWarnings("unchecked")
     private static <T> T place(GameTestHelper helper, BlockPos pos, BlockState state) {

@@ -69,18 +69,18 @@ public class WinchBlockEntity extends MechanicalBlockEntity {
         return level.isLoaded(out) ? level.getCapability(Capabilities.ItemHandler.BLOCK, out, facing().getOpposite()) : null;
     }
 
-    /** 试着提一件；simulate 为真时只判断能不能提。 */
-    private boolean lift(boolean simulate) {
+    /** 提一件上来；simulate 为真时只看下一件提的是什么。没有可提的返回空。 */
+    private ItemStack lift(boolean simulate) {
         BlockPos bottom = bottom();
-        if (bottom == null) return false;
+        if (bottom == null) return ItemStack.EMPTY;
         IItemHandler source = level.getCapability(Capabilities.ItemHandler.BLOCK, bottom, Direction.UP);
-        if (source == null) return false;
+        if (source == null) return ItemStack.EMPTY;
         IItemHandler destination = destination();
         for (int slot = 0; slot < source.getSlots(); slot++) {
             ItemStack one = source.extractItem(slot, 1, true);
             if (one.isEmpty()) continue;
             if (destination != null && !ItemHandlerHelper.insertItemStacked(destination, one, true).isEmpty()) continue;
-            if (simulate) return true;
+            if (simulate) return one;
             one = source.extractItem(slot, 1, false);
             if (destination != null) {
                 ItemHandlerHelper.insertItemStacked(destination, one, false);
@@ -90,26 +90,38 @@ public class WinchBlockEntity extends MechanicalBlockEntity {
                 entity.setDeltaMovement(Vec3.ZERO);
                 level.addFreshEntity(entity);
             }
-            return true;
+            return one;
         }
-        return false;
+        return ItemStack.EMPTY;
+    }
+
+    /** 把 one 提到井口要多少功率。 */
+    private double watts(ItemStack one) {
+        return MechanicalPower.hoist(height(), com.trtr.component.Weights.kgEach(one));
+    }
+
+    /** 绳鼓慢慢卷。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
     }
 
     @Override
     public double demandWatts() {
-        return level != null && lift(true) ? MechanicalPower.hoist(height()) : 0;
+        ItemStack next = level == null ? ItemStack.EMPTY : lift(true);
+        return next.isEmpty() ? 0 : watts(next);
     }
 
     @Override
     protected void work(double ratio) {
-        if (ratio <= 0 || !lift(true)) {
+        if (ratio <= 0 || lift(true).isEmpty()) {
             progress = 0;
             return;
         }
         double[] step = MechanicalPower.advance(progress, ratio, MechanicalPower.HOIST_SECONDS);
         progress = step[0];
         for (int i = 0; i < (int) step[1]; i++) {
-            if (lift(false)) {
+            if (!lift(false).isEmpty()) {
                 lifted++;
                 level.playSound(null, worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.4F, 0.8F);
             }
@@ -121,7 +133,7 @@ public class WinchBlockEntity extends MechanicalBlockEntity {
     public void useEmpty(Player player) {
         int height = height();
         player.displayClientMessage(height == 0 ? Component.translatable("message.trtr.winch_no_container")
-                : Component.translatable("message.trtr.winch_status", height, watts(MechanicalPower.hoist(height)), status()), true);
+                : Component.translatable("message.trtr.winch_status", height, watts(watts(lift(true))), status()), true);
     }
 
     @Override

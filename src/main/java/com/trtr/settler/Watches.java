@@ -241,7 +241,7 @@ public final class Watches {
                 stop = Watch.Stop.GONE;
             } else if (man.strayed && first) {
                 stop = Watch.Stop.CLOCK;
-            } else if (settler.settledDay() < day || !settler.kept(Settlements.civLevel(level, settlement))) {
+            } else if (settler.settledDay() < day || !settler.kept()) {
                 if (settledAtHome(level, settlement, day)) {
                     waiting = true;
                     continue;
@@ -301,7 +301,7 @@ public final class Watches {
     private static Watch.Stop unfit(ServerLevel level, Settlement settlement, Watch watch, SettlerEntity settler) {
         if (settler.offWorkDays() > 0 || Exposure.stoodDown(settler)) return Watch.Stop.SICK;
         if (settler.hungryDays() > 0) return Watch.Stop.FOOD;
-        if (!settler.kept(Settlements.civLevel(level, settlement))) return Watch.Stop.PAY;
+        if (!settler.kept()) return Watch.Stop.PAY;
         if (watch.bunks(settler.getUUID())) return null;
         // The settlement's own beds will do as long as he can walk home, that is while the whole of it lies in the square.
         boolean near = covers(level, watch, settlement);

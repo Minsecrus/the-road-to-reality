@@ -99,8 +99,8 @@ final class ValveRigs {
         add(Hall.ELECTRONICS, "xray_room", 11, 6, rig -> {
             // A wheel, an alternator, the tube, and a lump of tungsten ore before the screen: an empty hand on the apparatus shows it.
             rig.wheel(1, 1, 4);
-            rig.set(1, 0, 2, "wooden_shaft[axis=z]");
-            rig.set(1, 0, 3, "alternator[facing=north]");
+            rig.set(1, 0, 2, "gearbox[axis=z,ratio=5]");
+            rig.set(2, 0, 2, "alternator[facing=north]");
             rig.wire(2, 0, 3, "overhead_wire");
             rig.set(3, 0, 3, "xray_apparatus[facing=east]");
             ItemStack tube = new ItemStack(VacuumModule.XRAY_TUBE.get());

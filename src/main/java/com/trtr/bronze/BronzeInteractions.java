@@ -4,11 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 import com.trtr.TRTR;
-import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
 import com.trtr.block.entity.KilnBlockEntity;
 import com.trtr.chem.CopperAlloy;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
@@ -56,7 +54,6 @@ public final class BronzeInteractions {
     /** 河床可以隔着这么深的水。 */
     private static final int BED_DEPTH = 3;
     private static final String COPPER_KEY = "tooltip.trtr.copper.";
-    private static final String WORK_KEY = "tooltip.trtr.work_hardening";
 
     private static final Map<String, String> HINTS = Map.ofEntries(
             Map.entry("tin_concentrate", "tin_concentrate"), Map.entry("tin_ingot", "tin_ingot"),
@@ -69,9 +66,7 @@ public final class BronzeInteractions {
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         ItemStack held = event.getItemStack();
         InteractionResult result = null;
-        if (held.is(TRTRItems.STONE_HAMMER.get())) {
-            result = hammer(event.getLevel(), event.getEntity(), event.getHand());
-        } else if (held.is(TRTRItems.SIEVE.get())) {
+        if (held.is(TRTRItems.SIEVE.get())) {
             result = pan(event.getLevel(), event.getEntity(), event.getHand());
         }
         if (result != null) {
@@ -98,44 +93,6 @@ public final class BronzeInteractions {
 
     private static InteractionHand other(InteractionHand hand) {
         return hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-    }
-
-    /**
-     * 石锤：另一只手拿合金工具头则按合金的冷锻上限锻打。
-     * 返回 null 表示不归本模块管（普通铜头、碎矿走石锤自己的逻辑）。
-     */
-    public static InteractionResult hammer(Level level, Player player, InteractionHand hand) {
-        ItemStack hammer = player.getItemInHand(hand);
-        InteractionHand otherHand = other(hand);
-        ItemStack held = player.getItemInHand(otherHand);
-        if (TRTRItems.CastShape.ofHead(held) == null) {
-            return null;
-        }
-        Mixture metal = Compositions.of(held);
-        int limit = CopperAlloy.workLimit(metal);
-        if (limit == MaterialProperties.copperWorkLimit(metal)) {
-            return null;
-        }
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
-        }
-        if (player.getCooldowns().isOnCooldown(hammer.getItem())) {
-            return InteractionResult.CONSUME;
-        }
-        int worked = Compositions.workHardening(held);
-        if (worked >= limit) {
-            // Brittle high-tin bronze cracks sooner than copper. The metal goes back to the crucible.
-            player.setItemInHand(otherHand, Compositions.with(TRTRItems.CRUDE_COPPER.get(), metal));
-            level.playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 0.8F);
-            player.displayClientMessage(Component.translatable("message.trtr.forge_cracked"), true);
-        } else {
-            held.set(TRTRComponents.WORK_HARDENING.get(), worked + 1);
-            level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.3F, 1.6F);
-            player.displayClientMessage(Component.translatable("message.trtr.forge_progress", worked + 1, limit), true);
-        }
-        hammer.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-        player.getCooldowns().addCooldown(hammer.getItem(), COOLDOWN);
-        return InteractionResult.CONSUME;
     }
 
     /** 这格水的河床是不是沙砾：正下方（可隔几格水）或水平相邻。 */
@@ -264,10 +221,6 @@ public final class BronzeInteractions {
         applyFumes(player);
     }
 
-    private static boolean isKey(Component line, String prefix) {
-        return line.getContents() instanceof TranslatableContents contents && contents.getKey().startsWith(prefix);
-    }
-
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void tooltips(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -285,20 +238,8 @@ public final class BronzeInteractions {
             lines.add(at++, Component.translatable("tooltip.trtr.jar_water", JarItem.water(stack), JarItem.CAPACITY_MB)
                     .withStyle(ChatFormatting.BLUE));
         }
-        boolean shaped = TRTRItems.CastShape.ofMetalItem(stack) != null;
         if (stack.is(BronzeModule.BRONZE_INGOT.get())) {
             lines.add(at, appearance(Compositions.of(stack)));
-        } else if (shaped || stack.is(TRTRItems.CRUDE_COPPER.get())) {
-            // The shared tooltip describes every copper item as copper; restate those lines for the alloy.
-            Mixture metal = Compositions.of(stack);
-            for (int index = 0; index < lines.size(); index++) {
-                if (isKey(lines.get(index), COPPER_KEY)) {
-                    lines.set(index, appearance(metal));
-                } else if (shaped && isKey(lines.get(index), WORK_KEY)) {
-                    lines.set(index, Component.translatable(WORK_KEY, Compositions.workHardening(stack),
-                            CopperAlloy.workLimit(metal)).withStyle(ChatFormatting.GRAY));
-                }
-            }
         }
     }
 

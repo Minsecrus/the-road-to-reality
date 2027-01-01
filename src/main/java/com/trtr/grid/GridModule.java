@@ -8,6 +8,7 @@ import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
 import com.trtr.TRTRRecipes;
+import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.module.Module;
@@ -83,8 +84,8 @@ public final class GridModule {
             if (metal.isEmpty()) return;
             PowerLines.Conductor conductor = PowerLines.Conductor.of(metal);
             event.getToolTip().add(Component.translatable("tooltip.trtr.conductor_line", Component.translatable("conductor.trtr." + conductor.name().toLowerCase(Locale.ROOT)),
-                    String.format(Locale.ROOT, "%.1f", Conductors.wireOhm(Conductors.relativeResistance(metal)) * 100),
-                    Math.round(PowerLines.longestSpan(conductor, PowerLines.MAX_ICE_MM))).withStyle(ChatFormatting.DARK_AQUA));
+                    String.format(Locale.ROOT, "%.1f", Conductors.wireOhm(MaterialProperties.relativeResistance(metal)) * 100),
+                    Math.round(PowerLines.longestSpan(PowerLines.Wire.of(metal), PowerLines.MAX_ICE_MM))).withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 

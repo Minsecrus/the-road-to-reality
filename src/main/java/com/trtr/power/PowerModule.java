@@ -8,7 +8,7 @@ import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
 import com.trtr.block.FacingShapes;
 import com.trtr.module.Module;
-import com.trtr.network.PowerSettlement;
+import com.trtr.process.Shafting;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,16 +54,16 @@ public final class PowerModule {
 
     // —— 传动 ——
     public static final DeferredBlock<ShaftBlock> WOODEN_SHAFT = block("wooden_shaft",
-            () -> new ShaftBlock(wood(), PowerSettlement.WOODEN_SHAFT_LOSS, false, 3, TransmissionBlockEntity::new));
+            () -> new ShaftBlock(wood(), Shafting.WOODEN_SHAFT_DRAG, Shafting.WOODEN_SHAFT_INERTIA, false, 3, TransmissionBlockEntity::new));
     public static final DeferredBlock<ShaftBlock> IRON_SHAFT = block("iron_shaft",
-            () -> new ShaftBlock(iron(), PowerSettlement.IRON_SHAFT_LOSS, false, 3, TransmissionBlockEntity::new));
+            () -> new ShaftBlock(iron(), Shafting.IRON_SHAFT_DRAG, Shafting.IRON_SHAFT_INERTIA, false, 3, TransmissionBlockEntity::new));
     public static final DeferredBlock<GearboxBlock> GEARBOX = block("gearbox", () -> new GearboxBlock(wood()));
     public static final DeferredBlock<ShaftBlock> CAMSHAFT = block("camshaft",
-            () -> new ShaftBlock(wood(), PowerSettlement.WOODEN_SHAFT_LOSS, true, 5, 1, 15, TransmissionBlockEntity::new));
+            () -> new ShaftBlock(wood(), Shafting.WOODEN_SHAFT_DRAG, Shafting.WOODEN_SHAFT_INERTIA, true, 5, 1, 15, TransmissionBlockEntity::new));
     public static final DeferredBlock<ClutchBlock> CLUTCH = block("clutch", () -> new ClutchBlock(wood()));
     public static final DeferredBlock<PulleyBlock> PULLEY = block("pulley", () -> new PulleyBlock(wood()));
     public static final DeferredBlock<ShaftBlock> FLYWHEEL = block("flywheel",
-            () -> new ShaftBlock(wood(), 0, false, 8, 5, 11, FlywheelBlockEntity::new));
+            () -> new ShaftBlock(wood(), Shafting.FLYWHEEL_DRAG, Shafting.FLYWHEEL_INERTIA, false, 8, 5, 11, FlywheelBlockEntity::new));
 
     // —— 动力源 ——
     public static final DeferredBlock<SourceMachineBlock> HAND_CRANK = block("hand_crank",
@@ -141,6 +141,7 @@ public final class PowerModule {
             "trip_hammer", "stamp_mill", "millstone", "saw", "chain_pump", "winch", "woodworking_bench", "barrel", "drive_belt");
 
     public static void init(IEventBus modBus) {
+        modBus.addListener(ShaftMotion::register);
         modBus.addListener(RegisterCapabilitiesEvent.class, event -> event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK, PROCESSOR_ENTITY.get(), (entity, side) -> entity));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> {

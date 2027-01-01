@@ -1,5 +1,6 @@
 package com.trtr.grid;
 
+import com.trtr.chem.MaterialProperties;
 import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
@@ -22,6 +23,7 @@ public final class LineSpan implements ElectricLink, LineLink {
     public final PowerLines.Conductor conductor;
     public final double length;
     private final double ohm;
+    final PowerLines.Wire wire;
     /** 架了几卷避雷线（钢丝绳）；0 就是没有。 */
     int ropes;
     Down down = Down.UP;
@@ -36,8 +38,9 @@ public final class LineSpan implements ElectricLink, LineLink {
         this.b = b;
         this.metal = metal;
         this.conductor = PowerLines.Conductor.of(metal.toMixture());
+        this.wire = PowerLines.Wire.of(metal.toMixture());
         this.length = a.end().centre().distanceTo(b.end().centre());
-        this.ohm = length * Conductors.wireOhm(Conductors.relativeResistance(metal.toMixture()));
+        this.ohm = length * Conductors.wireOhm(MaterialProperties.relativeResistance(metal.toMixture()));
     }
 
     public LineSupport other(LineSupport end) {

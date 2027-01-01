@@ -9,7 +9,6 @@ import java.util.Map;
 
 import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Element;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.component.Compositions;
@@ -76,13 +75,18 @@ public class InstrumentItem extends Item {
             case HYDROMETER -> Gauges.HYDROMETER;
             case AMMETER -> Gauges.AMMETER;
             case VOLTMETER -> Gauges.VOLTMETER;
+            case DYNAMOMETER -> Gauges.REVOLUTIONS;
             default -> null;
         };
     }
 
     /** 手里这一件：做工粗的分度宽、每次读得不一样；精的都减半。 */
     static Gauge gauge(Instrument instrument, ItemStack held) {
-        Gauge standard = gaugeOf(instrument);
+        return gauge(gaugeOf(instrument), held);
+    }
+
+    /** 同一件仪器上的另一把尺。 */
+    static Gauge gauge(Gauge standard, ItemStack held) {
         return standard.made(quality(held).factor(), standard.step() / 2);
     }
 
@@ -126,6 +130,7 @@ public class InstrumentItem extends Item {
             case HYDROMETER -> Quantity.DENSITY;
             case LITMUS_PAPER -> Quantity.ACIDITY;
             case MERCURY_THERMOMETER, PYROMETER -> Quantity.TEMPERATURE;
+            case DYNAMOMETER -> Quantity.SPEED;
             default -> null;
         };
     }
@@ -180,7 +185,7 @@ public class InstrumentItem extends Item {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         boolean reads = level.getBlockEntity(pos) != null && switch (instrument) {
-            case HYDROMETER, LITMUS_PAPER, MERCURY_THERMOMETER, PYROMETER ->
+            case HYDROMETER, LITMUS_PAPER, MERCURY_THERMOMETER, PYROMETER, DYNAMOMETER ->
                     Measures.quantities(level, pos, context.getClickedFace()).contains(quantity());
             case BURETTE -> level.getBlockEntity(pos) instanceof com.trtr.fluid.VesselBlockEntity;
             case SPECTROSCOPE -> level.getBlockEntity(pos) instanceof com.trtr.ironworks.ConverterBlockEntity;
@@ -261,7 +266,17 @@ public class InstrumentItem extends Item {
             held.consume(1, context.getPlayer());
             return new Reading(PREFIX + "litmus." + litmus(truth), List.of());
         }
+        if (instrument == Instrument.DYNAMOMETER) return turning(level, at, held, truth, context.getClickedFace());
         return gauged(level, at, held, truth, air);
+    }
+
+    /** 测功仪夹在点着的那一面轴上：转速、扭矩，和两个读数乘出来的功率。 */
+    private static Reading turning(Level level, BlockPos at, ItemStack held, double rpm, net.minecraft.core.Direction side) {
+        Gauge.Reading turns = gauge(Gauges.REVOLUTIONS, held).read(rpm, 0, level.getRandom().nextGaussian());
+        Gauge.Reading pull = gauge(Gauges.TORSION, held).read(Measures.truth(level, at, Quantity.TORQUE, side), 0, level.getRandom().nextGaussian());
+        if (pull.state() == Gauge.State.NOTHING) return new Reading(PREFIX + "nothing_to_measure", List.of());
+        return new Reading(PREFIX + "dynamometer", List.of(Gauge.write(turns.value(), turns.step()), Gauge.write(pull.value(), pull.step()),
+                String.valueOf(Math.round(com.trtr.process.Shafting.rpm(turns.value()) * pull.value()))));
     }
 
     /** 读一次刻度：超出量程就说超出，量到真值人人知道的东西就顺手把零点对准。 */
@@ -320,17 +335,17 @@ public class InstrumentItem extends Item {
 
     /** 各元素的重量百分数，从多到少：天平、吹管、分光镜说的都是重量。 */
     static List<Map.Entry<Element, Double>> elements(Mixture mixture) {
-        Map<Element, Double> atoms = new EnumMap<>(Element.class);
+        Map<Element, Double> grams = new EnumMap<>(Element.class);
         double total = 0;
         for (Map.Entry<Substance, Double> entry : mixture.asMap().entrySet()) {
             for (Map.Entry<Element, Integer> atom : entry.getKey().formula().atoms().entrySet()) {
                 double mass = atom.getValue() * entry.getValue() * atom.getKey().atomicMass();
-                atoms.merge(atom.getKey(), mass, Double::sum);
+                grams.merge(atom.getKey(), mass, Double::sum);
                 total += mass;
             }
         }
         List<Map.Entry<Element, Double>> sorted = new ArrayList<>();
-        for (Map.Entry<Element, Double> entry : atoms.entrySet()) {
+        for (Map.Entry<Element, Double> entry : grams.entrySet()) {
             if (entry.getValue() > 0) {
                 sorted.add(Map.entry(entry.getKey(), 100.0 * entry.getValue() / total));
             }
@@ -353,8 +368,8 @@ public class InstrumentItem extends Item {
             return new Reading(PREFIX + "sample.not_metal", List.of());
         }
         double tin = CopperAlloy.tin(sample);
-        double iron = MaterialProperties.weightPercent(sample, Element.FE);
-        double copper = MaterialProperties.weightPercent(sample, Element.CU);
+        double iron = sample.weightPercent(Element.FE);
+        double copper = sample.weightPercent(Element.CU);
         boolean bronze = tin >= 5;
         String verdict = bronze ? Describing.compareToStandard(copper - 90, tin - 10, iron)
                 : Describing.compareToStandard(copper - 100, tin, iron);
@@ -364,8 +379,8 @@ public class InstrumentItem extends Item {
 
     /** 试金石：金、银的成色，取整到 5%。 */
     public static Reading touchstone(Mixture sample) {
-        double gold = MaterialProperties.weightPercent(sample, Element.AU);
-        double silver = MaterialProperties.weightPercent(sample, Element.AG);
+        double gold = sample.weightPercent(Element.AU);
+        double silver = sample.weightPercent(Element.AG);
         if (gold <= 0 && silver <= 0) {
             return new Reading(PREFIX + "touchstone.none", List.of());
         }

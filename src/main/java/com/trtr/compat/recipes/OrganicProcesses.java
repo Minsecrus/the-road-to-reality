@@ -97,7 +97,7 @@ public final class OrganicProcesses {
                 // 木干馏：原木隔绝空气烧，木醋液（甲醇和水）凝进缸，木炭和木焦油留在釜里。
                 ProcessEntry.of(ProcessCategory.ORGANIC, "wood_spirit")
                         .in("minecraft:oak_log", WoodRetortBlockEntity.CAPACITY_LOGS)
-                        .out("minecraft:charcoal", WoodRetortBlockEntity.CAPACITY_LOGS * WoodRetortBlockEntity.CHARCOAL_PER_LOG)
+                        .out("minecraft:charcoal", WoodRetortBlockEntity.CAPACITY_LOGS * com.trtr.process.CharcoalHeap.CHARCOAL_PER_LOG)
                         .out(aqueous(com.trtr.chem.Solution.of(WoodRetortBlockEntity.CAPACITY_LOGS * WoodRetortBlockEntity.LIQUOR_WATER_MB_PER_LOG,
                                 Mixture.of(Heat.AMBIENT_K, OrganicSubstances.METHANOL,
                                         WoodRetortBlockEntity.CAPACITY_LOGS * WoodRetortBlockEntity.METHANOL_MOL_PER_LOG)

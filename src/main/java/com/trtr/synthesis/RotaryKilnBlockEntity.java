@@ -81,6 +81,12 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.
         return true;
     }
 
+    /** 窑筒一分钟才转一两圈，接慢轴。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         return fuelKJ > 0 && charge.contains(SynthesisSubstances.GIBBSITE) ? Bayer.KILN_WATTS : 0;

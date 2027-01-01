@@ -121,8 +121,8 @@ public class FinalEarlyGameTests {
         furnace.crucible().dump();
         while (furnace.wouldCharge(new ItemStack(Items.COPPER_INGOT))) furnace.charge(new ItemStack(Items.COPPER_INGOT));
         furnace.crucible().setContents(furnace.crucible().contents().scaled(0.9));
-        double copper = furnace.crucible().contents().amountOf(TRTRSubstances.COPPER) + 5 * Compositions.INGOT_MOL;
         overCrucible.setItem(0, new ItemStack(Items.COPPER_INGOT, 5));
+        double copper = furnaceCopper(furnace, overCrucible);
 
         helper.setBlock(cellar, LifeGaps.ICE_BOX.get());
         LifeBlockEntities.StorageBlockEntity box = helper.getBlockEntity(cellar);
@@ -157,6 +157,6 @@ public class FinalEarlyGameTests {
     }
 
     private static double furnaceCopper(CrucibleFurnaceBlockEntity furnace, Container hopper) {
-        return furnace.crucible().contents().amountOf(TRTRSubstances.COPPER) + hopper.countItem(Items.COPPER_INGOT) * Compositions.INGOT_MOL;
+        return furnace.crucible().contents().amountOf(TRTRSubstances.COPPER) + hopper.countItem(Items.COPPER_INGOT) * Compositions.of(new ItemStack(Items.COPPER_INGOT)).amountOf(TRTRSubstances.COPPER);
     }
 }

@@ -4,7 +4,7 @@
       "model": "trtr:block/clutch"
     },
     "axis=y,powered=false,running=true": {
-      "model": "trtr:block/clutch_running"
+      "model": "trtr:block/clutch_frame"
     },
     "axis=x,powered=false,running=false": {
       "model": "trtr:block/clutch",
@@ -12,7 +12,7 @@
       "y": 90
     },
     "axis=x,powered=false,running=true": {
-      "model": "trtr:block/clutch_running",
+      "model": "trtr:block/clutch_frame",
       "x": 90,
       "y": 90
     },
@@ -21,14 +21,14 @@
       "x": 90
     },
     "axis=z,powered=false,running=true": {
-      "model": "trtr:block/clutch_running",
+      "model": "trtr:block/clutch_frame",
       "x": 90
     },
     "axis=y,powered=true,running=false": {
       "model": "trtr:block/clutch_open"
     },
     "axis=y,powered=true,running=true": {
-      "model": "trtr:block/clutch_open_running"
+      "model": "trtr:block/clutch_open_frame"
     },
     "axis=x,powered=true,running=false": {
       "model": "trtr:block/clutch_open",
@@ -36,7 +36,7 @@
       "y": 90
     },
     "axis=x,powered=true,running=true": {
-      "model": "trtr:block/clutch_open_running",
+      "model": "trtr:block/clutch_open_frame",
       "x": 90,
       "y": 90
     },
@@ -45,7 +45,7 @@
       "x": 90
     },
     "axis=z,powered=true,running=true": {
-      "model": "trtr:block/clutch_open_running",
+      "model": "trtr:block/clutch_open_frame",
       "x": 90
     }
   }

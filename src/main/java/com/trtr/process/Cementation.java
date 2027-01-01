@@ -5,7 +5,6 @@ import static com.trtr.chem.LeadSilverSubstances.*;
 import com.trtr.chem.Element;
 import com.trtr.chem.Heat;
 import com.trtr.chem.LeadSilverReactions;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
@@ -55,7 +54,7 @@ public final class Cementation {
     }
 
     public static double zincPercent(Mixture metal) {
-        return MaterialProperties.weightPercent(metal.filter(Cementation::isMetal), Element.ZN);
+        return metal.filter(Cementation::isMetal).weightPercent(Element.ZN);
     }
 
     private Cementation() {}

@@ -49,17 +49,16 @@ public final class Coinage {
         return best;
     }
 
-    /** 成色：名义金属占全部物质的摩尔分数。 */
+    /** 成色：名义金属占全币重量的比例。 */
     public static double fineness(Mixture coin) {
         Substance metal = nominal(coin);
-        double total = coin.totalMoles();
-        return metal == null || total <= 0 ? 0 : coin.amountOf(metal) / total;
+        return metal == null ? 0 : coin.purityOf(metal);
     }
 
     /**
      * 一枚币的价值。
      *
-     * @param valuePerMol 每 mol 币材的价值（锭的基准价值 ÷ 10）
+     * @param valuePerMol 每 mol 币材的价值（锭的基准价值 ÷ 锭里这种金属的量）
      * @param assayedFineness 试金石验出的成色（默认就是真实成色）
      */
     public static double value(Mixture coin, ToDoubleFunction<Substance> valuePerMol, double assayedFineness) {

@@ -124,6 +124,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
             if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
             ItemStack rest = furnace.replaceCrucible();
             if (!rest.isEmpty()) KnappingMenu.give(player, rest);
+            KnappingMenu.give(player, com.trtr.handwork.Sherds.crucible());
             stack.consume(1, player);
             level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
             player.displayClientMessage(furnace.status(), true);
@@ -160,7 +161,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
                 return ItemInteractionResult.CONSUME;
             }
             ItemStack cast = furnace.cast(mold);
-            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            com.trtr.handwork.Sherds.wearMold(stack, player, hand);
             KnappingMenu.give(player, cast);
             level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 0.7F, 1.2F);
             com.trtr.life.Protection.hotWork(player);

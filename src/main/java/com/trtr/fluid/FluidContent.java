@@ -11,7 +11,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * 数据组件 {@code trtr:fluid}（docs/023）：物品容器里的溶液。水 mB、溶质表、悬浮物表、温度。
- * 不可变；水量取整到 0.01 mB、温度到 0.1 K、物质的量到 0.001 mol，内容相同的容器可以堆叠。
+ * 不可变；取整见 process.ContainerRounding，内容相同的容器可以堆叠。
  */
 public record FluidContent(double waterMb, Composition solutes, Composition suspended, double temperatureK) {
     public static final Codec<FluidContent> CODEC = RecordCodecBuilder.create(instance -> instance.group(

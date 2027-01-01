@@ -934,6 +934,26 @@ PYROMETER = art(
     "...........klmk.",
 )
 
+# A dial and, geared to it, the worm wheel that counts the turns.
+DYNAMOMETER = art(
+    "...kkkkk........",
+    ".kkhhhhlkk......",
+    ".khfftfflk......",
+    "khtffrfftmk.....",
+    "khffrfffFmk.....",
+    "khffrffffmk.....",
+    "khtffffftmk.....",
+    "klfftfffFmk.....",
+    ".klffffFmkk.k.k.",
+    ".kkmmmmmkCkCkCk.",
+    "...kkhkkCcCCCcCk",
+    "....khlkkCckkcCk",
+    "....khlkCCkhhkCC",
+    "....klmkkCckkcCk",
+    "....kkkkCcCCCcCk",
+    "........kCkCkCk.",
+)
+
 REAGENT = {**GLASS, **PAPER, **pal(y=(255, 244, 158), Y=(236, 212, 92), z=(196, 164, 56), o=(186, 134, 84), O=(136, 90, 52))}
 ASSAY_REAGENT = art(
     "................",
@@ -1407,6 +1427,7 @@ def build_items() -> dict[str, Image.Image]:
         "litmus_paper": item(LITMUS, LITMUS_PAPER),
         "mercury_thermometer": diagonal(THERMO, thermometer),
         "pyrometer": paint(DIAL, PYROMETER),
+        "dynamometer": paint(DIAL, DYNAMOMETER),
         "assay_reagent": item(REAGENT, ASSAY_REAGENT),
         "assay_slip": item(PAPER, ASSAY_SLIP),
         "notebook": item(BOOK, NOTEBOOK),

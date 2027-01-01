@@ -1,5 +1,7 @@
 package com.trtr.vacuum;
 
+import com.trtr.chem.Element;
+import com.trtr.chem.MaterialProperties;
 import java.util.Locale;
 
 /**
@@ -231,7 +233,8 @@ public final class ValveRules {
         return NICKEL_IRON[NICKEL_IRON.length - 1][1];
     }
 
-    public static final double PLATINUM_EXPANSION = 9.0, TUNGSTEN_EXPANSION = 4.5, COPPER_EXPANSION = 17.0;
+    public static final double PLATINUM_EXPANSION = MaterialProperties.expansion(Element.PT), TUNGSTEN_EXPANSION = MaterialProperties.expansion(Element.W),
+            COPPER_EXPANSION = MaterialProperties.expansion(Element.CU);
 
     /** 镍钢芯包四分之一体积的铜（杜美丝，Fink 1911）：两种金属按刚度各出一份力。 */
     public static double sheathedExpansion(double coreExpansion) {

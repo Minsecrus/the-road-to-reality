@@ -66,6 +66,7 @@ lang({
     'sense.trtr.wire.cool': ('导线是凉的', 'the wire is cool'), 'sense.trtr.wire.warm': ('导线温热', 'the wire is warm'),
     'sense.trtr.wire.hot': ('导线烫手', 'the wire is hot'), 'sense.trtr.wire.smoking': ('导线冒烟，快烧断了', 'the wire is smoking, about to burn through'),
     'sense.trtr.machine.still': ('没有转', 'standing still'), 'sense.trtr.machine.idle': ('空转，声音轻', 'turning light'),
+    'sense.trtr.machine.dead': ('转得太慢，磁场撑不起来，没有电', 'turning too slowly to hold its field: no current'),
     'sense.trtr.machine.easy': ('带着轻负荷', 'lightly loaded'), 'sense.trtr.machine.working': ('带着重负荷，嗡嗡响', 'humming under a good load'),
     'sense.trtr.machine.straining': ('声音发沉，出到头了', 'labouring, giving all it has'),
     'sense.trtr.cell.still': ('没有动静', 'nothing stirs'), 'sense.trtr.cell.slow': ('极板上稀稀几个泡', 'a few bubbles on the plates'),

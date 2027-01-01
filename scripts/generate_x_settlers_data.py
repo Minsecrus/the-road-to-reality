@@ -178,13 +178,21 @@ tag('item', 'settler/clothing', [MC + 'leather_helmet', MC + 'leather_chestplate
                                  MC + 'leather_boots', 'trtr:cloth', 'trtr:leather_apron', 'trtr:leather_gloves',
                                  'trtr:thick_boots', 'trtr:straw_hat'])
 tag('item', 'settler/pottery', ['trtr:jar', 'trtr:crock', 'trtr:clay_pot'])
-# What households buy at the market besides clothing, pottery and salt (process.HouseholdRules).
+# What a household uses up besides clothing, pottery and salt (process.HouseholdRules, settler.Uses). 'food' is what people
+# with money to spare treat themselves to; 'repair' goes into the house, 'metal' is what a smith makes tools of.
 tag('item', 'settler/market/food', [MC + name for name in ['honey_bottle', 'cake', 'pumpkin_pie', 'cookie', 'apple', 'melon_slice', 'sweet_berries',
                                                            'cooked_cod', 'cooked_salmon', 'cooked_chicken', 'cooked_mutton', 'cooked_porkchop', 'cooked_beef']]
     + [f'trtr:{name}' for name in ['cheese', 'butter', 'berry_preserve', 'canned_meat', 'potted_meat', 'smoked_meat', 'salted_meat', 'fried_meat', 'steamed_bun']])
 tag('item', 'settler/market/light', ['#minecraft:candles', MC + 'torch', MC + 'lantern', 'trtr:tallow_candle', 'trtr:oil_lamp', 'trtr:plant_oil', 'trtr:tallow'])
 tag('item', 'settler/market/tools', [f'trtr:{metal}_{tool}' for metal in ['flint', 'copper', 'iron'] for tool in ['knife', 'axe', 'hoe']]
-    + ['trtr:flint_sickle', 'trtr:iron_sickle', 'trtr:bone_needle', 'trtr:cast_iron_pot', 'trtr:copper_pot', 'trtr:tinned_copper_pot'])
+    + ['trtr:flint_sickle', 'trtr:iron_sickle', 'trtr:bone_needle', 'trtr:cast_iron_pot', 'trtr:copper_pot', 'trtr:tinned_copper_pot']
+    + ['#minecraft:pickaxes', '#minecraft:axes', '#minecraft:shovels', '#minecraft:hoes'])
+tag('item', 'settler/market/metal', [MC + 'copper_ingot', MC + 'iron_ingot', 'trtr:bronze_ingot', 'trtr:wrought_iron_bar', 'trtr:alloy_steel_ingot'])
+tag('item', 'settler/market/repair', ['#minecraft:logs', '#minecraft:planks', MC + 'brick', MC + 'bricks', MC + 'cobblestone', MC + 'stone_bricks', MC + 'glass',
+                                      MC + 'glass_pane', 'trtr:squared_stone', 'trtr:ashlar', 'trtr:slaked_lime'])
+# Food that brings its own salt: people who live on the herd, the hunt and the nets need none besides (process.SettlerRules.MEAT_SHARE).
+tag('item', 'settler/meat', ['#minecraft:meat', '#minecraft:fishes', 'trtr:dried_meat', 'trtr:smoked_meat', 'trtr:salted_meat', 'trtr:fried_meat', 'trtr:potted_meat',
+                             'trtr:canned_meat', 'trtr:cheese', 'trtr:butter', '#trtr:raw_meat', '#trtr:cooked_meat'])
 # Remedies people really kept at home: sulfur for the itch, alum to stop bleeding, borax for sore mouths, bleaching powder to disinfect.
 tag('item', 'settler/market/medicine', ['trtr:sulfur', 'trtr:alum', 'trtr:borax', 'trtr:bleaching_powder'])
 tag('item', 'settler/potter_ware', [MC + 'clay_ball', 'trtr:raw_crucible', 'trtr:raw_jar', 'trtr:raw_crock',
@@ -196,7 +204,7 @@ tag('block', 'mineable/axe', [f'trtr:{name}' for name in FLAGS + ['market_stall'
     namespace='minecraft')
 tag('block', 'mineable/pickaxe', ['trtr:ashlar', 'trtr:stone_slab_road', 'trtr:well'], namespace='minecraft')
 tag('block', 'mineable/shovel', ['trtr:packed_earth_road', 'trtr:gravel_road'], namespace='minecraft')
-# Roads by grade (settlers walk faster on them, traders charge less freight); slag paving counts as gravel.
+# Roads by grade (settlers walk and carts roll faster on them, so freight is cheaper); slag paving counts as gravel.
 tag('block', 'settler/road/earth', ['trtr:packed_earth_road', MC + 'dirt_path'])
 tag('block', 'settler/road/gravel', ['trtr:gravel_road', 'trtr:slag_paving'])
 tag('block', 'settler/road/paved', ['trtr:stone_slab_road'])
@@ -309,7 +317,7 @@ TRTR_RAW.update({
     'gearbox': 3.0, 'camshaft': 2.0, 'clutch': 2.0, 'pulley': 1.0, 'flywheel': 4.0, 'animal_whim': 5.0, 'undershot_wheel': 5.0,
     'overshot_wheel': 6.0, 'windmill': 8.0, 'powered_bellows': 4.0, 'bellows_beam': 1.0, 'trip_hammer': 6.0, 'stamp_mill': 6.0, 'millstone': 5.0,
     'saw': 5.0, 'chain_pump': 5.0, 'winch': 5.0, 'barrel': 1.5, 'brine_pot': 0.5, 'steamer': 0.6, 'oil_lamp': 0.5,
-    'balance': 3.0, 'hydrometer': 2.0, 'mercury_thermometer': 8.0, 'pyrometer': 6.0, 'burette': 2.0, 'spectroscope': 10.0, 'microscope': 8.0, 'cementation_crucible': 1.0,
+    'balance': 3.0, 'hydrometer': 2.0, 'mercury_thermometer': 8.0, 'pyrometer': 6.0, 'dynamometer': 10.0, 'burette': 2.0, 'spectroscope': 10.0, 'microscope': 8.0, 'cementation_crucible': 1.0,
     'superphosphate': 0.5, 'thomas_phosphate': 0.3, 'cast_concrete': 0.6, 'reinforced_concrete': 1.5, 'platinum_gauze': 300.0,
     'lead_glaze': 0.5,
 })
@@ -364,7 +372,7 @@ ROUTES = [
     ('steel_shaft', 1, {'trtr:wrought_iron_bar': 1}, 1.0, {}, 6), ('bored_cylinder', 1, {'trtr:rough_cylinder': 1}, 1.0, {}, 6),
     ('cannon_barrel', 1, {'trtr:cannon_casting': 1}, 2.0, {}, 6),
     ('cut_gear', 1, {'trtr:gear_blank': 1}, 1.0, {}, 6), ('machined_frame', 1, {'trtr:machine_frame': 1}, 1.0, {}, 6),
-    ('bearing', 1, {'trtr:steel_shaft': 1}, 1.0, {}, 6), ('valve_gear', 1, {'trtr:bored_cylinder': 1}, 1.0, {}, 6),
+    ('bearing', 1, {'trtr:steel_shaft': 1}, 1.0, {}, 6), ('valve_gear', 1, {'trtr:iron_plate': 1}, 1.0, {}, 6),
     # the rolling mill and the draw plate
     ('angle_iron', 1, {'trtr:wrought_iron_bar': 1}, 0.2, {}, 5), ('i_beam', 1, {'trtr:wrought_iron_bar': 2}, 0.3, {}, 5),
     ('iron_girder', 1, {'trtr:wrought_iron_bar': 3}, 0.3, {}, 5), ('steel_girder', 1, {'trtr:wrought_iron_bar': 3}, 0.5, {}, 6),
@@ -383,37 +391,37 @@ write('data/trtr/trtr/economy/settlers.json', {
                 'inputs': inputs, 'hours': hours, 'fuel': fuel, 'min_level': level}
                for index, (output, count, inputs, hours, fuel, level) in enumerate(ROUTES)]})
 
-# ---- trader goods (docs/021 trader table): raw materials only. Missing from the table because the items do not
-# exist yet: saltpetre, tungsten and nickel ores (wolframite only occurs inside cassiterite ore).
+# ---- trader goods (docs/021 trader table): mostly raw materials. What he brings on one journey is settled by settler.Trading.pack:
+# what the place can pay for, what it uses, what his animals can carry. 'since' stands only on things some industry has to
+# make first (the civilisation level from which the world has them); 'distance' is how far off they come from, 3000 blocks if not said.
 write('data/trtr/trtr/trader_goods/settlers.json', {'goods': [
-    {'item': 'trtr:salt', 'min_level': 1, 'count': 16, 'freight': 1.5},
-    {'item': MC + 'wheat_seeds', 'min_level': 1, 'count': 16, 'freight': 1.5},
-    {'item': MC + 'beetroot_seeds', 'min_level': 1, 'count': 8, 'freight': 1.5},
-    {'item': MC + 'melon_seeds', 'min_level': 1, 'count': 4, 'freight': 1.5},
-    {'item': MC + 'pumpkin_seeds', 'min_level': 1, 'count': 4, 'freight': 1.5},
-    {'item': 'trtr:tin_concentrate', 'min_level': 2, 'count': 8, 'freight': 1.5},
-    {'item': 'trtr:cassiterite_quartz_ore', 'min_level': 2, 'count': 8, 'freight': 1.5},
-    {'item': 'trtr:sulfur_ore', 'min_level': 4, 'count': 8, 'freight': 1.5},
-    {'item': 'trtr:graphite_ore', 'min_level': 4, 'count': 4, 'freight': 1.5},
-    {'item': 'trtr:pyrolusite_ore', 'min_level': 4, 'count': 4, 'freight': 1.5},
-    {'item': 'trtr:cinnabar_ore', 'min_level': 4, 'count': 4, 'freight': 1.5},
-    {'item': 'trtr:chromite_ore', 'min_level': 7, 'count': 4, 'freight': 1.5},
-    # Since the first table: saltpetre comes from the chemical works' own registration (level 4). Native platinum is
+    {'item': 'trtr:salt', 'count': 16},
+    {'item': MC + 'wheat_seeds', 'count': 16},
+    {'item': MC + 'beetroot_seeds', 'count': 8},
+    {'item': MC + 'melon_seeds', 'count': 4},
+    {'item': MC + 'pumpkin_seeds', 'count': 4},
+    {'item': 'trtr:tin_concentrate', 'count': 8},
+    {'item': 'trtr:cassiterite_quartz_ore', 'count': 8},
+    {'item': 'trtr:sulfur_ore', 'count': 8},
+    {'item': 'trtr:graphite_ore', 'count': 4},
+    {'item': 'trtr:pyrolusite_ore', 'count': 4},
+    {'item': 'trtr:cinnabar_ore', 'count': 4},
+    {'item': 'trtr:chromite_ore', 'count': 4},
+    # Since the first table: saltpetre comes from the chemical works' own registration. Native platinum is
     # a few grains washed from far-off placers, sold as metal buttons that hold it; bauxite and fluorspar for the
     # aluminium pot; sylvite for potash. Tungsten and nickel ores still do not exist.
-    {'item': 'trtr:metal_button', 'contents': {'platinum': 0.5}, 'min_level': 7, 'count': 4, 'freight': 2.0},
-    {'item': 'trtr:bauxite', 'min_level': 8, 'count': 8, 'freight': 1.5},
-    {'item': 'trtr:fluorite_ore', 'min_level': 7, 'count': 4, 'freight': 1.5},
-    {'item': 'trtr:sylvite_ore', 'min_level': 7, 'count': 4, 'freight': 1.5},
+    {'item': 'trtr:metal_button', 'contents': {'platinum': 0.5}, 'count': 4},
+    {'item': 'trtr:bauxite', 'count': 8},
+    {'item': 'trtr:fluorite_ore', 'count': 4},
+    {'item': 'trtr:sylvite_ore', 'count': 4},
 ], 'animals': [
-    # He leads two of these kinds each time, on foot, so the freight is low. Sheep, pigs and cattle are as old as the
-    # village; hens spread later, donkeys carry loads in the bronze age, mules need breeding skill.
-    {'entity': MC + 'sheep', 'min_level': 1, 'count': 2, 'freight': 1.2},
-    {'entity': MC + 'pig', 'min_level': 1, 'count': 2, 'freight': 1.2},
-    {'entity': MC + 'cow', 'min_level': 1, 'count': 2, 'freight': 1.2},
-    {'entity': MC + 'chicken', 'min_level': 2, 'count': 3, 'freight': 1.2},
-    {'entity': MC + 'donkey', 'min_level': 3, 'count': 1, 'freight': 1.2},
-    {'entity': MC + 'mule', 'min_level': 4, 'count': 1, 'freight': 1.2},
+    # He leads two of these kinds each time, on foot: what they cost on the way is the drover's time.
+    {'entity': MC + 'sheep', 'count': 2},
+    {'entity': MC + 'pig', 'count': 2},
+    {'entity': MC + 'cow', 'count': 2},
+    {'entity': MC + 'chicken', 'count': 3},
+    {'entity': MC + 'donkey', 'count': 1},
+    {'entity': MC + 'mule', 'count': 1},
 ]})
 
 # ---- translations
@@ -437,13 +445,15 @@ translations.update({
     'item.trtr.coin.gold': ('金币', 'Gold Coin'),
     'menu.trtr.trade.trader': ('行商', 'Itinerant Trader'),
     'menu.trtr.trade.stall': ('集市', 'Market'),
+    'menu.trtr.trade.abroad': ('邻镇的集市', 'Market of the Next Town'),
     'menu.trtr.trade.sell': ('卖出', 'Sell'),
     'menu.trtr.trade.change': ('找零', 'Change'),
     'menu.trtr.trade.balance': ('账上：%s', 'Account: %s'),
+    'menu.trtr.trade.own': ('自家的，不算钱', 'Your own store'),
     'menu.trtr.trade.offer': ('这些值 %s', 'Worth %s'),
     'menu.trtr.trade.offer_hint': ('要卖的放进左边', 'Goods to sell go in this slot'),
-    'menu.trtr.trade.sell_hint': ('把格子里的东西按报价卖掉，钱记在账上', 'Sell what is in the slot at the price offered; the money goes on the account'),
-    'menu.trtr.trade.change_hint': ('把账上的余额换成小钱拿走：盐、布、铜环', 'Take the balance away in small change: salt, cloth, copper rings'),
+    'menu.trtr.trade.sell_hint': ('把格子里的东西按报价卖掉，钱记在账上；对方用不了、付不起的留在格子里', 'Sell what is in the slot at the price offered; the money goes on the account. What they cannot use or pay for stays in the slot'),
+    'menu.trtr.trade.change_hint': ('把账上的余额换成小钱拿走：铸币、盐、布、铜环，看对方手里有什么', 'Take the balance away in small change: coins, salt, cloth, copper rings, whatever they have'),
     'menu.trtr.trade.buy_hint': ('点一下买一件', 'Click to buy one'),
     'menu.trtr.trade.too_dear': ('账上的钱不够', 'Not enough on the account'),
     'menu.trtr.trade.refused': ('对方不收这个', 'They do not want this'),
@@ -477,14 +487,25 @@ translations.update({
     'watch_stop.trtr.gone': ('值班的人不在了', 'the watchman is gone'),
     'watch_stop.trtr.clock': ('%1$s 三个小时没去敲%3$s：走不到跟前，或者那里的空气坏了', '%1$s has not struck the %3$s for three hours: he cannot reach it, or the air there is foul'),
     'message.trtr.list_comma': ('、', ', '),
-    'message.trtr.market_wants': ('居民还想买，集市上没有：%s', 'People would also buy, but the market has none: %s'),
-    'want.trtr.food': ('好吃的（奶酪、果酱、熟肉、蜂蜜）', 'good food (cheese, preserves, cooked meat, honey)'),
+    'message.trtr.market_wants': ('居民用得着，仓库里没有：%s', 'People have use for these, but the store has none: %s'),
+    'want.trtr.food': ('吃的', 'food'),
+    'want.trtr.salt': ('盐', 'salt'),
+    'want.trtr.warmth': ('柴火', 'firewood'),
     'want.trtr.light': ('灯油蜡烛', 'candles and lamp oil'),
     'want.trtr.clothing': ('衣物布匹', 'clothing and cloth'),
     'want.trtr.pottery': ('陶器', 'pottery'),
-    'want.trtr.salt': ('零用的盐', 'salt to spare'),
-    'want.trtr.medicine': ('药（硫磺、明矾、硼砂、漂白粉）', 'remedies (sulfur, alum, borax, bleaching powder)'),
-    'want.trtr.tools': ('刀斧锄锅', 'knives, axes, hoes and pots'),
+    'want.trtr.repair': ('修房子的木料砖石', 'timber, brick and stone for the houses'),
+    'want.trtr.medicine': ('药', 'medicine'),
+    'want.trtr.tools': ('工具和打工具的金属', 'tools, and metal to make them of'),
+    'message.trtr.town_news': ('%s 天前听说：%s, %s 那座镇子有 %s 口人，仓里有 %s', 'Heard %s days ago: the town at %s, %s has %s people, and in its store %s'),
+    'message.trtr.town_good': ('%s × %s（每件 %s）', '%s x %s (%s each)'),
+    'message.trtr.town_wants': ('他们缺：%s。大约拿得出值 %s 的东西来换', 'They are short of: %s. They could give about %s worth in exchange'),
+    'message.trtr.town_content': ('他们眼下什么也不缺', 'They are short of nothing just now'),
+    'message.trtr.town_bids': ('%s：他们要 %s 件，一共出 %s', '%s: they would take %s of them for %s'),
+    'message.trtr.town_refuses': ('%s：他们眼下用不着，或者拿不出钱', '%s: they have no use for it now, or nothing to pay with'),
+    'message.trtr.way_by_land': ('去邻镇的路走通了：%s 格，其中 %s%% 修过。车夫和行商以后照这条路走', 'The way to the next town is known: %s blocks, %s%% of it made road. Carters and traders will go by it'),
+    'message.trtr.way_by_water': ('去邻镇的水路走通了：%s 格。船工可以走这条线', 'The way to the next town by water is known: %s blocks. Boatmen can take it'),
+    'message.trtr.caravan_no_water_way': ('%s：没人走通过去邻镇的水路。自己划船去一趟，船工才认得', '%s: nobody has been to the next town by water. Go there once by boat, and the boatman will know the way'),
     'message.trtr.sheet_still_recording': ('配料单还在录：%s, %s, %s 的设备，已经第 %s 秒。接着做，做完拿配料单右键它',
                                            'A charge sheet is still being recorded at %s, %s, %s, now %s s in. Carry on, and use the sheet on it when done'),
     'message.trtr.well_foul': ('井深 %s 格，水又浑又臭，喝了会病', 'Water at %s blocks, cloudy and stinking: it will make people ill'),
@@ -502,8 +523,6 @@ translations.update({
     'message.trtr.away.hungry': ('，有 %s 天没吃饱', ', went hungry on %s day(s)'),
     'message.trtr.away.leaving': ('。有人等不下去了，明早还这样就走', '. Some have had enough and will leave tomorrow unless things change'),
     'message.trtr.away.trader': ('。行商正在营火旁', '. A trader is at the campfire now'),
-    'message.trtr.neighbour_founded': ('%s, %s 一带出现了一个聚落，出产%s。在集市摊位旁插一面路线旗，派车夫去做买卖',
-                                       'A settlement has appeared near %s, %s; it produces %s. Plant a route flag by the market stall and send a carter'),
     'profession.trtr.steward': ('管事', 'Steward'),
     'item.trtr.work_order': ('订单', 'Work Order'),
     'item.trtr.blueprint': ('图纸', 'Wall Plan'),
@@ -590,7 +609,6 @@ translations.update({
     'message.trtr.tag_no_settler': ('先用工牌右键一位居民', 'Use the tag on a settler first'),
     'message.trtr.tag_settler_gone': ('找不到工牌上的居民', 'The settler on this tag cannot be found'),
     'message.trtr.not_a_workstation': ('这不是工位', 'This is not a workstation'),
-    'message.trtr.profession_level': ('%s 要到文明等级 %s 才能指派', '%s needs civilisation level %s'),
     'message.trtr.profession_not_mastered': ('你还没亲手做成过这道工序，带不了徒弟：%s',
                                              'You have not done this yourself yet: %s'),
     'message.trtr.assigned': ('%s 现在是%s', '%s is now a %s'),
@@ -600,7 +618,6 @@ translations.update({
     'message.trtr.sheet_recording': ('开始记录这一炉，做完后再用配料单右键炉子', 'Recording this batch: use the sheet again when done'),
     'message.trtr.sheet_written': ('配料单写好了：%s 步，%s 秒', 'Charge sheet written: %s steps, %s s'),
     'message.trtr.sheet_nothing_cast': ('这一炉什么也没浇出来，没有记下', 'Nothing was cast: the batch was not written down'),
-    'message.trtr.coin_level': ('文明等级 4 才会铸币', 'Coinage needs civilisation level 4'),
     'message.trtr.trader_arrived': ('行商到了，在营火旁', 'An itinerant trader has arrived at the campfire'),
     'message.trtr.trader_offer': ('%s × %s，每件 %s；账上 %s', '%s x %s at %s each; credit %s'),
     'message.trtr.trader_sold_out': ('行商没有货了', 'The trader has nothing left'),
@@ -630,7 +647,7 @@ translations.update({
     'tooltip.trtr.route_flag': ('拿着它右键已插好的一面路线旗记下那头，再插到别处连成路线，多远都行。旗边 9 格内停一辆套好牛的牛车，码头泊一条驳船，他们就用它运',
                                 'Use it on a placed route flag to remember that end, then plant it elsewhere, as far off as you like. '
                                 'Leave a hitched ox cart, or at a dock a barge, within 9 blocks and they haul with it'),
-    'tooltip.trtr.mooring_post': ('放在水边 2 格内算码头：路线旗走水路，行商的运费更低；也能拴船', 'Within two blocks of water it is a dock: route flags go by water and traders charge less freight. Boats can be made fast to it'),
+    'tooltip.trtr.mooring_post': ('放在水边 2 格内算码头：路线旗走水路，也能拴船', 'Within two blocks of water it is a dock: route flags go by water. Boats can be made fast to it'),
     'tooltip.trtr.market_stall': ('拿着东西右键看本地价，空手右键交易，潜行空手看聚落；人口 30 起居民来这里买日用品',
                                   'Use with an item for its local price, empty hand to trade, sneak empty-handed for the settlement; '
                                   'from 30 people the residents buy what they need at home here'),
@@ -639,9 +656,9 @@ translations.update({
     'tooltip.trtr.school_sign': ('挂在带顶的屋里成学堂：文明 5 级起新来的居民带着五天的手艺', 'In a roofed room it makes a school: from level 5 newcomers arrive with five days\' practice'),
     'tooltip.trtr.copper_ring': ('找零用的小钱', 'Small change'),
     'tooltip.trtr.raw_coin_mold': ('入陶窑烧成币范', 'Fire it in a kiln'),
-    'tooltip.trtr.packed_earth_road': ('居民走在上面快 15%，从聚落篝火往一个正方向铺到边，行商的运费就降', 'Settlers walk 15% faster on it; laid straight from the settlement campfire to the edge, it cuts the traders\' freight'),
-    'tooltip.trtr.gravel_road': ('居民走在上面快 30%，从聚落篝火往一个正方向铺到边，行商的运费就降', 'Settlers walk 30% faster on it; laid straight from the settlement campfire to the edge, it cuts the traders\' freight'),
-    'tooltip.trtr.stone_slab_road': ('居民走在上面快一半，从聚落篝火往一个正方向铺到边，行商的运费就降', 'Settlers walk half as fast again on it; laid straight from the settlement campfire to the edge, it cuts the traders\' freight'),
+    'tooltip.trtr.packed_earth_road': ('居民走在上面快 15%，车也快、也装得重。一路修到邻镇，自己走一遍，运费就降', 'Settlers walk 15% faster on it, and carts go faster and carry more. Made all the way to the next town and walked once, it cuts the freight'),
+    'tooltip.trtr.gravel_road': ('居民走在上面快 30%，车也快、也装得重。一路修到邻镇，自己走一遍，运费就降', 'Settlers walk 30% faster on it, and carts go faster and carry more. Made all the way to the next town and walked once, it cuts the freight'),
+    'tooltip.trtr.stone_slab_road': ('居民走在上面快一半，车也快、也装得重。一路修到邻镇，自己走一遍，运费就降', 'Settlers walk half as fast again on it, and carts go faster and carry more. Made all the way to the next town and walked once, it cuts the freight'),
     'tooltip.trtr.coin_mold': ('文明 4 级起，对着开盖、金属已熔的坩埚炉顶面右键，一次浇 10 枚：铜、银、金都行', 'From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour'),
 })
 # Why a craftsman has stopped, told to the owner once (settler.Profession.report); %s is the settler's name.

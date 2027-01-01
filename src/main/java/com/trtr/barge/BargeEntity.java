@@ -38,9 +38,6 @@ import net.minecraft.world.phys.Vec3;
  */
 public class BargeEntity extends Boat implements HasCustomInventoryScreen {
     public static final int HOLD_SLOTS = 54;
-    /** 拖着走的速度（格/刻）：空船、满船。玩家步行是 0.216，满船也跟得上。 */
-    private static final double EMPTY_SPEED = com.trtr.process.RoadRules.BARGE_EMPTY;
-    private static final double LADEN_SPEED = com.trtr.process.RoadRules.BARGE_LADEN;
     /** 水里每刻剩下的速度（Boat.floatBoat）：匀速时每刻要补上速度的九分之一。 */
     private static final double WATER_DRAG = 0.9;
     /** 纤绳比牵牲口的绳长：拉开这么远才脱。 */
@@ -98,12 +95,11 @@ public class BargeEntity extends Boat implements HasCustomInventoryScreen {
         if (tickCount % 20 == 0) entityData.set(LADEN, !cargo.isEmpty());
     }
 
+    private final com.trtr.haulage.Load load = new com.trtr.haulage.Load(cargo);
+
+    /** 拖着走的速度，格/刻。玩家步行是 0.216，寻常货物装满了也跟得上。 */
     private double towSpeed() {
-        int used = 0;
-        for (ItemStack stack : cargo.getItems()) {
-            if (!stack.isEmpty()) used++;
-        }
-        return Mth.lerp(used / (double) cargo.getContainerSize(), EMPTY_SPEED, LADEN_SPEED);
+        return com.trtr.process.RoadRules.bargeSpeed(load.kg(tickCount));
     }
 
     @Override

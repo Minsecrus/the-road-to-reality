@@ -203,7 +203,7 @@ public class PowerLineGameTests {
         helper.assertTrue(breaker.command() == null, "The breaker closes");
         helper.onEachTick(() -> {
             double asked = alternator.demandWatts();
-            alternator.settled(new PowerSettlement.Result(100_000, asked, asked, 0, 1));
+            alternator.settled(PowerSettlement.Result.turning(1, asked));
             // Last, because settling joins it to its shaft again: with nothing on it the shaft would stop it, and if both networks
             // came due in the same tick the line would never see a volt.
             alternator.leaveNetwork();

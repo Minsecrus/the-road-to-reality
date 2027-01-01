@@ -56,6 +56,12 @@ public class CementKilnBlockEntity extends MechanicalBlockEntity implements IIte
     }
 
     /** 点着以后窑筒要一直转。 */
+    /** 窑筒一分钟才转一两圈，接慢轴。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         return furnace.isLit() ? CementRules.KILN_WATTS : 0;

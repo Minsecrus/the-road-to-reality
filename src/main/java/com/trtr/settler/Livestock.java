@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.UUID;
 
 import com.trtr.process.Economy;
+import com.trtr.process.Freight;
 import com.trtr.process.TradeRules;
+import com.trtr.process.Way;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -28,8 +30,8 @@ import org.jetbrains.annotations.Nullable;
  * 行商牵来的牲畜（docs/021 行商货物"种子、牲畜"）。卖的是真牲口：行商每次来牵着 {@value #KINDS} 种，拴在他身后；
  * 货架上只摆一个代表它们的图标，买下一头，绳子就交到买主手里。没卖掉的跟他走。
  *
- * <p>哪几种、几级起有、每次几头、运费多少在 {@code trader_goods/*.json} 的 {@code animals} 里，
- * 值多少在价值表里，键是 {@code entity:<实体 id>}。牲口自己走路，运费比驮来的货低。
+ * <p>哪几种、每次几头、从多远赶来在 {@code trader_goods/*.json} 的 {@code animals} 里，
+ * 值多少在价值表里，键是 {@code entity:<实体 id>}。
  */
 public final class Livestock {
     /** 一趟牵几种。 */
@@ -49,9 +51,12 @@ public final class Livestock {
         return Economy.global().baseValue("entity:" + BuiltInRegistries.ENTITY_TYPE.getKey(type), civLevel);
     }
 
-    /** 这一趟牵哪几种：已解锁的里面随便挑 {@link #KINDS} 种，摆在货架最前面。 */
-    static List<SettlerEntity.Offer> offers(ServerLevel level, int civLevel) {
-        List<TradeRules.Good> kinds = new ArrayList<>(TraderGoods.animals(civLevel));
+    /** 一个赶牲口的人一趟赶这么多头，一路的花费摊到每头上。 */
+    private static final int DROVE = 20;
+
+    /** 这一趟牵哪几种：随便挑 {@link #KINDS} 种，摆在货架最前面。牲口自己走路，花的只有赶牲口的人的工夫。 */
+    static List<SettlerEntity.Offer> offers(ServerLevel level, Settlement settlement) {
+        List<TradeRules.Good> kinds = new ArrayList<>(TraderGoods.animals());
         Collections.shuffle(kinds, new java.util.Random(level.random.nextLong()));
         List<SettlerEntity.Offer> offers = new ArrayList<>();
         for (TradeRules.Good good : kinds) {
@@ -61,7 +66,8 @@ public final class Livestock {
             if (icon == null || offers.size() >= KINDS) continue;
             ItemStack stack = new ItemStack(icon, good.count());
             stack.set(DataComponents.ITEM_NAME, type.getDescription());
-            offers.add(new SettlerEntity.Offer(stack, good.freight()));
+            double way = Freight.drove(Way.untrodden(good.distance())) + Freight.drove(settlement.landWay());
+            offers.add(new SettlerEntity.Offer(stack, way / DROVE));
         }
         return offers;
     }

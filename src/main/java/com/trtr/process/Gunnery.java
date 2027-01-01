@@ -1,6 +1,7 @@
 package com.trtr.process;
 
 import com.trtr.chem.Element;
+import com.trtr.chem.IronProperties;
 import com.trtr.chem.Mixture;
 
 /**
@@ -31,7 +32,7 @@ public final class Gunnery {
         if (barrel.isEmpty()) return 1;
         double white = Math.max(0, Math.min(1, (SOUND_SILICON_PERCENT - CastIron.siliconPercent(barrel))
                 / (SOUND_SILICON_PERCENT - CastIron.GREY_SILICON_PERCENT)));
-        return 1 + 0.5 * white + (CastIron.massPercent(barrel, Element.P) > BRITTLE_PHOSPHORUS_PERCENT ? 0.3 : 0);
+        return 1 + 0.5 * white + (IronProperties.metalWeightPercent(barrel, Element.P) > BRITTLE_PHOSPHORUS_PERCENT ? 0.3 : 0);
     }
 
     /** 这一炮炸膛的机会，0～0.9。 */

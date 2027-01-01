@@ -66,6 +66,12 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
         return !level.getFluidState(outlet).isSource() && (state.isAir() || state.canBeReplaced());
     }
 
+    /** 链轮慢慢转，快了水都甩在半路。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         return level != null && outletFree() && !frozen() ? MechanicalPower.pump(head()) : 0;

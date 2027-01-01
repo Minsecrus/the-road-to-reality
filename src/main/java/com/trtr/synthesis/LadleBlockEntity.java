@@ -75,30 +75,28 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
         return added.filter(IronProperties::isSlag);
     }
 
-    /** 浇锭：整锭 10 mol，零头并成一块小锭；钢包清空。 */
+    /** 浇锭：整锭 10 mol，零头并成一块小锭；钢包清空，锭还是红的。 */
     public java.util.List<ItemStack> cast() {
         java.util.List<ItemStack> ingots = new java.util.ArrayList<>();
         double total = melt.totalMoles();
         if (total < 1e-6) {
             return ingots;
         }
+        double kelvin = Math.min(temperature, AlloySteel.liquidusK(melt));
         int whole = (int) Math.floor(total / INGOT_MOL + 1e-9);
-        if (whole > 0) {
-            ItemStack stack = Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), melt.scaled(INGOT_MOL / total).atTemperature(Heat.AMBIENT_K));
-            while (whole > 0) {
-                int count = Math.min(whole, stack.getMaxStackSize());
-                ingots.add(stack.copyWithCount(count));
-                whole -= count;
-            }
-        }
-        double rest = total - Math.floor(total / INGOT_MOL + 1e-9) * INGOT_MOL;
-        if (rest >= 0.5) {
-            ingots.add(Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), melt.scaled(rest / total).atTemperature(Heat.AMBIENT_K)));
-        }
+        boolean even = whole > 0 && total - whole * INGOT_MOL < 0.1; // 差一点点就是整数：摊匀
+        Mixture each = whole <= 0 ? melt.scaled(0) : melt.scaled(even ? 1.0 / whole : INGOT_MOL / total);
+        for (int left = whole; left > 0; left -= 64) ingots.add(ingot(each, kelvin).copyWithCount(Math.min(64, left)));
+        Mixture rest = melt.minus(each.scaled(whole));
+        if (!even && rest.totalMoles() > 1e-3) ingots.add(ingot(rest, kelvin));
         melt = Mixture.empty(Heat.AMBIENT_K);
         temperature = Heat.AMBIENT_K;
         setChanged();
         return ingots;
+    }
+
+    private ItemStack ingot(Mixture metal, double kelvin) {
+        return com.trtr.forge.Workpieces.hot(Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), metal.atTemperature(Heat.AMBIENT_K)), kelvin, level, worldPosition);
     }
 
     /** 往颚板的砂型里浇一副：钢水还是液态、够一副的量才浇得成；否则返回空。 */
@@ -108,10 +106,9 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
             return ItemStack.EMPTY;
         }
         Mixture poured = melt.scaled(JawPlates.PLATE_MOL / total);
-        double left = 1 - JawPlates.PLATE_MOL / total;
-        melt = left < 1e-9 ? Mixture.empty(Heat.AMBIENT_K) : melt.scaled(left);
+        melt = melt.minus(poured);
         setChanged();
-        return IronworksModule.castItem(CastIron.Casting.JAW_PLATE, poured);
+        return com.trtr.forge.Workpieces.hot(IronworksModule.castItem(CastIron.Casting.JAW_PLATE, poured), Math.min(temperature, AlloySteel.liquidusK(poured)), level, worldPosition);
     }
 
     private static boolean isPlateMold(ItemStack held) {

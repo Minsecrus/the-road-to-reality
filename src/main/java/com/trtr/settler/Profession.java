@@ -23,11 +23,9 @@ public abstract class Profession {
     protected static final int CARRY_LIMIT = 32;
 
     private final String id;
-    private final int minLevel;
 
-    protected Profession(String id, int minLevel) {
+    protected Profession(String id) {
         this.id = id;
-        this.minLevel = minLevel;
     }
 
     /**
@@ -37,11 +35,6 @@ public abstract class Profession {
 
     public final String id() {
         return id;
-    }
-
-    /** 指派这个职业所需的最低文明等级。 */
-    public final int minLevel() {
-        return minLevel;
     }
 
     public Component name() {
@@ -81,7 +74,7 @@ public abstract class Profession {
         return 1;
     }
 
-    /** 除了等级和手艺，还有什么理由不能把人派到这个工位；没有返回 null。 */
+    /** 除了手艺，还有什么理由不能把人派到这个工位；没有返回 null。 */
     @Nullable
     public Component objection(ServerLevel level, Settlement settlement, BlockPos station) {
         return null;

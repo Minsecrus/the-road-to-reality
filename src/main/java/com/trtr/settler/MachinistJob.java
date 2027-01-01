@@ -2,8 +2,6 @@ package com.trtr.settler;
 
 import java.util.function.Predicate;
 
-import com.trtr.civ.Milestone;
-import com.trtr.forge.ForgeModule;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.ironworks.MachineToolBlockEntity;
 import com.trtr.process.MachineTools;
@@ -27,7 +25,7 @@ public final class MachinistJob extends Profession {
     private static final int TREADLE_INTERVAL = 30;
 
     MachinistJob() {
-        super("machinist", Milestone.STEAM.level());
+        super("machinist");
     }
 
     /** 踩一脚只转两秒。 */
@@ -50,7 +48,10 @@ public final class MachinistJob extends Profession {
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         if (!(level.getBlockEntity(station) instanceof MachineToolBlockEntity tool)) return null;
         if (!tool.output().isEmpty()) {
-            return new Task(station, 10, () -> worker.carry(tool.takeOutput()));
+            return new Task(station, 10, () -> {
+                worker.carry(tool.takeOutput());
+                tool.takeChips().forEach(worker::carry);
+            });
         }
         Item ordered = WorkOrderItem.machined(worker.sheet());
         if (tool.input().isEmpty()) {
@@ -101,8 +102,7 @@ public final class MachinistJob extends Profession {
             for (int precision = 3; precision > 0; precision--) {
                 int wanted = precision;
                 if (ordered == null && wanted <= tool.screwPrecision()) break;
-                ItemStack part = IronworksModule.machined(tool.tool(), new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get()), wanted);
-                if (wanted == tool.screwPrecision() || ordered != null && !part.is(ordered)) continue;
+                if (wanted == tool.screwPrecision() || ordered != null && IronworksModule.screwLathePart(wanted) != ordered) continue;
                 Task fit = fit(worker, level, station, stack -> IronworksModule.screwPrecision(stack) == wanted);
                 if (fit != null) return fit;
             }

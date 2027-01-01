@@ -47,7 +47,7 @@ public final class MasonJob extends Profession {
             .or(RockWork.IRON_WEDGE).or(RockWork.PAIL).or(StoneGrade::isChisel);
 
     MasonJob() {
-        super("mason", 2);
+        super("mason");
     }
 
     @Override

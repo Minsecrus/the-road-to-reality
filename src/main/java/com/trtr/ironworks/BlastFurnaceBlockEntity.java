@@ -592,13 +592,16 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         List<BlockEntity> receivers = channel(tapHole);
         long now = level.getGameTime();
         double poured = 0;
+        // 一次出的铁是一个成分，取到档上；零头留在炉缸里跟下一次走。
+        Mixture tapped = com.trtr.chem.Portions.graded(iron, com.trtr.chem.TRTRSubstances.IRON);
         for (BlockEntity receiver : receivers) {
-            double available = hearthIronMol();
-            if (available < 1e-6) break;
-            double taken = receiver instanceof SandBedBlockEntity bed ? bed.accept(iron, hearthK, now)
-                    : ((HotMetalReceiver) receiver).accept(iron);
+            if (IronProperties.ironMol(tapped) < 1e-6) break;
+            double taken = receiver instanceof SandBedBlockEntity bed ? bed.accept(tapped, hearthK, now)
+                    : ((HotMetalReceiver) receiver).accept(tapped.atTemperature(hearthK));
             if (taken > 0) {
-                iron = taken >= available - 1e-9 ? Mixture.empty(Heat.AMBIENT_K) : iron.scaled(1 - taken / available);
+                Mixture gone = CastIron.portion(tapped, taken);
+                tapped = tapped.minus(gone);
+                iron = iron.minus(gone);
                 poured += taken;
             }
         }
@@ -637,7 +640,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         stack.setCount(pieces);
         slag = slag.scaled(Math.max(0, 1 - pieces * SLAG_ITEM_MOL / slag.totalMoles()));
         setChanged();
-        return stack;
+        return com.trtr.forge.Workpieces.hot(stack, hearthK, level, worldPosition);
     }
 
     // ---- station
@@ -663,15 +666,8 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
     }
 
     private void spillHearth() {
-        int ingots = (int) Math.floor(hearthIronMol() / BlastFurnaceRules.INGOT_FE_MOL + 1e-9);
-        if (ingots > 0) {
-            Mixture each = CastIron.portion(iron, BlastFurnaceRules.INGOT_FE_MOL);
-            for (int i = 0; i < ingots; i++) drop(IronworksModule.pigIngot(each));
-        }
-        int pieces = (int) Math.floor(slag.totalMoles() / SLAG_ITEM_MOL + 1e-9);
-        for (int left = pieces; left > 0; left -= 64) {
-            drop(new ItemStack(IronworksModule.BLAST_FURNACE_SLAG.get(), Math.min(64, left)));
-        }
+        IronworksModule.pigs(iron).forEach(this::drop);
+        IronworksModule.slagPieces(slag, Heat.AMBIENT_K, level, worldPosition).forEach(this::drop);
         iron = Mixture.empty(Heat.AMBIENT_K);
         slag = Mixture.empty(Heat.AMBIENT_K);
     }

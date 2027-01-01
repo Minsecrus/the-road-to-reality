@@ -5,6 +5,7 @@ package com.trtr.process;
  * 轧辊是铸铁件，要装两根。钢轨和工字梁要没有夹渣的钢（熔炼过的）；熟铁只能轧板、角钢和管。
  */
 public final class Rolling {
+    /** 轧一根钢条的功率：三秒 9 kJ，合每千克十几千焦，热轧的实际数。几根并成一件就要几倍。 */
     public static final double WATTS = 3000;
     public static final double SECONDS = 3;
     public static final double MIN_K = 1100;

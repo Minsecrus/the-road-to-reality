@@ -4,10 +4,11 @@ import com.trtr.civ.Civilization;
 import com.trtr.civ.Milestone;
 import com.trtr.knowledge.Milestones;
 import com.trtr.electric.DynamoBlockEntity;
-import com.trtr.network.PowerSettlement;
+import com.trtr.network.TorqueCurve;
 import com.trtr.power.FlywheelBlockEntity;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.EngineGoverning;
+import com.trtr.process.Shafting;
 import com.trtr.process.SteamRules;
 import com.trtr.process.SteamRules.Engine;
 import net.minecraft.core.BlockPos;
@@ -23,19 +24,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 蒸汽机（docs/014 蒸汽、018 动力源）：机械网络的动力源。挨着一口够档次、有汽的锅炉就出额定功率，
- * 每秒按实际负荷从锅炉取 功率 ÷ 效率 的汽。瓦特机及以上要网络里有飞轮；汽轮机只带发电机。
+ * 蒸汽机（docs/014 蒸汽、018 动力源）：机械网络的动力源。挨着一口够档次、有汽的锅炉就有劲，
+ * 每秒按轴上真正出的功从锅炉取 功 ÷ 效率 的汽。转速就是它那根轴的转速。瓦特机及以上要网络里有飞轮；汽轮机只带发电机。
  */
-public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com.trtr.power.Paced, com.trtr.measure.Turning {
-    private double output;
-    /** 上一秒真正送到轴上的，W。 */
-    private double delivered;
+public class SteamEngineBlockEntity extends MechanicalBlockEntity {
     private boolean milestone;
     private String stopped = "no_boiler";
     /** 调速（docs/014 蒸汽）：装了离心调速器汽门跟着负荷走；没装就按手定的开度进汽。规则在 process.EngineGoverning。 */
     private boolean governor;
     private double throttle = 1.0;
-    private final EngineGoverning.Speed speed = new EngineGoverning.Speed();
+    private final EngineGoverning.Trip trip = new EngineGoverning.Trip();
 
     public SteamEngineBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.STEAM_ENGINE_ENTITY.get(), pos, state);
@@ -72,20 +70,9 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         return true;
     }
 
-    /** 上次结算时的输出功率，W。 */
+    /** 上一秒在轴上做的功，W。 */
     public double output() {
-        return output;
-    }
-
-    /** 测点：轴上真正带走的功率，不是铭牌上的。 */
-    @Override
-    public double measuredShaftWatts() {
-        return delivered;
-    }
-
-    @Override
-    public double pace() {
-        return output <= 0 ? 0 : governed() ? 1 : speed.speed();
+        return stopped.equals("running") ? Math.max(0, lastResult().watts()) : 0;
     }
 
     /** 不转的原因（语言键后缀）；在转时为 running。 */
@@ -106,7 +93,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
 
     /** 正在转，轴上带着发电机。 */
     public boolean drivesGenerator() {
-        return output > 0 && networkHas(DynamoBlockEntity.class, "trtr:generator");
+        return output() > 0 && networkHas(DynamoBlockEntity.class, "trtr:generator");
     }
 
     @Override
@@ -114,8 +101,14 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         return super.connects(side, other) && !other.isReciprocating();
     }
 
+    /** 连杆、曲轴、活塞：额定转速时存着半秒的额定功。 */
     @Override
-    public double supplyWatts() {
+    public double inertia() {
+        return Shafting.rotor(engine().watts(), ratedSpeed(), 0.5);
+    }
+
+    @Override
+    public TorqueCurve drive() {
         Engine engine = engine();
         BoilerBlockEntity boiler = boiler();
         if (boiler == null) {
@@ -128,37 +121,28 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
             stopped = "no_flywheel";
         } else if (engine.generatorOnly() && !networkHas(DynamoBlockEntity.class, "trtr:generator")) {
             stopped = "no_generator";
-        } else if (speed.tripped()) {
+        } else if (trip.tripped()) {
             stopped = "tripped";
         } else {
             stopped = "running";
         }
-        output = stopped.equals("running") ? engine.watts() * EngineGoverning.powerFraction(governed(), throttle) : 0;
-        return output;
+        if (!stopped.equals("running")) return null;
+        double torque = engine.watts() / ratedSpeed(), rated = ratedSpeed();
+        boolean governed = governed();
+        return speed -> torque * EngineGoverning.torque(governed, throttle, speed / rated, EngineGoverning.STEAM_STALL);
     }
 
     @Override
     protected void work(double ratio) {
-        delivered = 0;
-        if (output <= 0) {
-            speed.stop();
-            return;
-        }
         BoilerBlockEntity boiler = boiler();
-        if (boiler == null) return;
-        PowerSettlement.Result result = lastResult();
-        double load = result.supply() <= 0 ? 0
-                : Math.min(1, (result.grossDemand() * result.ratio() + Math.max(0, result.bufferWatts())) / result.supply());
-        delivered = output * load;
-        // this engine's share of the load, as a fraction of its rated power; the hand throttle admits steam regardless of it
-        double share = EngineGoverning.powerFraction(governed(), throttle);
-        boiler.boiler().draw(engine(), EngineGoverning.steamFraction(governed(), throttle, load * share));
+        if (!stopped.equals("running") || boiler == null) return;
+        double torque = lastResult().torque() * ratedSpeed() / engine().watts();
+        boiler.boiler().draw(engine(), EngineGoverning.steamFraction(governed(), throttle, ratio(), torque));
         boiler.setChanged();
-        double asked = result.supply() <= 0 ? 0 : (result.grossDemand() + Math.max(0, result.bufferWatts())) / result.supply();
-        if (speed.step(governed(), throttle, asked * share)) {
+        if (trip.step(ratio())) {
             setChanged();
         }
-        if (load > 0 && result.ratedDemand() > 0 && ratio > 0 && !milestone && level instanceof ServerLevel server) {
+        if (lastResult().line().loadWatts() > 0 && !milestone && level instanceof ServerLevel server) {
             milestone = true;
             Civilization.reach(server, Milestone.STEAM);
             Milestones.awardNear(server, worldPosition, 16, "steam/boiling_water");
@@ -184,8 +168,8 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
     /** 空手：脱扣的机器复位；没装调速器的潜行右键换一档汽门；否则看状态。 */
     @Override
     public void useEmpty(Player player) {
-        if (speed.tripped()) {
-            speed.reset();
+        if (trip.tripped()) {
+            trip.reset();
             stopped = "no_steam";
             setChanged();
         } else if (player.isShiftKeyDown() && !governed()) {
@@ -194,19 +178,18 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
             return;
         }
         player.displayClientMessage(Component.translatable("message.trtr.steam_engine.status",
-                Component.translatable("message.trtr.steam_engine." + stopped), watts(output),
+                Component.translatable("message.trtr.steam_engine." + stopped),
                 Component.empty().append(governing()).append(" · ").append(status())), true);
     }
 
-    /** 调速那一段状态：调速器或手定汽门，转速。 */
+    /** 调速那一段状态：调速器或手定汽门。 */
     public Component governing() {
-        String percent = String.format(java.util.Locale.ROOT, "%.0f", speed.speed() * 100);
         if (!EngineGoverning.needsGovernor(engine())) {
             return Component.translatable("message.trtr.steam_engine.self_acting");
         }
-        return governor ? Component.translatable("message.trtr.steam_engine.governed", percent)
+        return governor ? Component.translatable("message.trtr.steam_engine.governed")
                 : Component.translatable("message.trtr.steam_engine.hand_throttle",
-                        String.format(java.util.Locale.ROOT, "%.0f", throttle * 100), percent);
+                        String.format(java.util.Locale.ROOT, "%.0f", throttle * 100));
     }
 
     @Override
@@ -220,9 +203,8 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         super.saveAdditional(tag, registries);
         tag.putBoolean("governor", governor);
         tag.putDouble("throttle", throttle);
-        tag.putDouble("speed", speed.speed());
-        tag.putInt("racing", speed.racingSeconds());
-        tag.putBoolean("tripped", speed.tripped());
+        tag.putInt("racing", trip.racingSeconds());
+        tag.putBoolean("tripped", trip.tripped());
     }
 
     @Override
@@ -230,6 +212,6 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         super.loadAdditional(tag, registries);
         governor = tag.getBoolean("governor");
         throttle = tag.contains("throttle") ? Math.max(0.25, Math.min(1, tag.getDouble("throttle"))) : 1.0;
-        speed.restore(tag.getDouble("speed"), tag.getInt("racing"), tag.getBoolean("tripped"));
+        trip.restore(tag.getInt("racing"), tag.getBoolean("tripped"));
     }
 }

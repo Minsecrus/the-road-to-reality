@@ -3,7 +3,9 @@ package com.trtr.power;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
+import com.trtr.network.TorqueCurve;
 import com.trtr.process.MechanicalPower;
+import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -28,10 +30,39 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * 动力源（docs/018 动力源）：人力曲柄、畜力绞盘、下击水轮、上击水轮、风车。
- * 功率规则在 process.MechanicalPower，这里只负责从世界里读出条件。
+ * 额定转速下有多少功率在 process.MechanicalPower，这里从世界里读出条件，再按 {@link Kind} 换成随转速变的扭矩。
  */
 public class SourceBlockEntity extends MechanicalBlockEntity {
-    public enum Kind { CRANK, WHIM, UNDERSHOT, OVERSHOT, WINDMILL }
+    /**
+     * 每种动力源的劲怎么随转速变：停着时使得出额定扭矩的 stall 倍，到额定转速的 runaway 倍就使不上劲。
+     * <ul>
+     * <li>人：停着能把全身压上去，约两倍；手跟不上每分钟六十转。</li>
+     * <li>牲口：起步能拉出平时两倍的劲，走得再快也快不出几成。</li>
+     * <li>下击轮：水推桨叶，轮缘追上水流就没劲了，走到水流一半快时功率最大。</li>
+     * <li>上击轮：靠水的重量。转得越慢每只斗里的水越满，所以慢下来功率也不掉，直到斗满为止；快了水被甩出来。</li>
+     * <li>风车：和下击轮一个道理，帆尖追上风就空转。功率是风速的立方，合适的转速跟着风速走，所以风小的时候主要是转得慢，
+     * 劲只掉到风速的平方。</li>
+     * </ul>
+     */
+    public enum Kind {
+        CRANK(2, 2, 1), WHIM(2, 1.4, 30), UNDERSHOT(2, 2, 30), OVERSHOT(2, 1.5, 40), WINDMILL(2, 2, 150);
+
+        private final double stall, runaway, inertia;
+
+        Kind(double stall, double runaway, double inertia) {
+            this.stall = stall;
+            this.runaway = runaway;
+            this.inertia = inertia;
+        }
+
+        private TorqueCurve curve(double watts) {
+            double best = Shafting.MILL * (this == WINDMILL ? Math.cbrt(watts / MechanicalPower.WINDMILL_MAX_WATTS) : 1);
+            double torque = watts / best;
+            TorqueCurve prime = TorqueCurve.prime(torque, best, stall, runaway);
+            if (this != OVERSHOT) return prime;
+            return speed -> speed >= Shafting.MILL ? prime.at(speed) : Math.min(stall * torque, watts / speed);
+        }
+    }
 
     private static final int CRANK_HOLD_TICKS = 30;
     private static final int FLOW_CACHE_TICKS = 100;
@@ -71,7 +102,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         return super.connects(side, other) && !other.isReciprocating();
     }
 
-    @Override
+    /** 此刻在额定转速下出得了多少功率，W。转得快慢、使多大劲由 {@link #drive} 换算。 */
     public double supplyWatts() {
         output = level == null ? 0 : switch (kind()) {
             case CRANK -> level.getGameTime() <= crankedUntil ? MechanicalPower.CRANK_WATTS : 0;
@@ -82,6 +113,27 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         };
         if (kind() == Kind.WINDMILL) storm();
         return output;
+    }
+
+    @Override
+    public TorqueCurve drive() {
+        double watts = supplyWatts();
+        return watts > 0 ? kind().curve(watts) : null;
+    }
+
+    @Override
+    public double ratedSpeed() {
+        return Shafting.MILL;
+    }
+
+    @Override
+    public double inertia() {
+        return kind().inertia;
+    }
+
+    @Override
+    protected boolean turnsInView() {
+        return true;
     }
 
     @Override
@@ -334,9 +386,23 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
                     return;
                 }
                 recheckWater();
-                player.displayClientMessage(Component.translatable("message.trtr.source_status", watts(supplyWatts()), status()), true);
+                player.displayClientMessage(Component.translatable("message.trtr.source_status", strength(), status()), true);
             }
         }
+    }
+
+    /** 水斗满不满、帆绷得紧不紧，看得出它使得上多大劲。 */
+    private Component strength() {
+        double most = switch (kind()) {
+            case CRANK -> MechanicalPower.CRANK_WATTS;
+            case WHIM -> MechanicalPower.WHIM_WATTS;
+            case UNDERSHOT -> MechanicalPower.UNDERSHOT_WATTS;
+            case OVERSHOT -> MechanicalPower.OVERSHOT_WATTS_PER_HEAD;
+            case WINDMILL -> MechanicalPower.WINDMILL_MAX_WATTS;
+        };
+        double share = supplyWatts() / most;
+        return Component.translatable("sense.trtr." + (kind() == Kind.WINDMILL ? "sails." : "wheel.")
+                + (share <= 0 ? "none" : share < 0.3 ? "weak" : share < 0.75 ? "half" : "full"));
     }
 
     @Override

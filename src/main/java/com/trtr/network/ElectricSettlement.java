@@ -19,7 +19,7 @@ import java.util.Set;
  *
  * 每个电源只报它给得出多少；真正送出去的恰好等于用掉的、线上发热的和存进电池的，由各电源按给得出的多少分摊。
  *
- * 电网没有"低于 30% 停转"一说：电灯只是变暗。
+ * 电不够时谁也不停：电灯变暗，电流按同一比例减小。
  */
 public final class ElectricSettlement {
     public static final double BUS_VOLTS = 110;

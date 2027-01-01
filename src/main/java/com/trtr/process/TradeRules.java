@@ -4,50 +4,60 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 行商（docs/021 行商与商路）：货物随文明等级解锁，只卖原料；卖价 = 基准价值 × 运费系数，
- * 收购按本地价格。以物易物记在聚落的账上：卖给行商的东西折成余额，买货从余额里扣，余额不能为负。
+ * 买卖的规矩：进价低、卖价高，差价是贩运的毛利加运费，所以对着同一个人来回倒手总是亏的。
+ * 行商是世上别处来的人，他的货从远处来，收走的也往远处去；他付得出的只有他带着的货和小钱。
  */
 public final class TradeRules {
-    /** 默认的长途运费系数（没有道路时）。 */
-    public static final double DEFAULT_FREIGHT = 1.5;
+    /** 贩运的毛利：进价低这么多，卖价高这么多。长途商人的毛利历来在一两成。 */
+    public static final double MARGIN = 0.15;
+    /** 再穷的村子他也带着这么便宜的小东西。 */
+    public static final double SMALL_WARES = 5;
+    /** 没写来路的货从这么远来，格。 */
+    public static final double FAR = 3000;
 
     /**
-     * 一种货物：物品 id、解锁等级、每次到访带多少、运费系数；contents 不空时每件带这些成分（物质 id → mol），
-     * 用来卖只靠成分区分的东西（一粒天然铂）。
+     * 一种货物：物品 id、每次到访带多少、从多远的地方来；contents 不空时每件带这些成分（物质 id → mol），
+     * 用来卖只靠成分区分的东西（一粒天然铂）。since 是世上从哪个文明等级起有人做这样东西：矿、盐、种子随时都有，是 0；
+     * 触媒、离心调速器这类工业品，没有那个行业就没处进货。
      */
-    public record Good(String item, int minLevel, int count, double freight, java.util.Map<String, Double> contents) {
+    public record Good(String item, int since, int count, double distance, java.util.Map<String, Double> contents) {
         public Good {
-            if (count <= 0 || freight < 1 || minLevel < 0) {
+            if (count <= 0 || distance < 0 || since < 0) {
                 throw new IllegalArgumentException("Bad trader good " + item);
             }
             contents = contents == null ? java.util.Map.of() : java.util.Map.copyOf(contents);
         }
-
-        /** 一种不带成分的货。 */
-        public Good(String item, int minLevel, int count, double freight) {
-            this(item, minLevel, count, freight, java.util.Map.of());
-        }
     }
 
-    /** 这个文明等级下行商带的货。 */
-    public static List<Good> stock(List<Good> all, int civLevel) {
+    /** 此时世上有的货。 */
+    public static List<Good> existing(List<Good> all, int civLevel) {
         List<Good> stock = new ArrayList<>();
         for (Good good : all) {
-            if (good.minLevel() <= civLevel) stock.add(good);
+            if (good.since() <= civLevel) stock.add(good);
         }
         return stock;
     }
 
-    /** 行商的卖价：含运费。价值未知的货不卖（NaN）。 */
-    public static double sellPrice(double baseValue, double freight) {
-        return baseValue * freight;
+    /** 他卖一件要多少；carriage 是这一件摊到的运费。价值未知的货不卖（NaN）。 */
+    public static double ask(double baseValue, double carriage) {
+        return baseValue * (1 + MARGIN) + carriage;
+    }
+
+    /** 他收一件出多少：运走也要花钱，不值运费的不收。 */
+    public static double bid(double baseValue, double carriage) {
+        return Math.max(0, baseValue * (1 - MARGIN) - carriage);
+    }
+
+    /** 做得成这么大的买卖，值不值得跑这一趟：一买一卖两头都有毛利。 */
+    public static boolean worthTheTrip(double turnover, double tripCost) {
+        return 2 * MARGIN * turnover >= tripCost;
     }
 
     /** 找零：每种小钱给几件，以及找不开、留在账上的零头。 */
     public record Change(java.util.Map<String, Integer> pieces, double remainder) {}
 
     /**
-     * 铸币以前的找零（docs/021 货币"找零用盐、布、铜环"）：把 amount 的价值用手头的小钱凑出来，先用值钱的，
+     * 找零（docs/021 货币"找零用盐、布、铜环"，有铸币就用铸币）：把 amount 的价值用手头的小钱凑出来，先用值钱的，
      * 每种不超过手头的件数，凑不满的零头留在账上。价值 ≤ 0 的小钱不用。
      *
      * @param values 每种小钱一件值多少

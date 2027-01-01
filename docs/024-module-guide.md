@@ -41,7 +41,14 @@ public final class BronzeModule {
 | 陶窑里的新转变 | `KilnRecipes.register(Rule)` |
 | 不带组件的物品的默认成分 | `Compositions.registerDefault` |
 | 坩埚里的新金属、新反应、可装入的新物品 | `Crucible.registerMetalPhase`、`Crucible.setReactions`、`CrucibleFurnaceBlockEntity.registerChargeable` |
-| 金属液的液相线公式 | `Crucible.setLiquidus` |
+| 一份料多重、多会导热、热了胀多少、拉多大力断、几度化开 | `chem.MaterialProperties.density / specificHeat / conductivity / expansion / tensileMPa / relativeResistance / liquidus`，只由成分算；别在自己的模块里另写常数 |
+| 某元素、某物质占多少（一律按重量） | `Mixture.weightPercent(元素)`、`Mixture.purityOf(物质)`；钢铁只看金属部分用 `IronProperties.metalWeightPercent` |
+| 从一锅料里取一份做成物品 | 一锅接连地浇：留一个 `chem.Portions`，`pour(锅, mol)` 取出来，锅里 `Mixture.minus` 掉；一次全浇完：`Portions.graded(锅)` 再按比例分，零头留在锅里。平分给几件就各得 1/n，别丢余数 |
+| 浇成有标准成分的锭 | `Compositions.ingot(物品, 成分)`：和没有记录的一样就不写组件，好叠在一起 |
+| 刚出炉、烫手的东西 | `Workpieces.hot(物品, K, level, pos)`；连着冷热读回来用 `Workpieces.contents(物品, 刻, 气温)`；凉、烫手、捡不起来、落水都由 `forge.HotItems` 管，不看是哪种物品。会发红、自己没染色的铸件加进 `integration.HotCastings` |
+| 存档里读到的物质 id | `TRTRSubstances.orUnknown(id)`：不认识的也给一个占位的，别丢 |
+| 锭、块、粒之间改个样子 | 配方类型 `trtr:recast`，写法同无序合成，成分取平均 |
+| 砸坏的陶器、石器留下什么 | `handwork.Sherds`；能掺进陶泥的加进 `trtr:clay_temper` |
 | 某种金属液浇进某种范得到的物品 | `CrucibleFurnaceBlockEntity.registerCastResult` |
 | 组装成品工具时改写组件（按合金重算耐久等） | `ToolAssemblyRecipe.registerFinisher` |
 | 往方块上泼水、泼水后的回调 | `JarItem.pourWater`、`JarItem.registerPourListener`（青铜模块） |
@@ -51,7 +58,7 @@ public final class BronzeModule {
 | 新的炉窑（单方块或自由砌筑） | 继承 `FurnaceBlockEntity` 或 `MultiblockCoreBlockEntity`，见 [025](025-furnace-api.md) |
 | 新炉子点火前能试算（缺几份燃料、多久成、够不够热） | `process.FurnaceTrial`：给 `Setup` 和 `Charge`，一件件保温的用 `WareFiring`；说明文字用 `scene.client.TrialWords`（[025](025-furnace-api.md#点火前的试算)） |
 | 热着取出来会裂的成品 | `WareFiring.Wares.shockK`，陶窑的写在 `crafting.KilnWares` |
-| 掺进陶泥防裂的料 | 物品标签 `trtr:clay_temper`（沙子、陶片） |
+| 掺进陶泥防裂的料 | 物品标签 `trtr:clay_temper`（沙子、碎陶、碎燧石、熟料） |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
 | 难着火的燃料（无烟煤）；燃料在锅炉里的热值 | `FurnaceFuel.registerKindling(燃料, 炉膛温度)`、`IronworksFuels.registerJoules(燃料, 焦耳)`；煤的档次查 `process.CoalGrades` |
 | 选矿设备收一种不按矿物粒度分选的料（洗煤） | `DressingMachineBlockEntity.registerSpecialFeed`（先于选矿自己的规则） |
@@ -113,18 +120,22 @@ public final class BronzeModule {
 | 不是设备、也量得出来的东西（河水、土、冰） | `measure.Measures.register((level, pos, 量) -> 值或 NaN)`，后登记的先问 |
 | 自己做一件仪器、一只表 | 取真值只用 `measure.Measures`，变成读数用 `measure.Gauge`；现成的量程在 `measure.Gauges` |
 | 状态行里要写冷热、酸碱、电压、电流、比重 | `knowledge.Senses` 的同名方法，不直接写数；设备自带的表用 `Senses.dial / atmDial / atmText` |
-| 试样、读数要记时间地点 | `measure.Stamps.at(level, pos)`；试样用组件 `KnowledgeModule.SAMPLED`，化验单会抄过去 |
+| 试样、一叠料、读数要记来历（时间、地点、第几炉） | `measure.Stamps.at(level, pos)`，炉子的炉次自己带上；记在物品上用组件 `KnowledgeModule.SAMPLED`（料签、取样勺写的都是它），化验单会抄过去 |
 | 看一遍存着气体的密闭空间（格子、气体），按里面的东西做事（爆鸣） | `Atmosphere.forEachPocket(level, visitor)`；取走气体用 `Atmosphere.take` |
 | 动仓库里的东西 | 工人用他走得到的那几处：`Profession` 的 `fetch`、`deposit`、`equip`、`available`，要自己挑就 `worker.stores()` 加 `visit`；整个聚落的账（口粮、工钱、集市、价格）才用 `settlement.store(level)` |
 | 问一个区块此刻有没有人值班（当作有玩家在旁边） | `settler.Watches.watched(level, 区块)` |
-| 新职业 | 继承 `settler.Profession`，`Professions.register`；工位、最低等级、`plan` 返回下一步；夜里也干活、一个工位要几个人、别的不能指派的理由各有一个方法；"带徒弟"的凭据物覆写 `proof(ItemStack)`，或直接调 `Mastery.grant / grantNear`（移民模块） |
+| 新职业 | 继承 `settler.Profession`，`Professions.register`；工位、`plan` 返回下一步；夜里也干活、一个工位要几个人、别的不能指派的理由各有一个方法；"带徒弟"的凭据物覆写 `proof(ItemStack)`，或直接调 `Mastery.grant / grantNear`（移民模块） |
 | 工人操作只收 `Player` 的设备 | `settler.Hands.click / with`：借假玩家走玩家点击的同一段代码（移民模块） |
 | 抄书人写得出的书：附魔、要做成过的事、学堂里谁照着学 | 数据 `data/<ns>/trtr/scribe/*.json`，格式见 `settler.ScribeBooks`；没有物品可以作证的事，做成时调 `Mastery.grant(level, player, "<名字>")`，数据里写 `{"trade": "<名字>"}`。他用的纸、墨、皮革是物品标签 `trtr:scribe/sheets`、`ink`、`binding`（[048](048-scribe.md)） |
 | 自己的设备也能录配料单 | `settler.ChargeSheets.registerDevice(谓词)`；`FurnaceBlockEntity` 派生的炉窑和容器默认就能录（移民模块） |
 | 能灌油断路器的油（以后变压器也用） | 物品标签 `trtr:insulating_oil` |
 | 物品的价值 | 数据 `data/<ns>/trtr/economy/*.json`：`values` 里写物品、`#标签`、`~物质 id`（每 mol）、`~~元素符号`（每 mol 游离态）的种子，`routes` 里写工艺路线；合成配方自动成为路线；代码里 `Economy.registerRoute`。带成分的物品按成分定价，不用另写（移民模块） |
-| 行商货物 | 数据 `data/<ns>/trtr/trader_goods/*.json`（可带 `contents`：物质 id → mol），或 `TraderGoods.register`（移民模块）；行商牵来的牲畜写在同一个文件的 `animals`（`entity`、`min_level`、`count`、`freight`），价值种子的键是 `entity:<实体 id>` |
-| 居民在集市上买的日用品 | 物品标签 `trtr:settler/market/food`、`light`、`tools`、`medicine`，以及 `trtr:settler/clothing`、`pottery`、`salt` |
+| 行商货物 | 数据 `data/<ns>/trtr/trader_goods/*.json`（`item`、`count`；可带 `contents`：物质 id → mol，`distance`：从多少格外来，`since`：工业制品从哪个文明等级起世上才有），或 `TraderGoods.register`（移民模块）；行商牵来的牲畜写在同一个文件的 `animals`（`entity`、`count`、`distance`），价值种子的键是 `entity:<实体 id>`。这一趟带不带由 `settler.Trading.pack` 定 |
+| 居民和邻镇用得上的东西 | 物品标签 `trtr:settler/market/light`、`tools`、`metal`、`medicine`、`repair`，以及 `trtr:settler/clothing`、`pottery`、`salt`；`market/food` 是有余钱时买的好吃的，`settler/meat` 是自带盐分的肉鱼奶。口粮和柴火不用登记。用掉多快在 `process.HouseholdRules` |
+| 一件东西有多重 | `component.Weights.kg / kgEach`，车、船、索道、搬运只问它。没有成分也没有合成配方的东西用 `ItemWeights.raw(物品, 千克)` 报一个 |
+| 运费、一条路有多长多好走 | `process.Freight.cheapest(Way)`、`process.Way`；聚落去邻镇的路 `Settlement.landWay / waterWay` |
+| 邻镇缺什么、有什么、付得起多少 | `settler.Towns.wants / stock / ask / bid / means`；买卖用 `sell / buy / payOut`，账自己会平 |
+| 铸币从一处到另一处 | `settler.Purse`：里面是真的物品，`put / draw` 只搬不生 |
 | 道路、围墙、找零、防护 | 方块标签 `trtr:settler/road/earth\|gravel\|paved`、`trtr:settler/walls`；物品标签 `trtr:settler/small_change`、`trtr:settler/priced_by_contents`、`trtr:settler/not_tradeable`；居民认 `trtr:protective/apron\|gloves\|mask`（移民模块） |
 | 水力锻锤能锤的东西 | 方块实体实现 `power.HammerTarget`（锻造模块的砧已实现）；水力风箱吹任何 `forge.BlastTarget` |
 | 鞣池的石灰、榨机的油料、打谷磨粉的谷物、铅釉与铅玻璃的铅、盐釉的盐 | 物品标签 `trtr:tanning_lime`、`trtr:oil_seeds`、`trtr:grain`、`trtr:glaze/lead_flux`、`trtr:glaze/salt`，各模块在自己的生成脚本里追加 |
@@ -149,9 +160,11 @@ public final class BronzeModule {
 | 新的电路元件 | 物品带 `circuit.Part` 组件，电工台、机器、图纸都认；屏极散热按 `Parts.ratedWatts` |
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
 | 锅炉能烧的新气体（油田气、烯烃、油雾） | `IronworksFuels.registerGasFuel(物质, J/mol)`：碳硫按化学式变 CO₂、SO₂ |
-| 给传动件注润滑油（损耗减半一段时间） | `MechanicalBlockEntity.oil(到哪一刻)` / `oiled()`（石油模块的油壶在用） |
+| 接轴的机器、动力源；额定转速、阻力矩、惯量 | 继承 `power.MechanicalBlockEntity`，怎么写见 [026](026-network-api.md#机械结算)；常数在 `process.Shafting` |
+| 新皮带拉得动多少 | `PulleyBlockEntity.registerBelt(物品 id, N)`，物品另加标签 `trtr:drive_belts` |
+| 给传动件注润滑油（摩擦减半一段时间） | `MechanicalBlockEntity.oil(到哪一刻)` / `oiled()`（石油模块的油壶在用） |
 | 甑上算精馏柱节的方块 | `VesselBlockEntity.registerColumn(谓词)`；分离度见 `process.Fractionation`，连续塔另见 `process.FractionatingTower` |
-| 新轮胎；转速会漂的动力源（带着的交流发电机频率跟着它） | `engine.Tyres.register(物品, Tyre)`；方块实体实现 `power.Paced` |
+| 新轮胎 | `engine.Tyres.register(物品, Tyre)` |
 | 能当机油的物品；液体油按沸点和热值自动认作汽油、柴油、机油 | 物品标签 `trtr:engine_lubricants`；`process.EngineRules.isFuel / isLubricant / unsuited` |
 | 头顶排气、侧面进气的设备放废气 | `Atmosphere.releaseUp(level, pos, 气体)` |
 | 另一种机车 | 继承 `haulage.Locomotive` |
@@ -183,7 +196,7 @@ public final class BronzeModule {
 - **外观取自设备的实际状态。** 方块实现 `block.Looks.Source`，方块实体在 `setChanged()` 里调用 `Looks.refresh(this)`。液位、冷热、部件装卸和启停等能分档辨认的状态，只在换档时更新方块并通知客户端。精确读数留给仪器。
 - **不用原版的 `lit` 表示“在运转”**：下面的方块带 `lit` 会被上面的设备当成火。
 - **看得出的差别先分档进方块状态，几样东西任意混着的才用方块实体渲染器。** 每样分几档，与朝向、火色一乘就是几千种状态。坩埚里的矿、渣、炭、金属比例连续，金属又各有颜色，陶窑四格各装各的，这两处由服务端算出粗略的图样，变了才发一次。
-- **按玩家要判断的事选画法。** 只需区分启停时，沿用运动模糊或行程残影贴图。要看轴的转向、皮带打滑或风箱行程时，让相应部件随工况运动。客户端按需补间，避免每刻同步整台设备的数据。
+- **按玩家要判断的事选画法。** 只需区分启停时，沿用运动模糊或行程残影贴图。要看轴的快慢、皮带打滑或风箱行程时，让相应部件随工况运动（转动件用 `turning_states` 和 `power.client.ShaftClient`）。客户端按需补间，避免每刻同步整台设备的数据。
 - **持续状态在特效结束后仍要看得见。** 例如火星散尽后还能从柴堆断面辨认炭化程度。见[物体如何表现状态](022-knowledge-and-instruments.md#物体如何表现状态)和[状态反馈的手动验收](032-client-verification.md#状态反馈的手动验收)。
 - **成分决定颜色**的物品，一张灰度的物体加一层不染色的描边，颜色取主要物质。金属块和散料再由成分决定是锭、块、罐还是晶体（`process.ProductForm`）。
 - 旧存档里没有的属性按默认值读入，下一次 `setChanged` 补上，所以新增属性的默认值要取“空、无、停”。

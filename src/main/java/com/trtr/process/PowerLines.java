@@ -1,6 +1,7 @@
 package com.trtr.process;
 
 import com.trtr.chem.Element;
+import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 
 /**
@@ -8,26 +9,30 @@ import com.trtr.chem.Mixture;
  * 电阻、载流量、过载烧断不在这里：和导线方块是同一根线，见 {@link Conductors}。
  */
 public final class PowerLines {
-    /**
-     * 裸绞线，截面都按 70 mm² 一级：每米多重（kg）、多粗（mm）、拉多大力断（kN）。
-     * 硬铜绞线按 BS 125、铝绞线按 IEC 61089 的强度乘截面；钢芯铝线取 BS 215 的 Mink（六股铝包一股钢）。
-     */
+    /** 线的种类：只管叫什么、怎么画。多重、多粗、多结实照金属算，见 {@link Wire}。 */
     public enum Conductor {
-        COPPER(0.62, 10.7, 26.5), ALUMINIUM(0.19, 10.7, 11.0), STEEL_CORED(0.255, 11.0, 21.7), IRON(0.55, 10.7, 28.0);
-
-        final double kgPerMetre, millimetres, breakingKn;
-
-        Conductor(double kgPerMetre, double millimetres, double breakingKn) {
-            this.kgPerMetre = kgPerMetre;
-            this.millimetres = millimetres;
-            this.breakingKn = breakingKn;
-        }
+        COPPER, ALUMINIUM, STEEL_CORED, IRON;
 
         /** 按成分认是哪种线：铝里绞着钢芯的，铁占到一成以上。 */
         public static Conductor of(Mixture metal) {
-            double iron = Conductors.massPercent(metal, Element.FE);
-            if (Conductors.massPercent(metal, Element.AL) >= 50) return iron >= 10 ? STEEL_CORED : ALUMINIUM;
+            double iron = metal.weightPercent(Element.FE);
+            if (metal.weightPercent(Element.AL) >= 50) return iron >= 10 ? STEEL_CORED : ALUMINIUM;
             return iron >= 50 ? IRON : COPPER;
+        }
+    }
+
+    /**
+     * 一卷金属拉成 {@link #METRES_PER_COIL} 米的裸绞线：每米多重（kg）、多粗（mm）、拉多大力断（kN）。全由这卷金属的成分和重量算，
+     * 所以一锭拉出来的线还是一锭重。一锭铜合 9 mm² 的线，风里吹着正好带得动 100 A 上下（{@link Conductors#WIRE_AMPACITY}）。
+     */
+    public record Wire(double kgPerMetre, double millimetres, double breakingKn) {
+        /** 七股绞成一根，外径比同样截面的圆棒大这么多。 */
+        private static final double STRANDING = 1.13;
+
+        public static Wire of(Mixture coil) {
+            double section = MaterialProperties.volumeCm3(coil) / METRES_PER_COIL; // cm³ per metre is mm²
+            return new Wire(coil.totalMass() / 1000 / METRES_PER_COIL, STRANDING * Math.sqrt(4 * section / Math.PI),
+                    MaterialProperties.tensileMPa(coil, true) * section / 1000);
         }
     }
 
@@ -53,8 +58,8 @@ public final class PowerLines {
 
     // ---- 覆冰
 
-    /** 冰最多结这么厚，mm。重冰区的设计冰厚在 20～30 mm。 */
-    public static final double MAX_ICE_MM = 25;
+    /** 冰最多结这么厚，mm：美国电气安全规范（NESC）重冰区的设计冰厚，半英寸。 */
+    public static final double MAX_ICE_MM = 12.7;
     /** 下一整天雪结满。一场雨凇实际要一两天。 */
     public static final double ICE_MM_PER_SECOND = MAX_ICE_MM / 1200;
     /** 电流过了载流量的这个比例，线自己是热的，结不了冰。真的电网也拿大电流融冰。 */
@@ -62,7 +67,7 @@ public final class PowerLines {
     private static final double GRAVITY = 9.81, ICE_DENSITY = 917;
 
     /** 一米线带着冰有多重，N。冰裹成一个圆筒。 */
-    static double weight(Conductor conductor, double iceMm) {
+    static double weight(Wire conductor, double iceMm) {
         double ice = Math.PI * iceMm * (conductor.millimetres + iceMm) * 1e-6 * ICE_DENSITY;
         return (conductor.kgPerMetre + ice) * GRAVITY;
     }
@@ -71,12 +76,12 @@ public final class PowerLines {
      * 裹着这么厚的冰，这种线最多拉多长一档：垂度是 {@link #SAG} 的抛物线，水平张力 = 线重 × 档距 ÷ (8 × 垂度比)，
      * 不许超过拉断力的一半。
      */
-    public static double longestSpan(Conductor conductor, double iceMm) {
+    public static double longestSpan(Wire conductor, double iceMm) {
         return conductor.breakingKn * 1000 / 2 * 8 * SAG / weight(conductor, iceMm);
     }
 
     /** 这一档扛得住多厚的冰，mm；怎样都压不断返回正无穷。 */
-    public static double iceLimit(Conductor conductor, double span) {
+    public static double iceLimit(Wire conductor, double span) {
         if (longestSpan(conductor, MAX_ICE_MM) >= span) return Double.POSITIVE_INFINITY;
         double low = 0, high = MAX_ICE_MM;
         for (int i = 0; i < 24; i++) {
@@ -89,7 +94,7 @@ public final class PowerLines {
 
     /** 看得出的几级冰：0 没有，3 快满了。 */
     public static int iceStep(double iceMm) {
-        return iceMm < 2 ? 0 : iceMm < 8 ? 1 : iceMm < 16 ? 2 : 3;
+        return iceMm < 1 ? 0 : iceMm < 4 ? 1 : iceMm < 8 ? 2 : 3;
     }
 
     // ---- 过载：什么时候断和导线方块同一条规矩（Conductors.heat），这里只管看得出几级热
