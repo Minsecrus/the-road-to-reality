@@ -128,7 +128,7 @@ public final class HaulageEvents {
         double metres = player.onGround() ? player.getKnownMovement().horizontalDistance() * BARROW_TICKS : 0;
         if (metres < 0.05) return;
         player.causeFoodExhaustion(Muscle.exhaustion(HaulageRules.barrowJoules(rolling, kg) * metres, Muscle.Limb.LEGS));
-        if (pace < LABOURED) player.displayClientMessage(Component.translatable("message.trtr.barrow_heavy", Math.round(kg)), true);
+        if (pace < LABOURED && player.tickCount % (6 * BARROW_TICKS) == 0) player.displayClientMessage(Component.translatable("message.trtr.barrow_heavy", Math.round(kg)), true);
     }
 
     private static void slow(AttributeInstance speed, ResourceLocation why, double amount) {

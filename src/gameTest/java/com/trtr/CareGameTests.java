@@ -94,8 +94,8 @@ public class CareGameTests {
         player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
     }
 
-    /** 按 due() 说的做：要什么给什么，一步接一步，直到它说好了。返回做了哪几步。 */
-    private static List<String> mend(GameTestHelper helper, ServerPlayer hands, MechanicalBlockEntity machine, ItemStack shells) {
+    /** 按 due() 说的做：要什么给什么，一步接一步，直到它说好了。换下来的收在 tray 里。返回做了哪几步。 */
+    private static List<String> mend(GameTestHelper helper, ServerPlayer hands, MechanicalBlockEntity machine, ItemStack shells, List<ItemStack> tray) {
         List<String> done = new ArrayList<>();
         for (Serviced.Repair due = Serviced.due(machine); due != null && done.size() < 8; due = Serviced.due(machine)) {
             ItemStack file = new ItemStack(ToolKind.FILE.tool()), grease = new ItemStack(LifeModule.TALLOW.get());
@@ -103,7 +103,10 @@ public class CareGameTests {
             helper.assertTrue(due.count() == 0 || due.part().test(part), "It asks for something it can take: " + due.job().getString() + " with " + part);
             if (due.first() == Serviced.First.STOP) machine.spin(0, 0);
             hands.setItemInHand(InteractionHand.MAIN_HAND, part);
-            helper.assertTrue(due.work().by(hands), "The work gets done: " + due.sign().getString() + ", " + due.job().getString());
+            boolean worked = due.work().by(hands);
+            hands.getInventory().items.stream().filter(stack -> !stack.isEmpty() && !stack.is(file.getItem())).map(ItemStack::copy).forEach(tray::add);
+            hands.getInventory().clearContent();
+            helper.assertTrue(worked, "The work gets done: " + due.sign().getString() + ", " + due.job().getString());
             done.add(due.job().getString());
         }
         return done;
@@ -191,7 +194,8 @@ public class CareGameTests {
         helper.assertTrue(Serviced.due(engine) == null, "Nothing is due on a new engine");
         click(helper, player, at, new ItemStack(ToolKind.HAMMER.tool()));
         engine.refit(new Fits.Bearing(new Fits.Running(Fits.WORN_OUT, 0), 0, 1, 293)); // the bare frame has had its day
-        List<String> steps = mend(helper, player, engine, brass.copy());
+        List<ItemStack> tray = new ArrayList<>();
+        List<String> steps = mend(helper, player, engine, brass.copy(), new ArrayList<>());
         helper.assertTrue(steps.size() == 2 && Serviced.due(engine) == null && Assembly.parts(engine).stream().anyMatch(part -> part.is(bush)), "A brass, trued, and oiled: " + steps);
         double weight = 0;
         for (ItemStack part : Assembly.parts(engine)) weight += Weights.kg(part);
@@ -215,7 +219,7 @@ public class CareGameTests {
         helper.assertTrue(Math.abs(next.heard().level(Vibration.Sound.KNOCK) - engine.vibration().level(Vibration.Sound.KNOCK) / 2) < 0.05, "Next door it sounds half as loud: " + next.heard().total());
         helper.assertTrue(next.vibration().level(Vibration.Sound.KNOCK) == 0 && engine.heard().level(Vibration.Sound.KNOCK) > next.heard().level(Vibration.Sound.KNOCK), "so the loudest is the one to open");
 
-        steps = mend(helper, player, engine, brass.copy());
+        steps = mend(helper, player, engine, brass.copy(), tray);
         helper.assertTrue(steps.size() == 3 && Serviced.due(engine) == null, "Oil, a brass, oil again: " + steps);
         double second = engine.bearing().fit().play();
         helper.assertTrue(second > first + 20, "The same brass is slacker now, for the shaft has worn: " + first + " and " + second);
@@ -232,7 +236,7 @@ public class CareGameTests {
         helper.assertTrue(Parts.size(worn).spare() < -20, "The shaft comes out thin: " + Parts.size(worn));
         double metal = -Weights.kg(brass); // one brass more went in than it was first weighed with
         for (ItemStack stack : apart) if (Parts.feature(stack) != null || stack.is(ForgeModule.IRON_SCRAP.get()) || stack.is(TRTRItems.CRUDE_COPPER.get())) metal += Weights.kg(stack);
-        for (ItemStack stack : player.getInventory().items) if (stack.is(bush) || stack.is(ForgeModule.IRON_SCRAP.get()) || stack.is(TRTRItems.CRUDE_COPPER.get())) metal += Weights.kg(stack);
+        for (ItemStack stack : tray) if (stack.is(bush) || stack.is(ForgeModule.IRON_SCRAP.get()) || stack.is(TRTRItems.CRUDE_COPPER.get())) metal += Weights.kg(stack);
         helper.assertTrue(Math.abs(metal - weight) < 2e-3, "Parts and filings weigh what went in: " + metal + " of " + weight);
 
         // Ground true it is thinner still: a standard brass is slack on it, one left full and filed is not. So one tells a rebuilt engine from a new one.
