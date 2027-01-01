@@ -53,9 +53,15 @@ public final class Senses {
         Gauge gauge = InstrumentItem.gaugeOf(instrument);
         ItemStack held = viewer == null || gauge == null ? ItemStack.EMPTY : InstrumentItem.carried(viewer, instrument);
         if (held.isEmpty()) return null;
-        Gauge.Reading reading = InstrumentItem.gauge(instrument, held).read(truth, InstrumentItem.zero(held),
-                viewer.level().isClientSide() ? 0 : viewer.getRandom().nextGaussian()); // a tooltip is drawn anew every frame: no shaking there
+        Gauge.Reading reading = InstrumentItem.gauge(instrument, held).read(truth, InstrumentItem.zero(held), steady(viewer));
         return reading.state() == Gauge.State.READS ? reading : null;
+    }
+
+    /** 盯着看的人一秒抄一个数：界面几刻问一遍，同一秒里指针不乱跳。客户端每帧重画的提示框里干脆不动。 */
+    private static double steady(Player viewer) {
+        if (viewer.level().isClientSide()) return 0;
+        long second = viewer.level().getGameTime() / 20;
+        return net.minecraft.util.RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(second * 31 + viewer.getId())).nextGaussian();
     }
 
     // ---- 冷热
@@ -74,13 +80,24 @@ public final class Senses {
         Component word = heatWord(kelvin);
         Player viewer = viewer(level, pos);
         if (viewer == null) return word;
+        Describing.FireReading reading = fire(viewer, kelvin);
+        return switch (reading.kind()) {
+            case EXACT -> Component.translatable("fire.trtr.exact", word, reading.lowK());
+            case RANGE -> Component.translatable("fire.trtr.range", word, reading.lowK(), reading.highK());
+            case COLOUR -> word;
+        };
+    }
+
+    /** 这个人手边的仪器此刻读得出几度：温度计、高温计给一个数，火色卡给一段，都没有就只有火色。 */
+    public static Describing.FireReading fire(Player viewer, double kelvin) {
         for (Instrument instrument : new Instrument[] {Instrument.MERCURY_THERMOMETER, Instrument.PYROMETER}) {
             Gauge.Reading reading = read(viewer, instrument, kelvin);
-            if (reading != null) return Component.translatable("fire.trtr.exact", word, Gauge.write(reading.value(), reading.step()));
+            if (reading == null) continue;
+            int value = (int) Math.round(reading.value());
+            return new Describing.FireReading(Describing.FireKind.EXACT, value, value);
         }
-        Describing.FireReading card = Describing.fire(kelvin, Descriptor.instruments(viewer).contains(Instrument.FIRE_COLOUR_CARD)
+        return Describing.fire(kelvin, Descriptor.instruments(viewer).contains(Instrument.FIRE_COLOUR_CARD)
                 ? java.util.Set.of(Instrument.FIRE_COLOUR_CARD) : java.util.Set.of());
-        return card.kind() == Describing.FireKind.RANGE ? Component.translatable("fire.trtr.range", word, card.lowK(), card.highK()) : word;
     }
 
     // ---- 酸碱
