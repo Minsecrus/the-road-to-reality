@@ -45,10 +45,16 @@ import com.trtr.process.Rolling;
 import com.trtr.process.SteamRules;
 import com.trtr.process.Steelmaking;
 import com.trtr.process.geo.OreType;
+import com.trtr.scene.BlastMenu;
+import com.trtr.scene.BlastState;
+import com.trtr.scene.BoilerMenu;
+import com.trtr.scene.SceneMenu;
+import com.trtr.scene.ScenePayloads;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -670,6 +676,114 @@ public class IronworksGameTests {
         state.extinguish();
         helper.setBlock(boilerPos, Blocks.AIR);
         clearAbove(helper);
+        helper.succeed();
+    }
+
+    // ---- the screens
+
+    private static void touch(ServerPlayer player, int part, int button, ItemStack carried) {
+        SceneMenu menu = (SceneMenu) player.containerMenu;
+        menu.setCarried(carried);
+        ScenePayloads.Act act = new ScenePayloads.Act(menu.containerId, part, button, false, 0, new byte[0]);
+        if (menu instanceof BlastMenu blast) blast.act(player, act); else ((BoilerMenu) menu).act(player, act);
+        menu.broadcastChanges();
+    }
+
+    private static void shiftClick(ServerPlayer player, int inventorySlot) {
+        player.containerMenu.quickMoveStack(player, inventorySlot < 9 ? SceneMenu.ROWS + inventorySlot : inventorySlot - 9);
+        player.containerMenu.broadcastChanges();
+    }
+
+    /** The bell takes what the top batch lacks, no more; the iron that runs is the iron foretold; tap hole and notch work from the picture. */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void theBlastFurnaceIsWorkedFromItsScreen(GameTestHelper helper) {
+        clearAbove(helper);
+        BlastFurnaceBlockEntity furnace = blastFurnace(helper);
+        ServerPlayer player = TestPlayers.survivor(helper, "blast-screen");
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(CORE.offset(0, 1, -3))));
+        helper.assertTrue(furnace.open(player) && player.containerMenu instanceof BlastMenu, "An empty hand opens the furnace");
+        BlastMenu menu = (BlastMenu) player.containerMenu;
+        var coking = Compositions.of(new ItemStack(IronworksModule.COKE.get()));
+        var stone = Compositions.of(new ItemStack(LimeModule.LIMESTONE_ITEM.get()));
+        ItemStack coke = new ItemStack(IronworksModule.COKE.get(), 6);
+        touch(player, BlastMenu.COLUMN, 0, coke);
+        helper.assertTrue(coke.isEmpty() && furnace.column().size() == 1, "The left button sends the whole stack down the bell");
+        player.getInventory().setItem(10, new ItemStack(IronworksModule.COKE.get(), 64));
+        player.getInventory().setItem(11, new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 16));
+        helper.assertTrue(menu.blast().trial(furnace.hearth(), coking, stone).bed() > 0, "Six pieces make no bed");
+        shiftClick(player, 10);
+        helper.assertTrue(menu.blast().trial(furnace.hearth(), coking, stone).bed() == 0 && player.getInventory().getItem(10).getCount() > 30, "A shift click makes the bed up, and no more");
+        touch(player, BlastMenu.COLUMN, 0, new ItemStack(IronworksModule.COKE.get(), 10));
+        touch(player, BlastMenu.COLUMN, 1, GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM).copyWithCount(3));
+        helper.assertTrue(menu.getCarried().getCount() == 2, "The right button sends one");
+        touch(player, BlastMenu.COLUMN, 0, menu.getCarried());
+        menu.setCarried(ItemStack.EMPTY);
+        com.trtr.process.BlastTrial.Plan lacking = menu.blast().trial(furnace.hearth(), coking, stone);
+        helper.assertTrue(lacking.coke() > 0 && lacking.flux() > 0, "Three lumps of ore want coke and stone: " + lacking);
+        player.getInventory().setItem(10, new ItemStack(IronworksModule.COKE.get(), 64));
+        com.trtr.process.BlastTrial.Plan plan = lacking;
+        for (int guard = 0; guard < 6 && plan.coke() + plan.flux() > 0; guard++) {
+            shiftClick(player, 10);
+            shiftClick(player, 11);
+            plan = menu.blast().trial(furnace.hearth(), coking, stone);
+        }
+        int used = 64 - player.getInventory().getItem(10).getCount();
+        plan = BlastState.read(menu.blast().write(helper.getLevel().registryAccess()), helper.getLevel().registryAccess()).trial(furnace.hearth(), coking, stone);
+        helper.assertTrue(plan.coke() == 0 && plan.flux() == 0 && plan.top() == BlastFurnaceRules.State.RUNNING && used <= lacking.coke() + 3,
+                "A shift click on each makes the batch right without waste: " + used + " coke, " + plan);
+
+        player.getInventory().setItem(12, new ItemStack(Items.TORCH));
+        touch(player, BlastMenu.TAP, 0, ItemStack.EMPTY);
+        touch(player, BlastMenu.HEARTH, 0, ItemStack.EMPTY);
+        helper.assertTrue(furnace.isLit(), "Lit from the picture");
+        for (int second = 0; second < 1500 && !furnace.column().isEmpty(); second++) {
+            furnace.blast(1, 293);
+            furnace.stepSecond();
+        }
+        helper.assertTrue(Math.abs(furnace.hearthIronMol() - plan.ironMol()) < 0.02 * plan.ironMol(), "The iron foretold: " + furnace.hearthIronMol() + ", " + plan.ironMol());
+        helper.setBlock(TAP.north().below(), IronworksModule.SAND_BED.get());
+        double held = furnace.hearthIronMol();
+        touch(player, BlastMenu.TAP, 0, ItemStack.EMPTY);
+        helper.assertTrue(furnace.hearthIronMol() < held - 9, "It runs out at the tap hole");
+        touch(player, BlastMenu.NOTCH, 0, ItemStack.EMPTY);
+        helper.assertTrue(furnace.slagPieces() == 0, "and the slag at the notch");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    /** Pails are emptied, not copied; the fittings go on where they belong; the coal put in by a shift click outlasts the water. */
+    @GameTest(template = "empty")
+    public static void theBoilerIsWorkedFromItsScreen(GameTestHelper helper) {
+        BlockPos at = new BlockPos(3, 1, 3);
+        helper.setBlock(at, IronworksModule.COPPER_BOILER.get());
+        BoilerBlockEntity boiler = helper.getBlockEntity(at);
+        ServerPlayer player = TestPlayers.survivor(helper, "boiler-screen");
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(at.north(2))));
+        boiler.useEmpty(player);
+        helper.assertTrue(player.containerMenu instanceof BoilerMenu, "An empty hand opens the boiler");
+        player.getInventory().setItem(10, new ItemStack(Items.WATER_BUCKET));
+        player.getInventory().setItem(11, new ItemStack(IronworksModule.SAFETY_VALVE.get()));
+        player.getInventory().setItem(13, new ItemStack(Items.TORCH));
+        shiftClick(player, 10);
+        touch(player, BoilerMenu.WATER, 0, new ItemStack(Items.WATER_BUCKET));
+        helper.assertTrue(Math.abs(boiler.boiler().waterMb() - 2000) < 1e-6, "Two pails of water: " + boiler.boiler().waterMb());
+        helper.assertTrue(player.getInventory().countItem(Items.WATER_BUCKET) == 0 && player.containerMenu.getCarried().isEmpty()
+                && player.getInventory().countItem(Items.BUCKET) == 2, "and two empty pails back: " + player.getInventory().countItem(Items.BUCKET));
+        touch(player, BoilerMenu.WATER, 0, new ItemStack(IronworksModule.WATER_GAUGE.get()));
+        helper.assertTrue(!boiler.hasWaterGauge(), "A gauge does not go in at the manhole");
+        touch(player, BoilerMenu.GLASS, 0, player.containerMenu.getCarried());
+        shiftClick(player, 11);
+        helper.assertTrue(boiler.hasWaterGauge() && boiler.boiler().safetyValve() && player.containerMenu.getCarried().isEmpty(), "Gauge and valve are fitted");
+        player.getInventory().setItem(12, new ItemStack(com.trtr.multiblock.FurnaceBlockEntity.itemOf(FurnaceFuel.COAL), 64));
+        shiftClick(player, 12);
+        int laid = 64 - player.getInventory().getItem(12).getCount();
+        helper.assertTrue(laid > 0 && laid < 64, "Coal by the trial, not the whole stack: " + laid);
+        touch(player, BoilerMenu.GRATE, 0, ItemStack.EMPTY);
+        helper.assertTrue(boiler.boiler().lit(), "Lit with the torch that is carried");
+        for (int second = 0; second < 120; second++) boiler.stepSecond();
+        com.trtr.process.BoilerTrial.Plan plan = com.trtr.process.BoilerTrial.plan(boiler.boiler(), 293, false, true);
+        helper.assertTrue(plan.failure() == SteamRules.Failure.NONE && plan.steam() == 0, "Steam up, and it is safe: " + plan);
+        player.closeContainer();
         helper.succeed();
     }
 }

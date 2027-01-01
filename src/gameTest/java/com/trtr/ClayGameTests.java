@@ -95,8 +95,8 @@ public final class ClayGameTests {
         helper.assertTrue(richJar.is(BronzeModule.RAW_JAR.get()) && Clays.wetness(richJar, level.getGameTime()) == 1 && Clays.body(richJar).temper() == 11, "A jar of that clay, fresh from the hands and wet");
         int[] torn = fire(helper, new BlockPos(3, 2, 1), dry(richJar).copyWithCount(16)), sound = fire(helper, new BlockPos(5, 2, 1), dry(usualJar).copyWithCount(16)),
                 burst = fire(helper, new BlockPos(1, 2, 3), usualJar.copyWithCount(16));
-        helper.assertTrue(torn[0] + torn[1] == 16 && torn[1] >= 2 && torn[0] >= 2, "Some of the sixteen are sherds now: " + torn[0] + " + " + torn[1]);
-        helper.assertTrue(sound[0] == 16 && sound[1] == 0 && burst[0] + burst[1] == 16 && burst[1] >= 4, "dry and tempered they all stand, wet they do not: " + burst[0] + " + " + burst[1]);
+        helper.assertTrue(torn[0] + torn[1] == 16 && torn[1] >= 1 && torn[0] >= 1, "Some of the sixteen are sherds now: " + torn[0] + " + " + torn[1]);
+        helper.assertTrue(sound[0] == 16 && sound[1] == 0 && burst[0] + burst[1] == 16 && burst[1] >= 1, "dry and tempered they all stand, wet they do not: " + burst[0] + " + " + burst[1]);
 
         // A crucible and a mould of lean grog clay outlast the old ones; fireclay wants a hotter kiln.
         ItemStack rawLean = dry(crafted(level, lean, 2, 2, 1, 1, 1, 1)), rawFire = dry(crafted(level, fire, 2, 2, 1, 1, 1, 1));

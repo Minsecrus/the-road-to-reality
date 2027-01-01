@@ -346,7 +346,7 @@ public final class Store {
     }
 
     /** 拿得到的每一格，连同在哪只箱子里。 */
-    List<Free> shelves() {
+    public List<Free> shelves() {
         return free();
     }
 

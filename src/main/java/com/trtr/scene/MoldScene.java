@@ -34,7 +34,7 @@ public final class MoldScene {
         c.glow(164, 50, 104, 0xffbd6b, .13);
     }
 
-    private static void room(SceneCanvas c) {
+    static void room(SceneCanvas c) {
         c.push();
         c.translate(-8, -8);
         SceneArt.workshop(c);
@@ -60,7 +60,7 @@ public final class MoldScene {
         }
     }
 
-    private static void table(SceneCanvas c) {
+    static void table(SceneCanvas c) {
         SceneArt.panel(c, 68, 8, 194, 136, TIMBER);
         for (int i = 0; i < 3; i++) {
             c.rect(72, 12 + i * 43, 186, 42, 0xa3653c);
@@ -142,7 +142,7 @@ public final class MoldScene {
         }
     }
 
-    private static void tray(SceneCanvas c, int y, int h, boolean held) {
+    static void tray(SceneCanvas c, int y, int h, boolean held) {
         SceneArt.face(c, 268, y, 62, h, held ? BRASS : TIMBER);
         c.rect(271, y + 3, 56, h - 7, held ? 0x956840 : 0x573628);
     }

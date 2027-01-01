@@ -105,12 +105,12 @@
     "trtr:watch_drum",
     "trtr:storage_shelf",
     "trtr:tote",
+    "trtr:town_board",
+    "trtr:works_board",
     "trtr:weir",
     "trtr:token_post",
     "trtr:yard_board",
     "trtr:repair_board",
-    "trtr:derrick_crane",
-    "trtr:town_board",
-    "trtr:works_board"
+    "trtr:derrick_crane"
   ]
 }
