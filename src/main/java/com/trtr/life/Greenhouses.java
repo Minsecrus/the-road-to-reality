@@ -2,9 +2,7 @@ package com.trtr.life;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,13 +41,22 @@ public final class Greenhouses {
     /** 透光的围护：玻璃、玻璃板、大棚膜。 */
     public static final TagKey<Block> GLAZING = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "greenhouse/glazing"));
     private static final int SURVEY_TICKS = 200;
+    /**
+     * 一间屋子至多量这么多格（四十格见方、四十格高），为了一次洪泛不卡住服务器。比这大的屋子算敞着的；
+     * 真的温室一栋也就几千平方米，够用。
+     */
+    public static final int ROOM_LIMIT = 1 << 16;
 
     /** 一间量过的屋子。 */
-    private record Room(LongOpenHashSet cells, House house, List<BlockPos> pipes, BlockPos seed, long surveyed) {
+    private record Room(LongOpenHashSet cells, House house, List<BlockPos> pipes, long surveyed) {
         double heating(ServerLevel level) {
             double watts = 0;
             for (BlockPos pipe : pipes) if (level.isLoaded(pipe) && level.getBlockEntity(pipe) instanceof HeatingPipe.Entity entity) watts += entity.watts();
             return watts;
+        }
+
+        boolean glazed() {
+            return house.sunlit() > 0;
         }
     }
 
@@ -58,6 +65,8 @@ public final class Greenhouses {
         /** 问过、不在哪间屋子里的地方，到几时再问。 */
         final Long2LongOpenHashMap outdoors = new Long2LongOpenHashMap();
         final Set<BlockPos> pipes = new HashSet<>();
+        /** 散热管挨着的屋子量到了几时：有管子的屋子不必等人问，顶上没有玻璃也是暖房。 */
+        long pipedAt = Long.MIN_VALUE;
         long swept;
     }
 
@@ -81,7 +90,7 @@ public final class Greenhouses {
             public double humidity(ServerLevel level, BlockPos pos, double outside) {
                 Room room = room(level, pos);
                 // Leaves breathe the water out: a heated cellar without a plant in the sun stays as dry as it is.
-                return room == null || room.house().sunlit() <= 0 ? outside : room.house().humidity(outside);
+                return room == null || !room.glazed() ? outside : room.house().humidity(outside);
             }
         });
     }
@@ -89,18 +98,30 @@ public final class Greenhouses {
     static void join(ServerLevel level, BlockPos pipe) {
         Known known = known(level);
         known.pipes.add(pipe.immutable());
-        known.outdoors.clear();
-        known.rooms.clear();
+        forget(known);
     }
 
     static void leave(ServerLevel level, BlockPos pipe) {
         Known known = known(level);
         known.pipes.remove(pipe);
-        known.rooms.clear();
+        forget(known);
     }
 
-    /** pos 所在的玻璃房或暖房；不在里面返回 null。露天的、没有玻璃也没有散热管的屋子，看一眼天光就知道不是。 */
+    /** 屋子改过了（测试、展览里一下子砌好、开了天窗）：马上重新量，不等十秒。 */
+    public static void changed(ServerLevel level) {
+        forget(known(level));
+    }
+
+    private static void forget(Known known) {
+        known.outdoors.clear();
+        known.rooms.clear();
+        known.pipedAt = Long.MIN_VALUE;
+    }
+
+    /** pos 所在的玻璃房或暖房；不在里面返回 null。 */
     private static Room room(ServerLevel level, BlockPos pos) {
+        // Only the server thread may walk the world; anything asking from elsewhere gets the open air.
+        if (!level.getServer().isSameThread()) return null;
         BlockPos cell = Atmosphere.passable(level, pos) ? pos : pos.above();
         long now = level.getGameTime();
         Known known = known(level);
@@ -109,31 +130,54 @@ public final class Greenhouses {
             known.outdoors.long2LongEntrySet().removeIf(entry -> entry.getLongValue() <= now);
             known.swept = now;
         }
-        for (Iterator<Room> rooms = known.rooms.iterator(); rooms.hasNext();) {
-            Room room = rooms.next();
-            if (now >= room.surveyed() + SURVEY_TICKS) rooms.remove();
-            else if (room.cells().contains(cell.asLong())) return room;
+        if (now >= known.pipedAt + SURVEY_TICKS && !known.pipes.isEmpty()) {
+            known.pipedAt = now;
+            for (BlockPos pipe : List.copyOf(known.pipes)) {
+                if (!level.isLoaded(pipe)) continue;
+                for (Direction side : Direction.values()) {
+                    BlockPos next = pipe.relative(side);
+                    if (level.isLoaded(next) && Atmosphere.passable(level, next) && find(known, next) == null) surveyFrom(level, known, next);
+                }
+            }
         }
+        Room found = find(known, cell);
+        if (found != null) return found;
         if (known.outdoors.get(cell.asLong()) > now) return null;
-        Room found = underGlass(level, cell) || piped(known, cell) ? survey(level, cell) : null;
-        if (found == null) known.outdoors.put(cell.asLong(), now + SURVEY_TICKS);
-        else known.rooms.add(found);
+        return underGlass(level, cell) ? surveyFrom(level, known, cell) : remember(known, cell, now);
+    }
+
+    private static Room find(Known known, BlockPos cell) {
+        for (Room room : known.rooms) if (room.cells().contains(cell.asLong())) return room;
+        return null;
+    }
+
+    private static Room remember(Known known, BlockPos cell, long now) {
+        known.outdoors.put(cell.asLong(), now + SURVEY_TICKS);
+        return null;
+    }
+
+    private static Room surveyFrom(ServerLevel level, Known known, BlockPos seed) {
+        LongOpenHashSet visited = new LongOpenHashSet();
+        Room found = survey(level, seed, visited);
+        long until = level.getGameTime() + SURVEY_TICKS;
+        if (found != null) known.rooms.add(found);
+        else for (long cell : visited) known.outdoors.put(cell, until); // the whole open space it ran through, not just where it started
         return found;
     }
 
-    /** 头上有遮挡，天光却几乎没少：顶是透明的。 */
+    /** 往上数，头顶第一块挡路的是玻璃或大棚膜。 */
     private static boolean underGlass(ServerLevel level, BlockPos cell) {
-        return level.getBrightness(LightLayer.SKY, cell) >= 12 && level.getHeight(Heightmap.Types.MOTION_BLOCKING, cell.getX(), cell.getZ()) > cell.getY() + 1;
-    }
-
-    private static boolean piped(Known known, BlockPos cell) {
-        for (BlockPos pipe : known.pipes) if (pipe.closerThan(cell, 48)) return true;
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, cell.getX(), cell.getZ());
+        BlockPos.MutableBlockPos at = cell.mutable();
+        for (int y = cell.getY() + 1; y <= top; y++) {
+            at.setY(y);
+            if (!Atmosphere.passable(level, at)) return level.getBlockState(at).is(GLAZING);
+        }
         return false;
     }
 
-    /** 从 seed 洪泛出这间屋子，顺便数围护；围不住、既没有太阳也没有散热管的返回 null。 */
-    private static Room survey(ServerLevel level, BlockPos seed) {
-        LongOpenHashSet cells = new LongOpenHashSet();
+    /** 从 seed 洪泛出这间屋子，顺便数围护；围不住、既没有太阳也没有散热管的返回 null。visited 里留下走过的格子。 */
+    private static Room survey(ServerLevel level, BlockPos seed, LongOpenHashSet cells) {
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         if (!Atmosphere.passable(level, seed)) return null;
         cells.add(seed.asLong());
@@ -147,16 +191,17 @@ public final class Greenhouses {
                 if (cells.contains(next.asLong())) continue;
                 if (level.isOutsideBuildHeight(next) || !level.isLoaded(next)) return null;
                 if (!Atmosphere.passable(level, next)) continue;
-                if (cells.size() >= ColdRooms.ROOM_LIMIT) return null;
+                if (cells.size() >= ROOM_LIMIT) return null;
                 cells.add(next.asLong());
                 queue.add(next);
             }
         }
-        double single = 0, doubled = 0, plain = 0, insulated = 0;
+        double single = 0, doubled = 0, plain = 0, insulated = 0, sunlit = 0;
         Set<BlockPos> vents = new HashSet<>(), pipes = new HashSet<>();
-        Map<Long, BlockPos> tops = new HashMap<>();
         for (BlockPos cell : inside) {
-            tops.merge(BlockPos.asLong(cell.getX(), 0, cell.getZ()), cell, (a, b) -> a.getY() > b.getY() ? a : b);
+            BlockPos roof = cell.above();
+            // The ground under a glass roof with nothing opaque over it: the sun comes in here.
+            if (!cells.contains(roof.asLong()) && level.getBlockState(roof).is(GLAZING) && level.getBrightness(LightLayer.SKY, cell) >= 14) sunlit++;
             for (Direction side : Direction.values()) {
                 BlockPos wall = cell.relative(side);
                 if (cells.contains(wall.asLong())) continue;
@@ -172,10 +217,8 @@ public final class Greenhouses {
                 else if (side != Direction.DOWN && !state.is(BlockTags.DIRT) && !state.is(Blocks.FARMLAND)) plain++; // the ground keeps what it is given
             }
         }
-        double sunlit = tops.values().stream().filter(top -> level.getBrightness(LightLayer.SKY, top) == 15).count();
-        if (single + doubled <= 0) sunlit = 0;
         if (sunlit <= 0 && pipes.isEmpty()) return null;
-        return new Room(cells, House.of(cells.size(), sunlit, single, doubled, plain, insulated, vents.size()), List.copyOf(pipes), seed.immutable(), level.getGameTime());
+        return new Room(cells, House.of(cells.size(), sunlit, single, doubled, plain, insulated, vents.size()), List.copyOf(pipes), level.getGameTime());
     }
 
     // ---- 庄稼问的
@@ -183,14 +226,14 @@ public final class Greenhouses {
     /** pos 在玻璃房里。 */
     public static boolean inside(ServerLevel level, BlockPos pos) {
         Room room = room(level, pos);
-        return room != null && room.house().sunlit() > 0;
+        return room != null && room.glazed();
     }
 
     /** 这会儿的冷热和二氧化碳让它长到几成；露天的只看热不热。 */
     static double paceFactor(ServerLevel level, BlockPos crop) {
         double heat = Glasshouse.heatFactor(Atmosphere.ambientK(level, crop));
         Room room = room(level, crop);
-        if (room == null || room.house().sunlit() <= 0) return heat;
+        if (room == null || !room.glazed()) return heat;
         House house = room.house();
         double closed = house.lossWPerK() / (house.lossWPerK() + house.vents() * Glasshouse.VENT_W_PER_K);
         return heat * Glasshouse.carbonFactor(closed, Atmosphere.concentration(level, crop, TRTRSubstances.CARBON_DIOXIDE));
@@ -199,8 +242,10 @@ public final class Greenhouses {
     /** 正午最热的时候热不热得过头；叶子的样子按它说。 */
     static double noonFactor(ServerLevel level, BlockPos crop) {
         Room room = room(level, crop);
-        if (room == null) return 1;
-        double noon = Atmosphere.naturalK(level, crop) + room.house().warmerK(Glasshouse.NOON_SUN, room.heating(level));
+        if (room == null || !room.glazed()) return 1;
+        // At night the open air is colder than it will be at noon; the mean is the lower bound of the afternoon.
+        double outside = Math.max(Atmosphere.naturalK(level, crop), Atmosphere.meanK(level, crop));
+        double noon = outside + room.house().warmerK(Glasshouse.NOON_SUN, room.heating(level));
         return Glasshouse.heatFactor(noon);
     }
 

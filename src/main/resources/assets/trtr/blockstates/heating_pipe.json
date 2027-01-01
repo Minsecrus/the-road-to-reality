@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=x,hot=false": {
+      "model": "trtr:block/heating_pipe",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,hot=true": {
+      "model": "trtr:block/heating_pipe",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,hot=false": {
+      "model": "trtr:block/heating_pipe"
+    },
+    "axis=y,hot=true": {
+      "model": "trtr:block/heating_pipe"
+    },
+    "axis=z,hot=false": {
+      "model": "trtr:block/heating_pipe",
+      "x": 90
+    },
+    "axis=z,hot=true": {
+      "model": "trtr:block/heating_pipe",
+      "x": 90
+    }
+  }
+}
