@@ -292,6 +292,7 @@ BY_HAND = {
     'rice': '在河边、沼泽和丛林打草，偶尔得到；种在水田里收更多', 'millet': '打草偶尔得到；种下收更多', 'rapeseed': '打草偶尔得到；种下收更多',
     'sesame': '打草偶尔得到；种下收更多', 'sugar_beet': '打草偶尔得到；种下收更多',
     'manure': '{manure_pen}里养着牲口，每天攒一些', 'river_mud': '拿{digging_stick}对着水下的泥底右键', 'thomas_phosphate': '{basic_converter}吹高磷生铁倒出的渣',
+    'scraped_hide': '{hide}搭在{scraping_beam}上用{flint_knife}刮净，也可以一手拿皮一手拿刀',
     'limed_hide': '刮净的皮在石灰水的{tanning_pit}里泡三天', 'delimed_hide': '{limed_hide}在清水的{tanning_pit}里过一下',
     'tawed_leather': '脱灰皮在加了{alum}和{salt}的{tanning_pit}里泡一天', 'thread': '拿纤维和{spindle}纺，或用{spinning_wheel}', 'cloth': '{hand_loom}上织',
     'tallow': '{raw_fat}放进不加水的{clay_pot}里熬', 'plant_oil': '油料放进{oil_press}榨',

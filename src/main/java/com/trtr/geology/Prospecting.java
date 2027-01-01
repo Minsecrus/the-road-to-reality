@@ -133,11 +133,6 @@ public final class Prospecting {
         return isSample(stack) ? Optional.ofNullable(Assay.identify(Compositions.of(stack))) : Optional.empty();
     }
 
-    /** 石锤能直接敲碎、而 M2 的石锤还不认识的矿块。 */
-    public static boolean isNewCrushable(ItemStack stack) {
-        return stack.is(GeologyModule.ORE_CHUNK.get()) || stack.is(Items.RAW_IRON) || stack.is(Items.RAW_GOLD);
-    }
-
     /** radius 格内最近的磁铁矿方块；没有返回空。只看已加载的区块，客户端也能调用。 */
     public static Optional<BlockPos> nearestMagnetite(Level level, BlockPos origin, int radius) {
         Block magnetite = GeologyModule.ORES.get(OreType.MAGNETITE).get();

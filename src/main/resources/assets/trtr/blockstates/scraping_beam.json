@@ -1,0 +1,351 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "hide": "1|3|5|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "hide": "2|4|6"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "hide": "1|2|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "hide": "3|4|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "hide": "1|2|3|4"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "hide": "5|6|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "waiting": "true"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_waiting"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "scraped": "true"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_scraped"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "hide": "1|3|5|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "hide": "2|4|6"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "hide": "1|2|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "hide": "3|4|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "hide": "1|2|3|4"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "hide": "5|6|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "waiting": "true"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_waiting",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "scraped": "true"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_scraped",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "hide": "1|3|5|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "hide": "2|4|6"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "hide": "1|2|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "hide": "3|4|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "hide": "1|2|3|4"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "hide": "5|6|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "waiting": "true"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_waiting",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "scraped": "true"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_scraped",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "hide": "1|3|5|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "hide": "2|4|6"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "hide": "1|2|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "hide": "3|4|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "hide": "1|2|3|4"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_raw_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "hide": "5|6|7"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_clean_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "waiting": "true"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_waiting",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "scraped": "true"
+      },
+      "apply": {
+        "model": "trtr:block/scraping_beam_scraped",
+        "y": 270
+      }
+    }
+  ]
+}
