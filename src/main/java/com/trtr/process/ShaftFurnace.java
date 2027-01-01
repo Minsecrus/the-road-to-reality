@@ -526,6 +526,11 @@ public final class ShaftFurnace {
         return descents;
     }
 
+    /** 最底一层烧掉了几成，也就是整根料柱往下坐了几成层高。 */
+    public double fallen() {
+        return Math.min(1, progress / descentPieces());
+    }
+
     /** 最底一层烧到哪了，按一只风箱的风折成秒。 */
     public int progress() {
         return (int) (progress * BloomeryRules.DESCENT_SECONDS);

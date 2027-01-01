@@ -1,0 +1,19 @@
+package com.trtr.scene.client;
+
+import com.trtr.TRTR;
+import com.trtr.scene.ShaftModule;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+/** 竖炉和锅炉的界面登记。 */
+@EventBusSubscriber(modid = TRTR.MODID, value = Dist.CLIENT)
+public final class ShaftClient {
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ShaftModule.BLOOMERY.get(), BloomeryScreen::new);
+    }
+
+    private ShaftClient() {}
+}
