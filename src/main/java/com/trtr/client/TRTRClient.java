@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public final class TRTRClient {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(TRTRMenus.KNAPPING.get(), KnappingScreen::new);
+        event.register(TRTRMenus.KNAPPING.get(), com.trtr.scene.client.KnappingScreen::new);
         event.register(TRTRMenus.KILN.get(), com.trtr.scene.client.KilnScreen::new);
         event.register(TRTRMenus.CRUCIBLE.get(), com.trtr.scene.client.CrucibleScreen::new);
     }

@@ -96,7 +96,7 @@ public final class CrucibleScene {
         c.rect(144, 135, 68, 3, 0x90351c);
     }
 
-    private static void bellows(SceneCanvas c, double t, Blower blower, double sunk, boolean press) {
+    static void bellows(SceneCanvas c, double t, Blower blower, double sunk, boolean press) {
         c.push();
         c.translate(9, -4);
         long top = 60 + Math.round(34 * Math.clamp(sunk, 0, 1));

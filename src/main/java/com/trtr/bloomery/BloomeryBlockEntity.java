@@ -1,9 +1,7 @@
 package com.trtr.bloomery;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import com.trtr.TRTRItems;
 import com.trtr.block.FirewoodStackBlock;
@@ -11,7 +9,6 @@ import com.trtr.chem.IronProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
-import com.trtr.component.MixtureNbt;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.forge.Blooms;
 import com.trtr.forge.TongsItem;
@@ -33,8 +30,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -148,17 +143,31 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
     }
 
     private boolean doorOpen() {
-        BlockPos hearth = hearth();
-        if (hearth == null || level == null) {
-            return false;
-        }
+        BlockPos door = door();
+        return door != null && level.getBlockState(door).getValue(FurnaceDoorBlock.OPEN);
+    }
+
+    /** 炉门砖，有开着的先说开着的；没砌是 null。 */
+    public BlockPos door() {
+        BlockPos hearth = hearth(), shut = null;
+        if (hearth == null || level == null) return null;
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockState state = level.getBlockState(hearth.relative(side));
-            if (state.is(BloomeryModule.DOOR.get()) && state.getValue(FurnaceDoorBlock.OPEN)) {
-                return true;
-            }
+            if (!state.is(BloomeryModule.DOOR.get())) continue;
+            if (state.getValue(FurnaceDoorBlock.OPEN)) return hearth.relative(side);
+            if (shut == null) shut = hearth.relative(side);
         }
-        return false;
+        return shut;
+    }
+
+    /** 砌着的风口。 */
+    public List<BlockPos> tuyeres() {
+        BlockPos hearth = hearth();
+        List<BlockPos> found = new ArrayList<>();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (hearth != null && level != null && level.getBlockState(hearth.relative(side)).is(BloomeryModule.TUYERE.get())) found.add(hearth.relative(side));
+        }
+        return found;
     }
 
     @Override
@@ -328,6 +337,12 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
             player.displayClientMessage(Component.translatable("message.trtr.bloomery.lump_too_big"), true);
         }
         return false;
+    }
+
+    /** 砌好了的炉子，空手打开界面（{@link com.trtr.scene.BloomeryMenu}）；没砌好的说哪里不对。 */
+    @Override
+    public boolean open(Player player) {
+        return operable() && com.trtr.scene.BloomeryMenu.open(player, this);
     }
 
     @Override
@@ -519,58 +534,13 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        CompoundTag data = new CompoundTag();
-        ListTag layers = new ListTag();
-        for (ShaftFurnace.Layer layer : shaft.layers()) {
-            CompoundTag entry = new CompoundTag();
-            entry.put("solids", MixtureNbt.write(layer.solids()));
-            entry.putDouble("reducibility", layer.reducibility());
-            entry.putDouble("temperature", layer.temperatureK());
-            entry.putInt("fuel", layer.fuel());
-            entry.putInt("ore", layer.ore());
-            entry.putInt("flux", layer.flux());
-            layers.add(entry);
-        }
-        data.put("layers", layers);
-        data.put("bloom", MixtureNbt.write(shaft.rawBloom()));
-        data.put("melt", MixtureNbt.write(shaft.melt()));
-        data.put("slag", MixtureNbt.write(shaft.slag()));
-        data.putInt("progress", shaft.progress());
-        data.putDouble("iron_charged", shaft.ironCharged());
-        data.putDouble("iron_taken", shaft.ironTaken());
-        data.putDouble("cast_tapped", shaft.castIronTapped());
-        data.putInt("descents", shaft.descents());
-        CompoundTag blast = new CompoundTag();
-        shaft.blastTimers().forEach((tuyere, seconds) -> blast.putInt(Long.toString(tuyere), seconds));
-        data.put("blast", blast);
-        tag.put("shaft", data);
+        tag.put("shaft", com.trtr.component.ShaftNbt.write(shaft));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        CompoundTag data = tag.getCompound("shaft");
-        List<ShaftFurnace.Layer> layers = new ArrayList<>();
-        for (Tag element : data.getList("layers", Tag.TAG_COMPOUND)) {
-            CompoundTag entry = (CompoundTag) element;
-            layers.add(new ShaftFurnace.Layer(MixtureNbt.read(entry.getCompound("solids")),
-                    entry.contains("reducibility") ? entry.getDouble("reducibility") : 1,
-                    entry.contains("temperature") ? entry.getDouble("temperature") : com.trtr.chem.Heat.AMBIENT_K,
-                    entry.getInt("fuel"), entry.getInt("ore"), entry.getInt("flux")));
-        }
-        Map<Long, Integer> blast = new HashMap<>();
-        CompoundTag timers = data.getCompound("blast");
-        for (String key : timers.getAllKeys()) {
-            try {
-                blast.put(Long.parseLong(key), timers.getInt(key));
-            } catch (NumberFormatException ignored) {
-                // A malformed key from a hand-edited save: drop that timer.
-            }
-        }
-        shaft.restore(layers, MixtureNbt.read(data.getCompound("bloom")), MixtureNbt.read(data.getCompound("melt")),
-                MixtureNbt.read(data.getCompound("slag")), data.getInt("progress"), data.getDouble("iron_charged"),
-                data.getDouble("iron_taken"), data.getDouble("cast_tapped"), data.getInt("descents"), blast);
-        // Saves from before the pre-heat rule: a furnace that was running counts as hot.
+        com.trtr.component.ShaftNbt.read(tag.getCompound("shaft"), shaft);
     }
 
     /** 铁坯的含碳量（质量百分数），供提示用。 */

@@ -1651,6 +1651,16 @@
     "trtr:deacon_reactor[facing=east,fitted=false,hot=true]",
     "trtr:deacon_reactor[facing=east,fitted=false,hot=false]"
   ],
+  "trtr:derrick_crane": [
+    "trtr:derrick_crane[facing=north,running=true]",
+    "trtr:derrick_crane[facing=north,running=false]",
+    "trtr:derrick_crane[facing=south,running=true]",
+    "trtr:derrick_crane[facing=south,running=false]",
+    "trtr:derrick_crane[facing=west,running=true]",
+    "trtr:derrick_crane[facing=west,running=false]",
+    "trtr:derrick_crane[facing=east,running=true]",
+    "trtr:derrick_crane[facing=east,running=false]"
+  ],
   "trtr:diaphragm_cell": [
     "trtr:diaphragm_cell[facing=north]",
     "trtr:diaphragm_cell[facing=south]",
@@ -4979,6 +4989,12 @@
   "trtr:reinforced_concrete": [
     "trtr:reinforced_concrete"
   ],
+  "trtr:repair_board": [
+    "trtr:repair_board[facing=north]",
+    "trtr:repair_board[facing=south]",
+    "trtr:repair_board[facing=west]",
+    "trtr:repair_board[facing=east]"
+  ],
   "trtr:resistance_furnace": [
     "trtr:resistance_furnace[facing=north,running=true]",
     "trtr:resistance_furnace[facing=north,running=false]",
@@ -6048,6 +6064,24 @@
     "trtr:timber_set[axis=z,propped=true,tarred=true]",
     "trtr:timber_set[axis=z,propped=false,tarred=true]"
   ],
+  "trtr:token_post": [
+    "trtr:token_post[clear=true,facing=north,staff=true]",
+    "trtr:token_post[clear=true,facing=north,staff=false]",
+    "trtr:token_post[clear=true,facing=south,staff=true]",
+    "trtr:token_post[clear=true,facing=south,staff=false]",
+    "trtr:token_post[clear=true,facing=west,staff=true]",
+    "trtr:token_post[clear=true,facing=west,staff=false]",
+    "trtr:token_post[clear=true,facing=east,staff=true]",
+    "trtr:token_post[clear=true,facing=east,staff=false]",
+    "trtr:token_post[clear=false,facing=north,staff=true]",
+    "trtr:token_post[clear=false,facing=north,staff=false]",
+    "trtr:token_post[clear=false,facing=south,staff=true]",
+    "trtr:token_post[clear=false,facing=south,staff=false]",
+    "trtr:token_post[clear=false,facing=west,staff=true]",
+    "trtr:token_post[clear=false,facing=west,staff=false]",
+    "trtr:token_post[clear=false,facing=east,staff=true]",
+    "trtr:token_post[clear=false,facing=east,staff=false]"
+  ],
   "trtr:tote": [
     "trtr:tote[facing=north,labelled=true]",
     "trtr:tote[facing=north,labelled=false]",
@@ -6634,6 +6668,16 @@
     "trtr:xray_apparatus[facing=east,show=0]",
     "trtr:xray_apparatus[facing=east,show=1]",
     "trtr:xray_apparatus[facing=east,show=2]"
+  ],
+  "trtr:yard_board": [
+    "trtr:yard_board[facing=north,loading=true]",
+    "trtr:yard_board[facing=north,loading=false]",
+    "trtr:yard_board[facing=south,loading=true]",
+    "trtr:yard_board[facing=south,loading=false]",
+    "trtr:yard_board[facing=west,loading=true]",
+    "trtr:yard_board[facing=west,loading=false]",
+    "trtr:yard_board[facing=east,loading=true]",
+    "trtr:yard_board[facing=east,loading=false]"
   ],
   "trtr:zinc_electrowinning_cell": [
     "trtr:zinc_electrowinning_cell[facing=north]",
