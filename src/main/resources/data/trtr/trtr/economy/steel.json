@@ -1,0 +1,55 @@
+{
+  "routes": [
+    {
+      "id": "taps_and_dies",
+      "output": "trtr:taps_and_dies",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 1
+      },
+      "hours": 1,
+      "min_level": 8
+    },
+    {
+      "id": "screwed_pipe",
+      "output": "trtr:screwed_pipe",
+      "count": 1,
+      "inputs": {
+        "trtr:iron_pipe": 1
+      },
+      "hours": 0.1,
+      "min_level": 8
+    },
+    {
+      "id": "die_blank",
+      "output": "trtr:die_blank",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 4
+      },
+      "hours": 0.5,
+      "min_level": 8
+    },
+    {
+      "id": "forging_die",
+      "output": "trtr:forging_die",
+      "count": 1,
+      "inputs": {
+        "trtr:die_blank": 1
+      },
+      "hours": 3,
+      "min_level": 8
+    },
+    {
+      "id": "enamelled_tank",
+      "output": "trtr:enamelled_tank",
+      "count": 1,
+      "inputs": {
+        "trtr:unfired_enamelled_tank": 1,
+        "minecraft:charcoal": 1
+      },
+      "hours": 0.3,
+      "min_level": 6
+    }
+  ]
+}

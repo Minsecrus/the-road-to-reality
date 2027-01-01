@@ -25,14 +25,14 @@ public final class ClayClient {
         event.enqueueWork(() -> {
             // cracks open as the tile dries, and cannot be seen before; pores show only once it is fired
             ItemProperties.register(ClayModule.RAW_TEST_TILE.get(), look, (stack, level, entity, seed) -> wet(stack) ? 0 : TestTileItem.cracks(stack) * 3 / 100F);
-            ItemProperties.register(ClayModule.TEST_TILE.get(), look, (stack, level, entity, seed) -> (TestTileItem.cracks(stack) * 3 + TestTileItem.pores(stack)) / 100F);
+            ItemProperties.register(ClayModule.TEST_TILE.get(), look, (stack, level, entity, seed) -> TestTileItem.look(stack));
         });
     }
 
     @SubscribeEvent
     public static void onItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, layer) -> layer == 0 ? 0xFF000000 | TestTileItem.color(stack, false, wet(stack)) : -1, ClayModule.RAW_TEST_TILE.get());
-        event.register((stack, layer) -> layer == 0 ? 0xFF000000 | TestTileItem.color(stack, true, false) : -1, ClayModule.TEST_TILE.get());
+        event.register((stack, layer) -> layer == 0 ? 0xFF000000 | TestTileItem.color(stack, true, false) : layer == 2 ? TestTileItem.glazeColor(stack) : -1, ClayModule.TEST_TILE.get());
     }
 
     private ClayClient() {}

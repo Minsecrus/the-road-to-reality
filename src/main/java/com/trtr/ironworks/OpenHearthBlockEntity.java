@@ -149,11 +149,12 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         }
     }
 
-    /** 出钢。 */
+    /** 出钢：炉门边上挨着钢包就流进包里，装不下的和没有包的浇成钢锭。 */
     public List<ItemStack> tapSteel() {
         List<ItemStack> out = new ArrayList<>();
         if (Steelmaking.ironMol(bath) <= 0 || level == null) return out;
-        out.addAll(IronworksModule.steelBars(Steelmaking.steel(bath), 1500, level.getGameTime(), ambientK()));
+        Mixture steel = com.trtr.steel.Tapping.into(level, java.util.Arrays.stream(Direction.values()).map(worldPosition::relative).toList(), Steelmaking.steel(bath), furnace.temperature());
+        out.addAll(IronworksModule.steelBars(steel, 1500, level.getGameTime(), ambientK()));
         Mixture slag = Steelmaking.slag(bath);
         int phosphate = Steelmaking.thomasPhosphate(slag);
         for (int left = phosphate; left > 0; left -= 64) {

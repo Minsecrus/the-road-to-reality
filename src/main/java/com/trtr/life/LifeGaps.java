@@ -543,6 +543,7 @@ public final class LifeGaps {
             ItemStack potted = new ItemStack(POTTED_MEAT.get());
             String glaze = crock.get(com.trtr.lime.LimeModule.GLAZE.get());
             if (glaze != null) potted.set(com.trtr.lime.LimeModule.GLAZE.get(), glaze);
+            if (crock.has(com.trtr.clay.ClayModule.BODY.get())) potted.set(com.trtr.clay.ClayModule.BODY.get(), crock.get(com.trtr.clay.ClayModule.BODY.get()));
             return Perishables.made(potted, input.items());
         }
 

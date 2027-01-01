@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:raw_test_tile"
+    },
+    {
+      "item": "trtr:ash_glaze"
+    }
+  ],
+  "result": {
+    "id": "trtr:raw_test_tile",
+    "count": 1,
+    "components": {
+      "trtr:glaze": "ash"
+    }
+  }
+}
