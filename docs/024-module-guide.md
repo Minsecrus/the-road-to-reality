@@ -66,6 +66,13 @@ public final class BronzeModule {
 | 新的陶坯 | 物品标签 `trtr:greenware`：合成时自动记泥料、要晾、烧坏的成碎陶；不从合成格里出来的用 `clay.Clays.shaped(泥, 坯, level, pos)`。成品的好坏读 `Clays.body(物品)` |
 | 坯、砂型干没干 | `clay.Clays.wetness(物品, 刻)`；放进设备里接着晾用 `Clays.startDrying` |
 | 新的铸件 | `process.CastForm` 加一行（料、件数、模数、哪种范），物品写进 `IronworksModule.castingItem` 或 `TRTRItems.CastShape` |
+| 玻璃、釉、搪瓷熔在别的东西上，或者封着金属 | `process.Fusing.coat / seals`；膨胀用 `MaterialProperties.expansion`、`glassExpansion`，不要另写表 |
+| 容器的内壁会变（剥瓷、开片） | `clay.Glazing.wall(种类, 组件)`；`VesselBlockEntity.wall()` 就是它，耐蚀、耐热都按它算 |
+| 炼出钢水的设备出钢 | `steel.Tapping.into(level, 炉口旁的格子, 钢水, K)`：有钢包先进包，返回没地方去的；剩下的交给 `IronworksModule.steelBars`，锭头、气孔它会管 |
+| 趁热吃钢条的机器 | 实现 `steel.HotStock`，连铸机直接推进去 |
+| 淋在红热东西上的水 | `fluid.Cooling.available / take` |
+| 两格管路拧不拧得上 | `steel.Threading.joined(level, 这格, 那格)`；没有螺纹的（法兰、承插口）总接得上 |
+| 模锻得出的新零件 | `steel.Dies`：锻打成品（`Forging.Product`）不用焊合的自动就有 |
 | 铸件里的空洞 | `ironworks.Castings.flaw(物品)`；受多大力裂多快写在 `process.Soundness` |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
 | 难着火的燃料（无烟煤） | `FurnaceFuel.registerKindling(燃料, 炉膛温度)`；热值由成分算，炉窑和锅炉是同一份；煤的档次查 `process.CoalGrades` |
@@ -86,6 +93,10 @@ public final class BronzeModule {
 | 一件东西里有多少氮磷钾；往一格地里添东西 | `PlantFood.of(stack)`，摩尔；`Soils.add(level, pos, dose)` |
 | 新作物的养分需求、耐盐、哪一科、多冷不长；新作物和草料有多重、含多少 | `CropNeeds.register(方块 id, SoilRules.needs(...).salt(起减的 dS/m, 每 1 dS/m 减百分之几).kin(科, 起始生长的 K))`；`PlantMatter.register`，牲口吃的再加进物品标签 `trtr:fodder` |
 | 机器、居民自己种、自己收 | 收用 `SoilEvents.settleHarvest`（折产、扣地力、带秸秆），种完调 `SoilEvents.sown(level, pos, 种子)`，带上种子，品种才接得下去 |
+| 机器、居民砍树 | 砍倒树根以后调 `life.Woodland.coppice(level, 根, 原木)`：阔叶树留下会发枝的树桩，返回 false 才补树苗 |
+| 割脂、割胶一类从活树上取东西的割口 | 割一刀 `Woodland.cut(level, 割口, Tapping.Kind)`，取 `Woodland.take`，样子 `Woodland.look`（杯里够不够、割面干没干），规则在 `process.Tapping`；树龄 `Woodland.ageYears` |
+| 屋里比外面热、比外面潮（玻璃房、暖房） | 什么也不用写：`Atmosphere.ambientK / dailyK / humidity` 已经算上了（生活模块用 `Atmosphere.setShelter` 装的 `life.Greenhouses`）；透光的围护是方块标签 `trtr:greenhouse/glazing`，送热进屋用 `life.HeatingPipe`（它是 `WasteHeat.Taker`） |
+| 面粉分成几段、各带多少养分 | `process.Milling`；重量和成分只在 `PlantMatter` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
 | 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`（`Mixture receiveGas(Mixture)`，返回没收下的）；`Atmosphere.release` 沿气路经过时交给它。全模组只有这一个收气接口 |
 | 接液体管道的设备 | 方块实体实现 `fluid.LiquidPort`（`freeMb / fill` 进液，`outflowMb / peek / drain` 出液），要往外送的在自己的步进里调 `FluidTransport.push(this)`；方块 id 加进生成脚本里的方块标签 `trtr:liquid_ports`（管子朝它伸出一段）。架在容器上的设备要留住下面容器的液体：实现 `LiquidPort.Gate` |
@@ -119,6 +130,7 @@ public final class BronzeModule {
 | 设备做成某件事时点亮进度树节点（页五～八） | `integration.ProgressLinks.near(level, pos, "页/节点")`；手里有某物就点亮的节点加在 `ProgressLinks.proves` |
 | 机床的刀具、切削速度 | 锻造模块的凿头装进机床（`MachineToolBlockEntity.installCutter`），倍数查 `chem.AlloySteel.cuttingSpeedFactor` |
 | 容器壁上的镀层 | 物品组件 `trtr:plating`（电气模块）；`VesselBlockEntity.plating / coatHolds` |
+| 会坏、要人修的东西：看得见听得见的样子、要哪几样备件和工具、要不要先停机、怎么修 | `Upkeep.register(MachineInspector / VehicleInspector)`，返回一处 `Fault`；检修牌和维修工只问这里。修的那段代码走 `Hands.click`，和玩家动手是同一段 |
 | 手里拿着合适的东西靠近时，让能下手的部位显出轮廓 | 方块实现 `interaction.WorkSpots.Source`，返回那个部位的外形，条件和真正动手时用同一个判断；还没有方块的空处（矿往石面上放）和原版方块用 `WorkSpots.registerTarget`，只认准星指着的地方。客户端统一画，不弹字 |
 | 让模型画出方块实体的状态（装了多少、有没有某个部件、在不在转） | 方块实现 `block.Looks.Source`，用 `Looks.FILL / LIQUID / FITTED / MOLTEN / RUNNING`、小炉的 `HEAT / FUEL / ASH` 或自己的属性；方块实体在 `setChanged()` 里调 `Looks.refresh(this)`；模型用 `trtr_gen.py` 的 `overlay_states / split_states / running_states`；往复动作的机器另搭一个运转模型，残影用 `model.ghost()`，见下节 |
 | 坩埚里看上去是哪一步、化过又凝住多少金属 | `process.ChargeLook.of(坩埚, 温度)`，客户端从 `CrucibleFurnaceBlockEntity.look()` 取，`client.FurnaceContents.charge` 画，界面按 `ChargeLook.parts` 画；`Crucible.onceMolten / frozen` |
@@ -133,6 +145,10 @@ public final class BronzeModule {
 | 进口和出口读数不一样的设备 | 覆写 `Heated.measuredK(side)`，或在 `Measured.quantities / measure` 里看 `side`；只用模型里本来就有的数 |
 | 能停在半开的东西（阀、汽门、油门、风门），让执行机构拨得动 | 方块实体实现 `control.Throttled`；没有方块实体的用 `control.Throttles.register` |
 | 往仪表线上送、从仪表线上收 | 方块实现 `signal.SignalPort` 说哪一面有端子，方块实体每秒用 `SignalLines.set` 报它在圈里当什么，用 `milliamps` 读；方块拆掉时 `SignalLines.detach`。要听触点的再实现 `SignalLines.Listener`。数值的规矩在 `process.CurrentLoop`、`Impulses` |
+| 开关一类的设备，顶上报动作、旁边听命令 | `signal.Contacts.tell(level, pos, 合没合)`，状态一变就叫；`Contacts.told` 问有没有哪条线那头按着 |
+| 新的用电机器，绕组会潮、会老、会漏电 | 电网节点实现 `electric.Insulated`，带一份 `DeviceInsulation`：每次结算叫 `settled`，`leakOhms` 交给它，坏了（`!sound()`）就不出力；物品带 `trtr:insulation_state` |
+| 装进控制屏、上事件记录 | 方块实体实现 `control.Watched`（铭牌、此刻的百分数）；会报警的另给一份 `Alarm` |
+| 仪表柜面 | 服务端实现 `control.Panel`，菜单共用 `ControlMenu`；画面用 `scene.PanelArt`，界面继承 `control.client.PanelScreen`（旋钮、指针、横杆的手法都在里面） |
 | 用万用表调得准零点的仪表 | 方块实体实现 `signal.TestLeadsItem.Trimmed` |
 | 放电有限度的储能 | `network.EnergyBuffer.dischargeWatts()` |
 | 不是设备、也量得出来的东西（河水、土、冰） | `measure.Measures.register((level, pos, 量) -> 值或 NaN)`，后登记的先问 |

@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>画完的纸撕得下来（{@link Chart}）。柜顶把读数再变成 4～20 mA 送出去，远处来的数就这样接进调节器。
  */
-public class RecorderBlockEntity extends ControllerBlockEntity implements SignalLines.Listener, ControllerBlockEntity.Scaled {
+public class RecorderBlockEntity extends ControllerBlockEntity implements SignalLines.Listener, ControllerBlockEntity.Scaled, Watched {
     public static final double WATTS = 8;
     /** 一卷纸露在外面的那一截有多少点。 */
     public static final int LENGTH = 240;
@@ -52,6 +52,11 @@ public class RecorderBlockEntity extends ControllerBlockEntity implements Signal
     }
 
     @Override
+    public net.minecraft.world.inventory.MenuType<ControlMenu> menu() {
+        return ControlModule.RECORDER_MENU.get();
+    }
+
+    @Override
     protected double watts() {
         return WATTS;
     }
@@ -59,6 +64,16 @@ public class RecorderBlockEntity extends ControllerBlockEntity implements Signal
     @Override
     public Channel scale() {
         return channel;
+    }
+
+    @Override
+    public Component plate() {
+        return getBlockState().getBlock().getName().append(" · ").append(channel.label());
+    }
+
+    @Override
+    public byte shows() {
+        return StripChart.percent(reading, channel.dial());
     }
 
     public double reading() {
@@ -198,6 +213,11 @@ public class RecorderBlockEntity extends ControllerBlockEntity implements Signal
         lines.add(Component.translatable("message.trtr.transmitter.scale", channel.span()));
     }
 
+    private int pace() {
+        for (int k = 0; k < PACES.length; k++) if (PACES[k] == paper.pace()) return k;
+        return 0;
+    }
+
     private static String amount(double value) {
         return value >= 1e6 ? String.format(Locale.ROOT, "%.3g", value) : ControlModule.plain(value);
     }
@@ -205,47 +225,43 @@ public class RecorderBlockEntity extends ControllerBlockEntity implements Signal
     @Override
     public CompoundTag panel(HolderLookup.Provider registries) {
         CompoundTag tag = common(registries);
-        tag.putString("screen", "recorder");
         channel.panel(tag);
-        tag.put("knobs", ControlPayloads.Knob.list(registries, List.of(
-                new ControlPayloads.Knob(ControlPayloads.MEASURE, "measure", channel.label()),
-                new ControlPayloads.Knob(ControlPayloads.RANGE, "range", channel.span()),
-                new ControlPayloads.Knob(ControlPayloads.FEED, "feed", Component.translatable("menu.trtr.control.feed." + feed.name().toLowerCase(Locale.ROOT))),
-                new ControlPayloads.Knob(ControlPayloads.PACE, "pace", Component.literal(paper.pace() + " s")),
-                new ControlPayloads.Knob(ControlPayloads.REWIND, "zero_total", Component.empty()),
-                new ControlPayloads.Knob(ControlPayloads.TEAR, "tear", Component.empty()))));
+        Panel.put(tag, "reading", reading);
+        tag.putInt("feed", feed.ordinal());
+        tag.putBoolean("closed", closed);
         tag.putInt("pace", paper.pace());
+        tag.putInt("pace_stop", pace());
+        tag.putInt("paces", PACES.length);
+        if (feed == Feed.COUNT) tag.putString("total", amount(total) + " " + Channel.totalUnit(channel.quantity()));
         tag.putByteArray("trend", paper.pen());
         return tag;
     }
 
     @Override
-    public void act(ServerPlayer player, ControlPayloads.Action action) {
+    public void act(ServerPlayer player, Panel.Action action) {
         switch (action.what()) {
-            case ControlPayloads.SWITCH -> switchOn(action.value() > 0);
-            case ControlPayloads.MEASURE -> {
+            case Panel.SWITCH -> switchOn(action.value() > 0);
+            case Panel.MEASURE -> {
                 fit();
                 channel.next(level, measuredPos(), measuredSide());
                 paper.tear(); // another scale: what is on the paper would read wrong
                 listen(feed);
             }
-            case ControlPayloads.RANGE -> {
+            case Panel.RANGE -> {
                 fit();
                 channel.nextRange();
                 paper.tear();
                 listen(feed);
             }
-            case ControlPayloads.FEED -> {
-                Feed next = Feed.values()[(feed.ordinal() + 1) % Feed.values().length];
-                listen(next);
+            case Panel.FEED -> {
+                listen(Feed.values()[action.stop(feed.ordinal(), Feed.values().length)]);
             }
-            case ControlPayloads.PACE -> {
-                int at = 0;
-                for (int k = 0; k < PACES.length; k++) if (PACES[k] == paper.pace()) at = k;
-                paper.pace(PACES[(at + 1) % PACES.length]);
+            case Panel.PACE -> {
+                int stop = action.stop(pace(), PACES.length);
+                if (stop != pace()) paper.pace(PACES[stop]);
             }
-            case ControlPayloads.REWIND -> total = 0;
-            case ControlPayloads.TEAR -> tear(player);
+            case Panel.REWIND -> total = 0;
+            case Panel.TEAR -> tear(player);
             default -> {
                 return;
             }

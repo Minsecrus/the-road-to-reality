@@ -426,7 +426,8 @@ public class SettlerWorksGameTests {
         helper.assertTrue(assign(helper, owner, boatman, here) == null && boatman.profession() == Professions.BOATMAN, "Now he is a boatman");
         helper.assertTrue(boatman.workStep(), "He loads");
         helper.assertTrue(cargo.isEmpty() && boatman.carriedCount() == 20, "The cargo is aboard");
-        helper.assertTrue(boatman.workStep(), "He crosses and unloads");
+        helper.assertTrue(boatman.workStep() && boatman.carriedCount() == 20, "He crosses");
+        helper.assertTrue(boatman.workStep(), "and unloads");
         helper.assertTrue(landing.countItem(LifeModule.SALT.get()) == 20 && boatman.blockPosition().distManhattan(helper.absolutePos(there)) <= 1,
                 "Man and cargo are at the far dock");
         helper.assertTrue(boatman.workStep() && boatman.blockPosition().distManhattan(helper.absolutePos(here)) <= 1 && !boatman.workStep(),

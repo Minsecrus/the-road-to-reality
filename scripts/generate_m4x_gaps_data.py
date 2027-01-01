@@ -222,7 +222,7 @@ lang({
                                    'sneak-use to change the step (10/30/60/100/300/600 A)'),
     'message.trtr.current_relay': ('整定 %s A', 'Set to %s A'),
     'block.trtr.contactor': ('接触器', 'Contactor'),
-    'tooltip.trtr.contactor': ('接进电路：有红石信号合闸，没有就断开', 'Wire it into the circuit: it closes on a redstone signal and opens without'),
+    'tooltip.trtr.contactor': ('接进电路：有红石信号，或者旁边仪表线那头的触点合着，就合闸，没有就断开。顶上有一对触点，它合着就合着', 'Wire it into the circuit: it closes on a redstone signal, or while a contact is closed at the far end of an instrument wire beside it, and opens without. The contact on top is closed while it is'),
     'block.trtr.feeder': ('给料机', 'Feeder'),
     'tooltip.trtr.feeder': ('红石上升沿往面前的设备投一件装在里面的料', 'On a redstone pulse it charges the device in front with one item from inside'),
     'message.trtr.feeder': ('装着 %s', 'Holding %s'),

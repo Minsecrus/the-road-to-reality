@@ -1,0 +1,38 @@
+{
+  "values": {},
+  "routes": [
+    {
+      "id": "bolting",
+      "output": "trtr:white_flour",
+      "count": 72,
+      "inputs": {
+        "trtr:flour": 81
+      },
+      "hours": 2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "bolting_middlings",
+      "output": "trtr:middlings",
+      "count": 10,
+      "inputs": {
+        "trtr:flour": 10
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "bolting_bran",
+      "output": "trtr:bran",
+      "count": 18,
+      "inputs": {
+        "trtr:flour": 9
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    }
+  ]
+}

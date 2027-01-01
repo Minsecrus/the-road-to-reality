@@ -32,7 +32,9 @@ public enum Quantity {
     PHOSPHORUS("mol/m²", true),
     POTASSIUM("mol/m²", true),
     /** 土壤浸出液的电导率：盐重不重，和酸碱是两回事。 */
-    SALINITY("dS/m", true);
+    SALINITY("dS/m", true),
+    /** 漏到地里去的电流。来去两根线差多少，要穿在漏电继电器的铁芯里才量得出。 */
+    LEAKAGE("mA");
 
     /** 一个大气压，kPa（国际计量大会 1954 年定的 101325 Pa）。 */
     public static final double ATM_KPA = 101.325;

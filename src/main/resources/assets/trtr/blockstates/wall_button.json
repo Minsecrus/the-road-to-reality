@@ -1,0 +1,154 @@
+{
+  "variants": {
+    "facing=north,powered=false,tint=red": {
+      "model": "trtr:block/wall_button_red"
+    },
+    "facing=east,powered=false,tint=red": {
+      "model": "trtr:block/wall_button_red",
+      "y": 90
+    },
+    "facing=south,powered=false,tint=red": {
+      "model": "trtr:block/wall_button_red",
+      "y": 180
+    },
+    "facing=west,powered=false,tint=red": {
+      "model": "trtr:block/wall_button_red",
+      "y": 270
+    },
+    "facing=north,powered=true,tint=red": {
+      "model": "trtr:block/wall_button_red_in"
+    },
+    "facing=east,powered=true,tint=red": {
+      "model": "trtr:block/wall_button_red_in",
+      "y": 90
+    },
+    "facing=south,powered=true,tint=red": {
+      "model": "trtr:block/wall_button_red_in",
+      "y": 180
+    },
+    "facing=west,powered=true,tint=red": {
+      "model": "trtr:block/wall_button_red_in",
+      "y": 270
+    },
+    "facing=north,powered=false,tint=yellow": {
+      "model": "trtr:block/wall_button_yellow"
+    },
+    "facing=east,powered=false,tint=yellow": {
+      "model": "trtr:block/wall_button_yellow",
+      "y": 90
+    },
+    "facing=south,powered=false,tint=yellow": {
+      "model": "trtr:block/wall_button_yellow",
+      "y": 180
+    },
+    "facing=west,powered=false,tint=yellow": {
+      "model": "trtr:block/wall_button_yellow",
+      "y": 270
+    },
+    "facing=north,powered=true,tint=yellow": {
+      "model": "trtr:block/wall_button_yellow_in"
+    },
+    "facing=east,powered=true,tint=yellow": {
+      "model": "trtr:block/wall_button_yellow_in",
+      "y": 90
+    },
+    "facing=south,powered=true,tint=yellow": {
+      "model": "trtr:block/wall_button_yellow_in",
+      "y": 180
+    },
+    "facing=west,powered=true,tint=yellow": {
+      "model": "trtr:block/wall_button_yellow_in",
+      "y": 270
+    },
+    "facing=north,powered=false,tint=green": {
+      "model": "trtr:block/wall_button_green"
+    },
+    "facing=east,powered=false,tint=green": {
+      "model": "trtr:block/wall_button_green",
+      "y": 90
+    },
+    "facing=south,powered=false,tint=green": {
+      "model": "trtr:block/wall_button_green",
+      "y": 180
+    },
+    "facing=west,powered=false,tint=green": {
+      "model": "trtr:block/wall_button_green",
+      "y": 270
+    },
+    "facing=north,powered=true,tint=green": {
+      "model": "trtr:block/wall_button_green_in"
+    },
+    "facing=east,powered=true,tint=green": {
+      "model": "trtr:block/wall_button_green_in",
+      "y": 90
+    },
+    "facing=south,powered=true,tint=green": {
+      "model": "trtr:block/wall_button_green_in",
+      "y": 180
+    },
+    "facing=west,powered=true,tint=green": {
+      "model": "trtr:block/wall_button_green_in",
+      "y": 270
+    },
+    "facing=north,powered=false,tint=blue": {
+      "model": "trtr:block/wall_button_blue"
+    },
+    "facing=east,powered=false,tint=blue": {
+      "model": "trtr:block/wall_button_blue",
+      "y": 90
+    },
+    "facing=south,powered=false,tint=blue": {
+      "model": "trtr:block/wall_button_blue",
+      "y": 180
+    },
+    "facing=west,powered=false,tint=blue": {
+      "model": "trtr:block/wall_button_blue",
+      "y": 270
+    },
+    "facing=north,powered=true,tint=blue": {
+      "model": "trtr:block/wall_button_blue_in"
+    },
+    "facing=east,powered=true,tint=blue": {
+      "model": "trtr:block/wall_button_blue_in",
+      "y": 90
+    },
+    "facing=south,powered=true,tint=blue": {
+      "model": "trtr:block/wall_button_blue_in",
+      "y": 180
+    },
+    "facing=west,powered=true,tint=blue": {
+      "model": "trtr:block/wall_button_blue_in",
+      "y": 270
+    },
+    "facing=north,powered=false,tint=white": {
+      "model": "trtr:block/wall_button_white"
+    },
+    "facing=east,powered=false,tint=white": {
+      "model": "trtr:block/wall_button_white",
+      "y": 90
+    },
+    "facing=south,powered=false,tint=white": {
+      "model": "trtr:block/wall_button_white",
+      "y": 180
+    },
+    "facing=west,powered=false,tint=white": {
+      "model": "trtr:block/wall_button_white",
+      "y": 270
+    },
+    "facing=north,powered=true,tint=white": {
+      "model": "trtr:block/wall_button_white_in"
+    },
+    "facing=east,powered=true,tint=white": {
+      "model": "trtr:block/wall_button_white_in",
+      "y": 90
+    },
+    "facing=south,powered=true,tint=white": {
+      "model": "trtr:block/wall_button_white_in",
+      "y": 180
+    },
+    "facing=west,powered=true,tint=white": {
+      "model": "trtr:block/wall_button_white_in",
+      "y": 270
+    }
+  }
+}

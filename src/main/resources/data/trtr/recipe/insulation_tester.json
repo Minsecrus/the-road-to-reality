@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "WGW",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "A": {
+      "item": "trtr:ammeter"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    }
+  },
+  "result": {
+    "id": "trtr:insulation_tester",
+    "count": 1
+  }
+}

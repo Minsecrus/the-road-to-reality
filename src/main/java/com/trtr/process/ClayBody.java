@@ -17,20 +17,21 @@ public record ClayBody(Clay clay, Temper kind, int temper, Wall wall) {
     public static final ClayBody USUAL = new ClayBody(Clay.RIVER, Temper.SAND, 25, Wall.COILED);
 
     /**
-     * shrink 纯泥从湿坯到烧成缩多少，%；hotter 比河泥要多烧多少度；lasting 坩埚经得起几倍的冷热（助熔的铁和碱少，高温下不发软）。
+     * shrink 纯泥从湿坯到烧成缩多少，%；quartz 自带的细石英占几成；hotter 比河泥要多烧多少度；lasting 坩埚经得起几倍的冷热（助熔的铁和碱少，高温下不发软）。
      */
     public enum Clay {
         /** 河边、水下的冲积黏土：细、黏，含铁，烧成红色。一般的塑性黏土干缩加烧缩 8～10%。 */
-        RIVER(9, 0, 1, 0xB5603C),
+        RIVER(9, 0.2, 0, 1, 0xB5603C),
         /** 煤层底下的耐火黏土：碱和铁早被淋走，要更高的火，烧成浅黄，经得起高温。 */
-        FIRE(7, 100, 1.5, 0xD9C08E);
+        FIRE(7, 0.1, 100, 1.5, 0xD9C08E);
 
-        public final double shrink, hotter, lasting;
+        public final double shrink, quartz, hotter, lasting;
         /** 烧成以后的颜色。 */
         public final int color;
 
-        Clay(double shrink, double hotter, double lasting, int color) {
+        Clay(double shrink, double quartz, double hotter, double lasting, int color) {
             this.shrink = shrink;
+            this.quartz = quartz;
             this.hotter = hotter;
             this.lasting = lasting;
             this.color = color;

@@ -1,33 +1,63 @@
 {
   "variants": {
-    "facing=north,ready=false": {
+    "facing=north,ready=false,dry=false": {
       "model": "trtr:block/tapped_spruce_log"
     },
-    "facing=north,ready=true": {
+    "facing=north,ready=false,dry=true": {
+      "model": "trtr:block/tapped_spruce_log_dry"
+    },
+    "facing=north,ready=true,dry=false": {
       "model": "trtr:block/tapped_spruce_log_ready"
     },
-    "facing=east,ready=false": {
+    "facing=north,ready=true,dry=true": {
+      "model": "trtr:block/tapped_spruce_log_dry"
+    },
+    "facing=east,ready=false,dry=false": {
       "model": "trtr:block/tapped_spruce_log",
       "y": 90
     },
-    "facing=east,ready=true": {
+    "facing=east,ready=false,dry=true": {
+      "model": "trtr:block/tapped_spruce_log_dry",
+      "y": 90
+    },
+    "facing=east,ready=true,dry=false": {
       "model": "trtr:block/tapped_spruce_log_ready",
       "y": 90
     },
-    "facing=south,ready=false": {
+    "facing=east,ready=true,dry=true": {
+      "model": "trtr:block/tapped_spruce_log_dry",
+      "y": 90
+    },
+    "facing=south,ready=false,dry=false": {
       "model": "trtr:block/tapped_spruce_log",
       "y": 180
     },
-    "facing=south,ready=true": {
+    "facing=south,ready=false,dry=true": {
+      "model": "trtr:block/tapped_spruce_log_dry",
+      "y": 180
+    },
+    "facing=south,ready=true,dry=false": {
       "model": "trtr:block/tapped_spruce_log_ready",
       "y": 180
     },
-    "facing=west,ready=false": {
+    "facing=south,ready=true,dry=true": {
+      "model": "trtr:block/tapped_spruce_log_dry",
+      "y": 180
+    },
+    "facing=west,ready=false,dry=false": {
       "model": "trtr:block/tapped_spruce_log",
       "y": 270
     },
-    "facing=west,ready=true": {
+    "facing=west,ready=false,dry=true": {
+      "model": "trtr:block/tapped_spruce_log_dry",
+      "y": 270
+    },
+    "facing=west,ready=true,dry=false": {
       "model": "trtr:block/tapped_spruce_log_ready",
+      "y": 270
+    },
+    "facing=west,ready=true,dry=true": {
+      "model": "trtr:block/tapped_spruce_log_dry",
       "y": 270
     }
   }

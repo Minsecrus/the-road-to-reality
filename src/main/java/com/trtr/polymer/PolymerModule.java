@@ -103,9 +103,7 @@ public final class PolymerModule {
 
     /** 绝缘电缆：电气模块的导线类，皮是挤出来的。 */
     public static final DeferredBlock<ElectricBlock> INSULATED_CABLE = block("insulated_cable",
-            () -> new ConductorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.4F)
-                    .sound(SoundType.WOOL).noOcclusion(), ConductorBlockEntity.Kind.WIRE,
-                    Block.box(5, 5, 5, 11, 11, 11), InsulatedCableBlockEntity::new));
+            () -> new CableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.4F).sound(SoundType.WOOL).noOcclusion()));
 
     /** 大棚膜：透光、不透雨，比玻璃便宜得多。 */
     public static final DeferredBlock<Block> FILM_SHEET = block("film_sheet",

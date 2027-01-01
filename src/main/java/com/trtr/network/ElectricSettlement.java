@@ -20,6 +20,9 @@ import java.util.Set;
  * 每个电源只报它给得出多少；真正送出去的恰好等于用掉的、线上发热的和存进电池的，由各电源按给得出的多少分摊。
  *
  * 电不够时谁也不停：电灯变暗，电流按同一比例减小。
+ *
+ * <p>绝缘不好的设备往地里漏电。电路要有个回头的地方：网上打了接地极，漏的电流 = 电压 ÷（绝缘电阻 + 接地电阻），沿着线从电源流过来，
+ * 和负载的电流走一样的路；没有接地极，它回不去，电流是零，那台设备的外壳就一直带着电。
  */
 public final class ElectricSettlement {
     public static final double BUS_VOLTS = 110;
@@ -112,6 +115,13 @@ public final class ElectricSettlement {
         return (-demand + Math.sqrt(demand * demand + 4 * lossAtFull * supply)) / (2 * lossAtFull);
     }
 
+    /** 网上各只接地极并起来的接地电阻，欧姆；一只也没有是无穷大。 */
+    public static <K, N extends ElectricNode, E> double earthOhms(NetworkGraph<K, N, E> graph, Iterable<K> keys) {
+        double siemens = 0;
+        for (K key : keys) siemens += 1 / graph.node(key).earthOhms();
+        return siemens <= 0 ? Double.POSITIVE_INFINITY : 1 / siemens;
+    }
+
     /** 结算一个电网并把结果写回它的每个节点。 */
     public static <K, N extends ElectricNode, E> Result settle(NetworkGraph<K, N, E> graph,
             NetworkGraph.Component<K> component) {
@@ -160,6 +170,18 @@ public final class ElectricSettlement {
                 if (battery.storedJoules() > 0) sources.add(key);
             }
         }
+        double earth = earthOhms(graph, keys);
+        Map<K, Double> leaks = new HashMap<>();
+        if (earth < Double.POSITIVE_INFINITY && !fault[0]) {
+            for (K key : keys) {
+                double ohms = graph.node(key).leakOhms();
+                if (ohms == Double.POSITIVE_INFINITY) continue;
+                double amperes = supply.volts() / (ohms + earth);
+                leaks.put(key, amperes);
+                demand += amperes * supply.volts();
+                active.merge(key, amperes * supply.volts(), Double::sum);
+            }
+        }
         if (fault[0]) {
             generation = 0;
             free = 0;
@@ -189,6 +211,8 @@ public final class ElectricSettlement {
                     }
                     active.merge(parent, watts, Double::sum);
                     reactive.merge(parent, lagging, Double::sum);
+                    Double leak = leaks.get(key);
+                    if (leak != null) leaks.merge(parent, leak, Double::sum);
                 }
             }
         }
@@ -230,7 +254,9 @@ public final class ElectricSettlement {
         lines.forEach((line, amperes) -> line.carried(amperes * ratio));
         for (K key : keys) {
             N node = graph.node(key);
-            if (node != null) node.settled(result, node.accepts(supply) ? ratio : 0, current.getOrDefault(key, 0.0) * ratio);
+            if (node == null) continue;
+            node.leaking(leaks.getOrDefault(key, 0.0) * ratio, earth);
+            node.settled(result, node.accepts(supply) ? ratio : 0, current.getOrDefault(key, 0.0) * ratio);
         }
         return result;
     }

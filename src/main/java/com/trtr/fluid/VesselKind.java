@@ -31,6 +31,8 @@ public enum VesselKind {
     PLASTIC_PAIL(1000, Material.POLYETHYLENE, Role.STORAGE, true),
     /** 聚乙烯储罐：酸、碱、盐水都装得住的便宜罐子。 */
     PLASTIC_TANK(8000, Material.POLYETHYLENE, Role.STORAGE, false),
+    /** 搪瓷罐：铁壳承力，里外一层玻璃挡酸。瓷裂了、剥了，酸就碰上铁（clay.Glazing）。 */
+    ENAMELLED_TANK(16000, Material.GLASS, Role.STORAGE, false),
     /** 衬四氟乙烯的钢罐：装氢氟酸和热酸的那一只。 */
     PTFE_LINED_TANK(4000, Material.PTFE, Role.STORAGE, false),
     /** 低压聚乙烯桶（聚合物模块，docs/046）：吹塑大桶的祖先——比软聚乙烯硬、耐热到 390 K，拎着就走。 */

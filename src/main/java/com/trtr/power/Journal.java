@@ -221,7 +221,7 @@ public final class Journal {
 
     // ---- 动手
 
-    static boolean isHammer(ItemStack stack) {
+    public static boolean isHammer(ItemStack stack) {
         return stack.getItem() instanceof HammerItem || ForgeAnvilBlock.isHammer(stack);
     }
 

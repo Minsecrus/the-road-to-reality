@@ -19,12 +19,38 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
  */
 public final class TestPlayers {
     public static ServerPlayer mock(GameTestHelper helper) {
-        return mock(helper.getLevel(), "test-mock-player");
+        return mock(helper, "test-mock-player");
     }
 
     /** 名字不同的一个：一个世界里要放两个玩家时，报错的话里才分得清谁是谁。 */
     public static ServerPlayer mock(GameTestHelper helper, String name) {
-        return mock(helper.getLevel(), name);
+        return leaves(helper, mock(helper.getLevel(), name));
+    }
+
+    /** 测试完了，成也好败也好，人都要走：留下来的玩家撑着一大片区块不卸载，把后面的测试也带坏。 */
+    private static ServerPlayer leaves(GameTestHelper helper, ServerPlayer player) {
+        helper.testInfo.addListener(new net.minecraft.gametest.framework.GameTestListener() {
+            private void leave() {
+                if (player.getServer().getPlayerList().getPlayer(player.getUUID()) == player) player.getServer().getPlayerList().remove(player);
+            }
+
+            @Override
+            public void testStructureLoaded(net.minecraft.gametest.framework.GameTestInfo test) {}
+
+            @Override
+            public void testPassed(net.minecraft.gametest.framework.GameTestInfo test, net.minecraft.gametest.framework.GameTestRunner runner) {
+                leave();
+            }
+
+            @Override
+            public void testFailed(net.minecraft.gametest.framework.GameTestInfo test, net.minecraft.gametest.framework.GameTestRunner runner) {
+                leave();
+            }
+
+            @Override
+            public void testAddedForRerun(net.minecraft.gametest.framework.GameTestInfo old, net.minecraft.gametest.framework.GameTestInfo again, net.minecraft.gametest.framework.GameTestRunner runner) {}
+        });
+        return player;
     }
 
     /** 不经游戏测试：负载测量（{@link com.trtr.check.LoadCheck}）自己开服务器，手里没有 helper。 */
@@ -38,7 +64,7 @@ public final class TestPlayers {
 
     /** 生存模式的真玩家：会淋湿、会用掉材料、会掉东西。 */
     public static ServerPlayer survivor(GameTestHelper helper, String name) {
-        ServerPlayer player = mock(helper.getLevel(), name, false);
+        ServerPlayer player = leaves(helper, mock(helper.getLevel(), name, false));
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         return player;
     }

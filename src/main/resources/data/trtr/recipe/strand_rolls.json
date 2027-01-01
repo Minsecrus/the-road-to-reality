@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RR",
+    "GG",
+    "F "
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:mill_roll"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "F": {
+      "item": "trtr:machined_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:strand_rolls",
+    "count": 1
+  }
+}

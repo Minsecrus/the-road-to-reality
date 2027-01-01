@@ -18,7 +18,8 @@
               "source": "block_entity",
               "include": [
                 "trtr:composition",
-                "trtr:insulation"
+                "trtr:insulation",
+                "trtr:insulation_state"
               ]
             }
           ]

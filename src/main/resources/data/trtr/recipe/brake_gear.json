@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "P P"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    }
+  },
+  "result": {
+    "id": "trtr:brake_gear",
+    "count": 1
+  }
+}

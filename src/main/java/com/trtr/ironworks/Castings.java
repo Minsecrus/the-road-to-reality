@@ -30,10 +30,10 @@ public final class Castings {
         return stack;
     }
 
-    /** 铸件，和从铸件切出来的零件。 */
+    /** 铸件，和从铸件、钢锭做出来的东西：敲得出声音，照得出毛病。 */
     public static boolean isCast(ItemStack stack) {
         Parts.Feature feature = Parts.feature(stack);
-        return IronworksModule.castingOf(stack) != null || stack.is(OrdnanceModule.CANNON_BARREL.get()) || stack.is(IronworksModule.BORED_CYLINDER.get())
+        return stack.has(FitModule.FLAW.get()) || com.trtr.forge.Workpieces.isStock(stack) || IronworksModule.castingOf(stack) != null || stack.is(OrdnanceModule.CANNON_BARREL.get()) || stack.is(IronworksModule.BORED_CYLINDER.get())
                 || feature == Parts.Feature.GEAR || feature == Parts.Feature.FRAME;
     }
 

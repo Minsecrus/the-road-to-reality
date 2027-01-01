@@ -50,6 +50,50 @@ class DepositTest {
         @Override public boolean biomeMatches(String selector, int x, int y, int z) { return selector.contains("swamp") && Math.floorMod(x, 512) < 256; }
     };
 
+    /** 邻镇挖掉的几成成了填着废石的采房：多挖只多几间，先后生成的区块接得上；几条线程一边生成一边换表，谁也看不到半张。 */
+    @Test
+    void whatATownHasDugIsRoomsOfWaste() throws Exception {
+        DepositInstance seam = DepositInstance.create(coalfield(), 7, 0, SURFACE, 0);
+        String coal = "trtr:bituminous_coal_seam";
+        long whole = generateWhole(seam, MapSink.flat(SURFACE)).count(coal);
+        MapSink some = MapSink.flat(SURFACE), more = MapSink.flat(SURFACE);
+        some.worked = deposit -> 0.3;
+        more.worked = deposit -> 0.6;
+        generateWhole(seam, some);
+        generateWhole(seam, more);
+        assertEquals(0.7, some.count(coal) / (double) whole, 0.05);
+        assertEquals(0.4, more.count(coal) / (double) whole, 0.05);
+        some.blocks.forEach((cell, placed) -> {
+            if (placed.block().equals(DepositGenerator.BACKFILL)) assertEquals(DepositGenerator.BACKFILL, more.blocks.get(cell).block(), "what was gone is still gone");
+        });
+
+        Map<Long, Double>[] tables = new Map[] {Map.of(seam.seed(), 0.3), Map.of(seam.seed(), 0.6)};
+        java.util.concurrent.atomic.AtomicReference<Map<Long, Double>> table = new java.util.concurrent.atomic.AtomicReference<>(tables[0]);
+        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+        Thread publisher = new Thread(() -> {
+            for (int i = 0; !done.get(); i++) table.set(tables[i & 1]);
+        });
+        publisher.start();
+        try (var workers = java.util.concurrent.Executors.newFixedThreadPool(4)) {
+            List<java.util.concurrent.Future<MapSink>> chunks = new java.util.ArrayList<>();
+            for (int i = 0; i < 64; i++) {
+                int x = 16 * (i % 8 - 4), z = 16 * (i / 8 - 4);
+                chunks.add(workers.submit(() -> {
+                    MapSink sink = MapSink.flat(SURFACE);
+                    sink.worked = deposit -> table.get().getOrDefault(deposit.seed(), 0.0);
+                    DepositGenerator.generate(seam, x, z, x + 15, z + 15, sink);
+                    return sink;
+                }));
+            }
+            for (var chunk : chunks) {
+                chunk.get().blocks.forEach((cell, placed) -> assertTrue(placed.equals(some.blocks.get(cell)) || placed.equals(more.blocks.get(cell)),
+                        "a chunk is written by one table or the other"));
+            }
+        } finally {
+            done.set(true);
+        }
+    }
+
     @Test
     void gradeIsRichAtTheCoreAndRecomputesTheSameWhenMined() {
         Map<Ores.Grade, double[]> distance = new EnumMap<>(Ores.Grade.class);

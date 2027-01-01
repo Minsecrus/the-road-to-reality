@@ -69,6 +69,8 @@
     "trtr:sluice_gate",
     "trtr:latrine",
     "trtr:firewood_pile",
+    "trtr:bolter",
+    "trtr:coppice_stool",
     "trtr:utility_pole",
     "trtr:pole_crossarm",
     "trtr:mine_fan",
@@ -104,6 +106,10 @@
     "trtr:storage_shelf",
     "trtr:tote",
     "trtr:weir",
-    "trtr:lock_gate"
+    "trtr:lock_gate",
+    "trtr:token_post",
+    "trtr:yard_board",
+    "trtr:repair_board",
+    "trtr:derrick_crane"
   ]
 }

@@ -188,7 +188,11 @@ public class StockroomGameTests {
         SettlerEntity carter = settler(helper, settlement);
         carter.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(helper.absolutePos(depot.south())));
         carter.assign(Professions.CARTER, helper.absolutePos(depot));
-        work(helper, carter);
+        int steps = 0;
+        do { // a step does not walk him there: he is put where the trip has got to
+            boolean back = carter.jobData().getInt("trip") == 2 && carter.inventory().countItem(prop.getItem()) == 0;
+            carter.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(helper.absolutePos(back ? home.south() : depot.south())));
+        } while (carter.workStep() && ++steps < 40);
 
         helper.assertTrue(stored(helper, Items.RAW_COPPER) == 40, "The ore is in the store at home: " + stored(helper, Items.RAW_COPPER));
         helper.assertTrue(stored(helper, stack -> stack.getItem() instanceof ToteItem && !ToteItem.empty(stack) && !ToteItem.open(stack)) == 1

@@ -132,7 +132,7 @@ public class PowerLineGameTests {
         breaker.command();
         ItemStack rope = use(helper, player, footB, use(helper, player, footA, new ItemStack(RopewayModule.WIRE_ROPE.get(), 1)));
         helper.assertTrue(rope.is(RopewayModule.WIRE_ROPE.get()) && !span.earthed(), "Nobody works on a live line");
-        breaker.trip();
+        breaker.trip(com.trtr.electric.Faults.Cause.HAND);
         settle(helper, b);
         use(helper, player, footB, use(helper, player, footA, new ItemStack(RopewayModule.WIRE_ROPE.get(), 1)));
         helper.assertTrue(span.earthed(), "The earth wire goes up when the line is dead");
@@ -223,7 +223,7 @@ public class PowerLineGameTests {
     }
 
     /** 三档 150 米：中间那座塔的区块卸掉了，对面的电池还在供电，因为近处有人。 */
-    @GameTest(template = "empty", timeoutTicks = 600)
+    @GameTest(template = "empty", timeoutTicks = 6000)
     public static void aLongLineCrossesUnloadedChunks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos near = new BlockPos(4, 60, 4);
@@ -250,7 +250,11 @@ public class PowerLineGameTests {
         ServerPlayer player = TestPlayers.mock(helper);
         player.teleportTo(level, helper.absolutePos(near).getX() + 0.5, helper.absolutePos(near).getY() + 2, helper.absolutePos(near).getZ() + 0.5, 0, 0);
         player.setNoGravity(true);
-        helper.runAfterDelay(400, () -> {
+        // Not after so many ticks: the server puts chunks away only when it has time to spare. What was read in for building goes as well,
+        // the far end too, until the line asks for it (every two seconds); from then on it has to stay.
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(!level.isLoaded(helper.absolutePos(towers[2])), "The chunks in between are not gone yet")).thenIdle(80).thenWaitUntil(() ->
+            helper.assertTrue(level.isLoaded(helper.absolutePos(batteryPos)) && helper.<BatteryBlockEntity>getBlockEntity(batteryPos).networkComponent() != null, "The far end has not been fetched yet")
+        ).thenIdle(200).thenExecute(() -> {
             boolean middle = level.isLoaded(helper.absolutePos(towers[2])); // the player still sees the first one, 150 m off
             boolean far = level.isLoaded(helper.absolutePos(towers[3]));
             ElectricSettlement.Result result = settle(helper, near);
@@ -258,7 +262,7 @@ public class PowerLineGameTests {
             for (BlockPos tower : towers) helper.setBlock(tower, Blocks.AIR);
             helper.setBlock(lampPos, Blocks.AIR);
             helper.setBlock(batteryPos, Blocks.AIR);
-            helper.assertTrue(!middle, "The chunks in between are gone");
+            helper.assertTrue(!middle, "The chunks in between stay gone");
             helper.assertTrue(far && result.ratio() == 1 && lamp.ratio() == 1, "The far end is kept running and lights the lamp: loaded=" + far + " " + result);
             helper.assertTrue(result.lineLoss() > 1, "450 m of copper cost something: " + result.lineLoss());
             helper.succeed();

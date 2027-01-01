@@ -98,6 +98,14 @@ public final class HaulageEvents {
         slow(speed, SPARE_LOAD, -Math.min(MOST_SLOWED, SLOWED_PER_SLOT * spareSlots(player)));
     }
 
+    /** 有人闯进了单线区间，两头的铃每秒响一声。 */
+    @SubscribeEvent
+    public static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) || level.getGameTime() % 20 != 0) return;
+        Sections sections = Sections.get(level);
+        if (!sections.isEmpty()) sections.second(level);
+    }
+
     /** 手里推着的手推车：车上的货多重就推多慢（{@link HaulageRules#barrowPace}）。 */
     private static void pushBarrow(Player player) {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);

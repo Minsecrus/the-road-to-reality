@@ -3,15 +3,14 @@ package com.trtr.grid;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import com.trtr.TRTR;
 import com.trtr.compat.api.Climate;
 import com.trtr.electric.ElectricLink;
 import com.trtr.electric.ElectricNetwork;
+import com.trtr.electric.Faults;
 import com.trtr.integration.MachineHazards;
 import com.trtr.integration.ProgressLinks;
 import com.trtr.network.ElectricNode;
@@ -214,26 +213,9 @@ public final class LineHazards {
         tell(level, support.pos, support.pos, why.copy().append(Component.translatable(cleared ? "message.trtr.line.cleared" : "message.trtr.line.cracked")));
     }
 
-    /**
-     * 从短路的地方往外找，每条路上碰到的第一只熔断器、断路器跳开，再远的不动：故障只切掉这一段。
-     * 返回有没有保护动作。
-     */
+    /** 线接了地、断在地上：离它最近的保护跳开，故障只切掉这一段（{@link Faults#shortCircuit}）。返回切断了没有。 */
     static boolean shortCircuit(ServerLevel level, LineSupport at) {
-        NetworkGraph<BlockPos, ElectricNode, ElectricLink> graph = ElectricNetwork.TYPE.graph(level);
-        if (graph.node(at.pos) != at) return false;
-        List<ElectricNetwork.Protective> open = new ArrayList<>();
-        Set<BlockPos> seen = new HashSet<>(List.of(at.pos));
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>(seen);
-        while (!queue.isEmpty()) {
-            BlockPos pos = queue.poll();
-            if (graph.node(pos) instanceof ElectricNetwork.Protective protective && protective.isFuse()) {
-                open.add(protective);
-                continue;
-            }
-            for (BlockPos next : graph.links(pos).keySet()) if (seen.add(next)) queue.add(next);
-        }
-        open.forEach(ElectricNetwork.Protective::trip);
-        return !open.isEmpty();
+        return ElectricNetwork.TYPE.graph(level).node(at.pos) == at && Faults.shortCircuit(level, at.pos);
     }
 
     // ---- things too near

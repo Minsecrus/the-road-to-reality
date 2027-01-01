@@ -33,7 +33,7 @@ All are 16x16. This file is written by the generator; edit the descriptions ther
 | `assets/trtr/textures/item/dried_meat.png` | item `dried_meat` (Dried Meat) | A dark red-brown shrivelled strip of meat. |
 | `assets/trtr/textures/item/smoked_meat.png` | item `smoked_meat` (Smoked Meat) | A strip of meat like dried_meat but nearly black-brown with a golden rind. |
 | `assets/trtr/textures/item/salted_meat.png` | item `salted_meat` (Salted Meat) | A pink-grey slab of meat crusted with white salt grains. |
-| `assets/trtr/textures/item/flour.png` | item `flour` (Flour) | A small heap of off-white flour. |
+| `assets/trtr/textures/item/flour.png` | item `flour` (Wholemeal Flour) | A small heap of off-white flour. |
 | `assets/trtr/textures/item/stew.png` | item `stew` (Stew) | A wooden bowl of brown stew with chunks, like vanilla rabbit stew. |
 | `assets/trtr/textures/item/porridge.png` | item `porridge` (Porridge) | A wooden bowl of pale beige porridge. |
 | `assets/trtr/textures/item/steamed_bun.png` | item `steamed_bun` (Steamed Bun) | A round white steamed bun with a soft highlight. |
@@ -108,6 +108,7 @@ All are 16x16. This file is written by the generator; edit the descriptions ther
 | `assets/trtr/textures/block/meat_rack.png` | block model(s) using `trtr:block/meat_rack` | Peeled pole wood, pale brown with knots; every pole, beam and handle of this module. |
 | `assets/trtr/textures/block/tapped_spruce_log.png` | block model(s) using `trtr:block/tapped_spruce_log` | Spruce log side (match vanilla spruce_log) with a pale V-shaped cut in the bark. |
 | `assets/trtr/textures/block/tapped_spruce_log_ready.png` | block model(s) using `trtr:block/tapped_spruce_log_ready` | The same cut with a bead and a run of amber resin below it. |
+| `assets/trtr/textures/block/tapped_spruce_log_dry.png` | block model(s) using `trtr:block/tapped_spruce_log_dry` | The same cut crusted grey-white and cracked: an over-tapped face that no longer runs. |
 | `assets/trtr/textures/block/threshing_floor.png` | block model(s) using `trtr:block/threshing_floor` | Beaten earth floor, pale and smooth, with fine cracks and a few trodden husks. |
 | `assets/trtr/textures/block/threshing_floor_side.png` | block model(s) using `trtr:block/threshing_floor_side` | The edge of the floor: pale beaten crust in the top two rows, darker packed earth under it. |
 | `assets/trtr/textures/block/threshing_floor_straw.png` | block model(s) using `trtr:block/threshing_floor_straw` | Loose straws and a few kernels on a transparent background. |
