@@ -43,7 +43,7 @@ import net.minecraft.world.phys.AABB;
  * 全部规则在 com.trtr.process 里，这里只保存状态并把结果落到世界上。
  */
 public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device, com.trtr.measure.Filled,
-        com.trtr.heat.WasteHeat.Taker {
+        com.trtr.heat.WasteHeat.Taker, Patching.Walled {
     public static final int STEP_TICKS = 20;
     /** 日晒蒸发 mB/秒。 */
     public static final double SOLAR_MB = 2;
@@ -198,6 +198,11 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         return solution.volumeMb();
     }
 
+    public double headY() {
+        return worldPosition.getY() + Math.min(1, solution.volumeMb() / capacityMb());
+    }
+
+    @Override
     public double freeMb() {
         return integrity <= 0 ? 0 : Math.max(0, capacityMb() - solution.volumeMb());
     }
@@ -704,6 +709,22 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
                 server.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 1.6F);
             }
         }
+        setChanged();
+    }
+
+    @Override
+    public com.trtr.process.MaterialCompatibility.Material wall() {
+        return kind().material();
+    }
+
+    @Override
+    public boolean drained() {
+        return solution.isEmpty();
+    }
+
+    @Override
+    public void mend(int points) {
+        integrity = Math.min(Corrosion.FULL_INTEGRITY, integrity + points);
         setChanged();
     }
 

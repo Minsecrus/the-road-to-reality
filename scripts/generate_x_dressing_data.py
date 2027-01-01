@@ -469,7 +469,7 @@ lang({
     'item.trtr.grinding_balls': ('钢球', 'Grinding Balls'),
     'tooltip.trtr.multiple_hearth_roaster': ('500 W；硫化矿自己烧透，烟气从炉顶进烟道、气管去制酸',
                                              '500 W; sulfide ore burns through on its own, the gas leaves by the top into a flue or pipe for acid making'),
-    'tooltip.trtr.grinding_balls': ('装进球磨机；一份磨 64 份料', 'Charge into the ball mill; one lot grinds 64 portions'),
+    'tooltip.trtr.grinding_balls': ('装进球磨机；一份磨 64 份料，磨下来的铁跟着成品拣出来', 'Charge into the ball mill; one lot grinds 64 portions, and the iron it loses is picked out with the product'),
     'message.trtr.grinding_balls': ('钢球还够磨 %s 份', 'Balls left for %s portions'),
     'message.trtr.hearth_roaster': ('炉里 %s 份 · 累计 SO₂ %s mol', '%s portions in the hearths · %s mol of SO₂ so far'),
     'substance.trtr.arsenopyrite': ('毒砂', 'Arsenopyrite'),

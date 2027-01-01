@@ -101,6 +101,7 @@
     "trtr:watchman_clock",
     "trtr:watch_drum",
     "trtr:storage_shelf",
-    "trtr:tote"
+    "trtr:tote",
+    "trtr:weir"
   ]
 }

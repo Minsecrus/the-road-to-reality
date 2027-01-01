@@ -2,8 +2,10 @@ package com.trtr.settler;
 
 import java.util.function.Predicate;
 
+import com.trtr.engine.EngineModule;
 import com.trtr.fit.FitModule;
 import com.trtr.fit.Parts;
+import com.trtr.forge.Workpieces;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.ironworks.MachineToolBlockEntity;
 import com.trtr.knowledge.KnowledgeModule;
@@ -21,7 +23,8 @@ import org.jetbrains.annotations.Nullable;
  * 别的机床要轴上有动力，没动力他只是装好料等着。手里有 {@code machine/…} 订单时只做订单上的那种零件，
  * 没有订单就是什么毛坯能加工做什么。零件有多准看机床，
  * 所以他总把仓库里最准的丝杠换上去走刀：要精密丝杠的订单，他就一根接一根地车，车出更准的就换上再车。床边没有量具时从仓库拿量规，没有就拿千分尺。
- * 刀具（锻造模块的凿头，磨床是碳化硅砂轮）仓库里有切得更快的就换上，换下来的交仓库。"带徒弟"的凭据：主人背包里有过机床出的零件。
+ * 刀具（锻造模块的凿头，磨床是碳化硅砂轮）仓库里有切得快得多的就换上，钝的交仓库，守磨床的机工把它磨快。床子的轴承缺油了，
+ * 他从仓库拿牛油、植物油来抹，顺手把够得着的一起抹了。"带徒弟"的凭据：主人背包里有过机床出的零件。
  */
 public final class MachinistJob extends Profession {
     private static final String LAST_TREADLE = "treadle";
@@ -105,8 +108,12 @@ public final class MachinistJob extends Profession {
     private static Task changeOver(SettlerEntity worker, ServerLevel level, BlockPos station, MachineToolBlockEntity tool, @Nullable Item ordered) {
         Settlement settlement = worker.settlement();
         if (settlement == null) return null;
+        if (tool.journal().oiling().dryness() > 0) {
+            Task oil = fit(worker, level, station, stack -> stack.is(EngineModule.LUBRICANTS));
+            if (oil != null) return oil;
+        }
         // The truest screw there is, if it is truer than the one in the machine; then something to measure with.
-        int now = tool.screw().isEmpty() ? Integer.MAX_VALUE : Parts.size(tool.screw()).form();
+        double now = tool.screw().isEmpty() ? Double.POSITIVE_INFINITY : tool.screwForm() / WORTH_CHANGING;
         Task screw = fit(worker, level, station, stack -> IronworksModule.isScrew(stack) && Parts.size(stack).form() < now);
         if (screw != null) return screw;
         if (!tool.measure().is(FitModule.LIMIT_GAUGE.get())) {
@@ -116,7 +123,7 @@ public final class MachinistJob extends Profession {
         }
         // A faster cutter (high-speed steel; carborundum for the grinder).
         double cutting = tool.cutter().isEmpty() ? 1 : tool.cuttingSpeed();
-        return fit(worker, level, station, stack -> tool.isCutter(stack) && speed(tool, stack) > cutting + 1e-9);
+        return fit(worker, level, station, stack -> tool.isCutter(stack) && speed(tool, stack) > WORTH_CHANGING * cutting);
     }
 
     /** 订单上写精密丝杠，活还是车丝杠：够不够准，车出来才知道。 */
@@ -124,9 +131,13 @@ public final class MachinistJob extends Profession {
         return ordered == IronworksModule.PRECISION_LEAD_SCREW.get() ? IronworksModule.LEAD_SCREW.get() : ordered;
     }
 
+    /** 快出这么多才值得停下来换刀：不然刚钝一点就来回换。 */
+    private static final double WORTH_CHANGING = 1.25;
+
     private static double speed(MachineToolBlockEntity tool, ItemStack cutter) {
-        return tool.tool() == MachineTools.Tool.GRINDER ? MachineToolBlockEntity.CARBORUNDUM_SPEED
+        double keen = tool.tool() == MachineTools.Tool.GRINDER ? MachineToolBlockEntity.CARBORUNDUM_SPEED
                 : com.trtr.chem.AlloySteel.cuttingSpeedFactor(com.trtr.component.Compositions.of(cutter));
+        return 1 + (keen - 1) * (1 - Workpieces.wear(cutter));
     }
 
     /** 从仓库取一件装上机床；换下来的那件回到他身上，随后交仓库。 */

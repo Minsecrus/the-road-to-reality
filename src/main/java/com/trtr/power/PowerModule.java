@@ -3,6 +3,7 @@ package com.trtr.power;
 import java.util.Set;
 import java.util.function.Supplier;
 import com.trtr.TRTR;
+import com.trtr.TRTRComponents;
 import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
@@ -12,6 +13,7 @@ import com.trtr.process.Shafting;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -135,6 +137,10 @@ public final class PowerModule {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WoodworkingBenchBlockEntity>> WOODWORKING_BENCH_ENTITY =
             entity("woodworking_bench", WoodworkingBenchBlockEntity::new, WOODWORKING_BENCH);
 
+    /** 用过的机器带着自己那副轴承（磨损、油、换上去的瓦）；新的不带。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Journal.Worn>> WORN = TRTRComponents.COMPONENTS.registerComponentType(
+            "bearing", builder -> builder.persistent(Journal.Worn.CODEC).networkSynchronized(Journal.Worn.STREAM_CODEC));
+
     /** 有一行用法提示的物品（tooltip.trtr.&lt;id&gt;）。 */
     private static final Set<String> HINTS = Set.of("wooden_shaft", "iron_shaft", "gearbox", "camshaft", "clutch", "pulley",
             "flywheel", "hand_crank", "animal_whim", "undershot_wheel", "overshot_wheel", "windmill", "powered_bellows",
@@ -149,6 +155,8 @@ public final class PowerModule {
             if (id.getNamespace().equals(TRTR.MODID) && HINTS.contains(id.getPath())) {
                 event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
             }
+            Journal.Worn worn = event.getItemStack().get(WORN.get());
+            if (worn != null) event.getToolTip().addAll(worn.describe());
         });
     }
 

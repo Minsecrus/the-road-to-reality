@@ -29,7 +29,7 @@ import net.minecraft.world.phys.AABB;
  * 塔底存洗液；气体从别的面进来，穿过洗液，尾气从出口那一面走。塔底也是反应槽：可以投固体，
  * 生成的沉淀慢慢沉底，空手取走。壳体按耐蚀表腐蚀，蚀穿就漏。
  */
-public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasReceiver, com.trtr.fluid.LiquidPort {
+public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasReceiver, com.trtr.fluid.LiquidPort, com.trtr.fluid.Patching.Walled {
     public static final double THROUGHPUT_MOL = 20;
     public static final double SETTLE_FRACTION = 0.1;
     public static final double LEAK_MB = 100;
@@ -62,6 +62,23 @@ public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasRece
         return sediment;
     }
 
+    @Override
+    public MaterialCompatibility.Material wall() {
+        return material();
+    }
+
+    @Override
+    public boolean drained() {
+        return solution.isEmpty();
+    }
+
+    @Override
+    public void mend(int points) {
+        integrity = Math.min(Corrosion.FULL_INTEGRITY, integrity + points);
+        setChanged();
+    }
+
+    @Override
     public int integrity() {
         return integrity;
     }

@@ -18,6 +18,8 @@ param(
     # Instead of the block / item / screen sheets: build the exhibition world (docs/035) and fly down its street,
     # one overview and one gallery shot per hall and a close-up of every rig.
     [switch]$Showcase,
+    # Only the turning shafts and the slipping belt (docs/018): four pictures.
+    [switch]$Turning,
     # Instead: put that recipe viewer on the classpath and photograph every category of the mod in it.
     [ValidateSet('', 'jei', 'emi')][string]$Viewer = ''
 )
@@ -61,7 +63,7 @@ foreach ($stale in 'screenshots', 'client-check-manifest.json', 'console.log', '
 }
 
 # The client reads its mode from the environment, which the launcher and the client inherit.
-$env:TRTR_CLIENT_CHECK_MODE = if ($Showcase) { 'showcase' } else { $Viewer }
+$env:TRTR_CLIENT_CHECK_MODE = if ($Showcase) { 'showcase' } elseif ($Turning) { 'turning' } else { $Viewer }
 Write-Host "== client on a hidden desktop (timeout $TimeoutSeconds s)"
 $summary = & $shell -NoProfile -File $launcher -CommandLine $commandLine -WorkingDirectory $gameDir `
     -TimeoutSeconds $TimeoutSeconds -OutputFile (Join-Path $gameDir 'console.log')

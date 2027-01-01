@@ -63,8 +63,13 @@ final class ShowcaseChecks {
         });
         check(lines, level, Hall.MINEWORKS, "compressed_air", o -> "air in the receiver "
                 + number(((MineGearEntities.AirReceiverBlockEntity) level.getBlockEntity(o.offset(4, 0, 3))).air()) + " mol");
-        check(lines, level, Hall.MINEWORKS, "mine_pumps", o -> "screw pump: outlet " + water(level, o.offset(5, 0, 3)) + ", sump "
-                + water(level, o.offset(4, -3, 3)) + "; piston pump: outlet " + water(level, o.offset(1, 0, 3)) + ", sump " + water(level, o.offset(2, -3, 3)));
+        check(lines, level, Hall.MINEWORKS, "mine_pumps", o -> "screw pump: ditch " + water(level, o.offset(6, -1, 3)) + ", sump "
+                + water(level, o.offset(4, -3, 3)) + "; piston pump: ditch " + water(level, o.offset(0, -1, 3)) + ", sump " + water(level, o.offset(2, -3, 3)));
+        check(lines, level, Hall.FLUID, "water_works", o -> {
+            java.util.function.ToDoubleFunction<BlockPos> flow = pos -> com.trtr.measure.Measures.truth(level, pos, com.trtr.measure.Quantity.FLOW, null);
+            return "pump " + number(flow.applyAsDouble(o.offset(1, 3, 3))) + " L/s up, near tap " + number(flow.applyAsDouble(o.offset(2, 0, 5)) - flow.applyAsDouble(o.offset(5, 0, 5)))
+                    + ", far tap " + number(flow.applyAsDouble(o.offset(7, 0, 5)));
+        });
         check(lines, level, Hall.MINEWORKS, "incline", o -> {
             List<String> carts = new ArrayList<>();
             for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, AABB.encapsulatingFullBlocks(o, o.offset(12, 8, 4)).inflate(1))) {

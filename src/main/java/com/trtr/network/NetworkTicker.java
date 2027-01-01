@@ -11,7 +11,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 public final class NetworkTicker {
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (event.getLevel().isClientSide()) return;
+        // The clock stands still under /tick freeze, and a network due at that moment would be due again every tick.
+        if (event.getLevel().isClientSide() || !event.getLevel().tickRateManager().runsNormally()) return;
         for (NetworkType<?, ?> type : NetworkType.all()) {
             type.tick(event.getLevel());
         }

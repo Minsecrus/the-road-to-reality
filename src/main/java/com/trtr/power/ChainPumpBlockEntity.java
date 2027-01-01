@@ -77,6 +77,14 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
                 && Waters.has(server, intake) && Waters.room(server, outlet) > 1;
     }
 
+    /** 为什么提不上水；提得了返回 null。 */
+    public static Component trouble(net.minecraft.world.level.Level level, BlockPos pump, BlockPos intake, BlockPos outlet) {
+        if (intake == null) return Component.translatable("message.trtr.pump_no_water");
+        if (canLift(level, pump, intake, outlet)) return null;
+        return Component.translatable(Waters.frozen(level, intake) ? "message.trtr.pump_frozen"
+                : level instanceof ServerLevel server && Waters.room(server, outlet) <= 1 ? "message.trtr.pump_outlet_full" : "message.trtr.pump_no_water");
+    }
+
     /** 提一秒水，最多 milliBuckets。出水口看得见水，返回提了多少。 */
     public static double lift(ServerLevel level, BlockPos pump, BlockPos intake, BlockPos outlet, double milliBuckets) {
         Solution water = Waters.draw(level, intake, Math.min(milliBuckets, Waters.room(level, outlet)), pump);
@@ -86,6 +94,12 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
                 8, 0.2, 0.1, 0.2, 0.05);
         if (level.getGameTime() % 80 == 0) level.playSound(null, pump, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 0.4F, 1.2F);
         return water.waterMb();
+    }
+
+    /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
+    @Override
+    protected boolean leaks() {
+        return true;
     }
 
     @Override
@@ -103,7 +117,8 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
     @Override
     public void useEmpty(Player player) {
         int head = head();
-        player.displayClientMessage(head == 0 ? Component.translatable("message.trtr.pump_no_water")
+        Component trouble = trouble(level, worldPosition, intake(), outlet());
+        player.displayClientMessage(trouble != null ? trouble
                 : Component.translatable("message.trtr.pump_status", head, watts(MechanicalPower.pump(head)), status()), true);
     }
 }

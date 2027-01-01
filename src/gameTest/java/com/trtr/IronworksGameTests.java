@@ -580,9 +580,10 @@ public class IronworksGameTests {
         FakePlayer player = player(helper);
 
         // the mill: two rolls, hot steel, the rail pass
-        use(helper, player, new ItemStack(IronworksModule.MILL_ROLL.get(), 2), millPos);
-        use(helper, player, player.getMainHandItem(), millPos);
+        use(helper, player, new ItemStack(IronworksModule.MILL_ROLL.get()), millPos);
+        use(helper, player, IronworksModule.castItem(com.trtr.process.CastForm.ROLL, Steelmaking.pig(com.trtr.process.CastForm.ROLL.mol(), 3, 2, 0.5, 0)), millPos);
         helper.assertTrue(mill.rolls() == 2 && player.getMainHandItem().isEmpty(), "Two rolls fitted");
+        helper.assertTrue(Math.abs(mill.rollWear()) < 1e-6, "Both are new, whatever iron they were cast of: " + mill.rollWear());
         Mixture steel = Steelmaking.steel(IronProperties.withCarbonPercent(Mixture.of(1800, TRTRSubstances.IRON, 60), 0.2));
         long now = helper.getLevel().getGameTime();
         ItemStack cold = IronworksModule.steelBars(steel, 293, now, 293).getFirst();

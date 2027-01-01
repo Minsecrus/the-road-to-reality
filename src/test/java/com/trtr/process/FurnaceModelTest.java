@@ -199,7 +199,7 @@ class FurnaceModelTest {
             if (seconds % FurnaceModel.BLAST_PER_PUMP == 0) model.pump();
             model.step(params, true);
             seconds++;
-            expected += Math.max(0, model.temperature() - 1500);
+            expected += Wear.brick(model.temperature() - 1500, 0);
             assertEquals(expected, model.liningWear(), 1e-6);
         }
         assertTrue(model.liningFailed(params), "A red-brick kiln under the bellows does not last");

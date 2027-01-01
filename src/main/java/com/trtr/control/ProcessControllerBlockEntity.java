@@ -28,11 +28,8 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity implemen
     public static final double WATTS = 25;
     /** 趋势图记这么多秒。 */
     public static final int TREND = 120;
-    /**
-     * 输出继电器拨这么多下，触点就烧蚀了，要换一只新继电器。为了好玩定的数：周期十秒一天到晚地跑，大约八小时换一次，
-     * 周期调到两秒就两小时不到。继电器的触点确实是这样消耗的（电寿命常在十万次上下），只是真机慢得多。
-     */
-    public static final int CONTACT_LIFE = 6000;
+    /** 输出继电器拨这么多下，触点就烧蚀了，要换一只新继电器。拨一下烧掉多少见 process.Wear。 */
+    public static final int CONTACT_LIFE = (int) Math.round(1 / com.trtr.process.Wear.PER_SWITCHING);
 
     private final Channel channel = new Channel();
     private double setpoint = 1300;

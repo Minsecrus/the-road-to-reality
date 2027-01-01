@@ -4244,6 +4244,14 @@
     "trtr:pile_console[facing=east,running=true]",
     "trtr:pile_console[facing=east,running=false]"
   ],
+  "trtr:pipe_mouth": [
+    "trtr:pipe_mouth[facing=north,waterlogged=false]",
+    "trtr:pipe_mouth[facing=east,waterlogged=false]",
+    "trtr:pipe_mouth[facing=south,waterlogged=false]",
+    "trtr:pipe_mouth[facing=west,waterlogged=false]",
+    "trtr:pipe_mouth[facing=up,waterlogged=false]",
+    "trtr:pipe_mouth[facing=down,waterlogged=false]"
+  ],
   "trtr:piston_blower": [
     "trtr:piston_blower[facing=north,running=true]",
     "trtr:piston_blower[facing=north,running=false]",
@@ -6263,6 +6271,16 @@
     "trtr:weathering_bed[fill=0]",
     "trtr:weathering_bed[fill=1]",
     "trtr:weathering_bed[fill=2]"
+  ],
+  "trtr:weir": [
+    "trtr:weir[facing=north,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=north,open=false,powered=true,waterlogged=false]",
+    "trtr:weir[facing=south,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=south,open=false,powered=true,waterlogged=false]",
+    "trtr:weir[facing=west,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=west,open=false,powered=true,waterlogged=false]",
+    "trtr:weir[facing=east,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=east,open=false,powered=true,waterlogged=false]"
   ],
   "trtr:welded_rail": [
     "trtr:welded_rail[shape=north_south,waterlogged=false]",

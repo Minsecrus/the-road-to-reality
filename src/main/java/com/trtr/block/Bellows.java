@@ -149,6 +149,11 @@ public interface Bellows extends Reconnecting {
      * @return 风有没有进炉子
      */
     static boolean stroke(ServerLevel level, BlockPos pos, @Nullable Player by, float effort) {
+        return stroke(level, pos, by, effort, 1);
+    }
+
+    /** 同上，只压下一程的 part（0～1）：矮凸块顶不到底，送的风也少。 */
+    static boolean stroke(ServerLevel level, BlockPos pos, @Nullable Player by, float effort, double part) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof Bellows bellows)) return false;
         BlockState pressed = bellows.reconnected(state, level, pos).setValue(BAG, Bag.SINKING);
@@ -159,7 +164,7 @@ public interface Bellows extends Reconnecting {
         Direction blows = pressed.getValue(FACING);
         BlockPos nozzle = pos.relative(blows);
         BlastTarget target = pressed.getValue(JOINED) && level.getBlockEntity(nozzle) instanceof BlastTarget found ? found : null;
-        boolean blown = target != null && target.blast();
+        boolean blown = target != null && target.blow(com.trtr.process.FurnaceModel.STROKE_MOL * part, Double.NaN);
         level.playSound(null, pos, SoundEvents.PHANTOM_FLAP, SoundSource.BLOCKS, 0.6F, 0.6F);
         double x = pos.getX() + 0.5 + blows.getStepX() * 0.45, y = pos.getY() + 0.2, z = pos.getZ() + 0.5 + blows.getStepZ() * 0.45;
         if (!blown) {

@@ -378,7 +378,7 @@ lang({
     'message.trtr.oil_can_empty': ('油壶空了：到装润滑油的罐上灌', 'The can is empty: fill it at a tank of lubricating oil'),
     'message.trtr.oil_can_not_lube': ('这里没有润滑油', 'No lubricating oil here'),
     'message.trtr.oil_can_filled': ('灌满了：%s mB', 'Filled: %s mB'),
-    'message.trtr.oiled': ('注过油了：这件传动一天内损耗减半（壶里还有 %s mB）', 'Oiled: this gear loses half as much for a day (%s mB left in the can)'),
+    'message.trtr.oiled': ('够得着的轴承都浇了一遍（壶里还有 %s mB）', 'Oiled every bearing within reach (%s mB left in the can)'),
     # tooltips
     'tooltip.trtr.oil_derrick': ('接钻杆、装钻头、灌泥浆，2 kW 往下钻。钻开油层时泥浆压不住就是井喷',
                                  'Load pipe, fit a bit, pour mud, and 2 kW sinks the hole. Strike the pay with light mud and the well blows out'),
@@ -400,7 +400,7 @@ lang({
     'tooltip.trtr.drill_pipe': ('一支接 8 格：右键装进井架', 'One joint reaches 8 blocks: use on the derrick to load it'),
     'tooltip.trtr.drill_bit': ('牙轮钻头，磨 40 格', 'A roller bit, good for 40 blocks'),
     'tooltip.trtr.pump_jack': ('装在不再自喷的井上，接轴抽油', 'Fit it on a dead well and drive it by shaft'),
-    'tooltip.trtr.oil_can': ('装润滑油，往轴承和齿轮箱上注：损耗减半，管一天', 'Lubricating oil for bearings and gearboxes: half the loss, for a day'),
+    'tooltip.trtr.oil_can': ('装润滑油，往轴承和齿轮箱上浇：站一处，够得着的都浇到。比牛油省一半摩擦，几乎不磨', 'Lubricating oil for bearings and gearboxes: pours on all within reach. Half the friction of tallow and next to no wear'),
     'tooltip.trtr.oil_can_level': ('壶里还有 %s mB', '%s mB left in the can'),
     'tooltip.trtr.paraffin_wax': ('和线捻在一起就是蜡烛', 'Twist it round a string for candles'),
     'tooltip.trtr.mineral_oil': ('润滑油段在罐底凝成的膏：灌进油断路器当绝缘油', 'The lube cut set in the tank bottom: fills the oil breaker as insulating oil'),
@@ -435,7 +435,7 @@ lang({
                                 '%s mB of oil mist a second into the lit boiler beside it; sour oil burns to sulfur dioxide'),
     'compat.trtr.cond.kerosene': ('灯每分钟 %s mB、炉 %s mB；硫超过 %s%% 就冒黑烟放二氧化硫',
                                   'The lamp takes %s mB a minute, the heater %s; over %s%% sulfur it smokes and gives off sulfur dioxide'),
-    'compat.trtr.cond.oiled': ('注过油的轴承和齿轮损耗少 %s%%，管一个游戏日；一壶注 %s 次',
-                               'An oiled bearing or gear loses %s%% less for a game day; one can gives %s oilings'),
+    'compat.trtr.cond.oiled': ('浇了机油的轴承和齿轮比抹牛油的少损耗 %s%%；一壶加得满 %s 副干透的',
+                               'A bearing or gear in mineral oil loses %s%% less than in tallow; one can fills %s dry ones'),
 })
 print('Petroleum data generated.')

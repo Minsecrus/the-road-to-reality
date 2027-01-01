@@ -2,19 +2,41 @@ package com.trtr.power;
 
 import java.util.EnumSet;
 import java.util.Set;
+import com.trtr.component.Compositions;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.forge.ForgeModule;
+import com.trtr.ironworks.IronworksModule;
 import com.trtr.measure.Measured;
 import com.trtr.measure.Quantity;
+import com.trtr.process.Cam;
 import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** 纯传动件：木轴、铁轴、齿轮箱、凸轮轴、离合器。没有自己的状态，几何、齿比和损耗都在方块上。 */
+/**
+ * 纯传动件：木轴、铁轴、齿轮箱、凸轮轴、离合器。几何、齿比和损耗都在方块上，这里只有人动手改过的两样：
+ * 凸轮轴上的一圈凸块（{@link Cam}），铁轴法兰里的剪切销。
+ */
 public class TransmissionBlockEntity extends MechanicalBlockEntity implements Measured {
+    /** 凸轮轴上的凸块。 */
+    private Cam cam = Cam.PLAIN;
+    /** 铁轴：法兰里穿着的钉子；空的是拿整圈螺栓上死的。 */
+    private ItemStack pins = ItemStack.EMPTY;
+    /** 销断了，钉子还卡在眼里：轴的那一头（坐标大的一端）脱开。 */
+    private boolean sheared;
+
     public TransmissionBlockEntity(BlockPos pos, BlockState state) {
         super(PowerModule.TRANSMISSION_ENTITY.get(), pos, state);
     }
@@ -26,6 +48,7 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
 
     @Override
     public boolean connects(Direction side, MechanicalBlockEntity other) {
+        if (sheared && side.getAxisDirection() == Direction.AxisDirection.POSITIVE) return false;
         if (super.connects(side, other)) {
             // A camshaft's ends carry rotation onwards; a reciprocating load belongs on its side.
             return !other.isReciprocating();
@@ -63,6 +86,171 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
         return quantity == Quantity.SPEED ? measuredRpm() * faceRatio(side) : quantity == Quantity.TORQUE ? measuredTorque() / faceRatio(side) : Double.NaN;
     }
 
+    // ---- 凸轮轴
+
+    public Cam cam() {
+        return cam;
+    }
+
+    public void setCam(Cam cam) {
+        this.cam = cam;
+        setChanged();
+        if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    /** 站在 follower 那一格的杆，在轴的哪个方位上，rad。从轴转的方向数过去，零在上面（竖轴在南面），和画法一致。 */
+    double bearing(BlockPos follower) {
+        Direction side = Direction.fromDelta(follower.getX() - worldPosition.getX(), follower.getY() - worldPosition.getY(), follower.getZ() - worldPosition.getZ());
+        Direction[] round = switch (getBlockState().getValue(ShaftBlock.AXIS)) {
+            case X -> new Direction[] {Direction.UP, Direction.SOUTH, Direction.DOWN, Direction.NORTH};
+            case Y -> new Direction[] {Direction.SOUTH, Direction.EAST, Direction.NORTH, Direction.WEST};
+            case Z -> new Direction[] {Direction.UP, Direction.EAST, Direction.DOWN, Direction.WEST};
+        };
+        return Math.max(0, java.util.Arrays.asList(round).indexOf(side)) * Math.PI / 2;
+    }
+
+    private boolean carves(ItemStack held) {
+        String tool = isCamshaft() ? WoodworkingRecipes.toolKind(held) : null;
+        return "chisel".equals(tool) || "plane".equals(tool);
+    }
+
+    private Component camText() {
+        return Component.translatable("message.trtr.cam", cam.lobes(), Math.round(100 * cam.height()), cam.turn(), Cam.PLACES);
+    }
+
+    // ---- 铁轴上的剪切销
+
+    private boolean flanged() {
+        return getBlockState().is(PowerModule.IRON_SHAFT.get());
+    }
+
+    public int pins() {
+        return pins.getCount();
+    }
+
+    public boolean sheared() {
+        return sheared;
+    }
+
+    /** 这几根销传得了多大的扭矩，N·m；上死的没有限度。 */
+    public double pinTorque() {
+        return pins.isEmpty() ? Double.POSITIVE_INFINITY : pins.getCount() * Shafting.pinTorque(Compositions.of(pins));
+    }
+
+    @Override
+    protected double breaksAt() {
+        return gearbox() ? Shafting.GEARBOX_TORQUE : flanged() ? Math.min(pinTorque(), Shafting.IRON_SHAFT_TORQUE) : super.breaksAt();
+    }
+
+    /** 劲大过头：有销的断销，齿轮箱崩齿，铁轴拧断。 */
+    @Override
+    protected void snapped(double torque) {
+        if (!pins.isEmpty()) {
+            sheared = true;
+            level.playSound(null, worldPosition, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1, 0.7F);
+            setChanged();
+            rejoinNetwork();
+        } else if (gearbox()) {
+            journal().fail();
+        } else {
+            level.playSound(null, worldPosition, SoundEvents.ANVIL_BREAK, SoundSource.BLOCKS, 0.8F, 0.7F);
+            level.removeBlock(worldPosition, false);
+            drop(IronworksModule.chips(Compositions.of(new ItemStack(Items.IRON_INGOT)))); // one bar went into it
+        }
+    }
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return flanged() && held.is(ForgeModule.IRON_NAILS.get()) || carves(held);
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (speed() > 0) {
+            player.displayClientMessage(Component.translatable("message.trtr.bearing.stop_first"), true);
+            return;
+        }
+        if (carves(held)) {
+            setCam("chisel".equals(WoodworkingRecipes.toolKind(held)) ? cam.withNextLobes() : cam.withNextLift());
+            held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            level.playSound(null, worldPosition, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 0.7F, 1.1F);
+            player.displayClientMessage(camText(), true);
+            return;
+        }
+        boolean alike = pins.isEmpty() || ItemStack.isSameItemSameComponents(pins, held);
+        if (sheared || !alike) knockOut(player);
+        if (pins.getCount() < Shafting.PIN_HOLES) {
+            if (pins.isEmpty()) pins = held.split(1);
+            else {
+                pins.grow(1);
+                held.shrink(1);
+            }
+            level.playSound(null, worldPosition, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.4F, 1.7F);
+            setChanged();
+        }
+        player.displayClientMessage(pinText(), true);
+    }
+
+    /** 起出法兰里的钉子：好的还能用，断了的是碎铁。 */
+    private void knockOut(Player player) {
+        ItemStack out = pins;
+        pins = ItemStack.EMPTY;
+        if (sheared) {
+            out = IronworksModule.chips(Compositions.of(out).scaled(out.getCount()));
+            sheared = false;
+            rejoinNetwork();
+        }
+        setChanged();
+        if (!out.isEmpty()) KnappingMenu.give(player, out);
+    }
+
+    private Component pinText() {
+        return pins.isEmpty() ? Component.translatable("message.trtr.shear_pin.none")
+                : Component.translatable(sheared ? "message.trtr.shear_pin.sheared" : "message.trtr.shear_pin.fitted", pins.getCount(), Math.round(pinTorque() / 50) * 50);
+    }
+
+    @Override
+    public Component status() {
+        Component status = super.status();
+        return pins.isEmpty() ? status : pinText().copy().append(" · ").append(status);
+    }
+
+    @Override
+    public void dropContents() {
+        drop(sheared ? IronworksModule.chips(Compositions.of(pins).scaled(pins.getCount())) : pins);
+        pins = ItemStack.EMPTY;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!pins.isEmpty()) tag.put("pins", pins.save(registries));
+        if (sheared) tag.putBoolean("sheared", true);
+        writeCam(tag);
+    }
+
+    private void writeCam(CompoundTag tag) {
+        if (!cam.equals(Cam.PLAIN)) tag.putIntArray("cam", new int[] {cam.lobes(), cam.lift(), cam.turn()});
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        pins = tag.contains("pins") ? ItemStack.parseOptional(registries, tag.getCompound("pins")) : ItemStack.EMPTY;
+        sheared = tag.getBoolean("sheared") && !pins.isEmpty();
+        int[] carved = tag.getIntArray("cam");
+        cam = carved.length == 3 ? new Cam(carved[0], carved[1], carved[2]) : Cam.PLAIN;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        writeCam(tag);
+        return tag;
+    }
+
+    // ---- 齿轮箱
+
     /** 换大齿轮；连着的轴从此按新的齿比转。 */
     public void setRatio(int ratio) {
         if (!gearbox() || getBlockState().getValue(GearboxBlock.RATIO) == ratio) return;
@@ -72,9 +260,27 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
         setChanged();
     }
 
-    /** 齿轮箱：潜行空手换一只大齿轮，一到六倍轮着来。转着的时候换不了，齿会崩。 */
+    /**
+     * 齿轮箱：潜行空手换一只大齿轮，一到六倍轮着来。转着的时候换不了，齿会崩。
+     * 凸轮轴：潜行空手把凸块挪到下一个方位。铁轴：潜行空手起出剪切销，重新上死。
+     */
     @Override
     public void useEmpty(Player player) {
+        if (isCamshaft() || flanged()) {
+            if (!player.isShiftKeyDown()) {
+                player.displayClientMessage(isCamshaft() ? camText().copy().append(" · ").append(status()) : status(), true);
+            } else if (speed() > 0) {
+                player.displayClientMessage(Component.translatable("message.trtr.bearing.stop_first"), true);
+            } else if (isCamshaft()) {
+                setCam(cam.turnedOn());
+                level.playSound(null, worldPosition, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.7F, 0.8F);
+                player.displayClientMessage(camText(), true);
+            } else {
+                knockOut(player);
+                player.displayClientMessage(pinText(), true);
+            }
+            return;
+        }
         if (!gearbox()) {
             super.useEmpty(player);
             return;

@@ -16,13 +16,10 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * 油壶（docs/039）：从容器里灌满润滑油（250 mB），往轴承、齿轮箱上注油。注过油的传动件损耗减半，
- * 管一个游戏日——不点油的作坊，轴承是要烧的。一壶注 {@link PetroleumRules#OIL_CAN_USES} 次。
+ * 油壶（docs/039）：从容器里灌满润滑油（250 mB），往轴承、齿轮箱上注油。站在一处，同一根轴上够得着的轴承一次浇一遍，
+ * 缺多少加多少。矿物油撑得开油膜，摩擦比牛油小一半，几乎不磨（{@link com.trtr.process.Oiling}）。
  */
 public final class OilCanItem extends Item {
-    /** 每次注油用掉的油。 */
-    public static final double MB_PER_USE = PetroleumRules.LAMP_TANK_MB / PetroleumRules.OIL_CAN_USES;
-
     public OilCanItem(Properties properties) {
         super(properties.stacksTo(1));
     }
@@ -43,14 +40,17 @@ public final class OilCanItem extends Item {
         ItemStack stack = context.getItemInHand();
         BlockEntity target = context.getLevel().getBlockEntity(context.getClickedPos());
         if (target instanceof MechanicalBlockEntity machine) {
-            if (oilMb(stack) < MB_PER_USE - 1e-6) {
+            if (oilMb(stack) < 1) {
                 if (player != null) player.displayClientMessage(Component.translatable("message.trtr.oil_can_empty"), true);
                 return InteractionResult.CONSUME;
             }
-            machine.oil(context.getLevel().getGameTime() + PetroleumRules.OILED_TICKS);
             Mixture oil = oilInside(stack);
-            Mixture left = oil.scaled((Oils.volumeMb(oil) - MB_PER_USE) / Oils.volumeMb(oil));
-            stack.set(FluidModule.FLUID.get(), FluidContent.of(Oils.of(left)));
+            double used = machine.journal().oilAround(player, Oils.volumeMb(oil));
+            if (used <= 0) {
+                if (player != null) player.displayClientMessage(Component.translatable("message.trtr.bearing.oiled_enough"), true);
+                return InteractionResult.CONSUME;
+            }
+            stack.set(FluidModule.FLUID.get(), FluidContent.of(Oils.of(oil.scaled(Math.max(0, 1 - used / Oils.volumeMb(oil))))));
             context.getLevel().playSound(null, context.getClickedPos(), net.minecraft.sounds.SoundEvents.HONEY_DRINK,
                     net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.4F);
             if (player != null) player.displayClientMessage(Component.translatable("message.trtr.oiled",

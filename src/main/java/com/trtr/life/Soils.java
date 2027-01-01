@@ -188,6 +188,7 @@ public final class Soils {
         record Plot(BlockPos pos, Soil soil, SoilRules.Water water, BlockPos supply) {}
         List<Plot> plots = new ArrayList<>();
         Map<BlockPos, Double> wanted = new HashMap<>();
+        Map<BlockPos, Long> days = new HashMap<>();
         for (Map.Entry<Long, Soil> entry : List.copyOf(chunk.getData(LifeModule.SOIL.get()).soils.long2ObjectEntrySet())) {
             Soil soil = entry.getValue();
             if (soil.day() == today) continue;
@@ -200,10 +201,15 @@ public final class Soils {
             SoilRules.Water water = new SoilRules.Water(day -> open ? gauge.on(day) : 0.0, Atmosphere.dailyDrying(level, pos), supply != null,
                     NOTHING, 0, supply != null && drains.outlet(pos) != null, salt);
             plots.add(new Plot(pos, soil, water, supply));
-            if (supply != null) wanted.merge(supply, SoilRules.demandL(water, soil.day() == SoilRules.UNSETTLED ? today : soil.day(), today), Double::sum);
+            if (supply == null) continue;
+            long since = soil.day() == SoilRules.UNSETTLED ? today : soil.day();
+            wanted.merge(supply, SoilRules.demandL(water, since, today), Double::sum);
+            days.merge(supply, today - since, Math::max);
         }
         Map<BlockPos, Solution> drawn = new HashMap<>();
-        wanted.forEach((supply, litres) -> drawn.put(supply, Waters.draw(level, supply, litres)));
+        // A day's water all at once: the stream had the whole day to bring it.
+        wanted.forEach((supply, litres) -> drawn.put(supply, Waters.drawOver(level, supply, litres, days.get(supply) * 1200.0,
+                chunk.getPos().getBlockAt(supply.getX() & 15, supply.getY(), supply.getZ() & 15))));
         for (Plot plot : plots) {
             SoilRules.Water water = plot.water();
             Solution got = plot.supply() == null ? Solution.EMPTY : drawn.get(plot.supply());
