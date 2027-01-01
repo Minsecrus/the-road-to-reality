@@ -196,7 +196,9 @@ public final class FitModule {
         List<ItemStack> parts = Assembly.parts(machine);
         if (seat) {
             double now = bearing.fit().play();
-            if (!bearing.stuck() && now < machine.wornOut() && Assembly.refitted(parts, held).play() > 0.8 * now) return null; // no better than what is in it
+            if (!bearing.stuck() && now < machine.wornOut() && Assembly.refitted(parts, held).play() > 0.8 * now) {
+                return machine.wants(held) ? null : Component.translatable("message.trtr.fit.no_better"); // on a grinder it may have come to be ground
+            }
         }
         if (machine.speed() > 0) return Component.translatable("message.trtr.fit.stop_first");
         if (file) {
