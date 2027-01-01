@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import com.trtr.crafting.KnappingPattern;
 import com.trtr.process.BlastFurnaceRules;
 import com.trtr.process.BlastFurnaceRules.State;
 import com.trtr.process.BloomeryRules;
@@ -18,6 +19,13 @@ import com.trtr.scene.CrucibleScene.Blower;
 final class ShaftSheets {
     static void register(Map<String, Consumer<SceneCanvas>> sheets) {
         blast(sheets);
+        List<Integer> shapes = List.of(KnappingPattern.BLADE, KnappingPattern.HAND_AXE, KnappingPattern.SPEAR_POINT, KnappingPattern.ARROWHEAD, KnappingPattern.SCRAPER);
+        int full = KnappingPattern.FULL, half = full & ~0b10001_00001_10000_10001_11011, slipped = half & ~(1 << 2 | 1 << 7);
+        List<Boolean> all = List.of(true, true, true, true, true);
+        sheets.put("knapping_fresh", c -> KnapScene.paint(c, 1, new KnapScene.View(shapes, all, 0, full, 0, 5, false, false, 3)));
+        sheets.put("knapping_half", c -> KnapScene.paint(c, 1, new KnapScene.View(shapes, List.of(true, false, false, true, false), 0, half, 0, 7, true, true, 2)));
+        sheets.put("knapping_ruined", c -> KnapScene.paint(c, 1, new KnapScene.View(shapes, List.of(false, false, false, true, false), 0, slipped, 0, -1, true, false, 0)));
+        sheets.put("knapping_done", c -> KnapScene.paint(c, 1, new KnapScene.View(shapes, all, 1, 0, KnappingPattern.HAND_AXE, -1, false, false, 1)));
         sheets.put("boiler_bare", c -> BoilerScene.paint(c, 1, new BoilerScene.View(0, .3, false, 0, .5, false, false, false, false, false, false, false, 0, 0, 0, false, 0, 0, -1, 0, false)));
         sheets.put("boiler_running", c -> BoilerScene.paint(c, 1.4, new BoilerScene.View(1, .72, true, 4.8, 5, true, true, false, true, true, false, true, .8, 12, .1, true, 0, .8, -1, 320, false)));
         sheets.put("boiler_low", c -> BoilerScene.paint(c, .6, new BoilerScene.View(0, .07, true, .42, .5, true, true, false, false, false, false, true, 1, 9, .02, true, .15, 1, 22, 260, false)));

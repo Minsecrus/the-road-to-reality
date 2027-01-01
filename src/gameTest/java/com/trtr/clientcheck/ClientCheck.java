@@ -30,7 +30,7 @@ import com.trtr.TRTR;
 import com.trtr.TRTRCreativeTabs;
 import com.trtr.TRTRItems;
 import com.trtr.check.RegistryDump;
-import com.trtr.client.KnappingScreen;
+import com.trtr.scene.client.KnappingScreen;
 import com.trtr.clientcheck.CheckScreens.Cell;
 import com.trtr.clientcheck.CheckScreens.HoldScreen;
 import com.trtr.clientcheck.CheckScreens.ItemSheetScreen;
@@ -981,15 +981,13 @@ public final class ClientCheck {
         }));
         plan.add(await("knapping screen", () -> minecraft.screen instanceof KnappingScreen, 20 * 20));
         plan.addAll(shot("screen_knapping_1.png", "screen", "core", array("KnappingScreen, untouched flint")));
-        plan.add(act("chip three cells", () -> {
-            if (minecraft.screen instanceof KnappingScreen screen && minecraft.gameMode != null) {
-                for (int cellIndex : new int[] {0, 4, 20}) {
-                    minecraft.gameMode.handleInventoryButtonClick(screen.getMenu().containerId, cellIndex);
-                }
-            }
+        plan.add(act("knock three corners off", () -> {
+            int cell = com.trtr.scene.KnapScene.CELL, x = com.trtr.scene.KnapScene.STONE_X + cell / 2, y = com.trtr.scene.KnapScene.STONE_Y + cell / 2;
+            for (int[] corner : new int[][] {{0, 0}, {4, 0}, {0, 4}}) dragInScene(x + corner[0] * cell, y + corner[1] * cell, x + corner[0] * cell, y + corner[1] * cell);
         }));
-        plan.add(waitTicks(10));
-        plan.addAll(shot("screen_knapping_2.png", "screen", "core", array("KnappingScreen after chipping cells 0, 4 and 20")));
+        plan.add(await("the server took them off", () -> minecraft.screen instanceof KnappingScreen screen && Integer.bitCount(screen.getMenu().mask()) == 22, 20 * 20));
+        plan.add(waitTicks(5));
+        plan.addAll(shot("screen_knapping_2.png", "screen", "core", array("KnappingScreen, three corners knocked off, pointing at the last")));
         plan.add(act("close the knapping screen", () -> {
             if (minecraft.player != null) minecraft.player.closeContainer();
         }));

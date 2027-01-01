@@ -368,7 +368,7 @@ final class ProgressionSmoke {
         for (int pass = 0; pass < 25 && menu.hasMaterial(); pass++) {
             for (int cell = 0; cell < 25; cell++) {
                 if ((KnappingPattern.BLADE & (1 << cell)) == 0) {
-                    menu.clickMenuButton(player, cell);
+                    menu.act(player, new com.trtr.scene.ScenePayloads.Act(menu.containerId, KnappingMenu.STONE, 0, false, cell, new byte[0]));
                     Pacing.act(); // one blow of the hammerstone
                 }
             }
