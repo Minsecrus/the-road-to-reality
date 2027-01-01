@@ -7,6 +7,7 @@ import com.trtr.measure.Gauge;
 import com.trtr.measure.Gauges;
 import com.trtr.measure.Measures;
 import com.trtr.measure.Quantity;
+import com.trtr.process.CurrentLoop;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -75,6 +76,44 @@ final class Channel {
         set(offered.get((offered.indexOf(quantity) + 1) % offered.size()));
     }
 
+    /** 照着另一台的刻度盘来：新装的表配的就是对面变送器的量程。 */
+    void match(Channel other) {
+        set(other.quantity);
+        range = other.range;
+    }
+
+    /** 最大的一档。 */
+    void widest() {
+        List<Gauge> dials = Gauges.dials(quantity);
+        for (int k = 0; k < dials.size(); k++) {
+            // The same low end, as far up as it goes: a cold furnace is still a furnace.
+            if (dials.get(k).low() == dial().low() && dials.get(k).high() > dial().high()) range = k;
+        }
+    }
+
+    /** 量程两头写出来，带单位。 */
+    Component span() {
+        return Component.literal(ControlModule.plain(dial().low()) + "–" + ControlModule.plain(dial().high()) + " " + quantity.unit);
+    }
+
+    /** 这种量一秒一秒加起来有意思的（流过多少升、用了多少焦、转了多少圈）：加一秒乘多少。别的是 NaN。 */
+    static double perSecond(Quantity quantity) {
+        return switch (quantity) {
+            case FLOW, POWER -> 1;
+            case SPEED -> 1 / 60.0;
+            default -> Double.NaN;
+        };
+    }
+
+    /** 加起来以后的单位。 */
+    static String totalUnit(Quantity quantity) {
+        return switch (quantity) {
+            case FLOW -> "L";
+            case POWER -> "J";
+            default -> "r";
+        };
+    }
+
     void nextRange() {
         range = (range + 1) % Gauges.dials(quantity).size();
         taken = 0;
@@ -83,6 +122,13 @@ final class Channel {
     /** 此刻的读数，不带滞后；读不到是 NaN，超出量程就顶在那一头。 */
     double now(Level level, BlockPos pos, Direction side) {
         return Measures.read(level, pos, quantity, side, dial(), 0).value();
+    }
+
+    /** 从仪表线上送来的读数：对面几成刻度，这边就指几成。两头的量程不一样，这里就会读错，仪器自己不知道。 */
+    double received(Level level, double milliamps) {
+        if (!CurrentLoop.reads(milliamps)) return Double.NaN;
+        Gauge dial = dial();
+        return dial.read(dial.low() + dial.span() * CurrentLoop.fraction(milliamps), 0, level.getRandom().nextGaussian()).value();
     }
 
     /** 走一秒，返回表上指着的数：测量元件慢几秒，所以是几秒前的那个（{@link Gauges#lagSeconds}）。 */

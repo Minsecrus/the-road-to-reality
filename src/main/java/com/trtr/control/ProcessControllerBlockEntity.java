@@ -16,8 +16,9 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 过程调节器（1940 年代）：背后贴着的设备上量一个数，和设定值比，按比例积分算出开度，再把开度摊成通断送出去。
  *
- * <p>只有一路输出，而且是通断的——这一行的设备没有半开的：接触器、电磁阀、漏斗，都只认通和断。所以开度 40%
- * 就是每个周期里通四成的时间。电热的温控表至今这么干（时间比例输出），1930 年代灶台上的能量调节器也是这么干的。
+ * <p>算出来的开度有两条路送出去。接触器、电磁阀、漏斗只认通和断，开度 40% 就是每个周期里通四成的时间：
+ * 电热的温控表至今这么干（时间比例输出），1930 年代灶台上的能量调节器也是这么干的。柜顶接了仪表线，
+ * 就把开度变成 4～20 mA 送给执行机构（{@link PositionerBlockEntity}），阀和汽门停在 40% 那里，继电器歇着，触点也不烧。
  *
  * <p>调不好就守不住：比例带太宽，输出不够,守在设定值下面一截（静差）；太窄就来回扑；积分时间太短会越荡越大。
  * 积分还会饱和——够不着设定值的时候积分一直攒，等够得着了就冲过头。这些都没有替玩家藏起来，面板上看得见。
@@ -45,21 +46,11 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     private int position;
     private boolean contact;
     private int wear;
-    /** 记录纸上的两条线，满刻度的百分数；{@link #BLANK} 是没读到、没电、没人在的那几秒，纸上留白。 */
-    private final byte[] trend = blankPaper();
-    private final byte[] opening = blankPaper();
-    private int wrote;
-    /** 最后一笔落在哪一刻。 */
-    private long wroteAt = -1;
+    /** 记录纸上的两条线：测得的值和开度。 */
+    private final StripChart paper = new StripChart(TREND);
 
     /** 曲线上的空白：不是 0，是那时不知道。 */
-    public static final byte BLANK = -1;
-
-    private static byte[] blankPaper() {
-        byte[] paper = new byte[TREND];
-        java.util.Arrays.fill(paper, BLANK);
-        return paper;
-    }
+    public static final byte BLANK = StripChart.BLANK;
 
     public ProcessControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ControlModule.CONTROLLER_ENTITY.get(), pos, state);
@@ -110,8 +101,9 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     }
 
     /** 放下去的时候看一眼背后是什么，能量什么就量什么。 */
+    @Override
     public void pickMeasure() {
-        if (!channel.pick(level, measuredPos(), measuredSide())) return;
+        if (!pick(channel)) return;
         // 一个说得过去的起点：炉温守 1300 K，别的守在量程正中；液位、压力多半是放掉多的，所以测高了开大。
         Gauge dial = channel.dial();
         setpoint = quantity() == Quantity.TEMPERATURE && dial.high() > 1300 && dial.low() < 1300 ? 1300 : (dial.low() + dial.high()) / 2;
@@ -125,8 +117,8 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
 
     @Override
     protected void second(boolean powered) {
-        reading = channel.second(level, measuredPos(), measuredSide());
-        if (!powered || Double.isNaN(reading) || burnt()) {
+        reading = look(channel);
+        if (!powered || Double.isNaN(reading) || burnt() && !analog()) {
             state = new ControlRules.State(state.integral(), 0);
             set(false);
             record(powered);
@@ -134,8 +126,19 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
         }
         state = ControlRules.step(state, reading, setpoint, channel.dial().span(), band, reset, reverse);
         position++;
-        set(ControlRules.on(state.output(), cycle, position));
+        set(!analog() && ControlRules.on(state.output(), cycle, position));
         record(true);
+    }
+
+    /** 柜顶接着仪表线：开度走电流，继电器不用动。 */
+    public boolean analog() {
+        return level instanceof net.minecraft.server.level.ServerLevel server
+                && com.trtr.signal.SignalLines.get(server).feeds(worldPosition, Direction.UP);
+    }
+
+    @Override
+    protected com.trtr.signal.SignalLines.Terminal sends(boolean powered) {
+        return com.trtr.signal.SignalLines.Terminal.driver(com.trtr.process.CurrentLoop.milliamps(state.output()), powered);
     }
 
     private void set(boolean now) {
@@ -145,38 +148,26 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
         flipped(true);
     }
 
-    /** 记一秒。没电时笔抬着，没读数时笔不落纸；离开了几秒就空几格，曲线上看得出断在哪里。 */
+    /** 记一秒。没电时笔抬着，没读数时笔不落纸。 */
     private void record(boolean powered) {
-        long now = level == null ? 0 : level.getGameTime();
-        for (long gap = wroteAt < 0 ? 0 : Math.min(TREND, (now - wroteAt) / 20 - 1); gap > 0; gap--) pen(BLANK, BLANK);
-        wroteAt = now;
-        Gauge dial = channel.dial();
-        pen(!powered || Double.isNaN(reading) ? BLANK : (byte) Math.clamp(Math.round(100 * (reading - dial.low()) / dial.span()), 0, 100),
+        paper.write(level == null ? 0 : level.getGameTime(), powered ? StripChart.percent(reading, channel.dial()) : BLANK,
                 powered ? (byte) Math.round(100 * state.output()) : BLANK);
         setChanged();
     }
 
-    private void pen(byte measured, byte output) {
-        trend[wrote % TREND] = measured;
-        opening[wrote % TREND] = output;
-        wrote = (wrote + 1) % TREND;
-    }
-
     /** 记录纸上测得的那条线，从最早到最新，满刻度的百分数；没读到的那几秒是 {@link #BLANK}。 */
     public byte[] trend() {
-        return ordered(trend);
+        return paper.pen();
     }
 
-    /** 趋势图，从最早到最新。 */
-    private byte[] ordered(byte[] ring) {
-        byte[] out = new byte[TREND];
-        for (int k = 0; k < TREND; k++) out[k] = ring[(wrote + k) % TREND];
-        return out;
+    @Override
+    protected net.minecraft.world.item.ItemStack torn() {
+        return tear(paper, channel, setpoint);
     }
 
     @Override
     protected void note(ServerPlayer player) {
-        channel.note(player, level, measuredPos(), reading, "process_controller");
+        channel.note(player, level, subject(), reading, "process_controller");
     }
 
     /** 背面贴着设备、底下是进线，其余四面一齐送出去。 */
@@ -199,12 +190,16 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     /** 触点烧蚀了：拿一只继电器右键换上。 */
     @Override
     public boolean wants(net.minecraft.world.item.ItemStack held) {
-        return held.is(com.trtr.circuit.CircuitModule.RELAY.get());
+        return held.is(com.trtr.circuit.CircuitModule.RELAY.get()) || super.wants(held);
     }
 
     @Override
     public void use(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
             net.minecraft.world.item.ItemStack held) {
+        if (super.wants(held)) {
+            super.use(player, hand, held);
+            return;
+        }
         if (wear <= 0) {
             player.displayClientMessage(Component.translatable("message.trtr.control.contacts_good",
                     100 - 100 * wear / CONTACT_LIFE), true);
@@ -220,12 +215,13 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     protected void report(List<Component> lines) {
         // 第一行是读数，面板的抬头写的就是它；后面才是旋钮和毛病。
         if (Double.isNaN(reading)) {
-            lines.add(Component.translatable("message.trtr.control.no_reading", channel.label()));
+            lines.add(silence(channel));
         } else {
             lines.add(Component.translatable("message.trtr.control.holding", channel.label(), channel.show(reading),
                     channel.show(setpoint), (int) Math.round(100 * state.output())));
         }
-        if (burnt()) lines.add(Component.translatable("message.trtr.control.contacts_burnt"));
+        if (analog()) lines.add(Component.translatable("message.trtr.control.by_wire", String.format(java.util.Locale.ROOT, "%.1f", com.trtr.process.CurrentLoop.milliamps(state.output()))));
+        else if (burnt()) lines.add(Component.translatable("message.trtr.control.contacts_burnt"));
         if (!isOn()) lines.add(Component.translatable("message.trtr.control.switched_off"));
         lines.add(Component.translatable("message.trtr.control.tuning", String.format(java.util.Locale.ROOT, "%.0f", band),
                 reset <= 0 ? Component.translatable("message.trtr.control.no_reset") : Component.literal((int) reset + " s"), cycle));
@@ -250,8 +246,8 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
         tag.putDouble("integral", state.integral());
         tag.putBoolean("contact", contact);
         tag.putInt("life", Math.max(0, 100 - 100 * wear / CONTACT_LIFE));
-        tag.putByteArray("trend", ordered(trend));
-        tag.putByteArray("opening", ordered(opening));
+        tag.putByteArray("trend", paper.pen());
+        tag.putByteArray("opening", paper.second());
         return tag;
     }
 
@@ -265,16 +261,21 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
             case ControlPayloads.CYCLE -> cycle = Math.clamp(cycle + action.value() * 2, ControlRules.MIN_CYCLE, ControlRules.MAX_CYCLE);
             case ControlPayloads.ACTION -> reverse = !reverse;
             case ControlPayloads.MEASURE -> {
+                fit();
                 channel.next(level, measuredPos(), measuredSide());
+                paper.tear(); // another scale: what is on the paper would read wrong
                 setpoint = inRange(setpoint);
                 state = ControlRules.State.RESET;
             }
             case ControlPayloads.RANGE -> {
+                fit();
                 channel.nextRange();
+                paper.tear();
                 setpoint = inRange(setpoint);
                 state = ControlRules.State.RESET;
             }
             case ControlPayloads.REWIND -> state = ControlRules.State.RESET;
+            case ControlPayloads.TEAR -> tear(player);
             default -> {
                 return;
             }
@@ -286,9 +287,7 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         channel.save(tag);
-        tag.putByteArray("trend", ordered(trend));
-        tag.putByteArray("opening", ordered(opening));
-        tag.putLong("wrote_at", wroteAt);
+        paper.save(tag);
         tag.putDouble("setpoint", setpoint);
         tag.putDouble("band", band);
         tag.putDouble("reset", reset);
@@ -303,12 +302,7 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         channel.load(tag);
-        if (tag.getByteArray("trend").length == TREND && tag.getByteArray("opening").length == TREND) {
-            System.arraycopy(tag.getByteArray("trend"), 0, trend, 0, TREND);
-            System.arraycopy(tag.getByteArray("opening"), 0, opening, 0, TREND);
-            wrote = 0;
-            wroteAt = tag.getLong("wrote_at");
-        }
+        paper.load(tag);
         if (tag.contains("setpoint")) setpoint = tag.getDouble("setpoint");
         if (tag.contains("band")) band = tag.getDouble("band");
         reset = tag.getDouble("reset");
