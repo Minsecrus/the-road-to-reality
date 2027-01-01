@@ -193,12 +193,6 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return null;
     }
 
-    /** 电停着，它也停着。 */
-    @Override
-    protected boolean burnsAlone() {
-        return false;
-    }
-
     @Override
     public FurnaceParams params() {
         return kind() == Kind.ARC ? ElectricHeat.ARC : ElectricHeat.RESISTANCE;

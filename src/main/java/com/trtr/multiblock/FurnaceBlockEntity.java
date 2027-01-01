@@ -294,20 +294,16 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     /** 炉膛里剩下的东西低到这个温度就都凝住了、也不再起变化。 */
     private static final double QUIET_K = 500;
 
-    /** 没人在场的时候它自己接着烧、接着凉的炉子。靠鼓风机、焦炉气、电这些别的设备撑着的，那些设备停着它也停着。 */
-    protected boolean burnsAlone() {
-        return true;
-    }
-
     /**
      * 走远了再回来：把没人看着的那段时间补上。火把剩下的燃料烧完，料照样烧成，然后按经过的时间凉下去，
-     * 和一直守在旁边一样，也和放在炉子旁边的锻件一样。烟早散了，不补。
+     * 和一直守在旁边一样，也和放在炉子旁边的锻件一样。烟早散了，不补。电网、鼓风机也都停着：
+     * 电炉断着电凉下去，高炉靠炉缸里存的热撑着。
      */
     public void catchUp() {
         if (asleepSince < 0 || level == null) return;
         long seconds = (level.getGameTime() - asleepSince) / STEP_TICKS;
         asleepSince = -1;
-        if (seconds <= 1 || !burnsAlone()) return;
+        if (seconds <= 1) return;
         alone = true;
         try {
             for (; seconds > 0 && (isLit() || temperature() > QUIET_K); seconds--) stepSecond();

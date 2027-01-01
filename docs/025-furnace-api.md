@@ -72,7 +72,7 @@ MasonryScan scan = MasonryScanner.scan(cellLookup, seeds, options);
 - **反应热**由生成焓相减得来（`chem.Enthalpies`，J/mol；别的模块用 `Enthalpies.register` 报自己的物质），不给每条反应另写一个数。吸热的反应要从炉子里取热：热只够转化一部分就只走那么多，炉温停在反应起头的那一点上，石灰岩分解、矿石还原因此会把炉温拖住一阵。查不到生成焓的物质不编，它参加的反应不计热。一件件保温的东西走 `WareFiring.Wares.heat`，同一个道理：给不出热，保温的进度就走得慢，不会白变。
 - **窑膛分层**：`params.tiers(n)`，第 0 层挨着火，烟气逐层往上走，把热留给窑壁和坯，越高越凉、越晚热。陶窑两层，砌筑的窑每格高一层。一件东西在第几层由设备说（`soak` 的 `tiers`），读炉温用 `temperature(层)`，烟出窑时的温度是 `exhaustK()`。不分层的炉子照旧。
 - **架在上面的东西**用 `FurnaceModel.draw(焦, 最低 K)` 取热，方块实体对外给的是 `flame()`，由 `heat.Fires` 找到。
-- **没人在场**：存档记着时刻，回来时 `FurnaceBlockEntity.catchUp` 把中间那段按同一个模型走完。电炉没有电就没有热，`burnsAlone()` 是 false；高炉没人时当作停了风，靠炉缸里存的热撑着，撑不住就冻住。自己没有火、凭余温待着的设备（锅、反应器、锅炉）实现 `heat.Away.Cools`，区块读回来时按隔了多久一次凉到位。
+- **没人在场**：存档记着时刻，回来时 `FurnaceBlockEntity.catchUp` 把中间那段按同一个模型走完。没人时电网和鼓风机也停着：电炉断着电凉下去，高炉靠炉缸里存的热撑着，撑不住就冻住。自己没有火、凭余温待着的设备（锅、反应器、锅炉）实现 `heat.Away.Cools`，区块读回来时按隔了多久一次凉到位。
 
 环境由 `FurnaceParams.ambientK()` 给：默认 293 K，方块实体每秒换成当地气温，试算可以用 `withAmbient(K)` 填任意值。
 
@@ -134,7 +134,6 @@ protected boolean isOpen()                  // 炉门或盖是否开着，默认
 protected boolean canRun()                  // 返回 false 时炉子熄灭冷却
 protected Mixture ware()                    // 炉膛内容物以外还装着什么，要吃多少热
 protected BlockPos flueAt()                 // 烟气从哪一格出去，默认是炉子自己
-protected boolean burnsAlone()              // 没人在场时自己接着烧、接着凉，默认 true
 ```
 
 对外：`addFuel(fuel)`、`ignite()`、`pump()`、`stepSecond()`（测试直接调用）、`temperature()`、`fireColorText()`、`dropFuel()`。方块必须带 `BlockStateProperties.LIT`。
