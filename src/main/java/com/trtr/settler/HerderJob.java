@@ -91,7 +91,7 @@ public final class HerderJob extends Profession {
         // 挤奶（docs/021 职业表）：栏里有成年奶牛、身上带着空桶（仓库里取的原版桶或木桶），一天一桶，交回仓库。
         long milkDay = Settlements.day(level);
         if (worker.jobData().getLong(MILKED) != milkDay + 1) {
-            var cow = herd.stream().filter(animal -> animal instanceof net.minecraft.world.entity.animal.Cow && !animal.isBaby())
+            var cow = herd.stream().filter(animal -> animal instanceof net.minecraft.world.entity.animal.Cow && com.trtr.life.Husbandry.hasMilk(animal))
                     .findFirst().orElse(null);
             if (cow != null) {
                 if (worker.carried(PAIL) < 1) {
@@ -101,6 +101,7 @@ public final class HerderJob extends Profession {
                     return new Task(cow.blockPosition(), 20, () -> {
                         ItemStack pail = worker.takeCarried(PAIL);
                         if (pail.isEmpty()) return;
+                        com.trtr.life.Husbandry.milked(cow);
                         worker.carry(com.trtr.life.MilkPails.milked(pail));
                         worker.jobData().putLong(MILKED, milkDay + 1);
                     });

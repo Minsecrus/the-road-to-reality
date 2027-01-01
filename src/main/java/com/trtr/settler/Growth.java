@@ -114,10 +114,11 @@ public final class Growth {
                     if (crop.isMaxAge(above)) {
                         // Reap into the store and sow one of the seeds straight back.
                         boolean resown = false;
+                        ItemStack kept = ItemStack.EMPTY;
                         for (ItemStack drop : com.trtr.life.SoilEvents.settleHarvest(level, pos.above(), above,
                                 net.minecraft.world.level.block.Block.getDrops(above, level, pos.above(), null))) {
                             if (!resown && isSeed(drop) && ((BlockItem) drop.getItem()).getBlock() == crop) {
-                                drop.shrink(1);
+                                kept = drop.split(1);
                                 resown = true;
                             }
                             if (!drop.isEmpty()) {
@@ -126,7 +127,7 @@ public final class Growth {
                             }
                         }
                         level.setBlock(pos.above(), resown ? crop.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
-                        com.trtr.life.SoilEvents.sown(level, pos.above());
+                        com.trtr.life.SoilEvents.sown(level, pos.above(), kept);
                         reaped++;
                     }
                 } else if (free == null && (soil.is(BlockTags.DIRT) || soil.getBlock() instanceof FarmBlock) && above.isAir()
@@ -141,7 +142,7 @@ public final class Growth {
             if (!seed.isEmpty()) {
                 level.setBlock(free, Blocks.FARMLAND.defaultBlockState(), 3);
                 level.setBlock(free.above(), ((BlockItem) seed.get(0).getItem()).getBlock().defaultBlockState(), 3);
-                com.trtr.life.SoilEvents.sown(level, free.above());
+                com.trtr.life.SoilEvents.sown(level, free.above(), seed.get(0));
                 planted = 1;
             }
         }

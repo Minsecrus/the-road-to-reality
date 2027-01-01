@@ -703,8 +703,8 @@ public final class LifeBlocks {
     /** 牲畜圈的粪槽：拿草料右键添料，空手右键起粪。账在 {@link PenBlockEntity}。 */
     public static final class PenBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
         public static final int RANGE = 5;
-        /** 槽里有没有料。 */
-        public static final BooleanProperty FODDER = BooleanProperty.create("fodder");
+        /** 槽里的料够吃多久：0 空了，1 撑不过今天，2 够几天，3 够一季。远远看一眼草有多高就知道还能过几天。 */
+        public static final IntegerProperty FODDER = IntegerProperty.create("fodder", 0, 3);
         /** 攒到这么多件看上去就是一堆。 */
         private static final int HEAP = 16;
         private static final int STEP_TICKS = 200;
@@ -712,7 +712,7 @@ public final class LifeBlocks {
 
         public PenBlock(Properties properties) {
             super(properties);
-            registerDefaultState(stateDefinition.any().setValue(com.trtr.block.Looks.FILL, 0).setValue(FODDER, false));
+            registerDefaultState(stateDefinition.any().setValue(com.trtr.block.Looks.FILL, 0).setValue(FODDER, 0));
         }
 
         @Override
@@ -723,7 +723,11 @@ public final class LifeBlocks {
         @Override
         public BlockState look(BlockState state, BlockEntity entity) {
             return entity instanceof PenBlockEntity pen
-                    ? state.setValue(com.trtr.block.Looks.FILL, com.trtr.block.Looks.fill(pen.dung(), HEAP)).setValue(FODDER, pen.hasFodder()) : state;
+                    ? state.setValue(com.trtr.block.Looks.FILL, com.trtr.block.Looks.fill(pen.dung(), HEAP)).setValue(FODDER, stack(pen.daysLeft())) : state;
+        }
+
+        private static int stack(double days) {
+            return days <= 0 ? 0 : days < 1 ? 1 : days < com.trtr.process.SoilRules.SEASON_DAYS ? 2 : 3;
         }
 
         /** 这口槽的账。旧存档里是一只桶（{@link VatBlockEntity}），只记着上次收粪的时刻：照那时的算法把攒下的粪结清，换成新的。 */

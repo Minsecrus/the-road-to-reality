@@ -61,11 +61,16 @@ public final class PenBlockEntity extends BlockEntity implements ItemPort.Device
         return fodder.stream().anyMatch(stack -> !stack.isEmpty());
     }
 
-    /** 剩下的料不够圈里的牲口吃一天。 */
-    public boolean shortOfFodder() {
+    /** 槽里的料够圈里的牲口吃几天；没有牲口是无穷大，没有料是 0。 */
+    public double daysLeft() {
         double left = 0;
         for (ItemStack stack : fodder) if (!stack.isEmpty()) left += PlantFood.matter(stack).dryKg() * stack.getCount();
-        return left < appetite;
+        return left <= 0 ? 0 : appetite <= 0 ? Double.POSITIVE_INFINITY : left / appetite;
+    }
+
+    /** 剩下的料不够圈里的牲口吃一天。 */
+    public boolean shortOfFodder() {
+        return appetite > 0 && daysLeft() < 1;
     }
 
     /** 起得出几件粪。 */
@@ -73,27 +78,32 @@ public final class PenBlockEntity extends BlockEntity implements ItemPort.Device
         return PlantMatter.dungItems(pool);
     }
 
-    private static double appetiteNow(ServerLevel level, BlockPos pos) {
-        double sum = 0;
-        for (Animal animal : level.getEntitiesOfClass(Animal.class, new AABB(pos).inflate(LifeBlocks.PenBlock.RANGE), Animal::isAlive)) {
-            sum += PlantMatter.feedPerDay(animal.getBbWidth() * animal.getBbWidth() * animal.getBbHeight());
-        }
-        return sum;
+    private java.util.List<Animal> herd(ServerLevel level) {
+        return level.getEntitiesOfClass(Animal.class, new AABB(worldPosition).inflate(LifeBlocks.PenBlock.RANGE), Animal::isAlive);
+    }
+
+    /** 这头牲口够得着这口槽。 */
+    boolean reaches(Animal animal) {
+        return new AABB(worldPosition).inflate(LifeBlocks.PenBlock.RANGE).intersects(animal.getBoundingBox());
     }
 
     /** 把上次以来的日子算上，再点一遍现在的牲口。 */
     public void settle() {
         if (!(level instanceof ServerLevel server)) return;
         long now = server.getDayTime();
-        if (settled != Long.MIN_VALUE && now > settled) eat(server, (now - settled) / (double) Freshness.TICKS_PER_DAY * appetite);
+        java.util.List<Animal> herd = herd(server);
+        if (settled != Long.MIN_VALUE && now > settled) eat(server, herd, (now - settled) / (double) Freshness.TICKS_PER_DAY);
         settled = now;
-        appetite = appetiteNow(server, worldPosition);
+        appetite = herd.stream().mapToDouble(Husbandry::appetite).sum();
         setChanged();
     }
 
-    /** 吃掉 kg 公斤干料；槽空了，差的那些就是饿着，不记账。 */
-    private void eat(ServerLevel server, double kg) {
-        hungry += kg;
+    /** 过了 days 天，照那时的胃口吃；槽空了，差的那些就是饿着。牲口身上留下的不进粪里。 */
+    private void eat(ServerLevel server, java.util.List<Animal> herd, double days) {
+        if (appetite <= 0) return;
+        double owed = Math.max(0, hungry + appetite * days);
+        Nutrients before = pool;
+        hungry += appetite * days;
         for (int slot = 0; slot < SLOTS && hungry > 0; slot++) {
             ItemStack stack = fodder.get(slot);
             if (stack.isEmpty()) continue;
@@ -103,12 +113,22 @@ public final class PenBlockEntity extends BlockEntity implements ItemPort.Device
             hungry -= eaten * each;
             stack.shrink(eaten);
         }
+        double fed = owed <= 0 ? 1 : Math.min(1, (owed - Math.max(0, hungry)) / owed);
         hungry = Math.min(0, hungry);
+        Nutrients eaten = pool.minus(before);
+        double present = herd.stream().mapToDouble(Husbandry::appetite).sum();
+        // Those who stand there now are, but for a beast or two, those who ate: each has its share of the meal.
+        for (Animal animal : herd) {
+            if (fed <= 0 && Husbandry.grazes(animal)) continue; // an empty manger: it is off on the grass, see Husbandry.graze
+            double share = Husbandry.appetite(animal) / Math.max(present, appetite);
+            Nutrients meal = eaten.times(share);
+            pool = pool.minus(meal).plus(Husbandry.ate(animal, days, Husbandry.appetite(animal) * days * fed, meal));
+        }
         double over = pool.n() - HOLDS * PlantMatter.DUNG_N;
         if (over > 0) {
             Nutrients spilt = pool.times(over / pool.n());
             pool = pool.minus(spilt);
-            Soils.add(server, worldPosition.below(), new Dose(spilt, 0, 0));
+            Soils.add(server, worldPosition.below(), new Dose(spilt, 0, 0, 0));
         }
     }
 

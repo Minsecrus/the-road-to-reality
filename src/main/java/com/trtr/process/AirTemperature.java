@@ -82,11 +82,20 @@ public final class AirTemperature {
     // ---- 湿度
 
     /**
-     * 各地年均相对湿度随群系 downfall 走：沙漠利雅得约 27%，平原俄克拉何马城 65%，针叶林阿尔汉格尔斯克和
-     * 海边的丘吉尔港 80% 上下，丛林马瑙斯 83%。上扬斯克冷而干，与平原同一档。
+     * 年均相对湿度随群系 downfall 走，取同一批台站，数据见维基百科各城市条目的气候表（2027 年 1 月查）：
+     * <pre>
+     * downfall  台站              年均相对湿度   出处
+     * 0         利雅得（旧机场）   26%           1991～2020，NOAA
+     * 0.4       俄克拉何马城       65%           1961～1990，NOAA
+     * 0.4       上扬斯克           69%           1991～2020，Погода и Климат
+     * 0.8       阿尔汉格尔斯克     80%           1991～2020，Pogoda.ru.net
+     * 0.9       马瑙斯             81%           1991～2020，巴西国家气象研究所（INMET）
+     * 0.5       丘吉尔港           只查到 15 时的 72%（加拿大环境部），全天平均没有查到，估计 77%，不参与定线
+     * </pre>
+     * 0.4 取两站的平均。0.9 以上没有台站，按 0.8～0.9 的走势外推，是估计。
      */
-    private static final double[] DOWNFALL = {0, 0.4, 0.8, 1};
-    private static final double[] MEAN_HUMIDITY = {0.27, 0.65, 0.80, 0.85};
+    private static final double[] DOWNFALL = {0, 0.4, 0.8, 0.9, 1};
+    private static final double[] MEAN_HUMIDITY = {0.26, 0.67, 0.80, 0.81, 0.82};
     /** 下雨下雪时露天的相对湿度；深处的矿道常年渗水，也在这一档。 */
     public static final double NEARLY_SATURATED = 0.95;
 

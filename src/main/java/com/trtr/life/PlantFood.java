@@ -25,7 +25,7 @@ public final class PlantFood {
             Codec.DOUBLE.fieldOf("n").forGetter(Nutrients::n), Codec.DOUBLE.fieldOf("p").forGetter(Nutrients::p),
             Codec.DOUBLE.fieldOf("k").forGetter(Nutrients::k)).apply(instance, Nutrients::new));
 
-    /** 这件粪里的氮磷钾。旧存档的粪没有这一项，按 {@link PlantMatter#DUNG} 算。 */
+    /** 这件粪、这件堆肥里的氮磷钾。没有这一项的粪（旧存档的、买来的）按 {@link PlantMatter#DUNG} 算，堆肥查表。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Nutrients>> DUNG =
             TRTRComponents.COMPONENTS.registerComponentType("dung", builder -> builder.persistent(CODEC).networkSynchronized(
                     StreamCodec.composite(ByteBufCodecs.DOUBLE, Nutrients::n, ByteBufCodecs.DOUBLE, Nutrients::p, ByteBufCodecs.DOUBLE, Nutrients::k, Nutrients::new)));
@@ -33,7 +33,8 @@ public final class PlantFood {
     /** 一件 stack 里的。 */
     public static Nutrients of(ItemStack stack) {
         if (stack.isEmpty()) return Nutrients.NONE;
-        if (stack.is(LifeModule.MANURE.get())) return stack.getOrDefault(DUNG.get(), PlantMatter.DUNG);
+        if (stack.has(DUNG.get())) return stack.get(DUNG.get());
+        if (stack.is(LifeModule.MANURE.get())) return PlantMatter.DUNG;
         PlantMatter.Matter matter = matter(stack);
         return matter != null ? matter.nutrients() : Nutrients.of(Compositions.of(stack));
     }
@@ -48,7 +49,42 @@ public final class PlantFood {
     /** 一件撒在地里相当于施了什么；能不能当肥料看 {@link Soils#isFertilizer}。 */
     public static Dose dose(ItemStack stack) {
         boolean living = stack.is(LifeModule.MANURE.get()) || matter(stack) != null;
-        return living ? new Dose(of(stack), 0, 0) : SoilRules.dose(Compositions.of(stack));
+        return living ? new Dose(of(stack), 0, 0, 0) : SoilRules.dose(Compositions.of(stack));
+    }
+
+    /** 一点饱食度的食物里有多少，吃下去就排出来：一个面包五点，是一件小麦磨的面。熟肉照它算也差不多（二百克牛排含氮七克）。 */
+    private static final Nutrients PER_NUTRITION = new Nutrients(0.073, 0.0045, 0.0055);
+
+    /** 一件食物吃下去以后排出来多少。 */
+    public static Nutrients eaten(ItemStack food) {
+        PlantMatter.Matter matter = matter(food);
+        if (matter != null) return matter.nutrients();
+        var eaten = food.get(net.minecraft.core.component.DataComponents.FOOD);
+        return eaten == null ? Nutrients.NONE : PER_NUTRITION.times(eaten.nutrition());
+    }
+
+    /** 扔进堆肥桶的一件。没登记过的树叶、杂草按原版的沤成机会估它有多大：含氮一成、钾一成不到（千分之十、千分之七）的落叶。 */
+    static Nutrients compostable(ItemStack stack) {
+        Nutrients known = of(stack);
+        return !known.isEmpty() ? known : Nutrients.ofMass(0.25 * net.minecraft.world.level.block.ComposterBlock.getValue(stack), 1, 0.1, 0.7);
+    }
+
+    /** 牲口在 holder 旁边吃了 meal：排出来的先攒在那里，够一件就落一件粪。 */
+    public static void droppings(net.minecraft.world.level.block.entity.BlockEntity holder, ItemStack meal) {
+        if (!(holder.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        net.minecraft.nbt.CompoundTag kept = holder.getPersistentData().getCompound("trtrDung");
+        Nutrients pool = new Nutrients(kept.getDouble("n"), kept.getDouble("p"), kept.getDouble("k")).plus(of(meal));
+        int count = PlantMatter.dungItems(pool);
+        if (count > 0) {
+            Nutrients each = PlantMatter.dungEach(pool);
+            pool = pool.minus(each.times(count)).positive();
+            net.minecraft.world.level.block.Block.popResource(level, holder.getBlockPos(), dung(each, count));
+        }
+        kept.putDouble("n", pool.n());
+        kept.putDouble("p", pool.p());
+        kept.putDouble("k", pool.k());
+        holder.getPersistentData().put("trtrDung", kept);
+        holder.setChanged();
     }
 
     public static PlantMatter.Matter matter(ItemStack stack) {

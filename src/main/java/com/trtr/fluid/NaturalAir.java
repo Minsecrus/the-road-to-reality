@@ -47,6 +47,11 @@ final class NaturalAir {
         return Math.max(dry, dry + (AirTemperature.NEARLY_SATURATED - dry) * rain);
     }
 
+    /** 不下雨时，同一股空气在 airK 度下的相对湿度。 */
+    static double meanHumidity(Level level, BlockPos pos, double airK) {
+        return AirTemperature.humidity(site(level, pos).vapourPa, airK);
+    }
+
     private static final class Sites {
         final Long2ObjectOpenHashMap<Site> byPos = new Long2ObjectOpenHashMap<>();
         long swept;
