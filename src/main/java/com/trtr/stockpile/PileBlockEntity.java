@@ -303,7 +303,7 @@ public class PileBlockEntity extends BlockEntity implements IItemHandler {
         if (soluble < 0) return;
         ItemStack lost = lots.get(soluble).item;
         if (lost.is(EnvironmentModule.FOULS_WATER) && Pollution.enabled(server)) {
-            Pollution.addWastewater(server, worldPosition, EnvironmentEvents.tailingsUnits(lost));
+            Pollution.addSludge(server, worldPosition, EnvironmentEvents.solids(lost.copyWithCount(1)));
         }
         remove(soluble, 1);
         changed();

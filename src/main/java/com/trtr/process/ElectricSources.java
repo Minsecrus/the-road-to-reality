@@ -1,7 +1,7 @@
 package com.trtr.process;
 
 /**
- * 电源的数值规则（docs/014 M4c 电源）：伏打电堆、丹尼尔电池、铅酸蓄电池、水轮机。
+ * 电源的数值规则（docs/014 M4c 电源）：伏打电堆、丹尼尔电池、铅酸蓄电池。水轮机见 WaterScale。
  * 发电机与电动机的 85% 在 network.ElectricSettlement 里。
  */
 public final class ElectricSources {
@@ -50,25 +50,6 @@ public final class ElectricSources {
     }
     /** 充电时每块蓄电池最多吃的功率，W；发电机按它估计要多发多少。 */
     public static final double LEAD_ACID_CHARGE_WATTS = 2000;
-
-    // ---- water turbine: 20–100 kW by head and flow
-
-    public static final double TURBINE_MIN_WATTS = 20_000;
-    public static final double TURBINE_MAX_WATTS = 100_000;
-    public static final int TURBINE_MAX_HEAD = 16;
-    public static final int TURBINE_MAX_FLOW = 8;
-    /** 每格水头、每份流量的功率，W：16 格 × 8 份正好 100 kW。 */
-    public static final double TURBINE_WATTS_PER_HEAD_FLOW = TURBINE_MAX_WATTS / (TURBINE_MAX_HEAD * TURBINE_MAX_FLOW);
-
-    /**
-     * 水轮机功率 = 水头 × 流量 × 781 W。水头是压力钢管的格数（最多 16），流量是坝后水源的份数（最多 8）。
-     * 算出来不到 20 kW 的水不够让转轮转起来，功率为零；封冻时为零。
-     */
-    public static double turbineWatts(int head, int flow, boolean frozen) {
-        if (frozen) return 0;
-        double watts = TURBINE_WATTS_PER_HEAD_FLOW * Math.min(head, TURBINE_MAX_HEAD) * Math.min(flow, TURBINE_MAX_FLOW);
-        return watts < TURBINE_MIN_WATTS ? 0 : Math.min(watts, TURBINE_MAX_WATTS);
-    }
 
     // ---- dynamo and motor ratings
 

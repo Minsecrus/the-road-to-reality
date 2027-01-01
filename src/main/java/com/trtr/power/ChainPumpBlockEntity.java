@@ -1,28 +1,27 @@
 package com.trtr.power;
 
+import com.trtr.chem.Solution;
 import com.trtr.process.MechanicalPower;
+import com.trtr.water.Waters;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 
 /**
  * 链泵（docs/018 负载）：每 8 格扬程 200 W，满速每秒 100 mB。
- * 从泵的正下方往下找水面（中间只能是空气、链条之类不挡路的东西），攒够一桶（1000 mB）
- * 就把那一格水源搬到泵的出水口（FACING 一侧）。流体系统落地前，水以整格为单位搬运。
+ * 从泵的正下方往下找水面（中间只能是空气、链条之类不挡路的东西），边提边从出水口（FACING 一侧）放出去：
+ * 取和放都走 {@link Waters}，所以井抽得干，围着的水池灌得满，灌满了泵就停。
  */
 public class ChainPumpBlockEntity extends MechanicalBlockEntity {
     public static final int MAX_DEPTH = 64;
-    public static final int BUCKET_MB = 1000;
 
-    private double collected;
+    /** 上一秒真的提上了水。 */
+    private boolean lifting;
 
     public ChainPumpBlockEntity(BlockPos pos, BlockState state) {
         super(PowerModule.CHAIN_PUMP_ENTITY.get(), pos, state);
@@ -33,17 +32,19 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
         return super.connects(side, other) && !other.isReciprocating();
     }
 
-    /** 下方最近的水源格；被挡住或太深返回 null。 */
+    /** 下方最近的水；被挡住或太深返回 null。 */
     public BlockPos intake() {
+        return intake(level, worldPosition, MAX_DEPTH);
+    }
+
+    /** 从 pump 往下最多 reach 格，链子、泵杆碰到的第一格水。 */
+    public static BlockPos intake(net.minecraft.world.level.Level level, BlockPos pump, int reach) {
         if (level == null) return null;
-        BlockPos.MutableBlockPos cursor = worldPosition.mutable();
-        for (int depth = 1; depth <= MAX_DEPTH; depth++) {
+        BlockPos.MutableBlockPos cursor = pump.mutable();
+        for (int depth = 1; depth <= reach; depth++) {
             cursor.move(0, -1, 0);
             if (!level.isLoaded(cursor)) return null;
-            FluidState fluid = level.getFluidState(cursor);
-            if (fluid.is(FluidTags.WATER)) {
-                return fluid.isSource() ? cursor.immutable() : null;
-            }
+            if (level.getFluidState(cursor).is(FluidTags.WATER)) return cursor.immutable();
             if (!level.getBlockState(cursor).getCollisionShape(level, cursor).isEmpty()) return null;
         }
         return null;
@@ -59,31 +60,38 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
         return worldPosition.relative(getBlockState().getValue(MachineBlock.FACING));
     }
 
-    private boolean outletFree() {
-        BlockPos outlet = outlet();
-        if (!level.isLoaded(outlet)) return false;
-        BlockState state = level.getBlockState(outlet);
-        return !level.getFluidState(outlet).isSource() && (state.isAir() || state.canBeReplaced());
-    }
-
     @Override
     public double demandWatts() {
-        return level != null && outletFree() && !frozen() ? MechanicalPower.pump(head()) : 0;
+        return canLift(level, worldPosition, intake(), outlet()) ? MechanicalPower.pump(head()) : 0;
+    }
+
+    /** 提得了水：井里有水、没冻，出水口没堵也没灌满。 */
+    public static boolean canLift(net.minecraft.world.level.Level level, BlockPos pump, BlockPos intake, BlockPos outlet) {
+        return level instanceof ServerLevel server && intake != null && !Waters.frozen(level, intake)
+                && Waters.has(server, intake) && Waters.room(server, outlet) > 1;
+    }
+
+    /** 提一秒水，最多 milliBuckets。出水口看得见水，返回提了多少。 */
+    public static double lift(ServerLevel level, BlockPos pump, BlockPos intake, BlockPos outlet, double milliBuckets) {
+        Solution water = Waters.draw(level, intake, Math.min(milliBuckets, Waters.room(level, outlet)), pump);
+        if (water.isEmpty()) return 0;
+        Waters.release(level, outlet, water, pump);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, outlet.getX() + 0.5, outlet.getY() + 0.3, outlet.getZ() + 0.5,
+                8, 0.2, 0.1, 0.2, 0.05);
+        if (level.getGameTime() % 80 == 0) level.playSound(null, pump, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 0.4F, 1.2F);
+        return water.waterMb();
     }
 
     @Override
     protected void work(double ratio) {
-        if (ratio <= 0) return;
-        BlockPos intake = intake();
-        if (intake == null || !outletFree() || freezeTest.test(level, intake)) return;
-        collected += MechanicalPower.PUMP_MB_PER_SECOND * ratio;
-        if (collected >= BUCKET_MB) {
-            collected -= BUCKET_MB;
-            level.setBlock(intake, Blocks.AIR.defaultBlockState(), 3);
-            level.setBlock(outlet(), Blocks.WATER.defaultBlockState(), 3);
-            level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.0F);
-        }
-        setChanged();
+        BlockPos intake = ratio <= 0 ? null : intake();
+        lifting = canLift(level, worldPosition, intake, outlet())
+                && lift((ServerLevel) level, worldPosition, intake, outlet(), MechanicalPower.PUMP_MB_PER_SECOND * ratio) > 0;
+    }
+
+    @Override
+    protected boolean showsRunning(double ratio) {
+        return lifting;
     }
 
     @Override
@@ -91,33 +99,5 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
         int head = head();
         player.displayClientMessage(head == 0 ? Component.translatable("message.trtr.pump_no_water")
                 : Component.translatable("message.trtr.pump_status", head, watts(MechanicalPower.pump(head)), status()), true);
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putDouble("collected", collected);
-    }
-
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        collected = tag.getDouble("collected");
-    }
-
-    // —— 气候接缝（compat-world）：默认不封冻，季节模组接入时由 com.trtr.compat 换掉 ——
-
-    private static volatile java.util.function.BiPredicate<net.minecraft.world.level.Level, BlockPos> freezeTest =
-            (level, pos) -> false;
-
-    /** 扩展点：进水口那一格水是否封冻（默认：从不）。封冻时链泵不耗功也不提水。 */
-    public static void setFreezeTest(java.util.function.BiPredicate<net.minecraft.world.level.Level, BlockPos> test) {
-        freezeTest = java.util.Objects.requireNonNull(test);
-    }
-
-    /** 进水口是否封冻；没有进水口返回 false。 */
-    public boolean frozen() {
-        BlockPos intake = intake();
-        return intake != null && freezeTest.test(level, intake);
     }
 }

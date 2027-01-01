@@ -408,8 +408,15 @@ public final class LifeItems {
                 if (level.isClientSide()) {
                     return InteractionResultHolder.success(vessel);
                 }
+                if (!com.trtr.water.Waters.fresh((ServerLevel) level, pos)) {
+                    // A skin only ever carries drinking water.
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.trtr.water_not_fresh"), true);
+                    return InteractionResultHolder.fail(vessel);
+                }
+                int drawn = (int) Math.round(com.trtr.water.Waters.scoop((ServerLevel) level, pos, capacity - water).waterMb());
+                if (drawn <= 0) return InteractionResultHolder.fail(vessel);
                 ItemStack full = vessel.copyWithCount(1);
-                setWater(full, capacity);
+                setWater(full, water + drawn);
                 level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 1.0F, 0.8F);
                 return InteractionResultHolder.consume(ItemUtils.createFilledResult(vessel, player, full));
             }
@@ -483,8 +490,7 @@ public final class LifeItems {
         }
 
         public static boolean isSeaWater(Level level, BlockPos pos) {
-            var biome = level.getBiome(pos);
-            return level.getFluidState(pos).is(FluidTags.WATER) && (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH));
+            return level.getFluidState(pos).is(FluidTags.WATER) && com.trtr.water.Waters.salty(level, pos);
         }
 
         @Override

@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -79,7 +78,7 @@ public class TongsItem extends Item {
     }
 
     public static Quench mediumOfWater(Level level, BlockPos pos) {
-        return level.getBiome(pos).is(BiomeTags.IS_OCEAN) ? Quench.BRINE : Quench.WATER;
+        return com.trtr.water.Waters.salty(level, pos) ? Quench.BRINE : Quench.WATER;
     }
 
     /** 把钳子上的工件淬入介质。返回是否做了什么。 */

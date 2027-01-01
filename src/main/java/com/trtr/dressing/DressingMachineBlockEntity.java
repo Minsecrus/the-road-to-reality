@@ -246,7 +246,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
                 && slot.getCount() + result.getCount() <= slot.getMaxStackSize());
     }
 
-    /** 湿法设备（淘洗台、跳汰机、摇床、浮选槽）每份料用的水，mB：从相邻的流体容器里取；挨着水方块则不计量。 */
+    /** 湿法设备（淘洗台、跳汰机、摇床、浮选槽）每份料用的水，mB：从挨着的水里（{@link com.trtr.water.Waters}）或流体容器里取，随尾矿带走。 */
     public static final double WET_WATER_MB = 50;
 
     /** 是不是湿法设备：破碎是干的，重选和浮选离不开水。 */
@@ -264,9 +264,9 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         return null;
     }
 
-    private boolean besideWater() {
+    /** 挨着会回水的池子（尾矿池）：水流回去再用，不计量。 */
+    private boolean recycled() {
         for (Direction side : Direction.values()) {
-            if (level.getFluidState(worldPosition.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) return true;
             for (var source : WATER_SOURCES) {
                 if (source.test(level, worldPosition.relative(side))) return true;
             }
@@ -276,11 +276,16 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
 
     /** 供水（docs/019 重选、浮选；流体系统 docs/018）：六面里有水方块，或有装着至少一份水的流体容器。干式设备总是 true。 */
     public boolean hasWater() {
-        return !wet() || level == null || besideWater() || waterVessel() != null;
+        return !wet() || level == null || recycled() || com.trtr.water.Waters.beside(level, worldPosition) != null || waterVessel() != null;
     }
 
     private void drawWater() {
-        if (!wet() || besideWater()) return;
+        if (!wet() || recycled()) return;
+        BlockPos water = com.trtr.water.Waters.beside(level, worldPosition);
+        if (water != null && level instanceof net.minecraft.server.level.ServerLevel server) {
+            com.trtr.water.Waters.draw(server, water, WET_WATER_MB, worldPosition);
+            return;
+        }
         com.trtr.fluid.VesselBlockEntity vessel = waterVessel();
         if (vessel != null) vessel.drain(WET_WATER_MB);
     }

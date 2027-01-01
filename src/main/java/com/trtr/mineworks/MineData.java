@@ -14,6 +14,7 @@ public final class MineData extends SavedData {
 
     private final LongLinkedOpenHashSet workings = new LongLinkedOpenHashSet();
     private final Long2LongOpenHashMap torches = new Long2LongOpenHashMap();
+    private final it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap pending = new it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap();
 
     public static MineData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(MineData::new, MineData::load), NAME);
@@ -29,9 +30,16 @@ public final class MineData extends SavedData {
         return torches;
     }
 
+    /** 各处矿井（按区块）渗出来、还不够一格的水，mB。 */
+    public it.unimi.dsi.fastutil.longs.Long2DoubleMap pending() {
+        return pending;
+    }
+
     private static MineData load(CompoundTag tag, HolderLookup.Provider registries) {
         MineData data = new MineData();
         for (long pos : tag.getLongArray("workings")) data.workings.add(pos);
+        long[] mines = tag.getLongArray("pending");
+        for (int i = 0; i < mines.length; i++) data.pending.put(mines[i], tag.getDouble("pending" + i));
         long[] torchPos = tag.getLongArray("torch_pos");
         long[] torchLit = tag.getLongArray("torch_lit");
         for (int i = 0; i < Math.min(torchPos.length, torchLit.length); i++) data.torches.put(torchPos[i], torchLit[i]);
@@ -41,6 +49,9 @@ public final class MineData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putLongArray("workings", workings.toLongArray());
+        long[] mines = pending.keySet().toLongArray();
+        tag.putLongArray("pending", mines);
+        for (int i = 0; i < mines.length; i++) tag.putDouble("pending" + i, pending.get(mines[i]));
         tag.putLongArray("torch_pos", torches.keySet().toLongArray());
         long[] lit = new long[torches.size()];
         int index = 0;

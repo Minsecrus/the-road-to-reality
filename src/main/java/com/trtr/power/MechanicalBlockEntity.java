@@ -126,6 +126,12 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         return last;
     }
 
+    /** 动力源用：上次结算里，这个网络把供给的功率取走了几成（连飞轮存进去的）。水、汽按它用。 */
+    protected double drawn() {
+        if (last.supply() <= 0) return 0;
+        return Math.min(1, (Math.min(last.supply(), last.grossDemand()) + Math.max(0, -last.bufferWatts())) / last.supply());
+    }
+
     /** 上次结算的可用比例。 */
     public double ratio() {
         return last.ratio();

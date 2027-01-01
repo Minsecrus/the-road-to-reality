@@ -114,7 +114,7 @@ public final class EnvironmentModule {
 
         // 淘砂搅起的泥、溜槽直接排进河里的尾矿；尾矿池收溜槽的尾矿，澄清水回用给相邻的湿法设备（docs/019 尾矿）
         com.trtr.dressing.Emissions.setWaterSink((level, pos, units) -> {
-            if (level instanceof ServerLevel server && Pollution.enabled(server)) Pollution.addWastewater(server, pos, units);
+            if (level instanceof ServerLevel server && Pollution.enabled(server)) Pollution.addMud(server, pos, units);
         });
         com.trtr.dressing.SluiceBlockEntity.registerTailingsSink((level, outlet, tailings) -> {
             for (BlockPos target : new BlockPos[] {outlet, outlet.below()}) {
@@ -124,7 +124,7 @@ public final class EnvironmentModule {
                 }
             }
             if (level instanceof ServerLevel server && level.getFluidState(outlet).is(FluidTags.WATER)) {
-                if (Pollution.enabled(server)) Pollution.addWastewater(server, outlet, EnvironmentEvents.tailingsUnits(tailings));
+                if (Pollution.enabled(server)) Pollution.addSludge(server, outlet, EnvironmentEvents.solids(tailings));
                 return ItemStack.EMPTY;
             }
             return tailings;

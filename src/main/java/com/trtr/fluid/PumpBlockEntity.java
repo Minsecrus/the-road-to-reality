@@ -62,55 +62,42 @@ public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implem
         drawFromWorld();
     }
 
-    /** 从天然水里抽进泵、还没送出去的水，mB。 */
-    private double primed;
+    /** 从天然水里抽进泵、还没送出去的水，带着那里的成分和冷热。 */
+    private com.trtr.chem.Solution primed = com.trtr.chem.Solution.EMPTY;
 
-    /**
-     * 进水口（背面）贴着原版水源：每次整格抽走一个水源方块，得 1000 mB，再按流量送进出水口那边的管道。
-     * 那格水补不补得回来由原版决定——旁边有两格水源就马上续上，孤零零一格抽了就没了。岩浆和流动的水抽不了。
-     */
+    /** 进水口（背面）贴着水：出水口那边收得下多少就从 {@link com.trtr.water.Waters} 取多少，按流量送进管道。岩浆抽不了。 */
     private void drawFromWorld() {
-        if (level == null || activeRatio() <= 0) return;
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server) || activeRatio() <= 0) return;
         BlockPos intake = worldPosition.relative(getBlockState().getValue(PumpBlock.FACING).getOpposite());
-        if (primed < WaterPails.BUCKET_MB * 0.1 && level.isLoaded(intake)) {
-            net.minecraft.world.level.material.FluidState fluid = level.getFluidState(intake);
-            BlockState there = level.getBlockState(intake);
-            if (fluid.is(net.minecraft.tags.FluidTags.WATER) && fluid.isSource()
-                    && there.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && FluidTransport.accepts(this, natural(1))) {
-                level.setBlock(intake, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-                salt = VesselBlockItem.salty(level, intake);
-                primed += WaterPails.BUCKET_MB;
+        double wanted = FluidTransport.PUMP_MB * activeRatio() - primed.volumeMb();
+        if (wanted > 1e-6 && FluidTransport.accepts(this, com.trtr.chem.Solution.water(1)) && !com.trtr.water.Waters.frozen(level, intake)) {
+            com.trtr.chem.Solution drawn = com.trtr.water.Waters.draw(server, intake, wanted, worldPosition);
+            if (!drawn.isEmpty()) {
+                primed = primed.isEmpty() ? drawn : primed.plus(drawn);
                 setChanged();
             }
         }
-        if (primed > 1e-6) {
-            double sent = FluidTransport.pushFrom(this, natural(primed));
+        if (primed.volumeMb() > 1e-6) {
+            double sent = FluidTransport.pushFrom(this, primed);
             if (sent > 0) {
-                primed = Math.max(0, primed - sent);
+                primed = primed.scaled(Math.max(0, 1 - sent / primed.volumeMb()));
                 setChanged();
             }
         }
-    }
-
-    /** 抽上来的是不是海水。 */
-    private boolean salt;
-
-    private com.trtr.chem.Solution natural(double milliBuckets) {
-        return salt ? com.trtr.process.Brines.seaWater(milliBuckets) : com.trtr.chem.Solution.water(milliBuckets);
     }
 
     @Override
     protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putDouble("primed", primed);
-        tag.putBoolean("salt", salt);
+        if (!primed.isEmpty()) tag.put("held", VesselBlockEntity.write(primed));
     }
 
     @Override
     protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        primed = tag.getDouble("primed");
-        salt = tag.getBoolean("salt");
+        // Older saves kept only how much, and whether it came out of the sea.
+        primed = tag.contains("held") ? VesselBlockEntity.read(tag.getCompound("held"))
+                : tag.getBoolean("salt") ? com.trtr.process.Brines.seaWater(tag.getDouble("primed")) : com.trtr.chem.Solution.water(tag.getDouble("primed"));
     }
 
     @Override

@@ -21,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -103,22 +102,24 @@ public class SluiceBlockEntity extends BlockEntity implements IItemHandler {
         return riffles.stream().mapToInt(ItemStack::getCount).sum();
     }
 
-    private static boolean flowing(Level level, BlockPos pos) {
-        if (!level.isLoaded(pos)) return false;
-        FluidState fluid = level.getFluidState(pos);
-        return fluid.is(FluidTags.WATER) && (!fluid.isSource() || fluid.getFlow(level, pos).lengthSqr() > 1.0E-4);
+    /** 一条尺把宽的槽，水深几厘米，一秒要过十升水，带得动砂、带不动重矿物。 */
+    public static final double WATER_MB = com.trtr.process.WaterScale.mbPerSecond(0.01);
+
+    /** 槽头引得到的水：上方或后方那一格，取得到至少半槽的才算。 */
+    private BlockPos headWater(ServerLevel server, List<SluiceBlockEntity> run) {
+        BlockPos headPos = run.getFirst().worldPosition;
+        for (BlockPos at : new BlockPos[] {headPos.above(), headPos.relative(facing().getOpposite())}) {
+            if (level.isLoaded(at) && level.getFluidState(at).is(FluidTags.WATER)
+                    && com.trtr.water.Waters.reserve(server, at, WATER_MB, headPos) >= WATER_MB / 2) return at;
+        }
+        return null;
     }
 
-    /** 槽头的上方或后方有流水，而且槽尾外面没有被堵死。 */
+    /** 槽头有水，而且水从槽尾流得出去。 */
     public boolean hasFlow() {
-        if (level == null) return false;
+        if (!(level instanceof ServerLevel server)) return false;
         List<SluiceBlockEntity> run = run();
-        BlockPos headPos = run.getFirst().worldPosition;
-        if (!flowing(level, headPos.above()) && !flowing(level, headPos.relative(facing().getOpposite()))) {
-            return false;
-        }
-        BlockPos outlet = run.getLast().worldPosition.relative(facing());
-        return level.getBlockState(outlet).getCollisionShape(level, outlet).isEmpty();
+        return com.trtr.water.Waters.room(server, run.getLast().worldPosition.relative(facing())) > WATER_MB / 2 && headWater(server, run) != null;
     }
 
     /** 一步 = 一秒。测试直接调用它。 */
@@ -147,6 +148,10 @@ public class SluiceBlockEntity extends BlockEntity implements IItemHandler {
         if (input.isEmpty() || !hasFlow()) {
             progress = 0;
             return;
+        }
+        if (level instanceof ServerLevel server) {
+            com.trtr.water.Waters.release(server, run.getLast().worldPosition.relative(facing()),
+                    com.trtr.water.Waters.draw(server, headWater(server, run), WATER_MB, worldPosition), worldPosition);
         }
         if (++progress < SECONDS_PER_PORTION) {
             return;

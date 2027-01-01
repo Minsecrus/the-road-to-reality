@@ -5,9 +5,7 @@ import java.util.Locale;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.AmmoniaLoop;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -29,16 +27,24 @@ public class AmmoniaCondenserBlockEntity extends MechanicalBlockEntity {
     public double condense(double ammonia) {
         ensureJoined();
         offered = ammonia;
-        condensed = Math.min(ammonia, AmmoniaLoop.condensingMol(running, watered()));
+        BlockPos water = coolant();
+        condensed = Math.min(ammonia, AmmoniaLoop.condensingMol(running, water != null));
+        if (water != null && level instanceof net.minecraft.server.level.ServerLevel server) {
+            // Whatever the ammonia and the compressor give off goes into that water.
+            com.trtr.water.Waters.heat(server, water, condensed * AmmoniaLoop.CONDENSATION_J_PER_MOL + running * AmmoniaLoop.REFRIGERATION_WATTS);
+        }
         return condensed;
     }
 
+    /** 挨着的、还凉得下东西的水；池子小，水晒热了就帮不上忙。 */
+    private BlockPos coolant() {
+        BlockPos water = com.trtr.water.Waters.beside(level, worldPosition);
+        return water == null || level instanceof net.minecraft.server.level.ServerLevel server
+                && com.trtr.water.Waters.temperatureK(server, water) > AmmoniaLoop.COOLANT_MAX_K ? null : water;
+    }
+
     private boolean watered() {
-        for (Direction side : Direction.values()) {
-            BlockPos next = worldPosition.relative(side);
-            if (level != null && level.isLoaded(next) && level.getFluidState(next).is(FluidTags.WATER)) return true;
-        }
-        return false;
+        return coolant() != null;
     }
 
     @Override

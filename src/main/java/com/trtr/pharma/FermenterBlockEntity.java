@@ -109,11 +109,9 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
 
     /** 贴着罐身的水，当冷却夹套用。 */
     public boolean waterJacket() {
-        if (level == null) return false;
-        for (Direction side : Direction.values()) {
-            if (level.getFluidState(worldPosition.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) return true;
-        }
-        return false;
+        BlockPos water = com.trtr.water.Waters.beside(level, worldPosition);
+        return water != null && (!(level instanceof net.minecraft.server.level.ServerLevel server)
+                || com.trtr.water.Waters.temperatureK(server, water) <= MedicineRules.GROW_K + 5);
     }
 
     // ---- 一秒

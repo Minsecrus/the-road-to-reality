@@ -18,7 +18,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -118,20 +117,24 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
             condenserMildK = surroundings(server, condenser);
         }
         condenserK = Refrigeration.condensingK(condenserMildK, condenserMildK == Refrigeration.WATER_COOLED_K
-                ? Atmosphere.waterK(level, condenser) : Atmosphere.naturalK(level, condenser));
+                && condenserWater != null ? com.trtr.water.Waters.temperatureK(server, condenserWater) : Atmosphere.naturalK(level, condenser));
         return condenserK;
     }
+
+    /** 冷凝器挨着的水：搬出来的热进到那里，池子小了水会越来越热。 */
+    private BlockPos condenserWater;
 
     /** 冷凝器靠什么散热：水、流动的空气、还是闷在屋里。 */
     private double surroundings(ServerLevel server, BlockPos condenser) {
         BlockPos vent = null;
+        condenserWater = com.trtr.water.Waters.beside(level, condenser);
+        if (condenserWater != null) {
+            return Refrigeration.WATER_COOLED_K;
+        }
         for (Direction side : Direction.values()) {
             BlockPos next = condenser.relative(side);
             if (!level.isLoaded(next)) {
                 continue;
-            }
-            if (level.getFluidState(next).is(FluidTags.WATER)) {
-                return Refrigeration.WATER_COOLED_K;
             }
             if (vent == null && Atmosphere.passable(server, next)) vent = next;
         }
@@ -211,6 +214,9 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
             coil.accept(cold, lastDuty * coil.wantedWatts(cold) / wanted);
         }
         movedJoules += lastDuty;
+        if (condenserWater != null && level instanceof ServerLevel server) {
+            com.trtr.water.Waters.heat(server, condenserWater, lastDuty + lastDemand * ratio);
+        }
         // 进度树（页七"搬运热"）：一条真的闭合回路，真的在搬热。
         com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/cold_cycle");
         setChanged();
