@@ -10,6 +10,7 @@ import com.trtr.life.FieldLooks;
 import com.trtr.life.FieldLooks.Crust;
 import com.trtr.life.FieldLooks.Leaf;
 import com.trtr.life.FieldLooks.Look;
+import com.trtr.life.LifeModule;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
@@ -26,25 +27,29 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.IQuadTransformer;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -106,23 +111,44 @@ public final class FieldPaint {
         });
     }
 
-    private static boolean crop(Block block) {
-        return block instanceof CropBlock || block instanceof StemBlock;
-    }
-
     @SubscribeEvent
     public static void onSetup(FMLClientSetupEvent event) {
         FieldLooks.painter = FieldPaint::received;
     }
 
+    /** 离开这片地方、换了一个世界，手里的就是旧账了。 */
     @SubscribeEvent
-    public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
-        FIELDS.clear();
+    public static void onForget(ChunkEvent.Unload event) {
+        if (event.getLevel().isClientSide()) FIELDS.remove(event.getChunk().getPos().toLong());
     }
 
     @SubscribeEvent
+    public static void onLeave(LevelEvent.Unload event) {
+        if (event.getLevel().isClientSide()) FIELDS.clear();
+    }
+
+    /** 瘦牲口画得瘦一圈。 */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onBeast(RenderLivingEvent.Pre<?, ?> event) {
+        float width = girth(event.getEntity());
+        event.getPoseStack().pushPose();
+        event.getPoseStack().scale(width, 1, width);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onBeastDrawn(RenderLivingEvent.Post<?, ?> event) {
+        event.getPoseStack().popPose();
+    }
+
+    private static float girth(LivingEntity entity) {
+        return entity instanceof Animal animal && animal.hasData(LifeModule.FLESHINESS.get()) ? 0.8F + 0.2F * animal.getData(LifeModule.FLESHINESS.get()) : 1;
+    }
+
+    /** 放在最后：别的模组给自己的庄稼定过颜色的，不动。 */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBlockColors(RegisterColorHandlersEvent.Block event) {
-        Block[] crops = BuiltInRegistries.BLOCK.stream().filter(FieldPaint::crop).filter(block -> !(block instanceof StemBlock)).toArray(Block[]::new);
+        Block[] crops = BuiltInRegistries.BLOCK.stream().filter(block -> block instanceof CropBlock
+                && event.getBlockColors().getColor(block.defaultBlockState(), null, null, 0) == -1).toArray(Block[]::new);
         event.register((state, level, pos, index) -> {
             Look look = index == TINT && pos != null ? look(pos.below()) : null;
             return look == null ? -1 : 0xFF000000 | colour(look.leaf());

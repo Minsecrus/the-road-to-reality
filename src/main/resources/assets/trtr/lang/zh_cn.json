@@ -6383,5 +6383,6 @@
   "watch_stop.trtr.gone": "值班的人不在了",
   "watch_stop.trtr.pay": "仓库里没有钱币，%s 没领到工钱",
   "watch_stop.trtr.relief": "%s 值满十二小时，要去睡觉，没有人接班",
-  "watch_stop.trtr.sick": "%s 的伤病还没养好"
+  "watch_stop.trtr.sick": "%s 的伤病还没养好",
+  "message.trtr.beast_thin": "瘦得只剩骨架，先喂它几顿饱的"
 }

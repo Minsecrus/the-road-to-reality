@@ -11,6 +11,7 @@ import com.trtr.life.Larder;
 import com.trtr.life.HayBaleBlock;
 import com.trtr.life.Husbandry;
 import com.trtr.life.LifeBlocks;
+import com.trtr.life.LifeFinal;
 import com.trtr.life.LifeGaps;
 import com.trtr.life.LifeItems;
 import com.trtr.life.LifeModule;
@@ -461,8 +462,8 @@ public class LifeGameTests {
         helper.succeed();
     }
 
-    /** 桶里、茅厕里、绞盘旁边：进去多少出来多少，零头留着。 */
-    @GameTest(template = "empty")
+    /** 桶里、茅厕里：进去多少出来多少，零头留着；漏斗从上头喂、从底下接，也是一样，接到的是堆肥，不是骨粉。 */
+    @GameTest(template = "empty", timeoutTicks = 800)
     public static void whatIsEatenAndWhatIsThrownAwayComesBackAsManure(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos bin = helper.absolutePos(POS);
@@ -489,7 +490,18 @@ public class LifeGameTests {
         use(helper, player, ItemStack.EMPTY, hut);
         helper.assertTrue(count(player, LifeModule.MANURE.get()) > 0, "Night soil");
         same(helper, meals, pit.pool().plus(PlantFood.ofAll(player.getInventory().items)), "and out again");
-        helper.succeed();
+
+        BlockPos fed = new BlockPos(6, 3, 6);
+        helper.setBlock(fed, Blocks.COMPOSTER);
+        helper.setBlock(fed.below(), Blocks.HOPPER);
+        helper.setBlock(fed.above(), Blocks.HOPPER);
+        Container above = (Container) helper.getBlockEntity(fed.above()), below = (Container) helper.getBlockEntity(fed.below());
+        above.setItem(0, new ItemStack(Items.BEETROOT, 64));
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(below.countItem(LifeFinal.COMPOST.get()) > 0, "Nothing yet")).thenExecute(() -> {
+            above.clearContent();
+            helper.assertTrue(below.countItem(Items.BONE_MEAL) == 0, "No bones went in");
+            helper.assertTrue(PlantFood.ofAll(List.of(below.getItem(0))).n() > 0, "It is worth what it was made of");
+        }).thenSucceed();
     }
 
     /** 空手只看得出样子：缺钾的叶边焦枯。准数要铲土样、上化验台、用试剂；现场的表量不到，量到的带着化验的误差，和那块地对得上。 */

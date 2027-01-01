@@ -903,6 +903,7 @@ t.update({
     'message.trtr.pot_needs_water': ('干烧不行：先加水（只有生脂可以不加水熬）',
                                      'It needs water first (only raw fat is rendered dry)'),
     'message.trtr.udder_thin': ('瘦得没有奶了，先让它吃几天饱的', 'Too thin to give milk: let it eat its fill for some days'),
+    'message.trtr.beast_thin': ('瘦得只剩骨架，先喂它几顿饱的', 'Skin and bones: feed it up first'),
     'message.trtr.udder_empty': ('刚挤过，奶是吃出来的，过些时候再来', 'Milked already. Milk is made of feed: come back later'),
     'message.trtr.field_stake_cleared': ('轮作的次序抹掉了', 'The rotation is wiped off'),
     'book.trtr.field_stake.title': ('田头牌  %s, %s', 'Field stake  %s, %s'),

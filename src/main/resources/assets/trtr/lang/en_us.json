@@ -6383,5 +6383,6 @@
   "watch_stop.trtr.gone": "the watchman is gone",
   "watch_stop.trtr.pay": "the store has no coins and %s was not paid",
   "watch_stop.trtr.relief": "%s has done twelve hours and must sleep, and there is no relief",
-  "watch_stop.trtr.sick": "%s is ill or hurt"
+  "watch_stop.trtr.sick": "%s is ill or hurt",
+  "message.trtr.beast_thin": "Skin and bones: feed it up first"
 }

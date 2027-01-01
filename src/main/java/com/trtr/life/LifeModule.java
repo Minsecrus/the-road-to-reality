@@ -317,6 +317,9 @@ public final class LifeModule {
     /** 每块地看上去什么样，送给客户端画；从 {@link #SOIL} 重新看得出来，所以不存盘。 */
     public static final Supplier<AttachmentType<FieldLooks.Chunked>> FIELD_LOOKS = ATTACHMENTS.register("field_looks",
             () -> AttachmentType.builder(FieldLooks.Chunked::new).sync(new FieldLooks.Sync()).build());
+    /** 牲口的膘看上去有几成，送给客户端画（{@link Husbandry#condition}）；不存盘，吃下一口就又有了。 */
+    public static final Supplier<AttachmentType<Float>> FLESHINESS = ATTACHMENTS.register("fleshiness",
+            () -> AttachmentType.builder(() -> 1F).sync(ByteBufCodecs.FLOAT).build());
     /** 玩家最近吃过的东西。 */
     public static final Supplier<AttachmentType<List<String>>> DIET = ATTACHMENTS.register("diet",
             () -> AttachmentType.<List<String>>builder(() -> List.of()).serialize(Codec.STRING.listOf()).copyOnDeath().build());

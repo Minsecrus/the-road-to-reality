@@ -122,8 +122,11 @@ public final class Husbandry {
         double share = wanted <= 0 ? 1 : Math.min(1, kg / wanted);
         double was = condition(animal);
         CompoundTag body = body(animal);
-        body.putDouble("condition", was + Math.max(-days / Grazing.ENDURES_DAYS, Math.min(days / Grazing.RECOVERS_DAYS, share - was)));
+        double now = was + Math.max(-days / Grazing.ENDURES_DAYS, Math.min(days / Grazing.RECOVERS_DAYS, share - was));
+        body.putDouble("condition", now);
         write(animal, body);
+        float seen = Math.round(now * 10) / 10F; // in tenths: nobody sees finer, and it is sent only when it changes
+        if (animal.getData(LifeModule.FLESHINESS.get()) != seen) animal.setData(LifeModule.FLESHINESS.get(), seen);
         Nutrients keeps = Grazing.kept(eaten);
         String into = milks(animal) && udder(animal).n() < 2 * Grazing.MILK.n() ? UDDER : flesh(animal).n() < grown(animal).n() ? FLESH : null;
         if (into == null) return eaten;
@@ -175,7 +178,7 @@ public final class Husbandry {
         Nutrients dropped = ate(animal, days, eaten + grew * wanted, Grazing.nutrients(eaten));
         drop(level, animal, dropped);
         if (animal.isBaby() && thin(animal)) animal.setAge(animal.getAge() - (int) Math.min(Larder.ROUND, now - last)); // it does not grow on nothing
-        if (thin(animal) && level.random.nextInt(4) == 0) animal.playAmbientSound(); // hungry beasts do not keep quiet
+        if (thin(animal) && level.random.nextInt(10) == 0) animal.playAmbientSound(); // hungry beasts do not keep quiet
     }
 
     /** 粪一坨一坨地落，不是一路撒：攒够一坨才落在脚下那格地上。 */
@@ -235,6 +238,21 @@ public final class Husbandry {
     }
 
     // ---- 瘦牲口
+
+    /** 瘦的不发情：喂到嘴边的先填肚子，和在槽边吃一样算，吃几顿饱的就养回来。 */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onHandFed(PlayerInteractEvent.EntityInteract event) {
+        ItemStack held = event.getItemStack();
+        if (!(event.getTarget() instanceof Animal animal) || animal.isBaby() || !animal.isFood(held) || !grazes(animal)) return;
+        PlantMatter.Matter food = PlantFood.matter(held);
+        if (!(event.getLevel() instanceof ServerLevel level) || food == null || !thin(animal)) return;
+        drop(level, animal, ate(animal, food.dryKg() / appetite(animal), food.dryKg(), food.nutrients()));
+        held.consume(1, event.getEntity());
+        animal.playSound(animal.getEatingSound(held), 1, 1);
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.CONSUME);
+        event.getEntity().displayClientMessage(Component.translatable("message.trtr.beast_thin"), true);
+    }
 
     @SubscribeEvent
     public static void onMating(BabyEntitySpawnEvent event) {
