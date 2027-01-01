@@ -716,6 +716,7 @@ public class SettlerWalkGameTests {
 
         SettlerEntity glassmaker = hire(helper, owner, settlement, Professions.GLASSMAKER, glass);
         glassmaker.giveSheet(WorkOrderItem.of("glass/flask"));
+        glassmaker.setWorkDays(SettlerRules.SKILL_FULL_DAYS); // a beginner bursts one in seven, and each has to be melted again: how long that takes is luck
         SettlerEntity machinist = hire(helper, owner, settlement, Professions.MACHINIST, lathePos);
         machinist.giveSheet(WorkOrderItem.of("machine/precision_lead_screw"));
         SettlerEntity farmer = hire(helper, owner, settlement, Professions.FARMER, field);

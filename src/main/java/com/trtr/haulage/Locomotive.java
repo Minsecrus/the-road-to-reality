@@ -39,11 +39,11 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 机车（docs/018 固体物流）：跑在任何轨道上的小机车，列车的力学在 {@link HaulageRules#trainAcceleration}，出力的是什么由子类定。
- * 坐上去按前后开关汽门（油门）；潜行空手右键把挨着的矿车挂成一列或摘开。
+ * 坐上去按前后开关汽门（油门）；潜行空手右键把挨着的矿车挂成一列或摘开。挂几辆没有限制，拖不拖得动、停不停得住看重量和坡度：
+ * 拖不动时轮子在原地打滑冒火星，停不住时冲过站、溜下坡。
  * 没通电的动力铁轨是站台，停在上面；通电的激活铁轨让它原地掉头开回去。熄着火的机车就是一辆普通矿车。
  */
 public abstract class Locomotive extends AbstractMinecart {
-    public static final int MAX_CARTS = 8;
     /** 车与车之间的距离，格。机车长一些。 */
     private static final double FIRST_GAP = 1.8;
     private static final double GAP = 1.5;
@@ -86,6 +86,9 @@ public abstract class Locomotive extends AbstractMinecart {
 
     /** 此刻有汽、有劲。 */
     protected abstract boolean pulling();
+
+    /** 机器此刻拿得出的功率，W。 */
+    protected abstract double watts();
 
     /** 过一秒：烧掉 {@link #workJoules} 该烧的，再把它清零。 */
     protected abstract void second();
@@ -149,7 +152,7 @@ public abstract class Locomotive extends AbstractMinecart {
     /** 从机车起，一辆挨一辆地把两格之内的矿车挂上。 */
     public void couple() {
         AbstractMinecart last = this;
-        while (train.size() < MAX_CARTS) {
+        while (true) {
             AbstractMinecart next = null;
             for (AbstractMinecart cart : level().getEntitiesOfClass(AbstractMinecart.class, last.getBoundingBox().inflate(2))) {
                 if (cart instanceof Locomotive || train.contains(cart.getUUID()) || !cart.isOnRails() && !onARail(cart)) continue;
@@ -222,42 +225,53 @@ public abstract class Locomotive extends AbstractMinecart {
 
     /** 汽门、坡度、载重定这一刻的速度。 */
     private void run(BlockPos rail, BlockState track, List<AbstractMinecart> carts) {
-        int regulator = regulator();
-        boolean held = track.getBlock() instanceof PoweredRailBlock powered && !powered.isActivatorRail() && !track.getValue(PoweredRailBlock.POWERED);
+        int regulator = braking(track) ? 0 : regulator();
         if (turnedAt != null && !turnedAt.equals(rail)) turnedAt = null;
-        if (held) regulator = 0;
-        if (regulator == 0) {
-            speed = Mth.approach((float) speed, 0, (float) (HaulageRules.BRAKE / 400));
-            return;
-        }
         double tonnes = HaulageRules.LOCOMOTIVE_TONNES;
         double climbing = tonnes * climb(this, front());
+        double held = 0;
+        AbstractMinecart next = this;
         for (AbstractMinecart cart : carts) {
             double weight = tonnes(cart);
             tonnes += weight;
             // a cart on a slope climbs when the train moves it towards the raised end
-            Vec3 way = nextInTrain(carts, cart).position().subtract(cart.position());
-            climbing += weight * climb(cart, way);
+            climbing += weight * climb(cart, next.position().subtract(cart.position()));
+            if (regulator == 0 && braking(level().getBlockState(cart.getCurrentRailPosition()))) held += weight;
+            next = cart;
         }
-        double before = speed;
-        double drive = pulling() ? regulator : 0;
-        speed += HaulageRules.trainAcceleration(drive, speed * 20, tonnes, climbing) / 400;
-        if (before * regulator >= 0 && speed * regulator < 0) speed = 0; // too much for it: the brake holds the train
         double top = getMaxSpeedWithRail() * TOP;
+        double drive = pulling() ? regulator : 0;
+        if (regulator == 0) {
+            speed = Mth.clamp(HaulageRules.braked(speed * 20, tonnes, held, climbing, 0.05) / 20, -top, top);
+            return;
+        }
+        double watts = watts();
+        double before = speed;
+        speed += HaulageRules.trainAcceleration(drive, speed * 20, tonnes, climbing, watts) / 400;
+        if (before * regulator >= 0 && speed * regulator < 0) { // too much for it: the brake holds the train, if it can
+            speed = HaulageRules.braked(before * 20, tonnes, 0, climbing, 0.05) / 20;
+        }
         speed = Mth.clamp(speed, -top, top);
-        workJoules += Math.abs(drive * HaulageRules.tractiveForce(speed * 20) * 1000 * speed)
-                * (Math.abs(speed) >= top - 1e-6 ? cruisingShare(tonnes, climbing, regulator) : 1);
+        workJoules += Math.abs(drive * HaulageRules.tractiveForce(speed * 20, watts) * 1000 * speed)
+                * (Math.abs(speed) >= top - 1e-6 ? cruisingShare(tonnes, climbing, regulator, watts) : 1);
+        if (drive != 0 && Math.abs(speed) < 0.001 && HaulageRules.resistance(tonnes, climbing * regulator) >= HaulageRules.adhesion()) slip();
+    }
+
+    /** 没通电的动力铁轨是站台：压在上面的车都被它抱住。 */
+    private static boolean braking(BlockState track) {
+        return track.getBlock() instanceof PoweredRailBlock powered && !powered.isActivatorRail() && !track.getValue(PoweredRailBlock.POWERED);
+    }
+
+    /** 拖不动：轮子在轨上空转，磨出火星。 */
+    private void slip() {
+        if (tickCount % 5 != 0 || !(level() instanceof ServerLevel server)) return;
+        server.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.1, getZ(), 6, 0.35, 0.05, 0.35, 0.05);
+        if (tickCount % 20 == 0) playSound(SoundEvents.GRINDSTONE_USE, 0.5F, 0.7F);
     }
 
     /** 到了限速以后汽门只开到抵得住阻力。 */
-    private double cruisingShare(double tonnes, double climbing, int regulator) {
-        double needed = (tonnes * HaulageRules.ROLLING + climbing * HaulageRules.GRADE * regulator) * 9.81;
-        return Mth.clamp(needed / HaulageRules.tractiveForce(speed * 20), 0, 1);
-    }
-
-    private AbstractMinecart nextInTrain(List<AbstractMinecart> carts, AbstractMinecart cart) {
-        int index = carts.indexOf(cart);
-        return index == 0 ? this : carts.get(index - 1);
+    private double cruisingShare(double tonnes, double climbing, int regulator, double watts) {
+        return Mth.clamp(HaulageRules.resistance(tonnes, climbing * regulator) / HaulageRules.tractiveForce(speed * 20, watts), 0, 1);
     }
 
     /** 车在坡轨上、朝 way 走时：上坡 1，下坡 -1，平地 0。 */

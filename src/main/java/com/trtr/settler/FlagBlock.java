@@ -1,10 +1,16 @@
 package com.trtr.settler;
 
+import java.util.List;
+
+import com.trtr.haulage.Carried;
+import com.trtr.storage.StockNotes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -67,11 +73,49 @@ public class FlagBlock extends Block {
         }
     }
 
+    /** 常备牌挂上，合同签字。 */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        StockCardItem.Written written = stack.get(SettlerModule.WRITTEN.get());
+        boolean contract = stack.is(SettlerModule.SUPPLY_CONTRACT.get());
+        if (!state.is(SettlerModule.STORAGE_FLAG.get()) || written == null && !contract) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        if (!(level instanceof ServerLevel server)) return ItemInteractionResult.SUCCESS;
+        Component place = storage(server, pos, player);
+        Settlement settlement = SettlementData.get(server).ofStorage(pos);
+        if (settlement == null || !settlement.canManage(player)) {
+            player.displayClientMessage(settlement == null ? place : Component.translatable("message.trtr.not_your_settler"), true);
+            return ItemInteractionResult.CONSUME;
+        }
+        if (contract) {
+            player.displayClientMessage(Contracts.sign(server, settlement, player, stack), false);
+            return ItemInteractionResult.CONSUME;
+        }
+        Stockroom.Card old = settlement.stockroom().hang(new Stockroom.Card(settlement.store(server, pos).site(), written.stack(), written.keep()));
+        player.displayClientMessage(Component.translatable("message.trtr.card_hung", written.stack().getHoverName(), written.keep()), true);
+        stack.shrink(1);
+        if (old != null) Carried.give(player, StockCardItem.of(old.sample(), old.keep()));
+        return ItemInteractionResult.CONSUME;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!state.is(SettlerModule.STORAGE_FLAG.get()) || !player.getMainHandItem().isEmpty()) return super.useWithoutItem(state, level, pos, player, hit);
-        if (level instanceof ServerLevel server) player.displayClientMessage(storage(server, pos, player), true);
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+        Component place = storage(server, pos, player);
+        Settlement settlement = SettlementData.get(server).ofStorage(pos);
+        if (player.isSecondaryUseActive() && settlement != null && settlement.canManage(player)) {
+            Stockroom.Card card = settlement.stockroom().unhang(settlement.store(server, pos).site());
+            if (card != null) {
+                Carried.give(player, StockCardItem.of(card.sample(), card.keep()));
+                return InteractionResult.CONSUME;
+            }
+        }
+        List<StockNotes.Held> held = settlement == null ? List.of() : Store.held(server, pos);
+        player.displayClientMessage(place, held.isEmpty());
+        for (StockNotes.Held each : held) {
+            player.displayClientMessage(Component.translatable("message.trtr.store.held", each.sample().getHoverName(), each.count(), each.why()), false);
+        }
+        return InteractionResult.CONSUME;
     }
 
     /** 这面仓库旗是什么仓库。还没归谁的，归它所在的聚落，在外面就归 player 管得了的最近一个。 */

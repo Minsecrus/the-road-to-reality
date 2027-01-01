@@ -35,12 +35,13 @@ public final class Radiography {
     }
 
     static void init() {
-        // Phosphorus and sulfur segregate as slag strings, and a hard white iron cools with shrinkage holes: what bursts a gun shows on the plate.
+        // Holes show black on the plate wherever they are; what the metal is made of does not, except that mottled iron breaks the picture up.
         register(stack -> stack.is(OrdnanceModule.CANNON_CASTING.get()) || stack.is(OrdnanceModule.CANNON_BARREL.get()), stack -> {
-            double burst = Gunnery.burstChance(Gunnery.FULL_CHARGE, Gunnery.weakness(Compositions.of(stack)));
-            return burst <= 0 ? Component.translatable("message.trtr.radiograph.sound")
-                    : Component.translatable("message.trtr.radiograph.gun", Math.max(1, Math.round(burst * 100)));
+            double burst = Gunnery.burstChance(Gunnery.FULL_CHARGE, Gunnery.weakness(Compositions.of(stack), com.trtr.ironworks.Castings.flaw(stack).voids()));
+            return burst <= 0 ? com.trtr.ironworks.Castings.radiograph(stack) : com.trtr.ironworks.Castings.radiograph(stack).copy()
+                    .append(Component.translatable("message.trtr.radiograph.gun", Math.max(1, Math.round(burst * 100))));
         });
+        register(com.trtr.ironworks.Castings::isCast, com.trtr.ironworks.Castings::radiograph);
     }
 
     public static boolean canExpose(ItemStack piece) {

@@ -75,18 +75,19 @@ public final class EventLog<K> {
         if (left > 0) left--;
     }
 
-    /** 有一件报了警（on），或者复原了。返回它是不是首发。 */
+    /** 有一件报了警（on），或者复原了。返回事情是不是从它开始的；同一刻动的几件名次一样，只有先报来的那件算。 */
     public boolean alarm(K who, long tick, boolean on) {
         if (held()) return false;
         Lane lane = lanes.computeIfAbsent(who, any -> new Lane());
         lane.marks.add(new Mark(tick, on));
         if (!on || lane.order > 0) return false;
-        if (left < 0) left = AFTER;
+        boolean first = left < 0;
+        if (first) left = AFTER;
         if (actedLast == 0 || tick != lastOrderAt) actedLast++;
         lastOrderAt = tick;
         lane.order = actedLast;
         lane.since = tick;
-        return actedLast == 1;
+        return first;
     }
 
     /** 录满了，停在这里等人。 */

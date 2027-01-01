@@ -7,7 +7,7 @@ import com.trtr.ironworks.SandBedBlockEntity;
 import com.trtr.ordnance.GunCarriageBlock;
 import com.trtr.ordnance.OrdnanceModule;
 import com.trtr.process.CastIron;
-import com.trtr.process.CastIron.Casting;
+import com.trtr.process.CastForm;
 import com.trtr.process.MachineTools;
 import com.trtr.process.Steelmaking;
 import com.trtr.rockbreak.RockBreakModule;
@@ -45,7 +45,7 @@ public final class MetalTailGameTests {
         helper.setBlock(bed, IronworksModule.SAND_BED.get());
         SandBedBlockEntity sand = helper.getBlockEntity(bed);
         Mixture grey = Steelmaking.pig(200, 3.5, 2.0, 0, 0.1);
-        helper.assertTrue(sand.setMold(Casting.CANNON) && sand.accept(grey, 1600, -10_000) == Casting.CANNON.ironMol(), "Ten ingots of iron fill the mould");
+        helper.assertTrue(sand.setMold(IronworksModule.sandMold(CastForm.CANNON, 1)) && sand.accept(grey, 1600, -10_000) == 1.25 * CastForm.CANNON.mol(), "Twelve and a half ingots of iron fill a dry mould with one riser");
         ItemStack casting = sand.takeOut();
         IronworksModule.Machined bored = IronworksModule.machining(MachineTools.Tool.BORING_MILL, casting, null, new com.trtr.process.Size(0, 0));
         ItemStack barrel = bored.part();

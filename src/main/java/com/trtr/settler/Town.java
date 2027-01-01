@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.trtr.process.Hoard;
 import com.trtr.process.HouseholdRules.Need;
 import com.trtr.process.TownLedger;
 import net.minecraft.core.BlockPos;
@@ -45,6 +46,15 @@ public final class Town {
     final Map<String, Integer> laidOut = new HashMap<>();
     /** 账算到了哪一天。 */
     long day;
+    /** 想订的货和签了的合同（{@link Contracts}）；最后一份是第几号。 */
+    final List<Contracts.Deal> deals = new ArrayList<>();
+    int lastDeal;
+    /** 误了交期的聚落，到哪一天为止不再和它签。 */
+    final Map<Integer, Long> wary = new HashMap<>();
+    /** 挖的是哪座矿床（它的种子），立账时里面有几块矿。 */
+    record Seam(long deposit, double found) {}
+
+    final Map<String, Seam> seams = new HashMap<>();
 
     Town(int id, BlockPos pos, List<String> goods) {
         this.id = id;
@@ -124,6 +134,19 @@ public final class Town {
         laidOut.forEach(shown::putInt);
         tag.put("laid_out", shown);
         tag.putLong("day", day);
+        tag.put("deals", Contracts.save(this));
+        tag.putInt("last_deal", lastDeal);
+        CompoundTag distrust = new CompoundTag();
+        wary.forEach((settlement, until) -> distrust.putLong(settlement.toString(), until));
+        tag.put("wary", distrust);
+        CompoundTag mines = new CompoundTag();
+        seams.forEach((good, seam) -> {
+            CompoundTag each = new CompoundTag();
+            each.putLong("deposit", seam.deposit());
+            each.putDouble("found", seam.found());
+            mines.put(good, each);
+        });
+        tag.put("seams", mines);
         if (ledger != null) tag.put("ledger", save(ledger));
         return tag;
     }
@@ -138,14 +161,14 @@ public final class Town {
             CompoundTag each = new CompoundTag();
             each.putString("good", line.good());
             if (Double.isFinite(line.reserve())) each.putDouble("reserve", line.reserve());
-            each.putDouble("stock", line.stock());
+            each.put("batches", save(line.hoard()));
             lines.add(each);
         }
         tag.put("lines", lines);
         CompoundTag larder = new CompoundTag();
         ListTag lacking = new ListTag();
         for (Need need : Need.values()) {
-            larder.putDouble(need.key(), ledger.larder(need));
+            larder.put(need.key(), save(ledger.pantry(need)));
             if (ledger.lacking().contains(need)) lacking.add(StringTag.valueOf(need.key()));
         }
         tag.put("larder", larder);
@@ -153,6 +176,26 @@ public final class Town {
         tag.putInt("hungry_days", ledger.hungryDays());
         tag.putInt("good_days", ledger.goodDays());
         return tag;
+    }
+
+    private static ListTag save(Hoard hoard) {
+        ListTag list = new ListTag();
+        for (Hoard.Batch batch : hoard.batches()) {
+            CompoundTag each = new CompoundTag();
+            if (Double.isFinite(batch.left())) each.putDouble("left", batch.left());
+            each.putDouble("amount", batch.amount());
+            list.add(each);
+        }
+        return list;
+    }
+
+    private static Hoard loadHoard(Tag list) {
+        Hoard hoard = new Hoard();
+        for (Tag tag : (ListTag) list) {
+            CompoundTag each = (CompoundTag) tag;
+            hoard.add(each.contains("left") ? each.getDouble("left") : Hoard.FOREVER, each.getDouble("amount"));
+        }
+        return hoard;
     }
 
     static Town load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -169,6 +212,12 @@ public final class Town {
         CompoundTag shown = tag.getCompound("laid_out");
         for (String good : shown.getAllKeys()) town.laidOut.put(good, shown.getInt(good));
         town.day = tag.getLong("day");
+        Contracts.load(tag.getList("deals", Tag.TAG_COMPOUND), town);
+        town.lastDeal = tag.getInt("last_deal");
+        CompoundTag distrust = tag.getCompound("wary");
+        for (String settlement : distrust.getAllKeys()) town.wary.put(Integer.parseInt(settlement), distrust.getLong(settlement));
+        CompoundTag mines = tag.getCompound("seams");
+        for (String good : mines.getAllKeys()) town.seams.put(good, new Seam(mines.getCompound(good).getLong("deposit"), mines.getCompound(good).getDouble("found")));
         if (tag.contains("ledger")) {
             town.ledger = loadLedger(tag.getCompound("ledger"));
             town.ledger.setSheets(town.sheets.size());
@@ -181,15 +230,16 @@ public final class Town {
         for (Tag each : tag.getList("lines", Tag.TAG_COMPOUND)) {
             CompoundTag line = (CompoundTag) each;
             lines.add(new TownLedger.Line(line.getString("good"), line.contains("reserve") ? line.getDouble("reserve") : Double.POSITIVE_INFINITY,
-                    line.getDouble("stock")));
+                    line.contains("batches") ? loadHoard(line.get("batches")) : new Hoard(Hoard.FOREVER, line.getDouble("stock"))));
         }
         TownLedger ledger = new TownLedger(tag.getInt("people"), tag.getInt("houses"), tag.getDouble("land"), lines);
-        EnumMap<Need, Double> larder = new EnumMap<>(Need.class);
+        EnumMap<Need, Hoard> larder = new EnumMap<>(Need.class);
         EnumSet<Need> lacking = EnumSet.noneOf(Need.class);
         Set<String> short_ = new java.util.HashSet<>();
         for (Tag key : tag.getList("lacking", Tag.TAG_STRING)) short_.add(key.getAsString());
         for (Need need : Need.values()) {
-            larder.put(need, tag.getCompound("larder").getDouble(need.key()));
+            CompoundTag held = tag.getCompound("larder");
+            larder.put(need, held.contains(need.key(), Tag.TAG_LIST) ? loadHoard(held.get(need.key())) : new Hoard(Hoard.FOREVER, held.getDouble(need.key())));
             if (short_.contains(need.key())) lacking.add(need);
         }
         ledger.restore(larder, lacking, tag.getInt("hungry_days"), tag.getInt("good_days"));

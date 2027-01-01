@@ -237,7 +237,7 @@ T.update({
     'message.trtr.gamma_gauge.nothing': ('对着的不是装东西的方块', 'What it faces holds nothing to measure'),
     'message.trtr.radiograph.no_plate': ('要一张没用过的照相干版放在身上', 'You need an unused photographic plate on you'),
     'message.trtr.radiograph.sound': ('底片均匀，没有黑斑：这件铸得结实', 'An even plate with no dark spots: a sound casting'),
-    'message.trtr.radiograph.gun': ('底片上有成串的黑斑：里面有气孔和夹渣，满药打一炮，炸膛的机会约 %s%%', 'Strings of dark spots on the plate: blowholes and slag inside. A full charge would burst it about %s%% of the time'),
+    'message.trtr.radiograph.gun': ('满药打一炮，炸膛的机会约 %s%%', 'A full charge would burst it about %s%% of the time'),
     'message.trtr.radium_treatment.healthy': ('%s没有病', '%s is not ill'),
     'message.trtr.radium_treatment.not_infirmary': ('把%s带到有顶、挂着医馆牌的屋里', 'Take %s to a roofed room with an infirmary sign'),
     'message.trtr.radium_treatment.again': ('%s今天治过了，明天再来', '%s has had today\'s treatment; come back tomorrow'),

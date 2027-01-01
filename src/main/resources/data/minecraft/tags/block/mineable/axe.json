@@ -34,6 +34,7 @@
     "trtr:crystal_receiver",
     "trtr:radio_receiver",
     "trtr:spark_transmitter",
+    "trtr:potters_wheel",
     "trtr:insulating_panel",
     "trtr:ore_sorting_table",
     "trtr:ore_sluice",
@@ -98,6 +99,8 @@
     "trtr:infirmary_sign",
     "trtr:school_sign",
     "trtr:watchman_clock",
-    "trtr:watch_drum"
+    "trtr:watch_drum",
+    "trtr:storage_shelf",
+    "trtr:tote"
   ]
 }

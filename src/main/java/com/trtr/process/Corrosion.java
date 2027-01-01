@@ -51,14 +51,19 @@ public final class Corrosion {
 
     /** 一分钟的腐蚀。 */
     public static Result minute(Material material, Solution solution) {
+        return minute(material, solution, 1);
+    }
+
+    /** 同上；seepage 是素陶渗水比平常的快几倍，看泥料（{@link ClayBody#seepage}）。 */
+    public static Result minute(Material material, Solution solution, double seepage) {
         Rating rating = MaterialCompatibility.rating(material, solution);
         Mixture none = Mixture.empty(solution.temperatureK());
         switch (rating) {
             case OK:
                 return new Result(rating, solution, none, 0, 0);
             case SEEP:
-                double seeped = solution.volumeMb() * SEEP_FRACTION;
-                return new Result(rating, solution.scaled(1 - SEEP_FRACTION), none, 0, seeped);
+                double share = Math.min(1, SEEP_FRACTION * seepage);
+                return new Result(rating, solution.scaled(1 - share), none, 0, solution.volumeMb() * share);
             default:
                 int loss = rating == Rating.FAIL ? FAIL_LOSS : SLOW_LOSS;
                 Mixture product = wallProduct(material, MaterialCompatibility.classify(solution), loss * WALL_MOL_PER_POINT);

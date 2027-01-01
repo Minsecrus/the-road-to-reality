@@ -19,6 +19,8 @@
 | `trtr:item/forest_flag` | 林旗：深绿色旗面，中间一棵树记号 |
 | `trtr:item/heap_flag` | 柴堆场旗：炭灰色旗面，中间一团橙色火苗记号 |
 | `trtr:item/work_order` | 订单：一张浅色薄木板，上端钉着一截麻绳，板面炭笔画着一个小锤子和两道短横线 |
+| `trtr:item/stock_card` | 常备牌：挂在钉子上的薄木板，炭笔画着一只箱子，下面四竖一斜的计数 |
+| `trtr:item/supply_contract` | 供货合同：一张写了字的纸，末尾两处签名，右下角一枚红火漆 |
 | `trtr:item/blueprint` | 图纸：摊开的浅色树皮纸，炭笔画着一道砌了几层的墙的侧面和两个端点记号 |
 | `trtr:item/copper_ring` | 铜环：三四个用细绳串在一起的小铜环，铜红色，环口没有焊死 |
 | `trtr:item/mine_flag` | 矿旗：同别的旗的杆和旗，深灰色旗面，中间一把镐的记号 |
