@@ -306,6 +306,8 @@ public class SettlerWalkGameTests {
         BlockPos sump = at(11, 15).below();
         fill(helper, at(11, 15).below(), at(13, 16).above(2), Blocks.STONE);
         fill(helper, at(11, 17), at(13, 17).above(1), Blocks.BEDROCK);
+        // The water stands just under the floor of the drive: the sump is wet and he has to dig it, whether the shot breaks that stone or not.
+        com.trtr.water.Waters.layTable(level, new net.minecraft.world.level.ChunkPos(helper.absolutePos(sump)), helper.absolutePos(mine).getY());
         helper.setBlock(mine, SettlerModule.MINE_FLAG.get().defaultBlockState().setValue(FlagBlock.FACING, Direction.SOUTH));
         BlockPos hole = at(12, 15);
         helper.setBlock(hole, RockBreakModule.DRILL_HOLE.get());
@@ -356,6 +358,7 @@ public class SettlerWalkGameTests {
             }
             helper.assertTrue(stored(helper, settlement, stack -> stack.is(Items.BUCKET)) == 1, "The empty pail is not home: " + where(helper, miner));
         }).thenExecute(() -> {
+            com.trtr.water.Waters.layTable(level, new net.minecraft.world.level.ChunkPos(helper.absolutePos(sump)), Double.NaN);
             boiler.boiler().extinguish();
             finish(helper, settlement);
         });
