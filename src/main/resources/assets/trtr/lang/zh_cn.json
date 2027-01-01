@@ -6676,7 +6676,7 @@
   "upkeep.trtr.at_lacking": " · %s（%s, %s, %s）：%s，仓里没有%s ×%s",
   "upkeep.trtr.nobody": "没人守着：用工牌派一位居民",
   "sign.trtr.bearing.knocking": "轴瓦旷了，咯噔响",
-  "sign.trtr.bearing.smoking": "轴承冒烟",
+  "sign.trtr.bearing.smoking": "轴承冒烟，要点油",
   "sign.trtr.bearing.broken": "轴瓦磨穿了，转不动",
   "sign.trtr.bearing.stuck": "轴太紧，要锉",
   "sign.trtr.brake": "闸瓦快磨光了",
@@ -6687,5 +6687,8 @@
   "message.trtr.fitter_cannot_stop": "%s 停不下要修的机器：给它的轴上装一只离合器，旁边立一根拉杆",
   "upkeep.trtr.fault_turning": "%s：%s，停不下来：轴上要一只离合器，旁边立拉杆",
   "message.trtr.fitter_cannot_start": "%s 修好了，可是发动机盘不着：看看油和水",
-  "message.trtr.steam_engine.shut": "停汽阀关着，潜行空手右键打开"
+  "message.trtr.steam_engine.shut": "停汽阀关着，潜行空手右键打开",
+  "sign.trtr.bearing.hot": "轴承发烫冒烟，配得太紧",
+  "message.trtr.token.left_behind": "%2$s 走了，可是有车丢在里面，区间还不能放行",
+  "message.trtr.token.stray": "区间里停着%s（%s, %s, %s），挪走它才放行"
 }

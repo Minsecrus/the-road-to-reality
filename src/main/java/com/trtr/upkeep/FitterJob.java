@@ -62,7 +62,9 @@ public final class FitterJob extends Profession {
         for (Fault fault : faults) (available(worker, level, new Need(fault.part(), fault.count())) ? ready : lacking).add(fault);
         board.lacking(lacking);
         List<Store> stores = worker.stores();
+        // An empty oil can in the store is not a can to buy: what it lacks is oil.
         settlement.stockroom().want(station, stores.isEmpty() ? null : stores.getFirst(), lacking.stream()
+                .filter(fault -> fault.part().test(fault.sample()) || !available(worker, level, new Need(stack -> stack.is(fault.sample().getItem()), 1)))
                 .map(fault -> new com.trtr.settler.Stockroom.Want(fault.sample(), fault.count(), fault.machine())).toList());
 
         for (Fault fault : ready) {

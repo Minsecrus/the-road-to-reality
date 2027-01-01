@@ -26,6 +26,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -35,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * <li>一个区间只有一根<b>路签</b>。它挂在哪一头，哪一头的车才能拿着它进去；车尾出了区间，路签挂到出来的那一头。
  * 所以路签会在另一头：这头的车得等对面有车把它带回来。英国十九世纪六十年代起的单线就是这样走的。</li>
  * <li>两座架子用仪表线接通，就是 Tyer 1878 年的电气路签机：区间空着，哪一头都取得出，取出一根，两头都锁住。</li>
- * <li>空不空看的是车，不是车头：挂着的最后一辆也出来了才算空；丢在里面的一辆也算。</li>
+ * <li>空不空看的是车，不是车头：挂着的最后一辆也出来了才算空；丢在里面的、别人停在里面的一辆也算。</li>
  * </ul>
  * 没有路签闯进去的，两头的铃一直响到它出来。区间记在存档里，中间没加载也不会忘。
  */
@@ -64,6 +65,8 @@ public final class Sections extends SavedData {
         /** 它的哪些车进去过：都出来了才算空。 */
         private final Set<UUID> stock = new HashSet<>();
         private boolean entered;
+        /** 它从哪一头出来了，可是还有车丢在里面：路签等那些车也走了才挂上去。还没出来是 -1。 */
+        private int leaving = -1;
         /** 路签挂在哪一头；在车上是 -1。 */
         private int staffAt;
         /** 没拿路签就进去的，和上一次是谁、哪一刻。 */
@@ -72,6 +75,24 @@ public final class Sections extends SavedData {
         private Component intruderName = Component.empty();
         private long intrudedAt = -1;
         private final Map<UUID, Waiting> waiting = new LinkedHashMap<>();
+
+        private long looked = -1;
+        @Nullable
+        private AbstractMinecart stray;
+        @Nullable
+        private AABB reach;
+
+        /** 圈住整段轨道的盒子。 */
+        private AABB reach() {
+            if (reach != null) return reach;
+            BlockPos.MutableBlockPos low = ends[0].rail.mutable(), high = ends[0].rail.mutable();
+            for (long each : rails) {
+                BlockPos rail = BlockPos.of(each);
+                low.set(Math.min(low.getX(), rail.getX()), Math.min(low.getY(), rail.getY()), Math.min(low.getZ(), rail.getZ()));
+                high.set(Math.max(high.getX(), rail.getX()), Math.max(high.getY(), rail.getY()), Math.max(high.getZ(), rail.getZ()));
+            }
+            return reach = AABB.encapsulatingFullBlocks(low, high).inflate(1);
+        }
 
         public End end(int index) {
             return ends[index];
@@ -85,6 +106,11 @@ public final class Sections extends SavedData {
             return holder != null || intruder != null;
         }
 
+        private int nearer(Entity entity) {
+            BlockPos at = entity.blockPosition();
+            return at.distSqr(ends[0].rail) <= at.distSqr(ends[1].rail) ? 0 : 1;
+        }
+
         private boolean in(Entity entity) {
             return entity instanceof AbstractMinecart cart && rails.contains(cart.getCurrentRailPosition().asLong());
         }
@@ -96,6 +122,19 @@ public final class Sections extends SavedData {
     private final Map<BlockPos, Gate> posts = new HashMap<>();
 
     private record Gate(Section section, int end) {}
+
+    /** 停在区间里、谁也没替它要过路签的车。没有是 null。只看得见加载着的那几段。 */
+    @Nullable
+    private static AbstractMinecart stray(ServerLevel level, Section section) {
+        if (level.getGameTime() == section.looked) return section.stray;
+        section.looked = level.getGameTime();
+        section.stray = null;
+        for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, section.reach(), section::in)) {
+            section.stray = cart;
+            break;
+        }
+        return section.stray;
+    }
 
     public static Sections get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, NAME);
@@ -186,7 +225,7 @@ public final class Sections extends SavedData {
 
     /** 从 end 这一头此刻进不进得去。 */
     public static boolean clear(ServerLevel level, Section section, int end) {
-        return !section.occupied() && (section.staffAt == end || wired(level, section));
+        return !section.occupied() && (section.staffAt == end || wired(level, section)) && stray(level, section) == null;
     }
 
     /**
@@ -209,6 +248,7 @@ public final class Sections extends SavedData {
                 section.holderName = name;
                 section.since = level.getGameTime();
                 section.entered = false;
+                section.leaving = -1;
                 section.stock.clear();
                 section.staffAt = -1;
                 show(level, section);
@@ -230,19 +270,12 @@ public final class Sections extends SavedData {
             if (train.equals(section.holder)) {
                 if (inside) {
                     section.entered = true;
+                    section.leaving = -1;
                     section.stock.add(train);
                     carts.forEach(cart -> section.stock.add(cart.getUUID()));
-                } else if (section.entered && !left(level, section)) {
-                    BlockPos at = engine.blockPosition();
-                    section.staffAt = at.distSqr(section.ends[0].rail) <= at.distSqr(section.ends[1].rail) ? 0 : 1;
-                    section.holder = null;
-                    section.stock.clear();
-                    show(level, section);
-                } else if (!section.entered && level.getGameTime() - section.since > CHANGED_ITS_MIND) {
-                    BlockPos at = engine.blockPosition();
-                    section.staffAt = at.distSqr(section.ends[0].rail) <= at.distSqr(section.ends[1].rail) ? 0 : 1;
-                    section.holder = null;
-                    show(level, section);
+                } else if (section.entered || level.getGameTime() - section.since > CHANGED_ITS_MIND) {
+                    section.leaving = section.nearer(engine);
+                    hangUp(level, section);
                 }
                 setDirty();
             } else if (inside) {
@@ -263,9 +296,35 @@ public final class Sections extends SavedData {
         return trespassing;
     }
 
-    /** 它带进去的车里，还有没有丢在区间里的。 */
+    /** 车都出来了，就把路签挂在出来的那一头。 */
+    private void hangUp(ServerLevel level, Section section) {
+        if (section.holder == null || section.leaving < 0 || left(level, section)) return;
+        section.staffAt = section.leaving;
+        section.leaving = -1;
+        section.holder = null;
+        section.stock.clear();
+        show(level, section);
+        setDirty();
+    }
+
+    /** 它带进去的车里，还有没有丢在区间里的。找不着的那辆，只要区间还有没加载的地方，就当它还在里面。 */
     private static boolean left(ServerLevel level, Section section) {
-        return section.stock.stream().anyMatch(id -> section.in(level.getEntity(id)));
+        for (UUID id : section.stock) {
+            Entity cart = level.getEntity(id);
+            if (cart != null ? section.in(cart) : !wholeLoaded(level, section)) return true;
+        }
+        return false;
+    }
+
+    private static boolean wholeLoaded(ServerLevel level, Section section) {
+        long chunk = Long.MIN_VALUE;
+        for (long rail : section.rails) {
+            long here = net.minecraft.world.level.ChunkPos.asLong(BlockPos.getX(rail) >> 4, BlockPos.getZ(rail) >> 4);
+            if (here == chunk) continue;
+            chunk = here;
+            if (!level.areEntitiesLoaded(chunk)) return false;
+        }
+        return true;
     }
 
     /** 列车没了（拆了、毁了）：路签挂回近的那一头。丢在里面的车还在，就还算占着。 */
@@ -274,10 +333,9 @@ public final class Sections extends SavedData {
             section.waiting.remove(engine.getUUID());
             if (engine.getUUID().equals(section.intruder)) section.intruder = null;
             if (engine.getUUID().equals(section.holder)) {
-                BlockPos at = engine.blockPosition();
-                section.staffAt = at.distSqr(section.ends[0].rail) <= at.distSqr(section.ends[1].rail) ? 0 : 1;
                 section.stock.remove(engine.getUUID());
-                section.holder = null;
+                section.leaving = section.nearer(engine);
+                hangUp(level, section);
             }
             show(level, section);
         }
@@ -288,6 +346,7 @@ public final class Sections extends SavedData {
     void second(ServerLevel level) {
         for (Section section : sections) {
             section.waiting.keySet().removeIf(id -> id.equals(section.holder) || level.getEntity(id) == null && areaLoaded(level, section));
+            hangUp(level, section);
             if (section.intruder != null) for (End end : section.ends) ring(level, end.post);
         }
     }
@@ -333,7 +392,12 @@ public final class Sections extends SavedData {
         Section section = gate.section;
         long now = level.getGameTime();
         List<Component> lines = new ArrayList<>();
-        String key = section.intruder != null ? "intruded" : section.holder != null ? section.entered ? "taken" : "claimed"
+        AbstractMinecart stray = section.occupied() ? null : stray(level, section);
+        if (stray != null) {
+            BlockPos at = stray.blockPosition();
+            lines.add(Component.translatable("message.trtr.token.stray", stray.getDisplayName(), at.getX(), at.getY(), at.getZ()));
+        }
+        String key = section.intruder != null ? "intruded" : section.holder != null ? section.leaving >= 0 ? "left_behind" : section.entered ? "taken" : "claimed"
                 : wired(level, section) ? "open_wired" : section.staffAt == gate.end ? "open" : "far_end";
         lines.add(Component.translatable("message.trtr.token." + key, section.length(), section.holderName, (now - section.since) / 20));
         if (section.intruder != null) {
@@ -364,6 +428,7 @@ public final class Sections extends SavedData {
             each.putString("holder_name", Component.Serializer.toJson(section.holderName, registries));
             each.putLong("since", section.since);
             each.putBoolean("entered", section.entered);
+            each.putInt("leaving", section.leaving);
             ListTag stock = new ListTag();
             section.stock.forEach(id -> stock.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
             each.put("stock", stock);
@@ -390,6 +455,7 @@ public final class Sections extends SavedData {
             section.holderName = name(each.getString("holder_name"), registries);
             section.since = each.getLong("since");
             section.entered = each.getBoolean("entered");
+            section.leaving = each.contains("leaving") ? each.getInt("leaving") : -1;
             for (Tag id : each.getList("stock", Tag.TAG_INT_ARRAY)) section.stock.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
             section.staffAt = each.getInt("staff");
             section.intruder = each.hasUUID("intruder") ? each.getUUID("intruder") : null;

@@ -16,8 +16,11 @@ import com.trtr.haulage.Brakes;
 import com.trtr.haulage.HaulageModule;
 import com.trtr.haulage.Locomotive;
 import com.trtr.ironworks.IronworksModule;
+import com.trtr.petroleum.OilCanItem;
+import com.trtr.petroleum.PetroleumModule;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.EngineRules;
+import com.trtr.process.Fits;
 import com.trtr.settler.Hands;
 import com.trtr.settler.SettlerEntity;
 import net.minecraft.core.BlockPos;
@@ -100,22 +103,27 @@ public final class Upkeep {
         return Component.translatable("sign.trtr." + key);
     }
 
-    /** 轴瓦：旷了咯噔响，冒烟，磨穿、抱死了转不动，换一副新的；新机器太紧转不动，锉一锉。 */
+    /** 轴瓦：旷了咯噔响，磨穿、抱死了转不动，换一副新的；太紧转不动、发烫的，锉一锉；不紧还冒烟，是缺油。 */
     @Nullable
     private static Fault bearing(ServerLevel level, BlockPos pos, BlockEntity entity) {
         if (!(entity instanceof MechanicalBlockEntity machine) || machine.bearing() == null) return null;
-        String feel = machine.bearingFeel();
+        Fits.Bearing bearing = machine.bearing();
         Component name = machine.getBlockState().getBlock().getName();
-        if (feel.equals("stuck")) {
-            return new Fault(pos, name, sign("bearing.stuck"), 3, FitModule::isFile, new ItemStack(com.trtr.forge.ToolKind.FILE.tool()), 1, true, (world, worker) -> mend(worker, world, machine, FitModule::isFile));
+        boolean broken = bearing.seized() || bearing.fit().play() >= machine.wornOut();
+        if (broken || machine.bearingFeel().equals("knocking")) {
+            // One that would run no better than the worn one is no spare.
+            Predicate<ItemStack> shell = stack -> FitModule.betters(machine, stack);
+            return new Fault(pos, name, sign(broken ? "bearing.broken" : "bearing.knocking"), broken ? 3 : 2, shell, new ItemStack(IronworksModule.TURNED_BUSHING.get()),
+                    Assembly.bushings(Assembly.parts(machine)), true, (world, worker) -> mend(worker, world, machine, shell));
         }
-        boolean broken = machine.bearingStuck();
-        if (!broken && !feel.equals("knocking") && !machine.bearing().smoking()) return null;
-        int count = Assembly.bushings(Assembly.parts(machine));
-        // One that would run no better than the worn one is no spare.
-        Predicate<ItemStack> shell = stack -> FitModule.betters(machine, stack);
-        return new Fault(pos, name, sign(broken ? "bearing.broken" : machine.bearing().smoking() ? "bearing.smoking" : "bearing.knocking"), broken ? 3 : 2,
-                shell, new ItemStack(IronworksModule.TURNED_BUSHING.get()), count, true, (world, worker) -> mend(worker, world, machine, shell));
+        boolean smoking = bearing.smoking() && machine.speed() > 0;
+        if (bearing.stuck() || smoking && bearing.fit().tight() < Fits.EASY) {
+            return new Fault(pos, name, sign(bearing.stuck() ? "bearing.stuck" : "bearing.hot"), bearing.stuck() ? 3 : 2, FitModule::isFile, new ItemStack(com.trtr.forge.ToolKind.FILE.tool()), 1, true,
+                    (world, worker) -> mend(worker, world, machine, FitModule::isFile));
+        }
+        if (!smoking || machine.oiled()) return null;
+        Predicate<ItemStack> can = stack -> OilCanItem.oilMb(stack) >= OilCanItem.MB_PER_USE;
+        return new Fault(pos, name, sign("bearing.smoking"), 2, can, new ItemStack(PetroleumModule.OIL_CAN.get()), 1, false, (world, worker) -> Hands.click(worker, world, pos, can));
     }
 
     private static void mend(SettlerEntity worker, ServerLevel level, MechanicalBlockEntity machine, Predicate<ItemStack> with) {
@@ -124,7 +132,7 @@ public final class Upkeep {
             hands.setItemInHand(InteractionHand.MAIN_HAND, held);
             for (int strokes = 0; strokes < 20 && !hands.getMainHandItem().isEmpty(); strokes++) {
                 FitModule.mend(machine, hands, InteractionHand.MAIN_HAND, hands.getMainHandItem());
-                if (!FitModule.isFile(hands.getMainHandItem()) || !machine.bearingStuck()) break;
+                if (!FitModule.isFile(hands.getMainHandItem()) || machine.bearing().fit().tight() >= Fits.EASY) break;
             }
         });
     }

@@ -262,7 +262,7 @@ public abstract class Locomotive extends AbstractMinecart {
     private void run(BlockPos rail, BlockState track, List<AbstractMinecart> carts) {
         boolean driven = getFirstPassenger() instanceof Player;
         // Nobody on the footplate: it obeys the arm. A driver sees it for himself, and can run past it.
-        boolean held = braking(track) || gate >= 0 && !driven && gate <= stoppingDistance() + 1.5;
+        boolean held = braking(track) || gate >= 0 && !driven && gate <= stoppingDistance() + 2.5;
         int regulator = held ? 0 : regulator();
         if (turnedAt != null && !turnedAt.equals(rail)) turnedAt = null;
         double top = getMaxSpeedWithRail() * TOP;
@@ -340,16 +340,16 @@ public abstract class Locomotive extends AbstractMinecart {
             return;
         }
         boolean driven = getFirstPassenger() instanceof Player;
-        if (tickCount % 4 == 0) {
+        if (tickCount % 2 == 0) {
             Track.Step ahead = way() == 0 ? null : ahead(carts);
             double before = gate;
             // a train that cannot stop at all still has to know where the next post is
             gate = ahead == null ? -1 : sections.ahead(level, getUUID(), trainName(), ahead, Math.min(512, stoppingDistance()) + (driven ? 24 : 4), true);
             if (driven && gate >= 0 && (before < 0 || tickCount % 40 == 0)) say("message.trtr.locomotive.gate", Math.round(gate), Math.round(Math.min(999, stoppingDistance())));
         }
-        if (tickCount % 20 == 0) {
+        if (tickCount % 5 == 0) {
             Sections.Section trespassing = sections.moved(level, this, trainName(), carts);
-            if (trespassing != null && driven) say("message.trtr.locomotive.trespassing");
+            if (trespassing != null && driven && tickCount % 20 == 0) say("message.trtr.locomotive.trespassing");
         }
     }
 

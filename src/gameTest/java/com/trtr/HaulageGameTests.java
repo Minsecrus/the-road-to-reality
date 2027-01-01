@@ -214,12 +214,13 @@ public class HaulageGameTests {
                     stray.setItem(0, new ItemStack(Items.IRON_INGOT, 5));
                     com.trtr.haulage.Brakes.fit(stray, new ItemStack(HaulageModule.BRAKE_GEAR.get()));
                     stray.setDeltaMovement(0.3, 0, 0);
-                    trains[0] = null;
                 })
                 .thenIdle(20)
                 .thenExecute(() -> {
                     MinecartChest stray = level.getEntitiesOfClass(MinecartChest.class, new AABB(helper.absolutePos(new BlockPos(9, 2, 2))).inflate(1)).getFirst();
                     helper.assertTrue(Math.abs(helper.relativeVec(stray.position()).x - 9.5) < 0.1, "a braked cart does not run away: " + helper.relativeVec(stray.position()));
+                    helper.assertTrue(!helper.getBlockState(east).getValue(clear) && sections.tell(level, helper.absolutePos(east)).toString().contains("token.stray"),
+                            "and with it standing there the section is shut, though the staff hangs at this end");
                     trains[2] = engine(helper, driver, 1, 2, -90, "Third");
                     driver.startRiding(trains[2], true);
                     trains[2].setRegulator(1);

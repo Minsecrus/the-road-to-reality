@@ -6676,7 +6676,7 @@
   "upkeep.trtr.at_lacking": " · %s (%s, %s, %s): %s, and no %s ×%s in store",
   "upkeep.trtr.nobody": "Nobody minds it: post a settler here with a work tag",
   "sign.trtr.bearing.knocking": "the bearing knocks",
-  "sign.trtr.bearing.smoking": "the bearing smokes",
+  "sign.trtr.bearing.smoking": "the bearing smokes and wants oil",
   "sign.trtr.bearing.broken": "the bearing is gone; it will not turn",
   "sign.trtr.bearing.stuck": "the shaft is too tight and wants filing",
   "sign.trtr.brake": "the brake blocks are worn through",
@@ -6687,5 +6687,8 @@
   "message.trtr.fitter_cannot_stop": "%s cannot stop the machine: put a clutch on its shaft with a lever beside it",
   "upkeep.trtr.fault_turning": "%s: %s, and it cannot be stopped: its shaft wants a clutch with a lever beside it",
   "message.trtr.fitter_cannot_start": "%s has mended it, but the engine will not start: look to its fuel and water",
-  "message.trtr.steam_engine.shut": "the stop valve is shut; sneak-use empty-handed to open it"
+  "message.trtr.steam_engine.shut": "the stop valve is shut; sneak-use empty-handed to open it",
+  "sign.trtr.bearing.hot": "the bearing smokes: it is too tight",
+  "message.trtr.token.left_behind": "%2$s is through, but left something standing in there; the section stays shut",
+  "message.trtr.token.stray": "%s is standing in the section (%s, %s, %s); nothing goes in until it is moved"
 }
