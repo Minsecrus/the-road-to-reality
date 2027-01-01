@@ -2,7 +2,6 @@ package com.trtr.haulage.client;
 
 import com.trtr.haulage.PackLayout;
 import com.trtr.haulage.PackMenu;
-import com.trtr.mixin.SlotAccessor;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -59,8 +58,8 @@ final class PackScreen extends AbstractContainerScreen<PackMenu> {
     }
 
     private static void put(Slot slot, int x, int y) {
-        ((SlotAccessor) slot).trtr$setX(x + 1);
-        ((SlotAccessor) slot).trtr$setY(y + 1);
+        slot.x = x + 1;
+        slot.y = y + 1;
     }
 
     @Override

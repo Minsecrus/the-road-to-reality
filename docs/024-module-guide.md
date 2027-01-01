@@ -94,7 +94,9 @@ public final class BronzeModule {
 | 容器壁上的镀层 | 物品组件 `trtr:plating`（电气模块）；`VesselBlockEntity.plating / coatHolds` |
 | 手里拿着合适的东西靠近时，让能下手的部位显出轮廓 | 方块实现 `interaction.WorkSpots.Source`，返回那个部位的外形，条件和真正动手时用同一个判断；还没有方块的空处（矿往石面上放）和原版方块用 `WorkSpots.registerTarget`，只认准星指着的地方。客户端统一画，不弹字 |
 | 让模型画出方块实体的状态（装了多少、有没有某个部件、在不在转） | 方块实现 `block.Looks.Source`，用 `Looks.FILL / LIQUID / FITTED / MOLTEN / RUNNING`、小炉的 `HEAT / FUEL / ASH` 或自己的属性；方块实体在 `setChanged()` 里调 `Looks.refresh(this)`；模型用 `trtr_gen.py` 的 `overlay_states / split_states / running_states`；往复动作的机器另搭一个运转模型，残影用 `model.ghost()`，见下节 |
-| 坩埚里看上去是哪一步、化过又凝住多少金属 | `process.ChargeLook.of(坩埚, 温度)`，客户端从 `CrucibleFurnaceBlockEntity.look()` 取，`client.FurnaceContents.charge` 画；`Crucible.onceMolten / frozen` |
+| 坩埚里看上去是哪一步、化过又凝住多少金属 | `process.ChargeLook.of(坩埚, 温度)`，客户端从 `CrucibleFurnaceBlockEntity.look()` 取，`client.FurnaceContents.charge` 画，界面按 `ChargeLook.parts` 画；`Crucible.onceMolten / frozen` |
+| 坩埚换个地方加热：料、余温、化过多少、受过几次冷热一起交接 | `Crucible.state(温度)`、`Crucible.restore(State)` |
+| 手头的金属浇得满哪只范；炉边摆范、铸件留在范里凝固 | `process.PourEstimate`（不认金属）；`block.entity.CastingDies`，画法 `scene.CastArt` |
 | 按邻居画连接臂的方块，旧存档读入后要补算连接 | 方块实现 `block.Reconnecting`，在 `tick` 里调 `Reconnecting.repair` |
 | 模型不是实心立方体、碰撞箱却是整块 | 覆写 `getShadeBrightness` 返回 `block.OpenModel.SHADE`，否则周围有整块方块的暗影；客户端自检会报（[032](032-client-verification.md)） |
 | 通用物品按成分染色 | 在 `integration.ProductTints` 加一行，生成脚本里用 `tinted_item_model(名)` |

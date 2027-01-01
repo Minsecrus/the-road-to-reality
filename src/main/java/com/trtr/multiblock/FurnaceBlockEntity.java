@@ -192,15 +192,20 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return true;
     }
 
+    /** 这一秒真正用的参数，当地气温和风门都算进去了。界面的试算也问它，所以和真烧的是同一份。 */
+    public FurnaceParams stepParams() {
+        double air = air();
+        FurnaceParams here = params().withAmbient(ambientK());
+        return air == 1 ? here : here.toBuilder().damper(air).build();
+    }
+
     /** 一步 = 一秒。测试直接调用它，不必等真实时间。 */
     public void stepSecond() {
         if (!canRun() && furnace.isLit()) {
             furnace.extinguish();
         }
         settle();
-        double air = air();
-        FurnaceParams here = params().withAmbient(ambientK());
-        furnace.step(air == 1 ? here : here.toBuilder().damper(air).build(), isOpen());
+        furnace.step(stepParams(), isOpen());
         process();
         syncLit();
         setChanged();
