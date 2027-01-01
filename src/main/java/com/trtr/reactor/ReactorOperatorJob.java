@@ -6,7 +6,6 @@ import com.trtr.settler.Profession;
 import com.trtr.settler.Settlement;
 import com.trtr.settler.Settlements;
 import com.trtr.settler.SettlerEntity;
-import com.trtr.settler.Store;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -80,7 +79,7 @@ public final class ReactorOperatorJob extends Profession {
             data.putInt(WANTED, console.setting());
         });
         Row row = wornRow(level, console);
-        boolean canRefuel = row != null && (worker.carried(FRESH) > 0 || worker.settlement() != null && Store.count(level, worker.settlement(), FRESH) > 0);
+        boolean canRefuel = row != null && available(worker, level, new Need(FRESH, 1));
         if (row != null && !canRefuel) report(worker, level, "message.trtr.operator_no_fuel");
         if (canRefuel) {
             if (console.setting() > 0) return new Task(station, 20, () -> {

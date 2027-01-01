@@ -52,6 +52,8 @@ final class Haul {
     private static final String NO_ROAD = "lorry_no_road_until";
     private static final int NO_ROAD_TICKS = 6000;
     private static final int BERTH = 5;
+    /** 车停在离旗这么多格以内，斜着也还在 {@link #REACH} 里。 */
+    private static final int PARKING = 6;
     private static final int MAX_WATER_CELLS = 60000;
 
     // ---- 找车找船
@@ -217,6 +219,43 @@ final class Haul {
         }
         worker.getNavigation().stop();
         if (lorry.startedBy(worker)) worker.startRiding(lorry);
+        return true;
+    }
+
+    // ---- 隔着停着的地
+
+    /** 车到了 flag 那头停在哪儿：地方平、站得下车也站得下牲口、没停着别的车。找不到返回 null。 */
+    @Nullable
+    private static Parking parking(ServerLevel level, Entity vehicle, BlockPos flag) {
+        Mob animal = vehicle instanceof OxCart cart ? cart.animal() : null;
+        return BlockPos.betweenClosedStream(flag.offset(-PARKING, -2, -PARKING), flag.offset(PARKING, 2, PARKING)).map(BlockPos::immutable)
+                .sorted(java.util.Comparator.comparingDouble(pos -> pos.distSqr(flag))).filter(pos -> Awake.at(level, pos))
+                .flatMap(pos -> Direction.Plane.HORIZONTAL.stream().map(way -> new Parking(Vec3.atBottomCenterOf(pos), way.toYRot())))
+                .filter(spot -> stands(level, vehicle, spot.at()) && (animal == null || stands(level, animal, OxCart.inFront(spot.at(), spot.yaw()))))
+                .findFirst().orElse(null);
+    }
+
+    private record Parking(Vec3 at, float yaw) {}
+
+    private static boolean stands(ServerLevel level, Entity body, Vec3 at) {
+        AABB hull = body.getDimensions(Pose.STANDING).makeBoundingBox(at);
+        return level.noCollision(body, hull) && !level.noCollision(body, hull.move(0, -0.5, 0)) && !level.containsAnyLiquid(hull)
+                && level.getEntities(body, hull, other -> other instanceof Container).isEmpty();
+    }
+
+    /** 人和车一起出现在 flag 那头。那头停不下车返回 false，谁也没动。 */
+    static boolean arrive(ServerLevel level, SettlerEntity worker, @Nullable Entity vehicle, BlockPos flag) {
+        Parking spot = vehicle == null ? null : parking(level, vehicle, flag);
+        if (vehicle != null && spot == null) return false;
+        worker.stopRiding();
+        worker.getNavigation().stop();
+        worker.teleportTo(flag.getX() + 0.5, flag.getY(), flag.getZ() + 0.5);
+        if (vehicle instanceof OxCart cart) {
+            cart.arrive(spot.at(), spot.yaw());
+        } else if (vehicle != null) {
+            vehicle.teleportTo(spot.at().x, spot.at().y, spot.at().z);
+            vehicle.setYRot(spot.yaw());
+        }
         return true;
     }
 

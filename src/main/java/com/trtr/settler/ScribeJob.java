@@ -106,15 +106,11 @@ public final class ScribeJob extends Profession {
     /** 仓库里有的、别的讲台上正在抄的附魔书，各最高到第几级。 */
     private static Map<ResourceLocation, Integer> inHand(ServerLevel level, Settlement settlement) {
         Map<ResourceLocation, Integer> best = new HashMap<>();
-        for (var handler : Store.handlers(level, settlement)) {
-            for (int slot = 0; slot < handler.getSlots(); slot++) {
-                ItemStack stack = handler.getStackInSlot(slot);
-                if (!stack.is(Items.ENCHANTED_BOOK)) continue;
-                for (var entry : stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet()) {
-                    entry.getKey().unwrapKey().ifPresent(key -> best.merge(key.location(), entry.getIntValue(), Math::max));
-                }
+        settlement.store(level).stacks().filter(stack -> stack.is(Items.ENCHANTED_BOOK)).forEach(stack -> {
+            for (var entry : stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet()) {
+                entry.getKey().unwrapKey().ifPresent(key -> best.merge(key.location(), entry.getIntValue(), Math::max));
             }
-        }
+        });
         for (Desk other : settlement.desks()) {
             if (other.current() != null) best.merge(other.current().enchantment(), other.current().level(), Math::max);
         }

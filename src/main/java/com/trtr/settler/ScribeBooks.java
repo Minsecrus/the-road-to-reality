@@ -241,16 +241,12 @@ public final class ScribeBooks {
     /** 仓库里的附魔书讲的是哪几行的手艺：学堂里，这几行的徒弟照着书学得快一倍。 */
     public static Set<String> taught(ServerLevel level, Settlement settlement) {
         Set<String> trades = new HashSet<>();
-        for (var handler : Store.handlers(level, settlement)) {
-            for (int slot = 0; slot < handler.getSlots(); slot++) {
-                ItemStack stack = handler.getStackInSlot(slot);
-                if (!stack.is(Items.ENCHANTED_BOOK)) continue;
-                for (Holder<Enchantment> holder : stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).keySet()) {
-                    Book book = holder.unwrapKey().map(key -> books.get(key.location())).orElse(null);
-                    if (book != null) trades.addAll(book.readBy());
-                }
+        settlement.store(level).stacks().filter(stack -> stack.is(Items.ENCHANTED_BOOK)).forEach(stack -> {
+            for (Holder<Enchantment> holder : stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).keySet()) {
+                Book book = holder.unwrapKey().map(key -> books.get(key.location())).orElse(null);
+                if (book != null) trades.addAll(book.readBy());
             }
-        }
+        });
         return trades;
     }
 

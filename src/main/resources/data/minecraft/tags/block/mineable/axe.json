@@ -92,6 +92,7 @@
     "trtr:mooring_post",
     "trtr:infirmary_sign",
     "trtr:school_sign",
-    "trtr:watchman_clock"
+    "trtr:watchman_clock",
+    "trtr:watch_drum"
   ]
 }

@@ -20,13 +20,17 @@ import com.trtr.multiblock.MultiblockCoreBlockEntity;
 import com.trtr.settler.FlagBlock;
 import com.trtr.settler.Profession;
 import com.trtr.settler.Professions;
+import com.trtr.settler.RouteFlagBlock;
 import com.trtr.settler.Settlement;
+import com.trtr.settler.SettlementData;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.SettlerModule;
 import com.trtr.settler.Settlements;
 import com.trtr.settler.WorkOrderItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +40,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 
-/** Ware that wants a hot kiln, coins, water from lead, a shaft hot enough to hurt; and the craft quarter of the settlement. */
+/** Ware that wants a hot kiln, coins, water from lead, a shaft hot enough to hurt; the craft quarter of the settlement and its site store. */
 final class CraftRigs {
     static void register() {
         add(Hall.LIME, "fired_ware", 11, 4, rig -> {
@@ -75,6 +79,33 @@ final class CraftRigs {
             rig.supply("minecraft:gold_ingot", 4);
             rig.supply("minecraft:charcoal", 32);
         });
+        add(Hall.SETTLER, "site_store", 16, 6, rig -> {
+            // A charcoal burner's yard of the settlement, two rows behind it. Two minutes to a heap of four pieces: the barrel lasts him
+            // for some fifteen hours, and what he makes in that time does not fill the store at home.
+            var level = rig.stage.level;
+            BlockPos flag = rig.p(9, 0, 3), route = rig.p(12, 0, 3);
+            Settlement settlement = SettlementData.get(level).nearestManaged(flag, rig.player);
+            rig.check(settlement != null && !settlement.contains(flag), "the yard does not lie outside a settlement of ours");
+            rig.fill(1, -1, 1, 6, -1, 5, "minecraft:coarse_dirt");
+            rig.set(2, 0, 3, "heap_flag[facing=east]");
+            // Out of the carter's reach: he would take the wood home too.
+            rig.set(7, 0, 3, "minecraft:barrel[facing=up]");
+            FinalRigs.stock(rig, 7, 0, 3, rig.stack("firewood", 64));
+            ((Container) level.getBlockEntity(rig.p(7, 0, 3))).setItem(0, new ItemStack(Items.DIRT, 16));
+            rig.set(10, 0, 3, "minecraft:chest");
+            rig.set(9, 0, 3, "storage_flag");
+            rig.use(9, 0, 3, ItemStack.EMPTY, UP);
+            rig.check(settlement.storageFlags().contains(flag), "the storage flag belongs to nobody");
+            rig.set(12, 0, 3, "route_flag");
+            Component refused = RouteFlagBlock.link(level, rig.player, route, settlement.center().offset(LateRigs.YARD_ROUTE));
+            rig.check(refused == null, "the route is not linked: " + (refused == null ? "" : refused.getString()));
+            hire(rig, settlement, Professions.CHARCOAL_BURNER, rig.p(2, 0, 3), rig.p(6, 0, 1));
+            hire(rig, settlement, Professions.CARTER, route, rig.p(13, 0, 1));
+            rig.supply("storage_flag", 1);
+            rig.supply("route_flag", 2);
+            rig.supply("work_tag", 2);
+            rig.supply("firewood", 64);
+        });
         add(Hall.LEADSILVER, "lead_water", 10, 3, rig -> {
             rig.vessel(1, 0, 1, "lead_tank", Solution.water(1000));
             rig.vessel(3, 0, 1, "stoneware_vat", Solution.water(3000));
@@ -112,6 +143,9 @@ final class CraftRigs {
                 rig.stack("wooden_wedge", 32), rig.stack("copper_chisel"), new ItemStack(Items.WATER_BUCKET), new ItemStack(ToolKind.PICKAXE.tool()),
                 new ItemStack(ToolKind.SHOVEL.tool()), rig.stack("timber_prop", 32), new ItemStack(Items.TORCH, 16), new ItemStack(Items.WATER_BUCKET)));
         rig.set(23, 0, 9, "minecraft:barrel");
+        // Or the charcoal burner here goes to the site store for wood, and two of them live on one barrel.
+        Container wood = (Container) level.getBlockEntity(rig.p(23, 0, 9));
+        for (int slot = 0; slot < 8; slot++) wood.setItem(slot, rig.stack("firewood", 64));
         // The smithy, open to the road.
         rig.set(32, 0, 13, "forge_hearth");
         rig.set(34, 0, 13, "iron_anvil");
@@ -142,11 +176,12 @@ final class CraftRigs {
             rig.stage.set(rig.p(x, 0, 2), bed.setValue(BedBlock.PART, BedPart.HEAD));
         }
         rig.loose(30, 0, 3, "watchman_clock[facing=north]"); // its lamp goes on and off with the watch
+        rig.set(29, 0, 3, "watch_drum[facing=north]");
         for (int x = 34; x <= 35; x++) hire(rig, settlement, Professions.WATCHMAN, rig.p(30, 0, 3), x);
         // The depot at the far end of the road, and the cart that stands by it.
         rig.set(41, 0, 8, "route_flag");
         rig.set(42, 0, 8, "minecraft:barrel");
-        if (level.getBlockEntity(rig.p(42, 0, 8)) instanceof net.minecraft.world.Container barrel) {
+        if (level.getBlockEntity(rig.p(42, 0, 8)) instanceof Container barrel) {
             for (int slot = 0; slot < barrel.getContainerSize(); slot++) barrel.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
         }
         settlement.link(rig.p(41, 0, 8), rig.p(20, 0, 9));
@@ -164,7 +199,11 @@ final class CraftRigs {
     }
 
     static SettlerEntity hire(Rig rig, Settlement settlement, Profession profession, BlockPos station, int x) {
-        SettlerEntity settler = Settlements.spawnSettler(rig.stage.level, settlement, rig.p(x, 0, 11));
+        return hire(rig, settlement, profession, station, rig.p(x, 0, 11));
+    }
+
+    private static SettlerEntity hire(Rig rig, Settlement settlement, Profession profession, BlockPos station, BlockPos at) {
+        SettlerEntity settler = Settlements.spawnSettler(rig.stage.level, settlement, at);
         settler.addTag(Stage.TAG);
         settler.setPersistenceRequired();
         settler.assign(profession, station);

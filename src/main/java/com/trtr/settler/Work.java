@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Work {
     /**
      * 以 center 为中心、水平 radius 垂直 height 的范围里，离 from 最近的符合条件的方块。
-     * 没加载的位置跳过。
+     * 停着的区块跳过（{@link Awake}）。
      */
     @Nullable
     public static BlockPos nearest(ServerLevel level, BlockPos center, int radius, int height, BlockPos from,
@@ -21,9 +21,8 @@ public final class Work {
         BlockPos best = null;
         double bestDistance = Double.MAX_VALUE;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -height, -radius), center.offset(radius, height, radius))) {
-            if (!level.isLoaded(pos)) continue;
             double distance = pos.distSqr(from);
-            if (distance < bestDistance && filter.test(pos, level.getBlockState(pos))) {
+            if (distance < bestDistance && Awake.at(level, pos) && filter.test(pos, level.getBlockState(pos))) {
                 bestDistance = distance;
                 best = pos.immutable();
             }

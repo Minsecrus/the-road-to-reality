@@ -134,6 +134,10 @@ final class ShowcaseChecks {
                 + (level.getBlockEntity(o.offset(21, 0, 7)) instanceof Container ground ? count(ground) : 0));
         check(lines, level, Hall.GRID, "in_step", o -> "lamps at " + value(level.getBlockState(o.offset(8, 0, 2)), "level") + ", left " + line(level, o.offset(3, 0, 3))
                 + ", right " + line(level, o.offset(12, 0, 3)));
+        check(lines, level, Hall.GRID, "line_alarm", o -> "signal at the near telegraph="
+                + ((com.trtr.electric.ApplianceBlockEntity) level.getBlockEntity(o.offset(5, 0, 2))).isReceiving()
+                + ", torch lit=" + value(level.getBlockState(o.offset(2, 0, 2)), "lit") + ", switch open=" + value(level.getBlockState(o.offset(7, 0, 2)), "open")
+                + "; " + ((com.trtr.electric.BatteryBlockEntity) level.getBlockEntity(o.offset(6, 0, 2))).status().getString());
         check(lines, level, Hall.ELECTRONICS, "wireless", o -> {
             StringBuilder heard = new StringBuilder("lamp of the coherer set lit=" + level.getBlockState(o.offset(16, 0, 4)).getValue(BlockStateProperties.LIT));
             var senders = List.copyOf(com.trtr.circuit.Ether.of(level).stations());
@@ -192,6 +196,12 @@ final class ShowcaseChecks {
             String copying = com.trtr.settler.SettlementData.get(level).all().stream().map(place -> place.desk(o.offset(41, 0, 3))).filter(java.util.Objects::nonNull)
                     .map(desk -> desk.current() + " at page " + Math.round(desk.pages()) + ", ordered " + desk.orders()).findFirst().orElse("no desk");
             return "miner's heading:" + heading + "; chests: " + tools + "; scribe: " + copying;
+        });
+        check(lines, level, Hall.SETTLER, "site_store", o -> {
+            var site = (Container) level.getBlockEntity(o.offset(10, 0, 3));
+            var barrel = (Container) level.getBlockEntity(o.offset(7, 0, 3));
+            return "charcoal in the site chest " + site.countItem(net.minecraft.world.item.Items.CHARCOAL) + ", all pieces there " + count(site)
+                    + "; firewood left in the barrel " + barrel.countItem(com.trtr.TRTRItems.FIREWOOD.get());
         });
         return lines;
     }

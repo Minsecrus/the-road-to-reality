@@ -202,20 +202,16 @@ public class TradeMenu extends AbstractContainerMenu {
         if (trader == null) {
             // The stall: the kinds of thing in the communal store that have a price.
             Map<Object, ItemStack> kinds = new LinkedHashMap<>();
-            for (var handler : Store.handlers(level, settlement)) {
-                for (int slot = 0; slot < handler.getSlots(); slot++) {
-                    ItemStack stack = handler.getStackInSlot(slot);
-                    if (stack.isEmpty() || stack.is(SettlerModule.COIN.get())) continue;
-                    // Books are told apart by what is written in them.
-                    Object kind = stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK) ? stack.getComponentsPatch() : stack.getItem();
-                    ItemStack seen = kinds.get(kind);
-                    if (seen != null) {
-                        seen.setCount(Math.min(seen.getMaxStackSize(), seen.getCount() + stack.getCount()));
-                    } else if (kinds.size() < STALL_KINDS && Double.isFinite(Prices.local(level, settlement, stack))) {
-                        kinds.put(kind, stack.copy());
-                    }
+            settlement.store(level).stacks().filter(stack -> !stack.is(SettlerModule.COIN.get())).forEach(stack -> {
+                // Books are told apart by what is written in them.
+                Object kind = stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK) ? stack.getComponentsPatch() : stack.getItem();
+                ItemStack seen = kinds.get(kind);
+                if (seen != null) {
+                    seen.setCount(Math.min(seen.getMaxStackSize(), seen.getCount() + stack.getCount()));
+                } else if (kinds.size() < STALL_KINDS && Double.isFinite(Prices.local(level, settlement, stack))) {
+                    kinds.put(kind, stack.copy());
                 }
-            }
+            });
             stallGoods.addAll(kinds.values());
         }
         int pages = Math.max(1, ((trader != null ? trader.offers().size() : stallGoods.size()) + OFFERS - 1) / OFFERS);
@@ -293,7 +289,7 @@ public class TradeMenu extends AbstractContainerMenu {
         ItemStack kind = stallGoods.get(index);
         double price = Prices.local(level, settlement, kind);
         if (!TradeRules.canAfford(balance, price)) return false;
-        List<ItemStack> taken = Store.take(level, settlement, stack -> ItemStack.isSameItemSameComponents(stack, kind), 1);
+        List<ItemStack> taken = settlement.store(level).take(stack -> ItemStack.isSameItemSameComponents(stack, kind), 1);
         if (taken.isEmpty()) return false;
         settlement.addBalance(player.getUUID(), -price);
         KnappingMenu.give(player, taken.get(0));
@@ -306,7 +302,7 @@ public class TradeMenu extends AbstractContainerMenu {
         if (!Double.isFinite(value)) return false;
         if (trader == null) {
             // The stall takes it into the communal store; what does not fit is not bought.
-            ItemStack rest = Store.insert(level(), settlement, stack.copy());
+            ItemStack rest = settlement.store(level()).insert(stack.copy());
             int sold = stack.getCount() - rest.getCount();
             if (sold <= 0) return false;
             value = value * sold / stack.getCount();
@@ -338,9 +334,7 @@ public class TradeMenu extends AbstractContainerMenu {
         if (till != null) {
             for (int slot = 0; slot < till.getContainerSize(); slot++) count.accept(till.getItem(slot));
         } else {
-            for (var handler : Store.handlers(level, settlement)) {
-                for (int slot = 0; slot < handler.getSlots(); slot++) count.accept(handler.getStackInSlot(slot));
-            }
+            settlement.store(level).stacks().forEach(count);
         }
         TradeRules.Change change = TradeRules.change(settlement.balance(player.getUUID()), values, available);
         if (change.pieces().isEmpty()) return false;
@@ -355,7 +349,7 @@ public class TradeMenu extends AbstractContainerMenu {
                     }
                 }
             } else {
-                for (ItemStack taken : Store.take(level, settlement, stack -> ItemStack.isSameItemSameComponents(stack, sample), piece.getValue())) {
+                for (ItemStack taken : settlement.store(level).take(stack -> ItemStack.isSameItemSameComponents(stack, sample), piece.getValue())) {
                     given += taken.getCount();
                 }
             }

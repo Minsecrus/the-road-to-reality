@@ -119,6 +119,25 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
         guideUntil = tickCount + 40;
     }
 
+    /** 连牲口一起出现在 at，车头朝 yaw，牲口在车辕前头。 */
+    public void arrive(Vec3 at, float yaw) {
+        Mob animal = animal();
+        teleportTo(at.x, at.y, at.z);
+        setYRot(yaw);
+        trail.clear();
+        if (animal == null) return;
+        if (animal.isLeashed()) animal.dropLeash(true, true);
+        Vec3 front = inFront(at, yaw);
+        animal.getNavigation().stop();
+        animal.teleportTo(front.x, front.y, front.z);
+        animal.setYRot(yaw);
+    }
+
+    /** 车在 at、朝 yaw 时牲口站的地方。 */
+    public static Vec3 inFront(Vec3 at, float yaw) {
+        return at.add(Vec3.directionFromRotation(0, yaw).scale(HaulageRules.SHAFT));
+    }
+
     private static void setPace(Mob mob, double factor) {
         AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) return;

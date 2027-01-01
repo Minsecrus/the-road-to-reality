@@ -194,7 +194,8 @@ public final class ElectricNetwork {
         if (component == null) return;
         List<Telegraph> telegraphs = new ArrayList<>();
         for (BlockPos key : new ArrayList<>(component.nodes())) {
-            if (graph.node(key) instanceof Telegraph telegraph) telegraphs.add(telegraph);
+            // One that has stopped sends and hears nothing, as in settle; asking it would pull its chunk in again.
+            if (graph.node(key) instanceof Telegraph telegraph && NetworkType.awake(level, key)) telegraphs.add(telegraph);
         }
         relay(telegraphs);
     }

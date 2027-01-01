@@ -43,11 +43,10 @@ public final class CarpenterJob extends Profession {
             Task deposit = deposit(worker, level, material);
             if (deposit != null) return deposit;
         }
-        Settlement settlement = worker.settlement();
-        if (settlement == null) return null;
+        if (worker.settlement() == null) return null;
         for (WoodworkingRecipes.Input input : recipe.inputs()) {
             // Not enough of something for one more piece: take home what he holds and wait.
-            if (worker.carried(input.ingredient()) + Store.count(level, settlement, input.ingredient()) < input.count()) {
+            if (!available(worker, level, new Need(input.ingredient(), input.count()))) {
                 return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
             }
         }

@@ -29,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -402,12 +403,13 @@ public final class ChargeSheets {
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof BellowsBlock) {
-            BlockPos target = pos.relative(state.getValue(BellowsBlock.FACING));
+            Direction blows = state.getValue(BellowsBlock.FACING);
+            BlockPos target = blownInto(level, pos.relative(blows));
             Recording recording = recordings(level).get(target);
             if (recording != null && recording.player.equals(event.getEntity().getUUID())
                     && (!recording.device.isEmpty() || level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity)) {
                 resolve(level, target, recording);
-                recording.ops.add(new Op(recording.second, Kind.PUMP, ""));
+                recording.ops.add(new Op(recording.second, Kind.PUMP, "", fromFront(level, target, blows).getSerializedName(), false, 0));
                 SettlementData.get(level).setDirty();
             }
             return;
@@ -431,6 +433,37 @@ public final class ChargeSheets {
         resolve(level, pos, recording);
         recording.pending = new Snapshot(recording.second, event.getItemStack().copy(), furnace.fuelCount(),
                 furnace.crucible().contents().totalMoles(), furnace.isLit(), furnace.lidOpen());
+    }
+
+    /** 风箱离设备至多几格：块炼炉的风箱隔着炉缸和风口，在出渣口对面。 */
+    private static final int BELLOWS_REACH = 3;
+
+    /** 风嘴前的方块把风交给哪台设备（风口交给它背后的炉子）。 */
+    private static BlockPos blownInto(ServerLevel level, BlockPos nozzle) {
+        return level.getBlockEntity(nozzle) instanceof com.trtr.forge.BlastTarget target ? target.blownInto(nozzle) : nozzle;
+    }
+
+    /** 风箱朝哪边吹，按设备正面朝北来说：同一张单子用在朝向不同的另一座炉子上，还是那只风箱。 */
+    private static Direction fromFront(ServerLevel level, BlockPos device, Direction blows) {
+        Direction front = level.getBlockState(device).getOptionalValue(BlockStateProperties.HORIZONTAL_FACING).orElse(Direction.NORTH);
+        return Direction.from2DDataValue(Math.floorMod(blows.get2DDataValue() - front.get2DDataValue() + Direction.NORTH.get2DDataValue(), 4));
+    }
+
+    /** 给这台设备鼓风的风箱里，单子上记的那一只对着的风嘴；那一边没有风箱就用随便哪只，一只也没有返回 null。 */
+    @Nullable
+    static com.trtr.forge.BlastTarget nozzle(ServerLevel level, BlockPos device, String side) {
+        com.trtr.forge.BlastTarget any = null;
+        for (BlockPos pos : BlockPos.betweenClosed(device.offset(-BELLOWS_REACH, 0, -BELLOWS_REACH),
+                device.offset(BELLOWS_REACH, 0, BELLOWS_REACH))) {
+            BlockState state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof BellowsBlock)) continue;
+            Direction blows = state.getValue(BellowsBlock.FACING);
+            BlockPos at = pos.relative(blows);
+            if (!(level.getBlockEntity(at) instanceof com.trtr.forge.BlastTarget target) || !device.equals(target.blownInto(at))) continue;
+            if (fromFront(level, device, blows).getSerializedName().equals(side)) return target;
+            if (any == null) any = target;
+        }
+        return any;
     }
 
     /** 把上一次拍下的炉况和现在比，记下那一下做成了什么。 */

@@ -108,7 +108,7 @@ public final class Coins {
     static boolean payWage(ServerLevel level, Settlement settlement, int civLevel) {
         double pool = settlement.wagePool();
         while (pool + 1e-9 < SettlerRules.DAILY_WAGE) {
-            var coins = Store.take(level, settlement, stack -> stack.is(SettlerModule.COIN.get()) && value(stack, civLevel) > 0, 1);
+            var coins = settlement.store(level).take(stack -> stack.is(SettlerModule.COIN.get()) && value(stack, civLevel) > 0, 1);
             if (coins.isEmpty()) {
                 settlement.setWagePool(pool);
                 return false;

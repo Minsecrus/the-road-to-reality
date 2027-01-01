@@ -88,11 +88,12 @@ public final class Settlements {
 
     /** 以这个篝火为中心建立聚落，并把范围内已有的仓库旗挂上。 */
     public static Settlement found(ServerLevel level, BlockPos center, UUID owner) {
-        Settlement settlement = SettlementData.get(level).create(center, owner, day(level));
+        SettlementData data = SettlementData.get(level);
+        Settlement settlement = data.create(center, owner, day(level));
         int radius = settlement.radius();
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -BED_HEIGHT, -radius), center.offset(radius, BED_HEIGHT, radius))) {
             if (level.isLoaded(pos) && level.getBlockState(pos).is(SettlerModule.STORAGE_FLAG.get())) {
-                settlement.addStorage(pos);
+                data.claimStorage(pos, data.at(pos)); // a site store of somebody else may have stood here
             }
         }
         return settlement;
@@ -119,7 +120,7 @@ public final class Settlements {
 
     /** 此刻的吸引力（docs/021 到来）。污染还没有来源，按 0。 */
     public static double attraction(ServerLevel level, Settlement settlement) {
-        return SettlerRules.attraction(emptyBeds(level, settlement), Store.rationDays(level, settlement),
+        return SettlerRules.attraction(emptyBeds(level, settlement), settlement.rationDays(level),
                 meanSatisfaction(level, settlement), pollutionIndex(level, settlement));
     }
 
@@ -168,9 +169,10 @@ public final class Settlements {
         List<SettlerEntity> present = residents(level, settlement);
         boolean infirmary = survey.infirmary() && civ >= SettlerRules.INFIRMARY_MIN_LEVEL;
         boolean market = Growth.market(level, settlement, survey, present.size());
-        int foodKinds = Store.foodKinds(level, settlement);
-        boolean clothing = Store.has(level, settlement, SettlerModule.CLOTHING);
-        boolean pottery = Store.has(level, settlement, SettlerModule.POTTERY);
+        Store store = settlement.store(level);
+        int foodKinds = settlement.foodKinds(level);
+        boolean clothing = store.has(stack -> stack.is(SettlerModule.CLOTHING));
+        boolean pottery = store.has(stack -> stack.is(SettlerModule.POTTERY));
         // 污染（docs/021 需求表，−20）：聚落中心所在区块的污染量过了任何一项的起点（环境模块 Pollution.at）。
         boolean polluted = com.trtr.environment.Pollution.enabled(level)
                 && !com.trtr.environment.Pollution.at(level, settlement.center()).clean();
@@ -198,7 +200,7 @@ public final class Settlements {
             // 脏了的地方也一样：烟尘、酸雨每天放倒一部分人，不是所有人一起倒下。
             if (polluted && !sick && (index + day) % SettlerRules.FOUL_AIR_SHARE == 0) resident.fallIll();
             if (sick) ill++;
-            boolean fed = Store.eatRation(level, settlement);
+            boolean fed = settlement.eatRation(level);
             if (!fed) hungry++;
             boolean door = out || index < survey.homes();
             boolean housed = out || index++ < bedCount;
@@ -247,8 +249,7 @@ public final class Settlements {
      */
     static void settleAlone(ServerLevel level, Settlement settlement, SettlerEntity settler, long day) {
         int civ = civLevel(level, settlement);
-        settlement.openStore = Store.handlers(level, settlement);
-        try {
+        try (var once = settlement.openStore(level)) {
             if (settler.settledDay() >= day) {
                 settler.makeGood(level, settlement, civ);
                 return;
@@ -256,27 +257,26 @@ public final class Settlements {
             boolean housed = Watches.bunkedOut(settlement, settler) || settler.housed();
             long last = settler.neverSettled() ? settlement.lastDay() : settler.settledDay();
             for (long at = Math.max(last, day - SettlerRules.MAX_CATCH_UP_DAYS) + 1; at <= day; at++) {
-                boolean fed = Store.eatRation(level, settlement);
+                boolean fed = settlement.eatRation(level);
                 boolean salt = civ < SettlerRules.SALT_MIN_LEVEL || takeSalt(level, settlement);
                 boolean paid = civ < SettlerRules.WAGE_MIN_LEVEL || Coins.payWage(level, settlement, civ);
                 // Out here nobody asks about the market or the lamps at home; what he eats, wears and breathes counts as ever.
-                settler.endDay(civ, new SettlerRules.Needs(fed, housed, salt, Store.foodKinds(level, settlement),
-                        Store.has(level, settlement, SettlerModule.CLOTHING), Store.has(level, settlement, SettlerModule.POTTERY),
+                Store store = settlement.store(level);
+                settler.endDay(civ, new SettlerRules.Needs(fed, housed, salt, settlement.foodKinds(level),
+                        store.has(stack -> stack.is(SettlerModule.CLOTHING)), store.has(stack -> stack.is(SettlerModule.POTTERY)),
                         settler.poisonedToday(), settler.attackedToday(), true, true, false, false, false), settlement.moralePenalty(), paid);
                 settler.holdOut();
                 settlement.setApart(settlement.rationsApart() + (fed ? 1 : 0),
                         settlement.wagesApart() + (paid && civ >= SettlerRules.WAGE_MIN_LEVEL ? 1 : 0));
             }
             settler.settled(day, housed);
-        } finally {
-            settlement.openStore = null;
         }
     }
 
     // ---- 补上没加载的日子
 
     /**
-     * 聚落的地面、仓库和住在上面的人都在走动了没有：有玩家在，或者整个在一口值班钟管的那一片里。居民是实体，比篝火那个区块晚到；
+     * 聚落的地面、仓库和住在上面的人都在走动了没有：有玩家在，或者整个在一处值班管的那一片里。居民是实体，比篝火那个区块晚到；
      * 只有一角在走动就结算，粮仓会当成空的，停着的人也不会饿。没到齐就先欠着，等有人真的走进来再一起补。
      */
     public static boolean running(ServerLevel level, Settlement settlement) {
@@ -333,8 +333,7 @@ public final class Settlements {
         settlement.setApart(0, 0);
         boolean anyone = settlement.population() > 0;
         Facilities.Survey survey = Facilities.survey(level, settlement); // nothing was built while nobody was there
-        settlement.openStore = Store.handlers(level, settlement);
-        try {
+        try (var once = settlement.openStore(level)) {
             for (long at = day - days + 1; at <= day; at++) {
                 settlement.setLastDay(at);
                 int hungryBefore = away.hungryDays;
@@ -345,8 +344,6 @@ public final class Settlements {
                     if (away.hungryDays == hungryBefore) away.arrived += arrive(level, settlement);
                 }
             }
-        } finally {
-            settlement.openStore = null;
         }
         Growth.daily(level, settlement);
         Neighbours.check(level, settlement);
@@ -372,7 +369,7 @@ public final class Settlements {
         double debt = settlement.saltDebt() + SettlerRules.SALT_PER_PERSON_DAY;
         boolean enough = true;
         if (debt >= 1 - 1e-9) {
-            if (Store.take(level, settlement, stack -> stack.is(SettlerModule.SALT), 1).isEmpty()) {
+            if (settlement.store(level).take(stack -> stack.is(SettlerModule.SALT), 1).isEmpty()) {
                 enough = false;
                 debt = 1;
             } else {

@@ -35,6 +35,12 @@ public class TuyereBlockEntity extends BlockEntity implements BlastTarget, Blast
     }
 
     @Override
+    public BlockPos blownInto(BlockPos at) {
+        BloomeryBlockEntity furnace = furnace();
+        return furnace == null ? at : furnace.getBlockPos();
+    }
+
+    @Override
     public boolean isLit() {
         BloomeryBlockEntity furnace = furnace();
         return furnace != null && furnace.isLit();

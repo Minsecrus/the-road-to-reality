@@ -43,8 +43,7 @@ public final class AssayerJob extends Profession {
 
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
-        Settlement settlement = worker.settlement();
-        if (settlement == null) return null;
+        if (worker.settlement() == null) return null;
         if (worker.carried(SAMPLE) > 0) {
             if (worker.carried(REAGENT) > 0) return new Task(station, 40, () -> assay(worker));
             Task reagent = fetch(worker, level, REAGENT, 1);
@@ -54,11 +53,11 @@ public final class AssayerJob extends Profession {
             Task deposit = deposit(worker, level, REAGENT);
             if (deposit != null) return deposit;
         }
-        boolean reagent = worker.carried(REAGENT) > 0 || Store.count(level, settlement, REAGENT) > 0;
-        BlockPos flag = Store.nearestFlag(settlement, worker.blockPosition());
-        if (reagent && flag != null && Store.count(level, settlement, SAMPLE) > 0) {
+        if (available(worker, level, new Need(REAGENT, 1))) {
             // One stack at a time: the whole stack is marked for one dose of reagent.
-            return new Task(flag, 20, () -> worker.carry(Store.takeStack(level, settlement, SAMPLE)));
+            for (Store samples : worker.stores()) {
+                if (samples.has(SAMPLE)) return visit(samples, store -> store.take(SAMPLE, store.peek(SAMPLE).getCount()).forEach(worker::carry));
+            }
         }
         return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
     }

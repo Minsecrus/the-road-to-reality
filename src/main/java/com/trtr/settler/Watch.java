@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import com.trtr.process.WatchRules;
 import net.minecraft.core.BlockPos;
@@ -11,14 +12,35 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 一口值班钟和守它的班子，跟聚落一起存盘。人在哪儿、谁在值、为什么断了都记在这里，
+ * 一口值班钟（或者一面更鼓）和守它的班子，跟聚落一起存盘。人在哪儿、谁在值、为什么断了都记在这里，
  * 所以钟和人的区块都没加载时照样知道该叫谁起来（{@link Watches}）。
  */
 public final class Watch {
     private static final long NEVER = Long.MIN_VALUE / 2;
+
+    /** 守的是哪一种。叫班时那个方块多半没加载，所以记在这里，不去读方块。 */
+    public enum Kind {
+        /** 自己不设限，游戏规则许可多远就多远。 */
+        CLOCK(SettlerModule.WATCHMAN_CLOCK, WatchRules.MAX_RADIUS),
+        DRUM(SettlerModule.WATCH_DRUM, WatchRules.DRUM_RADIUS);
+
+        private final Supplier<? extends Block> block;
+        /** 四周最多各管几个区块。 */
+        final int limit;
+
+        Kind(Supplier<? extends Block> block, int limit) {
+            this.block = block;
+            this.limit = limit;
+        }
+
+        Block block() {
+            return block.get();
+        }
+    }
 
     /** 值班断了的原因，译文键 {@code watch_stop.trtr.<名字>}。 */
     public enum Stop {
@@ -52,6 +74,7 @@ public final class Watch {
     }
 
     final BlockPos post;
+    final Kind kind;
     final List<Man> men = new ArrayList<>();
     @Nullable
     UUID onDuty;
@@ -65,9 +88,7 @@ public final class Watch {
     /** 说的是谁。 */
     @Nullable
     UUID about;
-    /** 已经告诉过主人的原因；开始值班的消息说过没有。 */
-    @Nullable
-    Stop told;
+    /** 开始值班的消息说过没有。为了没人接班以外的原因断过，下次开始再说一遍。 */
     boolean announced;
     /** 钟旁边有几张给班子睡的带顶的床，排在前面的人先睡（{@link Watches#countBunks}）。 */
     int bunks;
@@ -79,12 +100,17 @@ public final class Watch {
     int pause;
     boolean struck;
 
-    Watch(BlockPos post) {
+    Watch(BlockPos post, Kind kind) {
         this.post = post.immutable();
+        this.kind = kind;
     }
 
     public BlockPos post() {
         return post;
+    }
+
+    public Kind kind() {
+        return kind;
     }
 
     @Nullable
@@ -132,6 +158,7 @@ public final class Watch {
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.put("post", NbtUtils.writeBlockPos(post));
+        tag.putString("kind", kind.name());
         ListTag crew = new ListTag();
         for (Man man : men) {
             CompoundTag line = new CompoundTag();
@@ -147,14 +174,15 @@ public final class Watch {
         tag.putLong("called", called);
         if (why != null) tag.putString("why", why.name());
         if (about != null) tag.putUUID("about", about);
-        if (told != null) tag.putString("told", told.name());
         tag.putBoolean("announced", announced);
         tag.putInt("bunks", bunks);
         return tag;
     }
 
     static Watch load(CompoundTag tag) {
-        Watch watch = new Watch(NbtUtils.readBlockPos(tag, "post").orElse(BlockPos.ZERO));
+        // 有更鼓以前存的没有写种类，都是钟。
+        Watch watch = new Watch(NbtUtils.readBlockPos(tag, "post").orElse(BlockPos.ZERO),
+                tag.contains("kind") ? Kind.valueOf(tag.getString("kind")) : Kind.CLOCK);
         for (Tag each : tag.getList("men", Tag.TAG_COMPOUND)) {
             CompoundTag line = (CompoundTag) each;
             Man man = new Man(line.getUUID("id"), NbtUtils.readBlockPos(line, "at").orElse(watch.post));
@@ -167,7 +195,6 @@ public final class Watch {
         watch.called = tag.getLong("called");
         if (tag.contains("why")) watch.why = Stop.valueOf(tag.getString("why"));
         if (tag.hasUUID("about")) watch.about = tag.getUUID("about");
-        if (tag.contains("told")) watch.told = Stop.valueOf(tag.getString("told"));
         watch.announced = tag.getBoolean("announced");
         watch.bunks = tag.getInt("bunks");
         return watch;

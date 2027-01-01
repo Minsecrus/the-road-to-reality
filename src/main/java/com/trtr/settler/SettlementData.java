@@ -2,6 +2,7 @@ package com.trtr.settler;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -16,6 +17,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
 
@@ -89,6 +91,26 @@ public final class SettlementData extends SavedData {
             }
         }
         return best;
+    }
+
+    /** 这个玩家管得了的聚落里，中心离 pos 最近的一个，不论多远；他一个也管不了返回 null。 */
+    @Nullable
+    public Settlement nearestManaged(BlockPos pos, Player player) {
+        return settlements.stream().filter(settlement -> settlement.canManage(player))
+                .min(Comparator.comparingDouble(settlement -> settlement.center().distSqr(pos))).orElse(null);
+    }
+
+    /** 这面仓库旗记在哪个聚落名下；没有返回 null。 */
+    @Nullable
+    public Settlement ofStorage(BlockPos flag) {
+        for (Settlement settlement : settlements) if (settlement.storageFlags().contains(flag)) return settlement;
+        return null;
+    }
+
+    /** 把这面仓库旗记到一个聚落名下，别的聚落就不再算它：一只箱子不能两家都当自己的。 */
+    void claimStorage(BlockPos flag, Settlement owner) {
+        for (Settlement settlement : settlements) if (settlement != owner) settlement.removeStorage(flag);
+        owner.addStorage(flag);
     }
 
     @Nullable

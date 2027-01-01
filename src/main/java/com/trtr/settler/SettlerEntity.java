@@ -459,7 +459,7 @@ public class SettlerEntity extends PathfinderMob {
 
     /** 早上没吃上、没领到的，仓库里又有了：补上，不用等到明天。 */
     void makeGood(ServerLevel server, Settlement settlement, int civLevel) {
-        if (hungryDays > 0 && Store.eatRation(server, settlement)) hungryDays = 0;
+        if (hungryDays > 0 && settlement.eatRation(server)) hungryDays = 0;
         if (!paid && (civLevel < SettlerRules.WAGE_MIN_LEVEL || Coins.payWage(server, settlement, civLevel))) paid = true;
     }
 
@@ -609,7 +609,8 @@ public class SettlerEntity extends PathfinderMob {
                 && server.getBiome(workstation).value().getPrecipitationAt(workstation) == net.minecraft.world.level.biome.Biome.Precipitation.RAIN) {
             return null;
         }
-        return profession.plan(this, server, workstation);
+        Profession.Task task = profession.plan(this, server, workstation);
+        return task == null || Awake.joined(server, blockPosition(), task.target()) ? task : null;
     }
 
     /**
@@ -673,23 +674,19 @@ public class SettlerEntity extends PathfinderMob {
         return ItemStack.EMPTY;
     }
 
-    /** 把不属于 keep 的东西交进仓库；仓库满了的留在身上。 */
-    public void deposit(ServerLevel level, Settlement settlement, Predicate<ItemStack> keep) {
+    /** 他走得到的仓库，离他的工位近的在前。 */
+    public List<Store> stores() {
+        Settlement settlement = settlement();
+        return settlement == null ? List.of() : settlement.stores((ServerLevel) level(), workstation == null ? blockPosition() : workstation, blockPosition());
+    }
+
+    /** 把不属于 keep 的东西交进仓库；满了的留在身上。 */
+    void deposit(Store store, Predicate<ItemStack> keep) {
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack.isEmpty() || keep.test(stack)) continue;
-            inventory.setItem(slot, Store.insert(level, settlement, stack));
+            inventory.setItem(slot, store.insert(stack));
         }
-    }
-
-    /** 从仓库取最多 count 件到身上，返回取到多少。 */
-    public int fetch(ServerLevel level, Settlement settlement, Predicate<ItemStack> filter, int count) {
-        int got = 0;
-        for (ItemStack stack : Store.take(level, settlement, filter, count)) {
-            got += stack.getCount();
-            carry(stack);
-        }
-        return got;
     }
 
     // ---- 行商
@@ -964,7 +961,8 @@ public class SettlerEntity extends PathfinderMob {
         @Override
         public void start() {
             Settlement settlement = settler.settlement();
-            if (settlement != null && !foul(settler, settlement.center().above())
+            if (settlement != null && settler.level() instanceof ServerLevel server && Awake.joined(server, settler.blockPosition(), settlement.center())
+                    && !foul(settler, settlement.center().above())
                     && settler.getNavigation().moveTo(settlement.center().getX() + 0.5, settlement.center().getY(), settlement.center().getZ() + 0.5, 1.3)) {
                 return;
             }

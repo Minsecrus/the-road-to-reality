@@ -98,7 +98,10 @@ public final class SettlerModule {
     /** 值班钟：有人按时来打，钟四周的一大片区块就照常运转（{@link Watches}）。 */
     public static final DeferredBlock<WatchClockBlock> WATCHMAN_CLOCK = TRTRBlocks.BLOCKS.register("watchman_clock",
             () -> new WatchClockBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
-    /** 值班钟四周各管几个区块；0 关掉。 */
+    /** 更鼓：没有黄铜以前的值班钟，管得近一些。 */
+    public static final DeferredBlock<WatchDrumBlock> WATCH_DRUM = TRTRBlocks.BLOCKS.register("watch_drum",
+            () -> new WatchDrumBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
+    /** 值班最远管四周各几个区块；0 关掉。 */
     public static final GameRules.Key<GameRules.IntegerValue> RULE_WATCH_RADIUS =
             GameRules.register("trtrWatchRadius", GameRules.Category.MISC, GameRules.IntegerValue.create(com.trtr.process.WatchRules.DEFAULT_RADIUS));
 
@@ -120,6 +123,7 @@ public final class SettlerModule {
     public static final DeferredItem<BlockItem> INFIRMARY_SIGN_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(INFIRMARY_SIGN);
     public static final DeferredItem<BlockItem> SCHOOL_SIGN_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(SCHOOL_SIGN);
     public static final DeferredItem<BlockItem> WATCHMAN_CLOCK_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(WATCHMAN_CLOCK);
+    public static final DeferredItem<BlockItem> WATCH_DRUM_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(WATCH_DRUM);
 
     /** 交易界面（行商、集市摊位）。 */
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<TradeMenu>> TRADE_MENU =

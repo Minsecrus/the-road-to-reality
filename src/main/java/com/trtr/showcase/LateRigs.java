@@ -34,6 +34,9 @@ final class LateRigs {
     /** The exhibition's settlement is founded in this name; {@code /trtr showcase claim} adds the caller to its trusted list. */
     static final UUID FOUNDER = UUID.fromString("5e771e12-7a1d-4c0f-9d3b-0a5e771e1201");
 
+    /** From the campfire of the settlement to the route flag by its store that the site store's carter brings his loads to. */
+    static final BlockPos YARD_ROUTE = new BlockPos(7, 0, 1);
+
     private static ItemStack chunk(OreType type) {
         return GeoOres.chunk(type, Ores.Grade.MEDIUM);
     }
@@ -337,13 +340,12 @@ final class LateRigs {
             rig.set(16, 0, 8, "market_stall[facing=south]");
             rig.set(10, 0, 8, "infirmary_sign");
             rig.set(18, 0, 8, "school_sign");
-            // Nine roofed beds in a longhouse walled with ashlar.
+            // Twelve roofed beds in a longhouse walled with ashlar: with the watchmen's three, one for everybody.
             rig.shell(2, -1, 1, 20, 3, 5, rig.s("ashlar"), true);
             rig.set(14, 0, 5, Blocks.AIR);
             rig.set(14, 1, 5, Blocks.AIR);
             rig.set(14, -1, 3, "minecraft:spruce_planks");
-            for (int bed = 0; bed < 9; bed++) {
-                int x = 3 + 2 * bed;
+            for (int x : new int[] {3, 4, 6, 7, 9, 10, 12, 13, 15, 16, 18, 19}) {
                 BlockState foot = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
                 rig.stage.set(rig.p(x, 0, 3), foot.setValue(BedBlock.PART, BedPart.FOOT));
                 rig.stage.set(rig.p(x, 0, 2), foot.setValue(BedBlock.PART, BedPart.HEAD));
@@ -352,7 +354,7 @@ final class LateRigs {
             rig.set(11, 2, 4, "minecraft:torch");
             // Store: chest under the storage flag, stocked with food, salt and seed.
             rig.set(21, 0, 8, "storage_flag");
-            rig.stage.chest(rig.p(22, 0, 8), java.util.List.of(new ItemStack(Items.BREAD, 64), new ItemStack(Items.BREAD, 64),
+            rig.stage.chest(rig.p(22, 0, 8), java.util.List.of(new ItemStack(Items.BREAD, 64), new ItemStack(Items.BREAD, 64), new ItemStack(Items.BREAD, 64),
                     rig.stack("salt", 32), new ItemStack(Items.WHEAT_SEEDS, 32), rig.stack("firewood", 32), new ItemStack(Items.CLAY_BALL, 32),
                     rig.stack("coin", 32), rig.stack("copper_ring", 16), rig.stack("dried_meat", 32)));
             // Work places, each under its flag.
@@ -379,6 +381,8 @@ final class LateRigs {
             rig.set(26, 0, 6, "mooring_post");
             rig.set(25, 0, 7, "route_flag");
             rig.set(20, 0, 9, "route_flag");
+            BlockPos yard = YARD_ROUTE.offset(14, 0, 10);
+            rig.set(yard.getX(), yard.getY(), yard.getZ(), "route_flag");
 
             Settlement settlement = Settlements.found(level, centre, FOUNDER);
             // Settlers only do what the founder has done once by hand: the exhibition's founder has done all of it.

@@ -31,7 +31,7 @@ public final class StewardJob extends Profession {
 
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
-        return state.is(SettlerModule.STORAGE_FLAG.get());
+        return state.is(SettlerModule.STORAGE_FLAG.get()) && SettlementData.get(level).at(pos) != null; // a site store needs no steward
     }
 
     @Override
@@ -39,11 +39,11 @@ public final class StewardJob extends Profession {
         return settlement.population() >= SettlerRules.STEWARD_POPULATION;
     }
 
-    /** 缺人的工位：记得的工位里，还认得出职业、而在岗的居民不够（{@link Profession#crew}）的第一个。认不出的顺手忘掉。 */
+    /** 缺人的工位：记得的工位里，从管家站的地方走得到、还认得出职业、而在岗的居民不够（{@link Profession#crew}）的第一个。认不出的顺手忘掉。 */
     @Nullable
-    static BlockPos vacancy(ServerLevel level, Settlement settlement, List<SettlerEntity> residents) {
+    static BlockPos vacancy(ServerLevel level, BlockPos from, Settlement settlement, List<SettlerEntity> residents) {
         for (BlockPos station : List.copyOf(settlement.stations())) {
-            if (!level.isLoaded(station)) continue;
+            if (!Awake.joined(level, from, station)) continue;
             Profession profession = Professions.forWorkstation(level, station, level.getBlockState(station));
             if (profession == null) {
                 settlement.forgetStation(station);
@@ -67,7 +67,7 @@ public final class StewardJob extends Profession {
         Settlement settlement = worker.settlement();
         if (settlement == null || settlement.population() < SettlerRules.STEWARD_POPULATION) return null;
         List<SettlerEntity> residents = Settlements.residents(level, settlement);
-        BlockPos vacant = vacancy(level, settlement, residents);
+        BlockPos vacant = vacancy(level, worker.blockPosition(), settlement, residents);
         if (vacant != null) {
             for (SettlerEntity idle : residents) {
                 if (idle == worker || idle.profession() != null || idle.offWorkDays() > 0) continue;
@@ -83,7 +83,7 @@ public final class StewardJob extends Profession {
             for (int index = 0; index < trader.offers().size(); index++) {
                 SettlerEntity.Offer offer = trader.offers().get(index);
                 if (offer.stack().isEmpty() || Livestock.typeOf(offer.stack()) != null) continue; // animals are the owner's to choose
-                int short_ = RESTOCK_LEVEL - Store.count(level, settlement, offer.stack().getItem());
+                int short_ = RESTOCK_LEVEL - settlement.store(level).count(offer.stack().getItem());
                 if (short_ <= 0 || !com.trtr.process.TradeRules.canAfford(settlement.credit(), Trading.price(level, settlement, offer))) {
                     continue;
                 }
@@ -92,7 +92,7 @@ public final class StewardJob extends Profession {
                     for (int bought = 0; bought < short_; bought++) {
                         ItemStack goods = Trading.buy(level, settlement, trader, which);
                         if (goods.isEmpty()) break;
-                        ItemStack rest = Store.insert(level, settlement, goods);
+                        ItemStack rest = settlement.store(level).insert(goods);
                         if (!rest.isEmpty()) worker.carry(rest);
                     }
                 });

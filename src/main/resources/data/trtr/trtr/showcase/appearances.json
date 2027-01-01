@@ -1490,6 +1490,16 @@
     "trtr:feeder[facing=east,triggered=true]",
     "trtr:feeder[facing=east,triggered=false]"
   ],
+  "trtr:fermenter": [
+    "trtr:fermenter[facing=north,running=true]",
+    "trtr:fermenter[facing=north,running=false]",
+    "trtr:fermenter[facing=south,running=true]",
+    "trtr:fermenter[facing=south,running=false]",
+    "trtr:fermenter[facing=west,running=true]",
+    "trtr:fermenter[facing=west,running=false]",
+    "trtr:fermenter[facing=east,running=true]",
+    "trtr:fermenter[facing=east,running=false]"
+  ],
   "trtr:field_flag": [
     "trtr:field_flag[facing=north]",
     "trtr:field_flag[facing=south]",
@@ -4799,6 +4809,16 @@
     "trtr:waste_rock_dump[layers=6]",
     "trtr:waste_rock_dump[layers=7]",
     "trtr:waste_rock_dump[layers=8]"
+  ],
+  "trtr:watch_drum": [
+    "trtr:watch_drum[facing=north,running=true]",
+    "trtr:watch_drum[facing=north,running=false]",
+    "trtr:watch_drum[facing=south,running=true]",
+    "trtr:watch_drum[facing=south,running=false]",
+    "trtr:watch_drum[facing=west,running=true]",
+    "trtr:watch_drum[facing=west,running=false]",
+    "trtr:watch_drum[facing=east,running=true]",
+    "trtr:watch_drum[facing=east,running=false]"
   ],
   "trtr:watchman_clock": [
     "trtr:watchman_clock[facing=north,running=true]",

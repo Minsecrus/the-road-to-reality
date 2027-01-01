@@ -17,6 +17,7 @@ import com.trtr.electric.ElectricNetwork;
 import com.trtr.network.ElectricNode;
 import com.trtr.network.NetworkGraph;
 import com.trtr.process.PowerLines;
+import com.trtr.settler.Watches;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -40,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
 public final class LineData extends SavedData {
     private static final String NAME = "trtr_power_lines";
     public static final Factory<LineData> FACTORY = new Factory<>(LineData::new, LineData::load);
-    /** 到期自己失效：线路旁边没人了，几秒后两头也停下。 */
+    /** 到期自己失效：线路旁边没人看着了，几秒后两头也停下。 */
     private static final TicketType<ChunkPos> TICKET = TicketType.create("trtr_power_line", Comparator.comparingLong(ChunkPos::toLong), 100);
     /** 终端周围 3×3 区块照常运转。 */
     private static final int TICKET_RADIUS = 3;
@@ -233,7 +234,8 @@ public final class LineData extends SavedData {
     // ---- far ends
 
     /**
-     * 线路某处有玩家（或那里被强制加载），整条线的终端就都保持加载：三百格外的电厂照常发电，对面的工厂照常开工。
+     * 线路某处有玩家，有人值班，或者那里被强制加载，整条线的终端就都保持加载：三百格外的电厂照常发电，对面的工厂照常开工。
+     * 不问线上有没有电：停了的电厂也要先运转起来才发得出电。
      * 从有人的支架出发沿着架得好好的线走，终端旁边另一条线路的支架也算走得到（变电站）。每次从头算，
      * 所以两头不会互相撑着永远不停。
      */
@@ -248,7 +250,7 @@ public final class LineData extends SavedData {
         int near = Math.max(2, level.getServer().getPlayerList().getSimulationDistance());
         for (var chunk : chunks.entrySet()) {
             ChunkPos at = new ChunkPos(chunk.getKey());
-            boolean attended = level.getForcedChunks().contains(chunk.getKey().longValue());
+            boolean attended = level.getForcedChunks().contains(chunk.getKey().longValue()) || Watches.watched(level, chunk.getKey());
             for (ServerPlayer player : level.players()) {
                 attended |= !player.isSpectator() && player.chunkPosition().getChessboardDistance(at) <= near;
             }

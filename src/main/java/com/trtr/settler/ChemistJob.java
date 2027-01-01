@@ -92,12 +92,11 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
             if (deposit != null) return deposit;
         }
         if (!complete) {
-            for (Map.Entry<String, Integer> entry : needed.entrySet()) {
-                int missing = entry.getValue() - worker.carried(item(entry.getKey()));
-                if (missing <= 0) continue;
-                Task fetch = fetch(worker, level, item(entry.getKey()), missing);
-                // Something is not to be had: put back what he took, and wait.
-                return fetch != null ? fetch : deposit(worker, level, stack -> false);
+            // Something is not to be had: put back what he took, and wait. He looks first, or he would carry the rest to and fro all day.
+            Need[] needs = needed.entrySet().stream().map(entry -> new Need(item(entry.getKey()), entry.getValue())).toArray(Need[]::new);
+            if (!available(worker, level, needs)) return deposit(worker, level, stack -> false);
+            for (Need need : needs) {
+                if (!need.met(worker)) return fetch(worker, level, need.what(), need.count() - worker.carried(need.what()));
             }
         }
         return new Task(station, 20, () -> start(worker, level, station));
@@ -136,10 +135,9 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
         while (next < ops.size() && ops.get(next).second() <= second) {
             Op op = ops.get(next++);
             if (op.kind() == Kind.PUMP) {
-                // A stroke of the bellows that stand against the device, if they are still there.
-                if (SmelterJob.hasBellows(level, station) && level.getBlockEntity(station) instanceof com.trtr.forge.BlastTarget target) {
-                    target.blast();
-                }
+                // A stroke of the bellows that blow into the device, straight or through a tuyere, if they are still there.
+                com.trtr.forge.BlastTarget nozzle = ChargeSheets.nozzle(level, station, op.face());
+                if (nozzle != null) nozzle.blast();
                 continue;
             }
             if (op.kind() != Kind.CLICK) continue;

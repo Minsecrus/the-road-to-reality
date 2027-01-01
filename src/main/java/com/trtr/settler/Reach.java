@@ -21,6 +21,8 @@ final class Reach {
     /** 这么多刻没有走近一步就放弃。 */
     static final int GIVE_UP_TICKS = 200;
     private static final int LONGEST_WALK = 2400;
+    /** 路远就多给时间：一格这么多刻，走得再慢也够。 */
+    private static final int TICKS_A_BLOCK = 20;
     private static final int SETTLE_TICKS = 40;
     private static final int HOPELESS = 3;
 
@@ -29,6 +31,7 @@ final class Reach {
     private double best;
     private int idle;
     private int walked;
+    private double allowed;
     private int standing;
     private int lastNode = -1;
     @Nullable
@@ -44,6 +47,7 @@ final class Reach {
         best = Double.MAX_VALUE;
         idle = 0;
         walked = 0;
+        allowed = Math.max(LONGEST_WALK, TICKS_A_BLOCK * settler.position().distanceTo(Vec3.atBottomCenterOf(target)));
         standing = 0;
         lastNode = -1;
         if (!arrived()) walk();
@@ -90,7 +94,7 @@ final class Reach {
         if (distance < best - 0.25 || node > lastNode) idle = 0;
         best = Math.min(best, distance);
         lastNode = Math.max(lastNode, node);
-        if (++idle > GIVE_UP_TICKS || ++walked > LONGEST_WALK) {
+        if (++idle > GIVE_UP_TICKS || ++walked > allowed) {
             failures = target.equals(failedAt) ? failures + 1 : 1;
             failedAt = target;
             return false;

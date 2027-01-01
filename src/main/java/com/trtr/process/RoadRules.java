@@ -68,6 +68,12 @@ public final class RoadRules {
         return (int) Math.ceil(20 * distance / (HaulageRules.OX_SPEED * factor));
     }
 
+    /** 同上，算上套的是牛是马、装了几成（0～1），和真的走在路上一样。 */
+    public static int cartTicks(double distance, double roadQuality, boolean horse, double load) {
+        return (int) Math.ceil(cartTicks(distance, roadQuality) / ((horse ? HaulageRules.HORSE_FACTOR : 1)
+                * (1 - HaulageRules.LOAD_SLOWDOWN * Math.max(0, Math.min(1, load)))));
+    }
+
     /**
      * 行商的运费系数：没有路时是 base（≥ 1），道路质量每提高一分省一分，石板路省到头；有码头再打折；
      * 有铁路直接是 {@link #RAIL_FREIGHT}。永不低于 1。

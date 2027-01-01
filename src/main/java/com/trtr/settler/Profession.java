@@ -1,5 +1,8 @@
 package com.trtr.settler;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
@@ -98,22 +101,29 @@ public abstract class Profession {
 
     // ---- 各职业共用的两步：回仓库交货、去仓库取料
 
-    /** 把身上不属于 keep 的东西交进仓库；没有仓库或没有可交的返回 null。 */
-    @Nullable
-    protected static Task deposit(SettlerEntity worker, ServerLevel level, Predicate<ItemStack> keep) {
-        Settlement settlement = worker.settlement();
-        if (settlement == null || worker.carried(keep.negate()) == 0) return null;
-        BlockPos flag = Store.nearestFlag(settlement, worker.blockPosition());
-        return flag == null ? null : new Task(flag, 20, () -> worker.deposit(level, settlement, keep));
+    /** 走到 store 跟前干一件事。箱子到了再看一遍：路上也许添了、拆了。 */
+    protected static Task visit(Store store, Consumer<Store> work) {
+        return new Task(store.flag(), 20, () -> work.accept(store.again()));
     }
 
-    /** 从仓库取最多 count 件；仓库里没有返回 null。 */
+    /** 第一处合意的；都不合意就是第一处。 */
+    private static Store choose(List<Store> stores, Predicate<Store> wanted) {
+        return stores.stream().filter(wanted).findFirst().orElse(stores.getFirst());
+    }
+
+    /** 把身上不属于 keep 的东西交进仓库，交给第一处有地方的；都满了就守着第一处。没有仓库或没有可交的返回 null。 */
+    @Nullable
+    protected static Task deposit(SettlerEntity worker, ServerLevel level, Predicate<ItemStack> keep) {
+        List<Store> stores = worker.carried(keep.negate()) == 0 ? List.of() : worker.stores();
+        return stores.isEmpty() ? null : visit(choose(stores, store -> worker.inventory().getItems().stream().anyMatch(stack -> !keep.test(stack) && store.takes(stack))),
+                store -> worker.deposit(store, keep));
+    }
+
+    /** 从第一处有的仓库取最多 count 件；哪处都没有返回 null。那里不够数，剩下的下一步再到别处去取。 */
     @Nullable
     protected static Task fetch(SettlerEntity worker, ServerLevel level, Predicate<ItemStack> filter, int count) {
-        Settlement settlement = worker.settlement();
-        if (settlement == null || count <= 0 || Store.count(level, settlement, filter) == 0) return null;
-        BlockPos flag = Store.nearestFlag(settlement, worker.blockPosition());
-        return flag == null ? null : new Task(flag, 20, () -> worker.fetch(level, settlement, filter, count));
+        return count <= 0 ? null : worker.stores().stream().filter(store -> store.has(filter)).findFirst()
+                .map(found -> visit(found, store -> store.take(filter, count).forEach(worker::carry))).orElse(null);
     }
 
     /** 一趟要带齐的一样东西：身上凑到 count 件为止。 */
@@ -125,29 +135,25 @@ public abstract class Profession {
         }
     }
 
-    /** 身上加仓库里凑不凑得齐。 */
-    protected static boolean available(SettlerEntity worker, ServerLevel level, Need... needs) {
-        Settlement settlement = worker.settlement();
-        for (Need need : needs) {
-            int left = need.count() - worker.carried(need.what());
-            if (left > 0 && (settlement == null || Store.count(level, settlement, need.what()) < left)) return false;
-        }
-        return true;
+    private static List<Need> lacking(SettlerEntity worker, Need... needs) {
+        return Arrays.stream(needs).filter(need -> !need.met(worker)).toList();
     }
 
-    /** 去仓库一趟：先交掉不属于 keep 的，再把 needs 里还差的带齐。已经齐了返回 null。 */
+    /** 身上加走得到的仓库里凑不凑得齐。 */
+    protected static boolean available(SettlerEntity worker, ServerLevel level, Need... needs) {
+        List<Need> lacking = lacking(worker, needs);
+        List<Store> stores = lacking.isEmpty() ? List.of() : worker.stores();
+        return lacking.stream().allMatch(need -> worker.carried(need.what()) + stores.stream().mapToInt(store -> store.count(need.what())).sum() >= need.count());
+    }
+
+    /** 去仓库一趟：到第一处有他还缺的东西的，先交掉不属于 keep 的，再把 needs 里还差的带上；一处凑不齐，下一步再去别处。已经齐了返回 null。 */
     @Nullable
     protected static Task equip(SettlerEntity worker, ServerLevel level, Predicate<ItemStack> keep, Need... needs) {
-        Settlement settlement = worker.settlement();
-        boolean met = true;
-        for (Need need : needs) met &= need.met(worker);
-        BlockPos flag = met || settlement == null ? null : Store.nearestFlag(settlement, worker.blockPosition());
-        if (flag == null) return null;
-        return new Task(flag, 20, () -> {
-            worker.deposit(level, settlement, keep);
-            for (Need need : needs) {
-                if (!need.met(worker)) worker.fetch(level, settlement, need.what(), need.count() - worker.carried(need.what()));
-            }
+        List<Need> lacking = lacking(worker, needs);
+        List<Store> stores = lacking.isEmpty() ? List.of() : worker.stores();
+        return stores.isEmpty() ? null : visit(choose(stores, store -> lacking.stream().anyMatch(need -> store.has(need.what()))), store -> {
+            worker.deposit(store, keep);
+            for (Need need : lacking(worker, needs)) store.take(need.what(), need.count() - worker.carried(need.what())).forEach(worker::carry);
         });
     }
 

@@ -44,6 +44,8 @@ import com.trtr.settler.MinerJob;
 import com.trtr.settler.Professions;
 import com.trtr.settler.RouteFlagBlock;
 import com.trtr.settler.Settlement;
+import com.trtr.settler.SettlementData;
+import com.trtr.settler.Settlements;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.SettlerModule;
 import com.trtr.settler.SmithJob;
@@ -302,6 +304,81 @@ public class SettlerWorksGameTests {
         helper.assertTrue(RouteFlagBlock.link(level, owner, helper.absolutePos(near), helper.absolutePos(theirs)) != null
                 && settlement.routeEnd(helper.absolutePos(near)) == null, "Nor run a route into it to empty their chests");
         com.trtr.settler.SettlementData.get(level).remove(other);
+        finish(helper, settlement);
+    }
+
+    /**
+     * 聚落外面的仓库旗自成一处工地仓库：公共的账看不见它，在那里干活的人只动它，家里有的才回家拿；没人认领的旧旗空手右键就归了自己。
+     * 聚落长大圈了进来，它就是公共仓库。顺带：写了名字的工牌点得动空手右键有话说的工位。
+     */
+    @GameTest(template = "empty")
+    public static void aFlagOutsideTheSettlementIsAStoreOfItsOwn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "site-owner");
+        FakePlayer stranger = player(helper, "site-stranger");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 1);
+        SettlementData data = SettlementData.get(level);
+
+        // The settlement draws in: the flag and the chest it began with are outside now. At home there is another pair.
+        settlement.setRadius(2);
+        BlockPos siteFlag = SettlerGameTests.STORE_FLAG, homeFlag = new BlockPos(6, 2, 5);
+        BarrelBlockEntity home = barrel(helper, new BlockPos(6, 2, 6), new ItemStack(Items.BREAD, 1), new ItemStack(Items.CHARCOAL, 64));
+        helper.setBlock(homeFlag, SettlerModule.STORAGE_FLAG.get());
+        stock(helper, new ItemStack(Items.BREAD, 10), new ItemStack(TRTRItems.RAW_CRUCIBLE.get(), 2));
+
+        // Whose it is: nobody's while it only stands there, the owner's once he asks.
+        helper.setBlock(siteFlag, Blocks.AIR);
+        helper.setBlock(siteFlag, SettlerModule.STORAGE_FLAG.get());
+        use(helper, stranger, ItemStack.EMPTY, siteFlag, Direction.UP);
+        helper.assertTrue(data.ofStorage(helper.absolutePos(siteFlag)) == null, "He who manages no settlement gets no store");
+        use(helper, owner, ItemStack.EMPTY, siteFlag, Direction.UP);
+        helper.assertTrue(data.ofStorage(helper.absolutePos(siteFlag)) == settlement && data.ofStorage(helper.absolutePos(homeFlag)) == settlement, "An old flag is taken up by asking it");
+        Settlement other = Settlements.found(level, helper.absolutePos(new BlockPos(1, 2, 1)), stranger.getUUID());
+        helper.assertTrue(data.ofStorage(helper.absolutePos(siteFlag)) == other && !settlement.storageFlags().contains(helper.absolutePos(siteFlag))
+                && data.ofStorage(helper.absolutePos(homeFlag)) == settlement, "Founded over, it is the new settlement's alone");
+        data.remove(other);
+        use(helper, owner, ItemStack.EMPTY, siteFlag, Direction.UP);
+
+        // What the settlement counts as its own.
+        helper.assertTrue(settlement.store(level).count(Items.BREAD) == 1 && settlement.store(level).count(TRTRItems.RAW_CRUCIBLE.get()) == 0, "The site is not the settlement's store");
+        SettlerEntity potter = settler(helper, settlement);
+        long day = Settlements.day(level);
+        Settlements.newDay(level, settlement, ++day);
+        Settlements.newDay(level, settlement, ++day);
+        helper.assertTrue(potter.hungryDays() == 1 && stored(helper, Items.BREAD) == 10, "One loaf at home is one day's food, whatever lies at the site");
+        home.setItem(0, new ItemStack(Items.BREAD, 64));
+
+        // A potter at a kiln by the site: the ware is there, the charcoal he has to bring from home, the pots he hands in there.
+        BlockPos kiln = new BlockPos(2, 2, 1);
+        helper.setBlock(kiln, com.trtr.TRTRBlocks.KILN.get());
+        potter.assign(Professions.POTTER, helper.absolutePos(kiln));
+        home.setItem(2, new ItemStack(TRTRItems.RAW_CRUCIBLE.get(), 5));
+        helper.assertTrue(potter.workStep() && potter.carriedCount() == 2 && stored(helper, TRTRItems.RAW_CRUCIBLE.get()) == 0 && home.countItem(TRTRItems.RAW_CRUCIBLE.get()) == 5,
+                "He takes from the site first and leaves home alone");
+        helper.assertTrue(potter.workStep() && potter.workStep() && potter.carried(stack -> stack.is(Items.CHARCOAL)) > 0 && home.countItem(Items.CHARCOAL) < 64,
+                "What the site has not got he brings from home");
+        potter.carry(new ItemStack(Items.COBBLESTONE, 7));
+        helper.assertTrue(potter.workStep() && stored(helper, Items.COBBLESTONE) == 7 && home.countItem(Items.COBBLESTONE) == 0, "He hands in at the site");
+
+        // And a man at home has no business there while home has what he wants.
+        SettlerEntity weaver = settler(helper, settlement);
+        weaver.assign(Professions.GATHERER, helper.absolutePos(CENTER));
+        weaver.carry(new ItemStack(Items.COBBLESTONE, 32));
+        helper.setBlock(CENTER, SettlerModule.GATHER_FLAG.get());
+        helper.assertTrue(weaver.workStep() && home.countItem(Items.COBBLESTONE) == 32 && stored(helper, Items.COBBLESTONE) == 7, "A man at home hands in at home");
+
+        settlement.setRadius(4);
+        helper.assertTrue(settlement.store(level).count(Items.COBBLESTONE) == 39, "A settlement that grows over a site takes it in");
+
+        // A tag with a name on it reaches a post that has something to say to an empty hand.
+        BlockPos clock = new BlockPos(7, 2, 2);
+        helper.setBlock(clock, SettlerModule.WATCHMAN_CLOCK.get());
+        ItemStack tag = new ItemStack(SettlerModule.WORK_TAG.get());
+        tag.set(SettlerModule.SETTLER_REF.get(), weaver.getUUID());
+        use(helper, owner, tag, clock, Direction.UP);
+        helper.assertTrue(weaver.profession() == Professions.WATCHMAN && !tag.has(SettlerModule.SETTLER_REF.get()), "He is posted to the clock");
         finish(helper, settlement);
     }
 

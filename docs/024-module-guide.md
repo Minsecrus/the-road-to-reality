@@ -79,7 +79,7 @@ public final class BronzeModule {
 | 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener` |
 | 井下空气：查含氧、瓦斯比例，取所在的井下空间 | `MineAtmosphere.oxygenAt / methaneAt / spaceAt`；明火加进方块标签 `trtr:open_flames`（大火另加 `open_flames/large`），放瓦斯的方块加进 `trtr:firedamp_source` |
 | 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
-| 皮风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blast()`）；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现 |
+| 皮风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blast()`）；像风口那样把风转给别的设备的，再用 `blownInto` 说出是哪台，配料单才录得下；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现 |
 | 沉淀里某种物质够整份时刮出一件有名字的物品（煤焦油 → 煤沥青） | `VesselBlockEntity.registerSolidForm(物质, 物品, 每件 mol)` |
 | 整份沉淀是一种有名字的混合物时按件取出（赤泥） | `VesselBlockEntity.registerMixedForm(判断, 物品, 每件 mol, 标准成分)` |
 | 倒进水里的汞；从含汞的水里来的吃喝 | `Pollution.addMercury(level, pos, mol)`；`MercuryTaint.fromWater(物品, level, pos)`，烤煮配方用 `trtr:tainted_cooking`、`trtr:tainted_mixing` 把汞带给成品 |
@@ -96,6 +96,8 @@ public final class BronzeModule {
 | 模型不是实心立方体、碰撞箱却是整块 | 覆写 `getShadeBrightness` 返回 `block.OpenModel.SHADE`，否则周围有整块方块的暗影；客户端自检会报（[032](032-client-verification.md)） |
 | 通用物品按成分染色 | 在 `integration.ProductTints` 加一行，生成脚本里用 `tinted_item_model(名)` |
 | 看一遍存着气体的密闭空间（格子、气体），按里面的东西做事（爆鸣） | `Atmosphere.forEachPocket(level, visitor)`；取走气体用 `Atmosphere.take` |
+| 动仓库里的东西 | 工人用他走得到的那几处：`Profession` 的 `fetch`、`deposit`、`equip`、`available`，要自己挑就 `worker.stores()` 加 `visit`；整个聚落的账（口粮、工钱、集市、价格）才用 `settlement.store(level)` |
+| 问一个区块此刻有没有人值班（当作有玩家在旁边） | `settler.Watches.watched(level, 区块)` |
 | 新职业 | 继承 `settler.Profession`，`Professions.register`；工位、最低等级、`plan` 返回下一步；夜里也干活、一个工位要几个人、别的不能指派的理由各有一个方法；"带徒弟"的凭据物覆写 `proof(ItemStack)`，或直接调 `Mastery.grant / grantNear`（移民模块） |
 | 工人操作只收 `Player` 的设备 | `settler.Hands.click / with`：借假玩家走玩家点击的同一段代码（移民模块） |
 | 抄书人写得出的书：附魔、要做成过的事、学堂里谁照着学 | 数据 `data/<ns>/trtr/scribe/*.json`，格式见 `settler.ScribeBooks`；没有物品可以作证的事，做成时调 `Mastery.grant(level, player, "<名字>")`，数据里写 `{"trade": "<名字>"}`。他用的纸、墨、皮革是物品标签 `trtr:scribe/sheets`、`ink`、`binding`（[048](048-scribe.md)） |

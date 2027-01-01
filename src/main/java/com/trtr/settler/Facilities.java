@@ -168,17 +168,35 @@ public final class Facilities {
         return RoadRules.Surface.NONE;
     }
 
-    /** from 到 to 的直线上，脚下路面的平均速度系数（1 = 全是野地）。两头在同一高度附近：看每一格及其下一格。 */
+    /** from 到 to 的直线上，脚下路面的平均速度系数（1 = 全是野地）。 */
     public static double meanSpeed(ServerLevel level, BlockPos from, BlockPos to) {
+        return alongTheWay(level, from, to, RoadRules.Surface::speed, 1);
+    }
+
+    /** 同上，路面的平均质量，0～1。 */
+    static double meanQuality(ServerLevel level, BlockPos from, BlockPos to) {
+        return alongTheWay(level, from, to, RoadRules.Surface::quality, 0);
+    }
+
+    /**
+     * 沿直线一格一格看，取平均。没加载的那一段不去读（读了就得把几十个区块拉进来），按看得见的那几段估；一段也看不见算 wild。
+     * 每一格先看两头连线的高度，那里没有路再看地面：长路要翻坡。
+     */
+    private static double alongTheWay(ServerLevel level, BlockPos from, BlockPos to, java.util.function.ToDoubleFunction<RoadRules.Surface> what, double wild) {
+        int seen = 0;
         int steps = Math.max(1, Math.max(Math.abs(to.getX() - from.getX()), Math.abs(to.getZ() - from.getZ())));
         double total = 0;
         for (int i = 0; i <= steps; i++) {
             BlockPos at = BlockPos.containing(from.getX() + (to.getX() - from.getX()) * (double) i / steps,
                     from.getY() + (to.getY() - from.getY()) * (double) i / steps,
                     from.getZ() + (to.getZ() - from.getZ()) * (double) i / steps);
-            total += ground(level, at).speed();
+            if (!level.isLoaded(at)) continue;
+            RoadRules.Surface way = ground(level, at);
+            if (way == RoadRules.Surface.NONE) way = ground(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at));
+            total += what.applyAsDouble(way);
+            seen++;
         }
-        return total / (steps + 1);
+        return seen == 0 ? wild : total / seen;
     }
 
     /** 站在 at 这一格的人脚下的路面：这一格（半砖、路面板）或下面一格。 */

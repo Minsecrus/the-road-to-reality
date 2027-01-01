@@ -60,7 +60,6 @@ import com.trtr.settler.Settlement;
 import com.trtr.settler.Settlements;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.SettlerModule;
-import com.trtr.settler.Store;
 import com.trtr.settler.WorkOrderItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -132,7 +131,7 @@ public class SettlerWalkGameTests {
     }
 
     private static int stored(GameTestHelper helper, Settlement settlement, java.util.function.Predicate<ItemStack> what) {
-        return Store.count(helper.getLevel(), settlement, what);
+        return settlement.store(helper.getLevel()).count(what);
     }
 
     private static SettlerEntity hire(GameTestHelper helper, FakePlayer owner, Settlement settlement, Profession trade, BlockPos station) {

@@ -39,7 +39,7 @@ public class MarketStallBlock extends FacingBlock {
             return Component.translatable("message.trtr.price_unknown", stack.getHoverName());
         }
         return Component.translatable("message.trtr.price", stack.getHoverName(), Trading.number(base),
-                Trading.number(base * Prices.scarcity(level, settlement, stack)), Store.count(level, settlement, stack.getItem()));
+                Trading.number(base * Prices.scarcity(level, settlement, stack)), settlement.store(level).count(stack.getItem()));
     }
 
     @Override
@@ -86,7 +86,7 @@ public class MarketStallBlock extends FacingBlock {
             player.displayClientMessage(settlement == null ? Component.translatable("message.trtr.no_settlement")
                     : Component.translatable("message.trtr.market_summary", settlement.population(),
                             Settlements.beds(server, settlement.center(), settlement.radius()).size(),
-                            Trading.number(Store.rationDays(server, settlement)), Trading.number(settlement.credit())), true);
+                            Trading.number(settlement.rationDays(server)), Trading.number(settlement.credit())), true);
             if (settlement != null) settlement.watches().forEach(watch -> player.sendSystemMessage(Watches.line(server, watch)));
             if (settlement != null && settlement.population() >= com.trtr.process.SettlerRules.MARKET_POPULATION) wanted(server, settlement, player);
         }

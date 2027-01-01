@@ -161,6 +161,7 @@ public final class ScribeDesk {
 
     public static Contents contents(ServerLevel level, Settlement settlement, BlockPos station, boolean open) {
         Desk desk = settlement.openDesk(station);
+        List<Store> stores = settlement.stores(level, station, station); // what the scribe can walk to from here
         List<Entry> entries = new ArrayList<>();
         for (ScribeBooks.Book book : ScribeBooks.books().values()) {
             Holder<Enchantment> enchantment = ScribeBooks.enchantment(level.registryAccess(), book.enchantment());
@@ -171,10 +172,13 @@ public final class ScribeDesk {
         Optional<Hand> scribe = Settlements.residents(level, settlement).stream().filter(settler -> station.equals(settler.workstation())).findFirst()
                 .map(settler -> new Hand(settler.getName().getString(), (float) settler.output()));
         return new Contents(open, station, Library.around(level, station).shelves(),
-                new Stock(Store.count(level, settlement, stack -> stack.is(ScribeJob.SHEETS)), Store.count(level, settlement, stack -> stack.is(ScribeJob.INK)),
-                        Store.count(level, settlement, stack -> stack.is(ScribeJob.BINDING))),
+                new Stock(stock(stores, ScribeJob.SHEETS), stock(stores, ScribeJob.INK), stock(stores, ScribeJob.BINDING)),
                 scribe, Optional.ofNullable(desk.current()).map(copy -> new Progress(Line.of(copy), (float) desk.pages())),
                 desk.orders().stream().map(Line::of).toList(), entries);
+    }
+
+    private static int stock(List<Store> stores, net.minecraft.tags.TagKey<net.minecraft.world.item.Item> what) {
+        return stores.stream().mapToInt(store -> store.count(stack -> stack.is(what))).sum();
     }
 
     public static void open(ServerPlayer player, Settlement settlement, BlockPos station) {

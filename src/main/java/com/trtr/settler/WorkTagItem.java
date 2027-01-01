@@ -37,6 +37,13 @@ public class WorkTagItem extends Item {
                 : "tooltip.trtr.work_tag").withStyle(ChatFormatting.GRAY));
     }
 
+    /** 写了名字的工牌先于方块自己的右键：钟、窑、机床空手右键都有话说，轮到 {@link #useOn} 就太晚了。 */
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        return stack.has(SettlerModule.SETTLER_REF.get()) && context.getLevel() instanceof ServerLevel level
+                && Professions.forWorkstation(level, context.getClickedPos(), level.getBlockState(context.getClickedPos())) != null ? useOn(context) : InteractionResult.PASS;
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         if (!(context.getLevel() instanceof ServerLevel level) || context.getPlayer() == null) {

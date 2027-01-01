@@ -277,8 +277,8 @@ lang({
     'conductor.trtr.copper': ('铜线', 'copper'), 'conductor.trtr.aluminium': ('铝线', 'aluminium'),
     'conductor.trtr.steel_cored': ('钢芯铝线', 'steel-cored aluminium'), 'conductor.trtr.iron': ('铁线', 'iron'),
     'gamerule.trtrPowerLinesKeepLoaded': ('架空线让两头的终端保持加载', 'Power lines keep their terminals loaded'),
-    'gamerule.trtrPowerLinesKeepLoaded.description': ('线路某处有玩家时，它各个终端周围 3×3 区块照常运转，远处的电厂才供得上电',
-                                                      'While a player is near any part of a line, the 3x3 chunks round each of its terminals keep running, so that a distant power station can supply it'),
+    'gamerule.trtrPowerLinesKeepLoaded.description': ('线路某处有玩家，或者有人值班时，它各个终端周围 3×3 区块照常运转，远处的电厂才供得上电',
+                                                      'While a player is near any part of a line, or any part of it stands where a watch is kept, the 3x3 chunks round each of its terminals keep running, so that a distant power station can supply it'),
     'compat.trtr.cond.coil_drawing': ('和拉丝板放进合成格，拉丝板留下；线带着金属的成分', 'In the crafting grid with a draw plate, which stays; the line keeps the make-up of the metal'),
     'compat.trtr.cond.coil_stranding': ('八卷铝线和一卷钢丝绳放进合成格', 'Eight coils of aluminium and one of wire rope in the crafting grid'),
     # handling

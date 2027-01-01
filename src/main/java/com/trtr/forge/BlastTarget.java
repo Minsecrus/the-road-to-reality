@@ -1,5 +1,6 @@
 package com.trtr.forge;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -13,6 +14,11 @@ public interface BlastTarget {
     /** 有没有地方接风箱的风嘴。陶窑靠烟囱抽风，没有：风箱对着它等于没有炉子。 */
     default boolean takesBlast() {
         return true;
+    }
+
+    /** 风最后吹进的那台设备在哪里：风口转给它背后的炉子，别的就是自己。at 是这个方块的位置。 */
+    default BlockPos blownInto(BlockPos at) {
+        return at;
     }
 
     /** 火是否点着（只影响风箱喷出的粒子）。 */

@@ -18,14 +18,10 @@ import org.jetbrains.annotations.Nullable;
  * 手持一面还没放下的路线旗右键已经插好的一面，手里那面就记下了另一头；把它插到别处，两面就连上了。
  * 被指派到其中一面的车夫，把这面旗旁边容器里的东西运到另一面旗旁边。
  *
- * <p>连线要过归属这一关：两头至少有一头在放旗的人管得了的聚落里（建立者或授权名单），线记在那个聚落名下。
+ * <p>连线要过归属这一关：哪一头都不能在别人的聚落里。线记在有一头的那个聚落名下；两头都在外面（两处工地之间），
+ * 就记在连线的人管得了的最近一个名下。多远都行：走得到就走，路中间停着就算时候（{@link CarterJob}）。
  */
 public class RouteFlagBlock extends FlagBlock {
-    /** 两面旗最远隔这么多格（居民寻路的范围）。 */
-    public static final int MAX_LENGTH = 48;
-    /** 水路可以更远。 */
-    public static final int MAX_WATER_LENGTH = 256;
-
     public RouteFlagBlock(Properties properties) {
         super(properties);
     }
@@ -57,12 +53,9 @@ public class RouteFlagBlock extends FlagBlock {
     /** 把两面旗连成路线。成功返回 null，否则返回原因。连上的那一刻，这个玩家算亲手走过一趟（车夫的"带徒弟"）。 */
     @Nullable
     public static Component link(ServerLevel level, Player player, BlockPos here, BlockPos there) {
-        if (here.equals(there) || !level.isLoaded(there) || !level.getBlockState(there).is(SettlerModule.ROUTE_FLAG.get())) {
+        // The far flag may be out of sight by now: this reads its chunk in, once, because a player asked.
+        if (here.equals(there) || !level.getBlockState(there).is(SettlerModule.ROUTE_FLAG.get())) {
             return Component.translatable("message.trtr.route_end_gone");
-        }
-        boolean water = Facilities.isDock(level, here) && Facilities.isDock(level, there);
-        if (here.distSqr(there) > (double) (water ? MAX_WATER_LENGTH * MAX_WATER_LENGTH : MAX_LENGTH * MAX_LENGTH)) {
-            return Component.translatable("message.trtr.route_too_long", water ? MAX_WATER_LENGTH : MAX_LENGTH);
         }
         SettlementData data = SettlementData.get(level);
         Settlement settlement = null;
@@ -73,6 +66,7 @@ public class RouteFlagBlock extends FlagBlock {
             // An end inside somebody else's settlement would let a carter empty their chests.
             foreign |= at != null && !at.canManage(player);
         }
+        if (settlement == null) settlement = data.nearestManaged(here, player);
         if (settlement == null || foreign) {
             return Component.translatable("message.trtr.route_not_yours");
         }

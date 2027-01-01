@@ -6,9 +6,7 @@ import com.trtr.civ.Milestone;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.settler.Hands;
 import com.trtr.settler.Profession;
-import com.trtr.settler.Settlement;
 import com.trtr.settler.SettlerEntity;
-import com.trtr.settler.Store;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -58,17 +56,16 @@ public final class AssemblerJob extends Profession {
             Task away = deposit(worker, level, useful);
             if (away != null) return away;
         }
-        Settlement settlement = worker.settlement();
-        if (settlement == null) return null;
+        if (worker.settlement() == null) return null;
         // Everything for one board has to be there before he takes the first piece.
-        String lacking = worker.carried(blank) + Store.count(level, settlement, blank) == 0 ? "message.trtr.assembler_no_board" : null;
+        String lacking = !available(worker, level, new Need(blank, 1)) ? "message.trtr.assembler_no_board" : null;
         Task fetch = worker.carried(blank) == 0 ? fetch(worker, level, blank, 1) : null;
         for (Board.Placed placed : design.parts()) {
             Predicate<ItemStack> same = stack -> BenchBlockEntity.matches(placed.stack(), stack);
             int needed = (int) design.parts().stream().filter(other -> BenchBlockEntity.matches(placed.stack(), other.stack())).count();
             int missing = needed - worker.carried(same);
             if (missing <= 0) continue;
-            if (Store.count(level, settlement, same) < missing) lacking = "message.trtr.assembler_no_part";
+            if (!available(worker, level, new Need(same, needed))) lacking = "message.trtr.assembler_no_part";
             if (fetch == null) fetch = fetch(worker, level, same, missing);
         }
         if (lacking != null) {

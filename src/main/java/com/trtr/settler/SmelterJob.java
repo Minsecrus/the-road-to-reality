@@ -222,7 +222,7 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
     }
 
     /** 有没有一只出风口对着这座炉子的风箱。 */
-    static boolean hasBellows(ServerLevel level, BlockPos furnace) {
+    private static boolean hasBellows(ServerLevel level, BlockPos furnace) {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockState state = level.getBlockState(furnace.relative(side));
             if (state.getBlock() instanceof BellowsBlock && state.getValue(BellowsBlock.FACING) == side.getOpposite()) {

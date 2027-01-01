@@ -68,7 +68,7 @@ public final class Growth {
             if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, bed.getX(), bed.getZ()) > bed.getY() + 1) continue;
             BlockPos roof = hole(level, bed);
             if (!level.getBlockState(roof).canBeReplaced()) continue;
-            List<ItemStack> plank = Store.take(level, settlement, stack -> stack.is(ItemTags.PLANKS) && stack.getItem() instanceof BlockItem, 1);
+            List<ItemStack> plank = settlement.store(level).take(stack -> stack.is(ItemTags.PLANKS) && stack.getItem() instanceof BlockItem, 1);
             if (plank.isEmpty()) return 0;
             level.setBlock(roof, ((BlockItem) plank.get(0).getItem()).getBlock().defaultBlockState(), 3);
             return 1;
@@ -120,7 +120,7 @@ public final class Growth {
                                 resown = true;
                             }
                             if (!drop.isEmpty()) {
-                                ItemStack rest = Store.insert(level, settlement, drop);
+                                ItemStack rest = settlement.store(level).insert(drop);
                                 if (!rest.isEmpty()) net.minecraft.world.level.block.Block.popResource(level, pos.above(), rest);
                             }
                         }
@@ -135,7 +135,7 @@ public final class Growth {
         }
         int planted = 0;
         if (free != null && plots < Math.max(1, settlement.population() / PEOPLE_PER_PLOT)) {
-            List<ItemStack> seed = Store.take(level, settlement, Growth::isSeed, 1);
+            List<ItemStack> seed = settlement.store(level).take(Growth::isSeed, 1);
             if (!seed.isEmpty()) {
                 level.setBlock(free, Blocks.FARMLAND.defaultBlockState(), 3);
                 level.setBlock(free.above(), ((BlockItem) seed.get(0).getItem()).getBlock().defaultBlockState(), 3);
@@ -164,7 +164,7 @@ public final class Growth {
                 break;
             }
             double value = Prices.local(level, settlement, probe);
-            Store.take(level, settlement, stack -> ItemStack.isSameItemSameComponents(stack, probe), 1);
+            settlement.store(level).take(stack -> ItemStack.isSameItemSameComponents(stack, probe), 1);
             if (Double.isFinite(value)) settlement.addCredit(value);
             settlement.setMarketTurn(turn + 1);
             supplied = true;
@@ -191,14 +191,15 @@ public final class Growth {
      */
     static ItemStack onSale(ServerLevel level, Settlement settlement, HouseholdRules.Want want) {
         if (want == HouseholdRules.Want.FOOD
-                && Store.rationDays(level, settlement) < settlement.population() * HouseholdRules.FOOD_KEEP_DAYS) {
+                && settlement.rationDays(level) < settlement.population() * HouseholdRules.FOOD_KEEP_DAYS) {
             return ItemStack.EMPTY;
         }
         var tag = tag(want);
         int civ = Settlements.civLevel(level, settlement);
-        ItemStack found = Store.peek(level, settlement, stack -> stack.is(tag) && Double.isFinite(Prices.base(stack, civ)));
-        return found.isEmpty() || want.reserve() > 0 && Store.count(level, settlement, stack -> stack.is(tag)) <= want.reserve()
-                ? ItemStack.EMPTY : found;
+        Store store = settlement.store(level);
+        ItemStack found = store.peek(stack -> stack.is(tag) && Double.isFinite(Prices.base(stack, civ)));
+        return found.isEmpty() || want.reserve() > 0 && store.count(stack -> stack.is(tag)) <= want.reserve()
+                ? ItemStack.EMPTY : found.copyWithCount(1);
     }
 
     /** 居民想买、集市上却没有的几类。 */

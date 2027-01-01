@@ -1,7 +1,7 @@
 package com.trtr.process;
 
 /**
- * 值班的规则（docs/021 值班）：几点换班、谁歇够了、多久打一次钟、一口钟管多大一片。
+ * 值班的规则（docs/021 值班）：几点换班、谁歇够了、多久打一次钟、钟和更鼓各管多大一片。
  * 纯数值，不依赖 Minecraft；接线在 com.trtr.settler.Watches。
  */
 public final class WatchRules {
@@ -13,10 +13,16 @@ public final class WatchRules {
     public static final int ROUND_TICKS = 1000;
     /** 漏了这么多次就当没人值班。定出来的数：够从三百格方圆的一头走到钟前，也够绕一次路。 */
     public static final int MISSED_ROUNDS = 3;
-    /** 默认管钟所在区块四周各 9 个区块，共 19×19：相当于多一个模拟距离九到十的玩家。定出来的数。 */
+    /**
+     * 默认管钟所在区块四周各 9 个区块，共 19×19。定出来的数。每刻的用时相当于多一个模拟距离九到十的玩家，内存不止：
+     * 边上的区块要跑实体，往外还有十三圈区块留在内存里（头一圈机器还转，实体不动；再往外都不转），合 45×45。这十三圈由等级定，
+     * 换成每个区块各一张小票也一圈不少；要省内存只有调小这个半径。
+     */
     public static final int DEFAULT_RADIUS = 9;
     /** 再大，加载票的等级就要小于零了。 */
     public static final int MAX_RADIUS = 31;
+    /** 更鼓最远管四周各 5 个区块。定出来的数：装得下一个聚落和它旁边的早期作坊。 */
+    public static final int DRUM_RADIUS = 5;
 
     /** 这是第几班：双数白班，单数夜班。 */
     public static long shift(long dayTime) {

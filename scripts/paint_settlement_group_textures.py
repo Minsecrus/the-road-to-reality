@@ -476,6 +476,56 @@ def watchman_clock() -> Image.Image:
     return img
 
 
+HIDE = pal(h=(238, 222, 186), i=(224, 204, 164), j=(204, 180, 138), n=(176, 148, 108), p=(74, 48, 32))
+LACQUER = pal(r=(168, 66, 46), R=(146, 52, 38), q=(124, 42, 32), Q=(84, 28, 24))
+
+
+def watch_drum() -> Image.Image:
+    """The barrel unrolled: u runs along the drum from the front head (5) to the back one (16), v round it. Hide turned
+    over both ends and pegged down, red staves between, a rope lashing the barrel to its cradle."""
+    rng = random.Random("watch_drum")
+
+    def tone(x: int, y: int) -> RGBA:
+        if x in (6, 14):
+            return HIDE["p" if y % 2 else "n"]
+        if x < 7 or x > 14:
+            return HIDE["i" if rng.random() < 0.7 else "j"]
+        if x in (10, 11):
+            return ROPE["b" if (x + y) % 2 else "c"]
+        return LACQUER["Q" if y % 3 == 1 else "r" if y % 3 == 2 else "R" if rng.random() < 0.8 else "q"]
+
+    return per_pixel(tone)
+
+
+DRUM_HEAD = (
+    "...pnnp...",
+    ".pnhhhhnp.",
+    ".nhhiiihn.",
+    "phhijjiihp",
+    "nhiijnjiin",
+    "nhijnnjiin",
+    "phiijjiihp",
+    ".nhiiiihn.",
+    ".pnhiihnp.",
+    "...pnnp...",
+)
+DISH = ("CCcC", "Cssc", "CsSC", "cCCC")
+
+
+def watch_drum_head() -> Image.Image:
+    """3,2 10x10 the head, pegged round the rim and worn where it is beaten; 0,0 1x8 the stick of incense, 0,10 its tip
+    out and 0,11 alight; 1,0 1x6 the beater's handle, 1,8 2x2 its knob; 0,12 12x4 the cradle; 12,12 4x4 the dish with its ash."""
+    small = pal(t=(112, 58, 48), T=(92, 44, 38), g=(150, 144, 136), o=(255, 178, 84), C=(168, 92, 60), c=(140, 72, 46), s=(190, 184, 174), S=(160, 154, 146))
+    img = planks(OLD_OAK, 4, "watch_drum_head")
+    stamp(img, HIDE, DRUM_HEAD, 3, 2)
+    stamp(img, small, tuple("tTttTtTt"), 0, 0)
+    stamp(img, small, ("g", "o"), 0, 10)
+    stamp(img, OAK, tuple("abaabc"), 1, 0)
+    stamp(img, HIDE, ("ij", "jn"), 1, 8)
+    stamp(img, small, DISH, 12, 12)
+    return img
+
+
 CURB = pal(_1=(176, 172, 162), _2=(146, 142, 133), _3=(120, 116, 108), _4=(92, 88, 81), j=(62, 58, 52), m=(104, 128, 62), M=(76, 98, 48))
 
 
@@ -1187,6 +1237,8 @@ def build_settler_blocks() -> dict[str, Image.Image]:
         "school_sign": sign_board("school_sign", WRITING_BOARD),
         "well_curb": well_curb(),
         "watchman_clock": watchman_clock(),
+        "watch_drum": watch_drum(),
+        "watch_drum_head": watch_drum_head(),
     }
 
 

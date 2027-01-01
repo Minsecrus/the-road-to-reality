@@ -90,6 +90,40 @@ split_states('watchman_clock', 'running', {'false': '', 'true': '_running'})
 block_item('watchman_clock')
 drops_self('watchman_clock')
 
+# ---- night-watch drum: a barrel drum lying on a low cradle, its head to the front; before it a beater and a dish with a stick of incense
+def round_lying(x0, y0, size, z0, z1):
+    """One length of the barrel: an octagon in front view, its staves along z. At the end of the drum it shows the hide."""
+    boxes = []
+    for low, high, inset in [(0, 1, 3), (1, 3, 1), (3, size - 3, 0), (size - 3, size - 1, 1), (size - 1, size, 3)]:
+        a, b = [x0 + inset, y0 + low, z0], [x0 + size - inset, y0 + high, z1]
+        side, top = (16 - b[1], 16 - a[1]), (16 - b[0], 16 - a[0])
+        uv = {'west': [z0, side[0], z1, side[1]], 'east': [z1, side[0], z0, side[1]], 'up': [z0, top[0], z1, top[1]], 'down': [z1, top[0], z0, top[1]],
+              'north': None if z0 == 5 else [7, side[0], 8, side[1]], 'south': None if z1 == 16 else [7, side[0], 8, side[1]]}
+        boxes.append(cuboid(a, b, {'all': 'hull', **({'north': 'head'} if z0 == 5 else {}), **({'south': 'head'} if z1 == 16 else {})}, uv=uv, turn={'end': 90}))
+    return boxes
+
+
+def drum(lit):
+    wood, clay = {'all': [0, 12, 12, 14], 'end': [0, 13, 12, 15]}, {'side': [12, 12, 16, 13], 'end': [12, 12, 16, 16]}
+    tip = cuboid([11.6, 8, 2.1], [12.4, 8.8, 2.9], 'head', uv={'all': [0, 10 + lit, 1, 11 + lit]}, shade=not lit)
+    if lit:
+        for face in tip['faces'].values():
+            face['neoforge_data'] = {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}
+    return [*round_lying(3, 4, 10, 5, 7), *round_lying(2, 3, 12, 7, 14), *round_lying(3, 4, 10, 14, 16),
+            *[cuboid([1, 0, z], [15, 3, z + 2], 'head', uv=wood) for z in (7.5, 11.5)],
+            *[cuboid([x, 3, z], [x + 2, 7, z + 2], 'head', uv={'all': [0, 12, 4, 14], 'end': [0, 14, 2, 16]}, turn={'side': 90}) for x in (1, 13) for z in (7.5, 11.5)],
+            cuboid([10, 0, 0.5], [14, 1.5, 4.5], 'head', uv=clay), cuboid([11.7, 1.5, 2.2], [12.3, 8, 2.8], 'head', uv={'all': [0, 0, 1, 8]}), tip,
+            cuboid([3, 0, 2], [9, 1, 3], 'head', uv={'all': [1, 0, 2, 6]}, turn={'north': 90, 'south': 90, 'end': 90}),
+            cuboid([1.5, 0, 1.5], [3.5, 1.5, 3.5], 'head', uv={'all': [1, 8, 3, 10]})]
+
+
+for name, lit in [('watch_drum', 0), ('watch_drum_running', 1)]:
+    block_model(name, drum(lit), {'hull': 'watch_drum', 'head': 'watch_drum_head'})
+facing_state('watch_drum')
+split_states('watch_drum', 'running', {'false': '', 'true': '_running'})
+block_item('watch_drum')
+drops_self('watch_drum')
+
 # ---- well head: a low stone curb around an open shaft, two posts and a windlass bar over it
 block_model('well', [*ring(0, 0, 16, 16, 0, 12, 3, side='curb', inner='curb', top='curb', bottom='curb'),
                      cuboid([0, 12, 7], [2, 16, 9], 'post'), cuboid([14, 12, 7], [16, 16, 9], 'post')],
@@ -120,6 +154,8 @@ shapeless('infirmary_sign', ['work_tag', '#minecraft:planks', 'cloth'])
 shapeless('school_sign', ['work_tag', '#minecraft:planks', MC + 'charcoal'])
 shapeless('watchman_clock', ['work_tag', '#minecraft:planks', '#minecraft:planks', 'brass_fitting', 'brass_fitting', 'oil_lamp'])
 unlock('watchman_clock', 'brass_fitting')
+shapeless('watch_drum', ['work_tag', '#minecraft:logs', MC + 'leather', MC + 'leather', 'rope', MC + 'stick'])
+unlock('watch_drum', MC + 'leather')
 shapeless('ashlar', ['squared_stone', 'squared_stone', 'lime_mortar'], count=2)
 shapeless('packed_earth_road', [MC + 'dirt', MC + 'dirt', MC + 'dirt', MC + 'clay_ball'], count=4)
 shapeless('gravel_road', [MC + 'gravel', MC + 'gravel', 'loose_stone', MC + 'clay_ball'], count=4)
@@ -156,7 +192,7 @@ tag('item', 'settler/potter_ware', [MC + 'clay_ball', 'trtr:raw_crucible', 'trtr
     + [f'trtr:raw_{kind}_mold' for kind in ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']])
 tag('block', 'settler/gatherable', ['trtr:loose_stone', MC + 'clay'])
 tag('block', 'settler/fibre_plants', [MC + 'short_grass', MC + 'tall_grass', MC + 'fern', MC + 'large_fern'])
-tag('block', 'mineable/axe', [f'trtr:{name}' for name in FLAGS + ['market_stall', 'mooring_post', 'infirmary_sign', 'school_sign', 'watchman_clock']],
+tag('block', 'mineable/axe', [f'trtr:{name}' for name in FLAGS + ['market_stall', 'mooring_post', 'infirmary_sign', 'school_sign', 'watchman_clock', 'watch_drum']],
     namespace='minecraft')
 tag('block', 'mineable/pickaxe', ['trtr:ashlar', 'trtr:stone_slab_road', 'trtr:well'], namespace='minecraft')
 tag('block', 'mineable/shovel', ['trtr:packed_earth_road', 'trtr:gravel_road'], namespace='minecraft')
@@ -414,18 +450,19 @@ translations.update({
     'menu.trtr.trade.closed': ('集市还没开张（要 30 人）', 'The market opens at 30 people'),
     'menu.trtr.trade.price': ('每件 %s', '%s each'),
     'menu.trtr.trade.page_hint': ('翻页，滚轮也行', 'Turn the page; the wheel does it too'),
-    'gamerule.trtrWatchRadius': ('值班钟管多大一片', 'How far a watch reaches'),
-    'gamerule.trtrWatchRadius.description': ('有人值班时，钟所在的区块四周各这么多个区块照常运转，哪怕没有玩家在旁边。9 是 19×19 个区块；0 关掉值班',
-                                             'While a watchman is on duty this many chunks on every side of his clock keep running with nobody near. 9 makes 19x19 chunks; 0 switches watches off'),
+    'gamerule.trtrWatchRadius': ('值班最远管多大一片', 'How far a watch may reach'),
+    'gamerule.trtrWatchRadius.description': ('有人值班时，值班钟四周各这么多个区块照常运转，哪怕没有玩家在旁边。9 是 19×19 个区块。调大，值班钟管得更远，更鼓不变；调小，值班钟管得近些，小到比更鼓还近时更鼓也跟着缩小；0 关掉值班',
+                                             'While a watchman is on duty this many chunks on every side of his clock keep running with nobody near. 9 makes 19x19 chunks. Turned up, a clock reaches further and a night-watch drum stays as it is; turned down, a clock reaches less far, and so does a drum once the number is smaller than its own reach. 0 switches watches off'),
     'tooltip.trtr.watchman_clock': ('放在厂里，派两个居民来，日夜各一班：你走远了，周围一大片照常运转。空手右键看谁在值、管到哪里',
                                     'Set it down in the works and post two settlers to it, one for the day and one for the night: a wide square round it keeps running while you are away. Use it empty-handed to see who is on duty and how far it reaches'),
+    'tooltip.trtr.watch_drum': ('放在作坊里，派两个居民来，日夜各一班：你走远了，周围一片照常运转。管得没有值班钟远。空手右键看谁在值、管到哪里',
+                                'Set it down by the workshops and post two settlers to it, one for the day and one for the night: a square round it keeps running while you are away. It reaches less far than a watchman\'s clock. Use it empty-handed to see who is on duty and how far it reaches'),
     'message.trtr.watch_on': ('%s 在 %s, %s 值班，到 %s。周围 %s×%s 格照常运转', '%s is on watch at %s, %s until %s. The %s×%s blocks round it keep running'),
-    'message.trtr.watch_ended': ('%s, %s 的值班断了，那一片停了工：%s', 'The watch at %s, %s has ended and the works there stopped: %s'),
-    'message.trtr.watch_line': ('%s, %s 的值班钟：%s 在值，到 %s', 'Watch at %s, %s: %s is on duty until %s'),
-    'message.trtr.watch_line.changing': ('%s, %s 的值班钟：正在换班', 'Watch at %s, %s: changing over'),
-    'message.trtr.watch_line.stopped': ('%s, %s 的值班钟：没有人在值。%s', 'Watch at %s, %s: nobody on duty. %s'),
-    'message.trtr.watch_empty': ('这口钟还没有人值。拿工牌右键一位居民，再右键钟；日夜各一班，要两个人',
-                                 'Nobody is posted here. Use a work tag on a settler, then on the clock; day and night need one person each'),
+    'message.trtr.watch_line': ('%s, %s 的%s：%s 在值，到 %s', 'Watch at %s, %s (%s): %s is on duty until %s'),
+    'message.trtr.watch_line.changing': ('%s, %s 的%s：正在换班', 'Watch at %s, %s (%s): changing over'),
+    'message.trtr.watch_line.stopped': ('%s, %s 的%s：没有人在值。%s', 'Watch at %s, %s (%s): nobody on duty. %s'),
+    'message.trtr.watch_empty': ('这里还没有人值班。拿工牌右键一位居民，再右键这里；日夜各一班，要两个人',
+                                 'Nobody is posted here. Use a work tag on a settler, then on this block; day and night need one person each'),
     'message.trtr.watch_square': ('它管周围 %s×%s 格：x 从 %s 到 %s，z 从 %s 到 %s', 'It covers the %s×%s blocks round it: x from %s to %s, z from %s to %s'),
     'message.trtr.watch_rule': ('游戏规则 trtrWatchRadius 是 0，这里不设值班', 'The game rule trtrWatchRadius is 0: no watches here'),
     'message.trtr.settler_on_watch': ('%s；正在值班，到 %s', '%s; on watch until %s'),
@@ -434,11 +471,11 @@ translations.update({
     'watch_stop.trtr.food': ('仓库里没有吃的，%s 饿着肚子', 'the store has no food and %s goes hungry'),
     'watch_stop.trtr.pay': ('仓库里没有钱币，%s 没领到工钱', 'the store has no coins and %s was not paid'),
     'watch_stop.trtr.bed': ('%s 没有带顶的床', '%s has no bed under a roof'),
-    'watch_stop.trtr.bunk': ('聚落不全在这口钟管的那一片里，%s 回不去，钟旁边 %s 格以内又没有给他的带顶的床',
-                             'the settlement is not wholly inside the square, so %s cannot go home, and there is no roofed bed for him within %s blocks of the clock'),
+    'watch_stop.trtr.bunk': ('聚落不全在%3$s管的那一片里，%1$s 回不去，离它 %2$s 格以内又没有给他的带顶的床',
+                             'the settlement is not wholly inside the square, so %1$s cannot go home, and there is no roofed bed for him within %2$s blocks of the %3$s'),
     'watch_stop.trtr.sick': ('%s 的伤病还没养好', '%s is ill or hurt'),
     'watch_stop.trtr.gone': ('值班的人不在了', 'the watchman is gone'),
-    'watch_stop.trtr.clock': ('%s 三个小时没去打钟：走不到钟前，或者那里的空气坏了', '%s has not struck the clock for three hours: he cannot reach it, or the air there is foul'),
+    'watch_stop.trtr.clock': ('%1$s 三个小时没去敲%3$s：走不到跟前，或者那里的空气坏了', '%1$s has not struck the %3$s for three hours: he cannot reach it, or the air there is foul'),
     'message.trtr.list_comma': ('、', ', '),
     'message.trtr.market_wants': ('居民还想买，集市上没有：%s', 'People would also buy, but the market has none: %s'),
     'want.trtr.food': ('好吃的（奶酪、果酱、熟肉、蜂蜜）', 'good food (cheese, preserves, cooked meat, honey)'),
@@ -483,6 +520,7 @@ translations.update({
     'block.trtr.infirmary_sign': ('医馆牌', 'Infirmary Sign'),
     'block.trtr.school_sign': ('学堂牌', 'School Sign'),
     'block.trtr.watchman_clock': ('值班钟', "Watchman's Clock"),
+    'block.trtr.watch_drum': ('更鼓', 'Night-Watch Drum'),
     'tooltip.trtr.blueprint.blank': ('空白。右键方块的一面标出墙的一端，再标另一端', 'Blank. Use on a block face to mark one end of a wall, then the other'),
     'tooltip.trtr.blueprint.half': ('只标了一端', 'One end marked'),
     'tooltip.trtr.blueprint': ('一道墙：长 %s，高 %s。右键石匠交给他', 'A wall %s long and %s high. Use on a mason to hand it over'),
@@ -502,8 +540,12 @@ translations.update({
     'message.trtr.route_marked': ('这面旗记下了，把手里这面插到路线的另一头', 'Marked: plant the flag in your hand at the other end of the route'),
     'message.trtr.route_linked': ('路线连好了，全长 %s 格', 'Route linked, %s blocks long'),
     'message.trtr.route_end_gone': ('路线的另一头不见了', 'The other end of the route is gone'),
-    'message.trtr.route_too_long': ('路线最长 %s 格', 'A route may be at most %s blocks long'),
-    'message.trtr.route_not_yours': ('两头都不在你管得了的聚落里', 'Neither end lies in a settlement you manage'),
+    'message.trtr.route_not_yours': ('有一头在别人的聚落里，或者你名下没有聚落', 'One end lies in a settlement you do not manage, or you manage none'),
+    'message.trtr.storage_home': ('%s, %s 的聚落的公共仓库', 'The store of the settlement at %s, %s'),
+    'message.trtr.storage_site': ('工地仓库，归 %s, %s 的聚落', 'A site store of the settlement at %s, %s'),
+    'message.trtr.storage_nobody': ('这面旗不归哪个聚落：你名下没有聚落', 'This flag belongs to no settlement: you manage none'),
+    'message.trtr.carter_no_parking': ('%s 的车到了那头没地方停：路线旗旁边留一块平地', '%s has nowhere to put the cart at the other end: leave level ground beside the route flag'),
+    'message.trtr.carter_no_fuel': ('%s 的车油不够走完这一趟', '%s has not enough fuel in the lorry for the trip'),
     'message.trtr.well_dry': ('井口下面 %s 格内没有见到水', 'No water within %s blocks below the well head'),
     'message.trtr.well_water': ('井深 %s 格，有水', 'Water at %s blocks'),
     'tooltip.trtr.work_order': ('产品：%s。对空右键换一种；右键居民交给他', 'Product: %s. Use in the air to change it; use on a settler to hand it over'),
@@ -521,7 +563,7 @@ translations.update({
     'block.trtr.market_stall': ('集市摊位', 'Market Stall'),
     'tooltip.trtr.work_tag': ('右键居民，再右键工位（旗、陶窑、坩埚炉）', 'Use on a settler, then on a workstation'),
     'tooltip.trtr.work_tag.bound': ('已写上一位居民，右键工位指派', 'Holds a settler: use on a workstation'),
-    'tooltip.trtr.storage_flag': ('周围 4 格内的容器成为公共仓库', 'Containers within 4 blocks become the communal store'),
+    'tooltip.trtr.storage_flag': ('周围 4 格内的容器成为公共仓库；插在聚落外面，就是一处工地仓库，在那里干活的人从这里取料、交货。空手右键看它归谁', 'Containers within 4 blocks become the communal store. Outside the settlement it makes a site store: whoever works there fetches from it and hands in to it. Use it empty-handed to see whose it is'),
     'tooltip.trtr.heap_flag': ('柴堆码在旗面朝的方向第二格', 'The heap is built two blocks in front of the flag'),
     'tooltip.trtr.charge_sheet.blank': ('空白。手持它右键一台设备（坩埚炉要熄火、空着）开始记录，做完一批再右键一次',
                                         'Blank. Use on a device (a crucible furnace must be cold and empty) to start recording'),
@@ -583,8 +625,8 @@ translations.update({
                                'Miner\'s station: set it at the drift mouth; he drives 3 wide, 2 high and 16 long the way it faces. Empty hand: level, sink or raise (a 6-block shaft; needs ladders). He will not go into bad air'),
     'tooltip.trtr.quarry_flag': ('石匠工位：周围 3 格内劈石头、修方石，照图纸砌墙；锤、楔、凿子从仓库拿',
                                  'Mason\'s station: splits rock within 3 blocks, dresses it, and builds walls from a blueprint; hammer, wedges and chisels come from the store'),
-    'tooltip.trtr.route_flag': ('拿着它右键已插好的一面路线旗记下那头，再插到别处连成路线；陆路至多 48 格，水路 256 格。旗边 9 格内停一辆套好牛的牛车，码头泊一条驳船，他们就用它运',
-                                'Use it on a placed route flag to remember that end, then plant it elsewhere; 48 blocks by land, 256 by water. '
+    'tooltip.trtr.route_flag': ('拿着它右键已插好的一面路线旗记下那头，再插到别处连成路线，多远都行。旗边 9 格内停一辆套好牛的牛车，码头泊一条驳船，他们就用它运',
+                                'Use it on a placed route flag to remember that end, then plant it elsewhere, as far off as you like. '
                                 'Leave a hitched ox cart, or at a dock a barge, within 9 blocks and they haul with it'),
     'tooltip.trtr.mooring_post': ('放在水边 2 格内算码头：路线旗走水路，行商的运费更低；也能拴船', 'Within two blocks of water it is a dock: route flags go by water and traders charge less freight. Boats can be made fast to it'),
     'tooltip.trtr.market_stall': ('拿着东西右键看本地价，空手右键交易，潜行空手看聚落；人口 30 起居民来这里买日用品',

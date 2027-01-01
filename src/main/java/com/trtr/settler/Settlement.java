@@ -1,7 +1,10 @@
 package com.trtr.settler;
 
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -12,7 +15,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 一个聚落（docs/021 三、五、六）：以营火广场的篝火为中心，有建立者和授权名单、居民名册、
@@ -59,9 +65,9 @@ public final class Settlement {
     private long surveyTime = Long.MIN_VALUE;
     /** 上一次说井水不好是哪一天（不存档）。 */
     long waterWarnedDay = Long.MIN_VALUE / 2;
-    /** 补算许多天时仓库的容器只找一遍；平时为 null（不存档）。 */
-    @org.jetbrains.annotations.Nullable
-    java.util.List<net.neoforged.neoforge.items.IItemHandler> openStore;
+    /** {@link #openStore} 打开着的公共仓库；平时为 null（不存档）。 */
+    @Nullable
+    private Store open;
     private Runnable dirty = () -> { };
 
     /**
@@ -224,8 +230,8 @@ public final class Settlement {
         return null;
     }
 
-    Watch addWatch(BlockPos post) {
-        Watch watch = new Watch(post);
+    Watch addWatch(BlockPos post, Watch.Kind kind) {
+        Watch watch = new Watch(post, kind);
         watches.add(watch);
         setDirty();
         return watch;
@@ -379,6 +385,66 @@ public final class Settlement {
         if (storageFlags.remove(flag)) setDirty();
     }
 
+    // ---- 仓库
+
+    /** 公共仓库：口粮、盐、工钱、集市、价格……凡是整个聚落的账都只看它。 */
+    public Store store(ServerLevel level) {
+        return open != null ? open : new Store(level, this, null, new HashSet<>());
+    }
+
+    /** flag 那面旗所在的那处仓库。 */
+    Store store(ServerLevel level, @Nullable BlockPos flag) {
+        return flag == null || contains(flag) ? store(level) : new Store(level, this, flag, new HashSet<>());
+    }
+
+    /** 从 from 走得到的仓库，离 station 近的在前。两面旗都够得着的容器只算在前一处。 */
+    List<Store> stores(ServerLevel level, BlockPos station, BlockPos from) {
+        List<BlockPos> flags = storageFlags.stream().filter(flag -> Awake.joined(level, from, flag))
+                .sorted(Comparator.comparingDouble(flag -> flag.distSqr(station))).toList();
+        // All the flags at home are one store: it stands where the first of them stands in the list, and he walks to the one nearest to him.
+        BlockPos first = flags.stream().filter(this::contains).findFirst().orElse(null);
+        BlockPos nearest = flags.stream().filter(this::contains).min(Comparator.comparingDouble(flag -> flag.distSqr(from))).orElse(null);
+        Set<BlockPos> seen = new HashSet<>();
+        return flags.stream().filter(flag -> flag.equals(first) || !contains(flag)).map(flag -> new Store(level, this, flag.equals(first) ? nearest : flag, seen)).toList();
+    }
+
+    List<BlockPos> homeFlags() {
+        return storageFlags.stream().filter(this::contains).toList();
+    }
+
+    interface OpenStore extends AutoCloseable {
+        @Override
+        void close();
+    }
+
+    /** 一连算许多天，公共仓库的箱子只找一遍：关上以前 {@link #store} 给的都是这一个。 */
+    OpenStore openStore(ServerLevel level) {
+        open = store(level);
+        return () -> open = null;
+    }
+
+    /** 公共仓库的余粮，按人·日。 */
+    public double rationDays(ServerLevel level) {
+        return SettlerRules.rationDays(foodBuffer + store(level).stacks().mapToInt(stack -> Store.nutrition(stack) * stack.getCount()).sum());
+    }
+
+    /** 公共仓库里有几种食物。 */
+    int foodKinds(ServerLevel level) {
+        return (int) store(level).stacks().filter(stack -> Store.nutrition(stack) > 0).map(ItemStack::getItem).distinct().count();
+    }
+
+    /** 吃掉一份口粮：一件一件取食物，凑够 {@link SettlerRules#RATION_NUTRITION} 点，多出的留给下一份。 */
+    boolean eatRation(ServerLevel level) {
+        setDirty();
+        while (foodBuffer < SettlerRules.RATION_NUTRITION) {
+            List<ItemStack> food = store(level).take(stack -> Store.nutrition(stack) > 0, 1);
+            if (food.isEmpty()) return false;
+            foodBuffer += Store.nutrition(food.getFirst());
+        }
+        foodBuffer -= SettlerRules.RATION_NUTRITION;
+        return true;
+    }
+
     /** 把两面路线旗连成一条路线（各自原来的线先断开）。 */
     public void link(BlockPos a, BlockPos b) {
         unlink(a);
@@ -484,15 +550,6 @@ public final class Settlement {
         consumption.replaceAll((item, amount) -> amount * CONSUMPTION_DECAY);
         consumption.values().removeIf(amount -> amount < 0.01);
         moralePenalty = Math.max(0, moralePenalty - SettlerRules.PENALTY_RECOVERY_PER_DAY);
-        setDirty();
-    }
-
-    int foodBuffer() {
-        return foodBuffer;
-    }
-
-    void setFoodBuffer(int nutrition) {
-        foodBuffer = nutrition;
         setDirty();
     }
 

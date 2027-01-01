@@ -406,15 +406,38 @@ public class ElectricGameTests {
         helper.setBlock(keyPos.below(), Blocks.AIR);
         helper.assertTrue(!sounder.isReceiving() && sounder.signal() == 0, "Key up: the signal ends");
 
+        // A float switch or a monitor beside the stone under the key does not press it; one redstone dust between them does (the guide says so).
+        BlockPos stone = keyPos.below();
+        BlockState wet = com.trtr.fluid.FluidModule.FLOAT_SWITCH.get().defaultBlockState().setValue(com.trtr.fluid.SensorBlock.POWER, 7);
+        for (int z = 1; z <= 2; z++) helper.setBlock(stone.offset(0, -1, z), Blocks.STONE);
+        helper.setBlock(stone, Blocks.STONE);
+        helper.setBlock(stone.south(), wet);
+        settle(helper, keyPos);
+        helper.assertTrue(!sounder.isReceiving(), "A switch does not power the stone it stands beside");
+        helper.setBlock(stone.south(2), wet);
+        helper.setBlock(stone.south(), Blocks.REDSTONE_WIRE);
+        settle(helper, keyPos);
+        helper.assertTrue(sounder.isReceiving(), "Dust pointing at the stone does");
+        for (int z = 0; z <= 2; z++) helper.setBlock(stone.south(z), Blocks.AIR);
+        settle(helper, keyPos);
+        helper.assertTrue(!sounder.isReceiving(), "Key up again");
+
         // It works both ways, by hand too.
         sounder.setKey(true);
         helper.assertTrue(key.isReceiving() && !sounder.isReceiving(), "The other end can send as well");
         sounder.setKey(false);
-        // Cut the line.
-        helper.setBlock(new BlockPos(4, 2, 1), Blocks.AIR);
+        // Cut the line while the chunk of the sounder is away: the redstone beside it is still as it was saved.
+        BlockPos dust = sounderPos.north();
+        helper.setBlock(dust.below(), Blocks.STONE);
+        helper.setBlock(dust, Blocks.REDSTONE_WIRE);
         key.setKey(true);
+        helper.assertTrue(helper.getBlockState(dust).getValue(net.minecraft.world.level.block.RedStoneWireBlock.POWER) == 15, "The key is held down");
+        var saved = sounder.saveWithFullMetadata(helper.getLevel().registryAccess());
+        helper.getLevel().removeBlockEntity(far);
+        helper.getLevel().setBlockEntity(net.minecraft.world.level.block.entity.BlockEntity.loadStatic(far, helper.getLevel().getBlockState(far), saved, helper.getLevel().registryAccess()));
+        helper.setBlock(new BlockPos(4, 2, 1), Blocks.AIR);
         settle(helper, sounderPos);
-        helper.assertTrue(!sounder.isReceiving(), "A cut wire carries nothing");
+        helper.assertTrue(helper.getBlockState(dust).getValue(net.minecraft.world.level.block.RedStoneWireBlock.POWER) == 0, "A cut wire carries nothing, and the redstone hears of it");
         helper.succeed();
     }
 }

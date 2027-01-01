@@ -39,6 +39,8 @@ public class ApplianceBlockEntity extends ElectricBlockEntity implements Electri
 
     private boolean keyDown;
     private boolean receiving;
+    /** 读档以后有没有跟四周说过一次：旁边的红石线还是存档时的样子，线可能早断了。不存档。 */
+    private boolean told;
     private boolean powered;
     /** 碳丝灯用掉的寿命，0～1。 */
     private double worn;
@@ -128,13 +130,13 @@ public class ApplianceBlockEntity extends ElectricBlockEntity implements Electri
     @Override
     public void receive(boolean signal) {
         signal = signal && powered && kind() == Kind.TELEGRAPH;
-        if (receiving == signal) return;
+        if (told && receiving == signal || level == null) return;
+        boolean changed = receiving != signal;
+        told = true;
         receiving = signal;
         setChanged();
-        if (level != null) {
-            level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
-            if (signal) level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.6F, 2.0F);
-        }
+        level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+        if (signal && changed) level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.6F, 2.0F);
     }
 
     @Override

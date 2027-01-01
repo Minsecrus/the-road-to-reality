@@ -28,7 +28,7 @@ final class FinalRigs {
     }
 
     /** Redstone dust, laid first and joined up afterwards, the way it joins when a player lays it. */
-    private static void dust(Rig rig, int[][] cells) {
+    static void dust(Rig rig, int[][] cells) {
         for (int[] c : cells) rig.set(c[0], c[1], c[2], "minecraft:redstone_wire");
         for (int[] c : cells) {
             var pos = rig.p(c[0], c[1], c[2]);

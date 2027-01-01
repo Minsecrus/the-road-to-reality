@@ -124,16 +124,8 @@ public final class ShowcaseHeadless {
         Showcase.statuses(level).forEach(line -> lines.add("STATUS " + line));
         for (var settlement : com.trtr.settler.SettlementData.get(level).all()) {
             java.util.Map<String, Integer> store = new java.util.TreeMap<>();
-            for (BlockPos flag : settlement.storageFlags()) {
-                for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
-                    if (level.getBlockEntity(flag.relative(side)) instanceof net.minecraft.world.Container chest) {
-                        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-                            var stack = chest.getItem(slot);
-                            if (!stack.isEmpty()) store.merge(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), stack.getCount(), Integer::sum);
-                        }
-                    }
-                }
-            }
+            settlement.store(level).stacks().forEach(stack -> store.merge(
+                    net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), stack.getCount(), Integer::sum));
             lines.add("SETTLEMENT at " + settlement.center().toShortString() + ": population " + settlement.population() + ", store " + store);
         }
         for (var settler : level.getEntitiesOfClass(com.trtr.settler.SettlerEntity.class, Showcase.bounds(ShowcaseData.get(level).origin()))) {

@@ -7,6 +7,8 @@ import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
+import com.trtr.electric.ApplianceBlockEntity;
+import com.trtr.electric.BatteryBlockEntity;
 import com.trtr.electric.TransformerCoilBlockEntity;
 import com.trtr.grid.GridModule;
 import com.trtr.grid.LineData;
@@ -14,7 +16,7 @@ import com.trtr.grid.LineSpan;
 import com.trtr.grid.OilBreakerBlockEntity;
 import net.minecraft.world.item.ItemStack;
 
-/** Overhead lines in the hall of alternating current: one that carries power from a turbine to its lamps, one that lies on the ground. */
+/** Overhead lines in the hall of alternating current: one that carries power from a turbine to its lamps, one that lies on the ground, one that rings when it breaks. */
 final class PowerLineRigs {
     private static final Mixture COPPER = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, Compositions.INGOT_MOL);
 
@@ -98,6 +100,40 @@ final class PowerLineRigs {
             data.fall(spans.getFirst(), LineSpan.Down.ICE);
             rig.supply(coils(2));
             rig.supply("minecraft:stick", 1);
+        });
+        add(Hall.GRID, "line_alarm", 24, 7, rig -> {
+            // The far telegraph on the right holds its key down; while the near one hears it the torch stays out. Where one can walk
+            // the current runs in cable: bare wire would shock. The battery alone would last five hours, so a wheel and a dynamo top it up.
+            support(rig, 9, 2, 4, "utility_pole", "pole_crossarm", 1);
+            support(rig, 21, 2, 4, "utility_pole", "pole_crossarm", 1);
+            string(rig, coils(2), 9, 4, 2, 21, 4, 2);
+            rig.check(LineData.get(rig.stage.level).support(rig.p(9, 4, 2)).spans().size() == 1, "the span was not strung");
+            for (int y = 0; y <= 4; y++) rig.wire(8, y, 2, "insulated_cable");
+            for (int y = 1; y <= 4; y++) rig.wire(22, y, 2, "insulated_cable");
+            rig.set(22, 0, 2, "telegraph");
+            rig.<ApplianceBlockEntity>be(22, 0, 2).setKey(true);
+            rig.wire(7, 0, 2, "knife_switch[open=false]");
+            rig.set(6, 0, 2, "lead_acid_battery");
+            BatteryBlockEntity battery = rig.be(6, 0, 2);
+            battery.fill();
+            battery.setStoredJoules(battery.capacityJoules());
+            rig.wheel(6, 5, 2);
+            rig.set(6, 0, 4, "wooden_shaft[axis=z]");
+            rig.set(6, 0, 3, "dynamo[facing=south]");
+            rig.set(5, 0, 2, "telegraph");
+            rig.set(3, 0, 2, "minecraft:stone");
+            FinalRigs.dust(rig, new int[][] {{4, 0, 2}});
+            rig.set(2, 0, 2, "minecraft:redstone_wall_torch[facing=west]");
+            rig.set(1, 0, 2, "minecraft:bell");
+            rig.supply("telegraph", 2);
+            rig.supply("knife_switch", 1);
+            rig.supply("minecraft:redstone", 4);
+            rig.supply("minecraft:redstone_torch", 1);
+            rig.supply("minecraft:bell", 1);
+            rig.supply("utility_pole", 8);
+            rig.supply("pole_crossarm", 2);
+            rig.supply("porcelain_insulator", 4);
+            rig.supply(coils(2));
         });
     }
 

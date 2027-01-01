@@ -4,6 +4,7 @@ import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,7 +12,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -23,12 +26,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 居民的寻路。比原版地面生物多三样：
+ * 居民的寻路。比原版地面生物多四样：
  *
  * <ul>
  * <li><b>会爬梯子</b>：竖井、天井里的梯子是一条路（原版的生物不把梯子当路）。</li>
  * <li><b>绕开机器</b>：锻炉、铁砧、木支柱这类不满一格的方块，原版寻路当成空地，人就顶在上面走不动；
  * 这里凡是高过一步的都当墙。</li>
+ * <li><b>不进停着的区块</b>：进去就站在那里动不了（{@link Awake}）。</li>
  * <li><b>走向一个实心方块就是走到它旁边</b>：原版会把目标换成它正上方的地面，井下的工人就往山顶上跑。</li>
  * </ul>
  */
@@ -60,6 +64,25 @@ final class SettlerNavigation extends GroundPathNavigation {
     }
 
     private static final class Evaluator extends WalkNodeEvaluator {
+        /** 上一格所在的区块，它在不在运转。一条路上大多数格子同在一个区块。 */
+        private long chunk = ChunkPos.INVALID_CHUNK_POS;
+        private boolean awake;
+
+        @Override
+        public void prepare(PathNavigationRegion region, Mob mob) {
+            super.prepare(region, mob);
+            chunk = ChunkPos.INVALID_CHUNK_POS;
+        }
+
+        private boolean awake(int x, int z) {
+            long at = ChunkPos.asLong(x >> 4, z >> 4);
+            if (at != chunk) {
+                chunk = at;
+                awake = !(mob.level() instanceof ServerLevel server) || Awake.at(server, new BlockPos(x, 0, z));
+            }
+            return awake;
+        }
+
         private boolean ladder(int x, int y, int z) {
             return currentContext.getBlockState(new BlockPos(x, y, z)).is(BlockTags.CLIMBABLE);
         }
@@ -90,6 +113,7 @@ final class SettlerNavigation extends GroundPathNavigation {
 
         @Override
         public PathType getPathType(PathfindingContext context, int x, int y, int z) {
+            if (!awake(x, z)) return PathType.BLOCKED;
             PathType type = super.getPathType(context, x, y, z);
             if (type != PathType.OPEN && type != PathType.WALKABLE) return type;
             BlockPos pos = new BlockPos(x, y, z);

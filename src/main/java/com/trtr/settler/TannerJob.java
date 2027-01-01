@@ -92,8 +92,7 @@ public final class TannerJob extends Profession {
     }
 
     private static boolean available(SettlerEntity worker, ServerLevel level, Predicate<ItemStack> filter, int count) {
-        Settlement settlement = worker.settlement();
-        return worker.carried(filter) + (settlement == null ? 0 : Store.count(level, settlement, filter)) >= count;
+        return available(worker, level, new Need(filter, count));
     }
 
     private static boolean waterNearby(ServerLevel level, BlockPos pit) {

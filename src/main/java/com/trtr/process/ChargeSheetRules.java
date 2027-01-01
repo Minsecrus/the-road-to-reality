@@ -18,7 +18,7 @@ public final class ChargeSheetRules {
         LIGHT,
         /** 开或合炉盖。 */
         LID,
-        /** 压一次风箱。 */
+        /** 压一次风箱；face 是它朝哪边吹，按设备正面朝北来说。 */
         PUMP,
         /** 浇铸；item 是范的形状（ingot、axe……或 coin）。 */
         CAST,

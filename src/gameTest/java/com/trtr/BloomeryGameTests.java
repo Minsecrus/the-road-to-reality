@@ -22,8 +22,14 @@ import com.trtr.geology.GeoOres;
 import com.trtr.lime.FurnaceCoreBlock;
 import com.trtr.lime.LimeModule;
 import com.trtr.process.BloomeryRules;
+import com.trtr.process.ChargeSheetRules;
 import com.trtr.process.Ores;
 import com.trtr.process.geo.OreType;
+import com.trtr.settler.ChargeSheet;
+import com.trtr.settler.ChargeSheets;
+import com.trtr.settler.SettlerEntity;
+import com.trtr.settler.SettlerModule;
+import com.trtr.settler.SmelterJob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -39,6 +45,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -207,6 +214,85 @@ public class BloomeryGameTests {
             atoms += entry.getKey().formula().atoms().getOrDefault(Element.FE, 0) * entry.getValue();
         }
         return atoms;
+    }
+
+    // ---- the hired smelter
+
+    /**
+     * 第二炉交给冶工：单子录得下隔着风口压的风箱，一只归一只；他在另一座朝向不同的炉子上照样一下不差。
+     */
+    @GameTest(template = "empty")
+    public static void theSmelterBlowsTheBloomeryThroughItsTuyeresAsRecorded(GameTestHelper helper) {
+        var level = helper.getLevel();
+        SettlerGameTests.civ(helper, 2);
+        SettlerGameTests.floor(helper, Blocks.DIRT);
+        FakePlayer owner = SettlerGameTests.player(helper, "bloomery-owner");
+        var settlement = SettlerGameTests.settlement(helper, owner);
+        BlockPos hearth = new BlockPos(5, 2, 5);
+        ItemStack ore = roastedOre(helper);
+
+        // The player's batch: a few layers, two bellows, the eastern one worked twice as often as the southern.
+        BloomeryBlockEntity furnace = shaft(helper, hearth, 3, mortared());
+        BlockPos tap = hearth.north();
+        for (Direction side : List.of(Direction.SOUTH, Direction.EAST)) {
+            tuyere(helper, hearth, side);
+            helper.setBlock(hearth.relative(side, 2), TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, side.getOpposite()));
+        }
+        helper.assertTrue(furnace.operable(), "A working bloomery: " + furnace.scan().failure());
+        ItemStack sheet = new ItemStack(SettlerModule.CHARGE_SHEET.get());
+        SettlerGameTests.click(helper, owner, tap, sheet, Direction.NORTH);
+        for (int i = 0; i < 2; i++) {
+            SettlerGameTests.click(helper, owner, tap, new ItemStack(Items.CHARCOAL), Direction.NORTH);
+            SettlerGameTests.click(helper, owner, tap, ore.copy(), Direction.NORTH);
+        }
+        SettlerGameTests.click(helper, owner, tap, new ItemStack(Items.TORCH), Direction.NORTH);
+        List<java.util.Map<Long, Integer>> blown = new ArrayList<>();
+        for (int second = 0; second < 90; second++) {
+            if (second >= 60 && second % 5 == 0) SettlerGameTests.click(helper, owner, hearth.east(2), ItemStack.EMPTY, Direction.UP);
+            if (second >= 60 && second % 10 == 0) SettlerGameTests.click(helper, owner, hearth.south(2), ItemStack.EMPTY, Direction.UP);
+            blown.add(java.util.Map.copyOf(furnace.shaft().blastTimers()));
+            furnace.stepSecond();
+            ChargeSheets.furnaceSecond(level, helper.absolutePos(tap));
+        }
+        SettlerGameTests.click(helper, owner, tap, sheet, Direction.NORTH);
+        ChargeSheet written = sheet.get(SettlerModule.SHEET.get());
+        helper.assertTrue(written != null && written.ops().stream().filter(op -> op.kind() == ChargeSheetRules.Kind.PUMP).count() == 9,
+                "Nine strokes of the bellows are on the sheet: " + written);
+        double heat = furnace.temperature();
+        int layers = furnace.shaft().layerCount();
+
+        // The same sheet on a furnace that faces east: its tuyeres stand a quarter turn further round.
+        for (BlockPos pos : BlockPos.betweenClosed(hearth.offset(-2, -1, -2), hearth.offset(2, 3, 2))) helper.setBlock(pos, Blocks.AIR);
+        SettlerGameTests.floor(helper, Blocks.DIRT);
+        shaft(helper, hearth, 3, mortared());
+        helper.setBlock(hearth.north(), mortared());
+        BlockPos station = hearth.east();
+        helper.setBlock(station, facing(BloomeryModule.TAP_HOLE.get().defaultBlockState(), Direction.EAST));
+        for (Direction side : List.of(Direction.WEST, Direction.SOUTH)) {
+            tuyere(helper, hearth, side);
+            helper.setBlock(hearth.relative(side, 2), TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, side.getOpposite()));
+        }
+        BloomeryBlockEntity second = helper.getBlockEntity(station);
+        helper.assertTrue(second.operable(), "The second bloomery works: " + second.scan().failure());
+        SettlerEntity smelter = SettlerGameTests.settler(helper, settlement);
+        helper.assertTrue(SettlerGameTests.assign(helper, owner, smelter, station) == null, "A smelter takes the tap hole for his post");
+        smelter.giveSheet(sheet.copy());
+        SettlerGameTests.stock(helper, new ItemStack(Items.CHARCOAL, 2), ore.copyWithCount(2), new ItemStack(Items.TORCH));
+        SettlerGameTests.work(helper, smelter);
+        helper.assertTrue(SmelterJob.running(smelter), "He has lit it");
+        java.util.Map<Long, Long> turned = java.util.Map.of(
+                helper.absolutePos(hearth.east()).asLong(), helper.absolutePos(hearth.south()).asLong(),
+                helper.absolutePos(hearth.south()).asLong(), helper.absolutePos(hearth.west()).asLong());
+        for (int i = 0; i < 90; i++) {
+            java.util.Map<Long, Integer> expected = new java.util.HashMap<>();
+            blown.get(i).forEach((at, left) -> expected.put(turned.get(at), left));
+            helper.assertTrue(expected.equals(second.shaft().blastTimers()), "Second " + i + ": " + second.shaft().blastTimers() + ", the player had " + expected);
+            second.stepSecond();
+            ChargeSheets.furnaceSecond(level, helper.absolutePos(station));
+        }
+        helper.assertTrue(second.shaft().layerCount() == layers && Math.abs(second.temperature() - heat) < 1e-6,
+                "The same fire and the same burden: " + second.temperature() + " / " + heat);
+        SettlerGameTests.finish(helper, settlement);
     }
 
     // ---- slag

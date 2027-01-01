@@ -19,13 +19,14 @@ public final class Clinic {
     public static int treat(ServerLevel level, SettlerEntity settler, boolean infirmary) {
         int left = settler.offWorkDays();
         Settlement settlement = settler.settlement();
-        if (!infirmary || left <= 0 || settlement == null || !Store.exists(level, settlement)) {
+        if (!infirmary || left <= 0 || settlement == null) {
             return 0;
         }
+        Store store = settlement.store(level);
         boolean penicillin = left >= MedicineRules.PENICILLIN_MIN_DAYS
-                && !Store.take(level, settlement, stack -> stack.is(PharmaModule.PENICILLIN.get()), 1).isEmpty();
+                && !store.take(stack -> stack.is(PharmaModule.PENICILLIN.get()), 1).isEmpty();
         boolean sulfanilamide = !penicillin
-                && !Store.take(level, settlement, stack -> stack.is(PharmaModule.SULFANILAMIDE.get()), 1).isEmpty();
+                && !store.take(stack -> stack.is(PharmaModule.SULFANILAMIDE.get()), 1).isEmpty();
         int after = MedicineRules.afterTreatment(left, sulfanilamide, penicillin);
         settler.setOffWorkDays(after);
         return left - after;

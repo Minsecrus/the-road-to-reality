@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 值班工（docs/021 值班）。工位是值班钟：当值的十二小时里他在钟附近走动，每小时去打一次钟，证明这里有人看着。
+ * 值班工（docs/021 值班）。工位是值班钟或更鼓：当值的十二小时里他在钟附近走动，每小时去打一次钟，证明这里有人看着。
  * 谁当值、什么时候换班由 {@link Watches} 管。看门打钟不用学，所以没有"带徒弟"的门槛。
  */
 final class WatchmanJob extends Profession {
@@ -16,7 +16,7 @@ final class WatchmanJob extends Profession {
 
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
-        return state.is(SettlerModule.WATCHMAN_CLOCK.get());
+        return state.getBlock() instanceof WatchBlock;
     }
 
     @Override
@@ -37,7 +37,7 @@ final class WatchmanJob extends Profession {
 
     @Override
     public Component objection(ServerLevel level, Settlement settlement, BlockPos station) {
-        if (Watches.radius(level) == 0) return Component.translatable("message.trtr.watch_rule");
+        if (Watches.forbidden(level)) return Component.translatable("message.trtr.watch_rule");
         for (Settlement other : SettlementData.get(level).all()) {
             if (other != settlement && other.watch(station) != null) return Component.translatable("message.trtr.station_not_yours");
         }
@@ -52,7 +52,7 @@ final class WatchmanJob extends Profession {
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         Settlement settlement = worker.settlement();
-        Watch watch = Watches.enrol(settlement, station, worker);
+        Watch watch = Watches.enrol(settlement, station, ((WatchBlock) level.getBlockState(station).getBlock()).kind(), worker);
         return Watches.due(watch, worker) ? new Task(station, 20, () -> Watches.strike(level, settlement, watch, worker)) : null;
     }
 

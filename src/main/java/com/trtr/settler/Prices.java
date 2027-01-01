@@ -165,7 +165,7 @@ public final class Prices {
 
     /** 稀缺系数：聚落仓库里这种物品的存量对近期日均消耗。 */
     public static double scarcity(ServerLevel level, Settlement settlement, ItemStack stack) {
-        return Economy.scarcity(Store.count(level, settlement, stack.getItem()), settlement.consumption(Store.id(stack)));
+        return Economy.scarcity(settlement.store(level).count(stack.getItem()), settlement.consumption(Store.id(stack)));
     }
 
     /** 本地价格 = 基准价值 × 稀缺系数。 */
