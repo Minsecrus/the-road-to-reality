@@ -4,6 +4,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import com.trtr.chem.Heat;
+import com.trtr.fluid.Atmosphere;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -95,7 +96,7 @@ public class CrystalPullerBlockEntity extends LabBlockEntity {
             return;
         }
         if (material == null) {
-            heat(Heat.AMBIENT_K);
+            heat(Atmosphere.ambientK(level, worldPosition));
             return;
         }
         heat(material.meltK + 10);

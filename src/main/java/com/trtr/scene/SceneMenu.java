@@ -105,7 +105,7 @@ public abstract class SceneMenu extends AbstractContainerMenu {
 
     /** 从机器上取下来的东西：先进随身，装不下进背上的包，再不行掉在脚边。 */
     protected static void give(ServerPlayer player, ItemStack stack) {
-        boolean here = !player.hasDisconnected() && player.containerMenu instanceof SceneMenu;
+        boolean here = player.isAlive() && !player.hasDisconnected() && player.containerMenu instanceof SceneMenu;
         if (here && !player.getInventory().add(stack)) ((SceneMenu) player.containerMenu).moveItemStackTo(stack, CARRIED, player.containerMenu.slots.size(), false);
         if (!stack.isEmpty()) KnappingMenu.give(player, stack);
     }

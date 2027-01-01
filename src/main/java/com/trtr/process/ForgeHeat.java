@@ -83,12 +83,9 @@ public final class ForgeHeat {
         return windows(carbonPercent).zone(temperatureK);
     }
 
-    /** 惰性求值（docs/023）：起始温度与经过的游戏刻 → 当前温度。 */
-    public static double cooled(double startK, long elapsedTicks) {
-        if (elapsedTicks <= 0 || startK <= Heat.AMBIENT_K) {
-            return Math.max(startK, Heat.AMBIENT_K);
-        }
-        return Heat.AMBIENT_K + (startK - Heat.AMBIENT_K) * Math.pow(1 - COOLING_PER_SECOND, elapsedTicks / 20.0);
+    /** 惰性求值（docs/023）：起始温度、周围的气温与经过的游戏刻 → 当前温度。 */
+    public static double cooled(double startK, double ambientK, long elapsedTicks) {
+        return ambientK + (startK - ambientK) * Math.pow(1 - COOLING_PER_SECOND, Math.max(0, elapsedTicks) / 20.0);
     }
 
     /** 工件在火里一秒后的温度：火更热则升温，火更冷则向火温冷却。 */

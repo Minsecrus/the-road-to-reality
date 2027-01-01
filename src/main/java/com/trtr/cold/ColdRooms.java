@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 
 import com.trtr.TRTR;
-import com.trtr.chem.Heat;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.process.Refrigeration;
 import net.minecraft.core.BlockPos;
@@ -48,11 +47,16 @@ public final class ColdRooms {
 
     /**
      * 一间库：空格、围护面里保温的比例、库里的容器。传热面积按外包络算（2(wh+wd+hd)），
-     * 所以库里摆的箱子、机器不会被当成额外的墙。
+     * 所以库里摆的箱子、机器不会被当成额外的墙。outside 是六面墙外各取一处，库外的气温在那里量。
      */
-    public record Room(Set<BlockPos> cells, double insulatedFaces, double plainFaces, List<BlockPos> containers) {
+    public record Room(Set<BlockPos> cells, double insulatedFaces, double plainFaces, List<BlockPos> containers, List<BlockPos> outside) {
         public int size() {
             return cells.size();
+        }
+
+        /** 库外的气温：六面的平均。埋在地下的那几面就是岩土的温度。 */
+        public double outsideK(Level level) {
+            return outside.stream().mapToDouble(pos -> Atmosphere.naturalK(level, pos)).average().orElseThrow();
         }
     }
 
@@ -130,52 +134,59 @@ public final class ColdRooms {
         double depth = maxZ - minZ + 1;
         double envelope = 2 * (width * height + width * depth + height * depth);
         double share = faces == 0 ? 0 : insulated / (double) faces;
-        return new Room(cells, envelope * share, envelope * (1 - share), containers);
+        // One block of wall, then the block behind it.
+        int x = (minX + maxX) / 2, y = (minY + maxY) / 2, z = (minZ + maxZ) / 2;
+        List<BlockPos> outside = List.of(new BlockPos(minX - 2, y, z), new BlockPos(maxX + 2, y, z), new BlockPos(x, minY - 2, z),
+                new BlockPos(x, maxY + 2, z), new BlockPos(x, y, minZ - 2), new BlockPos(x, y, maxZ + 2));
+        return new Room(cells, envelope * share, envelope * (1 - share), containers, outside);
     }
 
     /**
-     * pos 这个地方的温度：贴着的夹套盘管最冷，其次是它所在的冷库，都没有就是常温。
-     * 这是每台容器每秒都要问的一句，所以世界里一台盘管也没有时先走掉。
+     * pos 这个地方的温度：贴着开着的夹套盘管就是盘管那么冷，在冷库里就是库温，都没有就是当地的自然气温。
+     * 这是每台设备每秒都要问的一句，所以世界里一台盘管也没有时先走掉。
      */
     public static double ambientK(ServerLevel level, BlockPos pos) {
+        double here = temperatureK(level, pos);
         Set<BlockPos> coils = COILS.get(level.dimension());
         if (coils == null || coils.isEmpty()) {
-            return Heat.AMBIENT_K;
+            return here;
         }
-        double coldest = Heat.AMBIENT_K;
         for (Direction side : Direction.values()) {
             BlockPos next = pos.relative(side);
             if (level.isLoaded(next) && level.getBlockEntity(next) instanceof EvaporatorBlockEntity coil
                     && coil.fed() && coil.serves() == EvaporatorBlockEntity.Serves.JACKET) {
-                coldest = Math.min(coldest, coil.jacketK());
+                here = Math.min(here, coil.jacketK());
             }
         }
-        return Math.min(coldest, temperatureK(level, pos));
+        return here;
     }
 
-    /** pos 所在的冷库的库温；不在冷库里就是常温。 */
+    /** pos 所在的冷库的库温；不在冷库里就是当地的自然气温。 */
     public static double temperatureK(Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel server)) {
-            return Heat.AMBIENT_K;
-        }
-        double coldest = Heat.AMBIENT_K;
-        Set<BlockPos> coils = COILS.get(server.dimension());
-        if (coils == null) {
+        double room = roomK(level, pos);
+        return Double.isNaN(room) ? Atmosphere.naturalK(level, pos) : room;
+    }
+
+    /** pos 所在的冷库的库温，停了机的库也算；不在冷库里是 NaN。几台盘管管着同一间时取最冷的。 */
+    private static double roomK(Level level, BlockPos pos) {
+        Set<BlockPos> coils = level instanceof ServerLevel ? COILS.get(level.dimension()) : null;
+        double coldest = Double.NaN;
+        if (coils == null || coils.isEmpty()) {
             return coldest;
         }
         for (BlockPos coil : List.copyOf(coils)) {
-            if (!(server.getBlockEntity(coil) instanceof EvaporatorBlockEntity entity)) {
+            if (!(level.getBlockEntity(coil) instanceof EvaporatorBlockEntity entity)) {
                 coils.remove(coil); // the coil is gone or its chunk is out: forget it
-            } else if (entity.holds(pos)) {
-                coldest = Math.min(coldest, entity.roomK());
+            } else if (entity.holds(pos) && !(coldest <= entity.roomK())) {
+                coldest = entity.roomK();
             }
         }
         return coldest;
     }
 
-    /** 这个地方算不算在一间开着的冷库里（别的模块要"冷而洁净的地方"时问这个）。 */
+    /** 这个地方算不算在一间够冷的冷库里（别的模块要"冷而洁净的地方"时问这个）。雪地里不算。 */
     public static boolean coldStore(Level level, BlockPos pos) {
-        return temperatureK(level, pos) <= COLD_STORE_MAX_K;
+        return roomK(level, pos) <= COLD_STORE_MAX_K;
     }
 
     private ColdRooms() {}

@@ -7,6 +7,7 @@ import com.trtr.chem.Solution;
 import com.trtr.chem.SynthesisReactions;
 import com.trtr.chem.SynthesisSubstances;
 import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.process.Corrosion;
 import com.trtr.process.MaterialCompatibility;
@@ -111,7 +112,7 @@ public class LeadRetortBlockEntity extends SynthesisBlockEntity implements com.t
         }
         if (!solution.isEmpty()) {
             double fire = fireBelowK();
-            double temperature = Heat.step(solution.temperatureK(), Double.isNaN(fire) ? Heat.AMBIENT_K : Math.min(fire, CHARGE_MAX_K));
+            double temperature = Heat.step(solution.temperatureK(), Double.isNaN(fire) ? Atmosphere.liquorK(level, worldPosition) : Math.min(fire, CHARGE_MAX_K));
             solution = solution.atTemperature(temperature);
             double batch = Math.min(FLUORITE_MOL_PER_SECOND, Math.min(solids.amountOf(SynthesisSubstances.FLUORITE),
                     solution.solutes().amountOf(FluidSubstances.SULFURIC_ACID)));

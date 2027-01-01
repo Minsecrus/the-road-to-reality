@@ -96,7 +96,7 @@ public class RockBreakGameTests {
         helper.setBlock(gabbro, gabbroRock);
         helper.setBlock(fire, TRTRBlocks.FIREWOOD_STACK.get());
         FirewoodStackBlock.ignite(level, helper.absolutePos(fire), helper.getBlockState(fire));
-        helper.assertTrue(near(RockBreak.temperatureAt(level, helper.absolutePos(stone)), FireSetting.AMBIENT_K), "Cold to begin with");
+        helper.assertTrue(near(RockBreak.temperatureAt(level, helper.absolutePos(stone)), com.trtr.fluid.Atmosphere.ambientK(level, helper.absolutePos(stone))), "Cold to begin with");
 
         for (int second = 0; second < 60; second++) RockBreak.stepSecond(level);
         double hot = RockBreak.temperatureAt(level, helper.absolutePos(stone));
@@ -110,7 +110,7 @@ public class RockBreakGameTests {
         helper.assertFalse(RockBreak.quench(level, helper.absolutePos(stone)), "A cold rock has nothing to give");
         helper.assertTrue(near(damage(helper, stone), FireSetting.MAX_PULSE_DAMAGE), "Stone is half broken, got " + damage(helper, stone));
         helper.assertTrue(RockDamage.stage(damage(helper, stone)) == 2, "Visible cracks");
-        helper.assertTrue(near(RockBreak.temperatureAt(level, helper.absolutePos(stone)), FireSetting.AMBIENT_K), "Back to ambient");
+        helper.assertTrue(near(RockBreak.temperatureAt(level, helper.absolutePos(stone)), com.trtr.fluid.Atmosphere.ambientK(level, helper.absolutePos(stone))), "Back to ambient");
         float gabbroOnce = damage(helper, gabbro);
         helper.assertTrue(gabbroOnce > 33.4 && gabbroOnce < 50, "Gabbro takes under half, got " + gabbroOnce);
         helper.assertBlockPresent(Blocks.STONE, stone);

@@ -142,6 +142,11 @@ public final class FurnaceModel {
         return temperature;
     }
 
+    /** 冷炉子和周围一样凉：新砌的炉子、试算的起点。 */
+    public void startAt(double temperatureK) {
+        temperature = temperatureK;
+    }
+
     public Mixture contents() {
         return contents;
     }

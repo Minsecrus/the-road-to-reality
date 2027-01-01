@@ -111,7 +111,7 @@ public class ArmsGameTests {
         helper.assertTrue(blade.is(ToolKind.SWORD.head()), "Three drawing blows make a blade: " + blade);
         blade = Workpieces.quench(blade, Quench.OIL, now, RandomSource.create(1)).stack();
         double brittle = Workpieces.toughness(blade, false);
-        while (Workpieces.treatment(blade).temperK() < 550) blade = Workpieces.heatStep(blade, 1300, now);
+        while (Workpieces.treatment(blade).temperK() < 550) blade = Workpieces.heatStep(blade, 1300, now, 293);
         blade.remove(ForgeComponents.TEMPERATURE.get());
         helper.assertTrue(brittle < 0.4 && Workpieces.toughness(blade, false) > 0.8, "Tempering takes the brittleness out");
 

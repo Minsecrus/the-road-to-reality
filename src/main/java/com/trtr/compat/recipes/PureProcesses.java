@@ -290,7 +290,7 @@ public final class PureProcesses {
 
     /** 贴着火烧多少秒，岩面才到能热震的温度。 */
     public static int secondsToShockHeat() {
-        double temperature = FireSetting.AMBIENT_K;
+        double temperature = Heat.AMBIENT_K;
         int seconds = 0;
         while (temperature < FireSetting.MIN_SHOCK_K && seconds < 3600) {
             temperature = FireSetting.heatStep(temperature);
@@ -316,7 +316,7 @@ public final class PureProcesses {
                 .cond("rock_wedge", Arg.num(RockDamage.actionsToBreak(RockDamage.WEDGE_MIN_DAMAGE, RockDamage.WOODEN_WEDGE, hardness)))
                 .cond("rock_wedge_layered")
                 .build());
-        double heated = FireSetting.heatFor(FireSetting.AMBIENT_K, FIRE_SETTING_SECONDS);
+        double heated = FireSetting.heatFor(Heat.AMBIENT_K, FIRE_SETTING_SECONDS);
         entries.add(ProcessEntry.of(ProcessCategory.ROCK_BREAKING, "fire_setting")
                 .in("trtr:firewood_stack", 1)
                 .in("trtr:jar", 1)

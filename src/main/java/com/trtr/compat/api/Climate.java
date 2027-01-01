@@ -6,7 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
 /**
- * 气候接缝：水轮封冻、冷脆、风车阵风都从这里问"这里现在冷不冷"。
+ * 气候接缝：水轮封冻、冷脆、风车阵风都从这里问"这里现在冷不冷"；要问几度，用 {@code fluid.Atmosphere}，
+ * 它把 {@link #seasonK} 算在里面。两边是同一把尺：封冻的界线就是年均 272 K（{@code process.AirTemperature}）。
  * 默认实现只看群系（冷到会下雪），与接缝出现之前的行为相同；季节模组接入时换掉实现。
  * 这个包里不出现任何第三方类型。
  */
@@ -21,6 +22,11 @@ public final class Climate {
         /** 风车功率的季节系数。 */
         default double windFactor(Level level, BlockPos pos) {
             return 1.0;
+        }
+
+        /** 现在这个季节比全年平均高低几度，K。没有季节系统就是 0。 */
+        default double seasonK(Level level, BlockPos pos) {
+            return 0;
         }
 
         /** 实现的名字，诊断和测试用。 */
@@ -59,6 +65,10 @@ public final class Climate {
 
     public static double windFactor(Level level, BlockPos pos) {
         return service.windFactor(level, pos);
+    }
+
+    public static double seasonK(Level level, BlockPos pos) {
+        return service.seasonK(level, pos);
     }
 
     public static Service get() {

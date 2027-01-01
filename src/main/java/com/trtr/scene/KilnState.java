@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.trtr.block.entity.KilnBlockEntity;
 import com.trtr.block.entity.SmallFurnaceBlockEntity;
+import com.trtr.chem.Heat;
 import com.trtr.component.FurnaceNbt;
 import com.trtr.crafting.KilnWares;
 import com.trtr.furnacegear.DamperBlock;
@@ -28,17 +29,19 @@ import net.minecraft.world.item.ItemStack;
  * 窑口里的坯另有一份发给所有人（{@link KilnBlockEntity#shown()}），那份只为画在世界里，没有件数、保温进度和炉膛。
  *
  * @param furnace 炉膛，抄出来的一份，不要改它
+ * @param ambient 窑周围的气温，K
  * @param damper  风门在哪一档，{@link KilnScene#NO_DAMPER} 是没装
  * @param load    四格，空格是 {@link ItemStack#EMPTY}
  * @param armed   点过一下、再点就硬掏的那一格，没有是 −1。每个人各记各的
  * @param shards  刚才硬掏裂了砖的那一格，没有是 −1
  * @param lowK    手边的仪器读出的窑温，没有仪器是 0；火色卡只给得出一段，highK 是上头
  */
-public record KilnState(FurnaceModel furnace, int chimney, double air, int damper, List<ItemStack> load, int[] soaked, int armed, int shards, int lowK, int highK) {
-    public static final KilnState COLD = new KilnState(new FurnaceModel(), 0, 1, KilnScene.NO_DAMPER,
+public record KilnState(FurnaceModel furnace, double ambient, int chimney, double air, int damper, List<ItemStack> load, int[] soaked, int armed, int shards, int lowK, int highK) {
+    public static final KilnState COLD = new KilnState(new FurnaceModel(), Heat.AMBIENT_K, 0, 1, KilnScene.NO_DAMPER,
             List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), new int[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
 
     public static KilnState of(KilnBlockEntity kiln, Player viewer, int armed, int shards) {
+        FurnaceParams here = kiln.paramsNow();
         List<ItemStack> load = new ArrayList<>();
         int[] soaked = new int[KilnBlockEntity.SLOTS];
         for (int slot = 0; slot < KilnBlockEntity.SLOTS; slot++) {
@@ -48,7 +51,7 @@ public record KilnState(FurnaceModel furnace, int chimney, double air, int dampe
         BlockPos plate = kiln.narrowestDamper();
         Describing.FireReading reading = Describing.fire(kiln.temperature(), Descriptor.instruments(viewer));
         boolean read = reading.kind() != Describing.FireKind.COLOUR;
-        return new KilnState(kiln.furnace().copy(), kiln.chimneyHeight(), kiln.air(),
+        return new KilnState(kiln.furnace().copy(), here.ambientK(), here.stackCells(), here.air(false),
                 plate == null ? KilnScene.NO_DAMPER : kiln.getLevel().getBlockState(plate).getValue(DamperBlock.SETTING),
                 load, soaked, armed, shards, read ? reading.lowK() : 0, read ? reading.highK() : 0);
     }
@@ -58,6 +61,7 @@ public record KilnState(FurnaceModel furnace, int chimney, double air, int dampe
     public CompoundTag write(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.put("furnace", FurnaceNbt.write(furnace));
+        tag.putDouble("ambient", ambient);
         tag.putInt("chimney", chimney);
         tag.putDouble("air", air);
         tag.putInt("damper", damper);
@@ -79,7 +83,7 @@ public record KilnState(FurnaceModel furnace, int chimney, double air, int dampe
         List<ItemStack> load = new ArrayList<>();
         for (Tag item : tag.getList("load", Tag.TAG_COMPOUND)) load.add(ItemStack.parseOptional(registries, (CompoundTag) item));
         while (load.size() < KilnBlockEntity.SLOTS) load.add(ItemStack.EMPTY);
-        return new KilnState(furnace, tag.getInt("chimney"), tag.getDouble("air"), tag.getInt("damper"), load,
+        return new KilnState(furnace, tag.getDouble("ambient"), tag.getInt("chimney"), tag.getDouble("air"), tag.getInt("damper"), load,
                 java.util.Arrays.copyOf(tag.getIntArray("soaked"), KilnBlockEntity.SLOTS), tag.getInt("armed"), tag.getInt("shards"), tag.getInt("low"), tag.getInt("high"));
     }
 
@@ -107,7 +111,7 @@ public record KilnState(FurnaceModel furnace, int chimney, double air, int dampe
 
     /** 照现在这样烧下去会怎样。fuel 是缺燃料时补哪种，moreChimney 是假设再砌几节烟囱。 */
     public KilnBlockEntity.Trial trial(WareFiring<ItemStack> firing, FurnaceFuel fuel, int moreChimney) {
-        FurnaceParams params = FurnaceParams.potteryKiln(chimney + moreChimney).toBuilder().damper(air).build();
+        FurnaceParams params = FurnaceParams.potteryKiln(chimney + moreChimney).toBuilder().ambient(ambient).damper(air).build();
         return KilnBlockEntity.trial(firing, furnace, params, load, soaked, fuel);
     }
 

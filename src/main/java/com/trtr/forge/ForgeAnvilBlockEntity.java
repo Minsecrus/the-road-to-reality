@@ -74,7 +74,7 @@ public class ForgeAnvilBlockEntity extends BlockEntity implements com.trtr.power
     }
 
     /** 码成一摞：物料相加，含碳按条数平均，温度取低的；还没锻合。 */
-    private static ItemStack pile(ItemStack below, ItemStack above, long gameTime) {
+    private static ItemStack pile(ItemStack below, ItemStack above, long gameTime, double ambientK) {
         int lower = Workpieces.stock(below).bars();
         int upper = Workpieces.stock(above).bars();
         ItemStack pile = new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get());
@@ -88,7 +88,7 @@ public class ForgeAnvilBlockEntity extends BlockEntity implements com.trtr.power
                     (a.core() * lower + b.core() * upper) / (lower + upper), a.blister() || b.blister()));
         }
         Workpieces.setStock(pile, new Stock(lower + upper, true));
-        Workpieces.setTemperature(pile, Math.min(Workpieces.temperature(below, gameTime), Workpieces.temperature(above, gameTime)), gameTime);
+        Workpieces.setTemperature(pile, Math.min(Workpieces.temperature(below, gameTime), Workpieces.temperature(above, gameTime)), gameTime, ambientK);
         return pile;
     }
 
@@ -100,7 +100,7 @@ public class ForgeAnvilBlockEntity extends BlockEntity implements com.trtr.power
         if (piece.isEmpty()) {
             piece = one;
         } else if (canPile(piece, one)) {
-            piece = pile(piece, one, now());
+            piece = pile(piece, one, now(), com.trtr.fluid.Atmosphere.ambientK(level, worldPosition));
         } else {
             return false;
         }

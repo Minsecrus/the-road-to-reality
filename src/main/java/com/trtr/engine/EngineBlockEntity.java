@@ -165,7 +165,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         double share = EngineGoverning.powerFraction(governor, throttle);
         boolean turning = motor.running();
         double load = EngineGoverning.steamFraction(governor, throttle, given * share) * motor.strength();
-        Mixture exhaust = motor.step(load, com.trtr.chem.Heat.AMBIENT_K);
+        Mixture exhaust = motor.step(load, Atmosphere.ambientK(level, worldPosition));
         if (!turning) {
             speed.stop();
             return;

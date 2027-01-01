@@ -20,10 +20,10 @@ public final class Blooms {
         return bloom;
     }
 
-    /** 刚出炉的热铁坯：温度按惰性求值从 gameTime 起冷却。 */
-    public static ItemStack createHot(Mixture mixture, double temperatureK, long gameTime) {
+    /** 刚出炉的热铁坯：温度按惰性求值从 gameTime 起在 ambientK 的空气里冷却。 */
+    public static ItemStack createHot(Mixture mixture, double temperatureK, long gameTime, double ambientK) {
         ItemStack bloom = create(mixture);
-        Workpieces.setTemperature(bloom, temperatureK, gameTime);
+        Workpieces.setTemperature(bloom, temperatureK, gameTime, ambientK);
         return bloom;
     }
 

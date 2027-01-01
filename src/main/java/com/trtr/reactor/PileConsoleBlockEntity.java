@@ -234,7 +234,8 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity {
             pull += fan.wattsPerK();
             cold += fan.wattsPerK() * fan.coldK();
         }
-        double heat = PileRules.step(core, lattice, inserted, source, pull, pull <= 0 ? 293 : cold / pull);
+        double around = com.trtr.fluid.Atmosphere.ambientK(server, worldPosition);
+        double heat = PileRules.step(core, lattice, inserted, source, pull, pull <= 0 ? around : cold / pull, around);
         for (CirculatorBlockEntity fan : fans) {
             double share = fan.wattsPerK() * Math.max(0, core.fuelK - fan.coldK());
             double accepted = fan.deliver(pull <= 0 ? 0 : Math.min(heat, share));

@@ -58,11 +58,13 @@ MasonryScan scan = MasonryScanner.scan(cellLookup, seeds, options);
 ```
 1 供气    自然抽风（烟囱格数）+ 鼓风（pump() 攒几秒风量）
 2 燃烧    燃料层按份烧，火温最高的先烧；烧完的份数记入 burntCount
-3 热平衡  T 向目标温度弛豫
+3 热平衡  T 向目标温度弛豫；熄了火，目标就是周围的气温
 4 化学    内容物在 T 和进入炉料的 O2 下用 params.reactions 求解到稳态
 5 相分离  气体排入 offGas()（密闭设备留在内容物里）；phase(SOLID/LIQUID/GAS) 按熔沸点分相
 6 炉衬    超过耐温、或与炉料酸碱相克，都损耗
 ```
+
+环境由 `FurnaceParams.ambientK()` 给：默认 293 K，方块实体每秒换成当地气温，试算可以用 `withAmbient(K)` 填任意值。
 
 **目标温度** = 环境 + 净热功率 ÷ 散热系数，再取燃料冷风极限和设备上限中较小的：
 

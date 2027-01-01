@@ -4,6 +4,7 @@ import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.process.Bayer;
@@ -114,7 +115,7 @@ public class DigesterBlockEntity extends SynthesisBlockEntity implements com.trt
         }
         if (!solution.isEmpty()) {
             double fire = fireBelowK();
-            double target = Double.isNaN(fire) ? Heat.AMBIENT_K : Math.min(fire, Bayer.DIGESTER_MAX_K);
+            double target = Double.isNaN(fire) ? Atmosphere.liquorK(level, worldPosition) : Math.min(fire, Bayer.DIGESTER_MAX_K);
             solution = solution.atTemperature(Heat.step(solution.temperatureK(), target));
             Bayer.Digestion digestion = Bayer.digest(solution, solids);
             solution = digestion.liquor();

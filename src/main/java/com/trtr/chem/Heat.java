@@ -5,6 +5,10 @@ package com.trtr.chem;
  * 目标温度由 {@code process.FurnaceParams.targetK} 算。
  */
 public final class Heat {
+    /**
+     * 标称常温：物料入库时记它，意思是"和周围一样"；规则和试算不给环境温度时也按它。
+     * 要问世界里某处此刻几度，用 {@code fluid.Atmosphere.ambientK}。
+     */
     public static final double AMBIENT_K = 293;
     public static final double HEATING_RATE = 0.06;
     public static final double COOLING_RATE = 0.03;

@@ -403,7 +403,7 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
 
     private boolean molten(Kind kind, double electrons, double load) {
         double before = temperature;
-        temperature = Electrolysis.potTemperature(kind.process(), temperature, load);
+        temperature = Electrolysis.potTemperature(kind.process(), temperature, load, Atmosphere.ambientK(level, worldPosition));
         if (Math.abs(before - temperature) > 0.01) setChanged();
         RunningState.show(this, temperature >= RED_HEAT_K && !bath.isEmpty());
         boolean starved = kind == Kind.HALL_HEROULT && Electrolysis.anodeEffect(bath);

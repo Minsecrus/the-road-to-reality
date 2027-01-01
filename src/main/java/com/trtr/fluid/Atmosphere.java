@@ -29,6 +29,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -402,9 +403,9 @@ public final class Atmosphere {
         return flood(level, pos) != null;
     }
 
-    // —— 扩展点（制冷模块）：设备周围的冷源 ——
+    // —— 这里几度 ——
 
-    /** 一个地方的环境温度：没有冷源就是常温，贴着蒸发器盘管或者站在冷库里就更低。 */
+    /** 制冷模块装上的实现：贴着蒸发器盘管或者站在冷库里就不是外面的气温。 */
     public interface Coolant {
         double ambientK(ServerLevel level, BlockPos pos);
     }
@@ -417,13 +418,45 @@ public final class Atmosphere {
     }
 
     /**
-     * 设备该向哪个温度趋近。容器、碳化塔、漂白粉室每秒问一次，代替写死的 {@link Heat#AMBIENT_K}：
-     * 没有制冷就还是常温，旁边有盐水盘管或者整间库是冷的，就凉得更快、也停得更低。
+     * 这个地方此刻几度：自然气温（{@link #naturalK}），有冷源时是冷源那边的温度。
+     * 设备向它趋近，没有温度记录的料以它为初温，温度计读的也是它。每秒问一次不贵。
      */
-    public static double ambientK(net.minecraft.world.level.Level level, BlockPos pos) {
+    public static double ambientK(Level level, BlockPos pos) {
         Coolant service = coolant;
-        return service != null && level instanceof ServerLevel server ? service.ambientK(server, pos) : Heat.AMBIENT_K;
+        return service != null && level instanceof ServerLevel server ? service.ambientK(server, pos) : naturalK(level, pos);
     }
+
+    /** 自然气温：群系、海拔、昼夜、天气、遮蔽（{@link com.trtr.process.AirTemperature}），不看冷源。两端都能问。 */
+    public static double naturalK(Level level, BlockPos pos) {
+        return level == null ? Heat.AMBIENT_K : NaturalAir.at(level, pos);
+    }
+
+    /** 这一处昼夜平均的自然气温，深处的岩石终日就是它。 */
+    public static double meanK(Level level, BlockPos pos) {
+        return level == null ? Heat.AMBIENT_K : NaturalAir.mean(level, pos);
+    }
+
+    /** 按天结算的东西（化冰、腐坏、作物）用的温度：在冷库里是库温，别处是昼夜平均，不随查看的时刻变。 */
+    public static double dailyK(Level level, BlockPos pos) {
+        double here = ambientK(level, pos);
+        return here == naturalK(level, pos) ? meanK(level, pos) : here;
+    }
+
+    /** 当地的河水、井水：终日是昼夜平均的气温，冰面下不低于冰点。冷却水和刚打来的清水都是它。 */
+    public static double waterK(Level level, BlockPos pos) {
+        return Math.max(FREEZING_K, meanK(level, pos));
+    }
+
+    /**
+     * 放在这里的水溶液会凉到、或者回暖到几度。天冷时停在冰点：一缸水要放出全部熔化热才冻得透，
+     * 模组不算这一段，容器里的水就停在 273 K（和沸腾时停在沸点同一个道理）。冷源压得下去，不受这一条限制。
+     */
+    public static double liquorK(Level level, BlockPos pos) {
+        double here = ambientK(level, pos);
+        return here < FREEZING_K && here >= naturalK(level, pos) ? FREEZING_K : here;
+    }
+
+    private static final double FREEZING_K = 273;
 
     /** 每秒一步：露天的散掉，密闭空间到时重新洪泛，对玩家结算毒性。 */
     public static void step(ServerLevel level) {

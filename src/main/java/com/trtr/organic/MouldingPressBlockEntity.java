@@ -1,6 +1,7 @@
 package com.trtr.organic;
 
 import com.trtr.chem.Heat;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.synthesis.SynthesisBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -83,7 +84,7 @@ public class MouldingPressBlockEntity extends SynthesisBlockEntity {
     @Override
     public void stepSecond() {
         double fire = fireBelowK();
-        temperature = Math.min(JACKET_K, Heat.step(temperature, Double.isNaN(fire) ? Heat.AMBIENT_K : fire));
+        temperature = Math.min(JACKET_K, Heat.step(temperature, Double.isNaN(fire) ? Atmosphere.ambientK(level, worldPosition) : fire));
         Moulding moulding = moulding();
         if (resin < moulding.perPressing() || temperature < MIN_K) {
             seconds = 0;

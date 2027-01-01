@@ -130,8 +130,16 @@ public final class KnowledgeModule {
         KilnRecipes.register(PyrometricConeItem.KILN_RULE);
         StatusDecorators.registerFire(Descriptor::decorateFire);
 
-        Probes.registerTemperature((level, pos) -> level.getBlockEntity(pos) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small
-                ? OptionalDouble.of(small.temperature()) : OptionalDouble.empty());
+        // 烧热的岩面；没烧过的和空气一样，读出来就是气温。
+        Probes.registerTemperature((level, pos) -> {
+            double rock = com.trtr.rockbreak.RockBreak.temperatureAt(level, pos);
+            return rock == com.trtr.fluid.Atmosphere.ambientK(level, pos) ? OptionalDouble.empty() : OptionalDouble.of(rock);
+        });
+        // 和调节器读的是同一个数：炉窑、盛着液的容器、冷藏柜。
+        Probes.registerTemperature((level, pos) -> {
+            double kelvin = com.trtr.control.Measure.TEMPERATURE.read(level, pos);
+            return Double.isNaN(kelvin) ? OptionalDouble.empty() : OptionalDouble.of(kelvin);
+        });
         Probes.registerDensity((level, pos) -> level.getFluidState(pos).is(Fluids.WATER)
                 || level.getFluidState(pos).is(Fluids.FLOWING_WATER) ? OptionalDouble.of(1.0) : OptionalDouble.empty());
         Probes.registerAcidity((level, pos) -> level.getFluidState(pos).is(Fluids.WATER)

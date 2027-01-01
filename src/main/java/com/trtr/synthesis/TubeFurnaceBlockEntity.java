@@ -5,6 +5,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.SynthesisReactions;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.GasReceiver;
 import net.minecraft.core.BlockPos;
@@ -80,7 +81,7 @@ public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasR
     @Override
     public void stepSecond() {
         double fire = fireBelowK();
-        temperature = Heat.step(temperature, Double.isNaN(fire) ? Heat.AMBIENT_K : fire);
+        temperature = Heat.step(temperature, Double.isNaN(fire) ? Atmosphere.ambientK(level, worldPosition) : fire);
         if (!Double.isNaN(fire) && fire - temperature < 5 && fire > temperature) {
             temperature = fire; // the tube sits in the fire: within a few kelvin it is at the fire's temperature
         }

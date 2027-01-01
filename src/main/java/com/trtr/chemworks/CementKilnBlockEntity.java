@@ -94,7 +94,7 @@ public class CementKilnBlockEntity extends MechanicalBlockEntity implements IIte
         if (furnace.isLit()) {
             feedFire();
         }
-        furnace.step(CementRules.kilnParams(ratio), false);
+        furnace.step(CementRules.kilnParams(ratio).withAmbient(com.trtr.fluid.Atmosphere.ambientK(level, worldPosition)), false);
         boolean burning = ratio > 0 && !meal.isEmpty() && outputRoom()
                 && CementRules.makesClinker(Compositions.of(meal), furnace.temperature());
         if (burning) {

@@ -141,9 +141,13 @@ public final class LifeGaps {
         }
     }
 
-    /** 棉：只在暖区长（群系基础温度 ≥ 0.8）。 */
+    /** 棉：只在暖区长。真实棉区的北界在年均温十四五度的地方；高山上也冷得长不起来。 */
     public static final class CottonCropBlock extends LifeBlocks.LifeCropBlock {
-        public static final float WARM = 0.8F;
+        public static final double WARM_K = 288;
+
+        public static boolean warm(Level level, BlockPos pos) {
+            return com.trtr.fluid.Atmosphere.dailyK(level, pos) >= WARM_K;
+        }
 
         public CottonCropBlock(Properties properties, Supplier<Item> seed) {
             super(properties, seed);
@@ -151,7 +155,7 @@ public final class LifeGaps {
 
         @Override
         protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-            if (level.getBiome(pos).value().getBaseTemperature() >= WARM) super.randomTick(state, level, pos, random);
+            if (warm(level, pos)) super.randomTick(state, level, pos, random);
         }
     }
 
@@ -564,6 +568,12 @@ public final class LifeGaps {
             return super.useWithoutItem(state, level, pos, player, hit);
         }
 
+        /** 一天化掉几块冰：漏进来的热和里外温差成正比，平原上一天一块，冰天雪地里不化。 */
+        private static double meltPerDay(ServerLevel level, BlockPos pos) {
+            double mild = com.trtr.process.AirTemperature.meanK(0.8);
+            return Math.max(0, (com.trtr.fluid.Atmosphere.dailyK(level, pos) - 273) / (mild - 273));
+        }
+
         /** 把上次结算以来的时间算给里面的冰和生鲜。冰不够撑满这段时间，后面的日子照常坏。 */
         public static void settle(ServerLevel level, LifeBlockEntities.StorageBlockEntity box, RandomSource random) {
             long now = level.getDayTime();
@@ -575,7 +585,8 @@ public final class LifeGaps {
             for (int slot = 0; slot < box.getContainerSize(); slot++) {
                 if (isIce(box.getItem(slot))) ice += box.getItem(slot).getCount();
             }
-            days = Math.min(days, ice);
+            double melt = meltPerDay(level, box.getBlockPos());
+            if (melt > 0) days = Math.min(days, ice / melt);
             if (days <= 0) return;
             long today = Perishables.today(level);
             for (int slot = 0; slot < box.getContainerSize(); slot++) {
@@ -584,7 +595,7 @@ public final class LifeGaps {
                 long made = Perishables.madeDay(stack);
                 if (made < today) stack.set(LifeModule.MADE_DAY.get(), Math.min(today, made + whole(days * (1 - 1 / SLOWDOWN), random)));
             }
-            int melted = whole(days, random);
+            int melted = whole(days * melt, random);
             for (int slot = 0; slot < box.getContainerSize() && melted > 0; slot++) {
                 if (!isIce(box.getItem(slot))) continue;
                 int here = Math.min(melted, box.getItem(slot).getCount());

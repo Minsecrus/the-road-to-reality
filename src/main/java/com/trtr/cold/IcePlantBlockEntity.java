@@ -79,7 +79,10 @@ public class IcePlantBlockEntity extends ColdBlockEntity implements LiquidPort, 
         if (taken <= 1e-6) {
             return 0;
         }
-        temperatureK = (waterMb * temperatureK + taken * incoming.temperatureK()) / (waterMb + taken);
+        // Water that carries no temperature of its own (a pail, a pump) is as warm as the water of the place.
+        double poured = incoming.temperatureK() == com.trtr.chem.Heat.AMBIENT_K
+                ? com.trtr.fluid.Atmosphere.waterK(level, worldPosition) : incoming.temperatureK();
+        temperatureK = (waterMb * temperatureK + taken * poured) / (waterMb + taken);
         waterMb += taken;
         setChanged();
         return taken;

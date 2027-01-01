@@ -332,7 +332,7 @@ public class FluidGameTests {
         // Saltpetre liquor saturated hot: five minutes in the hand and most of it is crystals adrift, none of it lost.
         ItemStack jar = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
         FluidItems.setContent(jar, Solution.of(100, Mixture.of(293, TRTRSubstances.byId("potassium_nitrate"), 1), Mixture.empty(293), 370));
-        for (int i = 0; i < 60; i++) FluidItems.cool(jar, 5);
+        for (int i = 0; i < 60; i++) FluidItems.cool(jar, 5, com.trtr.chem.Heat.AMBIENT_K);
         Solution cold = FluidItems.content(jar);
         double afloat = cold.suspended().totalMoles();
         helper.assertTrue(cold.temperatureK() < 294 && afloat > 0.5 && Math.abs(afloat + cold.solutes().totalMoles() - 1) < 0.01,

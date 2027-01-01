@@ -6,6 +6,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.SynthesisSubstances;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.Bayer;
@@ -90,7 +91,7 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.
         if (burning) {
             fuelKJ = Math.max(0, fuelKJ - Bayer.KILN_FUEL_KW * ratio);
         }
-        temperature = Bayer.kilnStep(temperature, ratio, burning);
+        temperature = Bayer.kilnStep(temperature, ratio, burning, Atmosphere.ambientK(level, worldPosition));
         Bayer.Calcination result = Bayer.calcine(charge, temperature, ratio);
         charge = result.charge();
         // whatever came in with the hydroxide (a little red mud) goes out with the alumina

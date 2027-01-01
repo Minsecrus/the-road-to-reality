@@ -65,6 +65,8 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     }
 
     protected final FurnaceModel furnace = new FurnaceModel();
+    /** 炉温有来历：读过存档，或者已经按当地气温定过初温。 */
+    private boolean settled;
 
     protected FurnaceBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -77,13 +79,33 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         }
     }
 
-    /** 当前参数。固定设备返回常量；自由砌筑设备由扫描结果导出。 */
+    /** 炉子周围此刻的气温；站在冷库里就是库温。 */
+    public double ambientK() {
+        return com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        settle();
+    }
+
+    /** 新砌的冷炉从当地气温起步。测试和样机放下就设了炉温的，不动它。 */
+    private void settle() {
+        if (settled || level == null || level.isClientSide()) return;
+        settled = true;
+        if (furnace.temperature() == Heat.AMBIENT_K) furnace.startAt(ambientK());
+    }
+
+    /** 当前参数，不含当地气温和风门（那两项由 {@link #paramsNow} 填）。固定设备返回常量；自由砌筑设备由扫描结果导出。 */
     public abstract FurnaceParams params();
 
-    /** 此刻真正照着烧的参数：{@link #params()} 加上风门。每秒的步进和试算（{@link com.trtr.process.FurnaceTrial}）都问这里。 */
+    /** 此刻真正照着烧的参数：{@link #params()} 加上当地气温和风门。每秒的步进和试算（{@link com.trtr.process.FurnaceTrial}）都问这里。 */
     public FurnaceParams paramsNow() {
+        settle();
         double air = air();
-        return air == 1 ? params() : params().toBuilder().damper(air).build();
+        FurnaceParams here = params().withAmbient(ambientK());
+        return air == 1 ? here : here.toBuilder().damper(air).build();
     }
 
     /** 风门放进来的风量：没装是 1，装了几扇以关得最小的为准。 */
@@ -231,6 +253,8 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        FurnaceNbt.read(tag.getCompound("furnace"), furnace);
+        CompoundTag model = tag.getCompound("furnace");
+        settled = model.contains("temperature") || tag.contains("temperature");
+        FurnaceNbt.read(model, furnace);
     }
 }

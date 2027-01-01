@@ -108,7 +108,7 @@ icon: trtr:wooden_plough
 
 **盐**：陶釜对着海水右键舀一釜卤水，放到篝火上熬，得两份 <Item id="trtr:salt" />，釜还给你。
 
-**冰窖**：<Item id="trtr:ice_box" /> 里放着冰或雪块时，生鲜能放十倍久，冰每天化掉一块。这个十倍就是温度标尺在 0 ℃ 稍下那一点的值；要更冷、要不化的冰，见[制冷](/guide/refrigeration)。
+**冰窖**：<Item id="trtr:ice_box" /> 里放着冰或雪块时，生鲜能放十倍久。平原上冰每天化掉一块，越热化得越快，终年结冰的地方不化。这个十倍就是温度标尺在 0 ℃ 稍下那一点的值；要更冷、要不化的冰，见[制冷](/guide/refrigeration)。
 
 <Recipe id="trtr:ice_box" />
 
