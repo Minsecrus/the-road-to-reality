@@ -2,6 +2,8 @@ package com.trtr.power;
 
 import java.util.function.Function;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.network.TorqueCurve;
+import com.trtr.process.Cam;
 import com.trtr.process.MechanicalPower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,7 +30,7 @@ import net.neoforged.neoforge.items.IItemHandler;
  */
 public class ProcessorBlockEntity extends MechanicalBlockEntity implements IItemHandler {
     public enum Kind {
-        STAMP_MILL(MechanicalPower.STAMP_MILL_WATTS, MechanicalPower.STAMP_MILL_SECONDS, true, PowerRecipes::stamp, SoundEvents.STONE_BREAK),
+        STAMP_MILL(MechanicalPower.STAMP_KG * MechanicalPower.GRAVITY * Cam.FULL_LIFT, MechanicalPower.STAMP_MILL_SECONDS, true, PowerRecipes::stamp, SoundEvents.STONE_BREAK),
         MILLSTONE(MechanicalPower.MILLSTONE_WATTS, MechanicalPower.MILLSTONE_SECONDS, false, PowerRecipes::mill, SoundEvents.GRINDSTONE_USE),
         SAW(MechanicalPower.SAW_WATTS, MechanicalPower.SAW_SECONDS, false, PowerRecipes::saw, SoundEvents.WOOD_BREAK);
 
@@ -112,7 +114,21 @@ public class ProcessorBlockEntity extends MechanicalBlockEntity implements IItem
 
     @Override
     public double demandWatts() {
-        return canWork() ? kind().watts() : 0;
+        return !canWork() ? 0 : kind() == Kind.STAMP_MILL ? resistance().at(ratedSpeed()) * ratedSpeed() : kind().watts();
+    }
+
+    /** 捣杆由凸块一次次顶起，一圈顶几次、顶多高看凸轮轴怎么刻；磨和锯一圈一圈都一样重。 */
+    @Override
+    public TorqueCurve resistance() {
+        if (kind() != Kind.STAMP_MILL) return super.resistance();
+        return canWork() ? pushedBy().torque(MechanicalPower.STAMP_KG * MechanicalPower.GRAVITY, MechanicalPower.GRAVITY) : null;
+    }
+
+    /** 这一秒顶额定转速几秒的活。捣杆落到底才算数。 */
+    private double pace(double ratio) {
+        if (kind() != Kind.STAMP_MILL) return ratio;
+        int lifts = lifted(ratio);
+        return pushedBy().lands(speed(), MechanicalPower.GRAVITY) ? lifts * pushedBy().height() / Cam.FULL_LIFT : 0;
     }
 
     @Override
@@ -120,7 +136,9 @@ public class ProcessorBlockEntity extends MechanicalBlockEntity implements IItem
         if (ratio <= 0 || !canWork()) {
             return;
         }
-        double[] step = MechanicalPower.advance(progress, ratio, kind().seconds());
+        double pace = pace(ratio);
+        if (pace <= 0) return;
+        double[] step = MechanicalPower.advance(progress, pace, kind().seconds());
         progress = step[0];
         for (int i = 0; i < (int) step[1] && canWork(); i++) {
             ItemStack result = kind().result(input);

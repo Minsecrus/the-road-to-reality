@@ -157,6 +157,8 @@ public class BellowsGameTests {
                     helper.assertBlockProperty(BELLOWS, Bellows.JOINED, true);
                     helper.setBlock(CAMSHAFT, PowerModule.CAMSHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
                     for (Direction end : ends) helper.setBlock(CAMSHAFT.relative(end), PowerModule.HAND_CRANK.get());
+                    com.trtr.power.TransmissionBlockEntity cams = helper.getBlockEntity(CAMSHAFT);
+                    cams.setCam(new com.trtr.process.Cam(1, 3, 0)); // one lobe: what a man can press at every turn
                 })
                 .thenExecuteFor(50 * 20, () -> {
                     if (helper.getTick() % 10 != 0) return;

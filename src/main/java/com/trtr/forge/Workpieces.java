@@ -33,6 +33,20 @@ public final class Workpieces {
     /** 没有成分组件的熟铁（如创造模式取出的）按 0.05% 碳算。 */
     public static final double WROUGHT_CARBON_PERCENT = 0.05;
 
+    // —— 用旧了 ——
+
+    /** 刀刃钝了、丝杠的牙磨松了几成。磨多快由 process.Wear 算。 */
+    public static double wear(ItemStack stack) {
+        return stack.getOrDefault(ForgeComponents.WEAR.get(), 0F);
+    }
+
+    /** 记到一成为止，差不多的还能叠在一起；没磨过的不带。 */
+    public static void setWear(ItemStack stack, double share) {
+        float tenths = Math.round(10 * Math.clamp(share, 0, 1)) / 10F;
+        if (tenths <= 0) stack.remove(ForgeComponents.WEAR.get());
+        else stack.set(ForgeComponents.WEAR.get(), tenths);
+    }
+
     // —— 分类 ——
 
     public static boolean isPiece(ItemStack stack) {

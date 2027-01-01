@@ -373,12 +373,8 @@ public final class FurnaceModel {
         // 4-5 chemistry and phase separation
         react(params, temperature, open);
         // 6 lining
-        if (temperature > params.ratingK()) {
-            liningWear += temperature - params.ratingK();
-        }
-        if (temperature >= params.slagAttackK()) {
-            liningWear += params.slagWearPerMol() * SlagChemistry.attackMol(contents, params.lining());
-        }
+        liningWear += Wear.brick(temperature - params.ratingK(), temperature >= params.slagAttackK()
+                ? params.slagWearPerMol() * SlagChemistry.attackMol(contents, params.lining()) : 0);
     }
 
     /** 下一件该烧的接上火；没有能接上的就灭了。 */

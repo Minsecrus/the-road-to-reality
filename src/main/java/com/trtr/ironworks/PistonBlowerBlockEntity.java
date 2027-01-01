@@ -27,8 +27,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements com.trtr.measure.Heated {
     /** 一只内径五厘米的风嘴，3 kPa 的风压下每秒过得去这么多空气，mol：约 0.16 m³，顶三只不停压的皮风箱。 */
     public static final double NOZZLE_MOL = 3 * FurnaceModel.STROKE_MOL / FurnaceModel.BLAST_PER_PUMP;
-    /** 送这么多风要的轴功率：同样的风压，和三只凸轮风箱一样。 */
-    public static final double NOZZLE_WATTS = 3 * com.trtr.process.MechanicalPower.BELLOWS_WATTS;
+    /** 送这么多风要的轴功率，W：体积乘风压。 */
+    public static final double NOZZLE_WATTS = NOZZLE_MOL * com.trtr.process.MechanicalPower.AIR_M3_PER_MOL * 3000;
 
     private int onBlast;
     private double lastBlastK = Heat.AMBIENT_K;
@@ -98,6 +98,12 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements co
             return converter.wantsBlast() ? BlastFurnaceRules.COLD_BLAST_WATTS : 0;
         }
         return other instanceof BlastTarget target && target.isLit() ? NOZZLE_WATTS : 0;
+    }
+
+    /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
+    @Override
+    protected boolean leaks() {
+        return true;
     }
 
     @Override

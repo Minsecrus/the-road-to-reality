@@ -2,6 +2,8 @@ package com.trtr.power;
 
 import java.util.List;
 import com.trtr.item.HammerItem;
+import com.trtr.network.TorqueCurve;
+import com.trtr.process.Cam;
 import com.trtr.process.MechanicalPower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +22,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 水力锻锤（docs/013 水力）：300 W，满速每秒 1 锤，力度为手锤 2 倍。接在凸轮轴侧面。
+ * 水力锻锤（docs/013 水力）：接在凸轮轴侧面，凸块把一百公斤的锤头顶起来，松开让它砸下去。顶足三十厘米，一锤抵手锤两锤；
+ * 一圈几锤、落多高看凸轮轴怎么刻（{@link Cam}）。轴太快，锤头没落到底又被顶起来，就白白晃着。
  * 正下方的方块实体若是 {@link HammerTarget}（砧）就锤它；否则把锤头下面躺着的矿块敲成碎矿，
  * 成分原样保留（与石锤同一条规则）。没有东西可锤时空转，不占功率。
  */
@@ -66,8 +69,14 @@ public class TripHammerBlockEntity extends MechanicalBlockEntity {
     }
 
     @Override
+    public TorqueCurve resistance() {
+        return level != null && hasWork() ? pushedBy().torque(MechanicalPower.TRIP_HAMMER_KG * MechanicalPower.GRAVITY, MechanicalPower.GRAVITY) : null;
+    }
+
+    @Override
     public double demandWatts() {
-        return level != null && hasWork() ? MechanicalPower.TRIP_HAMMER_WATTS : 0;
+        TorqueCurve pull = resistance();
+        return pull == null ? 0 : pull.at(ratedSpeed()) * ratedSpeed();
     }
 
     @Override
@@ -76,21 +85,26 @@ public class TripHammerBlockEntity extends MechanicalBlockEntity {
             progress = 0;
             return;
         }
-        double[] step = MechanicalPower.advance(progress, ratio, MechanicalPower.TRIP_HAMMER_SECONDS);
-        progress = step[0];
-        for (int i = 0; i < (int) step[1]; i++) {
-            strike();
+        int lifts = lifted(ratio);
+        if (lifts > 0 && !pushedBy().lands(speed(), MechanicalPower.GRAVITY)) {
+            level.playSound(null, worldPosition, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.5F, 0.6F); // the next cam catches the tail in the air
+            return;
         }
+        for (int i = 0; i < lifts; i++) strike(pushedBy().height() / Cam.FULL_LIFT);
         setChanged();
     }
 
-    private void strike() {
+    /** 砸一锤；part 是落下来的高度占足升程的几成。低的几锤合起来才碎得了一块矿。 */
+    private void strike(double part) {
         HammerTarget anvil = anvil();
         if (anvil != null) {
-            if (anvil.wantsBlows()) anvil.strike(MechanicalPower.TRIP_HAMMER_FORCE);
+            if (anvil.wantsBlows()) anvil.strike(MechanicalPower.TRIP_HAMMER_FORCE * part);
         } else {
             List<ItemEntity> ores = oreBeneath();
             if (ores.isEmpty()) return;
+            progress += part;
+            if (progress < 1 - 1e-9) return;
+            progress = 0;
             ItemEntity ore = ores.getFirst();
             ItemStack stack = ore.getItem().copy();
             ItemStack crushed = PowerRecipes.crush(stack.split(1));

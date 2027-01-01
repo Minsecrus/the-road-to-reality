@@ -57,12 +57,6 @@ public final class Fits {
     private static final double CLOSING = 0.225;
     /** 轴承热起来要多久，秒。真实的是一小时多，和昼夜一样压缩七十二倍。 */
     private static final double WARMING_SECONDS = 70;
-    /**
-     * 新配好的瓦、没上油、转在天轴的转速上，每秒磨掉几微米。铜瓦干磨大约 1e-16 m²/N × 1 MPa × 0.6 m/s，
-     * 一天几微米；时间压缩以后约每小时二十几微米。配得好的瓦用十来个钟头，上了油再长十倍。
-     */
-    private static final double WEAR = 0.008;
-    private static final double OILED_WEAR = 0.1;
     /** 抱死过的瓦拉出沟来，形状误差添这么多。 */
     private static final double SCORED = 50;
     /** 烫到闻得见油焦味、看得见冒烟。 */
@@ -81,7 +75,7 @@ public final class Fits {
 
         /**
          * @param journal  机器里那根轴颈的余量；换瓦的时候它不变
-         * @param hardness 瓦比纯铜耐磨几倍
+         * @param hardness 瓦比纯铜耐磨几倍（{@link Wear#pascals} 的比）
          */
         public Bearing(Running fit, double journal, double hardness, double kelvin, boolean seized) {
             this.journal = journal;
@@ -126,8 +120,11 @@ public final class Fits {
             return gap < CLEARANCE ? CLEARANCE / Math.max(5, gap) : 1 + Math.max(0, fit().play() - 2 * CLEARANCE) / 500;
         }
 
-        /** 转了一秒。dragTorque 是这副轴承这一秒的摩擦扭矩，N·m。正好这一秒抱死了返回 true。 */
-        public boolean second(double speed, double dragTorque, boolean oiled, double ambientK) {
+        /**
+         * 转了一秒。dragTorque 是这副轴承这一秒的摩擦扭矩，N·m；rubbed 是配得正好的纯铜瓦这一秒磨掉多少微米，看载荷、转速和油
+         * （{@link Oiling.State#rubbed}）。正好这一秒抱死了返回 true。
+         */
+        public boolean second(double speed, double dragTorque, double rubbed, double ambientK) {
             double settled = ambientK + dragTorque * speed / COOLING;
             kelvin = settled + (kelvin - settled) * Math.exp(-1 / WARMING_SECONDS);
             if (speed <= 0 || stuck()) return false;
@@ -138,8 +135,7 @@ public final class Fits {
                 return true;
             }
             // Tight bearings bed in: the high spots go first. Loose ones knock, and hammer themselves looser.
-            gap += WEAR * speed / Shafting.LINE * (1 + fit().play() / CLEARANCE) / 2 * CLEARANCE / Math.clamp(tight, 5, CLEARANCE)
-                    * (oiled ? OILED_WEAR : 1) / hardness;
+            gap += rubbed * (1 + fit().play() / CLEARANCE) / 2 * CLEARANCE / Math.clamp(tight, 5, CLEARANCE) / hardness;
             return false;
         }
 

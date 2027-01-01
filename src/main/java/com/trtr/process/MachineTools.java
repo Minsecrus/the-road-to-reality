@@ -131,7 +131,7 @@ public final class MachineTools {
      */
     public static final double SHAFT_KEPT = 0.85, SCREW_KEPT = 0.7, BUSHING_KEPT = 0.5, CYLINDER_KEPT = 0.9, FRAME_KEPT = 0.93,
             BARREL_KEPT = 0.75, GEAR_KEPT = 0.8, BEARING_KEPT = 0.6, VALVE_KEPT = 0.7;
-    /** 车过的零件再磨一刀、镗过的缸再镗一刀，只去掉一层皮。 */
+    /** 车过的零件再磨一刀、镗过的缸再镗一刀、钝了的刀磨快，只去掉一层皮。 */
     public static final double FINISHING_KEPT = 0.98;
     /** 车一件轴套夹上这么多 mol 的铜料，大块的先锯下这一截。 */
     public static final double BUSHING_MOL = 10;
@@ -144,6 +144,8 @@ public final class MachineTools {
 
     /** 丝杠准到这个程度才叫精密丝杠，微米：千分尺、拉晶炉、对准机都要它。 */
     public static final double PRECISE_SCREW = 35;
+    /** 丝杠和螺母：牙面上受着 2 MPa，车一刀慢慢走，每秒两厘米。牙磨松了多少，丝杠就多不准多少。 */
+    public static final double SCREW_PASCALS = 2e6, SCREW_SPEED = 0.02;
 
     private MachineTools() {}
 }

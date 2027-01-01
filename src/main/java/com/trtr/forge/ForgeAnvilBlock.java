@@ -44,6 +44,8 @@ public class ForgeAnvilBlock extends Block implements EntityBlock {
     /** 砧面上离边缘这么近算砧角。 */
     public static final double EDGE = 0.25;
     public static final int STRIKE_COOLDOWN = 30;
+    /** 一锤累多少：一斤半到三斤的手锤抡到每秒十米上下，六十焦。 */
+    private static final float BLOW_EXHAUSTION = com.trtr.process.Muscle.exhaustion(60, com.trtr.process.Muscle.Limb.ARMS);
 
     private static final VoxelShape STONE_SHAPE = Block.box(1, 0, 1, 15, 12, 15);
     /** 朝北时砧角在西、砧跟在东。 */
@@ -118,7 +120,7 @@ public class ForgeAnvilBlock extends Block implements EntityBlock {
                 other.hurtAndBreak(1, player, LivingEntity.getSlotForHand(otherHand));
             }
             player.getCooldowns().addCooldown(hammer.getItem(), STRIKE_COOLDOWN);
-            player.causeFoodExhaustion(0.05F);
+            player.causeFoodExhaustion(BLOW_EXHAUSTION);
         }
     }
 

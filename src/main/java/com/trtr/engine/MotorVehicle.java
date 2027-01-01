@@ -181,7 +181,7 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
         if (held.is(EngineModule.STARTING_HANDLE.get())) {
             if (!motor.running() && level().getGameTime() - pulled >= Servicing.PULL_TICKS) {
                 pulled = level().getGameTime();
-                player.causeFoodExhaustion(0.2F);
+                player.causeFoodExhaustion(Servicing.PULL_EXHAUSTION);
                 crank(Servicing.PULL_JOULES);
             }
             player.displayClientMessage(status(), true);

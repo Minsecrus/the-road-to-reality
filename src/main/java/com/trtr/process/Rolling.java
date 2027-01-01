@@ -50,7 +50,10 @@ public final class Rolling {
         }
     }
 
-    public enum Refusal { NONE, TOO_COLD, TOO_FEW, SLAGGY, NO_ROLLS }
+    /** 孔型车深了一成半，辊就薄得不能再车了。 */
+    public static final double ROLL_ALLOWANCE = 0.15;
+
+    public enum Refusal { NONE, TOO_COLD, TOO_FEW, SLAGGY, NO_ROLLS, WORN_ROLLS }
 
     public static Refusal check(Product product, int bars, double temperatureK, double slagPercent, int rolls) {
         if (rolls < ROLLS) return Refusal.NO_ROLLS;

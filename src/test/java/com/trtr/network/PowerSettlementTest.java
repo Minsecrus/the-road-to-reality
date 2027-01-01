@@ -104,6 +104,35 @@ class PowerSettlementTest {
         assertEquals(running, wheel.speed, 1e-6, "Take the work off and it starts by itself");
     }
 
+    /** What a part is twisted by is what passes through it: a branch feels its own machine, the trunk all of them; geared down, the torque multiplies. */
+    @Test
+    void everyPartFeelsWhatPassesThroughIt() {
+        Part wheel = Part.wheel(1600), small = Part.load(200), great = Part.load(800), box = new Part(), slow = Part.load(300);
+        int source = add(wheel);
+        int trunk = add(new Part(), source);
+        int fork = add(new Part(), trunk);
+        int branch = add(new Part(), fork);
+        add(small, branch);
+        int limb = add(new Part(), fork);
+        add(great, limb);
+        box.faces.put(fork, 4.0);
+        int gears = add(box, fork);
+        int low = add(new Part(), gears);
+        add(slow, low);
+        settle(200);
+        java.util.function.IntToDoubleFunction twist = key -> graph.node(key).result.twist();
+        double own = 200 / Shafting.MILL, heavy = 800 / Shafting.MILL, geared = 300 / Shafting.MILL;
+        assertEquals(own, twist.applyAsDouble(branch), 0.05 * own, "A branch carries its own machine");
+        assertEquals(heavy, twist.applyAsDouble(limb), 0.05 * heavy);
+        assertEquals(geared, twist.applyAsDouble(low), 0.05 * geared, "Behind the gears the full torque");
+        assertEquals(own + heavy + geared / 4, twist.applyAsDouble(trunk), 0.05 * (own + heavy), "the trunk the sum, the geared one a quarter of its torque");
+        assertEquals(wheel.result.torque(), twist.applyAsDouble(source), 0.02 * wheel.result.torque());
+        great.load = TorqueCurve.steady(20 * heavy);
+        settle(60);
+        assertTrue(wheel.speed == 0 && twist.applyAsDouble(limb) > 0.8 * wheel.result.push() && twist.applyAsDouble(limb) <= wheel.result.push() + 1e-6,
+                "Stalled, the whole push leans on what blocks it: " + twist.applyAsDouble(limb) + " of " + wheel.result.push());
+    }
+
     @Test
     void gearsTradeSpeedForTorque() {
         // A hand crank against a hoist twice as heavy as it can turn.

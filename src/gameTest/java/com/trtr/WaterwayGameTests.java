@@ -70,8 +70,8 @@ public class WaterwayGameTests {
 
     /**
      * Two towers three blocks apart in height, roped by hand, a water wheel on the lower one. A load goes up, the line is
-     * saved and read back while the bucket hangs half way, and everything arrives; then the far tower is broken with
-     * a load on the rope, and nothing is lost.
+     * saved and read back while the bucket hangs half way, and everything arrives. With the wheel dry a heavy load sinks by
+     * itself and turns the shaft; then the far tower is broken with a load on the rope, and nothing is lost.
      */
     @GameTest(template = PLANT)
     public static void cablewayCarriesALoadAcross(GameTestHelper helper) {
@@ -107,7 +107,26 @@ public class WaterwayGameTests {
         int arrived = taken(far.port());
         helper.assertTrue(arrived == 30, "All 30 stones came up, not " + arrived);
 
-        // The empty bucket is fetched down again by goods waiting below, and goes up with them.
+        // No water, but seven hundredweight of stone at the top: it goes down by its own weight, and the shaft below turns with it.
+        for (int i = 0; i < 8; i++) helper.setBlock(wheel.above().east(i), Blocks.AIR);
+        com.trtr.power.SourceBlockEntity dry = helper.getBlockEntity(wheel);
+        dry.recheckWater();
+        for (int i = 0; i < 300; i++) run(helper, low, high);
+        helper.assertTrue(home.speed() == 0 && home.travelled() > 1, "Empty at the top with no water it hangs still");
+        ItemHandlerHelper.insertItemStacked(far.port(), new ItemStack(Items.COBBLESTONE, 64), false);
+        for (int i = 0; i < 8; i++) ItemHandlerHelper.insertItemStacked(far.port(), new ItemStack(Items.COBBLESTONE, 64), false);
+        double quickest = 0;
+        for (seconds = 0; home.port().getStackInSlot(9).isEmpty() && seconds < 60; seconds++) {
+            run(helper, low, high);
+            quickest = Math.max(quickest, dry.speed());
+        }
+        int sunk = taken(home.port());
+        helper.assertTrue(sunk == 9 * 64 && quickest > 0.5 * com.trtr.process.Shafting.MILL, "All the stone came down, not " + sunk + ", and drove the shaft at " + quickest);
+        helper.assertTrue(quickest <= 1.25 * com.trtr.process.Shafting.MILL + 1e-6, "with the brake holding it back");
+        for (int i = 0; i < 8; i++) helper.setBlock(wheel.above().east(i), Blocks.WATER);
+        dry.recheckWater();
+
+        // The next load goes up again.
         ItemHandlerHelper.insertItemStacked(home.port(), new ItemStack(Items.COBBLESTONE, 30), false);
         for (int i = 0; i < 60 && !(home.port().getStackInSlot(0).isEmpty() && home.travelled() > 1 && home.travelled() < 6); i++) run(helper, low, high);
         helper.destroyBlock(high);
