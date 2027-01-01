@@ -8,7 +8,6 @@ import com.trtr.component.Weights;
 import com.trtr.engine.Lorry;
 import com.trtr.haulage.OxCart;
 import com.trtr.mineworks.MineWorksModule;
-import com.trtr.process.HaulageRules;
 import com.trtr.process.RoadRules;
 import com.trtr.process.Way;
 import com.trtr.storage.ToteItem;
@@ -16,7 +15,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -121,7 +119,7 @@ public class CarterJob extends Profession {
     private static Task overland(SettlerEntity worker, ServerLevel level, BlockPos from, BlockPos to, @Nullable Entity vehicle, Runnable landed) {
         double distance = Math.sqrt(from.distSqr(to)), quality = Facilities.meanQuality(level, from, to);
         int ticks = vehicle instanceof Lorry lorry ? lorry.tripTicks(distance, quality)
-                : vehicle instanceof OxCart cart ? RoadRules.cartTicks(distance, quality, cart.animal() instanceof AbstractHorse, Weights.kg(cart))
+                : vehicle instanceof OxCart cart ? RoadRules.cartTicks(distance, quality, cart.beast(), Weights.kg(cart))
                 : tripTicks(level, from, to);
         if (vehicle instanceof Lorry lorry && !lorry.isEmpty() && !lorry.fuelledFor(distance, quality)) {
             report(worker, level, "message.trtr.carter_no_fuel");
@@ -136,6 +134,7 @@ public class CarterJob extends Profession {
             }
             settled(worker);
             if (vehicle instanceof Lorry lorry) lorry.burnTrip(distance, quality);
+            if (vehicle instanceof OxCart cart) cart.rolled(RoadRules.rolling(quality), distance);
             landed.run();
             return true;
         });
@@ -162,7 +161,7 @@ public class CarterJob extends Profession {
         double metres = way.length();
         return (int) Math.ceil(vehicle instanceof BargeEntity barge ? RoadRules.bargeTicks(metres, Weights.kg(barge.cargo()))
                 : vehicle instanceof Lorry lorry ? lorry.tripTicks(metres, way.quality())
-                : vehicle instanceof OxCart cart ? way.cartTicks() / HaulageRules.cartPace(Weights.kg(cart)) / (cart.animal() instanceof AbstractHorse ? HaulageRules.HORSE_FACTOR : 1)
+                : vehicle instanceof OxCart cart ? way.cartTicks(cart.beast(), Weights.kg(cart))
                 : way.walkTicks());
     }
 

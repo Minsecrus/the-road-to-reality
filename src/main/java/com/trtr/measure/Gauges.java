@@ -40,6 +40,8 @@ public final class Gauges {
             case FLOW -> dials(0.1, 1, 10, 100, 1000, 10_000);
             case SPEED -> dials(100, 400, 1500, 6000);
             case TORQUE -> dials(100, 1000, 10_000, 100_000);
+            // 动圈拾振器（1930 年代）：线圈挂在弹簧上，壳子跟着轴承座抖，感出来的电压正比于速度。
+            case VIBRATION -> dials(5, 20, 100);
             case POWER -> dials(1000, 10_000, 100_000, 1_000_000);
             case ENERGY -> dials(1e5, 1e6, 1e7, 1e8);
             case VOLTAGE -> dials(150, 600, 3000, 15_000);
@@ -87,7 +89,7 @@ public final class Gauges {
         return switch (quantity) {
             case TEMPERATURE -> 4;
             case LEVEL, PRESSURE, FLOW, MASS, DENSITY, ACIDITY, TURBIDITY, HUMIDITY -> 2;
-            case SPEED, TORQUE, POWER, ENERGY, VOLTAGE, CURRENT, FREQUENCY, RADIATION -> 1;
+            case SPEED, TORQUE, VIBRATION, POWER, ENERGY, VOLTAGE, CURRENT, FREQUENCY, RADIATION -> 1;
             case NITROGEN, PHOSPHORUS, POTASSIUM, SALINITY -> 0; // read in the laboratory, not by a probe
         };
     }

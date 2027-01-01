@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 酸性转炉是硅砖衬，碱性转炉是白云石衬，要先加石灰；看火焰（空手右键）判断终点，停风后空手出钢。
  * 吹完加镜铁回碳脱氧。出的钢是带成分的铁条，渣是炉渣，碱性炉的磷渣是托马斯磷肥。
  */
-public class ConverterBlockEntity extends BlockEntity implements HotMetalReceiver, Device, com.trtr.measure.Heated {
+public class ConverterBlockEntity extends BlockEntity implements HotMetalReceiver, Device, com.trtr.measure.Heated, com.trtr.fit.Serviced {
     public static final double CAPACITY_FE_MOL = Steelmaking.CONVERTER_INGOTS * Steelmaking.INGOT_FE_MOL;
     private static final int BLAST_HOLD_TICKS = 30;
 
@@ -335,6 +335,20 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
             used++;
         }
         return used;
+    }
+
+    /** 炉衬吃掉一半就补，别等它穿。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public Repair due() {
+        if (liningLeft() > 0.5) return null;
+        ItemStack brick = new ItemStack(lining() == Cell.Lining.BASIC ? IronworksModule.DOLOMITE_BRICK.get() : IronworksModule.SILICA_BRICK.get());
+        int count = (int) Math.min(brick.getMaxStackSize(), Math.ceil(liningWear / (com.trtr.component.Weights.kgEach(brick) * 1000 / 60)));
+        return Repair.of("lining_thin", "line", liningLeft() < 0.2 ? Urgency.BAD : Urgency.SOON, hasCharge() || blowing() ? First.DRAIN : First.NOTHING, this::isLiningBrick, brick, count, hands -> {
+            double before = liningWear;
+            use(hands, InteractionHand.MAIN_HAND, hands.getMainHandItem());
+            return liningWear < before;
+        });
     }
 
     @Override

@@ -5,59 +5,46 @@ public final class HaulageRules {
     /** 牛车：牲口到车轴的距离，格。 */
     public static final double SHAFT = 2.2;
     public static final double WHEEL_RADIUS = 0.75;
-    /** 牛拉空车在野地里的速度，格/秒；路好时乘 {@link #roadFactor}。人步行 4.3。 */
-    public static final double OX_SPEED = 2.2;
-    /** 马比牛快。 */
-    public static final double HORSE_FACTOR = 1.5;
-    /** 54 格寻常货物（每件一公斤多）约四吨。装这么重时慢两成。 */
-    public static final double CART_LOAD_KG = 4000;
-    private static final double CART_DRAG = 0.2;
-    /** 再重也还能一点一点挪，不会钉在原地。 */
-    private static final double CREEP = 0.05;
+    private static final double GRAVITY = 9.81;
+    /** 空牛车、空独轮车自己多重。 */
+    private static final double CART_KG = 250, BARROW_KG = 30;
 
-    /** 车轮比脚更吃路面：石板路上是野地的两倍多。 */
-    public static double roadFactor(RoadRules.Surface surface) {
-        return switch (surface) {
-            case NONE -> 1.0;
-            case EARTH -> 1.5;
-            case GRAVEL -> 1.85;
-            case PAVED -> 2.2;
-        };
+    /** 在滚动阻力占重量 rolling 的路上（{@link EngineRules#rolling}）拖着 kg 千克走，要多大的劲，N。 */
+    private static double draught(double rolling, double kg) {
+        return rolling * kg * GRAVITY;
+    }
+
+    /** 装着 kg 千克货的车走多快，格/秒。阻力是重量的一个比例，所以路越烂、货越重越慢。 */
+    public static double cartSpeed(double rolling, Muscle.Beast beast, double kg) {
+        return Muscle.STRIDE * beast.paceAgainst(draught(rolling, CART_KG + kg));
+    }
+
+    /** 这样的路上装多少一天运得最多，千克：拉起来正好是它拉得住一整天的那个力，再多就慢得不划算了。 */
+    public static double cartBest(double rolling, Muscle.Beast beast) {
+        return Math.max(0, beast.pull / (rolling * GRAVITY) - CART_KG);
+    }
+
+    /** 推着装了 kg 千克的独轮车，快慢是空手走的几成。 */
+    public static double barrowPace(double rolling, double kg) {
+        return Muscle.Beast.MAN.paceAgainst(draught(rolling, BARROW_KG + kg)) / Muscle.Beast.MAN.paceAgainst(0);
+    }
+
+    /** 推着它走一米做多少功，J。 */
+    public static double barrowJoules(double rolling, double kg) {
+        return Math.min(draught(rolling, BARROW_KG + kg), 2 * Muscle.Beast.MAN.pull);
     }
 
     /**
-     * 人和牲口使的劲越大走得越慢，劲用到头就走不动：快慢大致随重量一条直线降下来。
-     * 所以超载不划算：装到走不动的一半，一天运得最多（{@link #best}）。rated 是慢掉 drag 那么多时的载重。
+     * 驳船：拖船的劲越大走得越慢，快慢大致随重量一条直线降下来。所以超载不划算：装到走不动的一半，一天运得最多（{@link #best}）。
+     * rated 是慢掉 drag 那么多时的载重。
      */
     public static double pace(double kg, double rated, double drag) {
-        return Math.max(CREEP, 1 - drag * Math.max(0, kg) / rated);
+        return Math.max(0.05, 1 - drag * Math.max(0, kg) / rated);
     }
 
     /** 一天里运得最多的装载量。 */
     public static double best(double rated, double drag) {
         return rated / drag / 2;
-    }
-
-    /** 装着 kg 千克货时的快慢，空车是 1。 */
-    public static double cartPace(double kg) {
-        return pace(kg, CART_LOAD_KG, CART_DRAG);
-    }
-
-    /** 车夫往牛车上最多装这么重。 */
-    public static double cartBest() {
-        return best(CART_LOAD_KG, CART_DRAG);
-    }
-
-    /** 车速，格/秒；kg 是货重。 */
-    public static double cartSpeed(RoadRules.Surface surface, boolean horse, double kg) {
-        return OX_SPEED * (horse ? HORSE_FACTOR : 1) * roadFactor(surface) * cartPace(kg);
-    }
-
-    /** 独轮车装满寻常货物（18 格，一吨三）时慢三成，路上推得动。 */
-    private static final double BARROW_LOAD_KG = 1300, BARROW_DRAG = 0.3;
-
-    public static double barrowPace(double kg) {
-        return pace(kg, BARROW_LOAD_KG, BARROW_DRAG);
     }
 
     /**
@@ -79,7 +66,6 @@ public final class HaulageRules {
     public static final double GRADE = 0.1;
     /** 黏着系数：轮子抓得住的牵引力是自重的四分之一，再大就打滑。 */
     public static final double ADHESION = 0.25;
-    private static final double GRAVITY = 9.81;
     /** 算出来的加速、减速都按两倍给：线路比真的短得多。 */
     private static final double HASTE = 2;
 

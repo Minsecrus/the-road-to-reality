@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>调不好就守不住：比例带太宽，输出不够,守在设定值下面一截（静差）；太窄就来回扑；积分时间太短会越荡越大。
  * 积分还会饱和——够不着设定值的时候积分一直攒，等够得着了就冲过头。这些都没有替玩家藏起来，面板上看得见。
  */
-public class ProcessControllerBlockEntity extends ControllerBlockEntity {
+public class ProcessControllerBlockEntity extends ControllerBlockEntity implements com.trtr.fit.Serviced {
     /** 一台电子式调节器耗的功率，W：几只电子管加一只继电器。 */
     public static final double WATTS = 25;
     /** 趋势图记这么多秒。 */
@@ -206,6 +206,18 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
         wear = 0;
         setChanged();
         player.displayClientMessage(Component.translatable("message.trtr.control.contacts_new"), true);
+    }
+
+    /** 触点：烧掉一半就备一只，烧蚀了换上。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public Repair due() {
+        if (analog() || !burnt() && wear <= CONTACT_LIFE / 2) return null;
+        net.minecraft.world.item.ItemStack relay = new net.minecraft.world.item.ItemStack(com.trtr.circuit.CircuitModule.RELAY.get());
+        return Repair.of(burnt() ? "contacts_burnt" : "contacts_worn", "relay", burnt() ? Urgency.STOPPED : Urgency.SOON, First.NOTHING, stack -> stack.is(relay.getItem()), relay, 1, hands -> {
+            use(hands, net.minecraft.world.InteractionHand.MAIN_HAND, hands.getMainHandItem());
+            return wear == 0;
+        });
     }
 
     @Override

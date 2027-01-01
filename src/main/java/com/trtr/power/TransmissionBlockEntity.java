@@ -204,6 +204,18 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
         if (!out.isEmpty()) KnappingMenu.give(player, out);
     }
 
+    /** 断了的销换成一样多的新钉子。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    protected Repair ailment() {
+        if (!sheared) return null;
+        int count = pins.getCount();
+        return Repair.of("sheared", "pins", Urgency.STOPPED, First.STOP, stack -> stack.is(ForgeModule.IRON_NAILS.get()), new ItemStack(ForgeModule.IRON_NAILS.get()), count, hands -> {
+            for (int nail = 0; nail < count && hands.getMainHandItem().is(ForgeModule.IRON_NAILS.get()); nail++) use(hands, InteractionHand.MAIN_HAND, hands.getMainHandItem());
+            return !sheared;
+        });
+    }
+
     private Component pinText() {
         return pins.isEmpty() ? Component.translatable("message.trtr.shear_pin.none")
                 : Component.translatable(sheared ? "message.trtr.shear_pin.sheared" : "message.trtr.shear_pin.fitted", pins.getCount(), Math.round(pinTorque() / 50) * 50);

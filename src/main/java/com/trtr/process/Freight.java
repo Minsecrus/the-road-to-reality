@@ -19,12 +19,8 @@ public final class Freight {
     /** 骡子驮得动的。 */
     private static final double PACK_KG = 100;
     private static final int PACK_ANIMALS = 2;
-    /** 一头牛长时间拉得出的力，约体重的一成。 */
-    private static final double OX_NEWTONS = 600;
-    private static final double CART_TARE_KG = 250;
     /** 一条行商的小船：一个人撑，装三吨。 */
     private static final double BOAT_KG = 3000;
-    private static final double GRAVITY = 9.81;
 
     /** 一支商队：一趟带得动多少，来回一趟花多少。 */
     public record Caravan(String kind, double capacityKg, double tripCost) {
@@ -36,14 +32,15 @@ public final class Freight {
 
     /**
      * 走这条路最省的商队。没有路就赶两头骡子；全程修了路才赶得了车，装多重由最坏的那一段定：车轮的阻力是载重的一个比例，
-     * 牛拉得动的就那么多。水路通就走船。
+     * 牛拉得动的就那么多（{@link Muscle.Beast}）。水路通就走船。
      */
     public static Caravan cheapest(Way way) {
         if (way.navigable()) return new Caravan("boat", BOAT_KG, cost(way.walkTicks(), 0));
         Caravan pack = new Caravan("pack", PACK_KG * PACK_ANIMALS, cost(way.walkTicks(), FEED * PACK_ANIMALS));
         if (way.worst() == RoadRules.Surface.NONE) return pack;
-        double cargo = OX_NEWTONS / (EngineRules.rolling(way.worst()) * GRAVITY) - CART_TARE_KG;
-        Caravan cart = new Caravan("cart", cargo, cost(way.cartTicks(), FEED));
+        double cargo = HaulageRules.cartBest(EngineRules.rolling(way.worst()), Muscle.Beast.OX);
+        double there = way.cartTicks(Muscle.Beast.OX, cargo), back = way.cartTicks(Muscle.Beast.OX, 0);
+        Caravan cart = new Caravan("cart", cargo, cost((there + back) / 2, FEED));
         return cart.perKg() < pack.perKg() ? cart : pack;
     }
 

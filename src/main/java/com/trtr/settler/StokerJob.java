@@ -51,17 +51,14 @@ public final class StokerJob extends Profession {
     private static final Predicate<ItemStack> FUEL = stack -> FurnaceBlockEntity.fuelOf(stack) != null;
     private static final Predicate<ItemStack> WATER = com.trtr.fluid.WaterPails::full;
     public static final double OVERPRESSURE = 1.25;
-    public static final double SCALE_WASH = 0.1;
-    public static final double SCALE_STOP = 0.4;
+    public static final double SCALE_WASH = BoilerBlockEntity.SCALE_WASH;
+    public static final double SCALE_STOP = BoilerBlockEntity.SCALE_STOP;
     /** 软化剂：整份都是纯碱或钾碱的东西（配合料之类里头也有碱，不拿它喂锅炉）。 */
     private static final Predicate<ItemStack> SODA = stack -> {
         Mixture mixture = Compositions.of(stack);
         return FluidItems.capacity(stack) == 0 && !mixture.isEmpty() && alkali(mixture) >= 0.9 * mixture.totalMoles();
     };
-    private static final Predicate<ItemStack> ACID = stack -> {
-        Substance acid = TRTRSubstances.byId("hydrochloric_acid");
-        return acid != null && FluidItems.capacity(stack) > 0 && FluidItems.content(stack).solutes().amountOf(acid) > 0;
-    };
+    private static final Predicate<ItemStack> ACID = BoilerBlockEntity::descales;
 
     private static double alkali(Mixture mixture) {
         double sum = 0;

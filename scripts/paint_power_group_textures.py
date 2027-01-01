@@ -437,6 +437,22 @@ UNFIRED_GLAZED_JAR = art(
 # Output
 # ---------------------------------------------------------------------------
 
+def paint_listening_rod() -> Image.Image:
+    """An iron rod laid corner to corner, with a turned wooden cup for the ear at its upper end."""
+    img = Image.new("RGBA", (16, 16), CLEAR)
+    px = img.load()
+    for i in range(1, 11):
+        x, y = i, 15 - i
+        px[x, y] = IRON["L"]
+        px[x, y - 1] = IRON["H"] if i < 10 else IRON["L"]
+        px[x + 1, y] = IRON["J"]
+    for y, row in enumerate(("..ab.", ".abbc", "abbcd", "bbcde", ".cde.")):
+        for x, key in enumerate(row):
+            if key != ".":
+                px[10 + x, 1 + y] = OAK[key]
+    return img
+
+
 def build_fluids() -> dict[str, Image.Image]:
     """The other fluids blocks are painted by paint_upgrade_world_textures.py."""
     return {
@@ -457,6 +473,7 @@ def build_items() -> dict[str, Image.Image]:
         "barrel_stave": paint(WOOD, BARREL_STAVE),
         "barrel_hoop": paint({**IRON, "k": K}, BARREL_HOOP),
         "drive_belt": paint(BELT, DRIVE_BELT),
+        "listening_rod": paint_listening_rod(),
         "filter_cloth": paint(CLOTH_K, FILTER_CLOTH),
         "hearth_ash": ash,
         "unfired_glazed_jar": paint(JAR, UNFIRED_GLAZED_JAR),

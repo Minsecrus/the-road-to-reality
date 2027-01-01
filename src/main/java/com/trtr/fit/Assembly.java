@@ -129,6 +129,20 @@ public final class Assembly {
                 .filter(flaw -> !flaw.broken()).mapToDouble(com.trtr.process.Flaw::voids).max().orElse(0);
     }
 
+    /** 轴颈比标准的细多少微米：磨了 thinned，加上从前磨掉、磨床上光掉的。没有轴这件零件、不细的是 0。 */
+    public static double thinShaft(List<ItemStack> parts, double thinned) {
+        return parts.stream().filter(part -> Parts.feature(part) == Feature.JOURNAL).mapToDouble(part -> thinned - Parts.size(part).spare()).max().orElse(0);
+    }
+
+    /** 缸壁又磨得不圆了 microns 微米。磨掉的那几十克跟着油走了，镗缸的时候算在切下来的屑里。 */
+    public static void wornBore(BlockEntity machine, int microns) {
+        List<ItemStack> parts = new ArrayList<>(parts(machine));
+        for (ItemStack part : parts) {
+            if (Parts.feature(part) == Feature.CYLINDER) Parts.sized(part, Size.of(Parts.size(part).spare(), Parts.size(part).form() + microns));
+        }
+        rebuild(machine, parts);
+    }
+
     /** 缸上的裂纹又长了 percent；返回这些缸里有没有刚刚裂通的。 */
     public static boolean crack(BlockEntity machine, int percent) {
         List<ItemStack> parts = new ArrayList<>(parts(machine));
@@ -152,7 +166,7 @@ public final class Assembly {
     }
 
     /** 这台机器有几副轴瓦，要换就一起换；直接转在机架上的镶一副进去。 */
-    static int bushings(List<ItemStack> parts) {
+    public static int bushings(List<ItemStack> parts) {
         return Math.max(1, parts.stream().filter(part -> Parts.feature(part) == Feature.SEAT).mapToInt(ItemStack::getCount).sum());
     }
 
@@ -171,28 +185,38 @@ public final class Assembly {
         double form = shake(parts, seat == Feature.SEAT) + (seat == null ? 0 : worst(parts, seat));
         double journal = shaft && seat != null ? fullest(parts, Feature.JOURNAL) : Fits.madeFor(spare, form);
         double hardness = parts.stream().filter(part -> Parts.feature(part) == seat).mapToDouble(Parts::hardness).min().orElse(1);
-        return new Fits.Bearing(Fits.running(journal, spare, form), journal, hardness, ambientK);
+        // On balls the shaft only rolls; in a plain bush it slides, and how much of the wear it takes depends on how hard the bush is.
+        boolean rolls = parts.stream().anyMatch(part -> part.is(com.trtr.power.Journal.ROLLING));
+        double steel = parts.stream().filter(part -> Parts.feature(part) == Feature.JOURNAL).mapToDouble(Parts::hardness).min().orElse(0);
+        return new Fits.Bearing(Fits.running(journal, spare, form), journal, hardness, ambientK)
+                .wearing(steel > 0 && seat != null && !rolls ? Fits.fromJournal(hardness, steel) : 0, 0);
     }
 
-    /** 这台机器的轴换上这样一副瓦，会配成什么样。 */
+    /** 这台机器的轴（磨细了、拉出过沟的那根）换上这样一副瓦，会配成什么样。 */
     static Fits.Running refitted(List<ItemStack> parts, Fits.Bearing now, ItemStack seat) {
-        return Fits.running(now.journal(), Parts.size(seat).spare(), shake(parts, true) + Parts.size(seat).form());
+        Fits.Bearing start = fresh(parts, now.kelvin());
+        double scored = start == null ? 0 : now.scored(start.fit().form());
+        return Fits.running(now.journal() - now.thinned(), Parts.size(seat).spare(), shake(parts, true) + scored + Parts.size(seat).form());
     }
 
-    /** 轴瓦用过以后自己成了什么样：磨掉的、锉掉的都算在瓦上，它比轴软；瓦轻了多少，filings 里就多出多少屑。 */
+    /**
+     * 轴和瓦用过以后各成了什么样：磨掉的按软硬分在两边，锉掉的全在瓦上，抱死拉出来的沟一边一半；没有轴这件零件的都算在瓦上。
+     * 轻了多少，filings 里就多出多少屑。
+     */
     static List<ItemStack> used(List<ItemStack> parts, Fits.Bearing now, List<ItemStack> filings) {
         Fits.Bearing start = fresh(parts, now.kelvin());
         Feature seat = seat(parts);
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack part : parts) {
-            if (start == null || seat == null || Parts.feature(part) != seat) {
+            boolean shaft = Parts.feature(part) == Feature.JOURNAL;
+            if (start == null || seat == null || Parts.feature(part) != seat && !shaft) {
                 out.add(part);
                 continue;
             }
             Size was = Parts.size(part);
-            double gone = now.fit().gap() - (Fits.CLEARANCE - now.journal() - fullest(parts, seat));
-            double scored = Math.max(0, now.fit().form() - start.fit().form());
-            if (gone == 0 && scored == 0) {
+            double gone = shaft ? now.thinned() : now.fit().gap() - (Fits.CLEARANCE - now.journal() - fullest(parts, seat)) - now.thinned();
+            double scratched = now.scored(start.fit().form()), scored = shaft ? scratched : Math.max(0, now.fit().form() - start.fit().form()) - scratched;
+            if (Math.abs(gone) < 1e-9 && scored == 0) {
                 out.add(part);
                 continue;
             }

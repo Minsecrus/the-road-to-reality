@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.fit.Serviced {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
@@ -97,6 +97,28 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         var soda = TRTRSubstances.byId("sodium_carbonate");
         var potash = TRTRSubstances.byId("potassium_carbonate");
         return soda != null && mixture.amountOf(soda) > 0 || potash != null && mixture.amountOf(potash) > 0;
+    }
+
+    /** 水垢厚到 {@link #SCALE_WASH} 就值得洗，到 {@link #SCALE_STOP} 不能再烧：再厚一点就炸。 */
+    public static final double SCALE_WASH = 0.1, SCALE_STOP = 0.4;
+
+    /** 洗得掉水垢的：一罐稀盐酸。 */
+    public static boolean descales(ItemStack stack) {
+        var acid = TRTRSubstances.byId("hydrochloric_acid");
+        return acid != null && FluidItems.capacity(stack) > 0 && FluidItems.content(stack).solutes().amountOf(acid) > 0;
+    }
+
+    /** 水垢是水里析出来粘上去的，不是磨掉的，所以厚薄归锅炉自己算；该不该洗、拿什么洗，在这里说。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public Repair due() {
+        if (boiler.scale() < SCALE_WASH) return null;
+        return Repair.of("scaled", "descale", boiler.scale() >= SCALE_STOP ? Urgency.BAD : Urgency.SOON, First.STOP, BoilerBlockEntity::descales,
+                new ItemStack(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.GLAZED_JAR)), 1, hands -> {
+            if (boiler.lit()) return false;
+            use(hands, InteractionHand.MAIN_HAND, hands.getMainHandItem());
+            return boiler.scale() == 0;
+        });
     }
 
     /** 加一份溶液当给水：返回收下的 mB。 */

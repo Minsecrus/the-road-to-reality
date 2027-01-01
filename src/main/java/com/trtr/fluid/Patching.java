@@ -31,7 +31,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class Patching {
     /** 会被里面的东西吃穿的容器。 */
-    public interface Walled {
+    public interface Walled extends com.trtr.fit.Serviced {
         Material wall();
 
         int integrity();
@@ -41,6 +41,23 @@ public final class Patching {
 
         /** 补上 points 点。 */
         void mend(int points);
+
+        /** 壁吃薄了一半，就该补一块；陶的、玻璃的补不了，不说。 */
+        @Override
+        @org.jetbrains.annotations.Nullable
+        default Repair due() {
+            if (integrity() > Corrosion.FULL_INTEGRITY / 2 || !metallic(wall())) return null;
+            return Repair.of(integrity() <= 0 ? "eaten_through" : "eaten_thin", "patch", integrity() <= 0 ? Urgency.STOPPED : integrity() <= Corrosion.FULL_INTEGRITY / 4 ? Urgency.BAD : Urgency.SOON,
+                    drained() ? First.NOTHING : First.DRAIN, stack -> alike(wall(), Compositions.of(stack)), sample(wall()), 1, hands -> patch(hands, this, hands.getMainHandItem()) == null);
+        }
+    }
+
+    private static ItemStack sample(Material wall) {
+        return new ItemStack(switch (wall) {
+            case COPPER -> net.minecraft.world.item.Items.COPPER_INGOT;
+            case LEAD -> com.trtr.leadsilver.LeadSilverModule.LEAD_SHEET.get();
+            default -> com.trtr.forge.ForgeModule.IRON_PLATE.get();
+        });
     }
 
     @SubscribeEvent

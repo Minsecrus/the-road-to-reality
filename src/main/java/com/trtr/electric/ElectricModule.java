@@ -85,6 +85,10 @@ public final class ElectricModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> CORE_LOSS =
             TRTRComponents.COMPONENTS.registerComponentType("core_loss",
                     builder -> builder.persistent(com.mojang.serialization.Codec.DOUBLE).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.DOUBLE));
+    /** 直流机器的电刷磨了多少、是铜的还是石墨的；新的铜刷子不记。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<WoundMachineBlockEntity.Brushes>> BRUSHES =
+            TRTRComponents.COMPONENTS.registerComponentType("brushes", builder -> builder.persistent(WoundMachineBlockEntity.Brushes.CODEC)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(WoundMachineBlockEntity.Brushes.CODEC)));
     /** 拆下来的电池：电和酸都还在里面。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CellContents>> CELL_CONTENTS =
             TRTRComponents.COMPONENTS.registerComponentType("cell_contents",

@@ -137,6 +137,12 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         return Shafting.rotor(engine().watts(), ratedSpeed(), 0.5);
     }
 
+    /** 一只大活塞来回，配重也抵不干净。 */
+    @Override
+    protected double beat() {
+        return ratio() > 0 ? 0.5 : 0;
+    }
+
     @Override
     public TorqueCurve drive() {
         Engine engine = engine();

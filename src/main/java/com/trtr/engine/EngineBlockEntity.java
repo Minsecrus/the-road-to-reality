@@ -212,6 +212,18 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         }
     }
 
+    /** 单缸、双缸机的活塞来回甩，机座上配了平衡块也抖。 */
+    @Override
+    protected double beat() {
+        return motor.running() ? 0.2 : 0;
+    }
+
+    @Override
+    @org.jetbrains.annotations.Nullable
+    protected Repair ailment() {
+        return Servicing.due(motor, (hands, held) -> use(hands, InteractionHand.MAIN_HAND, held));
+    }
+
     private void prove(ServerLevel server) {
         if (proved) return;
         proved = true;

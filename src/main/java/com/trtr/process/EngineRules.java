@@ -434,8 +434,8 @@ public final class EngineRules {
     /** 这辆车照着多重的货造的（同年代的三吨卡车）。超了也能装，胎磨得快、爬得慢。 */
     public static final double LORRY_RATED_TONNES = 3;
     public static final double TRACTOR_TONNES = 2.8;
-    /** 犁：三格宽、耕深 15 cm、轻壤土每平方米断面 25 kPa。 */
-    public static final double PLOUGH_NEWTONS = 3 * 0.15 * 25_000;
+    /** 犁：三格宽、耕深 15 cm。 */
+    public static final double PLOUGH_NEWTONS = 3 * 0.15 * SoilRules.PLOUGHING_PASCALS;
     /** 收割机由动力输出轴带着，牵引力只要拖得动它自己。 */
     public static final double REAPER_NEWTONS = 3000;
 

@@ -82,10 +82,11 @@ public final class FitModule {
                             ByteBufCodecs.VAR_INT, com.trtr.process.Flaw::crack, com.trtr.process.Flaw::new)));
 
     /** 用过、锉过以后轴和轴瓦的样子；刚拼好的没有。 */
-    public record Worn(double gap, double form, double journal, boolean seized) {
+    public record Worn(double gap, double form, double journal, boolean seized, double thinned) {
         static final Codec<Worn> CODEC = RecordCodecBuilder.create(instance -> instance.group(Codec.DOUBLE.fieldOf("gap").forGetter(Worn::gap),
                 Codec.DOUBLE.fieldOf("form").forGetter(Worn::form),
-                Codec.DOUBLE.optionalFieldOf("journal", 0.0).forGetter(Worn::journal), Codec.BOOL.optionalFieldOf("seized", false).forGetter(Worn::seized)).apply(instance, Worn::new));
+                Codec.DOUBLE.optionalFieldOf("journal", 0.0).forGetter(Worn::journal), Codec.BOOL.optionalFieldOf("seized", false).forGetter(Worn::seized),
+                Codec.DOUBLE.optionalFieldOf("thinned", 0.0).forGetter(Worn::thinned)).apply(instance, Worn::new));
     }
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Worn>> WORN = TRTRComponents.COMPONENTS.registerComponentType("bearing_wear",
@@ -175,6 +176,8 @@ public final class FitModule {
             event.getToolTip().add(Component.translatable("tooltip.trtr.fit.bearing", Component.translatable("sense.trtr.fit." + (worn != null && worn.seized() ? "seized" : feel(fit, Fits.WORN_OUT))))
                     .append(millimetres(player, "play", Math.max(0, fit.play()))).withStyle(ChatFormatting.GRAY));
         }
+        double thin = Assembly.thinShaft(parts, worn == null ? 0 : worn.thinned());
+        if (thin > MachineTools.TOLERANCE / 2) event.getToolTip().add(Component.translatable("sense.trtr.fit.thin_shaft").append(millimetres(player, "small", thin)).withStyle(ChatFormatting.GRAY));
         double bore = Assembly.cylinder(parts);
         if (bore > 0) event.getToolTip().add(Component.translatable("tooltip.trtr.fit.cylinder", finish(bore)).append(millimetres(player, "form", bore)).withStyle(ChatFormatting.GRAY));
         if (event.getFlags().hasShiftDown()) {
@@ -196,6 +199,15 @@ public final class FitModule {
         return stack.is(ToolKind.FILE.tool());
     }
 
+    /** 换上这副瓦，machine 的轴是不是比现在好：抱死的、磨穿的换了能转，旷的换了旷得少。没记用料的机器，换上去的总是新瓦。 */
+    public static boolean betters(MechanicalBlockEntity machine, ItemStack seat) {
+        Fits.Bearing bearing = machine.bearing();
+        if (bearing == null || Parts.feature(seat) != Feature.SEAT) return false;
+        List<ItemStack> parts = Assembly.parts(machine);
+        double now = bearing.fit().play(), then = parts.isEmpty() ? Parts.size(seat).form() / 2.0 + Fits.CLEARANCE - Parts.size(seat).spare() : Assembly.refitted(parts, bearing, seat).play();
+        return then < machine.wornOut() && (bearing.stuck() || now >= machine.wornOut() || then <= 0.8 * now);
+    }
+
     /**
      * 停着的机器上轴承的活：锉一把，或者换一副瓦。换瓦要先把轴承拆开，装上去的轴还没正、没上油（{@link com.trtr.power.Journal}）。
      * 返回要对玩家说的话；这件东西在这台机器上没有这样的用处返回 null。没记用料的机器换瓦由 Journal 管。
@@ -208,13 +220,10 @@ public final class FitModule {
         if (bearing == null) return file ? Component.translatable("message.trtr.fit.nothing_to_file") : null;
         List<ItemStack> parts = Assembly.parts(machine);
         if (seat && parts.isEmpty()) return null;
-        if (seat) {
-            double now = bearing.fit().play();
-            if (!bearing.stuck() && now < machine.wornOut() && Assembly.refitted(parts, bearing, held).play() > 0.8 * now) {
-                if (machine.wants(held)) return null; // on a grinder it may have come to be ground
-                boolean wide = Parts.size(held).spare() < -bearing.journal() - Fits.CLEARANCE;
-                return Component.translatable("message.trtr.fit." + (wide ? "too_wide" : "no_better"));
-            }
+        if (seat && !betters(machine, held)) {
+            if (machine.wants(held)) return null; // on a grinder it may have come to be ground
+            boolean wide = Parts.size(held).spare() < -(bearing.journal() - bearing.thinned()) - Fits.CLEARANCE;
+            return Component.translatable("message.trtr.fit." + (wide ? "too_wide" : "no_better"));
         }
         if (machine.speed() > 0) return Component.translatable("message.trtr.fit.stop_first");
         int needed = Assembly.bushings(parts);
@@ -226,7 +235,7 @@ public final class FitModule {
             player.causeFoodExhaustion(com.trtr.process.Muscle.exhaustion(100, com.trtr.process.Muscle.Limb.ARMS)); // a dozen pushes of five or ten kilograms
             machine.level().playSound(null, machine.getBlockPos(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.4F, 1.6F);
         } else {
-            Fits.Bearing fitted = new Fits.Bearing(Assembly.refitted(parts, bearing, held), bearing.journal(), Parts.hardness(held), bearing.kelvin());
+            Fits.Bearing fitted = new Fits.Bearing(Assembly.refitted(parts, bearing, held), bearing.journal() - bearing.thinned(), Parts.hardness(held), bearing.kelvin());
             List<ItemStack> filings = new java.util.ArrayList<>(), used = Assembly.used(parts, bearing, filings), rebuilt = new java.util.ArrayList<>(used);
             rebuilt.removeIf(part -> Parts.feature(part) == Feature.SEAT);
             rebuilt.add(held.copyWithCount(needed));

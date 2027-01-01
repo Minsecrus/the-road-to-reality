@@ -15,7 +15,7 @@ lang({
     'quantity.trtr.frequency': ('频率', 'Frequency'), 'quantity.trtr.mass': ('重量', 'Mass'),
     'quantity.trtr.density': ('比重', 'Density'), 'quantity.trtr.acidity': ('酸碱度', 'Acidity'),
     'quantity.trtr.turbidity': ('浑浊度', 'Turbidity'), 'quantity.trtr.humidity': ('湿度', 'Humidity'),
-    'quantity.trtr.radiation': ('剂量率', 'Dose rate'),
+    'quantity.trtr.radiation': ('剂量率', 'Dose rate'), 'quantity.trtr.vibration': ('振动', 'Vibration'),
     'quantity.trtr.nitrogen': ('氮', 'Nitrogen'), 'quantity.trtr.phosphorus': ('磷', 'Phosphorus'), 'quantity.trtr.potassium': ('钾', 'Potassium'),
     'quantity.trtr.salinity': ('盐分', 'Salinity'),
     'stamp.trtr.when': ('第 %s 天 %s（%s, %s, %s）', 'Day %s, %s (%s, %s, %s)'),

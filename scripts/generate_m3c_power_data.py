@@ -5,6 +5,7 @@ com.trtr.power.WoodworkingLoader; the handful of hand-crafting recipes are ordin
 scripts/model_kit/mech.py; their textures come from scripts/paint_upgrade_mech_textures.py.
 """
 from model_kit.mech import (At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, key, states, variant)
+from model_kit.boxes import Model, block_states, held_model
 from trtr_gen import drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
 
 OAK, DARK, WET, IRON, CAST = 'mech_oak', 'mech_dark', 'mech_wet', 'mech_iron', 'mech_cast'
@@ -86,6 +87,33 @@ for recipe, ingredient in {'woodworking_bench': 'minecraft:oak_planks', 'iron_sh
 # ---- item models
 for name in ['wooden_gear', 'wheel_spoke', 'wheel_paddle', 'barrel_stave', 'barrel_hoop', 'drive_belt']:
     item_model(name)
+
+# ---- care of bearings: a bottle that oils them by itself, and a rod to listen with
+shaped('drip_oiler', ['B', 'F'], {'B': 'minecraft:glass_bottle', 'F': 'brass_fitting'})
+unlock('drip_oiler', 'brass_fitting')
+shaped('listening_rod', [' P', 'B '], {'P': PLANKS, 'B': 'wrought_iron_bar'})
+unlock('listening_rod', 'wrought_iron_bar')
+item_model('listening_rod', parent='minecraft:item/handheld')
+tag('block', 'liquid_ports', ['trtr:drip_oiler'])
+tag('block', 'mineable/pickaxe', ['trtr:drip_oiler'], 'minecraft')
+drops_self('drip_oiler')
+# The bottle stands neck down in a brass cup; four copper pipes lead the drops to the bearings round it and below.
+for level in range(4):
+    bottle = Model(f'drip_oiler_{level}', base='voltmeter', particle='part/brass')
+    bottle.bar((7, 0, 7), (9, 3, 9), 'copper')
+    bottle.bar((6, 3, 6), (10, 5, 10), 'brass')
+    for a, b, c, d in (((0.5, 2, 7.5), (7, 3, 8.5), (0.5, 0, 7.5), (1.5, 2, 8.5)), ((9, 2, 7.5), (15.5, 3, 8.5), (14.5, 0, 7.5), (15.5, 2, 8.5)),
+                       ((7.5, 2, 0.5), (8.5, 3, 7), (7.5, 0, 0.5), (8.5, 2, 1.5)), ((7.5, 2, 9), (8.5, 3, 15.5), (7.5, 0, 14.5), (8.5, 2, 15.5))):
+        bottle.bar(a, b, 'copper')
+        bottle.bar(c, d, 'copper')
+    bottle.bar((6, 13, 6), (10, 14, 10), 'brass')
+    bottle.bar((7, 14, 7), (9, 16, 9), 'brass')
+    if level:
+        bottle.bar((6, 5, 6), (10, 5 + (2, 5, 7.5)[level - 1], 10), 'oil')
+    bottle.box((5.5, 5, 5.5), (10.5, 13, 10.5), 'glass', layer='translucent')
+    bottle.write()
+block_states('drip_oiler', {f'oil={level}': f'drip_oiler_{level}' for level in range(4)}, facing=False)
+held_model('drip_oiler', 'drip_oiler_3')
 
 # ---- transmission: round axles along Y, carried past every block edge on the block's centre line
 m = Shape('wooden_shaft', 'mech_oak_boards')
@@ -733,6 +761,48 @@ t = {
  'sense.trtr.bearing.needs.gear': ('一只木齿轮，转得快的换铜轴套或轴承', 'a wooden gear, or for a quick shaft a turned bush or a bearing'),
  'sense.trtr.side.up': ('上', 'upper'), 'sense.trtr.side.down': ('下', 'lower'), 'sense.trtr.side.east': ('东', 'east'),
  'sense.trtr.side.west': ('西', 'west'), 'sense.trtr.side.north': ('北', 'north'), 'sense.trtr.side.south': ('南', 'south'),
+ # com.trtr.fit.Serviced: what is the matter, as one sees or hears it, and what is to be done
+ 'repair.trtr.sign.broken': ('瓦磨穿了，轴掉了下来', 'the brass is worn through and the shaft has dropped'),
+ 'repair.trtr.sign.seized': ('轴抱死了', 'the shaft has seized'), 'repair.trtr.sign.stuck': ('太紧，转不动', 'too tight to turn'),
+ 'repair.trtr.sign.hot': ('轴承烫得冒烟', 'the bearing is smoking hot'), 'repair.trtr.sign.dry': ('轴承干了，吱吱尖叫', 'the bearing is dry and squeals'),
+ 'repair.trtr.sign.low': ('轴承缺油，隔一会儿叫一声', 'the bearing wants oil and squeaks now and then'),
+ 'repair.trtr.sign.off': ('轴歪了，一转抖两下', 'the shaft is out of true and shakes twice a turn'),
+ 'repair.trtr.sign.knocking': ('轴在瓦里咯噔响', 'the shaft knocks in its brass'),
+ 'repair.trtr.sign.weeping': ('瓦开始旷了，往外滴黑油', 'the brass is getting slack and weeps black oil'),
+ 'repair.trtr.sign.sheared': ('剪切销断了', 'the shear pins have gone'),
+ 'repair.trtr.sign.roll_gone': ('轧机少了辊', 'the mill is short of a roll'), 'repair.trtr.sign.roll_worn': ('轧辊快车不动了', 'the rolls are nearly worn down'),
+ 'repair.trtr.sign.sump_low': ('油底壳见底了', 'the sump is low'), 'repair.trtr.sign.sump_dry': ('油底壳干了', 'the sump is dry'),
+ 'repair.trtr.sign.blows_by': ('活塞环漏气，冒蓝烟', 'the rings blow by, with blue smoke'), 'repair.trtr.sign.piston_seized': ('活塞抱在缸里', 'the piston has seized in its cylinder'),
+ 'repair.trtr.sign.sparks': ('电刷短了，换向器上冒火花', 'the brushes are short and spark on the commutator'),
+ 'repair.trtr.sign.brushes_gone': ('电刷磨到头了，接不上电', 'the brushes are worn away and make no contact'),
+ 'repair.trtr.sign.eaten_thin': ('壁蚀薄了', 'its wall is eaten thin'), 'repair.trtr.sign.eaten_through': ('壁蚀穿了', 'its wall is eaten through'),
+ 'repair.trtr.sign.scaled': ('锅里结了水垢', 'there is scale in the boiler'),
+ 'repair.trtr.sign.contacts_worn': ('继电器触点烧毛了', 'the relay contacts are pitted'), 'repair.trtr.sign.contacts_burnt': ('继电器触点烧坏了', 'the relay contacts are burnt out'),
+ 'repair.trtr.sign.lining_thin': ('炉衬吃薄了', 'the lining is thin'), 'repair.trtr.sign.crucible_cracked': ('坩埚裂了', 'the crucible is cracked'),
+ 'repair.trtr.sign.oiler_empty': ('滴油杯空了', 'the oiler is empty'),
+ 'repair.trtr.job.shell': ('换瓦、找正', 'fit a new brass and true the shaft'), 'repair.trtr.job.file': ('锉到转得动', 'file it till it turns'),
+ 'repair.trtr.job.oil': ('上油', 'oil it'), 'repair.trtr.job.true': ('找正', 'true the shaft'), 'repair.trtr.job.pins': ('换剪切销', 'fit new shear pins'),
+ 'repair.trtr.job.roll': ('换轧辊', 'change the rolls'), 'repair.trtr.job.piston': ('换活塞', 'fit a new piston'), 'repair.trtr.job.brushes': ('换电刷', 'fit new brushes'),
+ 'repair.trtr.job.patch': ('铆一块补上', 'rivet a patch on'), 'repair.trtr.job.descale': ('拿稀盐酸洗垢', 'wash it out with dilute acid'),
+ 'repair.trtr.job.relay': ('换继电器', 'fit a new relay'), 'repair.trtr.job.line': ('补炉衬', 'patch the lining'), 'repair.trtr.job.crucible': ('换坩埚', 'set in a new crucible'),
+ # power.ListeningRodItem
+ 'message.trtr.listen.still': ('没在转，听不出什么', 'It is not turning: nothing to hear'),
+ 'message.trtr.listen.smooth': ('只有油膜的沙沙声，好好的', 'Only the whisper of the oil: all is well'),
+ 'message.trtr.listen.hum': ('一圈一晃的嗡嗡声%s', 'a hum, one swing a turn, %s'), 'message.trtr.listen.wobble': ('一圈抖两下%s', 'a shake twice a turn, %s'),
+ 'message.trtr.listen.knock': ('一圈一声咯噔%s', 'a knock once a turn, %s'), 'message.trtr.listen.screech': ('金属干蹭的尖叫%s', 'the scream of dry metal, %s'),
+ 'message.trtr.listen.beat': ('机器自己的突突声%s', 'the beat of the machine itself, %s'),
+ 'message.trtr.listen.loud.faint': ('（很轻）', 'faint'), 'message.trtr.listen.loud.clear': ('（清楚）', 'clear'),
+ 'message.trtr.listen.loud.loud': ('（很响）', 'loud'), 'message.trtr.listen.loud.violent': ('（震手）', 'so hard it shakes the hand'),
+ 'item.trtr.listening_rod': ('听棒', 'Listening Rod'),
+ 'tooltip.trtr.listening_rod': ('抵着转着的轴承听。铁传声，隔一格轻一半：挨个听，最响的那副有毛病', 'Hold it to a bearing that turns. Iron carries sound, half as loud a block away: try them one by one, and the loudest is the bad one'),
+ 'block.trtr.drip_oiler': ('滴油杯', 'Drip Oiler'),
+ 'tooltip.trtr.drip_oiler': ('给四周和下面一层的轴承自动补油。拿油右键加，或者接管道从高处的油桶来', 'Keeps the bearings round it and just below it oiled. Fill it by hand, or by pipe from a tank of oil standing higher'),
+ 'message.trtr.drip_oiler.nothing': ('四周和下面没有要上油的轴承 · 油还有 %2$s 成', 'No bearing round it or below it wants oil · %2$s tenths left'),
+ 'message.trtr.drip_oiler.empty': ('空的：%1$s 副轴承等着它', 'Empty, and %1$s bearings depend on it'),
+ 'message.trtr.drip_oiler.dripping': ('一滴一滴喂着 %1$s 副轴承 · 油还有 %2$s 成', 'Feeding %1$s bearings drop by drop · %2$s tenths left'),
+ 'message.trtr.drip_oiler.waiting': ('管着 %1$s 副轴承，轴转起来才滴 · 油还有 %2$s 成', 'It serves %1$s bearings, and drips once they turn · %2$s tenths left'),
+ 'message.trtr.drip_oiler.full': ('瓶里还装不下这么多', 'The bottle has no room for that yet'),
+ 'sense.trtr.fit.thin_shaft': ('轴颈细了，标准的瓦装上去也旷', 'the shaft has worn thin: a standard brass is slack on it'),
  'message.trtr.bearing.stop_first': ('先让轴停下来', 'Stop the shaft first'),
  'message.trtr.bearing.opened': ('轴承拆开了：换上%s，或者再敲一下照原样合上', 'The bearing is open: fit %s, or strike again to close it as it was'),
  'message.trtr.bearing.closed': ('照原样合上了', 'Closed up as it was'),

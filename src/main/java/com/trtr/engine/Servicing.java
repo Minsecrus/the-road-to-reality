@@ -6,6 +6,7 @@ import com.trtr.chem.Solution;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.WaterPails;
+import com.trtr.fit.Serviced;
 import com.trtr.process.EngineRules;
 import com.trtr.process.EngineRules.Cycle;
 import com.trtr.process.EngineRules.Motor;
@@ -21,6 +22,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 /** 伺候一台发动机：加油加水加机油，装电瓶、起动机、散热器，换活塞，摇车。机座上的和车上的是同一套手续。 */
 final class Servicing {
@@ -92,6 +94,30 @@ final class Servicing {
         }
         return status(motor);
     }
+
+    /** 发动机该修什么：机油快没了，活塞环磨得漏气。机座上的、车上的都问这里；use 是拿着东西对它右键。 */
+    @Nullable
+    static Serviced.Repair due(Motor motor, java.util.function.BiConsumer<Player, ItemStack> use) {
+        double oil = motor.oil() / EngineRules.SUMP_MB;
+        if (oil < 1 / 3.0) {
+            return Serviced.Repair.of(oil <= 0 ? "sump_dry" : "sump_low", "oil", oil < 0.1 ? Serviced.Urgency.BAD : Serviced.Urgency.SOON, Serviced.First.NOTHING,
+                    stack -> stack.is(EngineModule.LUBRICANTS), new ItemStack(com.trtr.life.LifeModule.TALLOW.get()), 1, hands -> {
+                double before = motor.oil();
+                use.accept(hands, hands.getMainHandItem());
+                return motor.oil() > before;
+            });
+        }
+        boolean seized = motor.stopped().equals("seized");
+        if (!seized && motor.wear() < WORN_RINGS) return null;
+        return Serviced.Repair.of(seized ? "piston_seized" : "blows_by", "piston", seized ? Serviced.Urgency.STOPPED : Serviced.Urgency.BAD, Serviced.First.STOP,
+                stack -> stack.is(EngineModule.PISTON.get()), new ItemStack(EngineModule.PISTON.get()), 1, hands -> {
+            use.accept(hands, hands.getMainHandItem());
+            return motor.wear() == 0;
+        });
+    }
+
+    /** 环磨掉一半，冒的烟、漏的气就看得出来了。 */
+    private static final double WORN_RINGS = 0.5;
 
     private static ItemStack oldPiston(ItemStack fresh) {
         double iron = com.trtr.component.Weights.kgEach(fresh) * 1000 / com.trtr.chem.Element.FE.atomicMass();

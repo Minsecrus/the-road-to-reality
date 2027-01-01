@@ -99,6 +99,22 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         }
     }
 
+    @Override
+    @org.jetbrains.annotations.Nullable
+    protected Repair ailment() {
+        boolean missing = rolls() < Rolling.ROLLS, worn = rollWear() >= 1;
+        if (!missing && rollWear() < NEARLY_WORN || missing && rolls.isEmpty() && input.isEmpty()) return null; // a mill nobody has fitted out yet
+        return Repair.of(missing ? "roll_gone" : "roll_worn", "roll", missing || worn ? Urgency.STOPPED : Urgency.SOON, First.STOP, stack -> stack.is(IronworksModule.MILL_ROLL.get()),
+                new ItemStack(IronworksModule.MILL_ROLL.get()), missing ? Rolling.ROLLS - rolls() : Rolling.ROLLS, hands -> {
+            if (!missing) takeRolls().forEach(old -> KnappingMenu.give(hands, old));
+            while (rolls() < Rolling.ROLLS && hands.getMainHandItem().is(IronworksModule.MILL_ROLL.get()) && addRoll(hands.getMainHandItem())) hands.getMainHandItem().shrink(1);
+            return rolls() == Rolling.ROLLS;
+        });
+    }
+
+    /** 辊车薄到这个份上，就该备下一副了。 */
+    private static final double NEARLY_WORN = 0.8;
+
     /** 卸下轧辊，连同磨下来的铁屑。磨薄了的回炉重铸。 */
     private List<ItemStack> takeRolls() {
         List<ItemStack> out = new ArrayList<>(rolls);

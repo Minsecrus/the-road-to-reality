@@ -139,7 +139,7 @@ public final class Settlement {
     void walked(Way way) {
         if (way.navigable()) {
             if (waterWay == null || way.length() < waterWay.length()) waterWay = way;
-        } else if (landWay == null || way.cartTicks() < landWay.cartTicks()) {
+        } else if (landWay == null || way.cartTicks(com.trtr.process.Muscle.Beast.OX, 0) < landWay.cartTicks(com.trtr.process.Muscle.Beast.OX, 0)) {
             landWay = way;
         }
         setDirty();
