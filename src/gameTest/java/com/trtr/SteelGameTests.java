@@ -1,0 +1,284 @@
+package com.trtr;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.trtr.bronze.BronzeModule;
+import com.trtr.chem.FluidSubstances;
+import com.trtr.chem.IronworksChemistry;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Solution;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.clay.ClayModule;
+import com.trtr.clay.Clays;
+import com.trtr.clay.Glazing;
+import com.trtr.component.Compositions;
+import com.trtr.crafting.KilnRecipes;
+import com.trtr.fluid.FluidModule;
+import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.fluid.VesselKind;
+import com.trtr.forge.ForgeModule;
+import com.trtr.forge.Workpieces;
+import com.trtr.ironworks.Castings;
+import com.trtr.ironworks.IronworksModule;
+import com.trtr.ironworks.OpenHearthBlockEntity;
+import com.trtr.ironworks.RollingMillBlockEntity;
+import com.trtr.lime.LimeModule;
+import com.trtr.network.PowerSettlement;
+import com.trtr.power.MachineBlock;
+import com.trtr.process.ClayBody;
+import com.trtr.process.Fusing;
+import com.trtr.process.GlassRules;
+import com.trtr.process.MachineTools;
+import com.trtr.process.MaterialCompatibility.Material;
+import com.trtr.process.Rolling;
+import com.trtr.process.Size;
+import com.trtr.process.SteelCasting;
+import com.trtr.process.Steelmaking;
+import com.trtr.steel.Dies;
+import com.trtr.steel.DropHammerBlockEntity;
+import com.trtr.steel.SteelModule;
+import com.trtr.steel.StrandRollsBlockEntity;
+import com.trtr.steel.Tapping;
+import com.trtr.synthesis.LadleBlockEntity;
+import com.trtr.synthesis.SynthesisModule;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** 钢和釉（docs/012 釉，docs/014 钢锭与连铸、模锻）：每一步的选择，到用的时候都有后果。 */
+@GameTestHolder(TRTR.MODID)
+@PrefixGameTestTemplate(false)
+public final class SteelGameTests {
+    private static ItemStack craft(ServerLevel level, ItemStack... grid) {
+        List<ItemStack> cells = new ArrayList<>(List.of(grid));
+        while (cells.size() < 9) cells.add(ItemStack.EMPTY);
+        return MatterGameTests.craft(level, 3, 3, cells);
+    }
+
+    private static ItemStack dry(ItemStack raw) {
+        raw.remove(ClayModule.DRYING.get());
+        return raw;
+    }
+
+    private static void reload(GameTestHelper helper, BlockEntity entity) {
+        var registries = helper.getLevel().registryAccess();
+        entity.loadWithComponents(entity.saveWithFullMetadata(registries), registries);
+    }
+
+    @GameTest(template = "empty")
+    public static void glassStaysOnWhatShrinksWithIt(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ItemStack sand = Clays.with(new ItemStack(ClayModule.RAW_TEST_TILE.get()), new ClayBody(ClayBody.Clay.RIVER, ClayBody.Temper.SAND, 30, ClayBody.Wall.COILED)),
+                grog = Clays.with(new ItemStack(ClayModule.RAW_TEST_TILE.get()), new ClayBody(ClayBody.Clay.RIVER, ClayBody.Temper.GROG, 40, ClayBody.Wall.COILED));
+        // A dipped tile says before the jar is made whether the glaze will stay on that clay.
+        ItemStack good = dry(craft(level, sand, new ItemStack(LimeModule.ASH_GLAZE.get()))), bad = dry(craft(level, grog, new ItemStack(LimeModule.ASH_GLAZE.get())));
+        helper.assertTrue(good.is(ClayModule.RAW_TEST_TILE.get()) && Clays.body(bad).temper() == 40 && KilnRecipes.result(good, 1300) == null, "Dipped it is the same tile, and wants the fire its glaze wants");
+        good = KilnRecipes.result(good, 1510);
+        bad = KilnRecipes.result(bad, 1510);
+        helper.assertTrue(Glazing.fit(good) == Fusing.Fit.SOUND && Glazing.fit(bad) == Fusing.Fit.CRAZED, "The grog body shrinks too little and the glaze crazes: " + Glazing.fit(good) + Glazing.fit(bad));
+
+        // So does the jar: the crazed one weeps.
+        for (boolean sound : new boolean[] {true, false}) {
+            ItemStack jar = Clays.with(new ItemStack(BronzeModule.JAR.get()), Clays.body(sound ? good : bad));
+            ItemStack glazed = KilnRecipes.result(craft(level, jar, new ItemStack(LimeModule.WOOD_ASH.get())), 1510);
+            VesselBlockEntity vessel = vessel(helper, new BlockPos(sound ? 1 : 3, 2, 1), VesselKind.GLAZED_JAR, glazed);
+            vessel.setSolution(Solution.water(200));
+            vessel.corrodeMinute();
+            helper.assertTrue(sound == (vessel.volumeMb() > 199.9) && vessel.volumeMb() > 190, (sound ? "A sound glaze holds: " : "A crazed one weeps: ") + vessel.volumeMb());
+        }
+
+        // Enamel: window glass stays on iron, laboratory glass springs off it.
+        ItemStack tank = new ItemStack(FluidModule.item(VesselKind.IRON_TANK));
+        ItemStack[] made = new ItemStack[2];
+        for (int i = 0; i < 2; i++) {
+            ItemStack flask = Compositions.with(LimeModule.GLASS_FLASK.get(), GlassRules.melt(i == 0 ? GlassRules.sodaBatch(true) : GlassRules.borosilicateBatch(), 1900));
+            ItemStack slip = craft(level, flask, new ItemStack(Items.CLAY_BALL)).copyWithCount(1);
+            ItemStack coated = craft(level, tank.copy(), slip, slip.copy());
+            helper.assertTrue(coated.is(ClayModule.UNFIRED_ENAMELLED_TANK.get()) && KilnRecipes.result(coated, 1000) == null, "Two coats of slip, and a cherry-red fire");
+            made[i] = KilnRecipes.result(coated, 1150);
+        }
+        VesselBlockEntity white = vessel(helper, new BlockPos(1, 2, 3), VesselKind.ENAMELLED_TANK, made[0]), bare = vessel(helper, new BlockPos(3, 2, 3), VesselKind.ENAMELLED_TANK, made[1]);
+        Solution acid = Solution.of(4000, FluidSubstances.HYDROCHLORIC_ACID, 12);
+        helper.assertTrue(white.wall() == Material.GLASS && bare.wall() == Material.IRON, "One is glass inside, the other iron: " + white.wall() + bare.wall());
+        for (VesselBlockEntity vessel : List.of(white, bare)) {
+            vessel.setSolution(acid);
+            vessel.corrodeMinute();
+        }
+        helper.assertTrue(white.integrity() == 100 && bare.integrity() < 100, "Acid passes the enamel by and eats the shell where it is off: " + white.integrity() + ", " + bare.integrity());
+        white.setSolution(Solution.of(4000, TRTRSubstances.byId("sodium_hydroxide"), 12));
+        int minutes = 0;
+        for (; minutes < 200 && white.wall() == Material.GLASS; minutes++) {
+            white.corrodeMinute();
+            if (minutes == 20) reload(helper, white);
+        }
+        helper.assertTrue(minutes == Glazing.THICKNESS && white.integrity() == 100, "Lye gnaws the glass through in an hour, reload or no: " + minutes);
+        white.setSolution(acid);
+        white.corrodeMinute();
+        helper.assertTrue(white.integrity() < 100, "and then the iron is bare");
+        helper.succeed();
+    }
+
+    private static VesselBlockEntity vessel(GameTestHelper helper, BlockPos at, VesselKind kind, ItemStack stack) {
+        helper.setBlock(at, FluidModule.block(kind));
+        VesselBlockEntity vessel = helper.getBlockEntity(at);
+        vessel.applyComponentsFromItemStack(stack);
+        return vessel;
+    }
+
+    /** 同样一包钢：浇锭，六分之一是锭头；连铸，头尾各一根，热着进轧机。拉急了漏钢。 */
+    @GameTest(template = "empty")
+    public static void aStrandSavesTheHeadsAndBurstsIfHurried(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos foot = new BlockPos(3, 2, 3), mould = foot.above(3), top = mould.above();
+        helper.setBlock(foot, SteelModule.STRAND_ROLLS.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(foot.above(), SteelModule.STRAND_GUIDE.get());
+        helper.setBlock(foot.above(2), SteelModule.STRAND_GUIDE.get());
+        helper.setBlock(mould, SteelModule.STRAND_MOULD.get());
+        helper.setBlock(top, SynthesisModule.STEEL_LADLE.get());
+        VesselBlockEntity barrel = vessel(helper, mould.east(), VesselKind.LARGE_BARREL, ItemStack.EMPTY);
+        barrel.setSolution(Solution.water(8000));
+        LadleBlockEntity ladle = helper.getBlockEntity(top);
+        StrandRollsBlockEntity rolls = helper.getBlockEntity(foot);
+
+        // A blown heat goes into the ladle beside the furnace; what is still in it boils till it is killed there.
+        Mixture blown = Steelmaking.pig(400, 0.4, 0, 0, 0).plus(IronworksChemistry.WUSTITE, 4);
+        Mixture rest = Tapping.into(level, List.of(helper.absolutePos(top.north(3)), helper.absolutePos(top)), blown, 1880);
+        helper.assertTrue(rest.isEmpty() && SteelCasting.boil(ladle.melt()) > 0.5, "All of it is in the ladle, and wild");
+        Mixture slag = ladle.alloy(Mixture.of(1880, IronworksChemistry.SILICON, 6));
+        helper.assertTrue(slag != null && slag.amountOf(TRTRSubstances.SILICA) > 1.9 && SteelCasting.boil(ladle.melt()) == 0, "Silicon kills it and floats out as slag: " + slag);
+        Mixture killed = ladle.melt();
+        double kelvin = ladle.temperatureK();
+
+        int heads = 0, bars = 0;
+        double mass = 0;
+        for (ItemStack stack : ladle.cast()) {
+            mass += Compositions.of(stack).totalMass() * stack.getCount();
+            if (!Workpieces.isBar(stack)) continue;
+            bars += stack.getCount();
+            if (Castings.flaw(stack).shrink() > 0) heads += stack.getCount();
+        }
+        helper.assertTrue(bars == 40 && heads == 7 && Math.abs(mass - killed.totalMass()) < 2, "Cast as ingots seven of forty are heads: " + heads + " of " + bars + ", " + mass + " g of " + killed.totalMass());
+
+        // The same steel through the mould, into the mill that stands in front of it.
+        helper.setBlock(foot.north(), IronworksModule.ROLLING_MILL.get());
+        RollingMillBlockEntity mill = helper.getBlockEntity(foot.north());
+        ladle.pour(killed, kelvin);
+        rolls.setSpeed(0);
+        int seconds = 0;
+        for (; seconds < 120 && !ladle.melt().isEmpty() && !rolls.leaked(); seconds++) {
+            rolls.settled(PowerSettlement.Result.turning(1));
+            if (seconds == 20) {
+                helper.assertTrue(level.getBlockState(helper.absolutePos(mould)).getValue(com.trtr.block.RunningState.RUNNING), "The strand glows through the rolls");
+                reload(helper, rolls);
+            }
+        }
+        rolls.settled(PowerSettlement.Result.turning(1));
+        helper.assertTrue(!rolls.leaked() && ladle.melt().isEmpty(), "It runs through in " + seconds + " s: " + rolls.status().getString());
+        List<ItemStack> out = new ArrayList<>(List.of(mill.input()));
+        for (ItemEntity lying : level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(helper.absolutePos(foot)).inflate(4))) {
+            out.add(lying.getItem().copy());
+            lying.discard();
+        }
+        int strandHeads = 0, strandBars = 0;
+        mass = 0;
+        for (ItemStack stack : out) {
+            mass += Compositions.of(stack).totalMass() * stack.getCount();
+            if (!Workpieces.isBar(stack)) continue;
+            strandBars += stack.getCount();
+            if (Castings.flaw(stack).shrink() > 0) strandHeads += stack.getCount();
+        }
+        helper.assertTrue(strandBars >= 39 && strandHeads == 2 && Math.abs(mass - killed.totalMass()) < 2, "The strand gives " + strandBars + " bars and loses its two ends, " + mass + " g");
+        helper.assertTrue(mill.input().getCount() > 30 && Workpieces.temperature(mill.input(), level.getGameTime()) > 1300, "and they lie in the mill at a rolling heat: " + mill.input());
+        ItemStack head = Castings.with(mill.input().copyWithCount(2), SteelCasting.head());
+        helper.assertTrue(Rolling.check(Rolling.Product.RAIL, 2, 1400, 0, 8, 2) == Rolling.Refusal.PIPED && Rolling.check(Rolling.Product.RAIL, 2, 1400, 0, 0, 2) == Rolling.Refusal.NONE
+                && Castings.flaw(Workpieces.convert(head, ForgeModule.IRON_PLATE.get(), 1)).shrink() > 0, "A head splits in the rail pass, and leaves its seam in a plate");
+
+        // Hurried, the shell is not through when the billet leaves the rolls.
+        ladle.pour(killed, kelvin);
+        rolls.setSpeed(4);
+        double before = ladle.melt().totalMass();
+        for (int i = 0; i < 5 && !rolls.leaked(); i++) rolls.settled(PowerSettlement.Result.turning(1));
+        helper.assertTrue(rolls.leaked() && ladle.melt().totalMass() < before, "It breaks out");
+        rolls.dropContents();
+        double spilt = 0;
+        for (ItemEntity lying : level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(helper.absolutePos(foot)).inflate(4))) spilt += Compositions.of(lying.getItem()).totalMass() * lying.getItem().getCount();
+        helper.assertTrue(Math.abs(spilt + ladle.melt().totalMass() - before) < 2, "and every gram of it is there as scrap: " + spilt);
+        helper.succeed();
+    }
+
+    /** 刻一副模要四根钢，往后几秒一件，件件实在。 */
+    @GameTest(template = "empty")
+    public static void aDiePaysForItselfInABatch(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ItemStack steel = Workpieces.barOf(Steelmaking.pig(10, 0.8, 0.2, 0.5, 0));
+        ItemStack sample = new ItemStack(IronworksModule.GEAR_BLANK.get());
+        ItemStack blank = craft(level, steel.copy(), steel.copy(), sample, steel.copy(), steel.copy());
+        helper.assertTrue(blank.is(SteelModule.DIE_BLANK.get()) && Dies.shape(blank).bars() == 2, "Four bars and a sample: " + blank);
+        IronworksModule.Machined cut = IronworksModule.machining(MachineTools.Tool.PLANER, blank, null, new Size(0, 50));
+        helper.assertTrue(cut.part().is(SteelModule.FORGING_DIE.get()) && Dies.shape(cut.part()) != null, "The planer sinks it: " + cut.part());
+        ItemStack soft = cut.part(), hard = soft.copy();
+        Workpieces.setTemperature(hard, 1100, level.getGameTime());
+        hard = Workpieces.quench(hard, com.trtr.chem.IronProperties.Quench.OIL, level.getGameTime(), net.minecraft.util.RandomSource.create(5)).stack();
+        int[] wear = new int[2];
+        for (int i = 0; i < 2; i++) {
+            BlockPos at = new BlockPos(2 + 3 * i, 2, 2);
+            helper.setBlock(at, SteelModule.DROP_HAMMER.get());
+            DropHammerBlockEntity hammer = helper.getBlockEntity(at);
+            hammer.fit((i == 0 ? soft : hard).copy());
+            ItemStack bars = steel.copyWithCount(4);
+            hammer.insert(bars.copy());
+            hammer.settled(PowerSettlement.Result.turning(1));
+            helper.assertTrue(hammer.demandWatts() == 0 && hammer.output().isEmpty(), "Cold bars do not flow");
+            hammer.dropContents();
+            hammer.fit((i == 0 ? soft : hard).copy());
+            Workpieces.setTemperature(bars, 1450, level.getGameTime());
+            hammer.insert(bars);
+            for (int second = 0; second < 60; second++) hammer.settled(PowerSettlement.Result.turning(1));
+            ItemStack made = hammer.takeOutput();
+            helper.assertTrue(made.is(IronworksModule.GEAR_BLANK.get()) && made.getCount() == 2 && Castings.flaw(made).voids() == 0
+                    && Math.abs(Compositions.of(made).totalMass() - 2 * 0.9 * Compositions.of(steel).totalMass()) < 0.1, "Two sound gear blanks, a tenth gone in flash: " + made);
+            wear[i] = hammer.die().getDamageValue();
+        }
+        helper.assertTrue(wear[0] > 2 * wear[1] && wear[1] > 0, "A quenched die outlasts a soft one: " + wear[0] + ", " + wear[1]);
+        helper.assertTrue(Dies.copied(new ItemStack(Items.STICK)) == null && Dies.copied(new ItemStack(ForgeModule.IRON_CHAIN.get())) == null, "What has to be welded cannot be stamped");
+        helper.succeed();
+    }
+
+    /** 有孔的齿坯刨出来的齿轮，装上机器照样转，转着转着崩了牙；换上锻的就没事。 */
+    @GameTest(template = "empty")
+    public static void aHollowGearStripsUnderLoad(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (boolean hollow : new boolean[] {true, false}) {
+            ItemStack gear = new ItemStack(IronworksModule.CUT_GEAR.get());
+            gear.set(TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(Steelmaking.pig(16, 3.5, 2, 0, 0.1)));
+            if (hollow) Castings.with(gear, com.trtr.process.Flaw.of(5, 0));
+            ItemStack mill = craft(level, new ItemStack(IronworksModule.MILL_ROLL.get()), new ItemStack(IronworksModule.MILL_ROLL.get()), ItemStack.EMPTY, gear, new ItemStack(IronworksModule.CUT_GEAR.get()),
+                    ItemStack.EMPTY, new ItemStack(IronworksModule.MACHINED_FRAME.get()));
+            helper.assertTrue(mill.is(SteelModule.STRAND_ROLLS_ITEM.get()), "Withdrawal rolls: " + mill);
+            BlockPos at = new BlockPos(hollow ? 2 : 5, 2, 2);
+            helper.setBlock(at, SteelModule.STRAND_ROLLS.get());
+            StrandRollsBlockEntity rolls = helper.getBlockEntity(at);
+            rolls.applyComponentsFromItemStack(mill);
+            int seconds = 0;
+            for (; seconds < 7200 && !rolls.bearingStuck(); seconds++) {
+                rolls.settled(PowerSettlement.Result.turning(1, 2000));
+                if (seconds == 300) reload(helper, rolls);
+            }
+            helper.assertTrue(hollow ? seconds > 600 && seconds < 7200 && rolls.bearingFeel().equals("broken_gear") : seconds == 7200, (hollow ? "It strips: " : "It runs on: ") + seconds + " s, " + rolls.bearingFeel());
+        }
+        helper.succeed();
+    }
+
+    private SteelGameTests() {}
+}

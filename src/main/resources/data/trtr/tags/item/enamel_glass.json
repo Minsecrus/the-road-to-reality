@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:glass_flask",
+    "trtr:glass_tube",
+    "trtr:glass_retort",
+    "trtr:glass_lens",
+    "trtr:lamp_chimney",
+    "trtr:glass_cylinder"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ASA",
+    "APA",
+    "ASA"
+  ],
+  "key": {
+    "A": {
+      "item": "trtr:angle_iron"
+    },
+    "S": {
+      "item": "trtr:steel_shaft"
+    },
+    "P": {
+      "item": "trtr:iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:strand_guide",
+    "count": 2
+  }
+}

@@ -1688,6 +1688,16 @@
     "trtr:drill_hole[facing=down,lit=false,tamped=true]",
     "trtr:drill_hole[facing=down,lit=false,tamped=false]"
   ],
+  "trtr:drop_hammer": [
+    "trtr:drop_hammer[facing=north,running=true]",
+    "trtr:drop_hammer[facing=north,running=false]",
+    "trtr:drop_hammer[facing=south,running=true]",
+    "trtr:drop_hammer[facing=south,running=false]",
+    "trtr:drop_hammer[facing=west,running=true]",
+    "trtr:drop_hammer[facing=west,running=false]",
+    "trtr:drop_hammer[facing=east,running=true]",
+    "trtr:drop_hammer[facing=east,running=false]"
+  ],
   "trtr:drying_rack": [
     "trtr:drying_rack[facing=north,stage=0]",
     "trtr:drying_rack[facing=north,stage=1]",
@@ -1774,6 +1784,22 @@
     "trtr:electroscope[facing=east,leaves=1]",
     "trtr:electroscope[facing=east,leaves=2]",
     "trtr:electroscope[facing=east,leaves=3]"
+  ],
+  "trtr:enamelled_tank": [
+    "trtr:enamelled_tank[chipped=true,fill=0,liquid=water]",
+    "trtr:enamelled_tank[chipped=true,fill=2,liquid=water]",
+    "trtr:enamelled_tank[chipped=true,fill=2,liquid=brine]",
+    "trtr:enamelled_tank[chipped=true,fill=2,liquid=acid]",
+    "trtr:enamelled_tank[chipped=true,fill=2,liquid=lye]",
+    "trtr:enamelled_tank[chipped=true,fill=2,liquid=oil]",
+    "trtr:enamelled_tank[chipped=true,fill=2,liquid=crude]",
+    "trtr:enamelled_tank[chipped=false,fill=0,liquid=water]",
+    "trtr:enamelled_tank[chipped=false,fill=2,liquid=water]",
+    "trtr:enamelled_tank[chipped=false,fill=2,liquid=brine]",
+    "trtr:enamelled_tank[chipped=false,fill=2,liquid=acid]",
+    "trtr:enamelled_tank[chipped=false,fill=2,liquid=lye]",
+    "trtr:enamelled_tank[chipped=false,fill=2,liquid=oil]",
+    "trtr:enamelled_tank[chipped=false,fill=2,liquid=crude]"
   ],
   "trtr:etching_sink": [
     "trtr:etching_sink[facing=north,fitted=true,running=true]",
@@ -4130,6 +4156,16 @@
     "trtr:positioner[facing=east,running=true]",
     "trtr:positioner[facing=east,running=false]"
   ],
+  "trtr:potters_wheel": [
+    "trtr:potters_wheel[facing=north,running=true]",
+    "trtr:potters_wheel[facing=north,running=false]",
+    "trtr:potters_wheel[facing=south,running=true]",
+    "trtr:potters_wheel[facing=south,running=false]",
+    "trtr:potters_wheel[facing=west,running=true]",
+    "trtr:potters_wheel[facing=west,running=false]",
+    "trtr:potters_wheel[facing=east,running=true]",
+    "trtr:potters_wheel[facing=east,running=false]"
+  ],
   "trtr:powered_bellows": [
     "trtr:powered_bellows[bag=full,facing=north,joined=true,running=true]",
     "trtr:powered_bellows[bag=full,facing=north,joined=false,running=true]",
@@ -5383,6 +5419,30 @@
     "trtr:storage_flag[facing=west]",
     "trtr:storage_flag[facing=east]"
   ],
+  "trtr:storage_shelf": [
+    "trtr:storage_shelf[facing=north]",
+    "trtr:storage_shelf[facing=south]",
+    "trtr:storage_shelf[facing=west]",
+    "trtr:storage_shelf[facing=east]"
+  ],
+  "trtr:strand_guide": [
+    "trtr:strand_guide[running=true]",
+    "trtr:strand_guide[running=false]"
+  ],
+  "trtr:strand_mould": [
+    "trtr:strand_mould[running=true]",
+    "trtr:strand_mould[running=false]"
+  ],
+  "trtr:strand_rolls": [
+    "trtr:strand_rolls[facing=north,running=true]",
+    "trtr:strand_rolls[facing=north,running=false]",
+    "trtr:strand_rolls[facing=south,running=true]",
+    "trtr:strand_rolls[facing=south,running=false]",
+    "trtr:strand_rolls[facing=west,running=true]",
+    "trtr:strand_rolls[facing=west,running=false]",
+    "trtr:strand_rolls[facing=east,running=true]",
+    "trtr:strand_rolls[facing=east,running=false]"
+  ],
   "trtr:sugar_beet": [
     "trtr:sugar_beet[age=0]",
     "trtr:sugar_beet[age=2]",
@@ -5534,6 +5594,16 @@
     "trtr:timber_set[axis=x,propped=false,tarred=true]",
     "trtr:timber_set[axis=z,propped=true,tarred=true]",
     "trtr:timber_set[axis=z,propped=false,tarred=true]"
+  ],
+  "trtr:tote": [
+    "trtr:tote[facing=north,labelled=true]",
+    "trtr:tote[facing=north,labelled=false]",
+    "trtr:tote[facing=south,labelled=true]",
+    "trtr:tote[facing=south,labelled=false]",
+    "trtr:tote[facing=west,labelled=true]",
+    "trtr:tote[facing=west,labelled=false]",
+    "trtr:tote[facing=east,labelled=true]",
+    "trtr:tote[facing=east,labelled=false]"
   ],
   "trtr:tower_crossarm": [
     "trtr:tower_crossarm[insulators=0,turn=0]",

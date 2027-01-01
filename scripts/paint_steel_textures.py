@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Paint what scripts/generate_x_steel_data.py shows: enamel slip and enamelled tanks, dies, the head of an ingot, and glazes that
+fit, craze or flake on test tiles and crocks.
+
+Run:  python scripts/paint_steel_textures.py
+"""
+from __future__ import annotations
+
+import random
+
+from PIL import Image
+
+from paint_textures import BLOCK, ITEM, K, save
+
+SIDE = 16
+CLEAR = (0, 0, 0, 0)
+# the net of cracks in a crazed glaze, and the patches where a glaze has sprung off
+NET = [(4, 5), (5, 6), (6, 6), (7, 5), (8, 4), (6, 7), (6, 8), (7, 9), (8, 10), (9, 9), (10, 8), (11, 8), (9, 11), (9, 12), (5, 9), (4, 10), (10, 6), (11, 5), (10, 7), (5, 11)]
+OFF = [(3, 3), (4, 3), (5, 3), (3, 4), (4, 4), (3, 5), (10, 10), (11, 10), (12, 10), (11, 11), (12, 11), (12, 12), (11, 12), (10, 12), (7, 8), (8, 8), (7, 9), (8, 7)]
+
+
+def glaze(fit: int) -> Image.Image:
+    """A glassy layer over a test tile; the game gives it the colour of the glaze."""
+    img = Image.new('RGBA', (SIDE, SIDE), CLEAR)
+    for y in range(4, 12):
+        for x in range(4, 12):
+            tone = 255 if x + y < 11 else 224 if x + y < 18 else 196
+            img.putpixel((x, y), (tone, tone, tone, 205))
+    for x, y in ((5, 5), (6, 5), (5, 6)):
+        img.putpixel((x, y), (255, 255, 255, 255))
+    if fit == 1:
+        for x, y in NET:
+            if 4 <= x < 12 and 4 <= y < 12:
+                img.putpixel((x, y), (60, 48, 40, 230))
+    if fit == 2:
+        for x, y in OFF + [(x + 1, y) for x, y in OFF]:
+            if 4 <= x < 12 and 4 <= y < 12:
+                img.putpixel((x, y), CLEAR)
+    return img
+
+
+def spoilt(img: Image.Image, fit: int) -> Image.Image:
+    """A glazed crock whose glaze has crazed (1) or flaked (2)."""
+    out = img.convert('RGBA').copy()
+    for x, y in NET if fit == 1 else [(x + dx, y + 1) for x, y in OFF for dx in (0, 1)]:
+        if not (0 <= x < SIDE and 0 <= y < SIDE):
+            continue
+        r, g, b, a = out.getpixel((x, y))
+        if a and r + g + b > 150:
+            out.putpixel((x, y), (r // 3, g // 3, b // 3, 255) if fit == 1 else (150, 104, 74, 255))
+    return out
+
+
+def enamel(chipped: bool, top: bool) -> Image.Image:
+    rng = random.Random(41 + top)
+    img = Image.new('RGBA', (SIDE, SIDE))
+    for y in range(SIDE):
+        for x in range(SIDE):
+            tone = rng.choice((232, 236, 236, 240))
+            img.putpixel((x, y), (tone - 4, tone, tone + 4, 255))
+    edge = (52, 74, 128, 255)
+    if top:
+        for i in range(SIDE):
+            for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+                img.putpixel((x, y), edge)
+        for y in range(5, 11):
+            for x in range(5, 11):
+                img.putpixel((x, y), edge if x in (5, 10) or y in (5, 10) else (22, 24, 30, 255))
+    else:
+        for x in range(SIDE):
+            img.putpixel((x, 0), edge)
+            img.putpixel((x, 1), (84, 108, 164, 255))
+            img.putpixel((x, 15), edge)
+            img.putpixel((x, 8), (206, 212, 220, 255))
+        for y in range(3, 7):
+            img.putpixel((3, y), (255, 255, 255, 255))
+    if chipped:
+        for cx, cy, r in ((4, 11, 2), (11, 5, 2), (13, 13, 1), (7, 3, 1)):
+            for y in range(cy - r - 1, cy + r + 2):
+                for x in range(cx - r - 1, cx + r + 2):
+                    d = abs(x - cx) + abs(y - cy)
+                    if 0 <= x < SIDE and 0 <= y < SIDE and d <= r + 1:
+                        img.putpixel((x, y), (198, 200, 204, 255) if d == r + 1 else (126, 76, 48, 255) if (x + y) % 3 == 0 else (58, 58, 64, 255))
+    return img
+
+
+def slip() -> Image.Image:
+    img = Image.new('RGBA', (SIDE, SIDE), CLEAR)
+    bowl = ['', '', '', '', '', '   KKKKKKKKKK', '  KwwwWWWWwwgK', '  KBwwwwwwwgbK', '  KBBggggggbbK', '  KBBBBbbbbbbK', '   KBBBbbbbbK', '    KKBbbbKK', '      KKKK']
+    tones = {'K': K, 'w': (226, 232, 238, 255), 'W': (250, 252, 255, 255), 'g': (188, 198, 210, 255), 'B': (168, 116, 78, 255), 'b': (124, 82, 54, 255)}
+    for y, row in enumerate(bowl):
+        for x, key in enumerate(row):
+            if key != ' ':
+                img.putpixel((x, y), tones[key])
+    return img
+
+
+def die(sunk: bool) -> Image.Image:
+    """A block of steel seen from above: scribed with the outline, or cut out to it."""
+    img = Image.new('RGBA', (SIDE, SIDE), CLEAR)
+    for y in range(2, 14):
+        for x in range(1, 15):
+            rim = x in (1, 14) or y in (2, 13)
+            tone = 176 if y < 5 else 150 if y < 10 else 122
+            img.putpixel((x, y), K if rim else (tone, tone + 3, tone + 8, 255))
+    for x in range(2, 14):
+        img.putpixel((x, 12), (86, 90, 98, 255))
+    shape = [(x, 6) for x in range(4, 12)] + [(3, 7), (12, 7), (3, 8), (12, 8)] + [(x, 9) for x in range(4, 7)] + [(x, 9) for x in range(9, 12)] + [(7, 10), (8, 10)]
+    if sunk:
+        for y in range(6, 11):
+            row = [x for x, at in shape if at == y]
+            for x in range(min(row), max(row) + 1):
+                img.putpixel((x, y), (40, 42, 50, 255) if y < 8 else (64, 68, 78, 255))
+    else:
+        for x, y in shape:
+            img.putpixel((x, y), (232, 236, 240, 255))
+    return img
+
+
+def head(bar: Image.Image) -> Image.Image:
+    """The end of a steel bar with the black pipe in it."""
+    out = bar.convert('RGBA').copy()
+    solid = [(x, y) for y in range(SIDE) for x in range(SIDE) if out.getpixel((x, y))[3]]
+    tip = max(solid, key=lambda p: p[0] - p[1])
+    for dx, dy, tone in ((-2, 1, (18, 16, 18)), (-1, 1, (18, 16, 18)), (-2, 2, (18, 16, 18)), (-3, 2, (40, 34, 34)), (-3, 3, (40, 34, 34)), (-4, 3, (74, 62, 56)), (-1, 2, (74, 62, 56))):
+        x, y = tip[0] + dx, tip[1] + dy
+        if 0 <= x < SIDE and 0 <= y < SIDE and out.getpixel((x, y))[3]:
+            out.putpixel((x, y), (*tone, 255))
+    return out
+
+
+if __name__ == '__main__':
+    for fit in range(3):
+        save(glaze(fit), ITEM / f'tile/glaze_{fit}.png')
+    for name in ('ash', 'lead', 'salt'):
+        crock = Image.open(ITEM / f'crock_{name}_glaze.png')
+        save(spoilt(crock, 1), ITEM / f'crock_{name}_glaze_crazed.png')
+        save(spoilt(crock, 2), ITEM / f'crock_{name}_glaze_flaked.png')
+    for chipped in (False, True):
+        for top in (False, True):
+            save(enamel(chipped, top), BLOCK / f"enamelled_tank_{'top' if top else 'side'}{'_chipped' if chipped else ''}.png")
+    save(slip(), ITEM / 'enamel_slip.png')
+    save(die(False), ITEM / 'die_blank.png')
+    save(die(True), ITEM / 'forging_die.png')
+    save(head(Image.open(ITEM / 'steel_bar.png')), ITEM / 'steel_bar_head.png')

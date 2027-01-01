@@ -26,8 +26,6 @@ public final class ClayClient {
             // cracks open as the tile dries, and cannot be seen before; pores show only once it is fired
             ItemProperties.register(ClayModule.RAW_TEST_TILE.get(), look, (stack, level, entity, seed) -> wet(stack) ? 0 : TestTileItem.cracks(stack) * 3 / 100F);
             ItemProperties.register(ClayModule.TEST_TILE.get(), look, (stack, level, entity, seed) -> TestTileItem.look(stack));
-            ItemProperties.register(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.GLAZED_JAR), ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "glaze"),
-                    (stack, level, entity, seed) -> 0.05F * Glazing.fit(stack).ordinal());
         });
     }
 

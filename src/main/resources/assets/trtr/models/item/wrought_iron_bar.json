@@ -18,6 +18,13 @@
     },
     {
       "predicate": {
+        "trtr:steel": 1,
+        "trtr:piped": 1
+      },
+      "model": "trtr:item/steel_bar_head"
+    },
+    {
+      "predicate": {
         "trtr:glow": 1
       },
       "model": "trtr:item/state/wrought_iron_bar_glow"
