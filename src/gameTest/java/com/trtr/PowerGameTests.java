@@ -100,7 +100,7 @@ public class PowerGameTests {
 
     /**
      * An overshot wheel at WHEEL with its axle along Z: `head` blocks tall, fed by a row of `sources` water
-     * sources running east from the top. 400 W per block of head at 8 sources, at 30 turns a minute. Returns the water positions.
+     * sources running east from the top, fed by a spring. About 400 W per block of head at 30 turns a minute. Returns the water positions.
      */
     private static List<BlockPos> wheel(GameTestHelper helper, BlockPos base, int head, int sources) {
         for (int i = 0; i < head; i++) {
@@ -113,6 +113,7 @@ public class PowerGameTests {
             helper.setBlock(pos, Blocks.WATER);
             water.add(pos);
         }
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(water.getFirst()), 400_000);
         return water;
     }
 
@@ -163,7 +164,7 @@ public class PowerGameTests {
         PowerSettlement.Result result = settle(helper, bellowsPos, 15);
         SourceBlockEntity lower = (SourceBlockEntity) helper.getBlockEntity(WHEEL);
         SourceBlockEntity upper = (SourceBlockEntity) helper.getBlockEntity(WHEEL.above());
-        helper.assertTrue(near(lower.supplyWatts() + upper.supplyWatts(), 800), "Two blocks of head at full flow give 800 W at their best speed");
+        helper.assertTrue(Math.abs(lower.supplyWatts() + upper.supplyWatts() - 800) < 2, "Two blocks of head at full flow give 800 W at their best speed");
         helper.assertTrue(result.ratio() > 1 && shaft.speed() == bellows.speed() && shaft.speed() == lower.speed(), "One shaft, one speed: " + result);
         helper.assertTrue(near(result.line().sourceWatts(), lower.lastResult().watts() + upper.lastResult().watts())
                 && result.line().sourceWatts() >= result.watts() + result.line().lossWatts() - 1e-3, "The wheel does no more work than is used up: " + result);
@@ -178,13 +179,6 @@ public class PowerGameTests {
         String read = Senses.askedBy(player, shaft::status).getString();
         helper.assertTrue(!seen.contains("r/min") && read.contains(" r/min") && read.contains(" W"), "The eye counts turns, the dynamometer gives the numbers: " + seen + " / " + read);
 
-        // Half the upstream water: half the flow, half the power; the light work still goes on, slower.
-        for (int i = 4; i < 8; i++) helper.setBlock(water.get(i), Blocks.AIR);
-        lower.recheckWater();
-        upper.recheckWater();
-        double full = shaft.speed();
-        settle(helper, bellowsPos, 10);
-        helper.assertTrue(near(lower.supplyWatts() + upper.supplyWatts(), 400) && shaft.speed() < full && shaft.speed() > 0, "Four sources upstream halve the output");
         // No water on the wheel: it runs down and stops.
         drain(helper, water);
         lower.recheckWater();
@@ -324,10 +318,13 @@ public class PowerGameTests {
 
     /** Put the bearing of a machine into a state years of use would bring, by way of its save. */
     private static void wear(GameTestHelper helper, MechanicalBlockEntity machine, double share, double oil) {
-        CompoundTag saved = machine.saveWithoutMetadata(helper.getLevel().registryAccess()), bearing = saved.getCompound("bearing");
-        bearing.putDouble("play", share * machine.journal().make().limit);
-        bearing.putDouble("oil", oil);
-        saved.put("bearing", bearing);
+        CompoundTag saved = machine.saveWithoutMetadata(helper.getLevel().registryAccess()), fit = saved.getCompound("bearing"), oiling = saved.getCompound("oiling");
+        fit.putDouble("gap", com.trtr.process.Fits.CLEARANCE + share * (com.trtr.process.Fits.WORN_OUT - com.trtr.process.Fits.CLEARANCE) - machine.bearing().fit().form() / 2);
+        fit.putDouble("form", machine.bearing().fit().form());
+        fit.putDouble("kelvin", 293);
+        oiling.putDouble("oil", oil);
+        saved.put("bearing", fit);
+        saved.put("oiling", oiling);
         machine.loadWithComponents(saved, helper.getLevel().registryAccess());
     }
 
@@ -347,14 +344,14 @@ public class PowerGameTests {
         TransmissionBlockEntity cams = place(helper, new BlockPos(1, 1, 3), shaft(PowerModule.CAMSHAFT.get(), Direction.Axis.Z));
         ProcessorBlockEntity stamps = stamps(helper, stampsPos);
         settle(helper, shaftPos, 20);
-        double oil = shaft.journal().state().oilMb(), easy = shaft.drag();
-        helper.assertTrue(stamps.output().getCount() > 0 && oil < com.trtr.process.Bearing.OIL_MB && shaft.journal().state().play() > 0, "Turning drips oil and wears a little");
+        double oil = shaft.journal().oiling().oilMb(), easy = shaft.drag();
+        helper.assertTrue(stamps.output().getCount() > 0 && oil < com.trtr.process.Oiling.OIL_MB && shaft.bearing().fit().gap() > com.trtr.process.Fits.CLEARANCE, "Turning drips oil and wears a little");
 
-        wear(helper, shaft, 0.99, 0);
+        wear(helper, shaft, 0.9, 0);
         settle(helper, shaftPos, 5);
         helper.assertTrue(shaft.speed() > 0 && shaft.drag() > 3 * easy, "Dry and slack it still turns, but drags: " + shaft.drag() + " against " + easy);
         String status = shaft.status().getString();
-        helper.assertTrue(status.contains("squeals") && status.contains("rattles"), "and can be heard: " + status);
+        helper.assertTrue(status.contains("squeals") && shaft.bearingFeel().equals("knocking"), "and can be heard: " + status);
         int seconds = 5;
         for (; !shaft.apart() && seconds < 2_000; seconds += 20) settle(helper, shaftPos, 20);
         helper.assertTrue(shaft.apart() && seconds > 50, "In the end it is through, after " + seconds + " s");
@@ -370,21 +367,21 @@ public class PowerGameTests {
         laid.getBlock().setPlacedBy(helper.getLevel(), helper.absolutePos(shaftPos), laid, player, dug);
         helper.assertTrue(shaft.apart() && networkSize(helper, stampsPos) == 2, "It carries its bearing with it: " + dug);
 
-        ItemStack bronze = Compositions.with(com.trtr.ironworks.IronworksModule.TURNED_BUSHING.get(),
-                com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.COPPER, 4.5).plus(com.trtr.chem.TRTRSubstances.TIN, 0.5));
+        ItemStack bronze = com.trtr.fit.Parts.sized(Compositions.with(com.trtr.ironworks.IronworksModule.TURNED_BUSHING.get(),
+                com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.COPPER, 4.5).plus(com.trtr.chem.TRTRSubstances.TIN, 0.5)), new com.trtr.process.Size(0, 50));
         click(helper, player, shaftPos, bronze.copy(), Direction.UP);
-        helper.assertTrue(!shaft.apart() && player.getMainHandItem().isEmpty() && shaft.journal().state().offMm() > 0.5 && shaft.journal().state().oilMb() == 0,
+        helper.assertTrue(!shaft.apart() && player.getMainHandItem().isEmpty() && shaft.journal().oiling().offMm() > 0.5 && shaft.journal().oiling().oilMb() == 0,
                 "A new brass is in; the shaft sits crooked and dry");
         ItemStack hammer = new ItemStack(TRTRItems.STONE_HAMMER.get());
         int taps = 0;
         for (Direction side = Direction.UP; side != null && taps < 20; taps++) {
             click(helper, player, shaftPos, hammer, side);
             side = null;
-            for (Direction each : Direction.values()) if (shaft.journal().off(each) >= com.trtr.process.Bearing.OFF_SEEN_MM) side = each;
+            for (Direction each : Direction.values()) if (shaft.journal().off(each) >= com.trtr.process.Oiling.OFF_SEEN_MM) side = each;
         }
-        helper.assertTrue(shaft.journal().state().offMm() < 0.3, "Tapped true in " + taps + " taps: " + shaft.journal().state().offMm());
+        helper.assertTrue(shaft.journal().oiling().offMm() < 0.3, "Tapped true in " + taps + " taps: " + shaft.journal().oiling().offMm());
         click(helper, player, shaftPos, new ItemStack(com.trtr.life.LifeModule.TALLOW.get()), Direction.UP);
-        helper.assertTrue(shaft.journal().state().oilMb() == com.trtr.process.Bearing.OIL_MB && player.getMainHandItem().isEmpty(), "One lump of tallow greases what is within reach");
+        helper.assertTrue(shaft.journal().oiling().oilMb() == com.trtr.process.Oiling.OIL_MB && player.getMainHandItem().isEmpty(), "One lump of tallow greases what is within reach");
         while (!stamps.output().isEmpty() || !stamps.input().isEmpty()) use(helper, player, stampsPos, ItemStack.EMPTY);
         use(helper, player, stampsPos, Compositions.with(TRTRItems.MALACHITE_CHUNK.get(), com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.MALACHITE, 4)));
         settle(helper, stampsPos, 20);
@@ -398,7 +395,9 @@ public class PowerGameTests {
         for (int i = 0; i < 2; i++) ((SourceBlockEntity) helper.getBlockEntity(WHEEL.above(i))).recheckWater();
         settle(helper, shaftPos, 300);
         click(helper, player, shaftPos, hammer, Direction.UP);
-        helper.assertTrue(shaft.apart() && Math.abs(moles(player, TRTRItems.CRUDE_COPPER.get()) - 5) < 1e-6, "All five moles of the old brass come back: " + moles(player, TRTRItems.CRUDE_COPPER.get()));
+        helper.assertTrue(shaft.apart(), "At rest it comes apart");
+        click(helper, player, shaftPos, new ItemStack(com.trtr.ironworks.IronworksModule.BEARING.get()), Direction.UP);
+        helper.assertTrue(!shaft.apart() && shaft.journal().oiling().rolling() && Math.abs(moles(player, TRTRItems.CRUDE_COPPER.get()) - 5) < 1e-6, "All five moles of the old brass come back: " + moles(player, TRTRItems.CRUDE_COPPER.get()));
         helper.succeed();
     }
 

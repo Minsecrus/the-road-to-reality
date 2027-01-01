@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStation, Fumes.Source,
         com.trtr.fluid.ItemPort.Device {
-    public static final FurnaceParams PARAMS = FurnaceParams.builder().stack(0, 0).build();
+    public static final FurnaceParams PARAMS = FurnaceParams.builder().build();
     /** 接酸的水至少是三氧化硫消耗量的这么多倍，免得接出发烟的浓酸。 */
     public static final double MIN_WATER_MB_PER_MOL = 50;
 
@@ -55,6 +55,11 @@ public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStat
 
     public Mixture condensate() {
         return condensate;
+    }
+
+    @Override
+    protected com.trtr.chem.Mixture ware() {
+        return charge;
     }
 
     @Override

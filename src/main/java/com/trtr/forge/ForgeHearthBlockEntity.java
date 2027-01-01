@@ -19,57 +19,43 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 锻炉（docs/013 锻打·设备）：烧木炭的浅炉膛，接受鼓风。炉里最多三件工件，每秒向火温升温。
- * 不鼓风 1300 K（锻造温度）；鼓风 1550 K（焊合温度）；风箱连压（相隔不到 2 秒）是猛吹，1750 K，烧得坏铁。
+ * 不鼓风是锻造温度，不紧不慢地鼓风是焊合温度，风箱连着压是猛吹，烧得坏铁：都由风量算出来，没有单独的档。
  */
 public class ForgeHearthBlockEntity extends SmallFurnaceBlockEntity {
     public static final int SLOTS = 3;
 
     private final NonNullList<ItemStack> pieces = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-    private int hardBlast;
-    private int sincePump = Integer.MAX_VALUE / 2;
 
     public ForgeHearthBlockEntity(BlockPos pos, BlockState state) {
         super(ForgeModule.FORGE_HEARTH_ENTITY.get(), pos, state);
-    }
-
-    /** 风箱压一次：5 秒鼓风，最多积累 10 秒。 */
-    @Override
-    public boolean pump() {
-        if (ForgeHeat.hardPump(sincePump)) {
-            hardBlast = FurnaceModel.BLAST_PER_PUMP;
-        }
-        sincePump = 0;
-        return super.pump();
     }
 
     public int blastSeconds() {
         return furnace.blastSeconds();
     }
 
-    /** 是否在猛吹：两次压风箱相隔不到 2 秒，之后 5 秒内算猛吹。 */
+    /** 是否在猛吹：攒着的风比不紧不慢一下一下压的多出一截。 */
     public boolean blowingHard() {
-        return hardBlast > 0 && blastSeconds() > 0;
+        return furnace.blastMol() > 1.3 * FurnaceModel.STROKE_MOL;
     }
 
     @Override
     public FurnaceParams params() {
-        return FurnaceParams.forgeHearth(blowingHard());
+        return FurnaceParams.forgeHearth();
     }
 
     @Override
     protected void process() {
-        if (hardBlast > 0) {
-            hardBlast--;
-        }
-        if (sincePump < Integer.MAX_VALUE / 2) {
-            sincePump++;
-        }
         long now = gameTime();
         double ambient = ambientK();
         for (int slot = 0; slot < SLOTS; slot++) {
-            if (!pieces.get(slot).isEmpty()) {
-                pieces.set(slot, Workpieces.heatStep(pieces.get(slot), temperature(), now, ambient));
-            }
+            ItemStack piece = pieces.get(slot);
+            if (piece.isEmpty()) continue;
+            double before = piece.has(ForgeComponents.TEMPERATURE.get()) ? Workpieces.temperature(piece, now - ForgeHeat.STEP_TICKS) : ambient;
+            ItemStack heated = Workpieces.heatStep(piece, temperature(), now, ambient);
+            pieces.set(slot, heated);
+            // 工件吃进去的热是火里的热。
+            furnace.draw(com.trtr.component.HeatLoad.of(heated).heatCapacity() * (Workpieces.temperature(heated, now) - before), ambient);
         }
     }
 
@@ -154,8 +140,6 @@ public class ForgeHearthBlockEntity extends SmallFurnaceBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, pieces, registries);
-        tag.putInt("hard_blast", hardBlast);
-        tag.putInt("since_pump", sincePump);
     }
 
     @Override
@@ -163,7 +147,5 @@ public class ForgeHearthBlockEntity extends SmallFurnaceBlockEntity {
         super.loadAdditional(tag, registries);
         pieces.clear();
         ContainerHelper.loadAllItems(tag, pieces, registries);
-        hardBlast = tag.getInt("hard_blast");
-        sincePump = tag.contains("since_pump") ? tag.getInt("since_pump") : Integer.MAX_VALUE / 2;
     }
 }

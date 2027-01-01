@@ -336,17 +336,9 @@ public final class MineBlocks {
             return null;
         }
 
-        /** 井底的水源格。 */
+        /** 井底的水。 */
         public static BlockPos waterBelow(Level level, BlockPos pos) {
-            BlockPos.MutableBlockPos cursor = pos.mutable();
-            for (int depth = 1; depth <= MAX_DEPTH; depth++) {
-                cursor.move(Direction.DOWN);
-                if (!level.isLoaded(cursor)) return null;
-                FluidState fluid = level.getFluidState(cursor);
-                if (fluid.is(FluidTags.WATER)) return fluid.isSource() ? cursor.immutable() : null;
-                if (!level.getBlockState(cursor).getCollisionShape(level, cursor).isEmpty()) return null;
-            }
-            return null;
+            return com.trtr.power.ChainPumpBlockEntity.intake(level, pos, MAX_DEPTH);
         }
 
         @Override
@@ -355,11 +347,13 @@ public final class MineBlocks {
             if (!com.trtr.fluid.WaterPails.empty(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (!level.isClientSide()) {
                 BlockPos water = waterBelow(level, pos);
-                if (water == null) {
+                com.trtr.chem.Solution drawn = water == null ? com.trtr.chem.Solution.EMPTY
+                        : com.trtr.water.Waters.scoop((ServerLevel) level, water, com.trtr.fluid.WaterPails.BUCKET_MB);
+                if (drawn.isEmpty() || !com.trtr.fluid.WaterPails.isWooden(stack) && drawn.waterMb() < com.trtr.fluid.WaterPails.BUCKET_MB - 1) {
+                    if (!drawn.isEmpty()) com.trtr.water.Waters.discharge((ServerLevel) level, water, drawn); // not enough left for an iron pail
                     player.displayClientMessage(Component.translatable("message.trtr.windlass_no_water"), true);
                 } else {
-                    level.setBlock(water, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-                    player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, com.trtr.fluid.WaterPails.filled(stack)));
+                    player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, com.trtr.fluid.WaterPails.filled(stack, drawn)));
                     turn(level, pos, player, com.trtr.component.Weights.kg(player.getItemInHand(hand)), pos.getY() - water.getY());
                 }
             }

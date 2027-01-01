@@ -93,6 +93,7 @@ public class BellowsGameTests {
         click(helper, smith, FURNACE, Direction.NORTH, new ItemStack(Items.TORCH));
         helper.assertTrue(furnace.isLit() && !furnace.lidOpen(), "Charged, covered and lit");
         for (int second = 0; second < 165; second++) {
+            stoke.run();
             if (second >= 120 && second % 5 == 0) click(helper, smith, BELLOWS, Direction.UP, ItemStack.EMPTY);
             furnace.stepSecond();
         }
@@ -108,8 +109,8 @@ public class BellowsGameTests {
         helper.assertBlockProperty(BELLOWS, Bellows.FACING, Direction.NORTH);
         helper.assertBlockProperty(BELLOWS, Bellows.JOINED, true);
         helper.assertTrue(furnace.temperature() == heat && furnace.crucible().contents().totalMoles() == charge, "Furnace and charge are left alone");
-        stoke.run();
         for (int second = 0; second < 45; second++) {
+            stoke.run();
             if (second % 5 == 0) click(helper, smith, BELLOWS, Direction.UP, ItemStack.EMPTY);
             furnace.stepSecond();
         }
@@ -156,6 +157,8 @@ public class BellowsGameTests {
                     helper.assertBlockProperty(BELLOWS, Bellows.JOINED, true);
                     helper.setBlock(CAMSHAFT, PowerModule.CAMSHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
                     for (Direction end : ends) helper.setBlock(CAMSHAFT.relative(end), PowerModule.HAND_CRANK.get());
+                    com.trtr.power.TransmissionBlockEntity cams = helper.getBlockEntity(CAMSHAFT);
+                    cams.setCam(new com.trtr.process.Cam(1, 3, 0)); // one lobe: what a man can press at every turn
                 })
                 .thenExecuteFor(50 * 20, () -> {
                     if (helper.getTick() % 10 != 0) return;
@@ -164,10 +167,13 @@ public class BellowsGameTests {
                     stoke.run();
                 })
                 .thenExecute(() -> helper.assertTrue(molten.getAsBoolean(), "Two cranks melt it, at " + furnace.temperature()))
-                // Nobody at the cranks: the shaft runs down. A second bellows, pressed by hand, keeps the fire going.
-                .thenExecuteFor(40 * 20, listen)
+                // One crank alone has not the strength for the beam: it stands. A second bellows, pressed by hand, keeps the fire going.
+                .thenExecuteFor(40 * 20, () -> {
+                    if (helper.getTick() % 10 == 0) click(helper, smith, CAMSHAFT.north(), Direction.UP, ItemStack.EMPTY);
+                    listen.run();
+                })
                 .thenExecute(() -> {
-                    helper.assertTrue(gaps[0] > 400, "The shaft stands and leaves the fire without wind, for " + gaps[0] + " ticks of 800");
+                    helper.assertTrue(gaps[0] > 200, "One crank stands and leaves the fire without wind, for " + gaps[0] + " ticks of 800");
                     gaps[0] = 0;
                     mate.setYRot(0);
                     spend(helper, mate, FURNACE, Direction.EAST, TRTRItems.BELLOWS);
@@ -176,6 +182,7 @@ public class BellowsGameTests {
                     helper.assertBlockProperty(FURNACE, CrucibleFurnaceBlock.OPEN, false);
                 })
                 .thenExecuteFor(40 * 20, () -> {
+                    if (helper.getTick() % 10 == 0) click(helper, smith, CAMSHAFT.north(), Direction.UP, ItemStack.EMPTY);
                     if (helper.getTick() % 80 == 0) click(helper, mate, FURNACE.east(), Direction.UP, ItemStack.EMPTY);
                     listen.run();
                 })

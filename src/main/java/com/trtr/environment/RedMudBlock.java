@@ -116,7 +116,7 @@ public class RedMudBlock extends Block {
             level.setBlock(pos, layers(there.getValue(LAYERS) + layers), 3);
             return;
         }
-        if (there.getFluidState().is(FluidTags.WATER)) Pollution.addWastewater(level, pos, layers * RedMudRules.WATER_UNITS_PER_LAYER);
+        if (there.getFluidState().is(FluidTags.WATER)) Pollution.addAlkali(level, pos, layers * RedMudRules.WATER_UNITS_PER_LAYER);
         else if (!there.isAir()) level.destroyBlock(pos, false);
         level.setBlock(pos, layers(layers), 3);
         BlockPos ground = pos.below();

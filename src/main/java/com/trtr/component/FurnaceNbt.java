@@ -12,10 +12,9 @@ public final class FurnaceNbt {
     public static CompoundTag write(FurnaceModel furnace) {
         CompoundTag model = new CompoundTag();
         model.putDouble("temperature", furnace.temperature());
-        model.putInt("burn_left", furnace.burnLeft());
-        model.putDouble("burn_share", furnace.burnShare());
+        model.putDouble("left", furnace.left());
         model.putBoolean("lit", furnace.isLit());
-        model.putInt("blast", furnace.blastSeconds());
+        model.putDouble("wind", furnace.blastMol());
         model.putDouble("lining_lost", furnace.liningWear());
         if (furnace.burning() != null) {
             model.putString("burning", furnace.burning().id());
@@ -27,6 +26,7 @@ public final class FurnaceNbt {
         furnace.burntCounts().forEach((fuel, count) -> burnt.putInt(fuel.id(), count));
         model.put("burnt", burnt);
         model.put("contents", MixtureNbt.write(furnace.contents()));
+        model.put("ware", MixtureNbt.write(furnace.ware()));
         return model;
     }
 
@@ -34,10 +34,13 @@ public final class FurnaceNbt {
     public static void read(CompoundTag model, FurnaceModel furnace) {
         // An unknown fuel from a newer version is treated as burnt out.
         FurnaceFuel burning = model.contains("burning") ? FurnaceFuel.byId(model.getString("burning")) : null;
-        furnace.restore(model.contains("temperature") ? model.getDouble("temperature") : Heat.AMBIENT_K, burning,
-                burning == null ? 0 : model.getInt("burn_left"), model.getBoolean("lit"), model.getInt("blast"),
-                model.contains("lining_lost") ? model.getDouble("lining_lost") : com.trtr.process.Wear.brick(model.getDouble("lining_wear"), 0)); // once counted in kelvin-seconds
-        furnace.setBurnShare(model.getDouble("burn_share"));
+        double temperature = model.contains("temperature") ? model.getDouble("temperature") : Heat.AMBIENT_K;
+        double lining = model.contains("lining_lost") ? model.getDouble("lining_lost") : com.trtr.process.Wear.brick(model.getDouble("lining_wear"), 0); // once counted in kelvin-seconds
+        if (model.contains("left")) {
+            furnace.restore(temperature, burning, model.getDouble("left"), model.getBoolean("lit"), model.getDouble("wind"), lining);
+        } else { // saved before the furnace kept its account in joules
+            furnace.restore(temperature, burning, model.getInt("burn_left"), model.getBoolean("lit"), model.getInt("blast"), lining);
+        }
         for (FurnaceFuel fuel : List.copyOf(furnace.fuelBed().keySet())) {
             furnace.setFuel(fuel, 0);
         }
@@ -52,6 +55,7 @@ public final class FurnaceNbt {
             if (fuel != null) furnace.setBurnt(fuel, burnt.getInt(id));
         }
         furnace.setContents(MixtureNbt.read(model.getCompound("contents")));
+        furnace.recallWare(MixtureNbt.read(model.getCompound("ware")));
     }
 
     private FurnaceNbt() {}

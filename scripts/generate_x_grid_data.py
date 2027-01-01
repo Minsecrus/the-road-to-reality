@@ -213,7 +213,7 @@ tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in BLOCKS], 'minecraft
 
 # ---- recipes. The iron is plate throughout: in a solid block the alternating field would drive currents that only heat it.
 P, W, N, C, B, G = 'iron_plate', 'overhead_wire', 'porcelain_insulator', 'minecraft:copper_ingot', '#c:ingots/brass', 'minecraft:glass'
-shaped('alternator', ['PWP', 'WXW', 'PBP'], {'P': P, 'W': W, 'X': '#trtr:precision/4', 'B': B}, kind='trtr:wound_machine')
+shaped('alternator', ['PWP', 'WXW', 'PBP'], {'P': P, 'W': W, 'X': '#trtr:journal_bearings', 'B': B}, kind='trtr:wound_machine')
 shaped('induction_motor', ['PWP', 'WSW', 'PCP'], {'P': P, 'W': W, 'S': 'iron_shaft', 'C': C}, kind='trtr:wound_machine')
 for name in WOUND:
     shaped(f'{name}_rewinding', ['WWW', ' M '], {'W': W, 'M': name}, output=name, kind='trtr:wound_machine')

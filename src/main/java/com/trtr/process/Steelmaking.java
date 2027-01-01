@@ -69,6 +69,8 @@ public final class Steelmaking {
     // —— 平炉 ——
     public static final int OPEN_HEARTH_INGOTS = 200;
     public static final double OPEN_HEARTH_MIN_K = 1900;
+    /** 平炉的炉顶是硅砖，一千七百度就软：熔池保持在这个温度以下。 */
+    public static final double OPEN_HEARTH_ROOF_K = 1960;
     public static final int OPEN_HEARTH_SECONDS = 600;
     /** 标准配料（生铁、废钢各半，含碳约 2%）10 分钟降到 0.1%。 */
     public static final double OPEN_HEARTH_CARBON_PER_SECOND = 1.9 / OPEN_HEARTH_SECONDS;

@@ -9,8 +9,6 @@ import com.trtr.process.Cam;
 import com.trtr.process.MechanicalPower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -23,8 +21,6 @@ import net.minecraft.world.level.block.state.BlockState;
  * 凸块矮，一程送得少；轴太快，皮囊没张开又被压下去，也送得少。一圈顶几次、和旁边那只错开多少，看凸轮轴怎么刻（{@link Cam}）。
  */
 public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
-    /** 皮囊里攒着的风，压足一程算一。 */
-    private double wind;
     private int strokes;
 
     public PoweredBellowsBlockEntity(BlockPos pos, BlockState state) {
@@ -71,15 +67,11 @@ public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
     @Override
     protected void work(double ratio) {
         if (ratio <= 0 || !(level instanceof ServerLevel server) || !blows()) return;
-        int lifts = lifted(ratio);
-        if (lifts == 0) return;
-        wind = Math.min(wind + lifts * pushedBy().drop(speed(), MechanicalPower.BELLOWS_RETURN) / Cam.FULL_LIFT, 2); // what the fire cannot take blows past it
-        if (wind >= 1 - 1e-9) {
-            wind--;
-            Bellows.stroke(server, worldPosition, null, 0);
+        double part = pushedBy().drop(speed(), MechanicalPower.BELLOWS_RETURN) / Cam.FULL_LIFT;
+        for (int i = lifted(ratio); i > 0; i--) {
+            Bellows.stroke(server, worldPosition, null, 0, part);
             strokes++;
         }
-        setChanged();
     }
 
     /** 轴带着它时看供需；轴没转，或者风嘴没接着炉子，就用手压，和皮风箱一样。 */
@@ -102,17 +94,5 @@ public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
     public void use(Player player, InteractionHand hand, ItemStack held) {
         Bellows.refit(level, worldPosition, getBlockState(), TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.TREADLE, true),
                 player, held, new ItemStack(PowerModule.BELLOWS_BEAM.get()));
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putDouble("wind", wind);
-    }
-
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        wind = tag.getDouble("wind");
     }
 }

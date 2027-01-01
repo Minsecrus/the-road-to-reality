@@ -70,7 +70,7 @@ public abstract class MechBlock extends Block implements EntityBlock {
             player.displayClientMessage(entity.status(), true);
         }
         Journal.Worn worn = stack.get(PowerModule.WORN.get());
-        if (worn != null && !level.isClientSide() && level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity && entity.journal() != null) {
+        if (worn != null && !level.isClientSide() && level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity) {
             entity.journal().restore(worn);
         }
     }
@@ -79,7 +79,7 @@ public abstract class MechBlock extends Block implements EntityBlock {
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         List<ItemStack> drops = super.getDrops(state, params);
-        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof MechanicalBlockEntity entity && entity.journal() != null) {
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof MechanicalBlockEntity entity) {
             Journal.Worn worn = entity.journal().worn();
             for (ItemStack drop : drops) {
                 if (worn != null && drop.is(asItem())) drop.set(PowerModule.WORN.get(), worn);
@@ -94,8 +94,19 @@ public abstract class MechBlock extends Block implements EntityBlock {
         if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        // A file or a bushing in hand is for the machine's own bearing; what the bearing has no use for may still be its work.
+        boolean bearings = com.trtr.fit.FitModule.isFile(stack) || com.trtr.fit.Parts.feature(stack) == com.trtr.fit.Parts.Feature.SEAT;
+        if (bearings && !level.isClientSide()) {
+            net.minecraft.network.chat.Component done = com.trtr.fit.FitModule.mend(entity, player, hand, stack);
+            if (done != null) {
+                player.displayClientMessage(done, true);
+                return ItemInteractionResult.CONSUME;
+            }
+        }
         if (!entity.wants(stack)) {
-            if (entity.journal() == null || !entity.journal().serves(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (!entity.journal().serves(stack)) {
+                return bearings ? ItemInteractionResult.sidedSuccess(level.isClientSide()) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
             if (!level.isClientSide()) player.displayClientMessage(entity.journal().service(player, stack, hit.getDirection()), true);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }

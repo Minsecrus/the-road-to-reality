@@ -610,6 +610,9 @@ final class MidRigs {
             rig.use(1, 0, 4, new ItemStack(Items.COPPER_INGOT), UP);
             rig.chain(0, 6, "crude_lead_screw", "lead_screw", "precision_lead_screw", "rough_cylinder", "bored_cylinder", "gear_blank", "cut_gear",
                     "machine_frame", "machined_frame", "turned_bushing");
+            rig.supply("limit_gauge", 1);
+            rig.supply("micrometer", 1);
+            rig.supply("iron_file", 1);
             rig.supply("crude_lead_screw", 2);
             rig.supply("rough_cylinder", 4);
             rig.supply("gear_blank", 8);

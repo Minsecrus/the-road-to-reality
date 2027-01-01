@@ -43,13 +43,13 @@ public final class Prospecting {
     public record HeavyMineral(String mineral, SandColor color, double abundance) {}
 
     /**
-     * 这里的河砂里淘得出哪些重矿物。由周围（重点是上游）有没有相应矿床决定，来源按区块缓存。
+     * 这里的河砂里淘得出哪些重矿物。由周围（重点是这条河的上游）有没有相应矿床决定，来源按区块缓存。
      * 丰度从大到小排列；没有任何重矿物时返回空表。调用方自行判断脚下是不是水边的沙砾。
      */
     public static List<HeavyMineral> heavyMinerals(ServerLevel level, BlockPos pos) {
         Map<String, Double> miss = new LinkedHashMap<>();
         for (DepositField.PlacerSource source : GeologyWorld.of(level).placerSources(new ChunkPos(pos))) {
-            double abundance = source.abundance(pos.getY());
+            double abundance = source.abundance(com.trtr.water.Waters.upstream(level, source.x(), source.z(), pos));
             if (abundance > 0) miss.merge(source.mineral(), 1 - abundance, (a, b) -> a * b);
         }
         List<HeavyMineral> minerals = new ArrayList<>();

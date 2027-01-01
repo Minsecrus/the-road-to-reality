@@ -25,7 +25,7 @@ public class RotaryPumpBlockEntity extends MechanicalBlockEntity implements Vacu
 
     @Override
     public double foreSpeed() {
-        return demandWatts() > 0 ? VacuumRules.ROTARY_L_PER_S * ratio() * journal().tight() : 0;
+        return demandWatts() > 0 ? VacuumRules.ROTARY_L_PER_S * ratio() * tight() : 0;
     }
 
     @Override

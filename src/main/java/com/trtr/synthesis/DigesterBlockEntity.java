@@ -7,6 +7,7 @@ import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.heat.Fires;
 import com.trtr.process.Bayer;
 import com.trtr.process.Solutions;
 import net.minecraft.core.BlockPos;
@@ -114,9 +115,8 @@ public class DigesterBlockEntity extends SynthesisBlockEntity implements com.trt
             return;
         }
         if (!solution.isEmpty()) {
-            double fire = fireBelowK();
-            double target = Double.isNaN(fire) ? Atmosphere.liquorK(level, worldPosition) : Math.min(fire, Bayer.DIGESTER_MAX_K);
-            solution = solution.atTemperature(Heat.step(solution.temperatureK(), target));
+            solution = solution.atTemperature(Math.max(Math.min(solution.temperatureK(), Atmosphere.liquorK(level, worldPosition)),
+                    Fires.warm(level, worldPosition, solution.temperatureK(), solids, Fires.BODY_J_PER_K + Solutions.heatCapacity(solution), Bayer.DIGESTER_MAX_K)));
             Bayer.Digestion digestion = Bayer.digest(solution, solids);
             solution = digestion.liquor();
             solids = digestion.solids();

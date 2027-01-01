@@ -80,6 +80,41 @@ public final class Mixture {
         return capacity <= 0 ? this : atTemperature(Math.max(0, temperatureK + joules / capacity));
     }
 
+    /** 工业的料都不纯，不在一个温度上化开：熔化热摊在熔点以下这么宽的一段里付清。 */
+    private static final double MELTING_RANGE_K = 80;
+
+    /** 这份料热到 kelvin 时已经付掉多少熔化热，J；全固态是 0。两个温度的差就是这一段要多给的热。 */
+    public double fusedJoules(double kelvin) {
+        double total = 0;
+        for (Map.Entry<Substance, Double> e : moles.entrySet()) {
+            double melt = e.getKey().meltK();
+            if (kelvin <= melt - MELTING_RANGE_K || Double.isNaN(melt)) continue;
+            total += e.getValue() * e.getKey().fusionJoules() * Math.min(1, (kelvin - melt) / MELTING_RANGE_K + 1);
+        }
+        return total;
+    }
+
+    /**
+     * 这份料连同热容 vessel（J/K）的器皿，从 kelvin 吃进 joules（负的是放出）以后几度，熔化热算在内。
+     * 料自己记的温度不管，冷热由器皿的主人另记。
+     */
+    public double warmedFrom(double kelvin, double joules, double vessel) {
+        double capacity = heatCapacity() + vessel;
+        if (capacity <= 0) return kelvin;
+        return settled(capacity * kelvin + fusedJoules(kelvin) + joules, capacity);
+    }
+
+    /** 存着 stored 的热（0 K 起算，含熔化热）、每热 1 K 要 slope 时的温度。熔化热摊在一段温度里，所以要解一下。 */
+    public double settled(double stored, double slope) {
+        double high = Math.max(0, stored / slope), low = 0;
+        if (fusedJoules(high) <= 0) return high;
+        for (int i = 0; i < 40; i++) {
+            double middle = (low + high) / 2;
+            if (slope * middle + fusedJoules(middle) > stored) high = middle; else low = middle;
+        }
+        return (low + high) / 2;
+    }
+
     /** 按比例缩放全部成分。 */
     public Mixture scaled(double factor) {
         Map<Substance, Double> copy = new LinkedHashMap<>();

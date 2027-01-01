@@ -24,26 +24,10 @@ public final class Wear {
     /** 玩家的一秒合世界里的多少秒。 */
     public static final double CLOCK = 3600 / MedicineRules.SECONDS_PER_HOUR;
 
-    /** 失去了几成料，看上去、听上去是什么样。 */
-    public enum Stage {
-        /** 看不出来。 */
-        SOUND,
-        /** 松了：有响动，漏一点，热一点。 */
-        LOOSE,
-        /** 快不行了：又响又晃，活干不好。 */
-        BAD,
-        /** 磨穿了。 */
-        GONE
-    }
-
-    /** 间隙长到许可的三成，耳朵就听得出来；过了七成，活也干不好了。 */
-    public static final double LOOSE_FROM = 0.3, BAD_FROM = 0.7;
-
-    public static Stage stage(double share) {
-        return share >= 1 ? Stage.GONE : share >= BAD_FROM ? Stage.BAD : share >= LOOSE_FROM ? Stage.LOOSE : Stage.SOUND;
-    }
-
     // ---- 多硬
+
+    /** 纯铜是 3 级，轴瓦的磨损都和它比。 */
+    public static final double COPPER = CopperAlloy.BASE_HARDNESS;
 
     /**
      * 本模组的硬度一级差一倍，换成压痕硬度：退火的铜 3 级约 1 GPa，淬火的工具钢 6 级约 8 GPa。

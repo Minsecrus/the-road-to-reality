@@ -225,7 +225,7 @@ public final class PetroleumRules {
     public static final double HEATER_K = 900;
 
     /** 一壶油加得满几副干透的轴承。 */
-    public static final int OIL_CAN_FILLS = (int) (LAMP_TANK_MB / Bearing.OIL_MB);
+    public static final int OIL_CAN_FILLS = (int) (LAMP_TANK_MB / Oiling.OIL_MB);
     /** 矿物油的摩擦是牛油的几成：滑动轴承从边界润滑到油膜润滑。 */
     public static final double OILED_LOSS_FACTOR = Wear.FLOODED_FRICTION / Wear.GREASED_FRICTION;
 

@@ -61,7 +61,7 @@ public final class MatterGameTests {
         return sum;
     }
 
-    private static ItemStack craft(ServerLevel level, int width, int height, List<ItemStack> grid) {
+    static ItemStack craft(ServerLevel level, int width, int height, List<ItemStack> grid) {
         CraftingInput input = CraftingInput.of(width, height, grid);
         return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
                 .map(recipe -> recipe.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
@@ -130,13 +130,13 @@ public final class MatterGameTests {
         near(helper, Weights.kg(first), Weights.kg(wire), 1e-4, "A wire weighs its ingot");
         ItemStack bronze = Compositions.with(com.trtr.bronze.BronzeModule.BRONZE_INGOT.get(), Mixture.of(293, TRTRSubstances.COPPER, 9.4).plus(TRTRSubstances.TIN, 0.6));
         for (ItemStack blank : List.of(first, bronze, new ItemStack(com.trtr.forge.ForgeModule.WROUGHT_IRON_BAR.get()))) {
-            IronworksModule.Machined turned = IronworksModule.machining(MachineTools.Tool.TREADLE_LATHE, blank, 0);
+            IronworksModule.Machined turned = IronworksModule.machining(MachineTools.Tool.TREADLE_LATHE, blank, null, new com.trtr.process.Size(0, 250));
             helper.assertTrue(!turned.part().isEmpty(), "The lathe takes " + blank);
             near(helper, Weights.kg(blank), Weights.kg(turned.part()) + turned.chips().stream().mapToDouble(Weights::kg).sum(), 1e-4, "Part and chips of " + blank);
         }
         ItemStack wrought = new ItemStack(com.trtr.forge.ForgeModule.WROUGHT_IRON_BAR.get());
-        helper.assertTrue(IronworksModule.machined(MachineTools.Tool.SCREW_LATHE, wrought, 3).isEmpty()
-                && "needs_steel".equals(IronworksModule.refusal(MachineTools.Tool.SCREW_LATHE, wrought, 3)), "Wrought iron makes no steel shaft");
+        helper.assertTrue(IronworksModule.jobs(MachineTools.Tool.SCREW_LATHE, wrought).stream().noneMatch(job -> job.part() == IronworksModule.STEEL_SHAFT.get()),
+                "Wrought iron makes no steel shaft");
 
         // ---- split and put together a thousand times over
         Composition tally = first.get(TRTRComponents.COMPOSITION.get());

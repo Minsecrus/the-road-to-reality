@@ -17,7 +17,7 @@ import com.trtr.chem.TRTRSubstances;
  */
 public final class Solutions {
     /** 溶液比热 J/(g·K)，一律按水计。 */
-    public static final double SPECIFIC_HEAT = 4.18;
+    public static final double SPECIFIC_HEAT = WaterScale.HEAT_J_PER_MB_K;
     /** 纯硫酸稀释到无限稀放出的热 J/mol；按质量分数的下降线性折算。 */
     public static final double DILUTION_HEAT = 74_000;
     /** 强酸强碱中和，每 mol H⁺ 放热 J。 */
@@ -160,6 +160,14 @@ public final class Solutions {
     private static double protons(Mixture mixture) {
         return 2 * mixture.amountOf(FluidSubstances.SULFURIC_ACID) + mixture.amountOf(FluidSubstances.HYDROCHLORIC_ACID)
                 + mixture.amountOf(FluidSubstances.NITRIC_ACID);
+    }
+
+    /** 水的汽化热，J/mB：蒸锅、甑、锅炉、水套都用这一个数。 */
+    public static final double VAPORISATION_J_PER_MB = WaterScale.LATENT_J_PER_MB;
+
+    /** 整份溶液升高 1 K 要多少焦耳：水按比热，溶着和浮着的料按各自的热容。 */
+    public static double heatCapacity(Solution solution) {
+        return solution.waterMb() * SPECIFIC_HEAT + solution.solutes().heatCapacity() + solution.suspended().heatCapacity();
     }
 
     /** 升温：热量按溶液质量折算，到沸点为止。 */

@@ -21,9 +21,9 @@ RECIPES = {
     # The lines are iron, not copper: ammonia eats copper, and every ammonia plant was piped in steel.
     'refrigerant_line': (['PPP'], {'P': PLATE}, 4, PLATE),
     'ammonia_compressor': (['PSP', 'XBX', 'PPP'],
-                           {'P': PLATE, 'S': 'iron_shaft', 'X': '#trtr:precision/4', 'B': 'bearing'}, 1, 'bearing'),
+                           {'P': PLATE, 'S': 'iron_shaft', 'X': '#trtr:journal_bearings', 'B': 'bearing'}, 1, 'bearing'),
     'refrigerant_condenser': (['CLC', 'CPC', 'CLC'], {'C': COPPER, 'L': LINE, 'P': PLATE}, 1, LINE),
-    'expansion_valve': ([' V ', 'LXL'], {'V': 'valve', 'L': LINE, 'X': '#trtr:precision/3'}, 1, LINE),
+    'expansion_valve': ([' V ', 'LXL'], {'V': 'valve', 'L': LINE, 'X': 'valve_gear'}, 1, LINE),
     'evaporator_coil': (['LLL', 'CCC', 'LLL'], {'L': LINE, 'C': COPPER}, 2, LINE),
     'insulating_panel': (['WWW', 'KKK', 'WWW'], {'W': '#minecraft:planks', 'K': 'minecraft:charcoal'}, 3, 'minecraft:charcoal'),
     'refrigerator': (['IPI', 'I I', 'IPI'], {'I': PLATE, 'P': PANEL}, 1, PANEL),

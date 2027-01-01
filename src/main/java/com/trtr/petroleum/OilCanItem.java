@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * 油壶（docs/039）：从容器里灌满润滑油（250 mB），往轴承、齿轮箱上注油。站在一处，同一根轴上够得着的轴承一次浇一遍，
- * 缺多少加多少。矿物油撑得开油膜，摩擦比牛油小一半，几乎不磨（{@link com.trtr.process.Bearing}）。
+ * 缺多少加多少。矿物油撑得开油膜，摩擦比牛油小一半，几乎不磨（{@link com.trtr.process.Oiling}）。
  */
 public final class OilCanItem extends Item {
     public OilCanItem(Properties properties) {
@@ -39,7 +39,7 @@ public final class OilCanItem extends Item {
         Player player = context.getPlayer();
         ItemStack stack = context.getItemInHand();
         BlockEntity target = context.getLevel().getBlockEntity(context.getClickedPos());
-        if (target instanceof MechanicalBlockEntity machine && machine.journal() != null) {
+        if (target instanceof MechanicalBlockEntity machine) {
             if (oilMb(stack) < 1) {
                 if (player != null) player.displayClientMessage(Component.translatable("message.trtr.oil_can_empty"), true);
                 return InteractionResult.CONSUME;

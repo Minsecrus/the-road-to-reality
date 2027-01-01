@@ -26,6 +26,10 @@ public final class AmmoniaLoop {
     public static final double LOOP_VOLUME_BLOCKS = 0.05;
     public static final double SINGLE_PASS = 0.15;
     public static final double H_AMMONIA = 46;
+    /** 氨的冷凝热，J/mol。 */
+    public static final double CONDENSATION_J_PER_MOL = 23_300;
+    /** 冷却水热过这个温度就凉不下回路里的氨。 */
+    public static final double COOLANT_MAX_K = 313;
     public static final double SULFUR_POISON = 0.10;
     public static final double CO_DEAD_FRACTION = 0.02;
     public static final double ATTACK_ATM = 100;

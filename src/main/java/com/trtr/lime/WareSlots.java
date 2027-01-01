@@ -36,6 +36,18 @@ final class WareSlots {
         soak[slot] = 0;
     }
 
+    /** 装着的东西当一份料：要吃多少热。 */
+    public com.trtr.chem.Mixture heatLoad() {
+        return com.trtr.component.HeatLoad.of(items);
+    }
+
+    /** 交给试算的一炉：空格是 null，抄出来的，动不着真的。 */
+    WareFiring<ItemStack>.Load trial(WareFiring<ItemStack> firing, com.trtr.process.FurnaceParams params) {
+        java.util.List<ItemStack> wares = new java.util.ArrayList<>();
+        for (ItemStack stack : items) wares.add(stack.isEmpty() ? null : stack.copy());
+        return firing.load(wares, soak, params);
+    }
+
     int count() {
         return items.stream().mapToInt(ItemStack::getCount).sum();
     }

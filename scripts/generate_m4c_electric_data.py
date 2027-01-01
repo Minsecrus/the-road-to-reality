@@ -42,8 +42,8 @@ for form in PRODUCT_FORMS:
 product_item_model('metal_button', 'button')
 
 # ---- tags
-# The green electrode's binder is #trtr:materials/pitch (ironworks `coal_tar_pitch`); the dynamo's precision-4 part is
-# #trtr:precision/4 (ironworks `bearing`, `valve_gear`).
+# The green electrode's binder is #trtr:materials/pitch (ironworks `coal_tar_pitch`); the dynamo's rotor turns in any
+# of #trtr:journal_bearings (com.trtr.fit).
 # Cores: wrought iron, or plate; plate of steel with 3% silicon halves the core loss (WoundMachineRecipe).
 tag('item', 'porcelain_clays', ['trtr:fireclay_ball', 'trtr:kaolin'])
 tag('item', 'machine_core', ['minecraft:iron_ingot', 'trtr:iron_plate'])
@@ -87,7 +87,7 @@ for name, (pattern, key, count) in SHAPED.items():
     shaped(name, pattern, key, count=count)
 # The wires in the grid are the winding: their metal goes into the machine (WoundMachineRecipe). A finished machine under
 # three wires is rewound.
-shaped('dynamo', ['IWI', 'WXW', 'ICI'], {'I': '#trtr:machine_core', 'W': W, 'X': '#trtr:precision/4', 'C': C}, kind='trtr:wound_machine')
+shaped('dynamo', ['IWI', 'WXW', 'ICI'], {'I': '#trtr:machine_core', 'W': W, 'X': '#trtr:journal_bearings', 'C': C}, kind='trtr:wound_machine')
 shaped('electric_motor', ['IWI', 'WIW', 'ICI'], {'I': '#trtr:machine_core', 'W': W, 'C': C}, kind='trtr:wound_machine')
 for name in ('dynamo', 'electric_motor'):
     shaped(f'{name}_rewinding', ['WWW', ' M '], {'W': W, 'M': name}, output=name, kind='trtr:wound_machine')
@@ -159,7 +159,7 @@ t = {
  'message.trtr.battery_needs_acid': ('要灌 250 mB 30% 以上的硫酸', 'Needs 250 mB of sulfuric acid, 30% or stronger'),
  'message.trtr.vacuum_pump': ('待抽 %s 只 · 这一只 %s%% · 抽好 %s 只', '%s waiting · this one %s%% · %s exhausted'),
  'message.trtr.lamp_burnt_out': ('灯泡里有空气，碳丝一通电就烧断了', 'There was air in the bulb: the carbon burnt through at once'),
- 'message.trtr.turbine': ('水头 %s 格 · 流量 %s · %s W', 'head %s · flow %s · %s W'),
+ 'message.trtr.turbine': ('%s · 压力表 %s · 流量表 %s', '%s · pressure %s · flow %s'),
  'message.trtr.cell_rating': ('额定电流 %s A', 'Rated current %s A'),
  'message.trtr.cell_status': ('槽组 %s 槽（吃满母线要 %s）· %s', '%s cells in series (%s fill the busbar) · %s'),
  'message.trtr.cell_too_many': ('槽太多，电压不够，不通电', 'too many cells in series: no current'),
@@ -187,7 +187,7 @@ t = {
  'tooltip.trtr.dynamo': ('接在轴上；电解铜绕的 85% 变成电，坩埚铜绕的只有三分之一', 'On a shaft: wound with refined copper it turns 85% into electricity, with crucible copper only a third'),
  'tooltip.trtr.electric_motor': ('电解铜绕的 85% 变成轴功率，最多 10 kW；坩埚铜绕的只有三分之一', 'Wound with refined copper it turns 85% into shaft power, 10 kW at most; with crucible copper only a third'),
  'tooltip.trtr.silicon_steel': ('硅钢片：做电机铁芯，铁损是熟铁的 %s%%', 'Silicon steel: a machine core of it loses %s%% of what iron loses'),
- 'tooltip.trtr.water_turbine': ('正上方接水柱；20～100 kW，按水头和流量', 'Under a column of water: 20-100 kW by head and flow'),
+ 'tooltip.trtr.water_turbine': ('正上方接水柱，底下或旁边放尾水；出力 = 流量 × 落差', 'A column of water above, a way out below or beside: power is flow times head'),
  'tooltip.trtr.copper_refining_cell': ('架在硫酸铜加硫酸的容器上；挂粗铜阳极；18 块吃满母线',
                                        'Over a vessel of copper sulfate and sulfuric acid; hang crude copper; 18 fill the bus'),
  'tooltip.trtr.zinc_electrowinning_cell': ('架在硫酸锌溶液上；溶液要除净铜铁；31 槽吃满母线',

@@ -141,6 +141,11 @@ public final class IndustryProcesses {
                 .in(new Slot(List.of(StackRef.of("minecraft:copper_ingot", 1), StackRef.of("trtr:bronze_ingot", 1), StackRef.of("trtr:brass_ingot", 1))))
                 .out("trtr:turned_bushing", 1)
                 .cond("machine_seconds", Arg.num(MachineTools.SECONDS)).build());
+        machined(entries, "treadle_lathe_screw", BAR, "trtr:crude_lead_screw", MachineTools.Tool.TREADLE_LATHE);
+        machined(entries, "screw_lathe", BAR, "trtr:lead_screw", MachineTools.Tool.SCREW_LATHE);
+        machined(entries, "screw_lathe_shaft", BAR, "trtr:steel_shaft", MachineTools.Tool.SCREW_LATHE);
+        machined(entries, "planer_gear", "trtr:gear_blank", "trtr:cut_gear", MachineTools.Tool.PLANER);
+        machined(entries, "planer_frame", "trtr:machine_frame", "trtr:machined_frame", MachineTools.Tool.PLANER);
         machined(entries, "boring_mill", "trtr:rough_cylinder", "trtr:bored_cylinder", MachineTools.Tool.BORING_MILL);
         machined(entries, "boring_mill_cannon", "trtr:cannon_casting", "trtr:cannon_barrel", MachineTools.Tool.BORING_MILL);
         machined(entries, "grinder", "trtr:steel_shaft", "trtr:bearing", MachineTools.Tool.GRINDER);
@@ -149,8 +154,8 @@ public final class IndustryProcesses {
 
     /** 铁的零件：切下来的屑是碎铁，一起出来。 */
     private static void machined(List<ProcessEntry> entries, String name, String blank, String part, MachineTools.Tool tool) {
-        entries.add(ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, name).in(blank, 1).out(part, 1).out("trtr:iron_scrap", 1)
-                .cond("machine_watts", Arg.num(tool.watts())).build());
+        ProcessEntry.Builder entry = ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, name).in(blank, 1).out(part, 1).out("trtr:iron_scrap", 1);
+        entries.add((tool.humanPowered() ? entry.cond("machine_seconds", Arg.num(MachineTools.SECONDS)) : entry.cond("machine_watts", Arg.num(tool.watts()))).build());
     }
 
     private static void acidWorks(List<ProcessEntry> entries) {

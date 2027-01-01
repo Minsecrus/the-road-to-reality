@@ -7,6 +7,7 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.Atmosphere;
+import com.trtr.heat.Fires;
 import com.trtr.lime.FurnaceStation;
 import com.trtr.lime.LimeModule;
 import com.trtr.process.SodaRules;
@@ -104,8 +105,7 @@ public class BleachChamberBlockEntity extends BlockEntity
         if (level == null) {
             return;
         }
-        double source = DeviceBlock.heatBelowK(level, worldPosition);
-        temperature = Heat.step(temperature, Double.isNaN(source) ? Atmosphere.ambientK(level, worldPosition) : source);
+        temperature = Fires.warm(level, worldPosition, temperature, Mixture.empty(Heat.AMBIENT_K));
         double extent = Math.min(SodaRules.bleach(lime, chlorine, temperature), RATE_PER_SECOND);
         if (extent > 1e-9) {
             lime -= 2 * extent;

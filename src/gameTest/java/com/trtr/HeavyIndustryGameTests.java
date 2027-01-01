@@ -24,7 +24,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import com.trtr.chem.Solution;
 import com.trtr.ironworks.BoilerBlockEntity;
-import com.trtr.process.IronworksFuels;
 import com.trtr.process.SteamRules;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
@@ -33,6 +32,7 @@ import com.trtr.ironworks.ConverterBlockEntity;
 import com.trtr.ironworks.DeviceBlock;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.process.FurnaceFuel;
 import com.trtr.process.Steelmaking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -170,8 +170,8 @@ public class HeavyIndustryGameTests {
         }
         helper.setBlock(BOILER, block);
         BoilerBlockEntity boiler = helper.getBlockEntity(BOILER);
-        boiler.boiler().addWater(2000, true);
-        boiler.boiler().addFuel(100 * IronworksFuels.COAL_JOULES);
+        boiler.boiler().addWater(SteamRules.WATER_CAPACITY_MB, true);
+        for (int i = 0; i < 100; i++) boiler.boiler().addFuel(FurnaceFuel.COAL);
         boiler.boiler().setSafetyValve(valve);
         boiler.boiler().ignite();
         return boiler;
@@ -235,7 +235,7 @@ public class HeavyIndustryGameTests {
         state = saved.boiler();
         state.restore(0, state.steamJoules(), state.fuelJoules(), state.fireWatts(), 0, false, true, true, 0);
         for (int second = 0; second < SteamRules.DRY_SECONDS - 5; second++) saved.stepSecond();
-        saved.addWater(Solution.water(1000));
+        saved.addWater(Solution.water(4000));
         for (int second = 0; second < 60; second++) saved.stepSecond();
         helper.assertBlockPresent(IronworksModule.IRON_BOILER.get(), BOILER);
         saved.boiler().extinguish();
@@ -254,7 +254,7 @@ public class HeavyIndustryGameTests {
         // the same boiler on soft water does not scale
         BoilerBlockEntity soft = shelledBoiler(helper, IronworksModule.STEEL_BOILER.get(), true);
         state = soft.boiler();
-        state.restore(2000, 0, state.fuelJoules(), 0, SteamRules.SCALE_LIMIT - 5 * SteamRules.SCALE_PER_SECOND, false, true, true, 0);
+        state.restore(SteamRules.WATER_CAPACITY_MB, 0, state.fuelJoules(), 0, SteamRules.SCALE_LIMIT - 5 * SteamRules.SCALE_PER_SECOND, false, true, true, 0);
         for (int second = 0; second < 60; second++) soft.stepSecond();
         helper.assertBlockPresent(IronworksModule.STEEL_BOILER.get(), BOILER);
         soft.boiler().extinguish();

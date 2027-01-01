@@ -12,6 +12,7 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.LiquidPort;
+import com.trtr.heat.Fires;
 import com.trtr.life.Perishables;
 import com.trtr.process.MedicineRules;
 import com.trtr.synthesis.SynthesisBlockEntity;
@@ -110,18 +111,16 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
 
     /** 贴着罐身的水，当冷却夹套用。 */
     public boolean waterJacket() {
-        if (level == null) return false;
-        for (Direction side : Direction.values()) {
-            if (level.getFluidState(worldPosition.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) return true;
-        }
-        return false;
+        BlockPos water = com.trtr.water.Waters.beside(level, worldPosition);
+        return water != null && (!(level instanceof net.minecraft.server.level.ServerLevel server)
+                || com.trtr.water.Waters.temperatureK(server, water) <= MedicineRules.GROW_K + 5);
     }
 
     // ---- 一秒
 
     @Override
     public void stepSecond() {
-        double fire = fireBelowK();
+        double fire = Fires.underK(level, worldPosition);
         switch (phase) {
             case CHARGING -> {
                 if (!charged() || Double.isNaN(fire) || fire < MedicineRules.STERILISE_K) {
@@ -129,7 +128,9 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
                     if (Double.isNaN(fire)) cool();
                     return;
                 }
-                broth = broth.atTemperature(MedicineRules.STERILISE_K);
+                broth = broth.atTemperature(Fires.warm(level, worldPosition, broth.temperatureK(), com.trtr.chem.Mixture.empty(Heat.AMBIENT_K),
+                        Fires.BODY_J_PER_K + com.trtr.process.Solutions.heatCapacity(broth), MedicineRules.STERILISE_K));
+                if (broth.temperatureK() < MedicineRules.STERILISE_K - 1) return; // the whole tank has to be at the boil before the minute counts
                 if (++seconds >= MedicineRules.STERILISE_SECONDS) {
                     phase = Phase.STERILE;
                     seconds = 0;
@@ -138,7 +139,8 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
             }
             case STERILE -> {
                 if (!Double.isNaN(fire) && fire >= MedicineRules.STERILISE_K) {
-                    broth = broth.atTemperature(MedicineRules.STERILISE_K);
+                    broth = broth.atTemperature(Fires.warm(level, worldPosition, broth.temperatureK(), com.trtr.chem.Mixture.empty(Heat.AMBIENT_K),
+                            Fires.BODY_J_PER_K + com.trtr.process.Solutions.heatCapacity(broth), MedicineRules.STERILISE_K));
                 } else {
                     cool();
                 }

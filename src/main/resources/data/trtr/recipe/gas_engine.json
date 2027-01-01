@@ -16,7 +16,7 @@
       "item": "trtr:turned_bushing"
     },
     "C": {
-      "item": "trtr:bored_cylinder"
+      "tag": "trtr:cylinders"
     },
     "K": {
       "item": "trtr:engine_piston"

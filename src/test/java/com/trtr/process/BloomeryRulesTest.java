@@ -25,7 +25,7 @@ class BloomeryRulesTest {
     private static void assertIronAccounted(int fuel, Mixture ore, Mixture flux, int bellows, boolean tap) {
         ShaftFurnace shaft = new ShaftFurnace();
         FurnaceModel model = new FurnaceModel();
-        shaft.charge(CHARCOAL, HEIGHT);
+        for (int i = 0; i < 2; i++) shaft.charge(CHARCOAL, HEIGHT);
         shaft.beforeStep(model);
         assertTrue(model.ignite());
         for (int i = 0; i < 60; i++) shaft.second(model, BASE);

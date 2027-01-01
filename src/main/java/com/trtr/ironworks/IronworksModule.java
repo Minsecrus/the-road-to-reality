@@ -31,7 +31,7 @@ import com.trtr.process.Carburising.Profile;
 import com.trtr.process.CastIron;
 import com.trtr.process.CastIron.Casting;
 import com.trtr.process.Coking;
-import com.trtr.process.IronworksFuels;
+import com.trtr.process.FurnaceFuel;
 import com.trtr.process.MachineTools;
 import com.trtr.process.SlagChemistry;
 import com.trtr.process.SteamRules;
@@ -311,11 +311,6 @@ public final class IronworksModule {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(TRTR.MODID, path));
     }
 
-    /** 精度 n 及以上的零件。 */
-    public static TagKey<Item> precisionTag(int precision) {
-        return itemTag("precision/" + precision);
-    }
-
     // ---- items and compositions
 
     public static boolean isPig(ItemStack stack) {
@@ -345,7 +340,7 @@ public final class IronworksModule {
         if (stack.is(COAL_REFUSE.get())) return com.trtr.process.CoalWashing.refuse();
         // 没有记录的零件（旧存档、行商）：从没有记录的毛坯上切下来就是这个样子。
         if (stack.is(TURNED_BUSHING.get())) return Compositions.plainCopper(MachineTools.BUSHING_KEPT * MachineTools.BUSHING_MOL);
-        if (screwPrecision(stack) > 0) return Workpieces.wroughtIron(MachineTools.SCREW_KEPT * Compositions.INGOT_MOL);
+        if (isScrew(stack)) return Workpieces.wroughtIron(MachineTools.SCREW_KEPT * Compositions.INGOT_MOL);
         if (stack.is(STEEL_SHAFT.get())) return mediumSteel().scaled(MachineTools.SHAFT_KEPT);
         if (stack.is(BEARING.get())) return mediumSteel().scaled(MachineTools.SHAFT_KEPT * MachineTools.BEARING_KEPT);
         if (stack.is(VALVE_GEAR.get())) return mediumSteel().scaled(MachineTools.VALVE_KEPT);
@@ -505,52 +500,73 @@ public final class IronworksModule {
         static final Machined NOTHING = new Machined(ItemStack.EMPTY, List.of());
     }
 
-    /** 机床的加工表：返回成品；这台机床不加工这件东西时返回空。screw 是丝杠车床里装着的丝杠的精度。 */
-    public static ItemStack machined(MachineTools.Tool tool, ItemStack input, int screw) {
-        return machining(tool, input, screw).part();
-    }
+    /** 一样活：出什么零件，零件留下毛坯重量的几成。 */
+    public record Job(Item part, double kept) {}
 
-    /** 同上，连切屑。 */
-    public static Machined machining(MachineTools.Tool tool, ItemStack input, int screw) {
-        if (refusal(tool, input, screw) != null) return Machined.NOTHING;
-        return switch (tool) {
-            case TREADLE_LATHE -> isCopperStock(input) ? cut(input, TURNED_BUSHING.get(), MachineTools.BUSHING_KEPT * MachineTools.BUSHING_MOL / Compositions.of(input).totalMoles())
-                    : Workpieces.isBar(input) ? cut(input, CRUDE_LEAD_SCREW.get(), MachineTools.SCREW_KEPT) : Machined.NOTHING;
-            case BORING_MILL -> input.is(ROUGH_CYLINDER.get()) ? cut(input, BORED_CYLINDER.get(), MachineTools.CYLINDER_KEPT)
-                    // The barrel keeps its iron: how much powder it stands depends on it (process.Gunnery).
-                    : input.is(OrdnanceModule.CANNON_CASTING.get()) ? cut(input, OrdnanceModule.CANNON_BARREL.get(), MachineTools.BARREL_KEPT) : Machined.NOTHING;
-            case SCREW_LATHE -> {
-                Item part = Workpieces.isBar(input) ? screwLathePart(screw) : null;
-                yield part == null ? Machined.NOTHING : cut(input, part, part == STEEL_SHAFT.get() ? MachineTools.SHAFT_KEPT : MachineTools.SCREW_KEPT);
+    /**
+     * 这件毛坯在这台机床上做得成什么；第一样是不另外挑的时候做的。料不行的（{@link #refusal}）不列。
+     * 磨床还能把车过、镗过的零件再磨一遍：只去掉高出来的那一点，所以毛坯上要留着磨量。
+     */
+    public static List<Job> jobs(MachineTools.Tool tool, ItemStack input) {
+        List<Job> jobs = new ArrayList<>();
+        if (input.isEmpty() || refusal(tool, input) != null) return jobs;
+        boolean steel = Workpieces.isBar(input) && cleanSteel(input);
+        switch (tool) {
+            case TREADLE_LATHE, SCREW_LATHE -> {
+                if (isCopperStock(input)) jobs.add(new Job(TURNED_BUSHING.get(), MachineTools.BUSHING_KEPT * MachineTools.BUSHING_MOL / Compositions.of(input).totalMoles()));
+                if (Workpieces.isBar(input)) jobs.add(new Job(tool == MachineTools.Tool.SCREW_LATHE ? LEAD_SCREW.get() : CRUDE_LEAD_SCREW.get(), MachineTools.SCREW_KEPT));
+                // A shaft is bent at every turn, and the threads of slag in wrought iron are where it cracks: melted steel only.
+                if (steel) jobs.add(new Job(STEEL_SHAFT.get(), MachineTools.SHAFT_KEPT));
             }
-            case PLANER -> input.is(GEAR_BLANK.get()) ? cut(input, CUT_GEAR.get(), MachineTools.GEAR_KEPT)
-                    : input.is(MACHINE_FRAME.get()) ? cut(input, MACHINED_FRAME.get(), MachineTools.FRAME_KEPT) : Machined.NOTHING;
-            case GRINDER -> isBlunt(input) ? sharpened(input) : input.is(STEEL_SHAFT.get()) ? cut(input, BEARING.get(), MachineTools.BEARING_KEPT)
-                    : Workpieces.isPlate(input) ? cut(input, VALVE_GEAR.get(), MachineTools.VALVE_KEPT) : Machined.NOTHING;
-        };
+            case BORING_MILL -> {
+                if (input.is(ROUGH_CYLINDER.get())) jobs.add(new Job(BORED_CYLINDER.get(), MachineTools.CYLINDER_KEPT));
+                if (input.is(BORED_CYLINDER.get())) jobs.add(new Job(BORED_CYLINDER.get(), MachineTools.FINISHING_KEPT));
+                // The barrel keeps its iron: how much powder it stands depends on it (process.Gunnery).
+                if (input.is(OrdnanceModule.CANNON_CASTING.get())) jobs.add(new Job(OrdnanceModule.CANNON_BARREL.get(), MachineTools.BARREL_KEPT));
+            }
+            case PLANER -> {
+                if (input.is(GEAR_BLANK.get())) jobs.add(new Job(CUT_GEAR.get(), MachineTools.GEAR_KEPT));
+                if (input.is(MACHINE_FRAME.get())) jobs.add(new Job(MACHINED_FRAME.get(), MachineTools.FRAME_KEPT));
+            }
+            case GRINDER -> {
+                if (isBlunt(input)) jobs.add(new Job(input.getItem(), MachineTools.FINISHING_KEPT));
+                if (input.is(STEEL_SHAFT.get())) jobs.add(new Job(BEARING.get(), MachineTools.BEARING_KEPT));
+                if (Workpieces.isPlate(input)) jobs.add(new Job(VALVE_GEAR.get(), MachineTools.VALVE_KEPT));
+                com.trtr.fit.Parts.Feature feature = com.trtr.fit.Parts.feature(input);
+                if (feature != null && !input.is(ROUGH_CYLINDER.get())) jobs.add(new Job(input.getItem(), MachineTools.FINISHING_KEPT));
+            }
+        }
+        return jobs;
     }
 
-    /** 装着这样精度的丝杠，丝杠车床出什么；没装返回 null。 */
+    /** 挑 wanted 那样活；没挑，或者这件毛坯做不了它，就是第一样。什么都做不了返回 null。 */
     @org.jetbrains.annotations.Nullable
-    public static Item screwLathePart(int screw) {
-        return switch (screw) {
-            case 1 -> LEAD_SCREW.get();
-            case 2 -> PRECISION_LEAD_SCREW.get();
-            case 3 -> STEEL_SHAFT.get();
-            default -> null;
-        };
+    public static Job job(MachineTools.Tool tool, ItemStack input, @org.jetbrains.annotations.Nullable Item wanted) {
+        List<Job> jobs = jobs(tool, input);
+        for (Job job : jobs) if (job.part() == wanted) return job;
+        return jobs.isEmpty() ? null : jobs.getFirst();
+    }
+
+    /** 做一件：零件带着切出来的尺寸，屑在旁边。丝杠够准的就是精密丝杠。 */
+    public static Machined machining(MachineTools.Tool tool, ItemStack input, @org.jetbrains.annotations.Nullable Item wanted, com.trtr.process.Size size) {
+        Job job = job(tool, input, wanted);
+        if (job == null) return Machined.NOTHING;
+        if (tool == MachineTools.Tool.GRINDER && isBlunt(input)) return sharpened(input);
+        Item part = isScrew(new ItemStack(job.part())) && job.part() != CRUDE_LEAD_SCREW.get()
+                ? size.form() <= MachineTools.PRECISE_SCREW ? PRECISION_LEAD_SCREW.get() : LEAD_SCREW.get() : job.part();
+        Machined made = cut(input, part, job.kept());
+        if (com.trtr.fit.Parts.feature(made.part()) != null) com.trtr.fit.Parts.sized(made.part(), size);
+        return made;
     }
 
     /** 这件毛坯的料不行：返回语言键 message.trtr.machine_tool.&lt;后缀&gt; 的后缀；料没问题（或者根本不是这台机床的活）返回 null。 */
     @org.jetbrains.annotations.Nullable
-    public static String refusal(MachineTools.Tool tool, ItemStack input, int screw) {
+    public static String refusal(MachineTools.Tool tool, ItemStack input) {
         if (tool == MachineTools.Tool.BORING_MILL || tool == MachineTools.Tool.PLANER) {
             return castingOf(input) != null && !CastIron.machinable(Compositions.of(input)) ? "white_iron" : null;
         }
-        // 轴受弯受扭，阀面要磨得密不透汽：熟铁里一丝一丝的渣一转就开裂，要熔炼过的钢。
-        boolean shaft = tool == MachineTools.Tool.SCREW_LATHE && Workpieces.isBar(input) && screwLathePart(screw) == STEEL_SHAFT.get();
-        boolean valve = tool == MachineTools.Tool.GRINDER && Workpieces.isPlate(input);
-        return (shaft || valve) && !cleanSteel(input) ? "needs_steel" : null;
+        // 阀面要磨得密不透汽：熟铁里一丝一丝的渣磨不平，要熔炼过的钢。
+        return tool == MachineTools.Tool.GRINDER && Workpieces.isPlate(input) && !cleanSteel(input) ? "needs_steel" : null;
     }
 
     /** 熔炼过的钢：含碳够、几乎没有渣。 */
@@ -581,7 +597,7 @@ public final class IronworksModule {
         ItemStack keen = blunt.copyWithCount(1);
         Workpieces.setWear(keen, 0);
         Mixture steel = Compositions.of(blunt);
-        Workpieces.setComposition(keen, steel.scaled(MachineTools.EDGE_KEPT));
+        Workpieces.setComposition(keen, steel.scaled(MachineTools.FINISHING_KEPT));
         return new Machined(keen, List.of(chips(steel.minus(Compositions.of(keen)))));
     }
 
@@ -597,12 +613,9 @@ public final class IronworksModule {
         return turnings;
     }
 
-    /** 丝杠的精度；不是丝杠返回 0。 */
-    public static int screwPrecision(ItemStack stack) {
-        if (stack.is(CRUDE_LEAD_SCREW.get())) return 1;
-        if (stack.is(LEAD_SCREW.get())) return 2;
-        if (stack.is(PRECISION_LEAD_SCREW.get())) return 3;
-        return 0;
+    /** 走刀用的丝杠，粗的细的都算。 */
+    public static boolean isScrew(ItemStack stack) {
+        return stack.is(CRUDE_LEAD_SCREW.get()) || stack.is(LEAD_SCREW.get()) || stack.is(PRECISION_LEAD_SCREW.get());
     }
 
     public static MachineTools.Tool toolOf(Block block) {
@@ -681,9 +694,8 @@ public final class IronworksModule {
     public static void init(IEventBus modBus) {
         // Substances are looked up by id when item components are decoded, so they must exist before any world loads.
         IronworksChemistry.all();
-        IronworksFuels.bootstrap();
-        FurnaceBlockEntity.registerFuel(IronworksFuels.COKE, COKE);
-        FurnaceBlockEntity.registerFuel(IronworksFuels.COAL, () -> Items.COAL);
+        FurnaceBlockEntity.registerFuel(FurnaceFuel.COKE, COKE);
+        FurnaceBlockEntity.registerFuel(FurnaceFuel.COAL, () -> Items.COAL);
         com.trtr.process.CoalGrades.bootstrap();
         FurnaceBlockEntity.registerFuel(com.trtr.process.CoalGrades.LIGNITE, com.trtr.geology.GeologyModule.LIGNITE);
         FurnaceBlockEntity.registerFuel(com.trtr.process.CoalGrades.ANTHRACITE, com.trtr.geology.GeologyModule.ANTHRACITE);

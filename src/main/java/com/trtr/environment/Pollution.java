@@ -11,6 +11,7 @@ import com.trtr.chem.EnvironmentSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.Substance;
+import com.trtr.chem.TRTRSubstances;
 import com.trtr.civ.CivModule;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.process.GasRules;
@@ -18,6 +19,8 @@ import com.trtr.process.PollutionRules;
 import com.trtr.process.PollutionRules.Kind;
 import com.trtr.process.PollutionRules.Load;
 import com.trtr.process.PollutionRules.Wind;
+import com.trtr.process.WaterLedger;
+import com.trtr.water.Waters;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,7 +48,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <li>{@link #emit} 一份气体到了露天；{@link #spill} 一份液体倒在地上或水里；{@link #addWastewater}、{@link #addNutrients}。</li>
  * <li>{@link #registerMetalLoadListener} 铅、砷负荷的出口，慢性中毒模块接这里。</li>
  * </ul>
- * 只动已经加载的区块，绝不为了扩散去加载区块：吹到没加载的地方就算吹走了。
+ * 空气里的只动已经加载的区块，绝不为了扩散去加载区块：吹到没加载的地方就算吹走了。
+ * 水里的走 {@link Waters}：沿真正的水系往下游去，那里没加载也照记。
  */
 public final class Pollution {
     /** 算固体废物的方块（废石、废渣）。 */
@@ -106,13 +110,45 @@ public final class Pollution {
         return level instanceof ServerLevel server && enabled(level) ? stored(server, new ChunkPos(pos)) : Load.CLEAN;
     }
 
-    /** 不看规则开关的存量（调试命令和测试用）。 */
+    /** 不看规则开关的存量（调试命令和测试用）。空气里的记在区块上，水里的问 {@link Waters}，区块没加载也有。 */
     public static Load stored(ServerLevel level, ChunkPos pos) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
-        if (chunk == null || !chunk.hasData(EnvironmentModule.POLLUTION.get())) {
-            return Load.CLEAN;
+        Load air = Load.CLEAN;
+        if (chunk != null && chunk.hasData(EnvironmentModule.POLLUTION.get())) {
+            PollutionData data = chunk.getData(EnvironmentModule.POLLUTION.get());
+            air = data.settle(level.getGameTime());
+            if (air.wastewater() > 0 || air.nutrients() > 0 || air.mercury() > 0) {
+                // Worlds from before the water had a ledger of its own kept these on the chunk: hand them over, once.
+                data.load = new Load(air.acidGas(), air.dust(), 0, air.solidWaste(), air.lead(), air.arsenic(), 0, 0);
+                chunk.setUnsaved(true);
+                BlockPos middle = pos.getMiddleBlockPosition(level.getSeaLevel());
+                Waters.foul(level, middle, acid(air.wastewater()), quicksilver(air.mercury()), air.nutrients());
+                air = data.load;
+            }
         }
-        return chunk.getData(EnvironmentModule.POLLUTION.get()).settle(level.getGameTime());
+        WaterLedger.Reading water = Waters.read(level, pos);
+        double waste = waterUnits(water.dissolved(), water.solids());
+        double mercury = mercuryIn(water.dissolved()) + mercuryIn(water.solids());
+        double nutrients = water.nutrients() + com.trtr.process.Nutrients.of(water.dissolved()).algae();
+        return waste <= 0 && mercury <= 0 && nutrients <= 0 ? air
+                : new Load(air.acidGas(), air.dust(), waste, air.solidWaste(), air.lead(), air.arsenic(), nutrients, mercury);
+    }
+
+    /** 水里的东西算多少废水当量：溶着的酸碱、重金属、有机物，加上泥渣（重金属只溶出一成）。汞另记。 */
+    private static double waterUnits(Mixture dissolved, Mixture solids) {
+        if (dissolved.isEmpty() && solids.isEmpty()) return 0;
+        Mixture clean = dissolved.filter(substance -> !WaterLedger.mercury(substance));
+        Mixture mud = solids.filter(substance -> !WaterLedger.mercury(substance));
+        return wasteUnits(Solution.of(0, clean, dissolved.temperatureK())) + PollutionRules.tailingsUnits(heavyMetals(mud), mud.totalMoles());
+    }
+
+    /** units 份废水当量的酸水：硫酸，每 mol 两份。酸性矿水就是它。 */
+    private static Mixture acid(double units) {
+        return Mixture.empty(com.trtr.chem.Heat.AMBIENT_K).plus(com.trtr.chem.FluidSubstances.SULFURIC_ACID, units / 2);
+    }
+
+    private static Mixture quicksilver(double mol) {
+        return Mixture.empty(com.trtr.chem.Heat.AMBIENT_K).plus(com.trtr.chem.LeadSilverSubstances.MERCURY, mol);
     }
 
     // ---- 写
@@ -205,11 +241,8 @@ public final class Pollution {
 
     /** 一份液体倒在 pos（地面或水里）。返回它算多少废水当量。 */
     public static double spill(ServerLevel level, BlockPos pos, Solution solution) {
-        double units = wasteUnits(solution);
-        addWastewater(level, pos, units);
-        addMercury(level, pos, mercuryIn(solution.solutes()) + mercuryIn(solution.suspended()));
-        addNutrients(level, pos, com.trtr.process.Nutrients.of(solution.solutes()).algae());
-        return units;
+        Waters.discharge(level, pos, enabled(level) ? solution : Solution.water(solution.waterMb()).atTemperature(solution.temperatureK()));
+        return wasteUnits(solution);
     }
 
     /** 一份东西里的汞原子数，mol。硫化汞（朱砂）不溶，不算。 */
@@ -224,87 +257,70 @@ public final class Pollution {
     /** 汞进了水（汞槽的流失、倒掉的含汞废液）：顺水走，沉在底泥里很久不散，进鱼、进人（{@link MercuryTaint}）。 */
     public static void addMercury(ServerLevel level, BlockPos pos, double mol) {
         if (enabled(level) && mol > 0) {
-            downstream(level, pos, mol, Load::plusMercury);
+            foul(level, pos, EMPTY, quicksilver(mol), 0);
         }
     }
 
-    /** 从 pos 所在区块的水里沉下最多 mol 的汞。返回实际沉下的量。 */
-    public static double removeMercury(ServerLevel level, BlockPos pos, double mol) {
-        ChunkPos chunk = new ChunkPos(pos);
-        double removed = Math.max(0, Math.min(mol, stored(level, chunk).mercury()));
-        if (removed > 0) change(level, chunk.x, chunk.z, load -> load.plusMercury(-removed));
-        return removed;
+    private static final Mixture EMPTY = Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+
+    private static void foul(ServerLevel level, BlockPos pos, Mixture dissolved, Mixture solids, double nutrients) {
+        Waters.foul(level, pos, dissolved, solids, nutrients);
     }
 
-    /** 加废水：留在本区块，有下游（邻区块地势更低）时分一部分给下游两个区块。 */
+    /** 从 pos 那里的水里沉下最多 mol 的汞。返回实际沉下的量。 */
+    public static double removeMercury(ServerLevel level, BlockPos pos, double mol) {
+        return mol <= 0 ? 0 : Waters.cleanse(level, new ChunkPos(pos), substance -> WaterLedger.mercury(substance) && !substance.id().equals("cinnabar"),
+                (dissolved, solids) -> mercuryIn(dissolved) + mercuryIn(solids), mol);
+    }
+
+    /** 加废水，按酸水记（酸性矿水；说不清成分的）。倒在河里的随水走，倒在地上的往低处渗（{@link Waters}）。 */
     public static void addWastewater(ServerLevel level, BlockPos pos, double units) {
         if (enabled(level) && units > 0) {
-            downstream(level, pos, units, Load::plusWastewater);
+            foul(level, pos, acid(units), EMPTY, 0);
         }
     }
 
-    /** 加肥分，折成氮的 mol（{@link com.trtr.process.Nutrients#algae}）：同废水一样顺水走，多了就是藻华。 */
+    /** 加碱水（赤泥里的残碱），按烧碱记，units 份废水当量。 */
+    public static void addAlkali(ServerLevel level, BlockPos pos, double units) {
+        if (enabled(level) && units > 0) {
+            foul(level, pos, EMPTY.plus(com.trtr.chem.FluidSubstances.SODIUM_HYDROXIDE, units), EMPTY, 0);
+        }
+    }
+
+    /** 泥渣进了水：尾矿、淘砂搅起的泥。 */
+    public static void addSludge(ServerLevel level, BlockPos pos, Mixture solids) {
+        if (enabled(level) && !solids.isEmpty()) {
+            foul(level, pos, EMPTY, solids, 0);
+        }
+    }
+
+    /** 搅浑的泥，units 份废水当量。 */
+    public static void addMud(ServerLevel level, BlockPos pos, double units) {
+        addSludge(level, pos, EMPTY.plus(TRTRSubstances.SILICA, units / PollutionRules.SUSPENDED_WASTE_WEIGHT));
+    }
+
+    /** 加肥分，折成氮的 mol（{@link com.trtr.process.Nutrients#algae}）：同废水一样顺水走，多了就是藻华。溶在液体里的不用另加，{@link #stored} 照成分算。 */
     public static void addNutrients(ServerLevel level, BlockPos pos, double amount) {
         if (enabled(level) && amount > 0) {
-            downstream(level, pos, amount, Load::plusNutrients);
+            foul(level, pos, EMPTY, EMPTY, amount);
         }
     }
 
-    private static void downstream(ServerLevel level, BlockPos pos, double amount, java.util.function.BiFunction<Load, Double, Load> add) {
-        ChunkPos source = new ChunkPos(pos);
-        Direction flow = downhill(level, source);
-        double[] shares = PollutionRules.waterShares(flow != null);
-        for (int i = 0; i < shares.length; i++) {
-            double part = amount * shares[i];
-            int x = source.x + (flow == null ? 0 : flow.getStepX() * i);
-            int z = source.z + (flow == null ? 0 : flow.getStepZ() * i);
-            boolean landed = change(level, x, z, load -> add.apply(load, part));
-            if (!landed) {
-                break;
-            }
-        }
-    }
-
-    /** 下游方向：四邻里已加载、中心地势比本区块低的那个里最低的；没有就是 null。 */
-    private static Direction downhill(ServerLevel level, ChunkPos source) {
-        LevelChunk here = level.getChunkSource().getChunkNow(source.x, source.z);
-        if (here == null) {
-            return null;
-        }
-        int lowest = here.getHeight(Heightmap.Types.OCEAN_FLOOR, 8, 8);
-        Direction best = null;
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            LevelChunk next = level.getChunkSource().getChunkNow(source.x + direction.getStepX(), source.z + direction.getStepZ());
-            if (next != null) {
-                int height = next.getHeight(Heightmap.Types.OCEAN_FLOOR, 8, 8);
-                if (height < lowest) {
-                    lowest = height;
-                    best = direction;
-                }
-            }
-        }
-        return best;
-    }
-
-    /** 从 pos 所在区块的水里去掉最多 units 的废水（中和、沉淀）。返回实际去掉的量。 */
+    /** 从 pos 那里的水里去掉最多 units 的废水（中和、沉淀）。返回实际去掉的量。 */
     public static double removeWastewater(ServerLevel level, BlockPos pos, double units) {
-        ChunkPos chunk = new ChunkPos(pos);
-        double present = stored(level, chunk).wastewater();
-        double removed = Math.max(0, Math.min(units, present));
-        if (removed > 0) {
-            change(level, chunk.x, chunk.z, load -> load.plusWastewater(-removed));
-        }
-        return removed;
+        return units <= 0 ? 0 : Waters.cleanse(level, new ChunkPos(pos), substance -> !WaterLedger.mercury(substance), Pollution::waterUnits, units);
     }
 
     /** 让一个区块的污染多过 days 个游戏日（调试命令和测试用；平时衰减按游戏刻自动结算）。 */
     public static void age(ServerLevel level, ChunkPos pos, double days) {
         change(level, pos.x, pos.z, load -> PollutionRules.decay(load, days));
+        Waters.age(level, pos, days);
     }
 
     /** 清掉一个区块的全部污染记录。 */
     public static void clear(ServerLevel level, ChunkPos pos) {
         change(level, pos.x, pos.z, load -> Load.CLEAN);
+        Waters.clear(level, pos);
         Long2LongOpenHashMap surveyed = SURVEYED.get(level);
         if (surveyed != null) {
             surveyed.remove(pos.toLong());
@@ -360,14 +376,13 @@ public final class Pollution {
                 sulfideAt = find(chunk, section, chunk.getSectionYFromSectionIndex(index));
             }
         }
-        int wet = acidRock ? wetAcidRock(level, chunk) : 0;
+        List<BlockPos> seeps = acidRock ? wetAcidRock(level, chunk) : List.of();
+        int wet = seeps.size();
         int solid = counts[0] + counts[1];
         if (solid != (int) Math.round(stored(level, pos).solidWaste())) {
             change(level, pos.x, pos.z, load -> load.withSolidWaste(solid));
         }
-        if (wet > 0) {
-            addWastewater(level, pos.getMiddleBlockPosition(level.getSeaLevel()), PollutionRules.drainage(wet, seconds));
-        }
+        for (BlockPos seep : seeps) addWastewater(level, seep, PollutionRules.drainage(1, seconds));
         if (sulfideAt != null) {
             com.trtr.integration.ReactionWatch.near(level, sulfideAt, EnvironmentSubstances.SULFIDE_WASTE_WEATHERING);
             Atmosphere.release(level, sulfideAt.above(), EnvironmentSubstances.HYDROGEN_SULFIDE,
@@ -393,33 +408,21 @@ public final class Pollution {
         return null;
     }
 
-    /** 每一列最上面那块实心方块：是产酸岩石，而且淋着雨或挨着水，就算一块。 */
-    private static int wetAcidRock(ServerLevel level, LevelChunk chunk) {
-        int wet = 0;
+    /** 每一列最上面那块实心方块：是产酸岩石，而且淋着雨或挨着水，就算一块。返回每块的酸水流到哪里：挨着的水，没有就是石头面上。 */
+    private static List<BlockPos> wetAcidRock(ServerLevel level, LevelChunk chunk) {
+        List<BlockPos> wet = new java.util.ArrayList<>();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 int y = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
                 cursor.set(chunk.getPos().getMinBlockX() + x, y, chunk.getPos().getMinBlockZ() + z);
-                if (chunk.getBlockState(cursor).is(ACID_GENERATING) && isWet(level, cursor)) {
-                    wet++;
-                }
+                if (!chunk.getBlockState(cursor).is(ACID_GENERATING)) continue;
+                BlockPos beside = Waters.beside(level, cursor);
+                if (beside != null && beside.getY() >= y) wet.add(beside);
+                else if (level.isRainingAt(cursor.above())) wet.add(cursor.above().immutable());
             }
         }
         return wet;
-    }
-
-    private static boolean isWet(ServerLevel level, BlockPos pos) {
-        if (level.isRainingAt(pos.above())) {
-            return true;
-        }
-        for (Direction direction : Direction.values()) {
-            if (direction != Direction.DOWN && level.isLoaded(pos.relative(direction))
-                    && level.getFluidState(pos.relative(direction)).is(FluidTags.WATER)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     // ---- 后果
@@ -451,9 +454,13 @@ public final class Pollution {
         return load == Load.CLEAN ? 0 : PollutionRules.soilPhShift(load, irrigated(level, farmland));
     }
 
-    /** pos 处水的 pH。 */
+    /** pos 处水的 pH：舀起来是多少就是多少；地里渗过来的酸水没进到这一格，也看得出来。 */
     public static double waterPh(Level level, BlockPos pos) {
-        return PollutionRules.waterPh(at(level, pos));
+        double around = PollutionRules.waterPh(at(level, pos));
+        if (!(level instanceof ServerLevel server) || !enabled(level)) return around;
+        Solution dipped = Waters.sample(server, pos);
+        double here = dipped.isEmpty() ? 7 : dipped.pH();
+        return Math.abs(here - 7) > Math.abs(around - 7) ? here : around;
     }
 
     /** pos 处裸铁生锈速度的倍数（1 = 平常）。生锈机制接这里。 */

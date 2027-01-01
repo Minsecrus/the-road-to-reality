@@ -7,22 +7,18 @@ package com.trtr.process;
 public final class MechanicalPower {
     // —— 动力源（W）——
     public static final double CRANK_WATTS = Muscle.CRANKING;
-    public static final double UNDERSHOT_WATTS = 400;
-    public static final double OVERSHOT_WATTS_PER_HEAD = 400;
-    /** 上击水轮最多利用 4 格落差，即 1600 W。 */
-    public static final int OVERSHOT_MAX_HEAD = 4;
-    /** 流量 = 引水槽上游 16 格内的水源方块数，封顶 8。 */
-    public static final int FLOW_CAP = 8;
-    public static final int FLOW_SEARCH = 16;
+    // 水轮的出力 = 流量 × 落差，见 WaterScale。
     public static final double WINDMILL_MAX_WATTS = 1200;
 
     // —— 负载（W）与产能 ——
     public static final double GRAVITY = 9.81;
+    /** 常温常压下一 mol 空气的体积，m³。 */
+    public static final double AIR_M3_PER_MOL = 0.0241;
     /**
-     * 皮囊压足一程的功。小坩埚炉每分钟吹两三百升，压头按一千帕，风里约 5 W；皮褶、进气口的漏和抬起上板吃掉大半，
-     * 压的人要出 15 W 左右，一程管五秒。手压、脚踩、凸轮顶，一样多的风费一样多的功。
+     * 皮囊压足一程的功：一程的风（{@link FurnaceModel#STROKE_MOL}）乘一千帕的压头，皮褶、进气口的漏和抬起上板再吃掉三成。
+     * 五秒一程合七十多瓦，正是一个人一天到晚出得了的力。手压、脚踩、凸轮顶，一样多的风费一样多的功。
      */
-    public static final double BELLOWS_STROKE_JOULES = 75;
+    public static final double BELLOWS_STROKE_JOULES = FurnaceModel.STROKE_MOL * AIR_M3_PER_MOL * 1000 / 0.7;
     /** 松开以后配重把皮囊拉开有多快，m/s²：张足三十厘米约半秒，再快皮褶要兜风。 */
     public static final double BELLOWS_RETURN = 2;
     /** 锤头，公斤。水力长柄锤的锤头五十到三百公斤。木匠刻的凸轮轴一圈两锤、每分钟三十转，正好一秒一锤、三百瓦。 */
@@ -77,18 +73,6 @@ public final class MechanicalPower {
         public double wind() {
             return wind;
         }
-    }
-
-    /** 下击水轮：轮底浸在流水里就是 400 W；封冻为零。 */
-    public static double undershot(boolean inFlowingWater, boolean frozen) {
-        return inFlowingWater && !frozen ? UNDERSHOT_WATTS : 0;
-    }
-
-    /** 上击水轮：每格落差 400 W，最多 4 格；再乘 流量 ÷ 8；封冻为零。 */
-    public static double overshot(int headBlocks, int flow, boolean frozen) {
-        if (frozen || headBlocks <= 0 || flow <= 0) return 0;
-        int head = Math.min(headBlocks, OVERSHOT_MAX_HEAD);
-        return OVERSHOT_WATTS_PER_HEAD * head * Math.min(flow, FLOW_CAP) / FLOW_CAP;
     }
 
     /** 高度系数：海平面（Y 63）0.4，高 64 格到顶；低处不低于 0.2（风车停转靠"不开阔"，不靠海拔）。 */

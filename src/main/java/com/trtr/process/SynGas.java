@@ -14,8 +14,6 @@ import com.trtr.chem.SynthesisSubstances;
  * 停风通蒸汽时 C + H2O → CO + H2 吸热，床温掉到 1100 K 以下就不再出气，得再鼓风。
  */
 public final class SynGas {
-    /** 鼓风量：每秒空气 mol。 */
-    public static final double AIR_MOL = 10;
     public static final double OXYGEN_IN_AIR = 0.21;
     /** 通汽量：每秒蒸汽 mol。 */
     public static final double STEAM_MOL = 2;
@@ -50,10 +48,11 @@ public final class SynGas {
         return Math.min(MAX_BED_K, temperatureK - BED_LOSS * (temperatureK - ambientK) / BED_KJ_PER_K);
     }
 
-    /** 鼓一秒空气。床温不到 700 K（没点着）时空气原样穿过。焦炭里的硫按比例烧成 SO2。 */
-    public static Producer blow(double carbonMol, double sulfurMol, double waterMol, double temperatureK, double ambientK) {
-        double oxygen = AIR_MOL * OXYGEN_IN_AIR;
-        double nitrogen = AIR_MOL - oxygen;
+    /** 鼓进 airMol 的空气。床温不到 700 K（没点着）时空气原样穿过。焦炭里的硫按比例烧成 SO2。 */
+    public static Producer blow(double carbonMol, double sulfurMol, double waterMol, double temperatureK, double airMol,
+            double ambientK) {
+        double oxygen = airMol * OXYGEN_IN_AIR;
+        double nitrogen = airMol - oxygen;
         Mixture gas = Mixture.of(Heat.AMBIENT_K, FluidSubstances.NITROGEN, nitrogen);
         if (temperatureK < IGNITION_K || carbonMol <= 0) {
             return new Producer(carbonMol, sulfurMol, waterMol, idle(temperatureK, ambientK), gas.plus(OXYGEN, oxygen));
@@ -107,10 +106,10 @@ public final class SynGas {
     }
 
     /**
-     * 反应器的温度走一步：底火（fireK，没有为 NaN）传热、反应放热、向外散热。
+     * 反应器的温度走一步：底火（没有为 null）传热，从那团火里扣；反应放热、向外散热。
      */
-    public static double reactorStep(double temperatureK, double fireK, double reactionKJ, double ambientK) {
-        double fire = Double.isNaN(fireK) ? 0 : REACTOR_FIRE * (fireK - temperatureK);
+    public static double reactorStep(double temperatureK, Flame flame, double reactionKJ, double ambientK) {
+        double fire = flame == null ? 0 : flame.give(Math.max(0, REACTOR_FIRE * 1000 * (flame.kelvin() - temperatureK))) / 1000;
         return temperatureK + (fire + reactionKJ - REACTOR_LOSS * (temperatureK - ambientK)) / REACTOR_KJ_PER_K;
     }
 

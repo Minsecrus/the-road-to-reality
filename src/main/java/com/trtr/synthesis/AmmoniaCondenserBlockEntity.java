@@ -5,9 +5,7 @@ import java.util.Locale;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.AmmoniaLoop;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -25,20 +23,30 @@ public class AmmoniaCondenserBlockEntity extends MechanicalBlockEntity {
         super(SynthesisModule.CONDENSER_ENTITY.get(), pos, state);
     }
 
+    /** 冷却水出来时的温度。 */
+    private static final double COOLANT_LEAVES_K = 310;
+
     /** 合成塔每秒来问一次：回路里有这么多氨，这一秒凝得下多少 mol。 */
     public double condense(double ammonia) {
         ensureJoined();
         offered = ammonia;
-        condensed = Math.min(ammonia, AmmoniaLoop.condensingMol(running, watered()));
+        condensed = Math.min(ammonia, AmmoniaLoop.condensingMol(running, coolant() != null));
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            // Whatever the ammonia and the refrigerator give off goes to whoever can use it, to that water, or to the air.
+            com.trtr.heat.WasteHeat.shed(server, worldPosition, condensed * AmmoniaLoop.CONDENSATION_J_PER_MOL + running * AmmoniaLoop.REFRIGERATION_WATTS, COOLANT_LEAVES_K);
+        }
         return condensed;
     }
 
+    /** 挨着的、还凉得下东西的水；池子小，水晒热了就帮不上忙。 */
+    private BlockPos coolant() {
+        BlockPos water = com.trtr.water.Waters.beside(level, worldPosition);
+        return water == null || level instanceof net.minecraft.server.level.ServerLevel server
+                && com.trtr.water.Waters.temperatureK(server, water) > AmmoniaLoop.COOLANT_MAX_K ? null : water;
+    }
+
     private boolean watered() {
-        for (Direction side : Direction.values()) {
-            BlockPos next = worldPosition.relative(side);
-            if (level != null && level.isLoaded(next) && level.getFluidState(next).is(FluidTags.WATER)) return true;
-        }
-        return false;
+        return coolant() != null;
     }
 
     @Override
