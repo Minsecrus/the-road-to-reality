@@ -28,7 +28,7 @@ public final class LimeBurnerJob extends Profession {
     private static final Predicate<ItemStack> FUEL = stack -> FurnaceBlockEntity.fuelOf(stack) != null;
 
     LimeBurnerJob() {
-        super("lime_burner", 4);
+        super("lime_burner");
     }
 
     @Override

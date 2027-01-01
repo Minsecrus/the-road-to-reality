@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:logs",
+    "#minecraft:planks",
+    "minecraft:brick",
+    "minecraft:bricks",
+    "minecraft:cobblestone",
+    "minecraft:stone_bricks",
+    "minecraft:glass",
+    "minecraft:glass_pane",
+    "trtr:squared_stone",
+    "trtr:ashlar",
+    "trtr:slaked_lime"
+  ]
+}

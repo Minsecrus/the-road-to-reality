@@ -92,7 +92,7 @@ public final class Tractor extends MotorVehicle {
 
     @Override
     protected double tonnes() {
-        return EngineRules.TRACTOR_TONNES + cargoStacks() * 0.02;
+        return EngineRules.TRACTOR_TONNES + cargoTonnes();
     }
 
     /** 带抓地齿的铁轮：地里走得动，上了硬路颠得厉害。 */

@@ -1,6 +1,9 @@
 package com.trtr.haulage;
 
 import com.trtr.TRTR;
+import com.trtr.component.Weights;
+import com.trtr.mineworks.MineWorksModule;
+import com.trtr.process.HaulageRules;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +37,7 @@ public final class HaulageEvents {
     /** 以前背篓按占用格数减速，用的是这个修正。 */
     private static final ResourceLocation OLD_BURDEN = HaulageModule.id("back_basket");
     private static final ResourceLocation SPARE_LOAD = HaulageModule.id("spare_load");
+    private static final ResourceLocation BARROW = HaulageModule.id("wheelbarrow");
     /** 揣着的每占一格慢多少，最多慢到几成。两个数都是为玩法定的。 */
     public static final double SLOWED_PER_SLOT = 0.0005, MOST_SLOWED = 0.95;
     /** 一丛叶子里挑得出合用嫩枝的机会。 */
@@ -69,7 +73,10 @@ public final class HaulageEvents {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.tickCount % 10 == 0) carrySpares(player);
+        if (player.tickCount % 10 == 0) {
+            carrySpares(player);
+            pushBarrow(player);
+        }
         int index = player.getInventory().getContainerSize();
         for (PackContainer pack : Carried.packs(player)) {
             for (int slot = 0; slot < pack.getContainerSize(); slot++) {
@@ -88,11 +95,26 @@ public final class HaulageEvents {
     public static void carrySpares(Player player) {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) return;
-        double amount = -Math.min(MOST_SLOWED, SLOWED_PER_SLOT * spareSlots(player));
-        AttributeModifier current = speed.getModifier(SPARE_LOAD);
+        slow(speed, SPARE_LOAD, -Math.min(MOST_SLOWED, SLOWED_PER_SLOT * spareSlots(player)));
+    }
+
+    /** 手里推着的手推车：车上的货多重就推多慢（{@link HaulageRules#barrowPace}）。 */
+    private static void pushBarrow(Player player) {
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        double kg = 0;
+        for (ItemStack held : player.getHandSlots()) {
+            if (!held.is(MineWorksModule.WHEELBARROW_ITEM.get())) continue;
+            for (ItemStack inside : held.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems()) kg += Weights.kg(inside);
+        }
+        slow(speed, BARROW, HaulageRules.barrowPace(kg) - 1);
+    }
+
+    private static void slow(AttributeInstance speed, ResourceLocation why, double amount) {
+        AttributeModifier current = speed.getModifier(why);
         if ((current == null ? 0 : current.amount()) == amount) return;
-        speed.removeModifier(SPARE_LOAD);
-        if (amount != 0) speed.addTransientModifier(new AttributeModifier(SPARE_LOAD, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        speed.removeModifier(why);
+        if (amount != 0) speed.addTransientModifier(new AttributeModifier(why, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
     /** 没背在背上的装货家什里一共占了几格。一格放一件还是一组都算一格，数格子就知道会慢多少。 */

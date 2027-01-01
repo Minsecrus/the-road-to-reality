@@ -111,6 +111,10 @@ public class WatchGameTests {
             set(home.east(3), Blocks.CHEST);
             set(home.east(2), SettlerModule.STORAGE_FLAG.get());
             stock(new ItemStack(Items.BREAD, 2), new ItemStack(SettlerModule.COIN.get(), 32));
+            // a market, so that wages are due
+            set(home.east(3).south(2), SettlerModule.MARKET_STALL.get());
+            while (settlement.population() < com.trtr.process.SettlerRules.MARKET_POPULATION) settlement.addResident(java.util.UUID.randomUUID());
+            com.trtr.settler.Growth.household(level, settlement, com.trtr.settler.Facilities.survey(level, settlement), 0);
 
             floor(works);
             set(works, post);
@@ -480,7 +484,7 @@ public class WatchGameTests {
                 })
                 .thenWaitUntil(() -> {
                     helper.assertTrue(scene.cart.countItem(Items.COBBLESTONE) == 3 * 64, "He loads the cart: " + line.state());
-                    line.setsOut(helper, RoadRules.cartTicks(line.metres(), 0, true, 3.0 / OxCart.SLOTS));
+                    line.setsOut(helper, RoadRules.cartTicks(line.metres(), 0, true, com.trtr.component.Weights.kg(scene.cart)));
                 })
                 .thenExecute(() -> scene.time(day + 1, DUSK + 1000))
                 .thenWaitUntil(() -> helper.assertTrue(line.carter() != null && line.carter().blockPosition().closerThan(line.landing, 5), "The carter is there"))
@@ -516,6 +520,7 @@ public class WatchGameTests {
                 .thenExecute(() -> {
                     line.onTime(helper);
                     Lorry same = lorry(level);
+                    for (int slot = 0; slot < 3; slot++) same.setItem(slot, new ItemStack(Items.GRAVEL, 64));
                     same.burnTrip(line.metres(), 0);
                     double left = Oils.joules(scene.lorry.motor().fuel());
                     helper.assertTrue(left < Oils.joules(lorry(level).motor().fuel()) && Math.abs(left / Oils.joules(same.motor().fuel()) - 1) < 1e-9, "It has burnt the fuel of one trip: " + left);
@@ -570,7 +575,6 @@ public class WatchGameTests {
         rules.getRule(GameRules.RULE_DAYLIGHT).set(false, server);
         long day = Settlements.day(level) + 1;
         level.setDayTime(day * DAY + 1000);
-        SettlerGameTests.civ(helper, 5); // wages are due
         Scene scene = new Scene(helper, SettlerModule.WATCHMAN_CLOCK.get(), 9, 4000);
         scene.goTo(scene.works);
 

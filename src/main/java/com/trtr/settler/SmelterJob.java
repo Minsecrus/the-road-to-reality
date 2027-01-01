@@ -37,7 +37,7 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
     private static final String NEXT = "next";
 
     SmelterJob() {
-        super("smelter", Milestone.COPPER_TOOL.level());
+        super("smelter");
     }
 
     @Override
@@ -53,7 +53,7 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
 
     @Override
     public boolean mastered(ServerLevel level, Settlement settlement) {
-        return Settlements.civLevel(level, settlement) >= minLevel();
+        return Settlements.civLevel(level, settlement) >= Milestone.COPPER_TOOL.level();
     }
 
     @Nullable

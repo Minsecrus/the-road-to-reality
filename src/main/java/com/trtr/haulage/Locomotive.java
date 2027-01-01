@@ -233,7 +233,7 @@ public abstract class Locomotive extends AbstractMinecart {
         double tonnes = HaulageRules.LOCOMOTIVE_TONNES;
         double climbing = tonnes * climb(this, front());
         for (AbstractMinecart cart : carts) {
-            double weight = weight(cart);
+            double weight = tonnes(cart);
             tonnes += weight;
             // a cart on a slope climbs when the train moves it towards the raised end
             Vec3 way = nextInTrain(carts, cart).position().subtract(cart.position());
@@ -276,15 +276,16 @@ public abstract class Locomotive extends AbstractMinecart {
         return up == null ? 0 : (int) Math.signum(way.x * up.getStepX() + way.z * up.getStepZ());
     }
 
-    /** 一辆车连货的重量，吨：按装了几格算。 */
-    private static double weight(AbstractMinecart cart) {
-        double load = cart.isVehicle() ? 0.1 : 0;
-        if (cart instanceof Container container && container.getContainerSize() > 0) {
-            int full = 0;
-            for (int slot = 0; slot < container.getContainerSize(); slot++) if (!container.getItem(slot).isEmpty()) full++;
-            load = full / (double) container.getContainerSize();
-        }
-        return HaulageRules.CART_TONNES + HaulageRules.CARGO_TONNES * load;
+    /** 各辆车上的货，一秒称一次。 */
+    private final java.util.Map<AbstractMinecart, Load> loads = new java.util.HashMap<>();
+
+    /** 一辆车连货带人的重量，吨。 */
+    private double tonnes(AbstractMinecart cart) {
+        double tonnes = cart instanceof Locomotive ? HaulageRules.LOCOMOTIVE_TONNES : HaulageRules.CART_TONNES;
+        if (cart.isVehicle()) tonnes += HaulageRules.RIDER_TONNES * cart.getPassengers().size();
+        if (!(cart instanceof Container hold)) return tonnes;
+        loads.keySet().removeIf(Entity::isRemoved);
+        return tonnes + loads.computeIfAbsent(cart, key -> new Load(hold)).kg(tickCount) / 1000;
     }
 
     /** 挂着的车，从机车往后数；断了的那辆及它后面的都脱钩。刚载入时还没到齐，先等着。 */

@@ -95,7 +95,7 @@ icon: trtr:lead_chamber
 
 ## 自己做钒触媒
 
-行商从文明等级 7 起卖钒触媒；自己做要从磁铁矿里提钒：
+世上有了接触法（文明 7 级），行商也卖钒触媒；自己做要从磁铁矿里提钒：
 
 1. **钒渣**：用 <Item id="trtr:magnetite_ore" /> 炼出的生铁含钒。这样的铁水进转炉，**不加石灰**吹完出钢，炉前落下的渣就是 <Item id="trtr:vanadium_slag" />。
 2. **配料**：钒渣放进磨盘磨成 <Item id="trtr:ground_vanadium_slag" />，和纯碱一起在工作台上合成 <Item id="trtr:vanadium_charge" />。渣里钒越多，要的纯碱越多，纯碱不够就合成不出来。

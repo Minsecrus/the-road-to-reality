@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class CarpenterJob extends Profession {
     CarpenterJob() {
-        super("carpenter", 4);
+        super("carpenter");
     }
 
     @Override

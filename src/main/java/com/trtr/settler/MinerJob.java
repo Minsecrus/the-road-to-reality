@@ -118,7 +118,7 @@ public final class MinerJob extends Profession {
     private static final Task STOP = new Task(BlockPos.ZERO, 0, () -> {});
 
     MinerJob() {
-        super("miner", 2);
+        super("miner");
     }
 
     @Override

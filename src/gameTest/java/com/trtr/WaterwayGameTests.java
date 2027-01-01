@@ -94,7 +94,7 @@ public class WaterwayGameTests {
         helper.assertTrue(home.isHome() && helper.absolutePos(high).equals(home.partner()), "The two towers are roped together");
         helper.assertTrue(player.getMainHandItem().getCount() == 2, "Eleven blocks take one coil");
 
-        ItemHandlerHelper.insertItemStacked(home.port(), new ItemStack(Items.COBBLESTONE, 100), false);
+        ItemHandlerHelper.insertItemStacked(home.port(), new ItemStack(Items.COBBLESTONE, 30), false); // what one wheel can lift
         int seconds = 0;
         while (home.travelled() < 3 && seconds++ < 60) run(helper, low, high);
         helper.assertTrue(home.travelled() >= 3, "The bucket is on its way up, driven by the wheel");
@@ -105,7 +105,7 @@ public class WaterwayGameTests {
         home.ensureJoined();
         while (far.port().getStackInSlot(9).isEmpty() && seconds++ < 60) run(helper, low, high);
         int arrived = taken(far.port());
-        helper.assertTrue(arrived == 100, "All 100 stones came up, not " + arrived);
+        helper.assertTrue(arrived == 30, "All 30 stones came up, not " + arrived);
 
         // The empty bucket is fetched down again by goods waiting below, and goes up with them.
         ItemHandlerHelper.insertItemStacked(home.port(), new ItemStack(Items.COBBLESTONE, 30), false);

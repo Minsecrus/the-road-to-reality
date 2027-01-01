@@ -2,9 +2,7 @@
   "goods": [
     {
       "item": "minecraft:sugar_cane",
-      "min_level": 1,
-      "count": 8,
-      "freight": 1.5
+      "count": 8
     }
   ]
 }

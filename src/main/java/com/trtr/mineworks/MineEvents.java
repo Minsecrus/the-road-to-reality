@@ -115,7 +115,7 @@ public final class MineEvents {
         return true;
     }
 
-    /** 帽上蜡烛的光跟着人走；装着货的手推车拿在手里走不快。 */
+    /** 帽上蜡烛的光跟着人走。装着货的手推车走多快在 haulage.HaulageEvents。 */
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;

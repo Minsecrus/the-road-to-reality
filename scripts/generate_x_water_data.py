@@ -18,5 +18,5 @@ lang({
     'sense.trtr.turbine.part': ('闸门半开，水声平稳', 'Gates half open, a steady rush'),
     'sense.trtr.turbine.open': ('闸门大开，尾水翻着白沫', 'Gates wide open, the tail race runs white'),
     'sense.trtr.turbine.starved': ('闸门大开还是呼呼吸气，来水不够', 'Gates wide open and sucking air: the water does not keep up'),
-    'message.trtr.water_not_fresh': ('这水又咸又脏，不往里灌', 'Salt or foul: not in a drinking skin'),
+    'message.trtr.water_not_fresh': ('这水是咸的或者脏的，不往里灌', 'Salt or foul: not in a drinking skin'),
 })

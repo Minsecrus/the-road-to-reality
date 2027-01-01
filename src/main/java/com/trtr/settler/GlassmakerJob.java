@@ -44,7 +44,7 @@ public final class GlassmakerJob extends Profession {
     private static final Predicate<ItemStack> HOT_WARE = Glassware::unannealed;
 
     GlassmakerJob() {
-        super("glassmaker", 4);
+        super("glassmaker");
     }
 
     /** 鼓风一断窑就凉。 */

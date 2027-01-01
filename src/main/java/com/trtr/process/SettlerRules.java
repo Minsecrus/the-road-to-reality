@@ -18,20 +18,21 @@ public final class SettlerRules {
     public static final int STARVE_DAYS = 3;
     public static final int UNHAPPY_LEVEL = 20;
     public static final int UNHAPPY_DAYS = 5;
-    /** 等级 ≥ 2：每 10 人·日 1 份盐。 */
+    /** 每 10 人·日 1 份盐。 */
     public static final double SALT_PER_PERSON_DAY = 0.1;
-    public static final int SALT_MIN_LEVEL = 2;
-    public static final int COMFORT_MIN_LEVEL = 2;
-    public static final int WAGE_MIN_LEVEL = 5;
-    /** 每个居民每日的工资，按价值计（1 = 一个人·日的口粮）。 */
+    /**
+     * 粮仓里的肉、鱼、奶占到一半，盐就从吃的里来，不用另外备。猎人和牧人自己几乎不吃盐，靠谷物过活的人非要不可
+     * （Kaunitz 1956；Denton《The Hunger for Salt》）。
+     */
+    public static final double MEAT_SHARE = 0.5;
+    /** 每个居民每日的工资，按价值计（1 = 一个人·日的口粮）：一个工日值两份口粮，吃掉的那一份已经从粮仓里领了。 */
     public static final double DAILY_WAGE = 1.0;
     /** 熟练度在这么多个工作日后到顶。 */
     public static final int SKILL_FULL_DAYS = 20;
     /** 居民重伤致死：全体满意度 −20，之后每日回升这么多。 */
     public static final int DEATH_PENALTY = 20;
     public static final int PENALTY_RECOVERY_PER_DAY = 4;
-    /** 行商开始到访的人口，以及到访间隔。 */
-    public static final int TRADER_MIN_POPULATION = 12;
+    /** 行商走完他那一圈要几天：值得来的话，隔这么多天来一次。 */
     public static final int TRADER_INTERVAL_DAYS = 3;
 
     /** 受一次这么重的伤（点，不算怪物打的）算工伤。 */
@@ -73,11 +74,6 @@ public final class SettlerRules {
         return emptyBeds * 2 + surplusRationDays * 0.2 + satisfaction - pollution * 0.5;
     }
 
-    /** 上限人口 = 文明等级 × 6 + 4。 */
-    public static int populationCap(int civLevel) {
-        return Math.max(0, civLevel) * 6 + 4;
-    }
-
     /** 吸引力对应的小队人数：不足 40 不来，40 起 1 人，70 起 2 人，100 起 3 人。 */
     public static int partySize(double attraction) {
         if (attraction < 40) return 0;
@@ -85,21 +81,23 @@ public final class SettlerRules {
         return attraction < 100 ? 2 : MAX_PARTY;
     }
 
-    /** 这次判定来几个人：要文明等级 ≥ 1、有营火广场，且不超过空床位和人口上限。 */
-    public static int arrivals(int civLevel, boolean plaza, int emptyBeds, int population, double attraction) {
-        if (civLevel < 1 || !plaza || emptyBeds <= 0) {
+    /** 这次判定来几个人：要有营火广场，来的人有空床睡，仓库里的粮够所有人（连新来的）吃上一天。再多的人也只受床和粮的限制。 */
+    public static int arrivals(boolean plaza, int emptyBeds, int population, double rationDays, double attraction) {
+        if (!plaza || emptyBeds <= 0) {
             return 0;
         }
-        int room = populationCap(civLevel) - population;
-        return Math.max(0, Math.min(partySize(attraction), Math.min(emptyBeds, room)));
+        return Math.max(0, Math.min(partySize(attraction), Math.min(emptyBeds, (int) Math.floor(rationDays) - population)));
     }
 
     /** 有床有顶但没有门的住处：不算没有住所（−30），算住得差。规格只写了整项，这个数是本模块定的。 */
     public static final int DOORLESS_PENALTY = 10;
-    /** 等级 ≥ 2 居住区没有水井（规格："居住区必需"，没给数）。 */
+    /** 居住区没有干净的水：既没有好井，旁边也没有河塘（规格："居住区必需"，没给数）。 */
     public static final int NO_WELL_PENALTY = 10;
-    public static final int WELL_MIN_LEVEL = 2;
-    /** 夜间居住区有照明、有围墙（等级 ≥ 2）：和衣物、陶器一样算一项舒适。 */
+    /** 居住区里有这么多格露天的淡水才算一条溪、一口塘，田里的水沟不算。 */
+    public static final int OPEN_WATER_CELLS = 32;
+    /** 天冷没柴烧。 */
+    public static final int COLD_PENALTY = 10;
+    /** 夜间居住区有照明、有围墙：和衣物、陶器一样算一项舒适。 */
     public static final int SAFE_BONUS = 5;
     /** 集市上买得到东西（人口 ≥ 30）。 */
     public static final int MARKET_BONUS = 5;
@@ -108,47 +106,46 @@ public final class SettlerRules {
     /** 聚落成长（docs/021 聚落成长表）的人口门槛。 */
     public static final int SELF_HELP_POPULATION = 5;
     public static final int STEWARD_POPULATION = 20;
+    /** 集市要有这么多人才开得起来。集市开张以后，大家手里要有钱花，才要领工钱。 */
     public static final int MARKET_POPULATION = 30;
-    public static final int NEIGHBOUR_POPULATION = 50;
     /** 邻近聚落离多远。 */
     public static final int NEIGHBOUR_MIN_DISTANCE = 800;
     public static final int NEIGHBOUR_MAX_DISTANCE = 1500;
-    /** 医馆、学堂要到的文明等级；有学堂时新居民来时就有的熟练天数。 */
-    public static final int INFIRMARY_MIN_LEVEL = 4;
-    public static final int SCHOOL_MIN_LEVEL = 5;
+    /** 有学堂时新居民来时就有的熟练天数。 */
     public static final int SCHOOL_START_DAYS = 5;
-    /** 集市：每 10 人·日有一件日用品被居民买走。 */
-    public static final double MARKET_GOODS_PER_PERSON_DAY = 0.1;
 
     /**
      * 一个居民一天里各项需求是否满足（docs/021 需求表）。
      *
      * @param housed 有带顶的床位
      * @param door 住处有门（{@code housed} 为假时不看）
-     * @param water 居住区有出水的井
+     * @param salt 有盐，或者吃的里头肉多，不用另外吃盐
+     * @param water 居住区有干净的井水，或者一条干净的溪
      * @param safe 夜间居住区有照明、有围墙
      * @param market 集市上买得到东西
      * @param choice 而且货色齐全
+     * @param warm 天不冷，或者有柴烧
      */
     public record Needs(boolean fed, boolean housed, boolean salt, int foodKinds, boolean clothing, boolean pottery,
-            boolean polluted, boolean attacked, boolean door, boolean water, boolean safe, boolean market, boolean choice) {}
+            boolean polluted, boolean attacked, boolean door, boolean water, boolean safe, boolean market, boolean choice, boolean warm) {}
 
     /**
      * 满意度 0～100。基准 60；断粮 −20（表里只写了"断粮 3 日离开"，这里另加当日的不满）；
-     * 没有住所 −30（有床有顶没有门 −10）；等级 ≥ 2 没有水井 −10、夜间有照明和围墙 +5；集市买得到东西 +5，货色齐全再 +5；等级 ≥ 2 缺盐 −10；食物 ≥ 3 种 +10；等级 ≥ 2 有衣物、陶器各 +5；污染 −20；被袭击 −15。
+     * 没有住所 −30（有床有顶没有门 −10）；没有干净的水 −10、夜间有照明和围墙 +5；集市买得到东西 +5，货色齐全再 +5；缺盐 −10；天冷没柴 −10；食物 ≥ 3 种 +10；有衣物、陶器各 +5；污染 −20；被袭击 −15。
      */
-    public static int satisfaction(int civLevel, Needs needs, int moralePenalty) {
+    public static int satisfaction(Needs needs, int moralePenalty) {
         int value = BASE_SATISFACTION;
         if (!needs.fed()) value -= 20;
         if (!needs.housed()) value -= 30;
         else if (!needs.door()) value -= DOORLESS_PENALTY;
-        if (civLevel >= WELL_MIN_LEVEL && !needs.water()) value -= NO_WELL_PENALTY;
-        if (civLevel >= COMFORT_MIN_LEVEL && needs.safe()) value += SAFE_BONUS;
+        if (!needs.water()) value -= NO_WELL_PENALTY;
+        if (!needs.warm()) value -= COLD_PENALTY;
+        if (needs.safe()) value += SAFE_BONUS;
         if (needs.market()) value += needs.choice() ? MARKET_BONUS + CHOICE_BONUS : MARKET_BONUS;
-        if (civLevel >= SALT_MIN_LEVEL && !needs.salt()) value -= 10;
+        if (!needs.salt()) value -= 10;
         if (needs.foodKinds() >= 3) value += 10;
-        if (civLevel >= COMFORT_MIN_LEVEL && needs.clothing()) value += 5;
-        if (civLevel >= COMFORT_MIN_LEVEL && needs.pottery()) value += 5;
+        if (needs.clothing()) value += 5;
+        if (needs.pottery()) value += 5;
         if (needs.polluted()) value -= 20;
         if (needs.attacked()) value -= 15;
         return clamp(value - Math.max(0, moralePenalty));
@@ -169,19 +166,19 @@ public final class SettlerRules {
         return 0.6 + 0.4 * (clamp(satisfaction) / 100.0 + skill(workDays)) / 2;
     }
 
-    /** 等级 ≥ 5 要发货币工资；不发则效率 −50%。 */
-    public static double wageFactor(int civLevel, boolean paid) {
-        return civLevel >= WAGE_MIN_LEVEL && !paid ? 0.5 : 1.0;
+    /** 该发的工钱没发，效率 −50%。 */
+    public static double wageFactor(boolean paid) {
+        return paid ? 1.0 : 0.5;
     }
 
     /** 相对玩家的总产出率 = 效率 × 操作速度 × 工资系数。 */
-    public static double output(int satisfaction, int workDays, int civLevel, boolean paid) {
-        return efficiency(satisfaction) * operationSpeed(satisfaction, workDays) * wageFactor(civLevel, paid);
+    public static double output(int satisfaction, int workDays, boolean paid) {
+        return efficiency(satisfaction) * operationSpeed(satisfaction, workDays) * wageFactor(paid);
     }
 
     /** 玩家做一次要 playerTicks 刻的动作，这个工人要多少刻。 */
-    public static int actionTicks(int playerTicks, int satisfaction, int workDays, int civLevel, boolean paid) {
-        return (int) Math.ceil(playerTicks / output(satisfaction, workDays, civLevel, paid));
+    public static int actionTicks(int playerTicks, int satisfaction, int workDays, boolean paid) {
+        return (int) Math.ceil(playerTicks / output(satisfaction, workDays, paid));
     }
 
     /** 断粮 3 日，或满意度低于 20 持续 5 日，离开。 */

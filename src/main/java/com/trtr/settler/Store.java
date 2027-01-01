@@ -120,6 +120,13 @@ public final class Store {
 
     /** 取出最多 count 件符合条件的物品（保留各自的组件）。从公共仓库取走的记入聚落的消耗，工地上用掉的不算：价格只看公共仓库。 */
     public List<ItemStack> take(Predicate<ItemStack> filter, int count) {
+        List<ItemStack> taken = draw(filter, count);
+        if (home) for (ItemStack out : taken) settlement.recordConsumption(id(out), out.getCount());
+        return taken;
+    }
+
+    /** 同上，卖出去、付出去的：不是自己用掉的，不算消耗，也就不抬价。 */
+    List<ItemStack> draw(Predicate<ItemStack> filter, int count) {
         List<ItemStack> taken = new ArrayList<>();
         int left = count;
         for (IItemHandler chest : chests) {
@@ -130,7 +137,6 @@ public final class Store {
                 if (out.isEmpty()) continue;
                 left -= out.getCount();
                 taken.add(out);
-                if (home) settlement.recordConsumption(id(out), out.getCount());
             }
         }
         return taken;

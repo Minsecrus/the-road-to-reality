@@ -47,7 +47,7 @@ public final class TannerJob extends Profession {
             .or(stack -> stack.is(LifeModule.LIMED_HIDE.get()) || stack.is(LifeModule.DELIMED_HIDE.get()));
 
     TannerJob() {
-        super("tanner", 1);
+        super("tanner");
     }
 
     @Override
@@ -95,8 +95,11 @@ public final class TannerJob extends Profession {
         return available(worker, level, new Need(filter, count));
     }
 
-    private static boolean waterNearby(ServerLevel level, BlockPos pit) {
-        return Work.nearest(level, pit, WATER_RANGE, 2, pit, (pos, state) -> state.getFluidState().is(FluidTags.WATER)) != null;
+    /** 几步之内舀得到的清水；没有返回 null。 */
+    @Nullable
+    private static BlockPos waterNearby(ServerLevel level, BlockPos pit) {
+        return Work.nearest(level, pit, WATER_RANGE, 2, pit, (pos, state) -> state.getFluidState().is(FluidTags.WATER)
+                && com.trtr.water.Waters.has(level, pos) && com.trtr.water.Waters.fresh(level, pos));
     }
 
     @Nullable
@@ -156,8 +159,11 @@ public final class TannerJob extends Profession {
     private Task bath(SettlerEntity worker, ServerLevel level, BlockPos station, VatBlockEntity vat, Liquor liquor,
             @Nullable Predicate<ItemStack> reagent, @Nullable Predicate<ItemStack> second, int count) {
         if (liquor == Liquor.NONE) {
-            if (waterNearby(level, station)) {
-                return new Task(station, 20, () -> vat.setMode(Liquor.WATER.name()));
+            BlockPos water = waterNearby(level, station);
+            if (water != null) {
+                return new Task(station, 20, () -> {
+                    if (!com.trtr.water.Waters.scoop(level, water, com.trtr.life.WaterVessels.PORTION_MB).isEmpty()) vat.setMode(Liquor.WATER.name());
+                });
             }
             if (worker.carried(WATER) > 0) {
                 return new Task(station, 20, () -> Hands.click(worker, level, station, WATER));

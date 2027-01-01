@@ -34,7 +34,7 @@ public final class WoodcutterJob extends Profession {
     private static final String FELLING = "felling";
 
     WoodcutterJob() {
-        super("woodcutter", 1);
+        super("woodcutter");
     }
 
     @Override

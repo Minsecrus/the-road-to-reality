@@ -642,7 +642,7 @@ def main() -> None:
     trades = defaultdict(int)
     for file in (DATA / 'trtr/trader_goods').glob('*.json'):
         for good in json.loads(file.read_text(encoding='utf-8'))['goods']:
-            trades[ident(good['item'])] = good['min_level']
+            trades[ident(good['item'])] = good.get('since', 0)
     ore_blocks = {ore for place in places for ore in place['ores']}
 
     steps = [step for step in steps if step['category'] != 'reaction' and (step['in'] or step['out'])]

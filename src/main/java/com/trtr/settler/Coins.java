@@ -6,17 +6,14 @@ import com.trtr.TRTR;
 import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.chem.Mixture;
-import com.trtr.civ.Civilization;
-import com.trtr.civ.Milestone;
 import com.trtr.component.Compositions;
-import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import com.trtr.process.Coinage;
 import com.trtr.process.Economy;
 import com.trtr.process.SettlerRules;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -28,8 +25,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * 铸币（docs/021 货币）：文明等级 4 起，手持币范右键开着盖、化开了的坩埚炉的炉口，一次倒 10 mol 出十枚币，
+ * 铸币（docs/021 货币）：手持币范右键开着盖、化开了的坩埚炉的炉口，一次倒 10 mol 出十枚币，
  * 币的成分就是那一勺金属液。币值 = 金属含量的价值（{@link Coinage}）。
+ *
+ * <p>币发出去还是那些币：工钱发到居民手里（{@link Settlement#people}），他们在集市上买东西，币又回到仓库。
  *
  * <p>浇铸走的是玩家交互事件而不是坩埚炉方块自己的代码：炉子认范靠的是 {@code CastShape} 枚举，外面加不进去。
  */
@@ -37,7 +36,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class Coins {
     /** 配料单里币范的形状名。 */
     public static final String SHAPE = "coin";
-    public static final int MIN_LEVEL = Milestone.WROUGHT_IRON.level();
 
     private static volatile ToDoubleFunction<ItemStack> touchstone = stack -> Coinage.fineness(Compositions.of(stack));
 
@@ -96,9 +94,7 @@ public final class Coins {
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         Player player = event.getEntity();
-        int civ = player instanceof ServerPlayer server ? Civilization.level(server) : Civilization.level(level);
-        String problem = civ < MIN_LEVEL ? "coin_level"
-                : event.getFace() != Direction.UP || !level.getBlockState(event.getPos()).getValue(CrucibleFurnaceBlock.OPEN) ? "lid_closed"
+        String problem = event.getFace() != Direction.UP || !level.getBlockState(event.getPos()).getValue(CrucibleFurnaceBlock.OPEN) ? "lid_closed"
                 : !furnace.crucible().molten(furnace.temperature()) ? "not_molten" : null;
         ItemStack coins = problem == null ? cast(furnace) : ItemStack.EMPTY;
         if (coins.isEmpty()) {
@@ -107,23 +103,45 @@ public final class Coins {
         }
         com.trtr.handwork.Sherds.wearMold(held, player, event.getHand());
         ChargeSheets.note(level, event.getPos(), player, com.trtr.process.ChargeSheetRules.Kind.CAST, SHAPE);
-        KnappingMenu.give(player, coins);
+        Carried.give(player, coins);
         level.playSound(null, event.getPos(), SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 0.7F, 1.4F);
         player.displayClientMessage(furnace.status(), true);
     }
 
-    /** 发一个居民一天的工资：从仓库取币，凑够 {@link SettlerRules#DAILY_WAGE} 的价值，多出的记在工资池里。 */
+    /** 发一个居民一天的工钱：从仓库取币交到他们手里，凑够 {@link SettlerRules#DAILY_WAGE} 的价值，多给的下次少给。 */
     static boolean payWage(ServerLevel level, Settlement settlement, int civLevel) {
-        double pool = settlement.wagePool();
-        while (pool + 1e-9 < SettlerRules.DAILY_WAGE) {
-            var coins = settlement.store(level).take(stack -> stack.is(SettlerModule.COIN.get()) && value(stack, civLevel) > 0, 1);
+        double ahead = settlement.wagePool();
+        while (ahead + 1e-9 < SettlerRules.DAILY_WAGE) {
+            var coins = settlement.store(level).draw(stack -> stack.is(SettlerModule.COIN.get()) && value(stack, civLevel) > 0, 1);
             if (coins.isEmpty()) {
-                settlement.setWagePool(pool);
+                settlement.setWagePool(ahead);
                 return false;
             }
-            pool += value(coins.get(0), civLevel);
+            settlement.people().put(coins.getFirst());
+            ahead += value(coins.getFirst(), civLevel);
         }
-        settlement.setWagePool(pool - SettlerRules.DAILY_WAGE);
+        settlement.setWagePool(ahead - SettlerRules.DAILY_WAGE);
+        return true;
+    }
+
+    /** 居民手里花得出去多少：预支的工钱要扣掉。 */
+    static double savings(Settlement settlement, int civLevel) {
+        return Math.max(0, settlement.people().value(civLevel) - settlement.wagePool());
+    }
+
+    /** 居民从仓库买走值 price 的东西：钱够就把币交回仓库，找不开的零头记着。钱不够返回 false，什么也没动。 */
+    static boolean spend(ServerLevel level, Settlement settlement, double price, int civLevel) {
+        if (savings(settlement, civLevel) + 1e-9 < price) return false;
+        double ahead = settlement.wagePool() + price;
+        for (ItemStack coin = settlement.people().draw(ahead, civLevel); !coin.isEmpty(); coin = settlement.people().draw(ahead, civLevel)) {
+            double worth = value(coin, civLevel);
+            if (!settlement.store(level).insert(coin.copy()).isEmpty()) { // no room in the store: they keep it till there is
+                settlement.people().put(coin);
+                break;
+            }
+            ahead -= worth;
+        }
+        settlement.setWagePool(ahead);
         return true;
     }
 

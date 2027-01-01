@@ -2,18 +2,16 @@
   "goods": [
     {
       "item": "trtr:rubber_coagulum",
-      "min_level": 6,
+      "since": 6,
       "count": 8,
-      "freight": 2.0,
       "contents": {
         "natural_rubber": 2.0
       }
     },
     {
       "item": "trtr:kok_saghyz_seeds",
-      "min_level": 6,
-      "count": 4,
-      "freight": 1.5
+      "since": 6,
+      "count": 4
     }
   ]
 }

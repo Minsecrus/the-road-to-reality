@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:copper_ingot",
+    "minecraft:iron_ingot",
+    "trtr:bronze_ingot",
+    "trtr:wrought_iron_bar",
+    "trtr:alloy_steel_ingot"
+  ]
+}
