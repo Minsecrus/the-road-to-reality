@@ -121,18 +121,21 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
         }
     }
 
-    /** 取出铁团：按搅炼进度得到的铁，配上一成渣，分成每团 25 mol 铁左右。 */
+    /** 取出铁团：按搅炼进度得到的铁，裹上一成渣，分成每团 25 mol 铁左右；裹不下的渣另外扒出来。 */
     public java.util.List<ItemStack> takeBalls() {
         java.util.List<ItemStack> balls = new java.util.ArrayList<>();
         if (bath.isEmpty() || level == null) return balls;
-        Mixture iron = Steelmaking.puddled(bath, progress());
-        double total = IronProperties.ironMol(iron);
+        Steelmaking.Puddled heat = Steelmaking.puddled(bath, progress());
+        double total = IronProperties.ironMol(heat.metal());
         int count = Math.max(1, (int) Math.ceil(total / Steelmaking.PUDDLE_BALL_FE_MOL - 1e-9));
-        Mixture each = IronProperties.withSlagPercent(iron.scaled(1.0 / count).plus(IronworksChemistry.FAYALITE, 1),
-                Steelmaking.PUDDLE_BALL_SLAG_PERCENT);
+        double wrapped = heat.metal().totalMass() * Steelmaking.PUDDLE_BALL_SLAG_PERCENT / (100 - Steelmaking.PUDDLE_BALL_SLAG_PERCENT);
+        double held = heat.slag().isEmpty() ? 0 : Math.min(1, wrapped / heat.slag().totalMass());
+        Mixture each = heat.metal().plusAll(heat.slag().scaled(held)).scaled(1.0 / count);
         for (int i = 0; i < count; i++) {
             balls.add(Blooms.createHot(each, Math.max(1200, furnace.temperature() - 200), level.getGameTime(), ambientK()));
         }
+        balls.addAll(IronworksModule.slagPieces(heat.slag().scaled(1 - held), furnace.temperature(), level, worldPosition));
+        if (level instanceof ServerLevel server) Atmosphere.release(server, worldPosition, heat.gases());
         if (progress() >= 1 && level instanceof ServerLevel server) {
             Milestones.awardNear(server, worldPosition, 16, "steam/puddling");
         }
@@ -175,17 +178,13 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
         }
         return Component.translatable("message.trtr.puddling.status", fireColorText(), (int) furnace.temperature(), fuelCount(),
                 String.format(Locale.ROOT, "%.0f", ingots()), (int) Math.round(progress() * 100),
-                String.format(Locale.ROOT, "%.2f", bath.isEmpty() ? 0 : IronProperties.carbonPercent(Steelmaking.puddled(bath, progress()))));
+                String.format(Locale.ROOT, "%.2f", bath.isEmpty() ? 0 : IronProperties.carbonPercent(Steelmaking.puddled(bath, progress()).metal())));
     }
 
     @Override
     protected void spill() {
         // a furnace that falls in loses its bath as cold pig
-        int ingots = (int) Math.floor(ingots() + 1e-9);
-        if (ingots > 0) {
-            Mixture each = com.trtr.process.CastIron.portion(bath, Steelmaking.INGOT_FE_MOL);
-            for (int i = 0; i < ingots; i++) drop(IronworksModule.pigIngot(each));
-        }
+        IronworksModule.pigs(bath).forEach(this::drop);
         bath = Mixture.empty(Heat.AMBIENT_K);
         stirred = 0;
     }

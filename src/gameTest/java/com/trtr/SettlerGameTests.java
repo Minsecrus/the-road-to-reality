@@ -245,6 +245,7 @@ public class SettlerGameTests {
             }
         }
         ChargeSheets.resolvePending(level); // what the start of the next tick does
+        TestPlayers.pickUpHot(player);
     }
 
     private static void second(GameTestHelper helper, CrucibleFurnaceBlockEntity furnace) {

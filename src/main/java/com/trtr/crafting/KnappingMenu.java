@@ -101,6 +101,7 @@ public final class KnappingMenu extends AbstractContainerMenu {
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 ItemStack source = player.getInventory().getItem(i);
                 if (isFlint(source)) {
+                    sweep(player);
                     material = player.hasInfiniteMaterials() ? source.copyWithCount(1) : source.split(1);
                     data.set(0, KnappingPattern.FULL);
                     data.set(1, 1);
@@ -146,6 +147,12 @@ public final class KnappingMenu extends AbstractContainerMenu {
         return true;
     }
 
+    /** 敲过又不要了的那块：剩一把碎片。没动过的由 {@link #removed} 原样还回去。 */
+    private void sweep(Player player) {
+        if (!material.isEmpty() && mask() != KnappingPattern.FULL) give(player, com.trtr.handwork.Sherds.flint());
+        material = ItemStack.EMPTY;
+    }
+
     /** 放进随身，装不下就掉在脚边。人死了或者断了线，随身已经掉完、存好了，再放进去就没了：也掉在脚边。 */
     public static void give(Player player, ItemStack stack) {
         boolean here = player.isAlive() && !(player instanceof ServerPlayer server && server.hasDisconnected());
@@ -163,6 +170,8 @@ public final class KnappingMenu extends AbstractContainerMenu {
         if (!player.level().isClientSide() && mask() == KnappingPattern.FULL && !material.isEmpty()
                 && !player.hasInfiniteMaterials()) {
             give(player, material);
+        } else if (!player.level().isClientSide()) {
+            sweep(player);
         }
         material = ItemStack.EMPTY;
         data.set(1, 0);

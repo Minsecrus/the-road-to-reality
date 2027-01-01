@@ -158,6 +158,7 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
                     taken.shrink(cracked);
                     level.playSound(null, pos, SoundEvents.DECORATED_POT_SHATTER, SoundSource.BLOCKS, 0.8F, 1.2F);
                     if (!taken.isEmpty()) KnappingMenu.give(player, taken);
+                    KnappingMenu.give(player, com.trtr.handwork.Sherds.pottery(cracked));
                     player.displayClientMessage(Component.translatable("message.trtr.bricks_cracked", cracked), true);
                     return InteractionResult.CONSUME;
                 }

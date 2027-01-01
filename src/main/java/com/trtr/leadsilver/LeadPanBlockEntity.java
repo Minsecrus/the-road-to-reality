@@ -37,6 +37,7 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
     /** 刮出来的残料里铜占到这个份额（摩尔），就算熔析剩下的粗铜。 */
     public static final double LIQUATED_COPPER_PURITY = 0.9;
 
+    private final com.trtr.chem.Portions ladle = new com.trtr.chem.Portions();
     private Mixture contents = Mixture.empty(Heat.AMBIENT_K);
     private double temperature = Heat.AMBIENT_K;
     private boolean fuming;
@@ -121,14 +122,14 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
         if (!molten() || metal.totalMoles() + 1e-9 < Compositions.INGOT_MOL) {
             return ItemStack.EMPTY;
         }
-        Mixture poured = metal.scaled(Compositions.INGOT_MOL / metal.totalMoles()).atTemperature(Heat.AMBIENT_K);
+        Mixture poured = ladle.pour(metal, Compositions.INGOT_MOL).atTemperature(Heat.AMBIENT_K);
         ItemStack ingot = Castings.ingot(poured);
         if (ingot == null) {
             ingot = Compositions.with(LeadSilverModule.CRUDE_LEAD.get(), poured);
         }
-        remove(poured);
+        contents = contents.minus(poured);
         setChanged();
-        return ingot;
+        return com.trtr.forge.Workpieces.hot(ingot, Math.min(temperature, com.trtr.chem.MaterialProperties.liquidus(poured)), level, worldPosition);
     }
 
     /** 把锅刮干净：不够一锭的金属成一小块，其余成渣（熔析剩下的铜成粗铜）。成分原样带走。 */
@@ -145,17 +146,10 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
             boolean copper = residue.purityOf(TRTRSubstances.COPPER) >= LIQUATED_COPPER_PURITY;
             out.add(Compositions.with(copper ? TRTRItems.CRUDE_COPPER.get() : TRTRItems.SLAG.get(), residue));
         }
+        for (ItemStack lump : out) com.trtr.forge.Workpieces.hot(lump, temperature, level, worldPosition);
         contents = Mixture.empty(Heat.AMBIENT_K);
         setChanged();
         return out;
-    }
-
-    private void remove(Mixture part) {
-        Mixture out = contents;
-        for (var entry : part.asMap().entrySet()) {
-            out = out.plus(entry.getKey(), -entry.getValue());
-        }
-        contents = out;
     }
 
     public Component status() {

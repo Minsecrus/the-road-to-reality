@@ -71,7 +71,7 @@ public class CompatWorldGameTests {
         api.composition("minecraft:dead_bush", Map.of("trtr:cellulose", 0.25));
         helper.assertTrue(Math.abs(Compositions.of(new ItemStack(Items.DEAD_BUSH)).amountOf(TRTRSubstances.CELLULOSE) - 0.25) < 1e-9,
                 "A scripted default composition is used");
-        helper.assertTrue(Compositions.of(new ItemStack(Items.COPPER_INGOT)).amountOf(TRTRSubstances.COPPER) == Compositions.INGOT_MOL,
+        helper.assertTrue(Compositions.of(new ItemStack(Items.COPPER_INGOT)).weightPercent(com.trtr.chem.Element.CU) > 99,
                 "and other items keep theirs");
 
         // (c) kiln

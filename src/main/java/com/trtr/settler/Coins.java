@@ -57,11 +57,18 @@ public final class Coins {
     public static double value(ItemStack coin, int civLevel) {
         return Coinage.value(Compositions.of(coin), metal -> {
             double ingot = Economy.global().baseValue(Coinage.ingotOf(metal), civLevel);
-            if (Double.isFinite(ingot)) return ingot / Compositions.INGOT_MOL;
+            if (Double.isFinite(ingot)) return ingot / metalIn(Coinage.ingotOf(metal), metal);
             // 银锭没有自己的价，按里面的银算（Prices.contentValue），一枚银币也一样。
             double pure = Prices.contentValue(Compositions.with(SettlerModule.COIN.get(), Mixture.of(com.trtr.chem.Heat.AMBIENT_K, metal, 1)), civLevel);
             return Double.isFinite(pure) ? pure : 0;
         }, assay(coin));
+    }
+
+    /** 没有记录的那种锭里有多少这种金属，mol。 */
+    private static double metalIn(String ingot, com.trtr.chem.Substance metal) {
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(ingot));
+        double held = Compositions.of(new ItemStack(item)).amountOf(metal);
+        return held > 0 ? held : Compositions.INGOT_MOL;
     }
 
     /** 从坩埚里舀一次铸币；不够、没化开返回空。调用方负责检查炉盖。 */
@@ -74,6 +81,7 @@ public final class Coins {
         furnace.setChanged();
         ItemStack coins = Compositions.with(SettlerModule.COIN.get(), poured.scaled(1.0 / Coinage.COINS_PER_CAST));
         coins.setCount(Coinage.COINS_PER_CAST);
+        com.trtr.forge.Workpieces.hot(coins, Math.min(furnace.temperature(), com.trtr.chem.MaterialProperties.liquidus(poured)), furnace.getLevel(), furnace.getBlockPos());
         return coins;
     }
 
@@ -97,7 +105,7 @@ public final class Coins {
             player.displayClientMessage(Component.translatable("message.trtr." + (problem == null ? "not_enough_metal" : problem)), true);
             return;
         }
-        held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
+        com.trtr.handwork.Sherds.wearMold(held, player, event.getHand());
         ChargeSheets.note(level, event.getPos(), player, com.trtr.process.ChargeSheetRules.Kind.CAST, SHAPE);
         KnappingMenu.give(player, coins);
         level.playSound(null, event.getPos(), SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 0.7F, 1.4F);

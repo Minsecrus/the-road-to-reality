@@ -1,5 +1,8 @@
 package com.trtr.ironworks;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.knowledge.Milestones;
 import com.trtr.power.MechanicalBlockEntity;
@@ -10,6 +13,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -27,6 +32,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MachineToolBlockEntity extends MechanicalBlockEntity {
     private ItemStack input = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
+    /** 床身下面的屑盘：切下来的都在这里，和零件一起取走。 */
+    private final List<ItemStack> chips = new ArrayList<>();
     private ItemStack screw = ItemStack.EMPTY;
     /** 装着的刀具：锻造模块的凿头。高速钢（W ≥ 18%）的刀切削快三倍（chem.AlloySteel）；不装刀按原速。 */
     private ItemStack cutter = ItemStack.EMPTY;
@@ -90,6 +97,32 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         return input.isEmpty() ? ItemStack.EMPTY : IronworksModule.machined(tool(), input, screwPrecision());
     }
 
+    public List<ItemStack> chips() {
+        return chips;
+    }
+
+    /** 倒掉屑盘，返回里面的东西。 */
+    public List<ItemStack> takeChips() {
+        List<ItemStack> taken = List.copyOf(chips);
+        chips.clear();
+        if (!taken.isEmpty()) setChanged();
+        return taken;
+    }
+
+    /** 屑落进盘里，一样的归到一摞。 */
+    private void drop(List<ItemStack> cut) {
+        for (ItemStack bit : cut) {
+            ItemStack left = bit.copy();
+            for (ItemStack pile : chips) {
+                if (!ItemStack.isSameItemSameComponents(pile, left)) continue;
+                int moved = Math.min(left.getCount(), pile.getMaxStackSize() - pile.getCount());
+                pile.grow(moved);
+                left.shrink(moved);
+            }
+            if (!left.isEmpty()) chips.add(left);
+        }
+    }
+
     private boolean canWork() {
         ItemStack result = result();
         return !result.isEmpty() && (output.isEmpty() || ItemStack.isSameItemSameComponents(output, result)
@@ -113,7 +146,9 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         double[] step = MechanicalPower.advance(progress, speed * cuttingSpeed(), MachineTools.SECONDS);
         progress = step[0];
         for (int i = 0; i < (int) step[1] && canWork(); i++) {
-            ItemStack result = result();
+            IronworksModule.Machined made = IronworksModule.machining(tool(), input, screwPrecision());
+            ItemStack result = made.part();
+            drop(made.chips());
             input.shrink(1);
             if (output.isEmpty()) output = result; else output.grow(result.getCount());
             if (result.is(IronworksModule.BORED_CYLINDER.get()) && level instanceof ServerLevel server) {
@@ -162,7 +197,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     @Override
     public boolean wants(ItemStack held) {
         return isCutter(held) || tool() == Tool.SCREW_LATHE && IronworksModule.screwPrecision(held) > 0
-                || !IronworksModule.machined(tool(), held, Math.max(1, screwPrecision())).isEmpty();
+                || !IronworksModule.machined(tool(), held, Math.max(1, screwPrecision())).isEmpty()
+                || IronworksModule.refusal(tool(), held, screwPrecision()) != null;
     }
 
     @Override
@@ -171,16 +207,21 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         if (old == null) old = installScrew(held);
         if (old != null) {
             if (!old.isEmpty()) KnappingMenu.give(player, old);
-        } else {
-            insert(held);
+        } else if (insert(held) == 0) {
+            String refusal = IronworksModule.refusal(tool(), held, screwPrecision());
+            if (refusal != null) {
+                player.displayClientMessage(Component.translatable("message.trtr.machine_tool." + refusal), true);
+                return;
+            }
         }
         player.displayClientMessage(toolStatus(), true);
     }
 
     @Override
     public void useEmpty(Player player) {
-        if (!output.isEmpty()) {
-            KnappingMenu.give(player, takeOutput());
+        if (!output.isEmpty() || !chips.isEmpty() && !canWork()) {
+            if (!output.isEmpty()) KnappingMenu.give(player, takeOutput());
+            takeChips().forEach(stack -> KnappingMenu.give(player, stack));
         } else if (tool().humanPowered() && canWork()) {
             treadle();
         } else if (!input.isEmpty()) {
@@ -203,6 +244,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         drop(output);
         drop(screw);
         drop(cutter);
+        takeChips().forEach(this::drop);
         cutter = ItemStack.EMPTY;
         input = ItemStack.EMPTY;
         output = ItemStack.EMPTY;
@@ -217,6 +259,9 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         if (!screw.isEmpty()) tag.put("screw", screw.save(registries));
         if (!cutter.isEmpty()) tag.put("cutter", cutter.save(registries));
         tag.putDouble("progress", progress);
+        ListTag tray = new ListTag();
+        chips.forEach(stack -> tray.add(stack.save(registries)));
+        tag.put("chips", tray);
     }
 
     @Override
@@ -227,5 +272,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         screw = tag.contains("screw") ? ItemStack.parseOptional(registries, tag.getCompound("screw")) : ItemStack.EMPTY;
         cutter = tag.contains("cutter") ? ItemStack.parseOptional(registries, tag.getCompound("cutter")) : ItemStack.EMPTY;
         progress = tag.getDouble("progress");
+        chips.clear();
+        for (Tag stack : tag.getList("chips", Tag.TAG_COMPOUND)) ItemStack.parse(registries, stack).ifPresent(chips::add);
     }
 }

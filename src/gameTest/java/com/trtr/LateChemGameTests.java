@@ -175,7 +175,6 @@ public class LateChemGameTests {
             Mixture ore = Compositions.of(chunk);
             helper.assertTrue(near(ore.amountOf(ElectricSubstances.PLATINUM), 0.002, 1e-9) && ore.amountOf(ElectricSubstances.GOLD) >= 0.002
                     && ore.amountOf(ElectricSubstances.SILVER) >= 0.02, "The ore carries its trace: " + ore.asMap());
-            minedPlatinum += ore.amountOf(ElectricSubstances.PLATINUM);
             // Hammer (HammerItem), sieve (SieveItem), kiln (KilnRecipes): the three steps of M2's dressing by hand.
             ItemStack crushed = Compositions.with(TRTRItems.CRUSHED_ORE.get(), ore);
             ItemStack concentrate = Compositions.with(TRTRItems.ORE_CONCENTRATE.get(), OreDressing.wash(Compositions.of(crushed)));
@@ -183,7 +182,8 @@ public class LateChemGameTests {
             ItemStack calcine = KilnRecipes.result(concentrate, 1100);
             helper.assertTrue(calcine != null && !Compositions.of(calcine).contains(TRTRSubstances.CHALCOCITE)
                     && Compositions.of(calcine).amountOf(TRTRSubstances.COPPER_OXIDE) > 5, "Roasted dead: " + Compositions.of(calcine).asMap());
-            helper.assertTrue(near(Compositions.of(calcine).amountOf(ElectricSubstances.PLATINUM), 0.002, 1e-9),
+            minedPlatinum += Compositions.of(calcine).amountOf(ElectricSubstances.PLATINUM);
+            helper.assertTrue(near(Compositions.of(calcine).amountOf(ElectricSubstances.PLATINUM), OreDressing.HEAVY_KEPT * 0.002, 1e-6),
                     "Washing and roasting leave the platinum with the copper: " + Compositions.of(calcine).asMap());
             helper.assertTrue(CrucibleFurnaceBlockEntity.chargeable(calcine) && furnace.charge(calcine), "Calcine is charged");
         }
@@ -240,8 +240,10 @@ public class LateChemGameTests {
             if (second % 4 == 0) furnace.pump();
             furnace.stepSecond();
         }
-        helper.assertTrue(ItemStack.isSameItemSameComponents(furnace.cast(TRTRItems.CastShape.INGOT), new ItemStack(Items.COPPER_INGOT)),
-                "Plain copper casts a plain ingot");
+        ItemStack recast = furnace.cast(TRTRItems.CastShape.INGOT);
+        helper.assertTrue(recast.has(com.trtr.forge.ForgeComponents.TEMPERATURE.get()), "It comes out of the mould hot");
+        recast.remove(com.trtr.forge.ForgeComponents.TEMPERATURE.get());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(recast, new ItemStack(Items.COPPER_INGOT)), "Plain copper casts a plain ingot, and cold they stack");
 
         // The refining cell: every ingot hangs as the anode; what is nobler than copper falls as slime.
         BlockPos tankPos = new BlockPos(4, 2, 1);

@@ -120,6 +120,7 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
                 worker.findCarried(crucible).shrink(1);
                 ItemStack rest = furnace.replaceCrucible();
                 if (!rest.isEmpty()) worker.carry(rest);
+                worker.carry(com.trtr.handwork.Sherds.crucible());
             });
         }
         if (!furnace.crucible().isEmpty()) {
@@ -216,7 +217,7 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
             cast = form != null && furnace.canCast(form) ? furnace.cast(form) : ItemStack.EMPTY;
         }
         if (cast.isEmpty()) return;
-        mold.hurtAndBreak(1, level, worker, item -> { });
+        mold.hurtAndBreak(1, level, worker, item -> worker.carry(com.trtr.handwork.Sherds.mold()));
         worker.carry(cast);
         worker.hotWork(); // molten metal spits: sparks every few pours, an apron stops them
     }

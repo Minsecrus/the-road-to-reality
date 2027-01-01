@@ -10,6 +10,8 @@ import com.trtr.chem.TRTRSubstances;
  * 每步漏进来的氧气烧掉等量的碳，烧满八步后余下的木材热解成炭。
  */
 public final class CharcoalHeap {
+    private static final ReactionRegistry BURNING = TRTRReactions.heapRegistry();
+
     /** 一窑至少出这么多块炭（即全程封严）才接得到一罐木焦油。 */
     public static final int TAR_MIN_PIECES = 3;
     public static final int STEPS = 8;
@@ -20,7 +22,19 @@ public final class CharcoalHeap {
     public static final double OPEN_FACE_MOL = 1.5;
     public static final double CHARCOAL_PIECE_MOL = 10;
 
-    private static final ReactionRegistry BURNING = TRTRReactions.heapRegistry();
+    /**
+     * 一根原木（四份木柴）隔绝空气热解出什么。干的硬木 100 份重出 25～30 份炭、1.6 份甲醇、6 份醋酸、10 份焦油，
+     * 其余是水和不凝的煤气（木材干馏手册值）。封严的柴堆、干馏釜烧的是同一根木头，炭也一样多：
+     * 柴堆差在漏进的空气会烧掉炭（{@link #burnStep}），液体和气全散在天上；釜从外面加热，别的都收得住。
+     */
+    public static final int CHARCOAL_PER_LOG = simulate(0);
+    private static final double LOG_GRAMS = CELLULOSE_MOL * TRTRSubstances.CELLULOSE.molarMass();
+    public static final double METHANOL_GRAMS_PER_LOG = 0.016 * LOG_GRAMS, ACETIC_ACID_GRAMS_PER_LOG = 0.06 * LOG_GRAMS;
+    /** 一件焦油是四根原木的。 */
+    public static final int LOGS_PER_TAR = 4;
+    /** 炭、焦油（按七成碳算）、甲醇、醋酸以外的碳都在煤气里，mol。 */
+    public static final double GAS_CARBON_MOL_PER_LOG = 6 * CELLULOSE_MOL - CHARCOAL_PIECE_MOL * CHARCOAL_PER_LOG
+            - 0.1 * 0.7 * LOG_GRAMS / TRTRSubstances.CARBON.molarMass() - METHANOL_GRAMS_PER_LOG / 32.04 - 2 * ACETIC_ACID_GRAMS_PER_LOG / 60.05;
 
     /** 扩展点（脚本）：往柴堆闷烧的反应表末尾加一条反应。 */
     public static synchronized void registerReaction(com.trtr.chem.Reaction reaction) {

@@ -10,6 +10,7 @@ import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.synthesis.SynthesisBlockEntity;
+import com.trtr.process.CharcoalHeap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -27,8 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 木干馏釜（docs/038 甲醇）：铸铁釜砌在砖里，装原木，下面生火隔绝空气加热。
  * 旁边架冷凝器、冷凝器下放容器，木醋液（醋酸、甲醇和水）凝进去；木炭和木焦油留在釜里，空手取出。
- * 没有冷凝器就都散掉。产率按硬木干馏的手册值取整：100 份木头出 25 份炭、1.6 份甲醇、6 份醋酸、10 份焦油
- * （醋酸是药一章的起点，docs/050）。
+ * 没有冷凝器就都散掉。产率在 {@link CharcoalHeap}，和柴堆烧的是同一根木头（醋酸是药一章的起点，docs/050）。
  */
 public class WoodRetortBlockEntity extends SynthesisBlockEntity {
     public static final int CAPACITY_LOGS = 8;
@@ -36,15 +36,10 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
     public static final int SECONDS = 90;
     /** 干馏的温度窗口：木头 600 K 上下开始分解，火太猛只是浪费柴。 */
     public static final double MIN_K = 600;
-    /** 每根原木的产出。 */
-    public static final int CHARCOAL_PER_LOG = 1;
-    public static final double METHANOL_MOL_PER_LOG = 0.4;
-    /** 醋酸：按质量是甲醇的四倍上下（100 份木头 1.6 份甲醇、6 份醋酸），摩尔数约两倍。 */
-    public static final double ACETIC_ACID_MOL_PER_LOG = 0.8;
-    public static final double LIQUOR_WATER_MB_PER_LOG = 25;
-    public static final int LOGS_PER_TAR = 4;
-    /** 每根原木的不凝木煤气（CO、CH4、CO2 按发生炉的习惯并记）。 */
-    public static final double WOOD_GAS_MOL_PER_LOG = 0.5;
+    public static final double METHANOL_MOL_PER_LOG = CharcoalHeap.METHANOL_GRAMS_PER_LOG / OrganicSubstances.METHANOL.molarMass();
+    public static final double ACETIC_ACID_MOL_PER_LOG = CharcoalHeap.ACETIC_ACID_GRAMS_PER_LOG / com.trtr.chem.PharmaSubstances.ACETIC_ACID.molarMass();
+    /** 为玩法选的数：真实的木醋液八九成是水，一根木头近半升，要装好几缸；这里只留够带走醋酸和甲醇的水，其余当水汽跑了。 */
+    public static final double LIQUOR_WATER_MB_PER_LOG = 50;
 
     private int logs;
     private int charcoal;
@@ -92,16 +87,17 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
 
     private void finish() {
         int batch = logs;
-        charcoal += batch * CHARCOAL_PER_LOG;
-        tar += batch / LOGS_PER_TAR;
+        charcoal += batch * CharcoalHeap.CHARCOAL_PER_LOG;
+        tar += batch / CharcoalHeap.LOGS_PER_TAR;
         logs = 0;
         seconds = 0;
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-        Mixture woodGas = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON_MONOXIDE, batch * WOOD_GAS_MOL_PER_LOG * 0.5)
-                .plus(com.trtr.chem.IronworksChemistry.METHANE, batch * WOOD_GAS_MOL_PER_LOG * 0.2)
-                .plus(TRTRSubstances.CARBON_DIOXIDE, batch * WOOD_GAS_MOL_PER_LOG * 0.3);
+        double gas = batch * CharcoalHeap.GAS_CARBON_MOL_PER_LOG; // 低温干馏的木煤气：CO2 过半，CO 三成多，甲烷一成
+        Mixture woodGas = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON_MONOXIDE, gas * 0.35)
+                .plus(com.trtr.chem.IronworksChemistry.METHANE, gas * 0.1)
+                .plus(TRTRSubstances.CARBON_DIOXIDE, gas * 0.55);
         BlockPos condenser = condenser();
         if (condenser != null && level.getBlockEntity(condenser.below()) instanceof VesselBlockEntity vessel) {
             vessel.fill(Solution.of(batch * LIQUOR_WATER_MB_PER_LOG,

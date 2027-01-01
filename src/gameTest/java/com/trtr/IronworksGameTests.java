@@ -94,6 +94,7 @@ public class IronworksGameTests {
         if (result == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
             state.useWithoutItem(helper.getLevel(), player, hit);
         }
+        TestPlayers.pickUpHot(player);
     }
 
     private static int count(FakePlayer player, Item item) {
