@@ -87,10 +87,11 @@ public abstract class SceneMenu extends AbstractContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player who, int index) {
         Slot slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
+        // only the server knows what the machine takes: a guess here would throw the stack across the pack and back
+        if (!slot.hasItem() || !(who instanceof ServerPlayer server)) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
-        if (who instanceof ServerPlayer server && feed(server, stack) > 0) {
+        if (feed(server, stack) > 0) {
             slot.set(stack.isEmpty() ? ItemStack.EMPTY : stack);
             return ItemStack.EMPTY; // one helping per click: what is left stays in its slot
         }
