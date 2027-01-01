@@ -11,6 +11,7 @@ import com.trtr.chem.SynthesisSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.FluidModule;
+import com.trtr.haulage.Carried;
 import com.trtr.life.LifeModule;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -159,9 +160,7 @@ public final class SynthesisEvents {
         Player player = event.getEntity();
         if (!player.level().isClientSide()) {
             held.shrink(1);
-            if (!player.getInventory().add(packed)) {
-                player.drop(packed, false);
-            }
+            Carried.give(player, packed);
             player.level().playSound(null, player.blockPosition(), SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 0.8F, 1.0F);
         }
         event.setCanceled(true);

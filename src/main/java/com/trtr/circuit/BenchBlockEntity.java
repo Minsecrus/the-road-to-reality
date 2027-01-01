@@ -3,12 +3,13 @@ package com.trtr.circuit;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.trtr.haulage.Carried;
 import com.trtr.semiconductor.Chip;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -84,19 +85,24 @@ public class BenchBlockEntity extends BlockEntity {
     }
 
     /** 图纸还差哪一件；齐了返回空。对每一件找背包里一件没派过用场的。 */
-    public static ItemStack missing(Board design, Inventory inventory) {
-        int[] left = new int[inventory.items.size()];
-        for (int slot = 0; slot < left.length; slot++) left[slot] = inventory.items.get(slot).getCount();
+    public static ItemStack missing(Board design, Container carried) {
+        int[] left = counts(carried);
         for (Board.Placed placed : design.parts()) {
-            int found = find(placed.stack(), inventory, left);
+            int found = find(placed.stack(), carried, left);
             if (found < 0) return placed.stack();
             left[found]--;
         }
         return ItemStack.EMPTY;
     }
 
-    private static int find(ItemStack wanted, Inventory inventory, int[] left) {
-        for (int slot = 0; slot < left.length; slot++) if (left[slot] > 0 && matches(wanted, inventory.items.get(slot))) return slot;
+    private static int[] counts(Container carried) {
+        int[] left = new int[carried.getContainerSize()];
+        for (int slot = 0; slot < left.length; slot++) left[slot] = carried.getItem(slot).getCount();
+        return left;
+    }
+
+    private static int find(ItemStack wanted, Container carried, int[] left) {
+        for (int slot = 0; slot < left.length; slot++) if (left[slot] > 0 && matches(wanted, carried.getItem(slot))) return slot;
         return -1;
     }
 
@@ -112,14 +118,11 @@ public class BenchBlockEntity extends BlockEntity {
         List<Board.Placed> parts = new ArrayList<>();
         if (board.kind() != Board.Kind.COPPER_CLAD) {
             boolean free = maker.hasInfiniteMaterials();
-            if (!free && !missing(design, maker.getInventory()).isEmpty()) return ItemStack.EMPTY;
+            Container carried = Carried.of(maker);
+            if (!free && !missing(design, carried).isEmpty()) return ItemStack.EMPTY;
             for (Board.Placed placed : design.parts()) {
                 ItemStack part = placed.stack().copyWithCount(1);
-                if (!free) {
-                    int[] left = new int[maker.getInventory().items.size()];
-                    java.util.Arrays.setAll(left, slot -> maker.getInventory().items.get(slot).getCount());
-                    part = maker.getInventory().items.get(find(placed.stack(), maker.getInventory(), left)).split(1);
-                }
+                if (!free) part = carried.removeItem(find(placed.stack(), carried, counts(carried)), 1);
                 parts.add(new Board.Placed(part, placed.x(), placed.y(), placed.turn(), placed.setting()));
             }
         }

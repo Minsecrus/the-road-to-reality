@@ -32,7 +32,7 @@ recipe('flint_hoe', ['BS', 'RS'], {'B': blade, 'R': rope, 'S': stick})
 recipe('flint_knife', ['B ', 'RS'], {'B': blade, 'R': rope, 'S': stick})
 recipe('flint_shovel', ['BR', ' S'], {'B': blade, 'R': rope, 'S': stick})
 recipe('crude_stone_pickaxe', ['CC', 'RS'], {'C': item('loose_stone'), 'R': rope, 'S': stick})
-recipe('grass_bundle', ['FF', 'FF'], {'F': item('plant_fiber')})
+recipe('grass_bundle', ['FF'], {'F': item('plant_fiber')})  # three twist into cord, four fill the grid for a satchel
 recipe('fire_drill', ['SR', 'S '], {'R': rope, 'S': stick})
 recipe('drying_rack', ['SS', 'RR'], {'R': rope, 'S': stick})
 recipe('campfire', ['LG', 'LL'], {'L': {'tag': 'minecraft:logs_that_burn'}, 'G': item('grass_bundle')},
@@ -146,7 +146,7 @@ translations = {
  'message.trtr.fire_progress': ('钻木取火：%s%%', 'Starting fire: %s%%'),
  'message.trtr.fire_lit': ('篝火点燃了！木棍可在火上引燃为火把。', 'Fire lit! Use a stick on the fire to make a torch.'),
  'tooltip.trtr.flint': ('右键打开打制界面，剥片制作燧石刃', 'Use to open knapping and shape a flint blade'),
- 'tooltip.trtr.fiber': ('三份合成植物绳；四份合成干草束。成熟小麦也产纤维。', 'Craft 3 into cord or 4 into tinder. Mature wheat also yields fiber.'),
+ 'tooltip.trtr.fiber': ('两份扎干草束，三份拧植物绳，四份编挎包。成熟小麦也产纤维。', 'Craft 2 into tinder, 3 into cord, 4 into a satchel. Mature wheat also yields fiber.'),
  'tooltip.trtr.knife': ('右键原木刮木棍；刮净刮皮桩上的兽皮，也可以另一只手持兽皮，右键刮', 'Use on an unstripped log for sticks; scrapes the hide on a scraping beam, or one held in the other hand'),
  'tooltip.trtr.fire_drill': ('另一只手拿干草束，对准未点燃的篝火，按住右键四秒', 'Hold tinder in the other hand; aim at an unlit campfire and hold Use for 4 seconds'),
  'tooltip.trtr.hide': ('搭在刮皮桩上用刮刀刮净；也可以另一只手持燧石刮刀，右键刮制', 'Lay it over a scraping beam and scrape it clean, or use a flint knife in the other hand'),

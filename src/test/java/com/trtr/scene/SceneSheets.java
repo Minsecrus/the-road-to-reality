@@ -38,6 +38,7 @@ public final class SceneSheets {
             SceneArt.fireScale(c, 0, 280, 10, 138, 1120, 1190, 1250);
             SceneArt.fireScale(c, 0, 315, 10, 138, 1200, 1320, 1050);
         });
+        KilnSheets.register(SHEETS);
         List<String> styles = List.of("ingot", "pickaxe", "axe", "shovel", "hoe", "knife", "sword", "plate");
         SHEETS.put("mold_empty", c -> MoldScene.paint(c, new MoldScene.View(styles, "ingot", null, null, false, 2)));
         SHEETS.put("mold_press", c -> MoldScene.paint(c, new MoldScene.View(styles, "ingot", new MoldClay(), "sword", false, 1)));
@@ -50,6 +51,7 @@ public final class SceneSheets {
             SHEETS.put("mold_half_" + style, c -> MoldScene.paint(c, new MoldScene.View(styles, style, half, null, true, 0)));
             SHEETS.put("mold_done_" + style, c -> MoldScene.paint(c, new MoldScene.View(styles, style, done, null, false, 0)));
         }
+        CrucibleSheets.register(SHEETS);
     }
 
     public static void main(String[] names) throws IOException {

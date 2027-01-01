@@ -1,4 +1,4 @@
-"""Haulage (docs/018, the com.trtr.haulage module): back basket, ox cart, steam locomotive.
+"""Haulage (docs/018 and docs/053, the com.trtr.haulage module): grass satchel, back basket, ox cart, steam locomotive.
 
 The vehicles are entities, but they are drawn from ordinary block models (block/haulage_*), one per moving part, so they
 are built with the same kit as the machines and render_models.py can draw them.
@@ -42,8 +42,28 @@ m.save()
 item_view('back_basket', 'haulage_back_basket', gui_scale=0.95, gui=(25, 205, 0))
 shapeless('back_basket', ['wicker_basket', 'rope', 'rope'])
 unlock('back_basket', 'wicker_basket')
-write('data/trtr/curios/entities/haulage.json', {'entities': ['minecraft:player'], 'slots': ['back']})
-tag('item', 'back', ['trtr:back_basket'], namespace='curios')
+# The shoots of any common tree weave as well as osiers (the recipes are in the life generator).
+tag('item', 'withes', ['trtr:withe', 'trtr:pliant_twig'])
+item_model('pliant_twig')
+
+# ---------------------------------------------------------------------------------------------------------
+# Grass satchel: a flat plaited bag with a flap over the front, hung from a twisted cord.
+# ---------------------------------------------------------------------------------------------------------
+PLAIT, CORD = 'grass_weave', 'mech_rope_coil'
+m = Shape('haulage_grass_satchel', PLAIT, cutout=True)
+m.box((3, 2, 6), (13, 11, 10), PLAIT)
+m.box((2.6, 3, 6.6), (3, 9, 9.4), PLAIT)
+m.box((13, 3, 6.6), (13.4, 9, 9.4), PLAIT)
+m.box((2.7, 11, 5.4), (13.3, 11.8, 10.2), PLAIT)
+m.box((2.7, 5.5, 5.2), (13.3, 11, 6), PLAIT)   # the flap
+m.box((7.3, 4.6, 4.9), (8.7, 7, 5.6), CORD)    # the toggle
+for x in (3.2, 11.8):
+    m.box((x, 11.8, 7.6), (x + 1, 14.4, 8.6), CORD)
+m.box((3.2, 14.4, 7.6), (12.8, 15.4, 8.6), CORD)
+m.save()
+item_view('grass_satchel', 'haulage_grass_satchel', gui_scale=0.95, gui=(20, 205, 0))
+shaped('grass_satchel', ['FF', 'FF'], {'F': 'plant_fiber'})
+unlock('grass_satchel', 'plant_fiber')
 
 # ---------------------------------------------------------------------------------------------------------
 # Ox cart: the axle is at z = 18, 12 texels up; the shafts run forward (north) along both sides of the animal.
@@ -131,10 +151,13 @@ shaped('steam_locomotive', ['VB', 'EM'], {'V': 'safety_valve', 'B': 'iron_boiler
 unlock('steam_locomotive', 'iron_boiler')
 
 lang({
+    'item.trtr.grass_satchel': ('草编挎包', 'Grass Satchel'),
     'item.trtr.back_basket': ('背篓', 'Back Basket'),
-    'key.trtr.back_basket': ('打开背着的背篓', 'Open Worn Back Basket'),
-    'tooltip.trtr.back_basket': ('右键打开，潜行右键背上。背包满了，捡的东西落进背篓。每装一格走慢 0.5%%，空的不慢',
-                                 'Use to open, sneak-use to put it on. When your pockets are full, pickups go into it. Each filled slot slows you by 0.5%%; an empty one does not'),
+    'item.trtr.pliant_twig': ('柔枝', 'Pliant Twigs'),
+    'key.trtr.back_basket': ('打开背着的背包', 'Open Worn Pack'),
+    'tooltip.trtr.grass_satchel': ('潜行右键背上，按 E 就能用；拿在手里右键打开', 'Sneak-use to wear it: it opens with your inventory. Use in hand to look inside'),
+    'tooltip.trtr.back_basket': ('潜行右键背上，按 E 就能用；拿在手里右键打开', 'Sneak-use to wear it: it opens with your inventory. Use in hand to look inside'),
+    'tooltip.trtr.pliant_twig': ('从树叶里折的嫩枝，编筐用', 'Young shoots broken out of the leaves; for basketry'),
     'item.trtr.ox_cart': ('牛车', 'Ox Cart'),
     'entity.trtr.ox_cart': ('牛车', 'Ox Cart'),
     'tooltip.trtr.ox_cart': ('牵着牛或马右键车套上；坐上去朝哪看就往哪走，在路上快得多。潜行右键装卸，手拿拴绳右键解套',

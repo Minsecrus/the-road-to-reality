@@ -40,44 +40,25 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
     }
 
     private final Crucible crucible = new Crucible(furnace);
+    private final CastingDies dies = new CastingDies();
 
-    /**
-     * docs/017 抗热震：夹砂坩埚受得住 20 次急冷急热。寿命记在炉子里的这只坩埚上（物品不带耐久，照旧能堆叠、能进配方）：
-     * 烧过 {@link #HOT_K} 再凉到 {@link #COLD_K} 以下算一次；一直不熄火就不磨损。第 20 次凉下来时开裂，
-     * 要拿一只新坩埚对着炉口换上，凝在裂坩埚里的料随它倒出来。
-     */
-    public static final int CRUCIBLE_HEATS = 20;
-    public static final double HOT_K = 1000;
-    public static final double COLD_K = 450;
-    private int heats;
-    private boolean hot;
+    /** 磨损和料都记在坩埚自己身上（{@link Crucible.State}）；物品不带耐久，照旧能堆叠、能进配方。裂了要拿一只新的对着炉口换上。 */
+    public static final int CRUCIBLE_HEATS = Crucible.HEATS;
+    public static final double COLD_K = Crucible.COLD_K;
 
     public boolean cracked() {
-        return heats >= CRUCIBLE_HEATS;
+        return crucible.cracked();
     }
 
     /** 这只坩埚还能受几次冷热。 */
     public int heatsLeft() {
-        return Math.max(0, CRUCIBLE_HEATS - heats);
-    }
-
-    private void wearCrucible() {
-        if (temperature() > HOT_K) {
-            hot = true;
-        } else if (hot && temperature() < COLD_K) {
-            hot = false;
-            if (!cracked() && ++heats >= CRUCIBLE_HEATS && level != null) {
-                level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.DECORATED_POT_SHATTER,
-                        net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.8F);
-            }
-        }
+        return crucible.heatsLeft();
     }
 
     /** 换上一只新坩埚；裂坩埚里凝着的料交回来（可能是空的）。只换裂了的。 */
     public ItemStack replaceCrucible() {
         Mixture rest = crucible.dump();
-        heats = 0;
-        hot = temperature() > HOT_K;
+        crucible.restore(Crucible.State.fresh(temperature()));
         setChanged();
         return lumps(rest);
     }
@@ -88,6 +69,26 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
 
     public Crucible crucible() {
         return crucible;
+    }
+
+    /** 炉边摆着的三只范。 */
+    public CastingDies dies() {
+        return dies;
+    }
+
+    /**
+     * 往炉边的第几只范里浇。铸件留在范里凝固；范磨掉一次，用到头就碎（broken）。
+     * 炉盖、熔没熔、够不够由调用方先问过，这里只在浇得出来时动手。
+     */
+    public boolean castInto(int index, net.minecraft.server.level.ServerLevel level,
+            @org.jetbrains.annotations.Nullable net.minecraft.world.entity.LivingEntity who, Runnable broken) {
+        CastingDies.Die die = dies.get(index);
+        TRTRItems.CastShape shape = TRTRItems.CastShape.ofMold(die.mold());
+        if (shape == null || !die.casting().isEmpty() || !canCast(shape)) return false;
+        dies.fill(index, cast(shape));
+        die.mold().hurtAndBreak(1, level, who, item -> broken.run());
+        setChanged();
+        return true;
     }
 
     public boolean lidOpen() {
@@ -112,8 +113,21 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
 
     @Override
     protected void process() {
-        wearCrucible();
-        crucible.noteMelt(temperature());
+        if (crucible.second(temperature()) && level != null) {
+            level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.DECORATED_POT_SHATTER,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.8F);
+        }
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            // 矿里烧出来的硫、汞随烟走，和陶窑焙烧时一样归大气管；炭还原放的 CO₂ 同各小炉的燃料烟气一样不单算。
+            Mixture fumes = furnace.offGas().filter(CrucibleFurnaceBlockEntity::noxious);
+            if (!fumes.isEmpty()) com.trtr.fluid.Atmosphere.release(server, worldPosition, fumes.atTemperature(com.trtr.chem.Heat.AMBIENT_K));
+        }
+        dies.cool();
+    }
+
+    private static boolean noxious(com.trtr.chem.Substance gas) {
+        var atoms = gas.formula().atoms().keySet();
+        return atoms.contains(com.trtr.chem.Element.S) || atoms.contains(com.trtr.chem.Element.HG);
     }
 
     // ---- 揭开盖看见的炉料
@@ -198,6 +212,17 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         return added;
     }
 
+    /** 玩家装入手上的一件：扣掉它，成品工具的木柄还回来。世界里和界面里都走这里。 */
+    public boolean chargeFrom(net.minecraft.world.entity.player.Player player, ItemStack held) {
+        ItemStack one = held.copyWithCount(1);
+        if (!charge(one)) return false;
+        held.consume(1, player);
+        if (TRTRItems.CastShape.ofTool(one) != null && !player.hasInfiniteMaterials()) {
+            com.trtr.crafting.KnappingMenu.give(player, new ItemStack(Items.STICK));
+        }
+        return true;
+    }
+
     public boolean canCast(TRTRItems.CastShape shape) {
         return !cracked() && crucible.canPour(temperature(), shape.metalMol());
     }
@@ -275,25 +300,26 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
 
     public void dropContents() {
         drop(lumps(crucible.dump()));
+        dies.empty(this::drop);
         dropFuel();
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putInt("heats", heats);
-        tag.putBoolean("hot", hot);
-        tag.putDouble("once_molten", crucible.onceMolten());
+        Crucible.State pot = crucible.state(temperature()); // 料和温度已经在炉窑模型那一份里
+        tag.putInt("heats", pot.heats());
+        tag.putBoolean("hot", pot.hot());
+        tag.putDouble("once_molten", pot.onceMolten());
+        tag.put("dies", dies.save(registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (tag.contains("crucible")) { // saved before the shared furnace model
-            crucible.setContents(MixtureNbt.read(tag.getCompound("crucible")));
-        }
-        heats = tag.getInt("heats");
-        hot = tag.getBoolean("hot");
-        crucible.restoreMolten(tag.getDouble("once_molten")); // 旧存档没记：还化着的下一秒就补上
+        // "crucible" on its own: saved before the shared furnace model. Saves without once_molten make it up in the next second if still molten.
+        Mixture contents = tag.contains("crucible") ? MixtureNbt.read(tag.getCompound("crucible")) : furnace.contents();
+        crucible.restore(new Crucible.State(contents, temperature(), tag.getDouble("once_molten"), tag.getInt("heats"), tag.getBoolean("hot")));
+        dies.load(tag.getList("dies", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
     }
 }

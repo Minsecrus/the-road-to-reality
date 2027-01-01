@@ -3,6 +3,7 @@ package com.trtr.fluid;
 import com.trtr.TRTR;
 import com.trtr.bronze.BronzeModule;
 import com.trtr.chem.Solution;
+import com.trtr.haulage.Carried;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -80,9 +81,9 @@ public final class FluidInteractions {
         var player = event.getEntity();
         if (player.level().isClientSide() || player.tickCount % COOLING_TICKS != 0) return;
         double ambient = Atmosphere.ambientK(player.level(), player.blockPosition());
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            FluidItems.cool(player.getInventory().getItem(slot), COOLING_TICKS / 20, ambient);
-        }
+        var carried = Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) FluidItems.cool(carried.getItem(slot), COOLING_TICKS / 20, ambient);
+        carried.setChanged();
     }
 
     @SubscribeEvent
