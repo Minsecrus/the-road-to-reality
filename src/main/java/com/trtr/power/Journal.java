@@ -92,8 +92,10 @@ public final class Journal {
         return shell.is(SHELLS) ? Oiling.Make.METAL : built();
     }
 
+    /** 出厂是哪种做法：木头做的、跟着水轮慢慢转的是木瓦；木架子里装着快轴的机器，轴承也是铁的。 */
     private Oiling.Make built() {
-        return machine.getBlockState().is(BlockTags.MINEABLE_WITH_AXE) ? Oiling.Make.WOOD : Oiling.Make.METAL;
+        boolean slow = !machine.hasPace() || machine.ratedSpeed() <= com.trtr.process.Shafting.MILL;
+        return slow && machine.getBlockState().is(BlockTags.MINEABLE_WITH_AXE) ? Oiling.Make.WOOD : Oiling.Make.METAL;
     }
 
     /** 此刻的油和轴。油底壳里有油的发动机，轴承一直泡着。 */
