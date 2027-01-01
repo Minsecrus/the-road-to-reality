@@ -428,7 +428,7 @@ final class ProgressionSmoke {
         // ---- fire: the drill (peeled sticks and cord) on a campfire, then a stick lit at it is the torch
         ItemStack drill = craft("fire drill", 2, 2, sticks, rope, sticks, null);
         check(drill.is(TRTRItems.FIRE_DRILL.get()), "Sticks and cord make the fire drill");
-        ItemStack tinder = craft("tinder", 2, 2, of(fibre), of(fibre), of(fibre), of(fibre));
+        ItemStack tinder = craft("tinder", 2, 2, of(fibre), of(fibre), null, null);
         ItemStack campfire = craft("campfire", 2, 2, of(Items.OAK_LOG), tinder, of(Items.OAK_LOG), of(Items.OAK_LOG));
         check(campfire.is(Items.CAMPFIRE), "Logs and tinder lay a campfire");
         helper.setBlock(CAMPFIRE, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false));

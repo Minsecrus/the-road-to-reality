@@ -3,6 +3,7 @@ package com.trtr.radiation;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.electric.DryCells;
 import com.trtr.electric.ElectricModule;
+import com.trtr.haulage.Carried;
 import com.trtr.process.RadiationRules;
 import java.util.Map;
 import java.util.UUID;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -105,11 +107,12 @@ public class GeigerCounterItem extends Item {
     }
 
     private static void swap(Player player, ItemStack counter) {
+        Container carried = Carried.of(player);
         int best = -1;
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+            ItemStack stack = carried.getItem(slot);
             if (stack.is(ElectricModule.DRY_CELL.get())
-                    && (best < 0 || stack.getDamageValue() < player.getInventory().getItem(best).getDamageValue())) best = slot;
+                    && (best < 0 || stack.getDamageValue() < carried.getItem(best).getDamageValue())) best = slot;
         }
         if (best < 0) {
             player.displayClientMessage(Component.translatable("message.trtr.hand_lamp.no_cell"), true);
@@ -120,7 +123,7 @@ public class GeigerCounterItem extends Item {
             old = empty(counter) ? DryCells.spent() : new ItemStack(ElectricModule.DRY_CELL.get());
             if (!empty(counter)) old.setDamageValue(counter.getDamageValue());
         }
-        ItemStack fresh = player.getInventory().removeItem(best, 1);
+        ItemStack fresh = carried.removeItem(best, 1);
         counter.setDamageValue(fresh.getDamageValue());
         counter.set(ElectricModule.LOADED.get(), true);
         if (!old.isEmpty()) KnappingMenu.give(player, old);

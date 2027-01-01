@@ -1,64 +1,153 @@
 package com.trtr.haulage;
 
 import com.trtr.TRTR;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.GameRules;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** 背篓的重量，以及背包满了时捡进背篓。 */
+/** 背包跟着玩家走的那些事：捡东西、背着时里面照样变化、死亡、老存档。 */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class HaulageEvents {
-    private static final ResourceLocation BURDEN = HaulageModule.id("back_basket");
-    /** 背篓里每占一格慢这么多；装满九格是 4.5%。 */
-    private static final double SLOWDOWN = 1.0 / 200;
+    /** 以前背篓按占用格数减速，用的是这个修正。 */
+    private static final ResourceLocation OLD_BURDEN = HaulageModule.id("back_basket");
+    private static final ResourceLocation SPARE_LOAD = HaulageModule.id("spare_load");
+    /** 一丛叶子里挑得出合用嫩枝的机会。 */
+    private static final float TWIG_CHANCE = 0.25F;
 
-    @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity().tickCount % 10 == 0 && event.getEntity() instanceof ServerPlayer player) weigh(player);
-    }
-
-    public static void weigh(Player player) {
-        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed == null) return;
-        double amount = -Math.min(0.6, SLOWDOWN * BackBasketItem.burden(player));
-        AttributeModifier current = speed.getModifier(BURDEN);
-        if ((current == null ? 0 : current.amount()) == amount) return;
-        speed.removeModifier(BURDEN);
-        if (amount != 0) speed.addTransientModifier(new AttributeModifier(BURDEN, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-    }
-
-    @SubscribeEvent
+    /** 背着包时整次拾取由这里做：先补同类的堆，再占新格，物品栏满了进背包。做完的事和原版一样报给统计、进度和别的模组。 */
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onPickup(ItemEntityPickupEvent.Pre event) {
         Player player = event.getPlayer();
         ItemEntity entity = event.getItemEntity();
-        if (player.level().isClientSide() || event.canPickup() == TriState.FALSE || entity.hasPickUpDelay()
-                || entity.getTarget() != null && !entity.getTarget().equals(player.getUUID())) {
+        if (!(player instanceof ServerPlayer server) || WornPack.get(player).isEmpty() || event.canPickup() == TriState.FALSE) return;
+        if (event.canPickup() != TriState.TRUE
+                && (entity.hasPickUpDelay() || entity.getTarget() != null && !entity.getTarget().equals(player.getUUID()))) {
             return;
         }
-        ItemStack stack = entity.getItem();
-        if (player.getInventory().getFreeSlot() >= 0 || player.getInventory().getSlotWithRemainingSpace(stack) >= 0) return;
-        ItemStack basket = BackBasketItem.worn(player);
-        if (basket.isEmpty()) return;
-        int before = stack.getCount();
-        ItemStack left = BackBasketItem.insert(basket, stack);
-        if (left.getCount() == before) return;
-        player.take(entity, before - left.getCount());
-        if (left.isEmpty()) {
-            event.setCanPickup(TriState.FALSE);
-            entity.discard();
-        } else {
-            entity.setItem(left.copy());
+        ItemStack all = entity.getItem().copy();
+        ItemStack left = all.copy();
+        if (!entity.isRemoved()) Carried.stow(player, left);
+        int taken = all.getCount() - left.getCount();
+        if (taken == 0 && !entity.isRemoved()) return;
+        event.setCanPickup(TriState.FALSE);
+        if (taken == 0) return;
+        player.onItemPickup(entity);
+        entity.setItem(left);
+        EventHooks.fireItemPickupPost(entity, player, all);
+        player.take(entity, taken);
+        if (entity.getItem().isEmpty()) entity.discard();
+        player.awardStat(Stats.ITEM_PICKED_UP.get(all.getItem()), taken);
+        CriteriaTriggers.INVENTORY_CHANGED.trigger(server, player.getInventory(), all);
+    }
+
+    /** 背包里的东西和揣在身上的一样过日子：生石灰淋雨、铁件变凉。只管本模组的物品；别处就地改过、忘了写回的也在这里写回。 */
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (player.tickCount % 10 == 0) carrySpares(player);
+        int index = player.getInventory().getContainerSize();
+        for (PackContainer pack : Carried.packs(player)) {
+            for (int slot = 0; slot < pack.getContainerSize(); slot++) {
+                ItemStack stack = pack.getItem(slot);
+                if (ours(stack)) stack.inventoryTick(player.level(), player, index, false);
+                index++;
+            }
+            pack.setChanged();
         }
+    }
+
+    /**
+     * 背上只背得下一只。另外揣着的背包、手推车装了货，就得抱着走：多带 n 份一背的货，走得和分 n + 1 趟搬一样慢，
+     * 所以搬大宗要靠车和轨道，不靠多揣几只背篓。空的不算，装几样零碎几乎不慢；背上那只和物品栏里散放的东西都不减速。
+     */
+    public static void carrySpares(Player player) {
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        double spare = spareLoads(player);
+        double amount = 1 / (1 + spare) - 1;
+        AttributeModifier current = speed.getModifier(SPARE_LOAD);
+        if ((current == null ? 0 : current.amount()) == amount) return;
+        speed.removeModifier(SPARE_LOAD);
+        if (amount != 0) speed.addTransientModifier(new AttributeModifier(SPARE_LOAD, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    /** 没背在背上的装货家什里一共多少货，以最大的背包装满为一份；每格按堆满的几成算。 */
+    private static double spareLoads(Player player) {
+        double stacks = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.isEmpty() || stack.canFitInsideContainerItems() || !ours(stack)) continue;
+            for (ItemStack inside : stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems()) {
+                stacks += inside.getCount() / (double) inside.getMaxStackSize();
+            }
+        }
+        return stacks / PackItem.largest();
+    }
+
+    private static boolean ours(ItemStack stack) {
+        return stack.getItem().builtInRegistryHolder().key().location().getNamespace().equals(TRTR.MODID);
+    }
+
+    /** 死了背包连同里面的东西一起落地，和盔甲一样；死亡不掉落时跟到重生的身上。 */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onDeath(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
+        ItemStack pack = WornPack.get(player);
+        if (pack.isEmpty()) return;
+        WornPack.wear(player, ItemStack.EMPTY);
+        ItemEntity dropped = new ItemEntity(player.level(), player.getX(), player.getEyeY() - 0.3, player.getZ(), pack);
+        dropped.setPickUpDelay(40);
+        event.getDrops().add(dropped);
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        settle(event.getEntity());
+    }
+
+    /** 老存档里的玩家：胸甲栏里的背篓挪到背上，减速去掉。 */
+    public static void settle(Player player) {
+        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) speed.removeModifier(OLD_BURDEN);
+        ItemStack old = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (!(old.getItem() instanceof PackItem)) return;
+        player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        if (WornPack.get(player).isEmpty()) WornPack.wear(player, old);
+        else Carried.give(player, old);
+    }
+
+    /** 折下来的嫩枝能编筐，什么树都行；剪刀剪的是整片叶子。 */
+    @SubscribeEvent
+    public static void onLeavesBroken(BlockDropsEvent event) {
+        if (!(event.getBreaker() instanceof Player player) || player.isCreative() || !event.getState().is(BlockTags.LEAVES)
+                || event.getTool().getItem() instanceof ShearsItem || event.getLevel().random.nextFloat() >= TWIG_CHANCE) {
+            return;
+        }
+        var at = event.getPos().getCenter();
+        event.getDrops().add(new ItemEntity(event.getLevel(), at.x, at.y, at.z, new ItemStack(HaulageModule.PLIANT_TWIG.get())));
     }
 
     private HaulageEvents() {}

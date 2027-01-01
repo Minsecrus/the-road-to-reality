@@ -279,6 +279,7 @@ BY_HAND = {
     'plant_fiber': '打草丛和蕨，四次约有三次；收成熟的小麦得两份，剪刀剪的没有',
     'sinew': '牛、马、疣猪兽、北极熊掉落', 'horn': '牛掉落，两头里约有一头', 'raw_fat': '牛、猪、羊、疣猪兽、北极熊掉落',
     'bark': '刮刀给原木去皮', 'resin': '蹲下用刮刀在云杉原木上割口，过一阵来收', 'withe': '打藤蔓和枯灌木，一半机会',
+    'pliant_twig': '空手或拿普通工具打树叶，四次约有一次，剪刀剪的没有',
     'charcoal_powder': '木炭放进{quern}磨，一块出两份', 'agricultural_lime': '方解石放进{quern}磨，一块出两份',
     'hot_stone': '拿{loose_stone}对着燃着的篝火右键', 'digging_stick': '蹲下拿木棍对着燃着的篝火烤',
     'ground_stone_axe': '拿{rough_stone_axe}在湿砂岩上磨两分钟', 'bone_needle': '手持骨头，另一只手拿燧石工具刮',
@@ -467,7 +468,7 @@ EXACT = {  # what the patterns below would sort wrongly
             'caged_bird fuse_box gearbox bell_jar quench_oil thermite_pot carburising_box dross_hole slag_notch water_level_gauge',
     '植物与地貌': 'calamine_violet copper_flower ironwort leadwort thrift saltwort salt_spring loose_stone waste_rock_dump rubble soft_rock sulfide_waste',
     '建材': 'gravel_road packed_road rammed_road slag_road slag_paving wooden_track lean_to gob_fill',
-    '工具': 'chainsaw saw_blade notebook wheelbarrow back_basket ox_cart steam_locomotive barge',
+    '工具': 'chainsaw saw_blade notebook wheelbarrow grass_satchel back_basket ox_cart steam_locomotive barge',
     '零件': 'gauge pressure_gauge water_gauge safety_valve valve_gear barrel_hoop barrel_stave gear_blank cut_gear',
     '材料': 'mercury_flask brine_pot flask_glass red_mud ink_stick'}
 EXACT = {name: group for group, names in EXACT.items() for name in names.split()}

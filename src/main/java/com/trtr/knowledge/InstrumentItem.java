@@ -14,6 +14,7 @@ import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.component.Compositions;
+import com.trtr.haulage.Carried;
 import com.trtr.process.Describing;
 import com.trtr.process.Instrument;
 import net.minecraft.ChatFormatting;
@@ -21,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -126,7 +128,7 @@ public class InstrumentItem extends Item {
                 ItemStack sample = player.getItemInHand(other(context.getHand()));
                 Mixture mixture = Compositions.of(sample);
                 reading = sample.isEmpty() || mixture.isEmpty() ? new Reading(PREFIX + "no_sample", List.of())
-                        : flameTest(mixture, player.getInventory().contains(new ItemStack(KnowledgeModule.BLUE_GLASS.get())));
+                        : flameTest(mixture, Carried.of(player).hasAnyMatching(stack -> stack.is(KnowledgeModule.BLUE_GLASS.get())));
             }
             case HYDROMETER -> {
                 OptionalDouble density = probeValue(level, context, Probes::density);
@@ -194,10 +196,10 @@ public class InstrumentItem extends Item {
     /** 滴定要指示剂：用掉一张石蕊试纸。 */
     private static boolean takeIndicator(Player player, boolean simulate) {
         if (player.hasInfiniteMaterials()) return true;
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
-            if (stack.is(KnowledgeModule.LITMUS_PAPER.get())) {
-                if (!simulate) stack.shrink(1);
+        Container carried = Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+            if (carried.getItem(slot).is(KnowledgeModule.LITMUS_PAPER.get())) {
+                if (!simulate) carried.removeItem(slot, 1);
                 return true;
             }
         }

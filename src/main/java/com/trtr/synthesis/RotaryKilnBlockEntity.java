@@ -7,6 +7,7 @@ import com.trtr.chem.SynthesisSubstances;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.FluidItems;
+import com.trtr.haulage.Carried;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.Bayer;
 import net.minecraft.core.BlockPos;
@@ -154,9 +155,7 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.
         if (player.getMainHandItem().isEmpty() && !product.isEmpty()) {
             ItemStack stack = FluidItems.crystals(product);
             product = Mixture.empty(Heat.AMBIENT_K);
-            if (!player.getInventory().add(stack)) {
-                player.drop(stack, false);
-            }
+            Carried.give(player, stack);
             setChanged();
         }
         player.displayClientMessage(Component.translatable("message.trtr.rotary_kiln", Math.round(temperature),

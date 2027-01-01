@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -49,7 +49,7 @@ public final class WoodworkingRecipes {
             this(id, output, inputs, ALL_TOOLS);
         }
 
-        public boolean canCraft(Inventory inventory) {
+        public boolean canCraft(Container inventory) {
             for (Input input : inputs) {
                 int found = 0;
                 for (int slot = 0; slot < inventory.getContainerSize() && found < input.count(); slot++) {
@@ -62,17 +62,12 @@ public final class WoodworkingRecipes {
         }
 
         /** 扣料并返回成品；材料不够返回空，背包不动。 */
-        public ItemStack craft(Inventory inventory) {
+        public ItemStack craft(Container inventory) {
             if (!canCraft(inventory)) return ItemStack.EMPTY;
             for (Input input : inputs) {
                 int left = input.count();
                 for (int slot = 0; slot < inventory.getContainerSize() && left > 0; slot++) {
-                    ItemStack stack = inventory.getItem(slot);
-                    if (input.ingredient().test(stack)) {
-                        int taken = Math.min(left, stack.getCount());
-                        stack.shrink(taken);
-                        left -= taken;
-                    }
+                    if (input.ingredient().test(inventory.getItem(slot))) left -= inventory.removeItem(slot, left).getCount();
                 }
             }
             return output.get();

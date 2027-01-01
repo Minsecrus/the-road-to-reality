@@ -119,6 +119,9 @@ public final class BronzeModule {
 | 能倒在地上成堆的散料；堆里的粗细、怕水、自热 | 物品标签 `trtr:bulk`，`trtr:bulk/grains`、`bulk/powder`、`bulk/washes_away`、`bulk/self_heating`；颜色取物品成分或 `stockpile.PileLooks` 的表（堆场模块） |
 | 机器往空地上倒料 | `stockpile.Piles.tip(level, pos, stack)`，返回 false 就照旧抛掉落物（堆场模块） |
 | 问"这里冷不冷、是不是冬天、风大不大"；换掉气候实现（季节模组） | `compat.api.Climate.isFreezing / isWinter / windFactor`、`Climate.set(Service)` |
+| 遍历玩家随身的东西（自动取料、找工具、认仪器），把成品交给玩家 | `haulage.Carried.of(player)`：物品栏接着背包，一个 `Container`，每样只出现一次，就地改了物品再调 `setChanged()`；`Carried.give`。不要直接遍历 `player.getInventory()` |
+| 在界面里放玩家的背包 | 带随身 36 格的容器界面自动就有，摆在右边。要自己安排位置：菜单构造里 `PackSlot.all(player).forEach(this::addSlot)`，界面里 `haulage.client.ScrollSlots`（用法在类注释里），窄窗口的列数用 `PackLayout` 算。只要读写内容就用 `PackContainer.of(player)` |
+| 另一种背包 | 在 `HaulageModule` 里加一行 `pack(名字, 格数)`，再写生成脚本里的模型、配方和译文。界面、拾取、取料、背上的样子都不用改（物品组件里最多存 256 格，这是原版的格式） |
 | 玩家穿着什么、是否穿着某类防护；在玩家地图上记一个地点 | `ProtectiveSlots.worn / wearing`（标签 `trtr:protective/*`）；`Sites.mark(player, pos, kind[, label])` |
 | 一抽一封就成的玻璃器 | `VacuumPumpBlockEntity.registerBlank(毛坯, 成品)`（汞柱真空泵） |
 | X 射线的剂量 | `vacuum.XRays.registerBeamListener`；登记以后默认的烫伤就不再结算 |

@@ -3,6 +3,7 @@ package com.trtr.life;
 import java.util.List;
 
 import com.trtr.TRTR;
+import com.trtr.haulage.Carried;
 import com.trtr.process.DietRules;
 import com.trtr.process.Freshness;
 import com.trtr.process.StoneAge;
@@ -12,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -52,9 +54,9 @@ public final class FoodEvents {
     }
 
     public static void stampInventory(Player player) {
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            Perishables.stamp(player.getInventory().getItem(slot), player.level());
-        }
+        Container carried = Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) Perishables.stamp(carried.getItem(slot), player.level());
+        carried.setChanged();
     }
 
     @SubscribeEvent

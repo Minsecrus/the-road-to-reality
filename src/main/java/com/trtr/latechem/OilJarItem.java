@@ -1,13 +1,14 @@
 package com.trtr.latechem;
 
+import com.trtr.haulage.Carried;
 import com.trtr.process.LateHazards;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.SlotAccess;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -40,12 +41,13 @@ public class OilJarItem extends BundleItem {
     }
 
     /** 把背包里散着的钠收进罐里，返回收了几件。 */
-    public static int pack(ItemStack jar, Inventory inventory) {
+    public static int pack(ItemStack jar, Container inventory) {
         BundleContents.Mutable contents = new BundleContents.Mutable(jar.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
         int packed = 0;
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             if (sodium(inventory.getItem(slot))) packed += contents.tryInsert(inventory.getItem(slot));
         }
+        inventory.setChanged();
         jar.set(DataComponents.BUNDLE_CONTENTS, contents.toImmutable());
         return packed;
     }
@@ -58,9 +60,9 @@ public class OilJarItem extends BundleItem {
             BundleContents contents = jar.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
             if (contents.isEmpty()) return InteractionResultHolder.fail(jar);
             jar.set(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
-            contents.itemsCopy().forEach(player.getInventory()::placeItemBackInInventory);
+            contents.itemsCopy().forEach(stack -> Carried.give(player, stack));
         } else {
-            int packed = pack(jar, player.getInventory());
+            int packed = pack(jar, Carried.of(player));
             player.displayClientMessage(packed > 0 ? Component.translatable("message.trtr.oil_jar_packed", packed)
                     : Component.translatable("message.trtr.oil_jar_nothing"), true);
         }
