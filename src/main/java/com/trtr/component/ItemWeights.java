@@ -92,7 +92,6 @@ public final class ItemWeights {
         named(ROCK_KG, "shale", "conglomerate", "gabbro", "slate", "schist", "soft_rock", "squared_stone", "stone_blank", "ashlar");
         named(0.6, "cut_stone_slab", "scraped_hide", "limed_hide", "delimed_hide", "cement", "cement_clinker", "ground_clinker", "lime_putty", "lime_mortar",
                 "hydraulic_mortar", "hydraulic_lime", "peat");
-        named(0.27, "flour"); // 连麸磨的，和麦粒一样重
         named(0.3, "refractory_brick", "silica_brick", "dolomite_brick",
                 "magnesia_brick", "fireclay_ball", "chamotte", "tanned_leather", "tawed_leather", "canvas", "asbestos_cloth", "alum");
         named(0.2, "cloth", "raw_fat", "tallow", "plant_oil", "horn", "bark", "resin", "pitch_glue", "wood_tar", "leather_apron", "leather_gloves", "stone_bead");

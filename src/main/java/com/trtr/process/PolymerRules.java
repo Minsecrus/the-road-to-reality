@@ -13,8 +13,7 @@ public final class PolymerRules {
     /** 割一刀接一次的胶乳，mB。田间胶乳约 35% 重量是橡胶：50 mL 里约 17 g，即 0.25 mol 链节。 */
     public static final double TAP_MB = 50;
     public static final double TAP_RUBBER_MOL = 0.25;
-    /** 割口再出胶要等的刻（真实一天一刀；按游戏节奏取一分钟，为玩法选的数）。 */
-    public static final int TAP_TICKS = 1200;
+    // 割一刀流多少、多久割一刀、割多了怎么伤树：process.Tapping，和云杉割脂是同一条规律。
 
     // —— 橡胶蒲公英（Taraxacum kok-saghyz，苏联 1930 年代的战备胶源）——
     /** 一件干根约 100 g：橡胶 8～14%（取 10 g = 0.147 mol 链节），其余按纤维素计。 */

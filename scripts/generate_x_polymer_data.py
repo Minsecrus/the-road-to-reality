@@ -78,12 +78,14 @@ for name in ['kok_saghyz_seeds', 'rubber_root', 'crushed_rubber_root', 'rubber_c
 item_model('nylon_fishing_rod', parent='minecraft:item/handheld_rod')
 
 # ---------------------------------------------------------------- the tapped trunk and the crop
-for suffix, description in (('', 'cut, empty cup'), ('_ready', 'cut, cup full of white latex')):
+# A dry panel (over-tapped, life.Woodland) shows its grey crust whether or not the cup still holds some.
+for suffix, description in (('', 'cut, empty cup'), ('_ready', 'cut, cup full of white latex'), ('_dry', 'a dry grey panel, nothing runs')):
     block_model('tapped_jungle_log' + suffix, [cuboid([0, 0, 0], [16, 16, 16], {'north': 'cut', 'side': 'side', 'end': 'end'})],
                 {'cut': 'tapped_jungle_log' + suffix, 'side': 'minecraft:block/jungle_log', 'end': 'minecraft:block/jungle_log_top'})
 write('assets/trtr/blockstates/tapped_jungle_log.json', {'variants': {
-    f'facing={facing},ready={str(ready).lower()}': {'model': f'trtr:block/tapped_jungle_log' + ('_ready' if ready else ''), 'y': turn}
-    for ready in (False, True) for facing, turn in {'north': 0, 'east': 90, 'south': 180, 'west': 270}.items()}})
+    f'facing={facing},ready={str(ready).lower()},dry={str(dry).lower()}':
+        {'model': f'trtr:block/tapped_jungle_log' + ('_dry' if dry else '_ready' if ready else ''), 'y': turn}
+    for dry in (False, True) for ready in (False, True) for facing, turn in {'north': 0, 'east': 90, 'south': 180, 'west': 270}.items()}})
 block_loot('tapped_jungle_log', [pool('minecraft:jungle_log', SURVIVES)])
 
 STAGE_OF_AGE = [0, 0, 1, 1, 2, 2, 2, 3]
@@ -569,7 +571,9 @@ lang({
     'tooltip.trtr.film': ('吹出来的薄膜：盖棚、包物', 'Blown film: roofs and wrappings'),
     'tooltip.trtr.coil_former': ('不吸潮的线圈骨架：绕出来的线圈雨天不跑调', 'A former that takes no damp: coils wound on it hold their tune in rain'),
     'tooltip.trtr.ptfe_sheet': ('耐 530 K、耐氢氟酸的板；覆铜可作高频电路板', 'Stands 530 K and hydrofluoric acid; copper-clad it carries high-frequency circuits'),
-    'tooltip.trtr.tapped_jungle_log': ('潜行拿刀割口，一分钟攒一杯胶乳；拿罐接走', 'Sneak with a knife to cut; a cupful of latex a minute, caught in a jar'),
+    'tooltip.trtr.tapped_jungle_log': ('潜行拿刀割口，以后拿刀再割一刀，胶乳滴进杯里，拿罐接走。两三天割一刀最合算，割得太勤割面发干，再割树就死',
+                                      'Sneak with a knife to cut; cut again with a knife and the latex drips into the cup, to be caught in a jar. '
+                                      'A cut every two or three days gives most; cut too often and the panel goes dry, and then the tree dies'),
     'tooltip.trtr.vulcanising_pan': ('蒸汽夹层把锅压在 410～445 K：胶片配硫保温二十秒', 'A steam jacket holds 410–445 K: sheet and sulfur, twenty seconds'),
     'tooltip.trtr.autoclave': ('压缩机对着进气口打；乙烯要一千二百大气压和痕量氧——氧多了飞温',
                                'The compressor drives into the inlet; ethylene wants 1200 atm and a trace of oxygen — more runs away'),

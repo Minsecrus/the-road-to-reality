@@ -129,7 +129,8 @@ public final class LifeModule {
             new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.9F).build()));
     public static final DeferredItem<Item> PORRIDGE = I.registerItem("porridge", LifeItems.BowlFoodItem::new,
             new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.8F).build()));
-    public static final DeferredItem<Item> STEAMED_BUN = food("steamed_bun", 5, 0.6F);
+    /** 一件面粉（0.27 kg）蒸一个，四百克上下，一千千卡：两点饱食。 */
+    public static final DeferredItem<Item> STEAMED_BUN = food("steamed_bun", 2, 0.6F);
     public static final DeferredItem<Item> RAW_CLAY_POT = I.registerItem("raw_clay_pot", Item::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> BRINE_POT = I.registerItem("brine_pot", LifeItems.BrinePotItem::new,
             new Item.Properties().stacksTo(1));
@@ -372,8 +373,8 @@ public final class LifeModule {
         KilnRecipes.register(firing(RAW_STEAMER, () -> STEAMER.get()));
         KilnRecipes.register(firing(RAW_OIL_LAMP, () -> OIL_LAMP_ITEM.get()));
 
+        // 麦子连皮磨，一件一件，一点不少（process.Milling）。大麦、黍、稻不磨粉：煮粥、蒸饭、酿酒，做不成发面的面包。
         Quern.register(() -> Items.WHEAT, () -> new ItemStack(FLOUR.get()));
-        Quern.register(() -> BARLEY.get(), () -> new ItemStack(FLOUR.get()));
         Quern.register(() -> OCHRE.get(), () -> new ItemStack(Items.RED_DYE));
         Quern.register(() -> Items.CHARCOAL, () -> new ItemStack(CHARCOAL_POWDER.get(), 2));
         Quern.register(() -> Items.BONE, () -> new ItemStack(Items.BONE_MEAL, 3));

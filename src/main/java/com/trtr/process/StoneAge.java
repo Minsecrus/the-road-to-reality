@@ -17,9 +17,6 @@ public final class StoneAge {
         return thrower ? SPEAR_VELOCITY * (float) Math.sqrt(2) : SPEAR_VELOCITY;
     }
 
-    /** 割口后树脂渗出要的时间。 */
-    public static final int RESIN_TICKS = 2400;
-
     /** 篝火添柴规则：每份木柴烧 5 分钟；灰烬保留火种 1 个游戏日。 */
     public static final int FUEL_TICKS = 6000;
     public static final int EMBER_TICKS = 24000;

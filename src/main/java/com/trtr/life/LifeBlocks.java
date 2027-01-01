@@ -99,29 +99,48 @@ public final class LifeBlocks {
         }
     }
 
-    /** 割了口的云杉：过一段时间渗出树脂，右键收取，然后接着渗。FACING 是割口的那一面。 */
+    /**
+     * 割了口的云杉：新割一刀（拿刀右键），松脂几天里慢慢渗进杯里，攒够一件空手取走。一周上下割一刀最合算：
+     * 割得勤一刀比一刀少，还伤树，割面干了（发灰、不出脂）就该歇，再割下去树就枯死。规则在 {@link com.trtr.process.Tapping}。
+     * FACING 是割口的那一面。
+     */
     public static final class TappedLogBlock extends FacingBlock {
         public static final BooleanProperty READY = BooleanProperty.create("ready");
+        /** 割面干了：长势不够，割下去不出脂。 */
+        public static final BooleanProperty DRY = BooleanProperty.create("dry");
+        private static final com.trtr.process.Tapping.Kind KIND = com.trtr.process.Tapping.Kind.RESIN;
 
         public TappedLogBlock(Properties properties) {
             super(properties, Shapes.block());
-            registerDefaultState(defaultBlockState().setValue(READY, false));
+            registerDefaultState(defaultBlockState().setValue(READY, false).setValue(DRY, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             super.createBlockStateDefinition(builder);
-            builder.add(READY);
+            builder.add(READY, DRY);
         }
 
         @Override
         protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
-            if (!state.getValue(READY)) level.scheduleTick(pos, this, StoneAge.RESIN_TICKS);
+            if (level instanceof ServerLevel server && !old.is(this)) {
+                // The first cut is the one that made this face.
+                if (Woodland.inCup(server, pos, KIND) <= 0) Woodland.cut(server, pos, KIND);
+                level.scheduleTick(pos, this, 1);
+            }
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+            if (!state.is(newState.getBlock()) && level instanceof ServerLevel server) Woodland.removed(server, pos);
+            super.onRemove(state, level, pos, newState, moved);
         }
 
         @Override
         protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-            if (!state.getValue(READY)) level.setBlock(pos, state.setValue(READY, true), 3);
+            Woodland.Panel panel = Woodland.look(level, pos, KIND, this, state.getValue(READY));
+            BlockState now = state.setValue(READY, panel.ready()).setValue(DRY, panel.dry());
+            if (now != state) level.setBlock(pos, now, 3);
         }
 
         @Override
@@ -129,20 +148,39 @@ public final class LifeBlocks {
             if (!state.getValue(READY)) {
                 return InteractionResult.PASS;
             }
-            if (!level.isClientSide()) {
-                level.setBlock(pos, state.setValue(READY, false), 3);
-                level.scheduleTick(pos, this, StoneAge.RESIN_TICKS);
-                KnappingMenu.give(player, new ItemStack(LifeModule.RESIN.get()));
-                level.playSound(null, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 0.8F, 0.9F);
-            }
+            if (level instanceof ServerLevel server) collect(server, pos, state, player);
             return done(level);
+        }
+
+        /** 取走杯里够一件的松脂，零头留着接着攒。 */
+        private void collect(ServerLevel level, BlockPos pos, BlockState state, Player player) {
+            Woodland.look(level, pos, KIND, this, state.getValue(READY)); // a face cut before the ledger keeps what its cup held
+            double each = Woodland.unit(KIND);
+            int count = (int) Math.floor(Woodland.inCup(level, pos, KIND) / each + 1e-9);
+            if (count <= 0) return;
+            Woodland.take(level, pos, KIND, count * each);
+            KnappingMenu.give(player, new ItemStack(LifeModule.RESIN.get(), count));
+            level.playSound(null, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 0.8F, 0.9F);
+            tick(level.getBlockState(pos), level, pos, level.random);
         }
 
         @Override
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                 Player player, InteractionHand hand, BlockHitResult hit) {
-            return state.getValue(READY) ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-                    : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            if (!LifeEvents.isCutter(stack)) {
+                return state.getValue(READY) ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+                        : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (level instanceof ServerLevel server && !player.getCooldowns().isOnCooldown(stack.getItem())) {
+                // A fresh streak: take what the cup holds, then cut.
+                collect(server, pos, state, player);
+                Woodland.cut(server, pos, KIND);
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                player.getCooldowns().addCooldown(stack.getItem(), 10);
+                level.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 0.8F, 1.1F);
+                tick(level.getBlockState(pos), server, pos, server.random);
+            }
+            return itemDone(level);
         }
     }
 
@@ -493,10 +531,22 @@ public final class LifeBlocks {
         }
 
         public static boolean accepts(ItemStack stack) {
-            return stack.is(LifeModule.RAW_FAT.get()) || stack.is(LifeModule.FLOUR.get()) || stack.is(LifeModule.BARLEY.get())
+            return stack.is(LifeModule.RAW_FAT.get()) || isFlour(stack) || stack.is(LifeModule.BARLEY.get())
                     || stack.is(LifeGaps.MILLET.get()) || stack.is(LifeGaps.RICE.get())
                     || stack.is(Items.WHEAT) || (stack.has(DataComponents.FOOD) && !stack.is(LifeModule.STEW.get())
                             && !stack.is(LifeModule.PORRIDGE.get()) && !stack.is(LifeModule.STEAMED_BUN.get()));
+        }
+
+        /** 全麦粉和白面都蒸得成饼。 */
+        static boolean isFlour(ItemStack stack) {
+            return stack.is(LifeModule.FLOUR.get()) || stack.is(LifeWorks.WHITE_FLOUR.get());
+        }
+
+        private static boolean allFlour(VatBlockEntity vat) {
+            for (ItemStack stack : vat.items()) {
+                if (!stack.isEmpty() && !isFlour(stack)) return false;
+            }
+            return vat.count() > 0;
         }
 
         private static boolean all(VatBlockEntity vat, Supplier<? extends Item> item) {
@@ -568,7 +618,7 @@ public final class LifeBlocks {
                 } else {
                     say(player, "pot_needs_water");
                 }
-            } else if (vat.b() == 1 && all(vat, LifeModule.FLOUR)) {
+            } else if (vat.b() == 1 && allFlour(vat)) {
                 vat.clear();
                 vat.setA(0);
                 KnappingMenu.give(player, new ItemStack(LifeModule.STEAMED_BUN.get(), count));
@@ -598,23 +648,32 @@ public final class LifeBlocks {
         }
     }
 
-    /** 砖烤炉：放面粉（最多 8 份），添一份柴点着，烤好后空手取面包，一份面粉一个，外加一份草木灰。 */
+    /**
+     * 砖烤炉：拿着面粉右键，三件面粉揉一个面包（{@link com.trtr.process.Milling#FLOUR_PER_LOAF}），最多八个；
+     * 添一份柴点着，烤好后空手取面包，外加一份草木灰。全麦粉和白面各烤各的一炉。
+     */
     public static final class BrickOvenBlock extends FacingBlock {
         public static final int CAPACITY = 8;
         public static final int BAKE_TICKS = 600;
         public static final IntegerProperty LOAVES = IntegerProperty.create("loaves", 0, CAPACITY);
         public static final BooleanProperty LIT = BlockStateProperties.LIT;
         public static final BooleanProperty BAKED = BooleanProperty.create("baked");
+        /** 这一炉揉的是白面。 */
+        public static final BooleanProperty WHITE = BooleanProperty.create("white");
 
         public BrickOvenBlock(Properties properties) {
             super(properties, Shapes.block());
-            registerDefaultState(defaultBlockState().setValue(LOAVES, 0).setValue(LIT, false).setValue(BAKED, false));
+            registerDefaultState(defaultBlockState().setValue(LOAVES, 0).setValue(LIT, false).setValue(BAKED, false).setValue(WHITE, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             super.createBlockStateDefinition(builder);
-            builder.add(LOAVES, LIT, BAKED);
+            builder.add(LOAVES, LIT, BAKED, WHITE);
+        }
+
+        private static Item flour(boolean white) {
+            return white ? LifeWorks.WHITE_FLOUR.get() : LifeModule.FLOUR.get();
         }
 
         public static boolean isFuel(ItemStack stack) {
@@ -629,10 +688,16 @@ public final class LifeBlocks {
             }
             int loaves = state.getValue(LOAVES);
             boolean idle = !state.getValue(LIT) && !state.getValue(BAKED);
-            if (idle && stack.is(LifeModule.FLOUR.get()) && loaves < CAPACITY) {
+            boolean white = stack.is(LifeWorks.WHITE_FLOUR.get());
+            if (idle && (white || stack.is(LifeModule.FLOUR.get())) && loaves < CAPACITY && (loaves == 0 || white == state.getValue(WHITE))) {
                 if (!level.isClientSide()) {
-                    stack.consume(1, player);
-                    level.setBlock(pos, state.setValue(LOAVES, loaves + 1), 3);
+                    int made = Math.min(CAPACITY - loaves, stack.getCount() / com.trtr.process.Milling.FLOUR_PER_LOAF);
+                    if (made <= 0) {
+                        say(player, "oven_needs_flour", com.trtr.process.Milling.FLOUR_PER_LOAF);
+                    } else {
+                        stack.consume(made * com.trtr.process.Milling.FLOUR_PER_LOAF, player);
+                        level.setBlock(pos, state.setValue(LOAVES, loaves + made).setValue(WHITE, white), 3);
+                    }
                 }
                 return itemDone(level);
             }
@@ -656,7 +721,7 @@ public final class LifeBlocks {
             if (!level.isClientSide()) {
                 KnappingMenu.give(player, new ItemStack(Items.BREAD, state.getValue(LOAVES)));
                 KnappingMenu.give(player, new ItemStack(LifeModule.WOOD_ASH.get()));
-                level.setBlock(pos, state.setValue(LOAVES, 0).setValue(BAKED, false), 3);
+                level.setBlock(pos, state.setValue(LOAVES, 0).setValue(BAKED, false).setValue(WHITE, false), 3);
             }
             return done(level);
         }
@@ -671,8 +736,8 @@ public final class LifeBlocks {
         @Override
         protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
             if (!state.is(newState.getBlock()) && state.getValue(LOAVES) > 0) {
-                Block.popResource(level, pos, new ItemStack(state.getValue(BAKED) ? Items.BREAD : LifeModule.FLOUR.get(),
-                        state.getValue(LOAVES)));
+                Block.popResource(level, pos, state.getValue(BAKED) ? new ItemStack(Items.BREAD, state.getValue(LOAVES))
+                        : new ItemStack(flour(state.getValue(WHITE)), state.getValue(LOAVES) * com.trtr.process.Milling.FLOUR_PER_LOAF));
             }
             super.onRemove(state, level, pos, newState, moved);
         }

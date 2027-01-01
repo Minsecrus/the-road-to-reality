@@ -160,10 +160,10 @@ public class LifeGameTests {
         ItemStack wood = new ItemStack(TRTRItems.FIREWOOD.get(), 2);
         use(helper, player, wood, POS);
         helper.assertTrue(wood.getCount() == 2, "An empty oven is not lit");
-        ItemStack flour = new ItemStack(LifeModule.FLOUR.get(), 10);
-        for (int i = 0; i < 10; i++) use(helper, player, flour, POS);
+        ItemStack flour = new ItemStack(LifeModule.FLOUR.get(), 26);
+        use(helper, player, flour, POS);
         helper.assertBlockProperty(POS, LifeBlocks.BrickOvenBlock.LOAVES, 8);
-        helper.assertTrue(flour.getCount() == 2, "Eight loaves at a time");
+        helper.assertTrue(flour.getCount() == 2, "Three measures to a loaf, eight loaves at a time, all in one go: " + flour.getCount());
         use(helper, player, ItemStack.EMPTY, POS);
         helper.assertTrue(count(player, Items.BREAD) == 0, "Unbaked");
         use(helper, player, wood, POS);
@@ -178,10 +178,12 @@ public class LifeGameTests {
         use(helper, player, ItemStack.EMPTY, POS);
         helper.assertTrue(count(player, Items.BREAD) == 8 && count(player, LifeModule.WOOD_ASH.get()) == 1, "Eight loaves and the ash");
         helper.assertBlockProperty(POS, LifeBlocks.BrickOvenBlock.LOAVES, 0);
-        // Breaking a loaded oven gives the flour back.
+        // Two measures make no loaf; breaking a loaded oven gives the flour back.
         use(helper, player, flour, POS);
+        helper.assertBlockProperty(POS, LifeBlocks.BrickOvenBlock.LOAVES, 0);
+        use(helper, player, new ItemStack(LifeModule.FLOUR.get(), 3), POS);
         player.gameMode.destroyBlock(helper.absolutePos(POS));
-        helper.assertItemEntityCountIs(LifeModule.FLOUR.get(), POS, 2, 1);
+        helper.assertItemEntityCountIs(LifeModule.FLOUR.get(), POS, 2, 3);
         helper.succeed();
     }
 
