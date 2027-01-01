@@ -125,7 +125,8 @@ public final class SmithJob extends Profession {
     private static Predicate<ItemStack> stockFor(SettlerEntity worker, ServerLevel level, Forging.Product product, ItemStack pile) {
         Predicate<ItemStack> any = stack -> {
             ItemStack bar = asStock(stack);
-            return isStockOf(bar, product) && Workpieces.state(bar).isZero() && Workpieces.stock(bar).bars() == 1;
+            return isStockOf(bar, product) && Workpieces.state(bar).isZero() && Workpieces.stock(bar).bars() == 1
+                    && com.trtr.ironworks.Castings.flaw(bar).shrink() == 0; // the head of an ingot he leaves for the furnace
         };
         Predicate<ItemStack> steel = any.and(SmithJob::steel);
         Predicate<ItemStack> iron = any.and(stack -> !steel(stack));

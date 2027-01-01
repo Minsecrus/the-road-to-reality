@@ -123,20 +123,30 @@ public final class Assembly {
         return worst;
     }
 
-    /** 最糟的那只缸里空洞占百分之几；缸都实在、已经裂了的不算，返回 0。 */
-    public static double cylinderVoids(List<ItemStack> parts) {
-        return parts.stream().filter(part -> Parts.feature(part) == Feature.CYLINDER).map(com.trtr.ironworks.Castings::flaw)
+    /** 受汽压的，和受扭、受弯的。 */
+    public static final java.util.Set<Feature> PRESSED = java.util.EnumSet.of(Feature.CYLINDER), LOADED = java.util.EnumSet.of(Feature.GEAR, Feature.FRAME, Feature.JOURNAL);
+
+    /** 这几样零件里最糟的那件空洞占百分之几；都实在、已经裂了的不算，返回 0。 */
+    public static double voids(List<ItemStack> parts, java.util.Set<Feature> which) {
+        return parts.stream().filter(part -> which.contains(Parts.feature(part))).map(com.trtr.ironworks.Castings::flaw)
                 .filter(flaw -> !flaw.broken()).mapToDouble(com.trtr.process.Flaw::voids).max().orElse(0);
     }
 
-    /** 缸上的裂纹又长了 percent；返回这些缸里有没有刚刚裂通的。 */
-    public static boolean crack(BlockEntity machine, int percent) {
+    /** 这几样零件里已经断了的那件；没有返回 null。 */
+    @Nullable
+    public static Feature broken(List<ItemStack> parts, java.util.Set<Feature> which) {
+        for (ItemStack part : parts) if (which.contains(Parts.feature(part)) && com.trtr.ironworks.Castings.flaw(part).broken()) return Parts.feature(part);
+        return null;
+    }
+
+    /** 最糟的那件上的裂纹又长了 percent；返回有没有刚刚裂通的。 */
+    public static boolean crack(BlockEntity machine, java.util.Set<Feature> which, int percent) {
         List<ItemStack> parts = new ArrayList<>(parts(machine));
-        double worst = cylinderVoids(parts);
+        double worst = voids(parts, which);
         boolean split = false;
         for (ItemStack part : parts) {
             com.trtr.process.Flaw flaw = com.trtr.ironworks.Castings.flaw(part);
-            if (Parts.feature(part) != Feature.CYLINDER || flaw.broken() || flaw.voids() < worst) continue;
+            if (!which.contains(Parts.feature(part)) || flaw.broken() || flaw.voids() < worst) continue;
             com.trtr.process.Flaw now = flaw.cracked(flaw.crack() + percent);
             com.trtr.ironworks.Castings.with(part, now);
             split |= now.broken();

@@ -51,7 +51,8 @@ public final class FluidModule {
         for (VesselKind kind : VesselKind.values()) {
             DeferredBlock<VesselBlock> block = TRTRBlocks.BLOCKS.register(kind.id(), () -> kind == VesselKind.RETORT
                     ? new RetortBlock(properties(kind.material())) : kind == VesselKind.FILTER_RACK
-                    ? new FilterRackBlock(properties(kind.material())) : new VesselBlock(kind, properties(kind.material())));
+                    ? new FilterRackBlock(properties(kind.material())) : kind == VesselKind.ENAMELLED_TANK
+                    ? new EnamelledTankBlock(kind, properties(kind.material())) : new VesselBlock(kind, properties(kind.material())));
             VESSELS.put(kind, block);
             if (kind == VesselKind.EARTHEN_JAR || kind == VesselKind.CAST_IRON_POT) {
                 continue; // placed from, and broken back into, the bronze module's jar / the ironworks casting

@@ -14,7 +14,9 @@ public final class Freshness {
     public enum Kind {
         FRESH(3), COOKED(5), DRIED(30), SMOKED(60), SALTED(120),
         /** 陶罐封存（油封）。 */
-        POTTED(200);
+        POTTED(200),
+        /** 封在釉面开了片的缸里：油和空气从裂缝里走，只比盐腌的差一截。 */
+        POTTED_LEAKY(60);
 
         private final int shelfLifeDays;
 
