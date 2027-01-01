@@ -1,5 +1,6 @@
 package com.trtr.scene;
 
+import com.trtr.crafting.KnappingMenu;
 import com.trtr.haulage.PackContainer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -104,9 +105,9 @@ public abstract class SceneMenu extends AbstractContainerMenu {
 
     /** 从机器上取下来的东西：先进随身，装不下进背上的包，再不行掉在脚边。 */
     protected static void give(ServerPlayer player, ItemStack stack) {
-        if (stack.isEmpty() || player.getInventory().add(stack)) return;
-        if (player.containerMenu instanceof SceneMenu menu) menu.moveItemStackTo(stack, CARRIED, menu.slots.size(), false);
-        if (!stack.isEmpty()) player.drop(stack, false);
+        boolean here = !player.hasDisconnected() && player.containerMenu instanceof SceneMenu;
+        if (here && !player.getInventory().add(stack)) ((SceneMenu) player.containerMenu).moveItemStackTo(stack, CARRIED, player.containerMenu.slots.size(), false);
+        if (!stack.isEmpty()) KnappingMenu.give(player, stack);
     }
 
     /** 随身、快捷栏和背包里有没有这样东西。 */

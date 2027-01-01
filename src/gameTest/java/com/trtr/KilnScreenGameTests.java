@@ -49,10 +49,10 @@ public class KilnScreenGameTests {
         menu.broadcastChanges();
     }
 
-    private static KilnState charcoalUnder(int chimney, ItemStack ware) {
+    private static KilnState charcoalUnder(int chimney, double air, ItemStack ware) {
         FurnaceModel furnace = new FurnaceModel();
         furnace.setFuel(FurnaceFuel.CHARCOAL, 4);
-        return new KilnState(furnace, chimney, 1, KilnScene.NO_DAMPER,
+        return new KilnState(furnace, chimney, air, KilnScene.NO_DAMPER,
                 List.of(ware, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), new int[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
     }
 
@@ -142,11 +142,11 @@ public class KilnScreenGameTests {
         touch(player, 1, 0, 0);
         helper.assertTrue(player.getInventory().countItem(Items.BRICK) == whole + 1 && kiln.isEmpty(), "Cool when the trial said, and the last brick is whole");
 
-        // Ore goes by its own rules: molybdenite is roasted at a dull red, and what it turns into boils away near 1400 K.
+        // Ore goes by its own rules: molybdenite is roasted at a dull red, and what it turns into boils away above 1400 K.
         ItemStack ore = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Mixture.of(Heat.AMBIENT_K, RareMetals.MOLYBDENITE, 3).plus(TRTRSubstances.SILICA, 5));
         helper.assertTrue(!KilnRecipes.finished(ore) && KilnRecipes.finished(KilnRecipes.result(ore, 1000)), "Raw ore is not finished, roasted ore is");
-        helper.assertTrue(charcoalUnder(0, ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.READY
-                && charcoalUnder(3, ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.TOO_HOT, "Four pieces of charcoal roast it, but not with a tall chimney");
+        helper.assertTrue(charcoalUnder(0, 1, ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.READY
+                && charcoalUnder(3, DamperBlock.air(DamperBlock.WIDE_OPEN), ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.TOO_HOT, "Four pieces of charcoal roast it, but not up a tall chimney with the damper wide open");
         player.getServer().getPlayerList().remove(player);
         helper.succeed();
     }

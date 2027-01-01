@@ -16,6 +16,8 @@ lang({'screen.trtr.kiln.' + key: value for key, value in {
     'fire.add': ('火膛 · 添%s', 'Firebox · add %s'),
     'fire.light': ('火膛 · 点火', 'Firebox · light it'),
 
+    'fire.torch': ('拿着火把点这里就着，火把不会用掉', 'Touch it with a torch to light it; the torch is not used up'),
+
     'ash': ('灰堆', 'Ash heap'),
     'ash.ready': ('能掏出 %s 份草木灰', '%s wood ash to rake out'),
     'ash.short': ('还不够一份。%s 份木柴攒一份', 'Not enough for one yet: it takes %s pieces of firewood'),

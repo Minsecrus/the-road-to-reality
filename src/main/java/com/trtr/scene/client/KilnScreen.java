@@ -220,7 +220,8 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         }
         boolean full = state.furnace().fuelCount() >= SmallFurnaceBlockEntity.FUEL_CAPACITY;
         parts.add(new Part(KilnMenu.FIRE, 110, 104, 78, 38, lit ? say("fire.stoke") : plan.missing() > 0 ? say("fire.add", TrialWords.fuel(plan.fuel()))
-                : state.fuelled() ? say("fire.light") : say("fire")).noting(note(state, trial))
+                : state.fuelled() ? say("fire.light") : say("fire"))
+                .noting(lit || !state.fuelled() ? new Component[] {note(state, trial)} : new Component[] {note(state, trial), say("fire.torch")})
                 .taking(stack -> SmallFurnaceBlockEntity.smallFuelOf(stack) != null ? !full : FirewoodStackBlock.isTorch(stack) && !lit && state.fuelled()));
         int ash = (int) state.ash();
         parts.add(new Part(KilnMenu.ASH, 189, 114, 27, 28, say("ash")).noting(ash > 0 ? say("ash.ready", ash) : say("ash.short", SmallFurnaceBlockEntity.FIREWOOD_PER_ASH)));
