@@ -13,7 +13,7 @@ public final class LeadSilverReactions {
     /** 2PbO + C → 2Pb + CO2。 */
     public static final Reaction LITHARGE_REDUCTION = Reaction.of("litharge_reduction")
             .reactant(LITHARGE, 2).reactant(TRTRSubstances.CARBON, 1)
-            .product(LEAD, 2).product(TRTRSubstances.CARBON_DIOXIDE, 1).condition(above(900)).build();
+            .product(LEAD, 2).product(TRTRSubstances.CARBON_DIOXIDE, 1).condition(above(870)).build();
 
     /** PbS + 2PbO → 3Pb + SO2（半焙烧后自还原）。 */
     public static final Reaction ROAST_REACTION_LEAD = Reaction.of("roast_reaction_lead")

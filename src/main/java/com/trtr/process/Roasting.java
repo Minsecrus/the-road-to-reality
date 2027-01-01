@@ -30,7 +30,7 @@ public final class Roasting {
     public static final Reaction GALENA_ROASTING = Reaction.of("galena_roasting")
             .reactant(DressingSubstances.GALENA, 2).reactant(TRTRSubstances.OXYGEN, 3)
             .product(DressingSubstances.LITHARGE, 2).product(TRTRSubstances.SULFUR_DIOXIDE, 2)
-            .condition(new Reaction.Condition(900, 1100, null)).build();
+            .condition(new Reaction.Condition(870, 1100, null)).build(); // it catches at about 600 °C: a campfire will do
 
     /** 2ZnS + 3O2 → 2ZnO + 2SO2。 */
     public static final Reaction SPHALERITE_ROASTING = Reaction.of("sphalerite_roasting")

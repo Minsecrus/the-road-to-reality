@@ -6,6 +6,7 @@ import com.trtr.chem.Solution;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.GasReceiver;
+import com.trtr.heat.Fires;
 import com.trtr.process.Sintering;
 import com.trtr.process.SynGas;
 import net.minecraft.core.BlockPos;
@@ -108,7 +109,7 @@ public class ShiftConverterBlockEntity extends SynthesisBlockEntity
         if (!catalyst.isEmpty()) {
             SynthesisModule.setActivity(catalyst, shift.activity());
         }
-        temperature = SynGas.reactorStep(temperature, fireBelowK(), shift.heatKJ(), Atmosphere.ambientK(level, worldPosition));
+        temperature = SynGas.reactorStep(temperature, Fires.under(level, worldPosition), shift.heatKJ(), Atmosphere.ambientK(level, worldPosition));
         SynthesisModule.sinter(catalyst, temperature, Sintering.SHIFT_K);
         send(shift.gas());
     }

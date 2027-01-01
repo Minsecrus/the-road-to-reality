@@ -137,8 +137,14 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
         BoilerBlockEntity boiler = boiler();
         if (!stopped.equals("running") || boiler == null) return;
         double torque = lastResult().torque() * ratedSpeed() / engine().watts();
-        boiler.boiler().draw(engine(), EngineGoverning.steamFraction(governed(), throttle, ratio(), torque));
+        double admitted = EngineGoverning.steamFraction(governed(), throttle, ratio(), torque);
+        double steam = boiler.boiler().draw(engine(), admitted) * engine().steamWatts() * Math.min(1, admitted);
         boiler.setChanged();
+        // All the heat that did not become work leaves with the exhaust, or with the jet water of the condenser.
+        double spent = steam - output();
+        if (spent > 0 && level instanceof ServerLevel server) {
+            com.trtr.heat.WasteHeat.shed(server, worldPosition, spent, engine().condensateReturn() > 0 ? SteamRules.CONDENSATE_K : com.trtr.process.Solutions.BOILING_K);
+        }
         if (trip.step(ratio())) {
             setChanged();
         }

@@ -113,7 +113,7 @@ public final class EngineRules {
         if (moles <= 0) return 0;
         double oxygen = 0.5 * gas.amountOf(TRTRSubstances.CARBON_MONOXIDE) + 0.5 * gas.amountOf(TRTRSubstances.HYDROGEN)
                 + 2 * gas.amountOf(IronworksChemistry.METHANE);
-        return IronworksFuels.gasJoules(gas) / (moles + oxygen / 0.21);
+        return Combustion.joules(gas) / (moles + oxygen / 0.21);
     }
 
     // ---- 废气
@@ -130,7 +130,7 @@ public final class EngineRules {
     /** 这份油气烧过以后的废气（水汽不计）。 */
     public static Mixture exhaust(Cycle cycle, Mixture burnt) {
         double monoxide = monoxideShare(cycle);
-        if (cycle == Cycle.GAS) return IronworksFuels.burnGas(burnt, 1 - monoxide);
+        if (cycle == Cycle.GAS) return Combustion.burnGas(burnt, 1 - monoxide);
         double carbon = 0, sulfur = 0;
         for (var entry : burnt.asMap().entrySet()) {
             var atoms = entry.getKey().formula().atoms();
@@ -147,8 +147,8 @@ public final class EngineRules {
     public static final double BOIL_K = 373;
     /** 机油结焦、活塞胀死的机身温度，K。 */
     public static final double SEIZE_K = 450;
-    private static final double WATER_J_PER_MB_K = 4.18;
-    private static final double STEAM_J_PER_MB = 2257;
+    private static final double WATER_J_PER_MB_K = Solutions.SPECIFIC_HEAT;
+    private static final double STEAM_J_PER_MB = Solutions.VAPORISATION_J_PER_MB;
     /** 散热器按满负荷时水温 90 ℃ 配，留三成余量。 */
     private static final double RADIATOR_MARGIN = 1.3;
     private static final double RADIATOR_DROP_K = 70;
@@ -268,7 +268,7 @@ public final class EngineRules {
         }
 
         private double joules() {
-            return model.cycle == Cycle.GAS ? IronworksFuels.gasJoules(fuel) : Oils.joules(fuel);
+            return model.cycle == Cycle.GAS ? Combustion.joules(fuel) : Oils.joules(fuel);
         }
 
         /** 现在转不起来的原因；转得起来返回 null。 */
@@ -356,6 +356,11 @@ public final class EngineRules {
                 stop("seized");
             }
             return gas;
+        }
+
+        /** 缸套里的热被旁边的水箱接走了这么多。 */
+        public void cooledBy(double joules) {
+            kelvin -= joules / (model.heatCapacity + WATER_J_PER_MB_K * water);
         }
 
         private void cool(double heat, double ambientK) {

@@ -34,7 +34,6 @@ import net.minecraft.world.level.block.state.BlockState;
  * 没搅完就取，得到的是含碳较高的料。
  */
 public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
-    public static final int MAX_CHIMNEY = 12;
 
     private Mixture bath = Mixture.empty(Heat.AMBIENT_K);
     private double stirred;
@@ -58,7 +57,7 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
             if (cell.y() != top) continue;
             int count = 0;
             BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(cell.x(), top + 2, cell.z());
-            while (count < MAX_CHIMNEY && level.getBlockState(cursor).is(Atmosphere.CHIMNEY)) {
+            while (level.getBlockState(cursor).is(Atmosphere.CHIMNEY)) {
                 count++;
                 cursor.move(0, 1, 0);
             }
@@ -69,7 +68,7 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
 
     @Override
     protected FurnaceParams paramsFor(MasonryScan scan, FurnaceParams.Builder fromGeometry) {
-        return fromGeometry.stack(chimneyCells(level, scan), MAX_CHIMNEY)
+        return fromGeometry.stack(chimneyCells(level, scan))
                 .air(FurnaceParams.EXCESS_AIR_MOL, FurnaceParams.EXCESS_AIR_MOL).build();
     }
 
@@ -112,9 +111,14 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
     }
 
     @Override
+    protected com.trtr.chem.Mixture ware() {
+        return bath;
+    }
+
+    @Override
     protected void process() {
-        furnace.takeBurnt(com.trtr.process.IronworksFuels.COAL, Integer.MAX_VALUE);
-        furnace.takeBurnt(com.trtr.process.IronworksFuels.COKE, Integer.MAX_VALUE);
+        furnace.takeBurnt(com.trtr.process.FurnaceFuel.COAL, Integer.MAX_VALUE);
+        furnace.takeBurnt(com.trtr.process.FurnaceFuel.COKE, Integer.MAX_VALUE);
         if (level != null && !bath.isEmpty() && furnace.temperature() >= Steelmaking.PUDDLE_MIN_K
                 && level.getGameTime() <= stirUntil && progress() < 1) {
             stirred++;

@@ -48,23 +48,25 @@ public class AirGameTests {
         helper.assertTrue(failed.isEmpty(), "The biome is laid: " + failed);
     }
 
-    /** 一窑 64 件砖坯、两份木柴，烧到全熟，再等火灭；返回 {初温, 烧 10 秒的炉温, 烧成用的秒数}，逐秒与没有世界的试算核对。 */
+    /** 一窑 32 件砖坯、八份木柴，烧到全熟，再等火灭；返回 {初温, 烧 10 秒的炉温, 烧成用的秒数}，逐秒与没有世界的试算核对。 */
     private static double[] fire(GameTestHelper helper, KilnBlockEntity kiln, double air) {
-        ItemStack clay = new ItemStack(Items.CLAY_BALL, 64);
-        helper.assertTrue(kiln.insert(clay) == 64, "The kiln takes the batch");
+        ItemStack clay = new ItemStack(Items.CLAY_BALL, 32);
+        com.trtr.chem.Mixture load = com.trtr.component.HeatLoad.of(clay);
+        double start = kiln.temperature();
+        helper.assertTrue(kiln.insert(clay) == 32, "The kiln takes the batch");
         FurnaceModel forecast = new FurnaceModel();
         FurnaceParams params = FurnaceParams.potteryKiln(0).withAmbient(air);
-        double start = kiln.temperature();
         forecast.startAt(start);
-        for (int i = 0; i < 2; i++) {
+        forecast.setWare(load, air);
+        for (int i = 0; i < 8; i++) {
             helper.assertTrue(kiln.addFuel(FurnaceFuel.FIREWOOD), "Room for the wood");
             forecast.addFuel(FurnaceFuel.FIREWOOD, params);
         }
         helper.assertTrue(kiln.ignite() && forecast.ignite(), "It lights");
         double early = 0;
         int seconds = 0;
-        while (!kiln.getItem(3).is(Items.BRICK)) {
-            helper.assertTrue(++seconds <= 80, "Two pieces of wood fire the batch anywhere; at " + kiln.temperature() + " K");
+        while (!kiln.getItem(1).is(Items.BRICK)) {
+            helper.assertTrue(++seconds <= 400, "Eight pieces of wood fire the batch anywhere; at " + kiln.temperature() + " K");
             kiln.stepSecond();
             forecast.step(params, true);
             helper.assertTrue(Math.abs(kiln.temperature() - forecast.temperature()) < 1e-6, "The forecast holds: "
@@ -72,7 +74,7 @@ public class AirGameTests {
             if (seconds == 10) early = kiln.temperature();
         }
         while (kiln.isLit()) kiln.stepSecond();
-        for (int slot = 0; slot < 4; slot++) helper.assertTrue(kiln.takeOut().getCount() == 16, "Sixteen bricks to a shelf");
+        for (int slot = 0; slot < 2; slot++) helper.assertTrue(kiln.takeOut().getCount() == 16, "Sixteen bricks to a shelf");
         return new double[] {start, early, seconds};
     }
 

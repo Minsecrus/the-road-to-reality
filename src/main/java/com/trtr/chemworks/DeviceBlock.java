@@ -34,26 +34,6 @@ public class DeviceBlock extends Block implements EntityBlock {
     }
 
     public static final int STEP_TICKS = 20;
-    public static final double CAMPFIRE_K = 900;
-    public static final double FURNACE_K = 1100;
-
-    /** pos 正下方的火的温度；没有火返回 NaN（与 VesselBlockEntity.heatSourceK 同一约定）。 */
-    public static double heatBelowK(Level level, BlockPos pos) {
-        BlockPos below = pos.below();
-        net.minecraft.world.level.block.state.BlockState state = level.getBlockState(below);
-        if (level.getBlockEntity(below) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
-            return small.isLit() ? small.temperature() : Double.NaN;
-        }
-        if (state.is(net.minecraft.tags.BlockTags.FIRE) || state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) {
-            return CAMPFIRE_K;
-        }
-        if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)
-                && state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)) {
-            return state.is(net.minecraft.tags.BlockTags.CAMPFIRES) ? CAMPFIRE_K : FURNACE_K;
-        }
-        return Double.NaN;
-    }
-
     private final Supplier<? extends BlockEntityType<?>> type;
     private final VoxelShape shape;
 

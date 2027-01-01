@@ -4,12 +4,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
 /**
- * 能接受鼓风的设备。风箱（block.Bellows）不管是手压、脚踏还是轴带，都只认这个接口：风嘴前的方块实体实现它，就能被鼓风。
+ * 能接受鼓风的设备。风有多少只有一个说法：送进来多少 mol 空气、几度（docs/057）。手压、脚踏、轴带的风箱和活塞鼓风机
+ * 都只认这个接口：风嘴前的方块实体实现它，就能被鼓风。两台一起吹，风就加在一起。
  * 风口、通用炉窑模型的炉子（FurnaceBlockEntity，含坩埚炉、锻炉）、水煤气发生炉都实现它。
  */
 public interface BlastTarget {
-    /** 风箱压一次。风此刻送不进去（炉子没砌好）返回 false，风箱白压，不费力气。 */
-    boolean blast();
+    /**
+     * 送进来 mol 的空气；kelvin 是风温，NaN 是没预热过。风此刻送不进去（炉子没砌好）返回 false，白送，不费力气。
+     */
+    boolean blow(double mol, double kelvin);
+
+    /** 皮风箱压一个冲程。 */
+    default boolean blast() {
+        return blow(com.trtr.process.FurnaceModel.STROKE_MOL, Double.NaN);
+    }
 
     /** 有没有地方接风箱的风嘴。陶窑靠烟囱抽风，没有：风箱对着它等于没有炉子。 */
     default boolean takesBlast() {

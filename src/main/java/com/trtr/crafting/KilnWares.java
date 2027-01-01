@@ -4,6 +4,7 @@ import com.trtr.TRTRComponents;
 import com.trtr.component.Compositions;
 import com.trtr.knowledge.PyrometricConeItem;
 import com.trtr.lime.KilnHearthBlockEntity;
+import com.trtr.lime.LimeModule;
 import com.trtr.process.KilnRules;
 import com.trtr.process.WareFiring;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +16,8 @@ public final class KilnWares implements WareFiring.Wares<ItemStack> {
 
     @Override
     public ItemStack fired(ItemStack ware, double temperatureK, boolean smothered) {
-        return smothered ? KilnRecipes.smotheredResult(ware, temperatureK) : KilnRecipes.result(ware, temperatureK);
+        // Limestone is not wanted in the pottery kiln, and its air is its own: it only needs the heat.
+        return smothered && LimeModule.stoneOf(ware) == null ? KilnRecipes.smotheredResult(ware, temperatureK) : KilnHearthBlockEntity.result(ware, temperatureK);
     }
 
     @Override
@@ -28,7 +30,7 @@ public final class KilnWares implements WareFiring.Wares<ItemStack> {
     public boolean finished(ItemStack ware, boolean smothered) {
         if (ware.isEmpty() || ware.getItem() instanceof PyrometricConeItem) return true;
         if (!done(ware, smothered)) return false;
-        ItemStack hotter = KilnRecipes.result(ware, WareFiring.HOTTEST_K);
+        ItemStack hotter = KilnHearthBlockEntity.result(ware, WareFiring.HOTTEST_K);
         return hotter == null || ItemStack.isSameItem(ware, hotter);
     }
 
@@ -40,7 +42,7 @@ public final class KilnWares implements WareFiring.Wares<ItemStack> {
 
     /** 此刻这座窑里算不算烧成。闷着烧的窑里，等着还原的矿还不算。 */
     public static boolean done(ItemStack ware, boolean smothered) {
-        return KilnRecipes.finished(ware) && !(smothered && KilnRecipes.smotheredResult(ware, KilnRules.FINE_CLAY_SHOCK_K) != null);
+        return LimeModule.stoneOf(ware) == null && KilnRecipes.finished(ware) && !(smothered && KilnRecipes.smotheredResult(ware, KilnRules.FINE_CLAY_SHOCK_K) != null);
     }
 
     /** 分两步焙和一步焙到底的矿，成分差在小数的末尾，仍然是同一样东西。 */

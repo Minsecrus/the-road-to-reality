@@ -93,6 +93,7 @@ public class BellowsGameTests {
         click(helper, smith, FURNACE, Direction.NORTH, new ItemStack(Items.TORCH));
         helper.assertTrue(furnace.isLit() && !furnace.lidOpen(), "Charged, covered and lit");
         for (int second = 0; second < 165; second++) {
+            stoke.run();
             if (second >= 120 && second % 5 == 0) click(helper, smith, BELLOWS, Direction.UP, ItemStack.EMPTY);
             furnace.stepSecond();
         }
@@ -108,8 +109,8 @@ public class BellowsGameTests {
         helper.assertBlockProperty(BELLOWS, Bellows.FACING, Direction.NORTH);
         helper.assertBlockProperty(BELLOWS, Bellows.JOINED, true);
         helper.assertTrue(furnace.temperature() == heat && furnace.crucible().contents().totalMoles() == charge, "Furnace and charge are left alone");
-        stoke.run();
         for (int second = 0; second < 45; second++) {
+            stoke.run();
             if (second % 5 == 0) click(helper, smith, BELLOWS, Direction.UP, ItemStack.EMPTY);
             furnace.stepSecond();
         }

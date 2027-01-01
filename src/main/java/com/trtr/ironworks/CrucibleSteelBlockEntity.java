@@ -10,8 +10,8 @@ import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.lime.FurnaceStation;
 import com.trtr.multiblock.FurnaceBlockEntity;
+import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
-import com.trtr.process.IronworksFuels;
 import com.trtr.process.Steelmaking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -27,7 +27,6 @@ import net.minecraft.world.level.block.state.BlockState;
  * 装泡钢或熟铁，配生铁调碳，至多 3 锭当量；熔透一分钟后成分均匀、渣浮起撇掉，空手取出钢锭。
  */
 public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements FurnaceStation {
-    public static final int MAX_CHIMNEY = 8;
     public static final double CAPACITY_FE_MOL = Steelmaking.CRUCIBLE_INGOTS * Steelmaking.INGOT_FE_MOL;
 
     private Mixture charge = Mixture.empty(Heat.AMBIENT_K);
@@ -41,7 +40,7 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
         int count = 0;
         if (level == null) return 0;
         BlockPos.MutableBlockPos cursor = worldPosition.mutable().move(0, 1, 0);
-        while (count < MAX_CHIMNEY && level.getBlockState(cursor).is(Atmosphere.CHIMNEY)) {
+        while (level.getBlockState(cursor).is(Atmosphere.CHIMNEY)) {
             count++;
             cursor.move(0, 1, 0);
         }
@@ -50,7 +49,7 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
 
     @Override
     public FurnaceParams params() {
-        return FurnaceParams.builder().stack(chimney(), MAX_CHIMNEY).blast(true).build();
+        return FurnaceParams.builder().stack(chimney()).blast(true).build();
     }
 
     @Override
@@ -77,9 +76,14 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
     }
 
     @Override
+    protected com.trtr.chem.Mixture ware() {
+        return charge;
+    }
+
+    @Override
     protected void process() {
-        furnace.takeBurnt(IronworksFuels.COKE, Integer.MAX_VALUE);
-        furnace.takeBurnt(IronworksFuels.COAL, Integer.MAX_VALUE);
+        furnace.takeBurnt(FurnaceFuel.COKE, Integer.MAX_VALUE);
+        furnace.takeBurnt(FurnaceFuel.COAL, Integer.MAX_VALUE);
         if (!charge.isEmpty() && !melted() && furnace.temperature() >= Steelmaking.CRUCIBLE_MIN_K) {
             soak++;
         }

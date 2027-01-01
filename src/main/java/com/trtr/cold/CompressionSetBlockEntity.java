@@ -214,9 +214,8 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
             coil.accept(cold, lastDuty * coil.wantedWatts(cold) / wanted);
         }
         movedJoules += lastDuty;
-        if (condenserWater != null && level instanceof ServerLevel server) {
-            com.trtr.water.Waters.heat(server, condenserWater, lastDuty + lastDemand * ratio);
-        }
+        // What it took out of the cold side and what the shaft put in both leave by the condenser.
+        if (level instanceof ServerLevel server) com.trtr.heat.WasteHeat.shed(server, trace.condenser(), lastDuty + lastDemand * ratio, hot);
         // 进度树（页七"搬运热"）：一条真的闭合回路，真的在搬热。
         com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/cold_cycle");
         setChanged();

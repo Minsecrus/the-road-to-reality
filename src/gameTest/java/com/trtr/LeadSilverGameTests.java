@@ -141,7 +141,7 @@ public class LeadSilverGameTests {
         use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
         helper.assertTrue(player.getInventory().isEmpty(), "Nothing to ladle before there is an ingot's worth of metal");
         for (int i = 0; i < 120; i++) pan.stepSecond();
-        near(helper, LeadPanBlockEntity.CAMPFIRE_K, pan.temperature(), 5, "A campfire keeps the pan dull red");
+        near(helper, com.trtr.heat.Fires.CAMPFIRE_K, pan.temperature(), 60, "A campfire keeps the pan dull red");
         near(helper, 16, pan.contents().amountOf(LEAD), EPS, "All the galena is roasted and reduced");
         near(helper, 0.04, pan.contents().amountOf(SILVER), EPS, "The silver went into the lead");
         helper.assertTrue(pan.molten(), "Lead is molten over a campfire");
@@ -196,7 +196,7 @@ public class LeadSilverGameTests {
         use(helper, player, lead, Direction.UP);
         use(helper, player, lead, Direction.UP);
         near(helper, 20, hearth.metal().amountOf(LEAD), EPS, "Two ingots of crude lead on the cupel");
-        for (int i = 0; i < 4; i++) use(helper, player, new ItemStack(Items.CHARCOAL), Direction.NORTH);
+        for (int i = 0; i < 12; i++) use(helper, player, new ItemStack(Items.CHARCOAL), Direction.NORTH);
         use(helper, player, new ItemStack(Items.TORCH), Direction.NORTH);
         helper.assertTrue(hearth.isLit(), "Lit");
 

@@ -8,7 +8,6 @@ import com.trtr.block.FirewoodStackBlock;
 import com.trtr.block.entity.KilnBlockEntity;
 import com.trtr.block.entity.SmallFurnaceBlockEntity;
 import com.trtr.bronze.BronzeModule;
-import com.trtr.chem.Heat;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.crafting.KilnWares;
 import com.trtr.process.FurnaceFuel;
@@ -62,7 +61,7 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         KilnState state = menu.kiln();
         ItemStack candidate = candidate();
         FurnaceFuel offered = SmallFurnaceBlockEntity.smallFuelOf(candidate);
-        Planned wanted = new Planned(state, offered != null ? offered : state.fuel(), chimneyBlock(candidate) && state.chimney() < Heat.MAX_CHIMNEY ? 1 : 0);
+        Planned wanted = new Planned(state, offered != null ? offered : state.fuel(), chimneyBlock(candidate) ? 1 : 0);
         long now = Util.getMillis();
         if (trial == null || !samePlan(wanted) && now - plannedAt >= REPLAN_MILLIS) {
             trial = state.trial(firing, wanted.fuel, wanted.moreChimney);
@@ -109,7 +108,7 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         KilnScene.paint(canvas, new KilnScene.View(shownK, burning, bright || state.air() > 1, firewood, furnace.fuelCount() - firewood,
                 state.ash(), state.chimney(), state.air(), setting, shown, ghost, ghostSlot, state.shards(), plan.missing(),
                 plan.fuel() == FurnaceFuel.FIREWOOD, plan.needs(), idle && !state.fuelled() ? 0 : plan.outcome().peakK(),
-                state.chimney() < Heat.MAX_CHIMNEY && (planned.moreChimney > 0 || plan.state() == FurnaceTrial.State.TOO_COOL)), t);
+                state.chimney() < KilnBlockEntity.WORTH_BUILDING && (planned.moreChimney > 0 || plan.state() == FurnaceTrial.State.TOO_COOL)), t);
         // Shut in with no air, or too hot for this load: the handle shows that it is the thing to move.
         boolean wrongAir = plan.state() == FurnaceTrial.State.NO_AIR || plan.state() == FurnaceTrial.State.TOO_HOT;
         if (setting != KilnScene.NO_DAMPER && (gripping || hoveredPart() == KilnMenu.VENT || wrongAir)) KilnScene.damperArrows(canvas, setting);
@@ -232,7 +231,7 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         List<Component> about = new ArrayList<>(List.of(say("scale.now", glow)));
         if (plan.state() != FurnaceTrial.State.IDLE) about.add(note(state, trial));
         parts.add(new Part(KilnMenu.SCALE, 259, 5, 24, 138, say("scale", glow)).noting(about.toArray(Component[]::new)));
-        parts.add(new Part(KilnMenu.CHIMNEY, 12, 5, 42, 93, say("chimney", state.chimney())).noting(say("chimney.note", Heat.MAX_CHIMNEY)));
+        parts.add(new Part(KilnMenu.CHIMNEY, 12, 5, 42, 93, say("chimney", state.chimney())).noting(say("chimney.note")));
         return parts;
     }
 
@@ -262,7 +261,7 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         List<Component> ways = new ArrayList<>();
         if (plan.fuel() != FurnaceFuel.CHARCOAL) ways.add(say("try.charcoal"));
         if (state.damper() != KilnScene.NO_DAMPER && state.damper() < KilnScene.WIDE_OPEN) ways.add(say("try.open"));
-        if (state.chimney() < Heat.MAX_CHIMNEY) ways.add(say("try.chimney"));
+        if (state.chimney() < KilnBlockEntity.WORTH_BUILDING) ways.add(say("try.chimney"));
         if (state.damper() == KilnScene.NO_DAMPER && ways.isEmpty()) ways.add(say("try.damper"));
         return ways;
     }

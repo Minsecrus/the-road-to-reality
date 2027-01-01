@@ -60,7 +60,12 @@ public final class BronzeModule {
 | 热着取出来会裂的成品 | `WareFiring.Wares.shockK`，陶窑的写在 `crafting.KilnWares` |
 | 掺进陶泥防裂的料 | 物品标签 `trtr:clay_temper`（沙子、碎陶、碎燧石、熟料） |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
-| 难着火的燃料（无烟煤）；燃料在锅炉里的热值 | `FurnaceFuel.registerKindling(燃料, 炉膛温度)`、`IronworksFuels.registerJoules(燃料, 焦耳)`；煤的档次查 `process.CoalGrades` |
+| 难着火的燃料（无烟煤） | `FurnaceFuel.registerKindling(燃料, 炉膛温度)`；热值由成分算，炉窑和锅炉是同一份；煤的档次查 `process.CoalGrades` |
+| 架在火上的设备：下面有没有火、多热、取多少焦耳 | `heat.Fires.under(level, pos)` 返回 `process.Flame`（没有火是 null）；要升温的直接用 `Fires.warm(...)`，火给得出多少就热多少。不要自己看 `LIT` |
+| 会当火用的方块 | 继承 `FurnaceBlockEntity` 就有（`flame()`，架不了锅的返回 null）；别的在 `Fires.at` 里加一行 |
+| 自己烧燃料的设备放烟气 | 留一个 `heat.Flue`，每秒 `second(level, 出口, Combustion.flueGas(...))` |
+| 不要的热往哪里去；想接别人的余热 | `heat.WasteHeat.shed`（先给挨着的设备，再给天然水，余下进空气）、`offer`（只问设备）；接热的方块实体实现 `WasteHeat.Taker` |
+| 电热、余热送进炉子 | `FurnaceModel.heat(焦)`，要多少问 `wantedJoules(参数, K)`（[025](025-furnace-api.md)） |
 | 选矿设备收一种不按矿物粒度分选的料（洗煤） | `DressingMachineBlockEntity.registerSpecialFeed`（先于选矿自己的规则） |
 | 炉料的酸碱性 | `SlagChemistry.register(物质 id, 每 mol 碱度)` |
 | 新的炉壁材料、炉门、内膛里允许的方块 | 生成脚本里往方块标签 `trtr:refractory/tier_1..5`、`trtr:lining/acidic\|basic`、`trtr:mortar_bonded`、`trtr:furnace_opening`、`trtr:furnace_interior` 追加 |
@@ -93,7 +98,7 @@ public final class BronzeModule {
 | 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener` |
 | 井下空气：查含氧、瓦斯比例，取所在的井下空间 | `MineAtmosphere.oxygenAt / methaneAt / spaceAt`；明火加进方块标签 `trtr:open_flames`（大火另加 `open_flames/large`），放瓦斯的方块加进 `trtr:firedamp_source` |
 | 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
-| 风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blast()`）；`takesBlast()` 说有没有地方接风嘴，风箱的接缝和放置时的轮廓照它画；风送不进去时压的人看到 `status()`；像风口那样把风转给别的设备的，再用 `blownInto` 说出是哪台，配料单才录得下；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现 |
+| 风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blow(多少 mol 空气, 风温 K)`，皮风箱一个冲程是 `blast()`）；`takesBlast()` 说有没有地方接风嘴，风箱的接缝和放置时的轮廓照它画；风送不进去时压的人看到 `status()`；像风口那样把风转给别的设备的，再用 `blownInto` 说出是哪台，配料单才录得下；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现 |
 | 风箱的新压法；知道玩家压了一下（手压、脚踏都算） | 方块实现 `block.Bellows`，压一下都走 `Bellows.stroke`；事件 `Bellows.StrokeEvent`。工人守炉用 `Bellows.against / tend` |
 | 沉淀里某种物质够整份时刮出一件有名字的物品（煤焦油 → 煤沥青） | `VesselBlockEntity.registerSolidForm(物质, 物品, 每件 mol)` |
 | 整份沉淀是一种有名字的混合物时按件取出（赤泥） | `VesselBlockEntity.registerMixedForm(判断, 物品, 每件 mol, 标准成分)` |
@@ -159,7 +164,7 @@ public final class BronzeModule {
 | 有寿命的灯 | 方块实体实现 `electric.LampBlock.Worn`，烧断后电工会换 |
 | 新的电路元件 | 物品带 `circuit.Part` 组件，电工台、机器、图纸都认；屏极散热按 `Parts.ratedWatts` |
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
-| 锅炉能烧的新气体（油田气、烯烃、油雾） | `IronworksFuels.registerGasFuel(物质, J/mol)`：碳硫按化学式变 CO₂、SO₂ |
+| 能烧的新物质（油田气、烯烃、油雾） | `Combustion.register(物质, J/mol)`：碳硫按化学式变 CO₂、SO₂ |
 | 接轴的机器、动力源；额定转速、阻力矩、惯量 | 继承 `power.MechanicalBlockEntity`，怎么写见 [026](026-network-api.md#机械结算)；常数在 `process.Shafting` |
 | 新皮带拉得动多少 | `PulleyBlockEntity.registerBelt(物品 id, N)`，物品另加标签 `trtr:drive_belts` |
 | 给传动件注润滑油（摩擦减半一段时间） | `MechanicalBlockEntity.oil(到哪一刻)` / `oiled()`（石油模块的油壶在用） |

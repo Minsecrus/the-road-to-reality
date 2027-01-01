@@ -102,8 +102,8 @@ public final class WaterScale {
 
     // —— 冷热 ——
 
-    /** 水的汽化热，J/mB。 */
-    public static final double LATENT_J_PER_MB = 2257;
+    /** 水的汽化热，J/mB：由物质表里水的摩尔汽化热折过来，锅炉、蒸锅、甑、水套和池塘都用它。 */
+    public static final double LATENT_J_PER_MB = com.trtr.chem.TRTRSubstances.WATER.vaporisationJoules() / com.trtr.chem.Solution.WATER_MOLAR_MASS;
 
     /** milliBuckets 的水收下 joules 以后升高几度。 */
     public static double warming(double joules, double milliBuckets) {

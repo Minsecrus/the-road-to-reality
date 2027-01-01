@@ -9,7 +9,6 @@ import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.HouseholdRules;
 import com.trtr.process.HouseholdRules.Need;
-import com.trtr.process.IronworksFuels;
 import com.trtr.process.TownLedger.Use;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,16 +70,16 @@ public final class Uses {
 
     /** 一兆焦的火值多少：按木柴。 */
     private static double perMegajoule(int civ) {
-        return Prices.base(new ItemStack(TRTRItems.FIREWOOD.get()), civ) / (IronworksFuels.FIREWOOD_JOULES / 1e6);
+        return Prices.base(new ItemStack(TRTRItems.FIREWOOD.get()), civ) / (FurnaceFuel.FIREWOOD.joules() / 1e6);
     }
 
     /** 一件东西烧出多少兆焦；不是拿来烧的返回 0。 */
     private static double megajoules(ItemStack stack) {
         if (stack.is(ItemTags.LOGS_THAT_BURN)) {
-            return com.trtr.interaction.SurvivalInteractions.FIREWOOD_PER_LOG * IronworksFuels.FIREWOOD_JOULES / 1e6;
+            return com.trtr.interaction.SurvivalInteractions.FIREWOOD_PER_LOG * FurnaceFuel.FIREWOOD.joules() / 1e6;
         }
         FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(stack);
-        return fuel == null ? 0 : IronworksFuels.joules(fuel) / 1e6;
+        return fuel == null ? 0 : fuel.joules() / 1e6;
     }
 
     /** 顶几份口粮：熟食按饱食度，粮食按磨面蒸馍。吃了会害人的不算吃的。 */

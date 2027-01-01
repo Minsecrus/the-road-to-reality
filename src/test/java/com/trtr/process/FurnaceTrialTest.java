@@ -139,8 +139,8 @@ class FurnaceTrialTest {
         assertEquals(State.BEYOND, plan(hearth(293, 0, 0), kiln(0, 1), FurnaceFuel.CHARCOAL, "refractory").state());
         assertEquals(State.IDLE, plan(hearth(293, 0, 0), kiln(0, 1), FurnaceFuel.FIREWOOD, null, "brick").state());
 
-        // Sulphide ore is roasted by the air: with the damper shut there is none, however hot the kiln.
-        assertEquals(State.NO_AIR, plan(hearth(293, 0, 4), kiln(0, 0.35), FurnaceFuel.CHARCOAL, Ores.chalcocite()).state());
+        // Sulphide ore is roasted by the air: with the damper shut on a hot kiln there is none.
+        assertEquals(State.NO_AIR, plan(hearth(1150, 0, 4), kiln(0, 0.35), FurnaceFuel.CHARCOAL, Ores.chalcocite()).state());
         // Galena loses its sulphur between 900 and 1100 K only: a charcoal fire rushes past that, a damped wood fire stays in it.
         Mixture galena = Mixture.of(293, DressingSubstances.GALENA, 4);
         assertEquals(State.TOO_HOT, plan(hearth(293, 0, 2), kiln(0, 1), FurnaceFuel.CHARCOAL, galena).state());
@@ -157,11 +157,11 @@ class FurnaceTrialTest {
         FurnaceParams shaft = FurnaceParams.masonry(new MasonryScan(MasonryScan.Failure.NONE, null, origin, 5, 5, 1, 1, 1, List.of(), 0, 1, 21, 22, 1500,
                 Cell.Lining.NEUTRAL, true, false, origin, origin, List.of(), List.of())).build();
         assertEquals(State.TOO_COOL, plan(hearth(293, 0, 0), shaft, CoalGrades.ANTHRACITE, "stone").state(), "Nothing to kindle the coal with");
-        FurnaceTrial.Plan plan = plan(hearth(293, 3, 0), shaft, CoalGrades.ANTHRACITE, "stone", "refractory");
+        FurnaceTrial.Plan plan = plan(hearth(293, 3, 0), shaft, CoalGrades.ANTHRACITE, "stone", "blank");
         assertEquals(State.SHORT, plan.state());
         FurnaceModel real = hearth(293, 3, 0);
         real.setFuel(CoalGrades.ANTHRACITE, plan.missing());
-        assertEquals(plan.outcome().firedAfter(), fire(real, shaft, plan.outcome().firedAfter() + 1, "stone", "refractory"));
+        assertEquals(plan.outcome().firedAfter(), fire(real, shaft, plan.outcome().firedAfter() + 1, "stone", "blank"));
     }
 
     /** 同一份试算，换成料化在炉膛里的坩埚炉：不鼓风化不开铜，一直压着风箱就行。 */

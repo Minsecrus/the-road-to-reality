@@ -112,11 +112,16 @@ public final class Deacon {
         return new Pass(reach >= 1 ? over.out() : over.out().plusAll(feed.scaled(1 - reach)), over.convertedHcl());
     }
 
-    /** 床层一秒后的温度：向（火温 − 200 K）或环境温度靠近 5%，再加上反应热。sourceK 为 NaN 表示下面没有火。 */
-    public static double bedTemperature(double temperatureK, double sourceK, double convertedHcl, double ambientK) {
-        double target = Double.isNaN(sourceK) ? ambientK : Math.max(ambientK, sourceK - FIRE_OFFSET_K);
+    /**
+     * 床层一秒后的温度：向（火温 − {@link #FIRE_OFFSET_K}）或环境温度靠近 5%，再加上反应热。升温的热从下面那团火里取，火给不出就热得慢；
+     * fire 为 null 表示下面没有火。
+     */
+    public static double bedTemperature(double temperatureK, Flame fire, double convertedHcl, double ambientK) {
         double heat = convertedHcl / 4 * -REACTION_ENTHALPY_KJ;
-        return temperatureK + (target - temperatureK) * BED_APPROACH_PER_SECOND + heat / BED_HEAT_CAPACITY_KJ;
+        double target = fire == null ? ambientK : Math.max(ambientK, fire.kelvin() - FIRE_OFFSET_K);
+        double next = temperatureK + (target - temperatureK) * BED_APPROACH_PER_SECOND;
+        if (next > temperatureK && fire != null) next = fire.warm(temperatureK, next, BED_HEAT_CAPACITY_KJ * 1000, ambientK);
+        return next + heat / BED_HEAT_CAPACITY_KJ;
     }
 
     /** 一秒后床里还剩的氯化铜。 */

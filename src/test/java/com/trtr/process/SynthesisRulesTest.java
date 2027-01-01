@@ -42,11 +42,11 @@ class SynthesisRulesTest {
 
     @Test
     void producerAndShiftConverterConserveAtoms() {
-        Mixture air = mix(OXYGEN, SynGas.AIR_MOL * SynGas.OXYGEN_IN_AIR, NITROGEN, SynGas.AIR_MOL * (1 - SynGas.OXYGEN_IN_AIR));
+        Mixture air = mix(OXYGEN, 10 * SynGas.OXYGEN_IN_AIR, NITROGEN, 10 * (1 - SynGas.OXYGEN_IN_AIR));
         for (double carbon : new double[] {0.5, 100}) {
             Mixture charge = mix(CARBON, carbon, SULFUR, 1, WATER, 1.5);
             for (double kelvin : new double[] {293, 800, 1300}) {
-                Atoms.assertConserved(Atoms.of(charge, air), bed(SynGas.blow(carbon, 1, 1.5, kelvin, 293)), "blow at " + kelvin);
+                Atoms.assertConserved(Atoms.of(charge, air), bed(SynGas.blow(carbon, 1, 1.5, kelvin, 10, 293)), "blow at " + kelvin);
                 Atoms.assertConserved(Atoms.of(charge), bed(SynGas.steam(carbon, 1, 1.5, kelvin, 293)), "steam at " + kelvin);
             }
         }

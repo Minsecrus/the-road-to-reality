@@ -58,6 +58,30 @@ public record Substance(String id, Formula formula, double meltK, double boilK, 
         return phase != Phase.GAS ? sum : count == 1 ? 20.8 : count == 2 ? 29.1 : 37.4;
     }
 
+    /**
+     * 熔化热，J/mol。水、硅石、铜、铁列实测值，其余按经验律：无机物每个原子的熔化熵约 9.5 J/(mol·K)（理查兹律，
+     * 铝算得 8.9 kJ，实测 10.7；食盐 20 对 28），有机物一个分子约 56.5（瓦尔登律）。没有熔点的返回 0。
+     */
+    public double fusionJoules() {
+        if (Double.isNaN(meltK)) return 0;
+        return switch (id) {
+            case "water" -> 6_010;
+            case "silica" -> 9_600;
+            case "copper" -> 13_260;
+            case "iron" -> 13_810;
+            default -> {
+                var atoms = formula.atoms();
+                boolean organic = atoms.containsKey(Element.C) && atoms.containsKey(Element.H);
+                yield meltK * (organic ? 56.5 : 9.5 * atoms.values().stream().mapToInt(Integer::intValue).sum());
+            }
+        };
+    }
+
+    /** 沸点上的汽化热，J/mol。水 40.7 kJ（实测），其余按特鲁顿律，汽化熵 88 J/(mol·K)。没有沸点的返回 0。 */
+    public double vaporisationJoules() {
+        return id.equals("water") ? 40_660 : Double.isNaN(boilK) ? 0 : 88 * boilK;
+    }
+
     @Override
     public boolean equals(Object other) {
         return other instanceof Substance substance && substance.id.equals(id);

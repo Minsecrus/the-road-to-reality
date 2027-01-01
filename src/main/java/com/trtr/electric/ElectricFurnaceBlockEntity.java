@@ -188,6 +188,18 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return 1;
     }
 
+    /** 电炉给的热按设定温度算了电，炉顶不再另给。 */
+    @Override
+    public com.trtr.process.Flame flame() {
+        return null;
+    }
+
+    /** 电停着，它也停着。 */
+    @Override
+    protected boolean burnsAlone() {
+        return false;
+    }
+
     @Override
     public FurnaceParams params() {
         double target = ElectricHeat.reachableK(fullK(), powered() ? powerRatio : 0);
