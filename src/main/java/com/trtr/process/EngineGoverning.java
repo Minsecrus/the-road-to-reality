@@ -7,7 +7,8 @@ import com.trtr.process.SteamRules.Engine;
  * 蒸汽机的调速和锅炉的自动给水（docs/014 蒸汽）。纯数值。
  *
  * <pre>
- * 没有调速器   汽门开度是手定的（100%、75%、50%、25%）：
+ * 停汽阀       进汽管上的一只手轮，装没装调速器都有：拧死了一点汽也不进，机器转停
+ * 没有调速器   汽门开度是手定的（100%、75%、50%、25%、关死）：
  *              停着时顶得出额定扭矩的两倍，越快汽越跟不上，两倍转速时没劲；开度小就按开度打折
  *              耗汽 = 满负荷耗汽 × 开度，不管带多少负载；负荷不到开度的 3/4，轴就转过 125%
  *              连续超速 60 秒，脱扣停车，要人去复位
@@ -28,7 +29,7 @@ public final class EngineGoverning {
     public static final double DRAGGING = 0.1;
     /** 蒸汽机停着时汽缸里是满压的汽，顶得出额定扭矩的两倍。 */
     public static final double STEAM_STALL = 2;
-    public static final double[] THROTTLES = {1.0, 0.75, 0.5, 0.25};
+    public static final double[] THROTTLES = {1.0, 0.75, 0.5, 0.25, 0};
 
     public static final double FEED_ON_FRACTION = 0.5;
     public static final double FEED_OFF_FRACTION = 0.9;

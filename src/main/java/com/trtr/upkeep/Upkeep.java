@@ -16,7 +16,6 @@ import com.trtr.haulage.Brakes;
 import com.trtr.haulage.HaulageModule;
 import com.trtr.haulage.Locomotive;
 import com.trtr.ironworks.IronworksModule;
-import com.trtr.power.ClutchBlock;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.EngineRules;
 import com.trtr.settler.Hands;
@@ -29,9 +28,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -97,40 +94,6 @@ public final class Upkeep {
         return faults;
     }
 
-    // ---- 停机
-
-    /**
-     * 停这台机器该扳哪根拉杆：和它在同一根轴上、还合着的离合器，旁边两格内的那根。tried 是试过不管用的。没有返回 null。
-     */
-    @Nullable
-    static BlockPos lever(ServerLevel level, MechanicalBlockEntity machine, long[] tried) {
-        var line = machine.networkComponent();
-        if (line == null) return null;
-        for (BlockPos pos : line.nodes()) {
-            if (!level.isLoaded(pos) || !(level.getBlockState(pos).getBlock() instanceof ClutchBlock) || level.getBlockState(pos).getValue(ClutchBlock.POWERED)) continue;
-            for (BlockPos near : BlockPos.betweenClosed(pos.offset(-2, -2, -2), pos.offset(2, 2, 2))) {
-                long at = near.asLong();
-                if (level.getBlockState(near).getBlock() instanceof LeverBlock && java.util.Arrays.stream(tried).noneMatch(each -> each == at)) return near.immutable();
-            }
-        }
-        return null;
-    }
-
-    /** 扳一下，旁边的离合器脱开了就成；没脱开是扳错了，扳回去。 */
-    static boolean disengage(ServerLevel level, BlockPos lever) {
-        pull(level, lever);
-        for (BlockPos near : BlockPos.betweenClosed(lever.offset(-2, -2, -2), lever.offset(2, 2, 2))) {
-            BlockState state = level.getBlockState(near);
-            if (state.getBlock() instanceof ClutchBlock && state.getValue(ClutchBlock.POWERED)) return true;
-        }
-        pull(level, lever);
-        return false;
-    }
-
-    static void pull(ServerLevel level, BlockPos lever) {
-        if (level.getBlockState(lever).getBlock() instanceof LeverBlock block) block.pull(level.getBlockState(lever), level, lever, null);
-    }
-
     // ---- 已经会修的
 
     private static Component sign(String key) {
@@ -148,8 +111,9 @@ public final class Upkeep {
         }
         boolean broken = machine.bearingStuck();
         if (!broken && !feel.equals("knocking") && !machine.bearing().smoking()) return null;
-        int count = Math.max(1, Assembly.parts(machine).stream().filter(part -> Parts.feature(part) == Parts.Feature.SEAT).mapToInt(ItemStack::getCount).sum());
-        Predicate<ItemStack> shell = stack -> Parts.feature(stack) == Parts.Feature.SEAT;
+        int count = Assembly.bushings(Assembly.parts(machine));
+        // One that would run no better than the worn one is no spare.
+        Predicate<ItemStack> shell = stack -> FitModule.betters(machine, stack);
         return new Fault(pos, name, sign(broken ? "bearing.broken" : machine.bearing().smoking() ? "bearing.smoking" : "bearing.knocking"), broken ? 3 : 2,
                 shell, new ItemStack(IronworksModule.TURNED_BUSHING.get()), count, true, (world, worker) -> mend(worker, world, machine, shell));
     }

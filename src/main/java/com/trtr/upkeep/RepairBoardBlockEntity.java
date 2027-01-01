@@ -28,6 +28,8 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
     private static final int SHOWN = 4;
     /** 说好去修，这么久没修好就让给别人。 */
     private static final int TAKEN_TICKS = 2400;
+    /** 停不下来的，隔这么久再试一回。 */
+    private static final int AGAIN_TICKS = 1200;
 
     private List<Fault> faults = List.of();
     private List<Fault> lacking = List.of();
@@ -37,6 +39,7 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
     private int seen = -1;
     private record Taken(UUID who, long until) {}
     private final Map<BlockPos, Taken> taken = new HashMap<>();
+    private final Map<BlockPos, Long> unstoppable = new HashMap<>();
 
     public RepairBoardBlockEntity(BlockPos pos, BlockState state) {
         super(UpkeepModule.BOARD_ENTITY.get(), pos, state);
@@ -59,10 +62,17 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
     /** 这处毛病归 worker 修：没人认，或者本来就是他认的。 */
     boolean take(Fault fault, SettlerEntity worker) {
         long now = level.getGameTime();
+        if (unstoppable.getOrDefault(fault.at(), 0L) > now) return false;
         Taken by = taken.get(fault.at());
         if (by != null && !by.who.equals(worker.getUUID()) && by.until > now) return false;
         taken.put(fault.at(), new Taken(worker.getUUID(), now + TAKEN_TICKS));
         return true;
+    }
+
+    /** 这台停不下来：没有离合器，动力也关不了。 */
+    void cannotStop(Fault fault) {
+        unstoppable.put(fault.at(), level.getGameTime() + AGAIN_TICKS);
+        taken.remove(fault.at());
     }
 
     /** 仓里没有备件的那几处：挂出来要。 */
@@ -81,13 +91,14 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
         faults = Upkeep.around(server, worldPosition);
         lacking = lacking.stream().filter(missing -> faults.stream().anyMatch(fault -> fault.at().equals(missing.at()))).toList();
         taken.keySet().removeIf(at -> faults.stream().noneMatch(fault -> fault.at().equals(at)));
+        unstoppable.keySet().removeIf(at -> faults.stream().noneMatch(fault -> fault.at().equals(at)));
         List<Component> now = new ArrayList<>();
         now.add(Component.translatable("upkeep.trtr.title", faults.size()));
         if (faults.isEmpty()) now.add(Component.translatable("upkeep.trtr.sound"));
         for (Fault fault : faults.stream().limit(SHOWN).toList()) {
             boolean missing = lacking.stream().anyMatch(each -> each.at().equals(fault.at()));
             now.add(missing ? Component.translatable("upkeep.trtr.fault_lacking", fault.machine(), fault.sign(), fault.sample().getHoverName(), fault.count())
-                    : Component.translatable("upkeep.trtr.fault", fault.machine(), fault.sign()));
+                    : Component.translatable(unstoppable.containsKey(fault.at()) ? "upkeep.trtr.fault_turning" : "upkeep.trtr.fault", fault.machine(), fault.sign()));
         }
         if (faults.size() > SHOWN) now.add(Component.translatable("upkeep.trtr.more", faults.size() - SHOWN));
         if (!now.equals(lines)) {

@@ -15,13 +15,17 @@ import java.util.List;
 import com.trtr.fit.Parts;
 import com.trtr.haulage.Brakes;
 import com.trtr.haulage.HaulageModule;
+import com.trtr.ironworks.BoilerBlockEntity;
 import com.trtr.ironworks.IronworksModule;
+import com.trtr.ironworks.SteamEngineBlockEntity;
 import com.trtr.power.ClutchBlock;
 import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.power.MechanicalNetwork;
 import com.trtr.power.PowerModule;
 import com.trtr.power.ShaftBlock;
 import com.trtr.process.Fits;
 import com.trtr.process.Size;
+import com.trtr.process.SteamRules;
 import com.trtr.settler.Mastery;
 import com.trtr.settler.Professions;
 import com.trtr.settler.Settlement;
@@ -58,25 +62,36 @@ public class UpkeepGameTests {
         floor(helper, Blocks.STONE);
         FakePlayer owner = player(helper, "fitter-owner");
         Settlement settlement = settlement(helper, owner);
-        ItemStack built = MatterGameTests.craft(level, 2, 2, List.of(Parts.sized(new ItemStack(IronworksModule.STEEL_SHAFT.get()), new Size(0, 32)), new ItemStack(IronworksModule.CUT_GEAR.get()),
-                new ItemStack(IronworksModule.BORED_CYLINDER.get()), Parts.sized(new ItemStack(IronworksModule.MACHINED_FRAME.get()), new Size(0, 32))));
-        BlockPos at = new BlockPos(5, 2, 6), clutchAt = at.east(), lever = clutchAt.south(), board = new BlockPos(3, 2, 7);
-        helper.setBlock(at, IronworksModule.HIGH_PRESSURE_ENGINE.get());
-        MechanicalBlockEntity engine = helper.getBlockEntity(at);
-        engine.applyComponentsFromItemStack(built);
+        // ---- a boiler, its engine, a clutch with a lever, and a second engine without steam for it to turn
+        BlockPos source = new BlockPos(2, 2, 6), flywheel = source.east(), clutchAt = flywheel.east(), at = clutchAt.east(), lever = clutchAt.south(), board = new BlockPos(3, 2, 7);
+        helper.setBlock(source.west(), IronworksModule.STEEL_BOILER.get());
+        BoilerBlockEntity boiler = helper.getBlockEntity(source.west());
+        for (BlockPos pos : new BlockPos[] {source, at}) {
+            helper.setBlock(pos, IronworksModule.HIGH_PRESSURE_ENGINE.get());
+            ((MechanicalBlockEntity) helper.getBlockEntity(pos)).applyComponentsFromItemStack(MatterGameTests.craft(level, 2, 2, List.of(
+                    Parts.sized(new ItemStack(IronworksModule.STEEL_SHAFT.get()), new Size(0, 32)), new ItemStack(IronworksModule.CUT_GEAR.get()),
+                    new ItemStack(IronworksModule.BORED_CYLINDER.get()), Parts.sized(new ItemStack(IronworksModule.MACHINED_FRAME.get()), new Size(0, 32)))));
+        }
+        helper.setBlock(flywheel, PowerModule.FLYWHEEL.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X));
         helper.setBlock(clutchAt, PowerModule.CLUTCH.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X));
         helper.setBlock(lever, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR));
-        engine.ensureJoined();
-        ((MechanicalBlockEntity) helper.getBlockEntity(clutchAt)).ensureJoined();
-        helper.assertTrue(engine.networkComponent() == ((MechanicalBlockEntity) helper.getBlockEntity(clutchAt)).networkComponent(), "Engine and clutch are on one shaft");
+        for (int x = source.getX(); x <= at.getX(); x++) ((MechanicalBlockEntity) helper.getBlockEntity(new BlockPos(x, 2, 6))).ensureJoined();
+        SteamEngineBlockEntity driving = helper.getBlockEntity(source), engine = helper.getBlockEntity(at);
+        driving.fitGovernor(); // or it would race when the clutch is out
+        Runnable second = () -> {
+            boiler.boiler().restore(3000, SteamRules.BoilerTier.STEEL.maxFireWatts() * 5, 1e8, 0, 0, false, true, true, 0);
+            MechanicalNetwork.settle(level, helper.absolutePos(source));
+            MechanicalNetwork.settle(level, helper.absolutePos(at));
+        };
+        for (int i = 0; i < 6; i++) second.run();
+        helper.assertTrue(engine.speed() > 1 && driving.stopped().equals("running"), "The second turns with the first: " + engine.speed() + driving.stopped());
         helper.setBlock(board, UpkeepModule.BOARD.get());
         RepairBoardBlockEntity notice = helper.getBlockEntity(board);
         helper.assertTrue(notice.look().isEmpty(), "Well fitted: nothing to mend");
 
         engine.refit(new Fits.Bearing(new Fits.Running(0.7 * Fits.WORN_OUT, 0), engine.bearing().journal(), 1, 293));
-        engine.spin(10, 0);
         helper.assertTrue(notice.look().size() == 1 && notice.lines().toString().contains("bearing.knocking"), "It knocks: " + notice.lines());
-        helper.assertTrue(com.trtr.settler.Mastery.has(level, owner.getUUID(), "fitter") || assign(helper, owner, settler(helper, settlement), board) != null, "The owner has never mended one");
+        helper.assertTrue(assign(helper, owner, settler(helper, settlement), board) != null, "The owner has never mended one");
         Mastery.grant(level, owner.getUUID(), "fitter");
         SettlerEntity fitter = settler(helper, settlement);
         helper.assertTrue(assign(helper, owner, fitter, board) == null && fitter.profession() == Professions.get("fitter"), "A fitter at the board");
@@ -92,15 +107,30 @@ public class UpkeepGameTests {
         stock(helper, new ItemStack(IronworksModule.TURNED_BUSHING.get(), 3), new ItemStack(com.trtr.forge.ToolKind.FILE.tool()));
         helper.assertTrue(fitter.workStep() && fitter.carried(stack -> stack.is(IronworksModule.TURNED_BUSHING.get())) == 1, "One is enough for one shaft");
         helper.assertTrue(fitter.workStep() && helper.getBlockState(clutchAt).getValue(ClutchBlock.POWERED), "He throws out the clutch: " + helper.getBlockState(clutchAt));
-        helper.assertTrue(!fitter.workStep(), "and waits for it to run down");
-        engine.spin(0, 0);
+        second.run();
+        helper.assertTrue(engine.speed() > 0 && !fitter.workStep() && driving.opening() == 1, "and waits for it to run down, leaving the other to turn: " + engine.speed());
+        for (int i = 0; i < 2000 && engine.speed() > 0; i++) second.run();
+        helper.assertTrue(engine.speed() == 0 && driving.speed() > 1, "One stands, the other turns: " + engine.speed() + " " + driving.speed() + driving.stopped());
         helper.assertTrue(fitter.workStep() && !engine.bearingFeel().equals("knocking"), "A new shell: " + engine.bearingFeel());
         // One turned by eye goes on tight: he files it to the shaft, and only then throws the clutch in.
         int steps = 0;
-        while (fitter.workStep() && steps++ < 40) {}
-        helper.assertTrue(!engine.bearingStuck() && !helper.getBlockState(clutchAt).getValue(ClutchBlock.POWERED), "It turns freely, and the clutch is in again: " + engine.bearingFeel() + " " + notice.lines());
+        while (fitter.workStep() && steps++ < 40) second.run();
+        helper.assertTrue(!engine.bearingStuck() && !helper.getBlockState(clutchAt).getValue(ClutchBlock.POWERED) && engine.speed() > 1,
+                "It turns freely, and the clutch is in again: " + engine.bearingFeel() + " " + notice.lines());
+
+        // ---- the one that drives: its steam is shut off, and turned on again
+        driving.refit(new Fits.Bearing(new Fits.Running(0.7 * Fits.WORN_OUT, 0), driving.bearing().journal(), 1, 293));
+        for (int i = 0; i < 4 && driving.opening() > 0; i++) fitter.workStep();
+        helper.assertTrue(driving.opening() == 0, "He shuts the stop valve");
+        CompoundTag saved = new CompoundTag();
+        fitter.addAdditionalSaveData(saved);
+        helper.assertTrue(saved.toString().contains("halted"), "and it is written down that he did: " + saved);
+        for (int i = 0; i < 2000 && driving.speed() > 0; i++) second.run();
+        helper.assertTrue(driving.speed() == 0, "Shut, even a governed engine stops: " + driving.speed());
+        for (steps = 0; fitter.workStep() && steps < 60; steps++) second.run();
+        helper.assertTrue(driving.opening() == 1 && driving.speed() > 1 && notice.look().isEmpty(), "Mended, and running again: " + driving.speed() + " " + notice.lines());
         int shells = stored(helper, stack -> Parts.feature(stack) == Parts.Feature.SEAT);
-        helper.assertTrue(notice.look().isEmpty() && shells == 2 && Store.held(level, helper.absolutePos(CHEST)).isEmpty(), "Mended; two left in the store, and nothing more is asked for: " + shells);
+        helper.assertTrue(shells == 1 && Store.held(level, helper.absolutePos(CHEST)).isEmpty(), "One left in the store, and nothing more is asked for: " + shells);
 
         // ---- a cart with its brake blocks worn through
         helper.setBlock(new BlockPos(7, 2, 2), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST));

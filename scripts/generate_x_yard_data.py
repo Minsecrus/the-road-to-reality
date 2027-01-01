@@ -173,5 +173,8 @@ lang({
     'sign.trtr.engine.worn': ('活塞漏气，没劲', 'the piston leaks'),
     'message.trtr.store.wanted': ('检修要：%s', 'wanted for repairs: %s'),
     'message.trtr.fitter_no_spare': ('%s 仓库里没有备件，缺什么写在检修牌上了', '%s has no spares; what is missing is on the repair board'),
+    'upkeep.trtr.fault_turning': ('%s：%s，停不下来：轴上要一只离合器，旁边立拉杆', '%s: %s, and it cannot be stopped: its shaft wants a clutch with a lever beside it'),
     'message.trtr.fitter_cannot_stop': ('%s 停不下要修的机器：给它的轴上装一只离合器，旁边立一根拉杆', '%s cannot stop the machine: put a clutch on its shaft with a lever beside it'),
+    'message.trtr.fitter_cannot_start': ('%s 修好了，可是发动机盘不着：看看油和水', '%s has mended it, but the engine will not start: look to its fuel and water'),
+    'message.trtr.steam_engine.shut': ('停汽阀关着，潜行空手右键打开', 'the stop valve is shut; sneak-use empty-handed to open it'),
 })

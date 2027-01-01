@@ -15,18 +15,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * 维修工（docs/021 职业表）：守着检修牌，听见响、看见冒烟就去修。先从仓库领备件，要停机的先扳开带着它的离合器（旁边得有拉杆），
- * 换完再合上。仓里没有的备件挂出来要（{@link com.trtr.settler.Stockroom}）：管家向行商买、车夫回程捎、照订单做它的机工接着做。
+ * 维修工（docs/021 职业表）：守着检修牌，听见响、看见冒烟就去修。先从仓库领备件，要停机的先停下来（{@link Halts}），换完再开回去。仓里没有的备件挂出来要（{@link com.trtr.settler.Stockroom}）：管家向行商买、车夫回程捎、照订单做它的机工接着做。
  * 停着半截的活不撂下，天黑了也装完再歇。
  */
 public final class FitterJob extends Profession {
-    /** 扳开着的拉杆。 */
-    private static final String LEVER = "lever";
-    /** 试过不管用的拉杆，这一处先不再扳。 */
-    private static final String TRIED = "tried";
-
     FitterJob() {
         super("fitter");
     }
@@ -48,11 +43,13 @@ public final class FitterJob extends Profession {
 
     @Override
     public boolean busy(SettlerEntity worker, ServerLevel level, BlockPos station) {
-        return worker.jobData().contains(LEVER);
+        return Halts.any(worker.jobData());
     }
 
-    private static boolean running(ServerLevel level, Fault fault) {
-        return level.getBlockEntity(fault.at()) instanceof MechanicalBlockEntity machine && machine.speed() > 0;
+    /** 修它之前得先停下来、此刻还转着的机器；不用停、已经停了的是 null。 */
+    @Nullable
+    private static MechanicalBlockEntity turning(ServerLevel level, Fault fault) {
+        return fault.stop() && level.getBlockEntity(fault.at()) instanceof MechanicalBlockEntity machine && machine.speed() > 0 ? machine : null;
     }
 
     @Override
@@ -70,32 +67,26 @@ public final class FitterJob extends Profession {
 
         for (Fault fault : ready) {
             if (!board.take(fault, worker)) continue;
-            boolean stop = fault.stop() && running(level, fault);
-            BlockPos lever = stop && !data.contains(LEVER) ? Upkeep.lever(level, (MechanicalBlockEntity) level.getBlockEntity(fault.at()), data.getLongArray(TRIED)) : null;
-            if (stop && lever == null && !data.contains(LEVER)) {
+            MechanicalBlockEntity turning = turning(level, fault);
+            BlockPos halt = turning != null && Halts.driven(turning) ? Halts.next(level, turning, data) : null;
+            if (turning != null && Halts.driven(turning) && halt == null) {
+                board.cannotStop(fault);
                 report(worker, level, "message.trtr.fitter_cannot_stop");
                 continue;
             }
             Need need = new Need(fault.part(), fault.count());
             if (!need.met(worker)) return fetch(worker, level, fault.part(), fault.count() - worker.carried(fault.part()));
-            if (lever != null) {
-                return new Task(lever, 20, () -> {
-                    if (Upkeep.disengage(level, lever)) data.putLong(LEVER, lever.asLong());
-                    else data.putLongArray(TRIED, java.util.stream.LongStream.concat(java.util.Arrays.stream(data.getLongArray(TRIED)), java.util.stream.LongStream.of(lever.asLong())).toArray());
-                });
-            }
-            if (stop) return null; // the clutch is out: he stands by until it has run down
+            if (halt != null) return new Task(halt, 20, () -> Halts.stop(level, halt, data));
+            if (turning != null) return null; // nothing drives it any more: he stands by until it has run down
             return new Task(fault.at(), 100, () -> {
                 fault.repair().fix(level, worker);
                 board.look();
             });
         }
-        if (data.contains(LEVER)) {
-            BlockPos lever = BlockPos.of(data.getLong(LEVER));
-            return new Task(lever, 20, () -> {
-                Upkeep.pull(level, lever);
-                data.remove(LEVER);
-                data.remove(TRIED);
+        BlockPos shut = Halts.last(data);
+        if (shut != null) {
+            return new Task(shut, 20, () -> {
+                if (!Halts.start(level, data)) report(worker, level, "message.trtr.fitter_cannot_start");
             });
         }
         if (!lacking.isEmpty()) report(worker, level, "message.trtr.fitter_no_spare");

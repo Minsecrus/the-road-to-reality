@@ -6684,5 +6684,8 @@
   "sign.trtr.engine.worn": "the piston leaks",
   "message.trtr.store.wanted": "wanted for repairs: %s",
   "message.trtr.fitter_no_spare": "%s has no spares; what is missing is on the repair board",
-  "message.trtr.fitter_cannot_stop": "%s cannot stop the machine: put a clutch on its shaft with a lever beside it"
+  "message.trtr.fitter_cannot_stop": "%s cannot stop the machine: put a clutch on its shaft with a lever beside it",
+  "upkeep.trtr.fault_turning": "%s: %s, and it cannot be stopped: its shaft wants a clutch with a lever beside it",
+  "message.trtr.fitter_cannot_start": "%s has mended it, but the engine will not start: look to its fuel and water",
+  "message.trtr.steam_engine.shut": "the stop valve is shut; sneak-use empty-handed to open it"
 }
