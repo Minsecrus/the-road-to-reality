@@ -23,7 +23,7 @@ public final class KilnScene {
         JAR, CRUCIBLE, BRICKS, MOLD, PICTURE
     }
 
-    /** 一件东西的样子。mold 是范里刻的形状（{@link MoldArt}），只有 MOLD 用；picture 是 16×16 的 0xAARRGGBB，只有 PICTURE 用。 */
+    /** 一件东西的样子。mold 是范里刻的形状（{@link MoldArt}），只有 MOLD 用；picture 是正方形的 0xAARRGGBB，边长 16 或 32，只有 PICTURE 用。 */
     public record Look(Shape shape, int[] colours, String mold, int[] picture) {
         public static Look raw(Shape shape) {
             return new Look(shape, RAW, null, null);
@@ -229,16 +229,17 @@ public final class KilnScene {
         }
     }
 
-    /** 物品自己的 16×16 贴图放大一倍，热了照样盖上红光。 */
+    /** 物品自己的图标，占 32×32，热了照样盖上红光。 */
     private static void picture(SceneCanvas c, int[] pixels, int x, int y, double kelvin, double glow, double darker) {
         double share = Math.clamp((kelvin - 760) / 480, 0, glow - .1);
-        for (int row = 0; row < 16; row++) {
-            for (int column = 0; column < 16; column++) {
-                int argb = pixels[row * 16 + column];
+        int side = (int) Math.sqrt(pixels.length), dot = 32 / side;
+        for (int row = 0; row < side; row++) {
+            for (int column = 0; column < side; column++) {
+                int argb = pixels[row * side + column];
                 if ((argb >>> 24) < 128) continue;
                 int rgb = argb & 0xFFFFFF, light = ((rgb >> 16 & 255) * 3 + (rgb >> 8 & 255) * 6 + (rgb & 255)) / 10;
                 if (share > 0) rgb = mix(rgb, fire(kelvin + (light - 128) * 2), share);
-                c.rect(x + column * 2, y + row * 2, 2, 2, darker > 0 ? mix(rgb, 0x1a1113, darker) : rgb);
+                c.rect(x + column * dot, y + row * dot, dot, dot, darker > 0 ? mix(rgb, 0x1a1113, darker) : rgb);
             }
         }
     }
