@@ -165,6 +165,8 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
             player.displayClientMessage(taken.cracked > 0 ? Component.translatable("message.trtr.bricks_cracked", taken.cracked) : kiln.status(), true);
             return InteractionResult.CONSUME;
         }
+        int lost = kiln.takeSherds();
+        if (lost > 0) KnappingMenu.give(player, com.trtr.handwork.Sherds.pottery(lost));
         ItemStack ash = kiln.takeAsh();
         if (!ash.isEmpty()) {
             KnappingMenu.give(player, ash);
@@ -180,7 +182,7 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
     private static final java.util.Map<Player, Warning> WARNED = new java.util.WeakHashMap<>();
     private static final int SECOND_THOUGHT_TICKS = 100;
 
-    /** 掏出来的：完好的，和裂了几块。裂的成了陶片，捣碎掺进陶泥，和掺砂一样防裂。 */
+    /** 掏出来的：完好的，和裂了几块（烧坏在窑里的也一起掏出来）。裂的成了陶片，捣碎掺进陶泥，和掺砂一样防裂。 */
     public record Pulled(ItemStack whole, int cracked) {
         public ItemStack sherds() {
             return com.trtr.handwork.Sherds.pottery(cracked);
@@ -192,7 +194,7 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
         Level level = kiln.getLevel();
         boolean cracks = kiln.cracksIfTaken(slot);
         ItemStack taken = kiln.takeOut(slot, max);
-        int cracked = 0;
+        int cracked = 0, lost = kiln.takeSherds();
         for (int i = 0; cracks && i < taken.getCount(); i++) {
             if (level.random.nextInt(HOT_BRICK_CRACKS) == 0) cracked++;
         }
@@ -202,7 +204,7 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
         } else {
             level.playSound(null, kiln.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
         }
-        return new Pulled(taken, cracked);
+        return new Pulled(taken, cracked + lost);
     }
 
     private static boolean holdsBricks(KilnBlockEntity kiln) {

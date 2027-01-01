@@ -691,7 +691,8 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             // 镀层挡不住的东西先把镀层吃掉，然后才轮到壁材。
             plating = null;
         }
-        Corrosion.Result result = Corrosion.minute(kind().material(), solution);
+        Corrosion.Result result = Corrosion.minute(kind().material(), solution,
+                components().getOrDefault(com.trtr.clay.ClayModule.BODY.get(), com.trtr.process.ClayBody.USUAL).seepage());
         solution = result.solution();
         vent(result.gas());
         if (result.integrityLoss() > 0) {

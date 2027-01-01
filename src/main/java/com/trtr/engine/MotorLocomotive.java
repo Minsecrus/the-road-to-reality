@@ -57,6 +57,11 @@ public final class MotorLocomotive extends Locomotive {
         return motor.running();
     }
 
+    @Override
+    protected double watts() {
+        return motor.model.watts * motor.strength();
+    }
+
     private void startItself() {
         if (motor.running() || !motor.canStartItself()) return;
         if (motor.electricStart()) playSound(SoundEvents.FIREWORK_ROCKET_BLAST, 0.5F, 0.6F);

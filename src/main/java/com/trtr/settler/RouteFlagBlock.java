@@ -1,9 +1,11 @@
 package com.trtr.settler;
 
+import com.trtr.process.Freight;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +39,27 @@ public class RouteFlagBlock extends FlagBlock {
             player.displayClientMessage(Component.translatable("message.trtr.route_marked"), true);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    /** 空手看这条线：多远，上一个来回运了多少、每百千克合多少工钱。 */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+        for (Settlement settlement : SettlementData.get(server).all()) {
+            BlockPos end = settlement.routeEnd(pos);
+            if (end == null) continue;
+            Settlement.Run here = settlement.lastRun(pos), run = here != null ? here : settlement.lastRun(end);
+            player.displayClientMessage(Component.translatable("message.trtr.route", (int) Math.sqrt(pos.distSqr(end)), end.getX(), end.getZ()), run == null);
+            if (run == null || run.kgOut() + run.kgBack() <= 0) return InteractionResult.CONSUME;
+            player.displayClientMessage(Component.translatable("message.trtr.route_run", Math.round(run.kgOut()), Math.round(run.kgBack()), run.ticks() / 20,
+                    Trading.number(Freight.wagePerHundredKg(run.ticks(), run.kgOut() + run.kgBack()))), false);
+            if (run.kgBack() > 0 && run.kgOut() > 0) {
+                player.displayClientMessage(Component.translatable("message.trtr.route_empty", Trading.number(Freight.wagePerHundredKg(run.ticks(), run.kgOut()))), false);
+            }
+            return InteractionResult.CONSUME;
+        }
+        player.displayClientMessage(Component.translatable("message.trtr.route_loose"), true);
+        return InteractionResult.CONSUME;
     }
 
     @Override

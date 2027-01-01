@@ -46,7 +46,7 @@ public final class PotterJob extends Profession {
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         if (!(level.getBlockEntity(station) instanceof KilnBlockEntity kiln)) return null;
-        boolean raw = false;
+        boolean raw = false, wet = false;
         for (int slot = 0; slot < KilnBlockEntity.SLOTS; slot++) {
             ItemStack item = kiln.getItem(slot);
             if (item.isEmpty()) continue;
@@ -55,6 +55,7 @@ public final class PotterJob extends Profession {
                 return kiln.cracksIfTaken(kiln.nextOut()) ? null : new Task(station, 10, () -> worker.carry(kiln.takeOut()));
             }
             raw = true;
+            wet |= com.trtr.clay.Clays.wetness(item, level.getGameTime()) > 0;
         }
         if (worker.carried(WARE.or(FUEL).negate()) > 0) {
             return deposit(worker, level, WARE.or(FUEL));
@@ -75,6 +76,7 @@ public final class PotterJob extends Profession {
                 return new Task(station, 10, () -> worker.carry(kiln.takeOut()));
             }
             if (plan.state() == FurnaceTrial.State.READY) {
+                if (wet) return null; // set in the kiln, and left to dry
                 settled(worker);
                 return new Task(station, 10, kiln::ignite);
             }

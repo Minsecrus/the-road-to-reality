@@ -62,7 +62,11 @@ public final class BronzeModule {
 | 新的炉窑（单方块或自由砌筑） | 继承 `FurnaceBlockEntity` 或 `MultiblockCoreBlockEntity`，见 [025](025-furnace-api.md) |
 | 新炉子点火前能试算（缺几份燃料、多久成、够不够热） | `process.FurnaceTrial`：给 `Setup` 和 `Charge`，一件件保温的用 `WareFiring`；说明文字用 `scene.client.TrialWords`（[025](025-furnace-api.md#点火前的试算)） |
 | 热着取出来会裂的成品 | `WareFiring.Wares.shockK`，陶窑的写在 `crafting.KilnWares` |
-| 掺进陶泥防裂的料 | 物品标签 `trtr:clay_temper`（沙子、碎陶、碎燧石、熟料） |
+| 掺进陶泥防裂的料 | 物品标签 `trtr:clay_temper`（沙子、碎陶、碎燧石、熟料），哪一种掺料在 `clay.Clays.temper` 里说 |
+| 新的陶坯 | 物品标签 `trtr:greenware`：合成时自动记泥料、要晾、烧坏的成碎陶；不从合成格里出来的用 `clay.Clays.shaped(泥, 坯, level, pos)`。成品的好坏读 `Clays.body(物品)` |
+| 坯、砂型干没干 | `clay.Clays.wetness(物品, 刻)`；放进设备里接着晾用 `Clays.startDrying` |
+| 新的铸件 | `process.CastForm` 加一行（料、件数、模数、哪种范），物品写进 `IronworksModule.castingItem` 或 `TRTRItems.CastShape` |
+| 铸件里的空洞 | `ironworks.Castings.flaw(物品)`；受多大力裂多快写在 `process.Soundness` |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
 | 难着火的燃料（无烟煤） | `FurnaceFuel.registerKindling(燃料, 炉膛温度)`；热值由成分算，炉窑和锅炉是同一份；煤的档次查 `process.CoalGrades` |
 | 架在火上的设备：下面有没有火、多热、取多少焦耳 | `heat.Fires.under(level, pos)` 返回 `process.Flame`（没有火是 null）；要升温的直接用 `Fires.warm(...)`，火给得出多少就热多少。不要自己看 `LIT` |
@@ -164,6 +168,10 @@ public final class BronzeModule {
 | 机器往空地上倒料 | `stockpile.Piles.tip(level, pos, stack)`，返回 false 就照旧抛掉落物（堆场模块） |
 | 问"这里冷不冷、是不是冬天、风大不大"；换掉气候实现（季节模组） | `compat.api.Climate.isFreezing / isWinter / windFactor / seasonK`（要问几度用 `Atmosphere`，同一把尺）、`Climate.set(Service)` |
 | 遍历玩家随身的东西（自动取料、找工具、认仪器），把成品交给玩家 | `haulage.Carried.of(player)`：物品栏接着背包，一个 `Container`，每样只出现一次，就地改了物品再调 `setChanged()`；`Carried.give`。不要直接遍历 `player.getInventory()` |
+| 一张台子用料时，把旁边架上、箱里的也算上 | `storage.Nearby.of(player, pos)`，用法和 `Carried.of` 一样，当场用、不要留着；界面要显示旁边有什么，再登记一次 `Nearby.bench(菜单类, 菜单 -> 台子的位置)` |
+| 从聚落的仓库里取东西 | `settler.Store`：`settlement.store(level)`，工人用 `SettlerEntity.stores()`。别人预留的、合同要的它自己会扣掉，不要绕过它去翻箱子。行当里整份领料用 `Profession.kit`，单样用 `fetch` |
+| 列出一处地方拿得走的货（运输工具自己装货） | `settler.Store.around(level, pos, reach, height, 谁, 许不许进这个聚落, 箱子能不能用, 是不是往外运)` |
+| 邻镇把哪座矿床挖掉了几成 | `settler.Workings.taken(level.dimension(), deposit.seed())`，0～1，任何线程都能问 |
 | 在界面里放玩家的背包 | 带随身 36 格的容器界面自动就有，摆在右边。要自己安排位置：菜单构造里 `PackSlot.all(player).forEach(this::addSlot)`，界面里 `haulage.client.ScrollSlots`（用法在类注释里），窄窗口的列数用 `PackLayout` 算。只要读写内容就用 `PackContainer.of(player)` |
 | 另一种背包 | 在 `HaulageModule` 里加一行 `pack(名字, 格数)`，再写生成脚本里的模型、配方和译文。界面、拾取、取料、背上的样子都不用改（物品组件里最多存 256 格，这是原版的格式） |
 | 玩家穿着什么、是否穿着某类防护；在玩家地图上记一个地点 | `ProtectiveSlots.worn / wearing`（标签 `trtr:protective/*`）；`Sites.mark(player, pos, kind[, label])` |

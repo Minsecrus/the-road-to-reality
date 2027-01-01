@@ -146,6 +146,8 @@ interface Dealer {
         private final Settlement settlement;
         private final BlockPos stall;
         private List<ItemStack> goods = List.of();
+        /** 听说的邻镇的单子，排在最后，白拿。 */
+        private List<ItemStack> papers = List.of();
 
         Stall(ServerLevel level, Settlement settlement, BlockPos stall) {
             this.level = level;
@@ -157,7 +159,7 @@ interface Dealer {
         public List<ItemStack> shelf() {
             // The kinds of thing in the communal store that have a price.
             Map<Object, ItemStack> kinds = new LinkedHashMap<>();
-            settlement.store(level).stacks().filter(stack -> !stack.is(SettlerModule.COIN.get())).forEach(stack -> {
+            settlement.store(level).spare().stacks().filter(stack -> !stack.is(SettlerModule.COIN.get())).forEach(stack -> {
                 // Books are told apart by what is written in them.
                 Object kind = stack.is(Items.ENCHANTED_BOOK) ? stack.getComponentsPatch() : stack.getItem();
                 ItemStack seen = kinds.get(kind);
@@ -167,12 +169,15 @@ interface Dealer {
                     kinds.put(kind, stack.copy());
                 }
             });
-            return goods = new ArrayList<>(kinds.values());
+            goods = new ArrayList<>(kinds.values());
+            papers = Contracts.heard(level, settlement).stream().map(deal -> Contracts.paper(settlement.neighbour(), deal)).toList();
+            goods.addAll(papers);
+            return goods;
         }
 
         @Override
         public double ask(int index) {
-            return Prices.local(level, settlement, goods.get(index));
+            return goods.get(index).is(SettlerModule.SUPPLY_CONTRACT.get()) ? 0 : Prices.local(level, settlement, goods.get(index));
         }
 
         @Override
@@ -180,8 +185,12 @@ interface Dealer {
             ItemStack kind = goods.get(index);
             double price = ask(index);
             boolean own = settlement.canManage(buyer);
+            if (papers.contains(kind)) {
+                if (own) Carried.give(buyer, kind.copy());
+                return own;
+            }
             if (!own && !TradeRules.canAfford(balance(buyer), price)) return false;
-            List<ItemStack> taken = settlement.store(level).draw(stack -> ItemStack.isSameItemSameComponents(stack, kind), 1);
+            List<ItemStack> taken = settlement.store(level).spare().draw(stack -> ItemStack.isSameItemSameComponents(stack, kind), 1);
             if (taken.isEmpty()) return false;
             settlement.addBalance(buyer.getUUID(), -price);
             Carried.give(buyer, taken.getFirst());
@@ -248,27 +257,32 @@ interface Dealer {
 
     // ---- 邻镇的摊位
 
-    record Abroad(ServerLevel level, Town town, BlockPos stall) implements Dealer {
+    record Abroad(ServerLevel level, Town town, BlockPos stall, java.util.UUID visitor) implements Dealer {
         private List<String> goods() {
             return town.goods().stream().filter(good -> Towns.stock(level, town, good) > 0).toList();
         }
 
         @Override
         public List<ItemStack> shelf() {
-            return goods().stream().map(good -> {
+            List<ItemStack> shelf = new ArrayList<>(goods().stream().map(good -> {
                 ItemStack stack = Towns.stackOf(good);
                 return stack.copyWithCount(Math.min(stack.getMaxStackSize(), Towns.stock(level, town, good)));
-            }).toList();
+            }).toList());
+            Contracts.offers(level, town).forEach(deal -> shelf.add(Contracts.paper(town, deal)));
+            return shelf;
         }
 
         @Override
         public double ask(int index) {
-            return Towns.ask(level, town, goods().get(index));
+            return index >= goods().size() ? 0 : Towns.ask(level, town, goods().get(index));
         }
 
         @Override
         public boolean buy(int index, Player buyer) {
-            ItemStack bought = Towns.buy(level, town, buyer.getUUID(), goods().get(index));
+            int papers = index - goods().size();
+            List<Contracts.Deal> offers = papers < 0 ? List.of() : Contracts.offers(level, town);
+            ItemStack bought = papers < 0 ? Towns.buy(level, town, buyer.getUUID(), goods().get(index))
+                    : papers < offers.size() ? Contracts.paper(town, offers.get(papers)) : ItemStack.EMPTY;
             if (bought.isEmpty()) return false;
             Carried.give(buyer, bought);
             return true;
@@ -278,8 +292,9 @@ interface Dealer {
         public double bid(ItemStack stack) {
             if (stack.is(SettlerModule.COIN.get())) return worth(stack) * stack.getCount();
             if (stack.has(SettlerModule.SHEET.get())) return Towns.wants(level, town, stack) ? Towns.SHEET_VALUE : Double.NaN;
-            var bid = Towns.bid(level, town, stack);
-            return bid.count() == 0 ? Double.NaN : bid.total();
+            var ordered = Contracts.quote(level, town, visitor, stack);
+            var bid = Towns.bid(level, town, stack.copyWithCount(stack.getCount() - ordered.count()));
+            return ordered.count() + bid.count() == 0 ? Double.NaN : ordered.total() + bid.total();
         }
 
         @Override

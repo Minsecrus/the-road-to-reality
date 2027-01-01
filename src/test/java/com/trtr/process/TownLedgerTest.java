@@ -72,15 +72,15 @@ class TownLedgerTest {
     void theyBuyWhatTheyUseUntilTheyHaveEnoughAndPayLessForEveryPiece() {
         TownLedger town = town(1000);
         Use salt = new Use(Need.SALT, 3);
-        Bid first = town.bid(salt, 3, 1, 1000, MARKET), all = town.bid(salt, 3, 1000, 10_000, MARKET);
+        Bid first = town.bid(salt, 3, 1, 1000, Hoard.FOREVER, MARKET), all = town.bid(salt, 3, 1000, 10_000, Hoard.FOREVER, MARKET);
         assertTrue(first.total() > 3 && all.count() < 1000 && all.total() < first.total() * all.count(), "short of salt they pay well, for a while: " + first + all);
-        assertEquals(0, town.bid(salt, 3, 1000, 2, MARKET).count(), "without money they buy nothing");
+        assertEquals(0, town.bid(salt, 3, 1000, 2, Hoard.FOREVER, MARKET).count(), "without money they buy nothing");
         town.buy(all);
-        assertEquals(0, town.bid(salt, 3, 1000, 10_000, MARKET).count(), "enough is enough");
+        assertEquals(0, town.bid(salt, 3, 1000, 10_000, Hoard.FOREVER, MARKET).count(), "enough is enough");
         for (int day = 0; day < 15; day++) town.day(MARKET);
-        int again = town.bid(salt, 3, 1000, 10_000, MARKET).count();
+        int again = town.bid(salt, 3, 1000, 10_000, Hoard.FOREVER, MARKET).count();
         assertTrue(again > 0 && again < all.count(), "what they have eaten they buy again: " + again + " after " + all.count());
-        assertEquals(0, town.bid(new Use(Need.FOOD, 1), 1, 1, 0, MARKET).count());
+        assertEquals(0, town.bid(new Use(Need.FOOD, 1), 1, 1, 0, Hoard.FOREVER, MARKET).count());
 
         // the scarcer their own wares the dearer, and a full store stops the work
         double full = town.ask("wool", MARKET);
@@ -96,8 +96,8 @@ class TownLedgerTest {
     /** 卖给他们盐和工具，他们做得出更多东西来换。 */
     @Test
     void aTownWellSuppliedMakesMoreAndAnAbsenceIsTheSameAsDayByDay() {
-        EnumMap<Need, Double> plenty = new EnumMap<>(Need.class);
-        for (Need need : Need.values()) plenty.put(need, 1e6);
+        EnumMap<Need, Hoard> plenty = new EnumMap<>(Need.class);
+        for (Need need : Need.values()) plenty.put(need, new Hoard(Hoard.FOREVER, 1e6));
         TownLedger poor = town(1000), rich = town(1000);
         rich.restore(plenty, java.util.Set.of(), 0, 0);
         for (TownLedger town : List.of(poor, rich)) {
@@ -105,6 +105,47 @@ class TownLedgerTest {
             for (int day = 0; day < 10; day++) town.day(MARKET);
         }
         assertTrue(line(rich, "ore").stock() > 1.2 * line(poor, "ore").stock(), line(rich, "ore").stock() + " against " + line(poor, "ore").stock());
+    }
+
+    /** 渔村：鱼放三天，仓里只存得住几天的，冷了放得久；卖出去的先是存得久的那几批。 */
+    @Test
+    void fishGoesOffInTheStoreAndInTheLarder() {
+        Market sea = new Market() {
+            @Override
+            public double value(String good) {
+                return 0.3;
+            }
+
+            @Override
+            public double perPersonDay(Need need) {
+                return 0.02;
+            }
+
+            @Override
+            public Use ownUse(String good) {
+                return null;
+            }
+
+            @Override
+            public double keeps(String good) {
+                return 3;
+            }
+        };
+        TownLedger town = new TownLedger(30, 8, 40, List.of(new Line("cod", Double.POSITIVE_INFINITY, 0)));
+        town.settleIn(sea);
+        for (int day = 0; day < 30; day++) town.day(sea);
+        Hoard fish = town.lines().getFirst().hoard();
+        assertTrue(fish.batches().stream().allMatch(batch -> batch.left() >= 0 && batch.left() <= 3), "nothing older than three days: " + fish.batches());
+        double oldest = fish.batches().getFirst().left();
+        assertEquals(oldest, town.sell("cod", 1).getFirst().left(), 1e-9);
+        int enough = town.bid(new Use(Need.FOOD, 1), 1, 1000, 1e6, 3, sea).count();
+        assertTrue(enough <= 3 * town.people() && enough > 0, "no more fresh fish than they eat in three days: " + enough);
+        Bid eaten = town.bid(new Use(Need.FOOD, 1), 1, 60, 1e6, 3, sea);
+        double grain = town.larder(Need.FOOD);
+        town.buy(eaten);
+        for (int day = 0; day < 4; day++) town.day(sea);
+        assertTrue(town.pantry(Need.FOOD).batches().stream().allMatch(batch -> batch.left() == Hoard.FOREVER), "eaten first, or thrown out");
+        assertTrue(town.larder(Need.FOOD) >= grain - 1e-6, "and the grain was spared meanwhile: " + town.larder(Need.FOOD) + " of " + grain);
     }
 
     @Test

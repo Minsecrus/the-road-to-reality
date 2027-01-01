@@ -167,7 +167,7 @@ public final class ScribeJob extends Profession {
             return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
         }
         Need[] needs = needs(next);
-        if (!available(worker, level, needs)) {
+        if (!kit(worker, level, needs)) {
             report(worker, level, "message.trtr.scribe_short");
             return null;
         }

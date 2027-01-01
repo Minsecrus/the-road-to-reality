@@ -73,6 +73,14 @@ public final class FitModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> BUILT_OF = TRTRComponents.COMPONENTS.registerComponentType("built_of",
             builder -> builder.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
+    /** 铸件里的空洞和裂纹；没有的不写。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.trtr.process.Flaw>> FLAW = TRTRComponents.COMPONENTS.registerComponentType("flaw",
+            builder -> builder.persistent(RecordCodecBuilder.create(instance -> instance.group(
+                    Codec.INT.optionalFieldOf("shrink", 0).forGetter(com.trtr.process.Flaw::shrink), Codec.INT.optionalFieldOf("gas", 0).forGetter(com.trtr.process.Flaw::gas),
+                    Codec.INT.optionalFieldOf("crack", 0).forGetter(com.trtr.process.Flaw::crack)).apply(instance, com.trtr.process.Flaw::new)))
+                    .networkSynchronized(StreamCodec.composite(ByteBufCodecs.VAR_INT, com.trtr.process.Flaw::shrink, ByteBufCodecs.VAR_INT, com.trtr.process.Flaw::gas,
+                            ByteBufCodecs.VAR_INT, com.trtr.process.Flaw::crack, com.trtr.process.Flaw::new)));
+
     /** 用过、锉过以后轴和轴瓦的样子；刚拼好的没有。 */
     public record Worn(double gap, double form, double journal, boolean seized) {
         static final Codec<Worn> CODEC = RecordCodecBuilder.create(instance -> instance.group(Codec.DOUBLE.fieldOf("gap").forGetter(Worn::gap),

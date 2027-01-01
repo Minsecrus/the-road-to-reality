@@ -11,49 +11,10 @@ import com.trtr.chem.Mixture;
 public final class CastIron {
     public static final double HARDNESS = 5.5;
     public static final double GREY_SILICON_PERCENT = BlastFurnaceRules.GREY_SILICON;
-    /** 铁水浇进砂型后凝固的秒数。 */
-    public static final int SOLIDIFY_SECONDS = 20;
     /** 一份型砂 = 砂 2 + 黏土 1 + 煤粉 1。 */
     public static final int SAND_PER_BATCH = 4;
 
     public enum Grade { GREY, WHITE }
-
-    /** 铸件：用铁量（锭当量，1 锭 = 10 mol 铁）、一模出几件。PIG 是不放砂型的砂沟，出生铁锭。 */
-    public enum Casting {
-        PIG(1, 1), GRATE(1, 1), POT(2, 1), PIPE(1, 2), GEAR_BLANK(2, 1), ROLL(4, 1), CYLINDER(4, 1), FRAME(6, 1), ANVIL(8, 1),
-        JAW_PLATE(2, 1), CANNON(10, 1), CANNON_BALL(1, 4), RAIL_CHAIR(1, 4);
-
-        private final int ingots;
-        private final int count;
-
-        Casting(int ingots, int count) {
-            this.ingots = ingots;
-            this.count = count;
-        }
-
-        public int ingots() {
-            return ingots;
-        }
-
-        public int count() {
-            return count;
-        }
-
-        public double ironMol() {
-            return ingots * BlastFurnaceRules.INGOT_FE_MOL;
-        }
-
-        public String key() {
-            return name().toLowerCase(java.util.Locale.ROOT);
-        }
-
-        public static Casting byKey(String key) {
-            for (Casting casting : values()) {
-                if (casting.key().equals(key)) return casting;
-            }
-            return null;
-        }
-    }
 
     public static double siliconPercent(Mixture mixture) {
         return IronProperties.metalWeightPercent(mixture, Element.SI);

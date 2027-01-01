@@ -44,12 +44,9 @@ public final class CarpenterJob extends Profession {
             if (deposit != null) return deposit;
         }
         if (worker.settlement() == null) return null;
-        for (WoodworkingRecipes.Input input : recipe.inputs()) {
-            // Not enough of something for one more piece: take home what he holds and wait.
-            if (!available(worker, level, new Need(input.ingredient(), input.count()))) {
-                return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
-            }
-        }
+        // Enough of them in store, or not enough of something for one more: take home what he holds and wait.
+        Need[] parts = recipe.inputs().stream().map(input -> new Need(input.ingredient(), input.count())).toArray(Need[]::new);
+        if (enough(worker, recipe.output().get()) || !kit(worker, level, parts)) return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
         for (WoodworkingRecipes.Input input : recipe.inputs()) {
             Predicate<ItemStack> part = input.ingredient();
             int missing = input.count() - worker.carried(part);

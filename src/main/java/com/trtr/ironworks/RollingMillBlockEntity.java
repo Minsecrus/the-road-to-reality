@@ -79,10 +79,13 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         return rolls.size();
     }
 
-    /** 最薄的那根辊磨去了许可的几成。 */
+    /** 最薄的那根辊磨去了许可的几成。按铁算：每根都浇进一样多的铁，碳和硅多少各炉不同。 */
     public double rollWear() {
-        double fresh = Compositions.of(new ItemStack(IronworksModule.MILL_ROLL.get())).totalMass(), worn = 0;
-        for (ItemStack roll : rolls) worn = Math.max(worn, (1 - Compositions.of(roll).totalMass() / fresh) / Rolling.ROLL_ALLOWANCE);
+        double worn = 0;
+        for (ItemStack roll : rolls) {
+            double left = com.trtr.chem.IronProperties.ironMol(Compositions.of(roll)) / com.trtr.process.CastForm.ROLL.mol();
+            worn = Math.max(worn, (1 - left) / Rolling.ROLL_ALLOWANCE);
+        }
         return worn;
     }
 
@@ -165,6 +168,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
             input.shrink(product.bars());
             wearRolls(Rolling.WATTS * product.bars() * Rolling.SECONDS);
             if (output.isEmpty()) output = rolled; else output.grow(rolled.getCount());
+            breakRolls();
             if (level instanceof ServerLevel server) {
                 Milestones.awardNear(server, worldPosition, 16, "steam/rolling");
                 if (product == Product.RAIL) Milestones.awardNear(server, worldPosition, 16, "steam/railway");
@@ -173,6 +177,17 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         if (!canWork()) progress = 0;
         level.playSound(null, worldPosition, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.2F, 0.6F + (float) ratio * 0.3F);
         setChanged();
+    }
+
+    /** 每轧一道，里头有空洞的轧辊可能就断在这一下：断成两截碎铁，掉在地上。 */
+    private void breakRolls() {
+        for (var each = rolls.iterator(); each.hasNext(); ) {
+            ItemStack roll = each.next();
+            if (level.getRandom().nextDouble() >= com.trtr.process.Soundness.rollBreaks(Castings.flaw(roll).voids())) continue;
+            each.remove();
+            drop(IronworksModule.chips(Compositions.of(roll)));
+            level.playSound(null, worldPosition, SoundEvents.ANVIL_DESTROY, SoundSource.BLOCKS, 1, 0.5F);
+        }
     }
 
     /** 喂料；返回收下的根数。 */
@@ -257,7 +272,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         tag.putString("product", product.key());
         ListTag fitted = new ListTag();
         rolls.forEach(roll -> fitted.add(roll.save(registries)));
-        tag.put("fitted_rolls", fitted);
+        tag.put("roll_items", fitted);
         if (!filings.isEmpty()) tag.put("filings", MixtureNbt.write(filings));
         tag.putDouble("progress", progress);
     }
@@ -272,7 +287,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
             if (candidate.key().equals(tag.getString("product"))) product = candidate;
         }
         rolls.clear();
-        for (Tag roll : tag.getList("fitted_rolls", Tag.TAG_COMPOUND)) ItemStack.parse(registries, roll).ifPresent(rolls::add);
+        for (Tag roll : tag.getList("roll_items", Tag.TAG_COMPOUND)) ItemStack.parse(registries, roll).ifPresent(rolls::add);
         for (int i = tag.getInt("rolls"); i > 0; i--) rolls.add(new ItemStack(IronworksModule.MILL_ROLL.get())); // from before rolls wore
         filings = MixtureNbt.read(tag.getCompound("filings"));
         progress = tag.getDouble("progress");

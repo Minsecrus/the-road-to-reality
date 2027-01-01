@@ -365,6 +365,13 @@ public final class Settlement {
 
     // ---- 仓库
 
+    private final Stockroom stockroom = new Stockroom(this::setDirty);
+
+    /** 仓库的簿子：谁留着什么，什么要常备多少。 */
+    public Stockroom stockroom() {
+        return stockroom;
+    }
+
     /** 公共仓库：口粮、盐、工钱、集市、价格……凡是整个聚落的账都只看它。 */
     public Store store(ServerLevel level) {
         return open != null ? open : new Store(level, this, null, new HashSet<>());
@@ -448,10 +455,27 @@ public final class Settlement {
 
     public void unlink(BlockPos flag) {
         BlockPos other = routes.remove(flag);
+        runs.remove(flag);
         if (other != null) {
             routes.remove(other);
             setDirty();
         }
+    }
+
+    /** 一个来回：去的时候、回来的时候各运了多少千克，花了多少刻。 */
+    public record Run(double kgOut, double kgBack, long ticks) {}
+
+    private final Map<BlockPos, Run> runs = new HashMap<>();
+
+    void logRun(BlockPos flag, Run run) {
+        runs.put(flag.immutable(), run);
+        setDirty();
+    }
+
+    /** 这条线最近走完的一个来回；没走过返回 null。 */
+    @Nullable
+    public Run lastRun(BlockPos flag) {
+        return runs.get(flag);
     }
 
     /** 这面路线旗的另一头；没连返回 null。 */
@@ -607,6 +631,17 @@ public final class Settlement {
         if (landWay != null) tag.put("land_way", save(landWay));
         if (waterWay != null) tag.put("water_way", save(waterWay));
         tag.put("news", news);
+        tag.put("stockroom", stockroom.save(registries));
+        ListTag trips = new ListTag();
+        runs.forEach((flag, run) -> {
+            CompoundTag each = new CompoundTag();
+            each.putLong("flag", flag.asLong());
+            each.putDouble("out", run.kgOut());
+            each.putDouble("back", run.kgBack());
+            each.putLong("ticks", run.ticks());
+            trips.add(each);
+        });
+        tag.put("runs", trips);
         ListTag clocks = new ListTag();
         watches.forEach(watch -> clocks.add(watch.save()));
         tag.put("watches", clocks);
@@ -702,6 +737,11 @@ public final class Settlement {
         settlement.landWay = loadWay(tag, "land_way");
         settlement.waterWay = loadWay(tag, "water_way");
         settlement.news = tag.getCompound("news").copy();
+        settlement.stockroom.load(tag.getCompound("stockroom"), registries);
+        for (Tag entry : tag.getList("runs", Tag.TAG_COMPOUND)) {
+            CompoundTag each = (CompoundTag) entry;
+            settlement.runs.put(BlockPos.of(each.getLong("flag")), new Run(each.getDouble("out"), each.getDouble("back"), each.getLong("ticks")));
+        }
         for (Tag watch : tag.getList("watches", Tag.TAG_COMPOUND)) settlement.watches.add(Watch.load((CompoundTag) watch));
         for (Tag each : tag.getList("desks", Tag.TAG_COMPOUND)) {
             Desk desk = Desk.load((CompoundTag) each);

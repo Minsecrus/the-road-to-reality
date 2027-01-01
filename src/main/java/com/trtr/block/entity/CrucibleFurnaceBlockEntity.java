@@ -52,13 +52,33 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
 
     /** 这只坩埚还能受几次冷热。 */
     public int heatsLeft() {
+        readLife();
         return crucible.heatsLeft();
     }
 
+    /** 一只坩埚受得住几次冷热：看它是什么泥做的。 */
+    public static int lifeOf(ItemStack crucible) {
+        return com.trtr.clay.Clays.body(crucible).heats(CRUCIBLE_HEATS);
+    }
+
+    /** 炉子是拿哪只坩埚砌的，就按那只算；旧炉子没记，是从前那一种。 */
+    private void readLife() {
+        if (lifeKnown || level == null || level.isClientSide()) return;
+        lifeKnown = true;
+        for (ItemStack part : com.trtr.fit.Assembly.parts(this)) {
+            if (!part.is(TRTRItems.CRUCIBLE.get())) continue;
+            Crucible.State now = crucible.state(temperature());
+            crucible.restore(new Crucible.State(now.contents(), now.temperatureK(), now.onceMolten(), now.heats(), lifeOf(part), now.hot()));
+        }
+    }
+
+    private boolean lifeKnown;
+
     /** 换上一只新坩埚；裂坩埚里凝着的料交回来（可能是空的）。只换裂了的。 */
-    public ItemStack replaceCrucible() {
+    public ItemStack replaceCrucible(ItemStack fresh) {
         Mixture rest = crucible.dump();
-        crucible.restore(Crucible.State.fresh(temperature()));
+        crucible.restore(Crucible.State.fresh(temperature(), lifeOf(fresh)));
+        lifeKnown = true;
         setChanged();
         return hot(lumps(rest), Double.MAX_VALUE);
     }
@@ -113,6 +133,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
 
     @Override
     protected void process() {
+        readLife();
         if (crucible.second(temperature()) && level != null) {
             level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.DECORATED_POT_SHATTER,
                     net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.8F);
@@ -318,6 +339,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         super.saveAdditional(tag, registries);
         Crucible.State pot = crucible.state(temperature()); // 料和温度已经在炉窑模型那一份里
         tag.putInt("heats", pot.heats());
+        if (lifeKnown) tag.putInt("life", pot.life());
         tag.putBoolean("hot", pot.hot());
         tag.putDouble("once_molten", pot.onceMolten());
         tag.put("dies", dies.save(registries));
@@ -328,7 +350,9 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         super.loadAdditional(tag, registries);
         // "crucible" on its own: saved before the shared furnace model. Saves without once_molten make it up in the next second if still molten.
         Mixture contents = tag.contains("crucible") ? MixtureNbt.read(tag.getCompound("crucible")) : furnace.contents();
-        crucible.restore(new Crucible.State(contents, temperature(), tag.getDouble("once_molten"), tag.getInt("heats"), tag.getBoolean("hot")));
+        crucible.restore(new Crucible.State(contents, temperature(), tag.getDouble("once_molten"), tag.getInt("heats"),
+                tag.contains("life") ? tag.getInt("life") : CRUCIBLE_HEATS, tag.getBoolean("hot")));
+        lifeKnown = tag.contains("life");
         dies.load(tag.getList("dies", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
     }
 }

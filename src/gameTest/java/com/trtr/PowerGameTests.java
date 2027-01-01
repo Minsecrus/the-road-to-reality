@@ -414,7 +414,7 @@ public class PowerGameTests {
         gears.setRatio(3);
         TransmissionBlockEntity shaft = place(helper, shaftPos, shaft(PowerModule.IRON_SHAFT.get(), Direction.Axis.X));
         DressingMachineBlockEntity crusher = place(helper, crusherPos, facing(DressingModule.JAW_CRUSHER.get(), Direction.NORTH));
-        ItemStack plate = com.trtr.ironworks.IronworksModule.castItem(com.trtr.process.CastIron.Casting.JAW_PLATE, com.trtr.process.Steelmaking.standardPig(20));
+        ItemStack plate = com.trtr.ironworks.IronworksModule.castItem(com.trtr.process.CastForm.JAW_PLATE, com.trtr.process.Steelmaking.standardPig(20));
         double iron = com.trtr.chem.IronProperties.ironMol(Compositions.of(plate));
         crusher.fitPlate(plate);
         ItemStack ore = Compositions.with(TRTRItems.MALACHITE_CHUNK.get(), com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.MALACHITE, 4)).copyWithCount(64);

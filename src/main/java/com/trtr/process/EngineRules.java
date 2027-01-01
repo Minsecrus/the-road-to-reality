@@ -29,6 +29,11 @@ public final class EngineRules {
          */
         GAS(0.3), SPARK(0.3), DIESEL(0.9);
 
+        /** 缸壁每一下挨的压力折成一直顶着的大气压数：爆发的尖峰有两三倍，只一瞬间。 */
+        public double pressureAtm() {
+            return this == GAS ? 10 : this == SPARK ? 15 : 25;
+        }
+
         /** 压缩冲程末了缸里至少要剩下几成的气，才着得了火。 */
         public final double compression;
 

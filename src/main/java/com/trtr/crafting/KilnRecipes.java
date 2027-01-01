@@ -82,8 +82,14 @@ public final class KilnRecipes {
         return stack.is(TRTRItems.CRUSHED_ORE.get()) || stack.is(TRTRItems.ORE_CONCENTRATE.get());
     }
 
-    /** 在该窑温下保温后会变成什么；没有变化返回 null。数量与输入相同。 */
+    /** 在该窑温下保温后会变成什么；没有变化返回 null。数量与输入相同。坯要多热看它是什么泥（clay.Clays），烧成了泥料跟过去。 */
     public static ItemStack result(ItemStack stack, double temperatureK) {
+        com.trtr.process.ClayBody body = stack.get(com.trtr.clay.ClayModule.BODY.get());
+        ItemStack fired = transformed(stack, body == null || !stack.is(com.trtr.clay.Clays.GREENWARE) ? temperatureK : temperatureK - body.hotter());
+        return fired == null || body == null ? fired : com.trtr.clay.Clays.fired(stack, fired);
+    }
+
+    private static ItemStack transformed(ItemStack stack, double temperatureK) {
         if (stack.isEmpty()) {
             return null;
         }
