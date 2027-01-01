@@ -205,6 +205,17 @@ public final class SteelGameTests {
         helper.assertTrue(Rolling.check(Rolling.Product.RAIL, 2, 1400, 0, 8, 2) == Rolling.Refusal.PIPED && Rolling.check(Rolling.Product.RAIL, 2, 1400, 0, 0, 2) == Rolling.Refusal.NONE
                 && Castings.flaw(Workpieces.convert(head, ForgeModule.IRON_PLATE.get(), 1)).shrink() > 0, "A head splits in the rail pass, and leaves its seam in a plate");
 
+        // The shaft stops for a moment and it goes on; it stops for half a minute and the strand has set in the rolls.
+        ladle.pour(killed, kelvin);
+        for (int second = 0; second < 60 && !rolls.leaked(); second++) {
+            rolls.settled(second < 5 || second >= 8 && second < 12 ? PowerSettlement.Result.turning(1) : PowerSettlement.Result.IDLE);
+            helper.assertTrue(second > 15 || !rolls.leaked(), "Three seconds do not freeze it");
+        }
+        helper.assertTrue(rolls.leaked(), "Half a minute does");
+        rolls.dropContents();
+        ladle.cast();
+        level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(helper.absolutePos(foot)).inflate(4)).forEach(ItemEntity::discard);
+
         // Hurried, the shell is not through when the billet leaves the rolls.
         ladle.pour(killed, kelvin);
         rolls.setSpeed(4);

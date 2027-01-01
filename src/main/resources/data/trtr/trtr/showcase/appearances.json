@@ -1699,7 +1699,34 @@
     "trtr:drop_hammer[facing=east,running=false]"
   ],
   "trtr:drying_rack": [
-    "trtr:drying_rack[facing=north,stage=0]"
+    "trtr:drying_rack[facing=north,stage=0,wood=true]",
+    "trtr:drying_rack[facing=north,stage=1,wood=true]",
+    "trtr:drying_rack[facing=north,stage=1,wood=false]",
+    "trtr:drying_rack[facing=north,stage=2,wood=true]",
+    "trtr:drying_rack[facing=north,stage=2,wood=false]",
+    "trtr:drying_rack[facing=north,stage=3,wood=true]",
+    "trtr:drying_rack[facing=north,stage=3,wood=false]",
+    "trtr:drying_rack[facing=south,stage=0,wood=true]",
+    "trtr:drying_rack[facing=south,stage=1,wood=true]",
+    "trtr:drying_rack[facing=south,stage=1,wood=false]",
+    "trtr:drying_rack[facing=south,stage=2,wood=true]",
+    "trtr:drying_rack[facing=south,stage=2,wood=false]",
+    "trtr:drying_rack[facing=south,stage=3,wood=true]",
+    "trtr:drying_rack[facing=south,stage=3,wood=false]",
+    "trtr:drying_rack[facing=west,stage=0,wood=true]",
+    "trtr:drying_rack[facing=west,stage=1,wood=true]",
+    "trtr:drying_rack[facing=west,stage=1,wood=false]",
+    "trtr:drying_rack[facing=west,stage=2,wood=true]",
+    "trtr:drying_rack[facing=west,stage=2,wood=false]",
+    "trtr:drying_rack[facing=west,stage=3,wood=true]",
+    "trtr:drying_rack[facing=west,stage=3,wood=false]",
+    "trtr:drying_rack[facing=east,stage=0,wood=true]",
+    "trtr:drying_rack[facing=east,stage=1,wood=true]",
+    "trtr:drying_rack[facing=east,stage=1,wood=false]",
+    "trtr:drying_rack[facing=east,stage=2,wood=true]",
+    "trtr:drying_rack[facing=east,stage=2,wood=false]",
+    "trtr:drying_rack[facing=east,stage=3,wood=true]",
+    "trtr:drying_rack[facing=east,stage=3,wood=false]"
   ],
   "trtr:dynamo": [
     "trtr:dynamo[facing=north,running=true]",
@@ -2381,6 +2408,12 @@
   ],
   "trtr:gravel_road": [
     "trtr:gravel_road"
+  ],
+  "trtr:green_firewood_stack": [
+    "trtr:green_firewood_stack[axis=x,half_dry=true]",
+    "trtr:green_firewood_stack[axis=x,half_dry=false]",
+    "trtr:green_firewood_stack[axis=z,half_dry=true]",
+    "trtr:green_firewood_stack[axis=z,half_dry=false]"
   ],
   "trtr:grinder": [
     "trtr:grinder[facing=north,running=true]",
@@ -4027,6 +4060,14 @@
     "trtr:pile_console[facing=east,running=true]",
     "trtr:pile_console[facing=east,running=false]"
   ],
+  "trtr:pipe_mouth": [
+    "trtr:pipe_mouth[facing=north,waterlogged=false]",
+    "trtr:pipe_mouth[facing=east,waterlogged=false]",
+    "trtr:pipe_mouth[facing=south,waterlogged=false]",
+    "trtr:pipe_mouth[facing=west,waterlogged=false]",
+    "trtr:pipe_mouth[facing=up,waterlogged=false]",
+    "trtr:pipe_mouth[facing=down,waterlogged=false]"
+  ],
   "trtr:piston_blower": [
     "trtr:piston_blower[facing=north,running=true]",
     "trtr:piston_blower[facing=north,running=false]",
@@ -4425,6 +4466,9 @@
     "trtr:rectifying_column[facing=east,fitted=true,running=false]",
     "trtr:rectifying_column[facing=east,fitted=false,running=true]",
     "trtr:rectifying_column[facing=east,fitted=false,running=false]"
+  ],
+  "trtr:recuperator": [
+    "trtr:recuperator"
   ],
   "trtr:red_mud": [
     "trtr:red_mud[layers=1,seep=0]",
@@ -6011,6 +6055,16 @@
     "trtr:weathering_bed[fill=0]",
     "trtr:weathering_bed[fill=1]",
     "trtr:weathering_bed[fill=2]"
+  ],
+  "trtr:weir": [
+    "trtr:weir[facing=north,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=north,open=false,powered=true,waterlogged=false]",
+    "trtr:weir[facing=south,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=south,open=false,powered=true,waterlogged=false]",
+    "trtr:weir[facing=west,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=west,open=false,powered=true,waterlogged=false]",
+    "trtr:weir[facing=east,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=east,open=false,powered=true,waterlogged=false]"
   ],
   "trtr:welded_rail": [
     "trtr:welded_rail[shape=north_south,waterlogged=false]",

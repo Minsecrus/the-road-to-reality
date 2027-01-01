@@ -77,7 +77,10 @@ public final class SteelCasting {
     public static final double MAX_SPEED = 0.45;
     /** 中间包的水口要高出液相线这么多度才不冻。 */
     public static final double NOZZLE_K = 8;
-    /** 坯心里的疏松：过热超过四十度，柱状晶从两边长到头碰上，中间补不进钢水。每高一度多这么多，体积 %。 */
+    /**
+     * 坯心里的疏松：过热超过四十度，柱状晶从两边长到头碰上，中间补不进钢水。每高一度多这么多，体积 %；
+     * 按半个百分点分档，同一包钢前后拉出来的才叠得到一起。
+     */
     private static final double CENTRE_FROM = 40, CENTRE = 0.02;
 
     /** 钢水比液相线高出多少度。 */
@@ -106,6 +109,11 @@ public final class SteelCasting {
         return out < MIN_SHELL ? Strand.THIN : through < 1 - 1e-9 ? Strand.LIQUID : out < 1.2 * MIN_SHELL ? Strand.BULGING : Strand.SOUND;
     }
 
+    /** 坯停在辊子里不动，几秒钟就从皮凝到心，再也拉不动。 */
+    public static double setsIn(double superheat, double water) {
+        return 60 * Math.pow(500 * SECTION / growth(superheat, water), 2);
+    }
+
     /** 这么多段夹辊、这样的钢水，最快能拉多快还凝得透，m/s。 */
     public static double fastest(int guides, double superheat, double water) {
         double growth = growth(superheat, water), minutes = Math.pow(500 * SECTION / growth, 2), mould = Math.pow(MIN_SHELL / growth, 2);
@@ -114,7 +122,7 @@ public final class SteelCasting {
 
     /** 连铸坯的中心疏松。 */
     public static Flaw centre(double superheat) {
-        return Flaw.of(0, Math.max(0, superheat - CENTRE_FROM) * CENTRE);
+        return Flaw.of(0, Math.floor(Math.max(0, superheat - CENTRE_FROM) * CENTRE / 0.5) * 0.5);
     }
 
     // ---- 脱氧

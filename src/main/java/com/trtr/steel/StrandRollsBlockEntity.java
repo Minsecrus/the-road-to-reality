@@ -67,6 +67,8 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
     private boolean running;
     /** 这一炉的头一根已经剪下来了。 */
     private boolean begun;
+    /** 轴停了，坯在辊子里站了几秒。 */
+    private int stood;
     /** 漏在机器里凝住的钢，和漏的时候。 */
     private Mixture skull = Mixture.empty(Heat.AMBIENT_K);
     private long leakedAt;
@@ -136,9 +138,10 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
         LadleBlockEntity ladle = line.ladle();
         double speed = speed() * Math.min(1, ratio), iron = speed * SteelCasting.IRON_PER_METRE;
         if (speed <= 0) {
-            if (running) jam(line); // the strand stands still and sets between the rolls
+            if (running && ++stood > SteelCasting.setsIn(SteelCasting.superheat(ladle.melt(), ladle.temperatureK()), water)) jam(line); // it has set through between the rolls
             return;
         }
+        stood = 0;
         double wanted = iron / Steelmaking.INGOT_FE_MOL * SteelCasting.WATER_PER_BAR;
         water = wanted <= 0 ? 1 : Math.min(1, Cooling.take(level, line.mould(), wanted) / wanted);
         double superheat = SteelCasting.superheat(ladle.melt(), ladle.temperatureK());
@@ -216,7 +219,7 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
         return SteelCasting.IRON_PER_METRE * (SteelCasting.MOULD + line.guides());
     }
 
-    /** 停在半路：坯冻在夹辊里，没漏，可是要凿出来。 */
+    /** 停得太久：坯冻在夹辊里，没漏，可是要凿出来。 */
     private void jam(Line line) {
         skull = pending.plusAll(line.ladle().teem(inside(line)).atTemperature(Heat.AMBIENT_K));
         if (!last.isEmpty()) push(last);
@@ -295,6 +298,7 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
         if (ladle == null || ladle.melt().isEmpty()) return text.append(Component.translatable("message.trtr.strand." + (ladle == null ? "no_ladle" : "waiting")));
         if (!fed(line)) return text.append(Component.translatable("message.trtr.strand.cold"));
         if (SteelCasting.boil(ladle.melt()) > 0) text.append(Component.translatable("message.trtr.strand.boiling"));
+        if (SteelCasting.centre(SteelCasting.superheat(ladle.melt(), ladle.temperatureK())).gas() > 0) text.append(Component.translatable("message.trtr.strand.hot"));
         if (running && water < 0.99) text.append(Component.translatable("message.trtr.strand.dry", Math.round(100 * water)));
         if (state == Strand.BULGING) text.append(Component.translatable("message.trtr.strand.bulging"));
         return text.append(Component.translatable("message.trtr.strand.fastest",

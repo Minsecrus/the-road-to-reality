@@ -405,7 +405,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
             int bars = pour();
             player.displayClientMessage(coldIronMol() > 1e-6 ? Component.translatable("message.trtr.converter.skull", bars,
                     String.format(Locale.ROOT, "%.1f", coldIronMol() / Steelmaking.INGOT_FE_MOL))
-                    : Component.translatable("message.trtr.converter.poured", bars), true);
+                    : bars == 0 ? Component.translatable("message.trtr.converter.in_ladle") : Component.translatable("message.trtr.converter.poured", bars), true);
             return;
         }
         player.displayClientMessage(status(), true);

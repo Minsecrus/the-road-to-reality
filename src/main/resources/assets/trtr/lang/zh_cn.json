@@ -6763,5 +6763,7 @@
   "sense.trtr.fit.broken_gear": "齿轮崩了牙，卡住了，拆开换一只",
   "sense.trtr.fit.broken_frame": "机架断了，拆开换一副",
   "sense.trtr.fit.broken_journal": "轴断了，拆开换一根",
-  "message.trtr.rolling_mill.piped": "坯料是锭头，里面有缩管，轧型钢会劈开"
+  "message.trtr.rolling_mill.piped": "坯料是锭头，里面有缩管，轧型钢会劈开",
+  "message.trtr.converter.in_ladle": "钢水进了钢包",
+  "message.trtr.strand.hot": " · 钢水太烫，坯心要疏松"
 }

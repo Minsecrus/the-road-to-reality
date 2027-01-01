@@ -6763,5 +6763,7 @@
   "sense.trtr.fit.broken_gear": "a gear has stripped and jammed: take it apart and fit another",
   "sense.trtr.fit.broken_frame": "the frame has broken: take it apart and fit another",
   "sense.trtr.fit.broken_journal": "the shaft has broken: take it apart and fit another",
-  "message.trtr.rolling_mill.piped": "These are ingot heads with a pipe in them: a section would split"
+  "message.trtr.rolling_mill.piped": "These are ingot heads with a pipe in them: a section would split",
+  "message.trtr.converter.in_ladle": "The steel is in the ladle",
+  "message.trtr.strand.hot": " · the steel is too hot, the middle will be spongy"
 }

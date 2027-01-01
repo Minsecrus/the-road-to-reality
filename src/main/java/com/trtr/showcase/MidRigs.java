@@ -540,12 +540,11 @@ final class MidRigs {
             rig.supply("minecraft:torch", 4);
         });
         add(Hall.IRONWORKS, "strand_caster", 12, 6, rig -> {
-            // A ladle of killed steel on a strand caster two rolls high, drawn by a water wheel; next to it on the shaft a drop hammer
-            // stamping gear blanks. The bars, and the two heads among them, lie in the barrel in front.
-            rig.wheel(2, 1, 9);
+            // A ladle of killed steel on a strand caster two rolls high, drawn by a water wheel. The bars, and the two heads among
+            // them, lie in the barrel in front.
+            rig.wheel(2, 1, 8);
             rig.set(2, 0, 2, "iron_shaft[axis=z]");
             rig.set(2, 0, 3, "strand_rolls[facing=west]");
-            rig.set(2, 0, 4, "drop_hammer[facing=west]");
             rig.set(1, 0, 3, "minecraft:barrel[facing=up]");
             for (int y = 1; y <= 2; y++) rig.set(2, y, 3, "strand_guide");
             rig.set(2, 3, 3, "strand_mould");
@@ -554,13 +553,21 @@ final class MidRigs {
             rig.vessel(3, 3, 3, "large_barrel", com.trtr.chem.Solution.water(8000));
             com.trtr.synthesis.LadleBlockEntity ladle = rig.be(2, 4, 3);
             ladle.pour(com.trtr.process.Steelmaking.pig(400, 0.3, 0.3, 0.6, 0), 1900);
-            com.trtr.steel.DropHammerBlockEntity hammer = rig.be(2, 0, 4);
+            rig.supply("minecraft:copper_ingot", 4);
+        });
+        add(Hall.IRONWORKS, "drop_hammer", 12, 5, rig -> {
+            // Gear blanks out of hot bars, two to a blank, as long as the heat lasts. The planer that sinks the dies stands by.
+            rig.wheel(2, 1, 10);
+            rig.set(2, 0, 2, "iron_shaft[axis=z]");
+            rig.set(2, 0, 3, "drop_hammer[facing=west]");
+            rig.set(4, 0, 3, "planer[facing=north]");
+            com.trtr.steel.DropHammerBlockEntity hammer = rig.be(2, 0, 3);
             ItemStack die = com.trtr.steel.Dies.sunk(stamped(), com.trtr.component.Compositions.with(com.trtr.steel.SteelModule.FORGING_DIE.get(), com.trtr.process.Steelmaking.pig(32, 0.7, 0.3, 0.8, 0)));
             hammer.fit(die);
             ItemStack bars = com.trtr.forge.Workpieces.barOf(com.trtr.process.Steelmaking.pig(10, 0.3, 0.3, 0.6, 0)).copyWithCount(8);
             com.trtr.forge.Workpieces.setTemperature(bars, 1500, rig.stage.level.getGameTime());
             hammer.insert(bars);
-            rig.supply("minecraft:copper_ingot", 4);
+            rig.supply("wrought_iron_bar", 8);
         });
         add(Hall.IRONWORKS, "steam_plant", 12, 5, rig -> {
             // Boiler with all its fittings and a feed pump drawing from the cistern; Watt engine, flywheel, rolling mill.
