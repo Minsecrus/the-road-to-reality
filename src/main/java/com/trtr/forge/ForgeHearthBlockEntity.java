@@ -65,9 +65,10 @@ public class ForgeHearthBlockEntity extends SmallFurnaceBlockEntity {
             sincePump++;
         }
         long now = gameTime();
+        double ambient = ambientK();
         for (int slot = 0; slot < SLOTS; slot++) {
             if (!pieces.get(slot).isEmpty()) {
-                pieces.set(slot, Workpieces.heatStep(pieces.get(slot), temperature(), now));
+                pieces.set(slot, Workpieces.heatStep(pieces.get(slot), temperature(), now, ambient));
             }
         }
     }

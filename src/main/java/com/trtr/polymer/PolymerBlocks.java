@@ -93,8 +93,8 @@ public final class PolymerBlocks {
      * 从普通蒲公英里一代代挑乳汁多的选出来；只认凉快的地方（炎热群系里长不大，像真实的它）。
      */
     public static final class KokSaghyzCropBlock extends LifeBlocks.LifeCropBlock {
-        /** 长不大的群系温度：它是西北天山的草，热带种不活。 */
-        public static final float TOO_WARM = 0.9F;
+        /** 年均温到这里就长不大：它是西北天山的草，热带种不活。 */
+        public static final double TOO_WARM_K = 296;
 
         public KokSaghyzCropBlock(Properties properties, java.util.function.Supplier<Item> seed) {
             super(properties, seed);
@@ -102,7 +102,7 @@ public final class PolymerBlocks {
 
         @Override
         protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-            if (level.getBiome(pos).value().getBaseTemperature() >= TOO_WARM) return;
+            if (com.trtr.fluid.Atmosphere.dailyK(level, pos) >= TOO_WARM_K) return;
             super.randomTick(state, level, pos, random);
         }
     }

@@ -45,22 +45,18 @@ public final class SynGas {
     /** 发生炉一步的结果。 */
     public record Producer(double carbonMol, double sulfurMol, double waterMol, double temperatureK, Mixture gas) {}
 
-    private static double clampBed(double temperatureK) {
-        return Math.max(Heat.AMBIENT_K, Math.min(MAX_BED_K, temperatureK));
-    }
-
     /** 不鼓风也不通汽：只散热。 */
-    public static double idle(double temperatureK) {
-        return clampBed(temperatureK - BED_LOSS * (temperatureK - Heat.AMBIENT_K) / BED_KJ_PER_K);
+    public static double idle(double temperatureK, double ambientK) {
+        return Math.min(MAX_BED_K, temperatureK - BED_LOSS * (temperatureK - ambientK) / BED_KJ_PER_K);
     }
 
     /** 鼓一秒空气。床温不到 700 K（没点着）时空气原样穿过。焦炭里的硫按比例烧成 SO2。 */
-    public static Producer blow(double carbonMol, double sulfurMol, double waterMol, double temperatureK) {
+    public static Producer blow(double carbonMol, double sulfurMol, double waterMol, double temperatureK, double ambientK) {
         double oxygen = AIR_MOL * OXYGEN_IN_AIR;
         double nitrogen = AIR_MOL - oxygen;
         Mixture gas = Mixture.of(Heat.AMBIENT_K, FluidSubstances.NITROGEN, nitrogen);
         if (temperatureK < IGNITION_K || carbonMol <= 0) {
-            return new Producer(carbonMol, sulfurMol, waterMol, idle(temperatureK), gas.plus(OXYGEN, oxygen));
+            return new Producer(carbonMol, sulfurMol, waterMol, idle(temperatureK, ambientK), gas.plus(OXYGEN, oxygen));
         }
         boolean toMonoxide = temperatureK >= SynthesisReactions.CO_FORMATION.condition().minTempK();
         double carbonPerOxygen = toMonoxide ? 2 : 1;
@@ -70,20 +66,20 @@ public final class SynGas {
         double heat = sulfurBurned * H_SO2 + carbonBurned * (toMonoxide ? H_CO : H_CO2);
         gas = gas.plus(toMonoxide ? CARBON_MONOXIDE : CARBON_DIOXIDE, carbonBurned).plus(SULFUR_DIOXIDE, sulfurBurned)
                 .plus(OXYGEN, oxygenLeft);
-        double next = temperatureK + (heat - BED_LOSS * (temperatureK - Heat.AMBIENT_K)) / BED_KJ_PER_K;
-        return new Producer(carbonMol - carbonBurned, sulfurMol - sulfurBurned, waterMol, clampBed(next), gas);
+        double next = temperatureK + (heat - BED_LOSS * (temperatureK - ambientK)) / BED_KJ_PER_K;
+        return new Producer(carbonMol - carbonBurned, sulfurMol - sulfurBurned, waterMol, Math.min(MAX_BED_K, next), gas);
     }
 
     /** 通一秒蒸汽。床温不到 1100 K 不出气，水也不耗。 */
-    public static Producer steam(double carbonMol, double sulfurMol, double waterMol, double temperatureK) {
+    public static Producer steam(double carbonMol, double sulfurMol, double waterMol, double temperatureK, double ambientK) {
         if (temperatureK < SynthesisReactions.WATER_GAS_K || carbonMol <= 0 || waterMol <= 0) {
-            return new Producer(carbonMol, sulfurMol, waterMol, idle(temperatureK), Mixture.empty(Heat.AMBIENT_K));
+            return new Producer(carbonMol, sulfurMol, waterMol, idle(temperatureK, ambientK), Mixture.empty(Heat.AMBIENT_K));
         }
         double made = Math.min(STEAM_MOL, Math.min(carbonMol, waterMol));
         Mixture gas = Mixture.of(Heat.AMBIENT_K, CARBON_MONOXIDE, made).plus(HYDROGEN, made);
         if (made > 1e-9) com.trtr.chem.ReactionLog.record(SynthesisReactions.WATER_GAS);
-        double next = temperatureK - (made * H_WATER_GAS + BED_LOSS * (temperatureK - Heat.AMBIENT_K)) / BED_KJ_PER_K;
-        return new Producer(carbonMol - made, sulfurMol, waterMol - made, clampBed(next), gas);
+        double next = temperatureK - (made * H_WATER_GAS + BED_LOSS * (temperatureK - ambientK)) / BED_KJ_PER_K;
+        return new Producer(carbonMol - made, sulfurMol, waterMol - made, Math.min(MAX_BED_K, next), gas);
     }
 
     /** 变换炉一步的结果。 */
@@ -113,10 +109,9 @@ public final class SynGas {
     /**
      * 反应器的温度走一步：底火（fireK，没有为 NaN）传热、反应放热、向外散热。
      */
-    public static double reactorStep(double temperatureK, double fireK, double reactionKJ) {
+    public static double reactorStep(double temperatureK, double fireK, double reactionKJ, double ambientK) {
         double fire = Double.isNaN(fireK) ? 0 : REACTOR_FIRE * (fireK - temperatureK);
-        double next = temperatureK + (fire + reactionKJ - REACTOR_LOSS * (temperatureK - Heat.AMBIENT_K)) / REACTOR_KJ_PER_K;
-        return Math.max(Heat.AMBIENT_K, next);
+        return temperatureK + (fire + reactionKJ - REACTOR_LOSS * (temperatureK - ambientK)) / REACTOR_KJ_PER_K;
     }
 
     /** 氢与氮之比；没有氮返回正无穷。合成氨要 3。 */

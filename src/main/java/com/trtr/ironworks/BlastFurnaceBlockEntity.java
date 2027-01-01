@@ -380,7 +380,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
     protected void process() {
         if (level == null) return;
         if (!lit) {
-            hearthK += (Heat.AMBIENT_K - hearthK) * 0.03;
+            hearthK += (Atmosphere.ambientK(level, worldPosition) - hearthK) * 0.03;
             stoveGas = 0;
             return;
         }

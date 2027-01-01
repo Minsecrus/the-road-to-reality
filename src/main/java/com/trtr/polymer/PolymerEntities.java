@@ -149,7 +149,7 @@ public final class PolymerEntities {
             if (!(level instanceof ServerLevel server)) return;
             double fire = fireBelowK(level, worldPosition);
             // 蒸汽夹层把锅压在硫化窗口的顶上（和热压模一个做法）：夹层完好时烧不焦。
-            temperature = Math.min(PolymerRules.CURE_MAX_K, Heat.step(temperature, Double.isNaN(fire) ? Heat.AMBIENT_K : fire));
+            temperature = Math.min(PolymerRules.CURE_MAX_K, Heat.step(temperature, Double.isNaN(fire) ? Atmosphere.ambientK(level, worldPosition) : fire));
             double grams = PolymerRules.rubberGrams(rubbers);
             if (grams <= 0) return;
             if (temperature < PolymerRules.CURE_MIN_K || temperature > PolymerRules.CURE_MAX_K) {
@@ -399,7 +399,7 @@ public final class PolymerEntities {
             if (!(level instanceof ServerLevel server)) return;
             double fire = fireBelowK(level, worldPosition);
             // 厚壁和夹套压着温度：干釜到 540 K 为止（LDPE 的工作点），带水的釜让水相恒温在沸点上。
-            double target = Double.isNaN(fire) ? Heat.AMBIENT_K
+            double target = Double.isNaN(fire) ? Atmosphere.ambientK(level, worldPosition)
                     : Math.min(fire, waterMb >= PolymerRules.AUTOCLAVE_WATER_MB ? 373 : PolymerRules.JACKET_K);
             temperature = Heat.step(temperature, target);
             charge = charge.atTemperature(temperature);

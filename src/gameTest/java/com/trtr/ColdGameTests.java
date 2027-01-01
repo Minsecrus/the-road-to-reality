@@ -60,7 +60,7 @@ public class ColdGameTests {
      * 压缩机 → 冷凝器 → 膨胀阀 → 蒸发器 → 压缩机。回路沿 z = 1 从西向东排，回气走 y = 4 的那一层，
      * 蒸发器停在 (7, 2, 1)，它的南边 (7, 2, 2) 留给用冷的设备。
      */
-    private static CompressionSetBlockEntity plant(GameTestHelper helper, String setting) {
+    static CompressionSetBlockEntity plant(GameTestHelper helper, String setting) {
         // The condenser rejects into the water under it: 30 °C, the best the cycle gets. The water sits in a pit
         // so that it stays where it is put.
         BlockState panel = ColdModule.INSULATING_PANEL.get().defaultBlockState();
@@ -83,7 +83,7 @@ public class ColdGameTests {
     }
 
     /** 一秒：压缩机报需求、按满功率干活，再让盘管走自己的一步。 */
-    private static void second(CompressionSetBlockEntity set, EvaporatorBlockEntity... coils) {
+    static void second(CompressionSetBlockEntity set, EvaporatorBlockEntity... coils) {
         set.demandWatts();
         set.settled(FULL);
         for (EvaporatorBlockEntity coil : coils) coil.stepSecond();

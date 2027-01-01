@@ -82,7 +82,7 @@ public class TurbineBlockEntity extends MechanicalBlockEntity {
             known = true;
             checkedAt = now;
         }
-        output = ElectricSources.turbineWatts(head, flow, level.getBiome(worldPosition).value().coldEnoughToSnow(worldPosition));
+        output = ElectricSources.turbineWatts(head, flow, com.trtr.compat.api.Climate.isFreezing(level, worldPosition));
         return output;
     }
 

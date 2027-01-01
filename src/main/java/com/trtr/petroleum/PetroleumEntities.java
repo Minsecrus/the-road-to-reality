@@ -254,7 +254,7 @@ public final class PetroleumEntities {
             if (!(level instanceof ServerLevel server)) return;
             double fire = fireBelowK(level, worldPosition);
             if (Double.isNaN(fire)) {
-                if (charge.temperatureK() > Heat.AMBIENT_K) charge = charge.atTemperature(Heat.step(charge.temperatureK(), Heat.AMBIENT_K));
+                charge = charge.atTemperature(Heat.step(charge.temperatureK(), Atmosphere.ambientK(level, worldPosition)));
                 if (outflowMb() > 1e-6) FluidTransport.push(this);
                 setChanged();
                 return;
@@ -458,8 +458,8 @@ public final class PetroleumEntities {
                     charge = working;
                     if (sweet()) com.trtr.integration.ProgressLinks.near(server, worldPosition, "oil/sweet_oil");
                 }
-            } else if (charge.temperatureK() > Heat.AMBIENT_K) {
-                charge = charge.atTemperature(Heat.step(charge.temperatureK(), Heat.AMBIENT_K));
+            } else {
+                charge = charge.atTemperature(Heat.step(charge.temperatureK(), Atmosphere.ambientK(level, worldPosition)));
             }
             if (outflowMb() > 1e-6) FluidTransport.push(this);
             setChanged();

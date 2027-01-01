@@ -5,6 +5,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.SynthesisSubstances;
 import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.GasReceiver;
 import com.trtr.process.Corrosion;
@@ -165,7 +166,7 @@ public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasRece
             send(pass.exhaust());
         }
         if (!solution.isEmpty()) {
-            solution = solution.atTemperature(Heat.step(solution.temperatureK(), Heat.AMBIENT_K));
+            solution = solution.atTemperature(Heat.step(solution.temperatureK(), Atmosphere.liquorK(level, worldPosition)));
             Mixture suspended = solution.suspended();
             if (!suspended.isEmpty()) {
                 Mixture down = suspended.totalMoles() < 1e-3 ? suspended : suspended.scaled(SETTLE_FRACTION);

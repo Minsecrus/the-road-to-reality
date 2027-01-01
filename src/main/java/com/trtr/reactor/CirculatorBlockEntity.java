@@ -56,7 +56,7 @@ public class CirculatorBlockEntity extends ElectricBlockEntity {
 
     double coldK() {
         BoilerBlockEntity boiler = boiler();
-        return boiler == null ? 293 : boiler.boiler().waterK();
+        return boiler == null ? com.trtr.fluid.Atmosphere.ambientK(level, worldPosition) : boiler.boiler().waterK();
     }
 
     /** 送一秒的热过去。返回锅炉收下的，J。 */

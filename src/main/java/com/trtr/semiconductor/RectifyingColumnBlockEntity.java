@@ -107,7 +107,7 @@ public class RectifyingColumnBlockEntity extends LabBlockEntity implements Liqui
     @Override
     public void stepSecond() {
         Substance product = product();
-        heat(product == null ? com.trtr.chem.Heat.AMBIENT_K : product.boilK());
+        heat(product == null ? com.trtr.fluid.Atmosphere.ambientK(level, worldPosition) : product.boilK());
         if (product != null && powered() && temperature >= product.boilK() - 1) {
             double heat = product == TRICHLOROSILANE ? SILANE_HEAT : GERMANE_HEAT;
             double mol = Math.min(heartLeft(), WATTS * ratio / heat / (Chlorosilanes.REFLUX[reflux] + 1));

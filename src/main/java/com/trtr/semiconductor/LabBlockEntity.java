@@ -89,7 +89,8 @@ public abstract class LabBlockEntity extends SynthesisBlockEntity implements Ele
 
     /** 往 target 升温；电不够，温升按比例少；没有活就凉下来。 */
     protected void heat(double target) {
-        double reach = powered() ? Heat.AMBIENT_K + (target - Heat.AMBIENT_K) * Math.min(1, ratio) : Heat.AMBIENT_K;
+        double around = Atmosphere.ambientK(level, worldPosition);
+        double reach = powered() ? around + (target - around) * Math.min(1, ratio) : around;
         temperature = Heat.step(temperature, reach);
         if (Math.abs(reach - temperature) < 3) temperature = reach;
     }

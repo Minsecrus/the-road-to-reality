@@ -81,7 +81,7 @@ public final class Refrigeration {
         }
     }
 
-    /** 冷凝温度：贴着水 30 ℃，靠空气 45 ℃，关在不通风的屋里热排不掉，60 ℃。 */
+    /** 20 ℃ 的天气里的冷凝温度：贴着水 30 ℃，靠空气 45 ℃，关在不通风的屋里热排不掉，60 ℃。 */
     public static final double WATER_COOLED_K = 303;
     public static final double AIR_COOLED_K = 318;
     public static final double SEALED_K = 333;
@@ -92,6 +92,11 @@ public final class Refrigeration {
     public static final double CHARGE_MOL = 40;
     /** 纯度：进来的气体里冷媒少于这个比例就不收（回路里混了不凝气就压不下去）。 */
     public static final double CHARGE_PURITY = 0.9;
+
+    /** 当地的冷凝温度：冷凝器要比带走热的水或空气热出一截才排得掉热，这一截不随天气变。 */
+    public static double condensingK(double mildK, double coolantK) {
+        return mildK + coolantK - Heat.AMBIENT_K;
+    }
 
     /** 卡诺制冷系数。热端不比冷端高就没有抬升可言，取一个大数封顶。 */
     public static double carnotCop(double coldK, double hotK) {
@@ -143,20 +148,23 @@ public final class Refrigeration {
     /** 冷库还没降到位时，每格除了抵消漏热以外多要的那一份（为玩而定：机器跟得上时，降 19 K 要一百秒上下）。 */
     public static final double PULLDOWN_WATTS_PER_CELL = 1_500;
 
-    /** 从围护结构漏进来的热，W。保温的和没保温的分别算。 */
+    /** 从围护结构漏进来的热，W；库里比外面热时是负的，热往外漏。保温的和没保温的分别算。 */
     public static double leakWatts(double insulatedFaces, double plainFaces, double insideK, double outsideK) {
-        double difference = Math.max(0, outsideK - insideK);
-        return (insulatedFaces * U_INSULATED + plainFaces * U_PLAIN) * FACE_AREA * difference;
+        return (insulatedFaces * U_INSULATED + plainFaces * U_PLAIN) * FACE_AREA * (outsideK - insideK);
     }
 
     /**
      * 库温走一秒。dutyJoules 是机器这一秒搬走的热，leakWatts 是漏进来的，cells 是库的容积（格），
-     * floorK 是这一秒降得到的最低温度（盘管温度加上传热温差）。降温时碰到地板就停，回暖时不受它约束。
+     * floorK 是机器降得到的最低温度（盘管温度加上传热温差）。机器降到地板就停；停了机，库温只跟着漏热走。
      */
     public static double roomStep(double insideK, double dutyJoules, double leakWatts, int cells, double floorK) {
-        double capacity = Math.max(1, cells) * ROOM_HEAT_CAPACITY;
-        double next = insideK + (leakWatts - dutyJoules) / capacity;
-        return next < insideK ? Math.max(next, floorK) : next;
+        return chilledStep(insideK, dutyJoules, leakWatts, Math.max(1, cells) * ROOM_HEAT_CAPACITY, floorK);
+    }
+
+    /** 同上，热容直接给（冷藏柜）。 */
+    public static double chilledStep(double insideK, double dutyJoules, double leakWatts, double heatCapacity, double floorK) {
+        double drifted = insideK + leakWatts / heatCapacity;
+        return dutyJoules <= 0 ? drifted : Math.max(drifted - dutyJoules / heatCapacity, Math.min(drifted, floorK));
     }
 
     // ---- 制冰

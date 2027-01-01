@@ -59,6 +59,8 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     }
 
     protected final FurnaceModel furnace = new FurnaceModel();
+    /** 炉温有来历：读过存档，或者已经按当地气温定过初温。 */
+    private boolean settled;
 
     protected FurnaceBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -71,7 +73,25 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         }
     }
 
-    /** 当前参数。固定设备返回常量；自由砌筑设备由扫描结果导出。 */
+    /** 炉子周围此刻的气温；站在冷库里就是库温。 */
+    public double ambientK() {
+        return com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        settle();
+    }
+
+    /** 新砌的冷炉从当地气温起步。测试和样机放下就设了炉温的，不动它。 */
+    private void settle() {
+        if (settled || level == null || level.isClientSide()) return;
+        settled = true;
+        if (furnace.temperature() == Heat.AMBIENT_K) furnace.startAt(ambientK());
+    }
+
+    /** 当前参数，不含当地气温（那一项由 {@link #stepSecond} 填）。固定设备返回常量；自由砌筑设备由扫描结果导出。 */
     public abstract FurnaceParams params();
 
     /** 风门放进来的风量：没装是 1，装了几扇以关得最小的为准。 */
@@ -177,8 +197,10 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         if (!canRun() && furnace.isLit()) {
             furnace.extinguish();
         }
+        settle();
         double air = air();
-        furnace.step(air == 1 ? params() : params().toBuilder().damper(air).build(), isOpen());
+        FurnaceParams here = params().withAmbient(ambientK());
+        furnace.step(air == 1 ? here : here.toBuilder().damper(air).build(), isOpen());
         process();
         syncLit();
         setChanged();
@@ -237,6 +259,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         CompoundTag model = tag.getCompound("furnace");
+        settled = model.contains("temperature") || tag.contains("temperature");
         // An unknown fuel from a newer version is treated as burnt out.
         FurnaceFuel burning = model.contains("burning") ? FurnaceFuel.byId(model.getString("burning")) : null;
         furnace.restore(model.contains("temperature") ? model.getDouble("temperature") : Heat.AMBIENT_K, burning,

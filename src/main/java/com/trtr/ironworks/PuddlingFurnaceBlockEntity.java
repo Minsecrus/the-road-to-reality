@@ -131,7 +131,7 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
         Mixture each = IronProperties.withSlagPercent(iron.scaled(1.0 / count).plus(IronworksChemistry.FAYALITE, 1),
                 Steelmaking.PUDDLE_BALL_SLAG_PERCENT);
         for (int i = 0; i < count; i++) {
-            balls.add(Blooms.createHot(each, Math.max(1200, furnace.temperature() - 200), level.getGameTime()));
+            balls.add(Blooms.createHot(each, Math.max(1200, furnace.temperature() - 200), level.getGameTime(), ambientK()));
         }
         if (progress() >= 1 && level instanceof ServerLevel server) {
             Milestones.awardNear(server, worldPosition, 16, "steam/puddling");

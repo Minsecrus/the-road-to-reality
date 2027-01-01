@@ -139,7 +139,7 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements
         }
         AmmoniaLoop.Pass pass = AmmoniaLoop.pass(loop, temperature, activity());
         loop = pass.gas();
-        temperature = SynGas.reactorStep(temperature, fireBelowK(), pass.heatKJ());
+        temperature = SynGas.reactorStep(temperature, fireBelowK(), pass.heatKJ(), Atmosphere.ambientK(level, worldPosition));
         SynthesisModule.sinter(catalyst, temperature, Sintering.IRON_K);
         AmmoniaCondenserBlockEntity condenser = condenser();
         // How fast it condenses depends on what cools it; what it cannot take stays in the loop.

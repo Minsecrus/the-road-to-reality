@@ -103,7 +103,7 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
     /** 取出：熔透了是钢锭；没熔透原样倒不出来，只能等。 */
     public java.util.List<ItemStack> takeSteel() {
         if (!melted() || level == null) return java.util.List.of();
-        java.util.List<ItemStack> bars = IronworksModule.steelBars(Steelmaking.crucibleMelt(charge), 1400, level.getGameTime());
+        java.util.List<ItemStack> bars = IronworksModule.steelBars(Steelmaking.crucibleMelt(charge), 1400, level.getGameTime(), ambientK());
         charge = Mixture.empty(Heat.AMBIENT_K);
         soak = 0;
         setChanged();

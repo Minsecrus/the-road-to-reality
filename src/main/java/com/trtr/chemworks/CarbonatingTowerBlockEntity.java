@@ -137,7 +137,7 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
     public void stepSecond() {
         com.trtr.fluid.FluidTransport.push(this);
         if (!liquor.isEmpty()) {
-            liquor = liquor.atTemperature(Heat.step(liquor.temperatureK(), Atmosphere.ambientK(level, worldPosition)));
+            liquor = liquor.atTemperature(Heat.step(liquor.temperatureK(), Atmosphere.liquorK(level, worldPosition)));
         }
         if (co2 > 1e-9 && !liquor.isEmpty()) {
             SodaRules.Carbonation step = SodaRules.carbonate(liquor, co2);

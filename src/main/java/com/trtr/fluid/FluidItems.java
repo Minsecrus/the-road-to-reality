@@ -69,17 +69,19 @@ public final class FluidItems {
     }
 
     /**
-     * 手里的热溶液凉 seconds 秒，快慢与放在地上的容器相同。凉过了饱和点，析出来的晶体浮在液里，倒出来时一起走。
-     * 返回是否改动了物品。
+     * 手里的热溶液在 ambientK 的空气里凉 seconds 秒，快慢与放在地上的容器相同。凉过了饱和点，析出来的晶体浮在液里，倒出来时一起走。
+     * 凉透了记成标称的 {@link com.trtr.chem.Heat#AMBIENT_K}，意思是"和周围一样"，同样的两罐才叠得起来。返回是否改动了物品。
      */
-    public static boolean cool(ItemStack stack, int seconds) {
+    public static boolean cool(ItemStack stack, int seconds, double ambientK) {
         FluidContent held = stack.get(FluidModule.FLUID.get());
-        if (held == null || held.temperatureK() <= com.trtr.chem.Heat.AMBIENT_K + 1) return false;
+        double cold = Math.max(ambientK, com.trtr.chem.Heat.AMBIENT_K);
+        if (held == null || held.temperatureK() <= com.trtr.chem.Heat.AMBIENT_K) return false;
         double temperature = held.temperatureK();
-        for (int i = 0; i < seconds; i++) temperature = com.trtr.chem.Heat.step(temperature, com.trtr.chem.Heat.AMBIENT_K);
-        if (temperature < com.trtr.chem.Heat.AMBIENT_K + 2) temperature = com.trtr.chem.Heat.AMBIENT_K;
-        com.trtr.process.Solutions.Separation crop = com.trtr.process.Solutions.chill(held.toSolution(), temperature);
-        setContent(stack, crop.solution().withSuspended(crop.solution().suspended().plusAll(crop.solids())));
+        for (int i = 0; i < seconds; i++) temperature = com.trtr.chem.Heat.step(temperature, ambientK);
+        boolean cooled = temperature < cold + 2;
+        com.trtr.process.Solutions.Separation crop = com.trtr.process.Solutions.chill(held.toSolution(), cooled ? cold : temperature);
+        Solution left = crop.solution().withSuspended(crop.solution().suspended().plusAll(crop.solids()));
+        setContent(stack, cooled ? left.atTemperature(com.trtr.chem.Heat.AMBIENT_K) : left);
         return true;
     }
 

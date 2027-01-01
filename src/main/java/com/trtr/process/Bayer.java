@@ -50,9 +50,9 @@ public final class Bayer {
     }
 
     /** 回转窑温度走一步：转着并烧着才升温。 */
-    public static double kilnStep(double temperatureK, double ratio, boolean burning) {
+    public static double kilnStep(double temperatureK, double ratio, boolean burning, double ambientK) {
         double heat = burning ? KILN_FUEL_KW * Math.max(0, Math.min(1, ratio)) : 0;
-        return Math.max(Heat.AMBIENT_K, temperatureK + (heat - KILN_LOSS * (temperatureK - Heat.AMBIENT_K)) / KILN_KJ_PER_K);
+        return temperatureK + (heat - KILN_LOSS * (temperatureK - ambientK)) / KILN_KJ_PER_K;
     }
 
     public record Calcination(Mixture charge, Mixture product) {}

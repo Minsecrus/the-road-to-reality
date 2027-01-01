@@ -413,7 +413,7 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
             return ItemStack.EMPTY;
         }
         BloomeryRules.Outcome outcome = shaft.outcome();
-        ItemStack bloom = Blooms.createHot(shaft.bloom(), furnace.temperature(), level.getGameTime());
+        ItemStack bloom = Blooms.createHot(shaft.bloom(), furnace.temperature(), level.getGameTime(), ambientK());
         if (tongs) {
             if (!TongsItem.grab(held, player, hand, bloom, level.getGameTime())) {
                 return ItemStack.EMPTY;
@@ -449,7 +449,7 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
         List<ItemStack> stacks = new ArrayList<>();
         if (shaft.hasBloom()) {
             long now = level == null ? 0 : level.getGameTime();
-            stacks.add(Blooms.createHot(shaft.takeBloom(), furnace.temperature(), now));
+            stacks.add(Blooms.createHot(shaft.takeBloom(), furnace.temperature(), now, ambientK()));
         }
         stacks.addAll(lumps(shaft.tapSlag(), TRTRItems.SLAG.get(), BloomeryRules.SLAG_LUMP_MOL, false));
         stacks.addAll(lumps(shaft.tapMelt(), BloomeryModule.PIG_IRON.get(), BloomeryRules.PIG_LUMP_MOL, true));

@@ -378,9 +378,9 @@ public final class Electrolysis {
     }
 
     /** 熔盐槽靠自己的电流保温：电流不到额定的一半就慢慢冻住。目标温度比工作温度高 50 K。 */
-    public static double potTemperature(Process process, double temperatureK, double ratio) {
+    public static double potTemperature(Process process, double temperatureK, double ratio, double ambientK) {
         double hot = process.operatingK() + 50;
-        double target = Heat.AMBIENT_K + (hot - Heat.AMBIENT_K) * Math.min(1, Math.max(0, ratio) / 0.5);
+        double target = ambientK + (hot - ambientK) * Math.min(1, Math.max(0, ratio) / 0.5);
         return Heat.step(temperatureK, target);
     }
 

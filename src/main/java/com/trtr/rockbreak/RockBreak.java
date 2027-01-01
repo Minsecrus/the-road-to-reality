@@ -4,6 +4,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 import com.trtr.block.FirewoodStackBlock;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.mining.RockHardness;
 import com.trtr.process.FireSetting;
 import com.trtr.process.RockDamage;
@@ -137,10 +138,10 @@ public final class RockBreak {
         return cell == null ? 0 : cell.damage;
     }
 
-    /** 岩石温度（K）；没有记录就是常温。 */
+    /** 岩石温度（K）；没有烧过就和周围一样。 */
     public static double temperatureAt(Level level, BlockPos pos) {
         RockData.Cell cell = cell(level, pos);
-        return cell == null || !cell.hot() ? FireSetting.AMBIENT_K : cell.temperature;
+        return cell == null || !cell.hot() ? Atmosphere.ambientK(level, pos) : cell.temperature;
     }
 
     public static boolean isWedged(Level level, BlockPos pos) {
@@ -298,7 +299,7 @@ public final class RockBreak {
 
     private static void heat(ServerLevel level, BlockPos pos) {
         RockData.Cell cell = data(level, pos).getOrCreate(pos.asLong());
-        double temperature = FireSetting.heatStep(cell.hot() ? cell.temperature : FireSetting.AMBIENT_K);
+        double temperature = FireSetting.heatStep(temperatureAt(level, pos));
         cell.temperature = (float) temperature;
         cell.peak = Math.max(cell.peak, cell.temperature);
         level.getChunkAt(pos).setUnsaved(true);
@@ -382,8 +383,9 @@ public final class RockBreak {
                     continue;
                 }
                 if (!heated.contains(key)) {
-                    cell.temperature = (float) FireSetting.coolStep(cell.temperature);
-                    if (cell.temperature < FireSetting.SETTLED_K) {
+                    double around = Atmosphere.ambientK(level, pos);
+                    cell.temperature = (float) FireSetting.coolStep(cell.temperature, around);
+                    if (cell.temperature < around + FireSetting.SETTLED_ABOVE_K) {
                         settle(level, pos, rock, data, cell);
                         continue;
                     }
@@ -418,7 +420,7 @@ public final class RockBreak {
     }
 
     /**
-     * 水碰到这个方块：热岩受一次 (T − 300) ÷ 25 的热震并回到常温，放出蒸汽；
+     * 水碰到这个方块：热岩受一次 (T − 293) ÷ 25 的热震并回到常温，放出蒸汽；
      * 打了木楔的岩石木楔吸水膨胀；装了药的炮眼报废。水流到时自动调用，陶罐泼水也调这里。
      * @return 是否发生了什么
      */

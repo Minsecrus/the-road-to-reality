@@ -51,6 +51,7 @@ public final class FurnaceParams {
     private final ReactionRegistry reactions;
     private final int fuelCapacity;
     private final double contentsCapacityMol;
+    private final double ambientK;
 
     private FurnaceParams(Builder b) {
         this.damper = b.damper;
@@ -75,6 +76,7 @@ public final class FurnaceParams {
         this.reactions = b.reactions;
         this.fuelCapacity = b.fuelCapacity;
         this.contentsCapacityMol = b.contentsCapacityMol;
+        this.ambientK = b.ambientK;
     }
 
     public static Builder builder() {
@@ -105,7 +107,13 @@ public final class FurnaceParams {
         b.reactions = reactions;
         b.fuelCapacity = fuelCapacity;
         b.contentsCapacityMol = contentsCapacityMol;
+        b.ambientK = ambientK;
         return b;
+    }
+
+    /** 同一座炉子搬到另一个气温下。设备每秒用当地气温问一次；试算界面可以填任意值。 */
+    public FurnaceParams withAmbient(double kelvin) {
+        return kelvin == ambientK ? this : toBuilder().ambient(kelvin).build();
     }
 
     /**
@@ -146,21 +154,21 @@ public final class FurnaceParams {
     }
 
     /**
-     * 目标温度 = 环境 + 净热功率 ÷ 散热系数（docs/018）。净热功率以"参考散热下的温升"计量：
+     * 目标温度 = 环境 + 净热功率 ÷ 散热系数（docs/018）。环境是 {@link #ambientK}。净热功率以"参考散热下的温升"计量：
      * 燃料火温 − 环境 + 抽风 + 鼓风。熄火（fuel == null）时为环境温度。上限为燃料的冷风极限和设备上限；
      * 猛吹的那一截加在上限之后。风门改的是净热功率。
      */
     public double targetK(FurnaceFuel fuel, boolean blast) {
         if (fuel == null) {
-            return Heat.AMBIENT_K;
+            return ambientK;
         }
-        double net = fuel.flameK() - Heat.AMBIENT_K + draughtPerCellK * draughtCells(fuel) * draughtFactor
+        double net = fuel.flameK() - ambientK + draughtPerCellK * draughtCells(fuel) * draughtFactor
                 + (blast && blastAllowed ? fuel.blastBonusK() : 0);
         double air = air(blast);
         if (air != 1) {
             net *= Math.pow(air, DAMPER_EXPONENT);
         }
-        return Math.min(Heat.AMBIENT_K + net / lossFactor, Math.min(fuel.ceilingK(), maxTargetK))
+        return Math.min(ambientK + net / lossFactor, Math.min(fuel.ceilingK(), maxTargetK))
                 + (blast && blastAllowed ? hardBlastK : 0);
     }
 
@@ -197,6 +205,8 @@ public final class FurnaceParams {
     public ReactionRegistry reactions() { return reactions; }
     public int fuelCapacity() { return fuelCapacity; }
     public double contentsCapacityMol() { return contentsCapacityMol; }
+    /** 炉子周围的气温；熄火后炉温趋向它。 */
+    public double ambientK() { return ambientK; }
 
     public static final class Builder {
         private double damper = 1;
@@ -221,6 +231,7 @@ public final class FurnaceParams {
         private ReactionRegistry reactions;
         private int fuelCapacity = 16;
         private double contentsCapacityMol = Double.POSITIVE_INFINITY;
+        private double ambientK = Heat.AMBIENT_K;
 
         /** 风门放进来的风量：1 是没装风门。 */
         public Builder damper(double air) {
@@ -314,6 +325,12 @@ public final class FurnaceParams {
 
         public Builder contentsCapacity(double mol) {
             this.contentsCapacityMol = mol;
+            return this;
+        }
+
+        /** 炉子周围的气温；不给就是温带晴天的 {@link Heat#AMBIENT_K}。 */
+        public Builder ambient(double kelvin) {
+            this.ambientK = kelvin;
             return this;
         }
 

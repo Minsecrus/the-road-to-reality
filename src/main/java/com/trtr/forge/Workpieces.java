@@ -157,9 +157,15 @@ public final class Workpieces {
         return temperature == null ? Heat.AMBIENT_K : temperature.at(gameTime);
     }
 
+    /** 温带晴天里的热工件；知道它在哪儿时用下面那个。 */
     public static void setTemperature(ItemStack stack, double temperatureK, long gameTime) {
-        if (temperatureK > Heat.AMBIENT_K + 1) {
-            stack.set(ForgeComponents.TEMPERATURE.get(), new Temperature((float) temperatureK, gameTime));
+        setTemperature(stack, temperatureK, gameTime, Heat.AMBIENT_K);
+    }
+
+    /** ambientK：它从这一刻起在几度的空气里凉。 */
+    public static void setTemperature(ItemStack stack, double temperatureK, long gameTime, double ambientK) {
+        if (temperatureK > Math.max(Heat.AMBIENT_K, ambientK) + 1) {
+            stack.set(ForgeComponents.TEMPERATURE.get(), new Temperature((float) temperatureK, gameTime, Math.round(ambientK)));
         } else {
             stack.remove(ForgeComponents.TEMPERATURE.get());
         }
@@ -353,12 +359,14 @@ public final class Workpieces {
     /**
      * 工件在火里过一秒：升温；到再结晶温度冷加工硬化清零；淬过的件记下回火温度，
      * 重新烧到奥氏体化温度则淬火作废；过烧则钢报废、熟铁烧损 5%。返回留在炉里的物品。
+     * 没有温度记录的冷件从 ambientK 起步。
      */
-    public static ItemStack heatStep(ItemStack piece, double fireK, long gameTime) {
+    public static ItemStack heatStep(ItemStack piece, double fireK, long gameTime, double ambientK) {
         // The clock on the piece cools it in the open; during the second it has just spent in the fire it does not cool.
         // (Counting both, a piece in a 1550 K fire stalled near 1090 K and never reached a welding heat.)
-        double temperature = ForgeHeat.inFire(temperature(piece, gameTime - ForgeHeat.STEP_TICKS), fireK);
-        setTemperature(piece, temperature, gameTime);
+        double before = piece.has(ForgeComponents.TEMPERATURE.get()) ? temperature(piece, gameTime - ForgeHeat.STEP_TICKS) : ambientK;
+        double temperature = ForgeHeat.inFire(before, fireK);
+        setTemperature(piece, temperature, gameTime, ambientK);
         if (temperature >= ForgeHeat.ANNEAL_K) {
             setWorkHardening(piece, 0);
         }
