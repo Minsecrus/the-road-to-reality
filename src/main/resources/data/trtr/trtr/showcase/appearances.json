@@ -899,9 +899,7 @@
     "trtr:chalcopyrite_ore[deepslate=false,grade=rich]"
   ],
   "trtr:charcoal_heap": [
-    "trtr:charcoal_heap[count=1]",
-    "trtr:charcoal_heap[count=2]",
-    "trtr:charcoal_heap[count=3]"
+    "trtr:charcoal_heap[count=1]"
   ],
   "trtr:charging_bell": [
     "trtr:charging_bell[facing=north,lit=true]",
@@ -1124,21 +1122,10 @@
   ],
   "trtr:crucible_furnace": [
     "trtr:crucible_furnace[facing=north,glow=0,lit=true,open=true]",
-    "trtr:crucible_furnace[facing=north,glow=0,lit=true,open=false]",
     "trtr:crucible_furnace[facing=north,glow=0,lit=false,open=true]",
-    "trtr:crucible_furnace[facing=north,glow=0,lit=false,open=false]",
     "trtr:crucible_furnace[facing=south,glow=0,lit=true,open=true]",
-    "trtr:crucible_furnace[facing=south,glow=0,lit=true,open=false]",
-    "trtr:crucible_furnace[facing=south,glow=0,lit=false,open=true]",
-    "trtr:crucible_furnace[facing=south,glow=0,lit=false,open=false]",
     "trtr:crucible_furnace[facing=west,glow=0,lit=true,open=true]",
-    "trtr:crucible_furnace[facing=west,glow=0,lit=true,open=false]",
-    "trtr:crucible_furnace[facing=west,glow=0,lit=false,open=true]",
-    "trtr:crucible_furnace[facing=west,glow=0,lit=false,open=false]",
-    "trtr:crucible_furnace[facing=east,glow=0,lit=true,open=true]",
-    "trtr:crucible_furnace[facing=east,glow=0,lit=true,open=false]",
-    "trtr:crucible_furnace[facing=east,glow=0,lit=false,open=true]",
-    "trtr:crucible_furnace[facing=east,glow=0,lit=false,open=false]"
+    "trtr:crucible_furnace[facing=east,glow=0,lit=true,open=true]"
   ],
   "trtr:crucible_steel_furnace": [
     "trtr:crucible_steel_furnace[facing=north,glow=0,lit=true]",
@@ -1597,7 +1584,6 @@
   "trtr:firewood_stack": [
     "trtr:firewood_stack[axis=x,lit=true]",
     "trtr:firewood_stack[axis=x,lit=false]",
-    "trtr:firewood_stack[axis=z,lit=true]",
     "trtr:firewood_stack[axis=z,lit=false]"
   ],
   "trtr:fish_weir": [
@@ -2460,11 +2446,8 @@
     "trtr:kiln[facing=north,glow=0,lit=true]",
     "trtr:kiln[facing=north,glow=0,lit=false]",
     "trtr:kiln[facing=south,glow=0,lit=true]",
-    "trtr:kiln[facing=south,glow=0,lit=false]",
     "trtr:kiln[facing=west,glow=0,lit=true]",
-    "trtr:kiln[facing=west,glow=0,lit=false]",
-    "trtr:kiln[facing=east,glow=0,lit=true]",
-    "trtr:kiln[facing=east,glow=0,lit=false]"
+    "trtr:kiln[facing=east,glow=0,lit=true]"
   ],
   "trtr:kiln_hearth": [
     "trtr:kiln_hearth[facing=north,glow=0,lit=true]",

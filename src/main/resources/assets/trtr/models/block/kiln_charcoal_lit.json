@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/hearth/dead_embers",
+    "charcoal_hot": "trtr:block/hearth/charcoal_hot"
+  },
+  "elements": [
+    {"from": [5, 1.2, 0.8], "to": [7.04, 1.981, 3.3], "faces": {"north": {"texture": "#charcoal_hot", "uv": [0, 0, 5, 4]}, "east": {"texture": "#charcoal_hot"}, "west": {"texture": "#charcoal_hot"}, "up": {"texture": "#charcoal_hot"}}},
+    {"from": [6.8, 1.2, 0.4], "to": [9.08, 2.13, 2.9], "faces": {"north": {"texture": "#charcoal_hot", "uv": [7, 4, 12, 8]}, "east": {"texture": "#charcoal_hot"}, "west": {"texture": "#charcoal_hot"}, "up": {"texture": "#charcoal_hot"}}},
+    {"from": [8.96, 1.2, 0.7], "to": [11, 1.944, 3.2], "faces": {"north": {"texture": "#charcoal_hot", "uv": [0, 10, 5, 14]}, "east": {"texture": "#charcoal_hot"}, "west": {"texture": "#charcoal_hot"}, "up": {"texture": "#charcoal_hot"}}},
+    {"from": [5.72, 1.2, 2], "to": [7.88, 2.539, 4.5], "faces": {"north": {"texture": "#charcoal_hot", "uv": [6, 10, 11, 14]}, "east": {"texture": "#charcoal_hot"}, "west": {"texture": "#charcoal_hot"}, "up": {"texture": "#charcoal_hot"}}},
+    {"from": [7.76, 1.2, 1.7], "to": [9.92, 2.688, 4.2], "faces": {"north": {"texture": "#charcoal_hot", "uv": [11, 0, 16, 4]}, "east": {"texture": "#charcoal_hot"}, "west": {"texture": "#charcoal_hot"}, "up": {"texture": "#charcoal_hot"}}}
+  ]
+}

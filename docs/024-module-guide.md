@@ -93,7 +93,8 @@ public final class BronzeModule {
 | 机床的刀具、切削速度 | 锻造模块的凿头装进机床（`MachineToolBlockEntity.installCutter`），倍数查 `chem.AlloySteel.cuttingSpeedFactor` |
 | 容器壁上的镀层 | 物品组件 `trtr:plating`（电气模块）；`VesselBlockEntity.plating / coatHolds` |
 | 手里拿着合适的东西靠近时，让能下手的部位显出轮廓 | 方块实现 `interaction.WorkSpots.Source`，返回那个部位的外形，条件和真正动手时用同一个判断；还没有方块的空处（矿往石面上放）和原版方块用 `WorkSpots.registerTarget`，只认准星指着的地方。客户端统一画，不弹字 |
-| 让模型画出方块实体的状态（装了多少、有没有某个部件、在不在转） | 方块实现 `block.Looks.Source`，用 `Looks.FILL / LIQUID / FITTED / MOLTEN / RUNNING` 或自己的属性；方块实体在 `setChanged()` 里调 `Looks.refresh(this)`；模型用 `trtr_gen.py` 的 `overlay_states / split_states / running_states`；往复动作的机器另搭一个运转模型，残影用 `model.ghost()`，见下节 |
+| 让模型画出方块实体的状态（装了多少、有没有某个部件、在不在转） | 方块实现 `block.Looks.Source`，用 `Looks.FILL / LIQUID / FITTED / MOLTEN / RUNNING`、小炉的 `HEAT / FUEL / ASH` 或自己的属性；方块实体在 `setChanged()` 里调 `Looks.refresh(this)`；模型用 `trtr_gen.py` 的 `overlay_states / split_states / running_states`；往复动作的机器另搭一个运转模型，残影用 `model.ghost()`，见下节 |
+| 坩埚里看上去是哪一步、化过又凝住多少金属 | `process.ChargeLook.of(坩埚, 温度)`，客户端从 `CrucibleFurnaceBlockEntity.look()` 取，`client.FurnaceContents.charge` 画；`Crucible.onceMolten / frozen` |
 | 按邻居画连接臂的方块，旧存档读入后要补算连接 | 方块实现 `block.Reconnecting`，在 `tick` 里调 `Reconnecting.repair` |
 | 模型不是实心立方体、碰撞箱却是整块 | 覆写 `getShadeBrightness` 返回 `block.OpenModel.SHADE`，否则周围有整块方块的暗影；客户端自检会报（[032](032-client-verification.md)） |
 | 通用物品按成分染色 | 在 `integration.ProductTints` 加一行，生成脚本里用 `tinted_item_model(名)` |
@@ -161,6 +162,7 @@ public final class BronzeModule {
 
 - **外观取自设备的实际状态。** 方块实现 `block.Looks.Source`，方块实体在 `setChanged()` 里调用 `Looks.refresh(this)`。液位、冷热、部件装卸和启停等能分档辨认的状态，只在换档时更新方块并通知客户端。精确读数留给仪器。
 - **不用原版的 `lit` 表示“在运转”**：下面的方块带 `lit` 会被上面的设备当成火。
+- **看得出的差别先分档进方块状态，几样东西任意混着的才用方块实体渲染器。** 每样分几档，与朝向、火色一乘就是几千种状态。坩埚里的矿、渣、炭、金属比例连续，金属又各有颜色，陶窑四格各装各的，这两处由服务端算出粗略的图样，变了才发一次。
 - **按玩家要判断的事选画法。** 只需区分启停时，沿用运动模糊或行程残影贴图。要看轴的转向、皮带打滑或风箱行程时，让相应部件随工况运动。客户端按需补间，避免每刻同步整台设备的数据。
 - **持续状态在特效结束后仍要看得见。** 例如火星散尽后还能从柴堆断面辨认炭化程度。见[物体如何表现状态](022-knowledge-and-instruments.md#物体如何表现状态)和[状态反馈的手动验收](032-client-verification.md#状态反馈的手动验收)。
 - **成分决定颜色**的物品，一张灰度的物体加一层不染色的描边，颜色取主要物质。金属块和散料再由成分决定是锭、块、罐还是晶体（`process.ProductForm`）。

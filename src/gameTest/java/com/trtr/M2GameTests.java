@@ -4,6 +4,7 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.KilnBlock;
+import com.trtr.block.Looks;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.block.entity.KilnBlockEntity;
 import com.trtr.chem.Heat;
@@ -11,7 +12,9 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
+import com.trtr.process.ChargeLook;
 import com.trtr.process.Ores;
+import com.trtr.process.SensoryCues;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -98,6 +101,9 @@ public class M2GameTests {
         kiln.loadWithComponents(kiln.saveWithoutMetadata(registries), registries); // and once more in the new form
         run(kiln, 1);
         helper.assertTrue(kiln.getItem(0).is(Items.BRICK) && kiln.getItem(0).getCount() == 7, "One more second finishes the soak");
+        var shown = helper.getBlockState(POS);
+        helper.assertTrue(shown.getValue(Looks.HEAT) == SensoryCues.heatStep(kiln.temperature()) && shown.getValue(Looks.FUEL) == Looks.Fuel.WOOD
+                && shown.getValue(Looks.ASH) && kiln.shown().get(0).is(Items.BRICK), "The block shows its heat, its fuel, its ash and the fired bricks: " + shown);
         helper.assertTrue(kiln.takeAsh().getCount() == 1 && kiln.furnace().burnLeft() == 24, "The same piece of firewood burns on");
 
         BlockPos cruciblePos = POS.east();
@@ -115,6 +121,11 @@ public class M2GameTests {
         run(furnace, 1);
         helper.assertTrue(furnace.temperature() > 1500 && furnace.canCast(TRTRItems.CastShape.INGOT)
                 && Math.abs(furnace.crucible().contents().totalMoles() - 30) < 1e-9, "The copper is still molten and all there");
+        furnace.loadWithComponents(furnace.saveWithoutMetadata(registries), registries);
+        ChargeLook sent = ChargeLook.decode(furnace.getUpdateTag(registries).getIntArray("look"));
+        helper.assertTrue(Math.abs(furnace.crucible().onceMolten() - 30) < 1e-9 && sent.kind() == ChargeLook.Kind.MELT
+                && helper.getBlockState(cruciblePos).getValue(Looks.HEAT) == SensoryCues.heatStep(furnace.temperature()),
+                "That the copper has melted is saved, and the client is shown a melt");
 
         BlockPos hearthPos = POS.west();
         helper.setBlock(hearthPos, com.trtr.forge.ForgeModule.FORGE_HEARTH.get().defaultBlockState()

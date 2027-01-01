@@ -1,34 +1,613 @@
 {
-  "variants": {
-    "facing=north,lit=false": {
-      "model": "trtr:block/kiln"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "heat": "0"
+      },
+      "apply": {
+        "model": "trtr:block/kiln"
+      }
     },
-    "facing=east,lit=false": {
-      "model": "trtr:block/kiln",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_1"
+      }
     },
-    "facing=south,lit=false": {
-      "model": "trtr:block/kiln",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "heat": "2"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_2"
+      }
     },
-    "facing=west,lit=false": {
-      "model": "trtr:block/kiln",
-      "y": 270
+    {
+      "when": {
+        "facing": "north",
+        "heat": "3"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_3"
+      }
     },
-    "facing=north,lit=true": {
-      "model": "trtr:block/kiln_lit"
+    {
+      "when": {
+        "facing": "north",
+        "heat": "4"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_4"
+      }
     },
-    "facing=east,lit=true": {
-      "model": "trtr:block/kiln_lit",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "heat": "5"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_5"
+      }
     },
-    "facing=south,lit=true": {
-      "model": "trtr:block/kiln_lit",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "heat": "6"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_6"
+      }
     },
-    "facing=west,lit=true": {
-      "model": "trtr:block/kiln_lit",
-      "y": 270
+    {
+      "when": {
+        "facing": "north",
+        "fuel": "wood",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_wood"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fuel": "wood",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_wood_lit"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fuel": "charcoal",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_charcoal"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fuel": "charcoal",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_charcoal_lit"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_fire"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_cinders"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "heat": "2|3|4|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_embers"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ash": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_ash"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "0"
+      },
+      "apply": {
+        "model": "trtr:block/kiln",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "2"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "3"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "4"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "5"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "6"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fuel": "wood",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_wood",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fuel": "wood",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_wood_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fuel": "charcoal",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_charcoal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fuel": "charcoal",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_charcoal_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_fire",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_cinders",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "heat": "2|3|4|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_embers",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ash": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_ash",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "0"
+      },
+      "apply": {
+        "model": "trtr:block/kiln",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "2"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "3"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "4"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "5"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "6"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fuel": "wood",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_wood",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fuel": "wood",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_wood_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fuel": "charcoal",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_charcoal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fuel": "charcoal",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_charcoal_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_fire",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_cinders",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "heat": "2|3|4|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_embers",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ash": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_ash",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "0"
+      },
+      "apply": {
+        "model": "trtr:block/kiln",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "2"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "3"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "4"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "5"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "6"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_heat_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fuel": "wood",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_wood",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fuel": "wood",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_wood_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fuel": "charcoal",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_charcoal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fuel": "charcoal",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_charcoal_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_fire",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_cinders",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "heat": "2|3|4|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_embers",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ash": "true"
+      },
+      "apply": {
+        "model": "trtr:block/kiln_ash",
+        "y": 270
+      }
     }
-  }
+  ]
 }
