@@ -1,11 +1,10 @@
 package com.trtr.fit;
 
-import com.trtr.chem.CopperAlloy;
-import com.trtr.chem.Element;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.process.Size;
+import com.trtr.process.Wear;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,11 +66,22 @@ public final class Parts {
         return stack;
     }
 
-    /** 轴在这样的瓦里转，瓦比纯铜耐磨几倍：青铜、黄铜看硬度，磨出来的钢瓦、铸铁孔硬得多。 */
+    /** 轴在这样的瓦里转，瓦比纯铜耐磨几倍：硬一级耐磨一倍（process.Wear），青铜、黄铜看成分，磨出来的钢瓦、铸铁孔硬得多。 */
     public static double hardness(ItemStack seat) {
         Mixture metal = Compositions.of(seat);
-        if (metal.isEmpty() || metal.weightPercent(Element.CU) < 50) return 3;
-        return CopperAlloy.hardness(metal, 0) / CopperAlloy.BASE_HARDNESS;
+        return metal.isEmpty() ? 1 : Wear.pascals(Wear.hardness(metal)) / Wear.pascals(Wear.COPPER);
+    }
+
+    /** 一副瓦受着轴的那一面：轴颈直径 × 十厘米长，cm²。 */
+    private static final double FACE_CM2 = com.trtr.process.Fits.JOURNAL_MM / 10 * 10;
+
+    /** 从这件瓦上去掉 microns 微米厚的一层：瓦轻了多少，返回的屑就有多少。 */
+    public static Mixture shave(ItemStack seat, double microns) {
+        Mixture metal = Compositions.of(seat);
+        double volume = com.trtr.chem.MaterialProperties.volumeCm3(metal);
+        if (microns <= 0 || volume <= 0) return Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+        seat.set(com.trtr.TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(metal.scaled(1 - Math.min(0.9, microns * 1e-4 * FACE_CM2 / volume))));
+        return metal.minus(Compositions.of(seat)).scaled(seat.getCount());
     }
 
     private Parts() {}

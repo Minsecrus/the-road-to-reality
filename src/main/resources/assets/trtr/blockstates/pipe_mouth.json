@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/pipe_mouth"
+    },
+    "facing=south": {
+      "model": "trtr:block/pipe_mouth",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/pipe_mouth",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "trtr:block/pipe_mouth",
+      "y": 90
+    },
+    "facing=up": {
+      "model": "trtr:block/pipe_mouth",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "trtr:block/pipe_mouth",
+      "x": 90
+    }
+  }
+}

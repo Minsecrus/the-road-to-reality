@@ -79,6 +79,7 @@ public final class ItemWeights {
         raw(0.002, Items.DIAMOND);
         raw(4, Items.SADDLE);
         raw(TRTRItems.FIREWOOD.get(), FIREWOOD_KG);
+        raw(com.trtr.heat.HeatModule.GREEN_FIREWOOD.get(), FIREWOOD_KG + com.trtr.process.WoodDrying.WATER_KG);
         // 四块碎石顶一块岩石。
         raw(TRTRItems.LOOSE_STONE.get(), ROCK_KG / 4);
         raw(TRTRItems.HIDE.get(), 0.6); // 生皮带着水，鞣好晒干剩一半

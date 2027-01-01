@@ -391,6 +391,10 @@ public final class ClientCheck {
         }
         steps.add(onServer("prepare the stage", ClientCheck::prepareStage));
         steps.add(waitTicks(20));
+        if (TURNING) {
+            planTurning(steps);
+            return;
+        }
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
     }
 
@@ -741,6 +745,7 @@ public final class ClientCheck {
         plan.add(act("undress the players", () -> {
             for (int i = 0; i < com.trtr.arms.ArmsModule.SUITS.size(); i++) minecraft.level.removeEntity(FIRST_MODEL - i, Entity.RemovalReason.DISCARDED);
         }));
+        planTurning(plan);
         plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
 
         // 田里看得出的毛病（docs/020“看得见”）：真的耕地上种着熟麦子，每样毛病一块、好的一块；一头壮牛、一头瘦牛。俯拍一张。
@@ -1028,6 +1033,106 @@ public final class ClientCheck {
             settler.setYBodyRot(0);
             level.addFreshEntity(settler);
         }
+    }
+
+    // ---- 转着的轴（docs/018）：run_client_check.ps1 -Turning 只拍这一组；平常的全套里也有。
+
+    private static final boolean TURNING = "turning".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
+    /** 一前一后的齿比，和连拍之间隔的刻数。 */
+    private static final int TURNING_RATIO = 5, TICKS_APART = 3;
+    private static BlockPos slowWheel, fastPulley, farPulley;
+    private static volatile double beltKelvin;
+    /** 上一张照片里慢的、快的各转到哪儿了，rad。 */
+    private static final double[] lastTurn = new double[2];
+
+    private static com.trtr.power.MechanicalBlockEntity drawn(BlockPos pos) {
+        return Minecraft.getInstance().level.getBlockEntity(pos) instanceof com.trtr.power.MechanicalBlockEntity part ? part : null;
+    }
+
+    /** 画出来的转速和这一刻的角度，写在它旁边。 */
+    private static Label reading(String name, BlockPos pos) {
+        var part = drawn(pos);
+        return new Label(new Vec3(pos.getX() + 0.5, pos.getY() - 0.25, pos.getZ() + 1), part == null ? List.of(name, "gone") : List.of(name,
+                String.format(java.util.Locale.ROOT, "%.1f r/min", com.trtr.process.Shafting.toRpm(part.shownSpeed())),
+                String.format(java.util.Locale.ROOT, "at %.0f deg", Math.toDegrees(net.minecraft.util.Mth.positiveModulo(part.shownTurn(1), 2 * Math.PI)))));
+    }
+
+    /**
+     * 一只上击水轮带着木轴、刻了凸块的凸轮轴和锻锤，五倍的齿轮箱把它加快，铁轴、皮带轮、皮带，那头一台车床。水轮和两只皮带轮都正对镜头。
+     * 世界先冻住，每张之间正好走三刻，所以三张照片里转了多少、快慢差不差五倍，量得出来。再来一张：二十千瓦的汽油机带着一台
+     * 塞满料的破碎机，带不动，皮带在轮子上打滑冒烟。
+     */
+    private static void planTurning(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        plan.add(onServer("a wheel, gears, a belt and two machines", server -> {
+            ServerLevel level = server.overworld();
+            server.tickRateManager().setFrozen(false);
+            clearStage(level);
+            slowWheel = new BlockPos(3, floorY + 3, 8);
+            fastPulley = slowWheel.east(2);
+            farPulley = slowWheel.east(6);
+            ShaftScenes.turning(level, slowWheel, TURNING_RATIO);
+            camera(server, slowWheel.getX() + 3.2, slowWheel.getY() + 3.6, slowWheel.getZ() + 6.2, 180, 27);
+        }));
+        plan.add(act("no labels", () -> HOLD.show("", List.of())));
+        plan.add(waitTicks(100)); // until every part has told the client how fast it goes
+        plan.add(onServer("stop the clock", server -> server.tickRateManager().setFrozen(true)));
+        plan.add(waitTicks(10));
+        for (int number = 1; number <= 3; number++) {
+            int shot = number;
+            if (shot > 1) {
+                plan.add(onServer(TICKS_APART + " ticks on", server -> server.tickRateManager().stepGameIfPaused(TICKS_APART)));
+                plan.add(waitTicks(TICKS_APART + 12));
+            }
+            plan.add(act("read the shafts, " + shot, () -> {
+                HOLD.show("shafts turning, " + shot + "/3, " + TICKS_APART + " ticks apart (tick " + minecraft.level.getGameTime() + ")",
+                        List.of(reading("water wheel", slowWheel), reading("pulley behind the 5:1 gearbox", fastPulley), reading("pulley across the belt", farPulley)));
+                compareTurning(shot);
+            }));
+            plan.addAll(shot("shafts_turning_" + shot + ".png", "scene", "power", array("wheel, camshaft, gearbox 5:1, belt and lathe, " + (shot - 1) * TICKS_APART + " ticks after the first")));
+        }
+
+        plan.add(onServer("a belt that slips", server -> {
+            ServerLevel level = server.overworld();
+            server.tickRateManager().setFrozen(false);
+            ShaftScenes.dry(level, slowWheel);
+            clearStage(level);
+            fastPulley = new BlockPos(5, floorY + 2, 8);
+            farPulley = fastPulley.east(4);
+            String wrong = ShaftScenes.slipping(level, fastPulley, server.getPlayerList().getPlayers().getFirst());
+            if (wrong != null) problem("scene", "the slipping belt", wrong);
+            beltKelvin = ((com.trtr.power.PulleyBlockEntity) level.getBlockEntity(fastPulley)).beltKelvin();
+            camera(server, fastPulley.getX() + 2.5, fastPulley.getY() + 2.4, fastPulley.getZ() + 5.0, 180, 22);
+        }));
+        plan.add(act("no labels", () -> HOLD.show("", List.of())));
+        plan.add(waitTicks(110)); // the smoke of a few seconds, and the line above the hotbar gone
+        plan.add(act("read the belt", () -> HOLD.show(String.format(java.util.Locale.ROOT, "a belt slipping, %.0f K on the pulley", beltKelvin),
+                List.of(reading("engine's pulley", fastPulley), reading("crusher's pulley, held fast", farPulley)))));
+        plan.addAll(shot("belt_slipping.png", "scene", "power", array("petrol engine, belt slipping and smoking, a jaw crusher it cannot start")));
+        plan.add(onServer("clear the shafts away", server -> clearStage(server.overworld())));
+        plan.add(act("no labels", () -> HOLD.show("", List.of())));
+    }
+
+    /** 客户端画的和它自己说的对不对得上：快的是慢的五倍，两张之间转过的角度正是这几刻该转的。 */
+    private static void compareTurning(int shot) {
+        BlockPos[] parts = {slowWheel, fastPulley};
+        double[] speed = new double[2];
+        for (int i = 0; i < 2; i++) {
+            var part = drawn(parts[i]);
+            if (part == null || part.shownSpeed() <= 0) {
+                problem("shafts", parts[i].toShortString(), "is not turning for the client");
+                return;
+            }
+            speed[i] = part.shownSpeed();
+            double turn = part.shownTurn(1), due = lastTurn[i] + speed[i] * TICKS_APART / 20;
+            if (shot > 1 && Math.abs(Math.IEEEremainder(turn - due, 2 * Math.PI)) > 0.05) {
+                problem("shafts", parts[i].toShortString(), "turned " + Math.toDegrees(turn - lastTurn[i]) + " degrees in " + TICKS_APART + " ticks at " + speed[i] + " rad/s");
+            }
+            lastTurn[i] = turn;
+        }
+        note("shafts", "shot " + shot, String.format(java.util.Locale.ROOT, "wheel %.3f rad/s at %.1f deg, pulley %.3f rad/s at %.1f deg, ratio %.3f", speed[0],
+                Math.toDegrees(lastTurn[0]), speed[1], Math.toDegrees(lastTurn[1]), speed[1] / speed[0]));
+        if (Math.abs(speed[1] / speed[0] / TURNING_RATIO - 1) > 0.02) problem("shafts", "the gearbox", "drawn " + speed[1] / speed[0] + " times as fast, not " + TURNING_RATIO);
     }
 
     // ---- 模组的界面

@@ -17,7 +17,6 @@ import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.network.ElectricNode;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.process.ElectricHeat;
-import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
 import com.trtr.process.Plating;
 import com.trtr.synthesis.LadleBlockEntity;
@@ -37,11 +36,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 电炉（docs/014 M4c 电热与电弧），跑在通用炉窑模型上：电是一种每秒烧一份的"燃料"，设定温度就是炉温上限。
+ * 电炉（docs/014 M4c 电热与电弧），记在通用炉窑模型的焦耳账上：调温器按差多少热要多少电，得多少电就进多少热。
+ * 装得越多、设得越高，热得越慢；炉料反应要吸的热也从电里来。
  *
  * <pre>
  * 电阻炉  设定 400～1500 K，设多少保持多少。处理阳极泥（≥1300 K：银、金、少量铂，硒进相邻有水的容器）；
- *         装的全是生电极时改作石墨化炉，20 kW、2800 K，保持 60 秒成石墨电极
+ *         装的全是生电极时改作石墨化炉，60 kW、2800 K，保持 60 秒成石墨电极
  * 电弧炉  要石墨电极（一根烧 10 分钟）；设定 1500～3300 K；炉料按成分装入，
  *         铬、锰、镍、铁的矿和磷灰石在里面被碳还原，炭给够了硅石也还原（硅铁）；CO 排到空气里，
  *         磷蒸气进相邻有水的容器冷凝。正下方放着钢包时，出炉的金属直接流进钢包
@@ -57,6 +57,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     public static final int MAX_ELECTRODES = 3;
     /** 漏斗口：阿奇逊炉一炉至多添这么多 mol 二氧化硅，炭按 1:3 跟上；电弧炉添到容量的一半。 */
     public static final double SILICA_PORT_MOL = 40;
+    /** 漏斗口：阳极泥和生电极一次至多存这么多件。冷料堆满了，这点功率半天也烧不热。 */
+    public static final int PORT_PIECES = 16;
 
     private final class Node implements ElectricNode {
         @Override
@@ -80,7 +82,10 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     private double setpoint;
     private double powerRatio;
     private int electrodeSeconds;
-    private int soak;
+    /** 电极烧掉的零头，秒：弧小的时候烧得慢。 */
+    private double electrodeWear;
+    private double soak;
+    private boolean running;
 
     public ElectricFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(ElectricModule.FURNACE_ENTITY.get(), pos, state);
@@ -168,18 +173,12 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return acheson() ? ElectricHeat.CARBORUNDUM_K : soaking != null ? soaking.kelvin() : setpoint();
     }
 
+    /** 调温器此刻要多少瓦：把炉子连料顶到设定温度还差的热，炉壁散的也补上，不超过电阻丝、电弧的额定。 */
     private double wantedWatts() {
-        if (!on) return 0;
-        if (kind() == Kind.ARC) return electrodeSeconds > 0 ? ElectricHeat.arcWatts(setpoint()) : 0;
-        return graphitising() || acheson() || registered() != null ? ElectricHeat.GRAPHITISING_WATTS : ElectricHeat.resistanceWatts(setpoint());
-    }
-
-    private boolean powered() {
-        return wantedWatts() > 0 && powerRatio > 0;
-    }
-
-    private FurnaceFuel fuel() {
-        return kind() == Kind.ARC ? ElectricHeat.ARC : ElectricHeat.RESISTANCE;
+        if (!on || kind() == Kind.ARC && electrodeSeconds <= 0) return 0;
+        double rated = kind() == Kind.ARC ? ElectricHeat.ARC_WATTS
+                : graphitising() || acheson() || registered() != null ? ElectricHeat.GRAPHITISING_WATTS : ElectricHeat.RESISTANCE_WATTS;
+        return Math.min(rated, furnace.wantedJoules(params().withAmbient(ambientK()), fullK()));
     }
 
     /** 电炉不烧东西，风门管不着。 */
@@ -194,16 +193,20 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return null;
     }
 
-    /** 电停着，它也停着。 */
     @Override
-    protected boolean burnsAlone() {
-        return false;
+    public FurnaceParams params() {
+        return kind() == Kind.ARC ? ElectricHeat.ARC : ElectricHeat.RESISTANCE;
+    }
+
+    /** 电阻炉里装着的一件件料也要跟着热；电弧炉的料在炉膛里，另算。 */
+    @Override
+    protected Mixture ware() {
+        return com.trtr.component.HeatLoad.of(inputs);
     }
 
     @Override
-    public FurnaceParams params() {
-        double target = ElectricHeat.reachableK(fullK(), powered() ? powerRatio : 0);
-        return kind() == Kind.ARC ? ElectricHeat.arcParams(target) : ElectricHeat.resistanceParams(target);
+    public boolean isLit() {
+        return running;
     }
 
     @Override
@@ -218,17 +221,16 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
 
     @Override
     public void stepSecond() {
-        boolean powered = powered();
-        furnace.setFuel(fuel(), powered ? 1 : 0);
-        if (powered) {
-            furnace.ignite();
-            if (kind() == Kind.ARC) electrodeSeconds--;
-        } else if (furnace.isLit()) {
-            furnace.extinguish();
+        double watts = wantedWatts() * Math.max(0, Math.min(1, powerRatio));
+        running = watts > 0;
+        furnace.heat(watts);
+        if (kind() == Kind.ARC) {
+            electrodeWear += watts / ElectricHeat.ARC_WATTS;
+            electrodeSeconds -= (int) electrodeWear;
+            electrodeWear -= (int) electrodeWear;
         }
         super.stepSecond();
-        furnace.takeBurnt(fuel(), Integer.MAX_VALUE);
-        RunningState.show(this, furnace.isLit());
+        RunningState.show(this, running);
     }
 
     @Override
@@ -256,10 +258,15 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             return;
         }
         if (acheson()) {
-            soak = temperature() >= ElectricHeat.CARBORUNDUM_K - 50 ? soak + 1 : 0;
+            Mixture charge = chargeMixture().atTemperature(ElectricHeat.CARBORUNDUM_K);
+            double floor = ElectricHeat.CARBORUNDUM_K - 50;
+            if (temperature() >= floor) {
+                // The reaction drinks heat: it goes on only as fast as the current brings it.
+                double wanted = com.trtr.chem.Enthalpies.absorbed(charge, CARBORUNDUM.settle(charge)) / ElectricHeat.GRAPHITISING_SECONDS;
+                soak += wanted <= 0 ? 1 : furnace.draw(wanted, floor) / wanted;
+            }
             if (soak >= ElectricHeat.GRAPHITISING_SECONDS) {
-                Mixture settled = new com.trtr.chem.ReactionRegistry().register(com.trtr.chem.LateChemReactions.CARBORUNDUM)
-                        .settle(chargeMixture().atTemperature(ElectricHeat.CARBORUNDUM_K));
+                Mixture settled = CARBORUNDUM.settle(charge);
                 Mixture grit = settled.withoutGases().atTemperature(Heat.AMBIENT_K);
                 if (!grit.isEmpty()) outputs.add(com.trtr.fluid.FluidItems.crystals(grit));
                 Mixture gas = settled.filter(s -> s.phaseAt(ElectricHeat.CARBORUNDUM_K) == Substance.Phase.GAS);
@@ -305,6 +312,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             break;
         }
     }
+
+    private static final com.trtr.chem.ReactionRegistry CARBORUNDUM = new com.trtr.chem.ReactionRegistry().register(com.trtr.chem.LateChemReactions.CARBORUNDUM);
 
     private void addMetal(Substance metal, double mol) {
         if (mol >= 0.001) outputs.add(ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, metal, mol)));
@@ -383,7 +392,9 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         if (!accepts(one) || one.isDamageableItem() || com.trtr.fluid.FluidItems.capacity(one) > 0) return false;
         if (kind() == Kind.ARC) {
             if (!one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) && furnace.contents().totalMoles() > ElectricHeat.ARC_CAPACITY_MOL / 2) return false;
-        } else if (!one.is(ElectricModule.ANODE_SLIME.get()) && !one.is(ElectricModule.GREEN_ELECTRODE.get())) {
+        } else if (one.is(ElectricModule.ANODE_SLIME.get()) || one.is(ElectricModule.GREEN_ELECTRODE.get())) {
+            if (inputs.stream().mapToInt(ItemStack::getCount).sum() >= PORT_PIECES) return false;
+        } else {
             Mixture charge = chargeMixture();
             Mixture added = Compositions.of(one);
             double silica = charge.amountOf(TRTRSubstances.SILICA);
@@ -593,7 +604,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         tag.putBoolean("on", on);
         tag.putDouble("setpoint", setpoint);
         tag.putInt("electrode", electrodeSeconds);
-        tag.putInt("soak", soak);
+        tag.putDouble("soak", soak);
     }
 
     @Override
@@ -604,6 +615,6 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         on = tag.getBoolean("on");
         setpoint = tag.getDouble("setpoint");
         electrodeSeconds = tag.getInt("electrode");
-        soak = tag.getInt("soak");
+        soak = tag.getDouble("soak");
     }
 }

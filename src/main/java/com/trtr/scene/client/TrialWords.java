@@ -27,6 +27,7 @@ public final class TrialWords {
                     : say("ready", time(outcome.firedAfter()));
             case SHORT -> say("short", plan.missing(), fuel(plan.fuel()), time(outcome.firedAfter()));
             case TOO_COOL -> hotter.isEmpty() ? say("too_cool_at_best", glow(outcome.peakK())) : say("too_cool", glow(outcome.peakK()), fuel(plan.fuel()), either(hotter));
+            case LONG -> say("long", glow(outcome.peakK()), fuel(plan.fuel()));
             case TOO_HOT -> say("too_hot", glow(outcome.peakK()), glow(plan.needs()[0]), either(cooler));
             case NO_AIR -> say("no_air");
             case BEYOND -> say("too_cool_at_best", glow(outcome.peakK()));

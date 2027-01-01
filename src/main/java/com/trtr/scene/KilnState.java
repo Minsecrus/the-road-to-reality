@@ -35,14 +35,14 @@ import net.minecraft.world.item.ItemStack;
  * @param shards  刚才硬掏裂了砖的那一格，没有是 −1
  * @param lowK    手边的仪器读出的窑温，没有仪器是 0；火色卡只给得出一段，highK 是上头
  */
-public record KilnState(FurnaceModel furnace, double ambient, int chimney, double air, int damper, List<ItemStack> load, int[] soaked, int armed, int shards, int lowK, int highK) {
+public record KilnState(FurnaceModel furnace, double ambient, int chimney, double air, int damper, List<ItemStack> load, double[] soaked, int armed, int shards, int lowK, int highK) {
     public static final KilnState COLD = new KilnState(new FurnaceModel(), Heat.AMBIENT_K, 0, 1, KilnScene.NO_DAMPER,
-            List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), new int[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
+            List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), new double[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
 
     public static KilnState of(KilnBlockEntity kiln, Player viewer, double ambient, int armed, int shards) {
         FurnaceParams here = kiln.stepParams();
         List<ItemStack> load = new ArrayList<>();
-        int[] soaked = new int[KilnBlockEntity.SLOTS];
+        double[] soaked = new double[KilnBlockEntity.SLOTS];
         for (int slot = 0; slot < KilnBlockEntity.SLOTS; slot++) {
             load.add(kiln.getItem(slot).copy());
             soaked[slot] = kiln.soaked(slot);
@@ -67,7 +67,7 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
         ListTag items = new ListTag();
         for (ItemStack stack : load) items.add(stack.saveOptional(registries));
         tag.put("load", items);
-        tag.putIntArray("soaked", soaked);
+        tag.putIntArray("soaked", WareFiring.milliseconds(soaked));
         tag.putInt("armed", armed);
         tag.putInt("shards", shards);
         tag.putInt("low", lowK);
@@ -82,8 +82,10 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
         List<ItemStack> load = new ArrayList<>();
         for (Tag item : tag.getList("load", Tag.TAG_COMPOUND)) load.add(ItemStack.parseOptional(registries, (CompoundTag) item));
         while (load.size() < KilnBlockEntity.SLOTS) load.add(ItemStack.EMPTY);
+        double[] soaked = new double[KilnBlockEntity.SLOTS];
+        WareFiring.recall(soaked, tag.getIntArray("soaked"), new int[0]);
         return new KilnState(furnace, tag.getDouble("ambient"), tag.getInt("chimney"), tag.getDouble("air"), tag.getInt("damper"), load,
-                java.util.Arrays.copyOf(tag.getIntArray("soaked"), KilnBlockEntity.SLOTS), tag.getInt("armed"), tag.getInt("shards"), tag.getInt("low"), tag.getInt("high"));
+                soaked, tag.getInt("armed"), tag.getInt("shards"), tag.getInt("low"), tag.getInt("high"));
     }
 
     // ---- 读出来的
@@ -94,7 +96,7 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
 
     /** 攒下的灰，按份算，可以是小数。 */
     public double ash() {
-        return furnace.litCount(FurnaceFuel.FIREWOOD) / (double) SmallFurnaceBlockEntity.FIREWOOD_PER_ASH;
+        return SmallFurnaceBlockEntity.woodLit(furnace) / (double) SmallFurnaceBlockEntity.FIREWOOD_PER_ASH;
     }
 
     /** 有东西可烧：点得着，或者正烧着。 */
@@ -116,6 +118,6 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
 
     /** 这一格热着掏会裂。 */
     public boolean cracks(int slot) {
-        return kelvin() > KilnWares.RULES.shockK(load.get(slot));
+        return furnace.temperature(KilnBlockEntity.tierOf(slot)) > KilnWares.RULES.shockK(load.get(slot));
     }
 }

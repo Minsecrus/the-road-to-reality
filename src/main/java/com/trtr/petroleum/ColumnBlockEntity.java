@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 塔一次把进料切成几段，各从自己那节的侧口下来，塔顶走气，釜底剩渣。规则在 {@link FractionatingTower}，
  * 按沸点对任何混合物成立——煤焦油、石油都走这一座。再沸器和塔板共用这个方块实体，相由方块区分。
  */
-public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, PetroleumBlocks.Device, com.trtr.measure.Heated {
+public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, PetroleumBlocks.Device, com.trtr.measure.Heated, com.trtr.heat.Away.Cools {
     public static final double REBOILER_CAPACITY_MB = 2000;
     public static final double TRAY_CAPACITY_MB = 1000;
 
@@ -273,5 +273,17 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
             return Double.isNaN(column.fireK) ? Atmosphere.ambientK(level, worldPosition) : FractionatingTower.trayK(column.fireK, column.trays(), index);
         }
         return Double.NaN;
+    }
+
+    // ---- 走远以后（heat.Away）
+
+    @Override
+    public double heldK() {
+        return pot.temperatureK();
+    }
+
+    @Override
+    public void holdK(double kelvin) {
+        pot = pot.atTemperature(kelvin);
     }
 }

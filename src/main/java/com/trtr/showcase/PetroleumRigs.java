@@ -23,8 +23,9 @@ final class PetroleumRigs {
             rig.wheel(2, 1, 4);
             rig.set(2, 0, 2, "wooden_shaft[axis=z]");
             rig.set(2, 0, 3, "gearbox[axis=z,ratio=5]");
-            rig.set(3, 0, 3, "wooden_shaft[axis=x]");
+            rig.set(3, 0, 3, "iron_shaft[axis=x]");
             rig.set(4, 0, 3, "gearbox");
+            rig.bearing(4, 0, 3);
             rig.set(5, 0, 3, "oil_derrick[facing=north]");
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {

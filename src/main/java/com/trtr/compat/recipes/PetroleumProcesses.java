@@ -113,7 +113,7 @@ public final class PetroleumProcesses {
                         .in("trtr:oil_can", 1).in(cut(PetroleumSubstances.ICOSANE))
                         .out("trtr:gearbox", 1)
                         .cond("oiled", Arg.num((1 - PetroleumRules.OILED_LOSS_FACTOR) * 100),
-                                Arg.num(PetroleumRules.OIL_CAN_USES))
+                                Arg.num(PetroleumRules.OIL_CAN_FILLS))
                         .build());
     }
 

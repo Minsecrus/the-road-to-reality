@@ -9,6 +9,7 @@
     "trtr:chimney",
     "trtr:silica_bricks",
     "trtr:dolomite_bricks",
-    "trtr:furnace_damper"
+    "trtr:furnace_damper",
+    "trtr:recuperator"
   ]
 }

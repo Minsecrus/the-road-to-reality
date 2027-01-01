@@ -196,7 +196,10 @@ public final class FitModule {
         return stack.is(ToolKind.FILE.tool());
     }
 
-    /** 停着的机器上轴承的活：锉一把，或者换一副瓦。返回要对玩家说的话；这件东西在这台机器上没有这样的用处返回 null。 */
+    /**
+     * 停着的机器上轴承的活：锉一把，或者换一副瓦。换瓦要先把轴承拆开，装上去的轴还没正、没上油（{@link com.trtr.power.Journal}）。
+     * 返回要对玩家说的话；这件东西在这台机器上没有这样的用处返回 null。没记用料的机器换瓦由 Journal 管。
+     */
     @Nullable
     public static Component mend(MechanicalBlockEntity machine, Player player, InteractionHand hand, ItemStack held) {
         boolean file = isFile(held), seat = Parts.feature(held) == Feature.SEAT;
@@ -204,6 +207,7 @@ public final class FitModule {
         Fits.Bearing bearing = machine.bearing();
         if (bearing == null) return file ? Component.translatable("message.trtr.fit.nothing_to_file") : null;
         List<ItemStack> parts = Assembly.parts(machine);
+        if (seat && parts.isEmpty()) return null;
         if (seat) {
             double now = bearing.fit().play();
             if (!bearing.stuck() && now < machine.wornOut() && Assembly.refitted(parts, bearing, held).play() > 0.8 * now) {
@@ -215,23 +219,28 @@ public final class FitModule {
         if (machine.speed() > 0) return Component.translatable("message.trtr.fit.stop_first");
         int needed = Assembly.bushings(parts);
         if (seat && held.getCount() < needed && !player.hasInfiniteMaterials()) return Component.translatable("message.trtr.fit.needs_more", needed);
+        if (seat && !machine.apart()) return Component.translatable("message.trtr.bearing.open_first");
         if (file) {
             if (!bearing.file()) return Component.translatable("message.trtr.fit." + (bearing.fit().play() > 3 * Fits.CLEARANCE ? "file_loose" : "file_easy"));
             held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-            player.causeFoodExhaustion(0.1F);
+            player.causeFoodExhaustion(com.trtr.process.Muscle.exhaustion(100, com.trtr.process.Muscle.Limb.ARMS)); // a dozen pushes of five or ten kilograms
             machine.level().playSound(null, machine.getBlockPos(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.4F, 1.6F);
         } else {
             Fits.Bearing fitted = new Fits.Bearing(Assembly.refitted(parts, bearing, held), bearing.journal(), Parts.hardness(held), bearing.kelvin());
-            List<ItemStack> used = Assembly.used(parts, bearing), rebuilt = new java.util.ArrayList<>(used);
+            List<ItemStack> filings = new java.util.ArrayList<>(), used = Assembly.used(parts, bearing, filings), rebuilt = new java.util.ArrayList<>(used);
             rebuilt.removeIf(part -> Parts.feature(part) == Feature.SEAT);
             rebuilt.add(held.copyWithCount(needed));
+            boolean rolls = held.is(com.trtr.power.Journal.ROLLING);
             held.consume(needed, player);
             Assembly.rebuild(machine, rebuilt);
             machine.refit(fitted);
             for (ItemStack part : used) if (Parts.feature(part) == Feature.SEAT) com.trtr.crafting.KnappingMenu.give(player, part);
+            filings.forEach(dust -> com.trtr.crafting.KnappingMenu.give(player, dust));
+            machine.journal().closed(rolls);
             machine.level().playSound(null, machine.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
         }
         machine.setChanged();
+        if (!file) return machine.journal().fitted();
         return Component.translatable("sense.trtr.fit." + machine.bearingFeel()).append(millimetres(player, "play", Math.max(0, machine.bearing().fit().play())));
     }
 
@@ -257,6 +266,7 @@ public final class FitModule {
         level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.4F, 1.4F);
         level.destroyBlock(pos, false, player); // what was fitted to it and what was inside drop on their own
         for (ItemStack part : parts) Block.popResource(level, pos, part);
+        if (mechanical) ((MechanicalBlockEntity) machine).journal().remains().forEach(brass -> Block.popResource(level, pos, brass));
         hammer.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
     }
 

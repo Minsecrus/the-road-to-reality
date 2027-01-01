@@ -60,6 +60,15 @@ public final class CharcoalHeap {
         return BURNING.settle(withAir).withoutGases();
     }
 
+    /** 湿柴堆一步赶得走多少水，kg。 */
+    public static final double DRIED_PER_STEP_KG = 0.35;
+
+    /** 赶走 kg 的水，得先烧掉够热的木头。 */
+    public static Mixture driedOut(Mixture heap, double kg) {
+        double wood = kg * WoodDrying.BOIL_J_PER_KG / Combustion.joules(Mixture.of(HEAP_TEMPERATURE_K, TRTRSubstances.CELLULOSE, 1));
+        return heap.plus(TRTRSubstances.CELLULOSE, -Math.min(wood, heap.amountOf(TRTRSubstances.CELLULOSE)));
+    }
+
     /** 收尾：余下的木材全部热解。 */
     public static Mixture finish(Mixture heap) {
         return TRTRReactions.WOOD_PYROLYSIS.solve(heap.atTemperature(HEAP_TEMPERATURE_K)).output().withoutGases();

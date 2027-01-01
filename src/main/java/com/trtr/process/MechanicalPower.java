@@ -6,18 +6,27 @@ package com.trtr.process;
  */
 public final class MechanicalPower {
     // —— 动力源（W）——
-    public static final double CRANK_WATTS = 75;
-    public static final double WHIM_WATTS = 400;
+    public static final double CRANK_WATTS = Muscle.CRANKING;
     // 水轮的出力 = 流量 × 落差，见 WaterScale。
     public static final double WINDMILL_MAX_WATTS = 1200;
 
     // —— 负载（W）与产能 ——
-    public static final double BELLOWS_WATTS = 150;
-    public static final double TRIP_HAMMER_WATTS = 300;
-    /** 每秒 1 锤，力度为手锤 2 倍。 */
-    public static final double TRIP_HAMMER_SECONDS = 1;
+    public static final double GRAVITY = 9.81;
+    /** 常温常压下一 mol 空气的体积，m³。 */
+    public static final double AIR_M3_PER_MOL = 0.0241;
+    /**
+     * 皮囊压足一程的功：一程的风（{@link FurnaceModel#STROKE_MOL}）乘一千帕的压头，皮褶、进气口的漏和抬起上板再吃掉三成。
+     * 五秒一程合七十多瓦，正是一个人一天到晚出得了的力。手压、脚踩、凸轮顶，一样多的风费一样多的功。
+     */
+    public static final double BELLOWS_STROKE_JOULES = FurnaceModel.STROKE_MOL * AIR_M3_PER_MOL * 1000 / 0.7;
+    /** 松开以后配重把皮囊拉开有多快，m/s²：张足三十厘米约半秒，再快皮褶要兜风。 */
+    public static final double BELLOWS_RETURN = 2;
+    /** 锤头，公斤。水力长柄锤的锤头五十到三百公斤。木匠刻的凸轮轴一圈两锤、每分钟三十转，正好一秒一锤、三百瓦。 */
+    public static final double TRIP_HAMMER_KG = 102;
+    /** 顶足了落下来，抵手锤几锤。 */
     public static final double TRIP_HAMMER_FORCE = 2;
-    public static final double STAMP_MILL_WATTS = 400;
+    /** 一根捣杆连铁头，公斤：康沃尔的捣矿机用三百磅上下的。一圈两下、每分钟三十转是四百瓦，四下碎一块矿。 */
+    public static final double STAMP_KG = 136;
     public static final double STAMP_MILL_SECONDS = 4;
     public static final double MILLSTONE_WATTS = 300;
     public static final double MILLSTONE_SECONDS = 4;
@@ -26,8 +35,9 @@ public final class MechanicalPower {
     /** 水力锯一根原木出 6 块板，手工 4 块。 */
     public static final int SAW_PLANKS = 6;
     public static final int HAND_PLANKS = 4;
-    public static final double PUMP_WATTS_PER_STAGE = 200;
-    public static final int PUMP_STAGE_BLOCKS = 8;
+    /** 老式活塞泵、链泵：轴上的功有六成进到水里；填料、活塞环和链条的摩擦另算，空转也有。 */
+    public static final double PUMP_EFFICIENCY = 0.6;
+    public static final double PUMP_FRICTION_WATTS = 20;
     public static final int PUMP_MB_PER_SECOND = 100;
     public static final double HOIST_SECONDS = 2;
     /** 吊斗和那一截没配重的绳，kg；绳轮和导轨吃掉三成。一件一公斤多的货提十米，约 300 W。 */
@@ -44,18 +54,11 @@ public final class MechanicalPower {
     }
 
     // —— 人与牲畜 ——
-    /** 摇一秒曲柄消耗的饥饿（疲劳值）：75 J 的功。 */
-    public static final float CRANK_EXHAUSTION_PER_SECOND = 0.1F;
-    /**
-     * 手压一次皮囊的疲劳值，也折成 75 J 的功。估算：小坩埚炉每分钟吹两三百升，压头按一千帕，风里约 5 W；
-     * 皮褶、进气口的漏和抬起上板吃掉大半，人要出 15 W 左右，一下管五秒。
-     */
-    public static final float BELLOWS_HAND_EXHAUSTION = 0.1F;
-    /** 人把食物变成功的效率，手臂低于腿（摇臂和蹬车的对照测量）；两个数取常见的量级。 */
-    private static final float ARM_EFFICIENCY = 0.16F, LEG_EFFICIENCY = 0.21F;
-    /** 踩一脚送的风和手压一下一样多，腿的效率高，人就省些力气。 */
-    public static final float BELLOWS_TREADLE_EXHAUSTION = BELLOWS_HAND_EXHAUSTION * ARM_EFFICIENCY / LEG_EFFICIENCY;
-    /** 一份小麦让牲畜干活的秒数；干草块是 9 份。 */
+    /** 摇一秒曲柄、压一下踩一下风箱，累多少（疲劳值）。踩一脚送的风和手压一下一样多，腿的效率高，人就省些力气。 */
+    public static final float CRANK_EXHAUSTION_PER_SECOND = Muscle.exhaustion(CRANK_WATTS, Muscle.Limb.ARMS);
+    public static final float BELLOWS_HAND_EXHAUSTION = Muscle.exhaustion(BELLOWS_STROKE_JOULES, Muscle.Limb.ARMS);
+    public static final float BELLOWS_TREADLE_EXHAUSTION = Muscle.exhaustion(BELLOWS_STROKE_JOULES, Muscle.Limb.LEGS);
+    /** 一份小麦让一头牛干活的秒数；干草块是 9 份。力气大的牲口吃得也多。 */
     public static final int FODDER_SECONDS_PER_WHEAT = 300;
     public static final int FODDER_CAPACITY_SECONDS = 9 * FODDER_SECONDS_PER_WHEAT * 2;
 
@@ -90,23 +93,14 @@ public final class MechanicalPower {
         return WINDMILL_MAX_WATTS * heightFactor(y) * weather.wind() * clampedOpen * (0.6 + 0.4 * clampedGust);
     }
 
-    /** 链泵：每 8 格扬程 200 W（不足 8 格按 8 格）。 */
-    public static double pump(int headBlocks) {
-        return headBlocks <= 0 ? 0 : PUMP_WATTS_PER_STAGE * stages(headBlocks, PUMP_STAGE_BLOCKS);
+    /** 一台泵每秒把 {@link #PUMP_MB_PER_SECOND} 提 headBlocks 格要的功率：8 格约 200 W，越高越费，矮的人手也摇得动。 */
+    public static double pump(double headBlocks) {
+        return headBlocks <= 0 ? 0 : PUMP_FRICTION_WATTS + WaterScale.watts(PUMP_MB_PER_SECOND, headBlocks) / PUMP_EFFICIENCY;
     }
 
     /** 提升机：把 kg 重的一件提上 heightBlocks 格，按重量乘高度算功。 */
     public static double hoist(int heightBlocks, double kg) {
         return Math.max(0, heightBlocks) * (HOIST_BUCKET_KG + kg) * 9.81 / HOIST_SECONDS / HOIST_EFFICIENCY;
-    }
-
-    /** 不知道提的是什么时，按一件普通的货算。 */
-    public static double hoist(int heightBlocks) {
-        return hoist(heightBlocks, 1.16);
-    }
-
-    private static int stages(int blocks, int perStage) {
-        return (blocks + perStage - 1) / perStage;
     }
 
     /**

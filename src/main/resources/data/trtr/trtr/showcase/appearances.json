@@ -501,7 +501,34 @@
     "trtr:brattice"
   ],
   "trtr:brick_oven": [
-    "trtr:brick_oven[baked=true,facing=north,lit=true,loaves=0,white=true]"
+    "trtr:brick_oven[baked=true,facing=north,lit=true,loaves=0,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=north,lit=true,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=north,lit=true,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=north,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=north,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=south,lit=true,loaves=0,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=south,lit=true,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=south,lit=true,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=south,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=south,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=west,lit=true,loaves=0,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=west,lit=true,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=west,lit=true,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=west,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=west,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=east,lit=true,loaves=0,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=east,lit=true,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=east,lit=true,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=east,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=east,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=north,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=north,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=south,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=south,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=west,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=west,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=east,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=east,lit=false,loaves=5,measured=true,white=true]"
   ],
   "trtr:brine_well": [
     "trtr:brine_well[facing=north,running=true]",
@@ -1718,22 +1745,7 @@
     "trtr:drill_hole[facing=down,lit=false,tamped=false]"
   ],
   "trtr:drying_rack": [
-    "trtr:drying_rack[facing=north,stage=0]",
-    "trtr:drying_rack[facing=north,stage=1]",
-    "trtr:drying_rack[facing=north,stage=2]",
-    "trtr:drying_rack[facing=north,stage=3]",
-    "trtr:drying_rack[facing=south,stage=0]",
-    "trtr:drying_rack[facing=south,stage=1]",
-    "trtr:drying_rack[facing=south,stage=2]",
-    "trtr:drying_rack[facing=south,stage=3]",
-    "trtr:drying_rack[facing=west,stage=0]",
-    "trtr:drying_rack[facing=west,stage=1]",
-    "trtr:drying_rack[facing=west,stage=2]",
-    "trtr:drying_rack[facing=west,stage=3]",
-    "trtr:drying_rack[facing=east,stage=0]",
-    "trtr:drying_rack[facing=east,stage=1]",
-    "trtr:drying_rack[facing=east,stage=2]",
-    "trtr:drying_rack[facing=east,stage=3]"
+    "trtr:drying_rack[facing=north,stage=0]"
   ],
   "trtr:dynamo": [
     "trtr:dynamo[facing=north,running=true]",
@@ -4163,6 +4175,16 @@
     "trtr:positioner[facing=west,running=false]",
     "trtr:positioner[facing=east,running=true]",
     "trtr:positioner[facing=east,running=false]"
+  ],
+  "trtr:potters_wheel": [
+    "trtr:potters_wheel[facing=north,running=true]",
+    "trtr:potters_wheel[facing=north,running=false]",
+    "trtr:potters_wheel[facing=south,running=true]",
+    "trtr:potters_wheel[facing=south,running=false]",
+    "trtr:potters_wheel[facing=west,running=true]",
+    "trtr:potters_wheel[facing=west,running=false]",
+    "trtr:potters_wheel[facing=east,running=true]",
+    "trtr:potters_wheel[facing=east,running=false]"
   ],
   "trtr:powered_bellows": [
     "trtr:powered_bellows[bag=full,facing=north,joined=true,running=true]",

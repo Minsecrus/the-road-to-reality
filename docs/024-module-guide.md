@@ -109,7 +109,7 @@ public final class BronzeModule {
 | 接住本来要散到露天的气体、往浓度读数里加自己记的气体 | `Atmosphere.registerInterceptor`、`Atmosphere.registerSource`；`Atmosphere.take / amountIn / hasGas` 读写密闭空间 |
 | 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener` |
 | 井下空气：查含氧、瓦斯比例，取所在的井下空间 | `MineAtmosphere.oxygenAt / methaneAt / spaceAt`；明火加进方块标签 `trtr:open_flames`（大火另加 `open_flames/large`），放瓦斯的方块加进 `trtr:firedamp_source` |
-| 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
+| 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / reading`；地下水面在哪里问 `Waters.table` |
 | 风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blow(多少 mol 空气, 风温 K)`，皮风箱一个冲程是 `blast()`）；`takesBlast()` 说有没有地方接风嘴，风箱的接缝和放置时的轮廓照它画；风送不进去时压的人看到 `status()`；像风口那样把风转给别的设备的，再用 `blownInto` 说出是哪台，配料单才录得下；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现 |
 | 风箱的新压法；知道玩家压了一下（手压、脚踏都算） | 方块实现 `block.Bellows`，压一下都走 `Bellows.stroke`；事件 `Bellows.StrokeEvent`。工人守炉用 `Bellows.against / tend` |
 | 沉淀里某种物质够整份时刮出一件有名字的物品（煤焦油 → 煤沥青） | `VesselBlockEntity.registerSolidForm(物质, 物品, 每件 mol)` |
@@ -188,7 +188,11 @@ public final class BronzeModule {
 | 能烧的新物质（油田气、烯烃、油雾） | `Combustion.register(物质, J/mol)`：碳硫按化学式变 CO₂、SO₂ |
 | 接轴的机器、动力源；额定转速、阻力矩、惯量 | 继承 `power.MechanicalBlockEntity`，怎么写见 [026](026-network-api.md#机械结算)；常数在 `process.Shafting` |
 | 新皮带拉得动多少 | `PulleyBlockEntity.registerBelt(物品 id, N)`，物品另加标签 `trtr:drive_belts` |
-| 给传动件注润滑油（摩擦减半一段时间） | `MechanicalBlockEntity.oil(到哪一刻)` / `oiled()`（石油模块的油壶在用） |
+| 会磨的东西 | 规律只在 `process.Wear`：滑动 `rubbed`，啃料 `ground`，炉衬 `brick`；机器自己只记失去了多少。刀刃钝了写 `forge.Workpieces.setWear`，有尺寸的零件磨松了直接改它的尺寸 `fit.Parts.sized` |
+| 接轴机器的轴承：上油、磨损、拆修 | 继承 `MechanicalBlockEntity` 就有（`journal()`）。泵和气缸覆写 `leaks()`，松了就少出活；自己有油底壳的覆写 `sump()`。铁机器换得上的瓦加标签 `trtr:bearing_shells`，滚动的再加 `trtr:rolling_bearings` |
+| 凸轮轴带的机器 | `pushedBy()` 是顶着它的凸块，`lifted(ratio)` 是这一秒顶了几次，阻力用 `Cam.torque` |
+| 被腐蚀的金属容器能补 | 实现 `fluid.Patching.Walled` |
+| 人手、牲口干的活累多少 | `process.Muscle.exhaustion(焦, 手臂或腿)`；牲口的力和步子在 `Muscle.Beast` |
 | 甑上算精馏柱节的方块 | `VesselBlockEntity.registerColumn(谓词)`；分离度见 `process.Fractionation`，连续塔另见 `process.FractionatingTower` |
 | 新轮胎 | `engine.Tyres.register(物品, Tyre)` |
 | 能当机油的物品；液体油按沸点和热值自动认作汽油、柴油、机油 | 物品标签 `trtr:engine_lubricants`；`process.EngineRules.isFuel / isLubricant / unsuited` |

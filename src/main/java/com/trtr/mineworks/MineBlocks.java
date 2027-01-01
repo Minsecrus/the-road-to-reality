@@ -7,7 +7,9 @@ import com.trtr.TRTRItems;
 import com.trtr.block.FacingShapes;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.life.LifeBlocks;
+import com.trtr.process.MechanicalPower;
 import com.trtr.process.MineAir;
+import com.trtr.process.Muscle;
 import com.trtr.rockbreak.DrillHoleBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -198,8 +200,44 @@ public final class MineBlocks {
         }
     }
 
-    /** 水位标尺：读出附近的渗水量、要提的高度和所需的排水功率。 */
+    /** 水位标尺：读出附近的渗水量、水面、要提的高度和所需的排水功率，停了泵多久淹到它这里；立在井边、地上，读地下水面有多深。 */
     public static final class SumpGaugeBlock extends LifeBlocks.SmallBlock {
+        private static String number(double value) {
+            return String.format(Locale.ROOT, Math.abs(value) < 10 ? "%.1f" : "%.0f", value);
+        }
+
+        /** 水面、地下水面离标尺脚下多远。 */
+        private static Component below(BlockPos pos, double height) {
+            double down = pos.getY() - height;
+            return Component.translatable(down >= 0 ? "message.trtr.sump_gauge.below" : "message.trtr.sump_gauge.above", number(Math.abs(down)));
+        }
+
+        /** 附近抽水，地下水面比天然的低了多少；低得不多不说。 */
+        private static Component lowered(ServerLevel level, BlockPos pos) {
+            double lowered = com.trtr.water.Waters.naturalTable(level, pos) - com.trtr.water.Waters.table(level, pos);
+            return lowered < 0.3 ? Component.empty() : Component.translatable("message.trtr.sump_gauge.lowered", number(lowered));
+        }
+
+        private static Component table(ServerLevel level, BlockPos pos) {
+            double table = com.trtr.water.Waters.table(level, pos);
+            if (Double.isInfinite(table)) return Component.translatable("message.trtr.sump_gauge_dry");
+            var line = Component.translatable("message.trtr.sump_gauge.table", below(pos, table)).append(lowered(level, pos));
+            BlockPos well = com.trtr.water.Waters.beside(level, pos);
+            double seconds = well == null ? Double.NaN : com.trtr.water.Waters.refillSeconds(level, well);
+            return seconds > 0 && !Double.isInfinite(seconds) ? line.append(Component.translatable("message.trtr.sump_gauge.refill", number(seconds / 60))) : line;
+        }
+
+        private static Component mine(ServerLevel level, BlockPos pos, MineDrainage.Reading reading) {
+            if (reading.inflow() <= 0.05) return Component.translatable("message.trtr.sump_gauge.full", below(pos, reading.water())).append(lowered(level, pos));
+            String inflow = number(reading.inflow());
+            if (reading.drained()) return Component.translatable("message.trtr.sump_gauge_drained", inflow).append(lowered(level, pos));
+            return Component.translatable("message.trtr.sump_gauge", inflow, below(pos, reading.water()), number(reading.lift()), number(reading.watts()))
+                    .append(Double.isInfinite(reading.floodSeconds()) ? Component.translatable("message.trtr.sump_gauge.never")
+                            : reading.floodSeconds() <= 0 ? Component.empty()
+                            : Component.translatable("message.trtr.sump_gauge.flood", number(reading.floodSeconds() / 60)))
+                    .append(lowered(level, pos));
+        }
+
         public SumpGaugeBlock(Properties properties) {
             super(properties, Shapes.or(Block.box(4, 0, 4, 12, 5.4, 12), Block.box(5.6, 5.4, 5.6, 10.4, 16, 10.4)));
         }
@@ -208,16 +246,12 @@ public final class MineBlocks {
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (level instanceof ServerLevel server) {
                 MineDrainage.Reading reading = MineDrainage.reading(server, pos);
-                if (!reading.drained() && reading.pumpWatts() > com.trtr.process.MechanicalPower.CRANK_WATTS
+                if (reading != null && reading.watts() > com.trtr.process.MechanicalPower.CRANK_WATTS
                         && player instanceof net.minecraft.server.level.ServerPlayer reader) {
                     // 要的排水功率超过一个人摇曲柄的出力：深处的水（docs/019 排水）。
                     com.trtr.knowledge.Milestones.award(reader, "steam/deep_water");
                 }
-                String inflow = String.format(Locale.ROOT, "%.0f", reading.inflowMbPerMinute());
-                player.displayClientMessage(reading.inflowMbPerMinute() <= 0 ? Component.translatable("message.trtr.sump_gauge_dry")
-                        : reading.drained() ? Component.translatable("message.trtr.sump_gauge_drained", inflow)
-                        : Component.translatable("message.trtr.sump_gauge", inflow, reading.head(),
-                                String.format(Locale.ROOT, "%.0f", reading.pumpWatts())), true);
+                player.displayClientMessage(reading == null ? table(server, pos) : mine(server, pos, reading), false);
                 player.displayClientMessage(Component.translatable("message.trtr.mine_air",
                         percent(MineAtmosphere.oxygenAt(server, pos))), false);
             }
@@ -352,7 +386,7 @@ public final class MineBlocks {
                     player.displayClientMessage(Component.translatable("message.trtr.windlass_no_water"), true);
                 } else {
                     player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, com.trtr.fluid.WaterPails.filled(stack, drawn)));
-                    turn(level, pos, player);
+                    turn(level, pos, player, com.trtr.component.Weights.kg(player.getItemInHand(hand)), pos.getY() - water.getY());
                 }
             }
             return itemDone(level);
@@ -369,19 +403,22 @@ public final class MineBlocks {
                     return InteractionResult.CONSUME;
                 }
                 int lifted = 0;
+                double kg = 0;
                 for (int slot = 0; slot < source.getSlots() && lifted < ITEMS_PER_TURN; slot++) {
                     ItemStack taken = source.extractItem(slot, ITEMS_PER_TURN - lifted, false);
                     if (taken.isEmpty()) continue;
                     lifted += taken.getCount();
+                    kg += com.trtr.component.Weights.kg(taken);
                     KnappingMenu.give(player, taken);
                 }
-                if (lifted > 0) turn(level, pos, player);
+                if (lifted > 0) turn(level, pos, player, kg, pos.getY() - bottom.getY());
             }
             return done(level);
         }
 
-        private static void turn(Level level, BlockPos pos, Player player) {
-            player.causeFoodExhaustion(0.5F);
+        /** 摇上来一趟：吊桶和货的重量乘井深。 */
+        private static void turn(Level level, BlockPos pos, Player player, double kg, int depth) {
+            player.causeFoodExhaustion(Muscle.exhaustion(Muscle.hoisting(MechanicalPower.HOIST_BUCKET_KG + kg, depth, MechanicalPower.HOIST_EFFICIENCY), Muscle.Limb.ARMS));
             level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 0.7F);
         }
     }

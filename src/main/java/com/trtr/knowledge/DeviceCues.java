@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * 设备的烟和声音（docs/022 二）：不看数字也能判断炉子此刻怎样。
  *
  * <pre>
- * 炉窑    刚点着、还在赶水汽：白烟，噼啪；炉膛缺氧（还原气氛）：黑烟；到了 1300 K：呼呼
+ * 炉窑    湿柴：白汽，哧哧响；火还嫩、柴煤没烧透：灰烟；闷着（还原气氛）：黑烟；木炭、焦炭烧旺了没有烟；到了 1300 K：呼呼
  * 铅、汞  没接烟囱的铅炉、装着铅水的坩埚：贴地的白烟
  * 转炉    硅期噼啪，碳期翻滚轰鸣，声音一停就该出钢
  * 锅炉    水快没了：哧哧地冒汽，锅里空响；烧干了：铁板咯咯响，冒黑烟
@@ -34,7 +34,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * </pre>
  */
 final class DeviceCues {
-    private static final double DRYING_BELOW_K = 450;
     private static final double ROAR_FROM_K = 1300;
     /** 一次放出的气体不到这么多，看不出颜色。 */
     private static final double VISIBLE_MOL = 0.02;
@@ -76,11 +75,15 @@ final class DeviceCues {
         } else {
             return;
         }
-        if (temperature < DRYING_BELOW_K) {
-            Cues.smoke(level, pos, Smoke.WHITE_LIGHT);
-            if (level.getRandom().nextInt(3) == 0) Cues.sound(level, pos, Sound.CRACKLE);
-        } else if (smothered) {
-            Cues.smoke(level, pos, Smoke.BLACK_DENSE);
+        FurnaceModel model = ((FurnaceBlockEntity) entity).furnace();
+        com.trtr.process.FurnaceFuel burning = model.burning();
+        Smoke smoke = com.trtr.process.SensoryCues.fireSmoke(temperature, smothered, burning);
+        if (smoke != null) Cues.smoke(level, pos, smoke);
+        // Wet wood spits and hisses; any wood crackles while the fire is young; a fire that draws well roars.
+        if (burning != null && burning.wet()) {
+            Cues.sound(level, pos, level.getRandom().nextBoolean() ? Sound.HISS : Sound.CRACKLE);
+        } else if (burning != null && burning.wood() && level.getRandom().nextInt(3) == 0) {
+            Cues.sound(level, pos, Sound.CRACKLE);
         }
         if (temperature >= ROAR_FROM_K && level.getRandom().nextInt(3) == 0) Cues.sound(level, pos, Sound.ROAR);
     }

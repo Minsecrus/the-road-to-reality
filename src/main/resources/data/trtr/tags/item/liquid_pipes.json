@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:ceramic_pipe",
+    "trtr:lead_pipe",
+    "trtr:cast_iron_pipe",
+    "trtr:pvc_pipe",
+    "trtr:hdpe_pipe"
+  ]
+}
