@@ -2,140 +2,96 @@
   "goods": [
     {
       "item": "trtr:salt",
-      "min_level": 1,
-      "count": 16,
-      "freight": 1.5
+      "count": 16
     },
     {
       "item": "minecraft:wheat_seeds",
-      "min_level": 1,
-      "count": 16,
-      "freight": 1.5
+      "count": 16
     },
     {
       "item": "minecraft:beetroot_seeds",
-      "min_level": 1,
-      "count": 8,
-      "freight": 1.5
+      "count": 8
     },
     {
       "item": "minecraft:melon_seeds",
-      "min_level": 1,
-      "count": 4,
-      "freight": 1.5
+      "count": 4
     },
     {
       "item": "minecraft:pumpkin_seeds",
-      "min_level": 1,
-      "count": 4,
-      "freight": 1.5
+      "count": 4
     },
     {
       "item": "trtr:tin_concentrate",
-      "min_level": 2,
-      "count": 8,
-      "freight": 1.5
+      "count": 8
     },
     {
       "item": "trtr:cassiterite_quartz_ore",
-      "min_level": 2,
-      "count": 8,
-      "freight": 1.5
+      "count": 8
     },
     {
       "item": "trtr:sulfur_ore",
-      "min_level": 4,
-      "count": 8,
-      "freight": 1.5
+      "count": 8
     },
     {
       "item": "trtr:graphite_ore",
-      "min_level": 4,
-      "count": 4,
-      "freight": 1.5
+      "count": 4
     },
     {
       "item": "trtr:pyrolusite_ore",
-      "min_level": 4,
-      "count": 4,
-      "freight": 1.5
+      "count": 4
     },
     {
       "item": "trtr:cinnabar_ore",
-      "min_level": 4,
-      "count": 4,
-      "freight": 1.5
+      "count": 4
     },
     {
       "item": "trtr:chromite_ore",
-      "min_level": 7,
-      "count": 4,
-      "freight": 1.5
+      "count": 4
     },
     {
       "item": "trtr:metal_button",
       "contents": {
         "platinum": 0.5
       },
-      "min_level": 7,
-      "count": 4,
-      "freight": 2.0
+      "count": 4
     },
     {
       "item": "trtr:bauxite",
-      "min_level": 8,
-      "count": 8,
-      "freight": 1.5
+      "count": 8
     },
     {
       "item": "trtr:fluorite_ore",
-      "min_level": 7,
-      "count": 4,
-      "freight": 1.5
+      "count": 4
     },
     {
       "item": "trtr:sylvite_ore",
-      "min_level": 7,
-      "count": 4,
-      "freight": 1.5
+      "count": 4
     }
   ],
   "animals": [
     {
       "entity": "minecraft:sheep",
-      "min_level": 1,
-      "count": 2,
-      "freight": 1.2
+      "count": 2
     },
     {
       "entity": "minecraft:pig",
-      "min_level": 1,
-      "count": 2,
-      "freight": 1.2
+      "count": 2
     },
     {
       "entity": "minecraft:cow",
-      "min_level": 1,
-      "count": 2,
-      "freight": 1.2
+      "count": 2
     },
     {
       "entity": "minecraft:chicken",
-      "min_level": 2,
-      "count": 3,
-      "freight": 1.2
+      "count": 3
     },
     {
       "entity": "minecraft:donkey",
-      "min_level": 3,
-      "count": 1,
-      "freight": 1.2
+      "count": 1
     },
     {
       "entity": "minecraft:mule",
-      "min_level": 4,
-      "count": 1,
-      "freight": 1.2
+      "count": 1
     }
   ]
 }

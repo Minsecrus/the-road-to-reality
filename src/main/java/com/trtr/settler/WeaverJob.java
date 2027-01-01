@@ -23,7 +23,7 @@ public final class WeaverJob extends Profession {
     private static final int BATCH = 16;
 
     WeaverJob() {
-        super("weaver", 2);
+        super("weaver");
     }
 
     @Override

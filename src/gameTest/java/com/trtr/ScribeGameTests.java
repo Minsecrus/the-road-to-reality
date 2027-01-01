@@ -32,7 +32,6 @@ import com.trtr.settler.Settlements;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.SettlerModule;
 import com.trtr.settler.TradeMenu;
-import com.trtr.settler.Trading;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -137,7 +136,7 @@ public class ScribeGameTests {
         helper.assertTrue(shown == 2, "Two different books are two wares: " + shown);
         ItemStack sold = ScribeBooks.copy(ScribeBooks.enchantment(level.registryAccess(), id(Enchantments.SHARPNESS)), 5);
         double materials = 15 * Prices.base(new ItemStack(Items.PAPER), 2) + 5 * Prices.base(new ItemStack(SettlerModule.INK_STICK.get()), 2);
-        helper.assertTrue(Prices.base(sold, 2) > materials && Trading.sell(level, settlement, sold) > materials && settlement.credit() > materials, "A trader pays for the work in it");
+        helper.assertTrue(com.trtr.process.TradeRules.bid(Prices.base(sold, 2), 0) > materials, "A trader pays for the work in it");
 
         // A farmer at a school with a book about reaping learns two days in one.
         civ(helper, 5);

@@ -43,12 +43,12 @@ public final class Lorry extends MotorVehicle {
 
     @Override
     protected double tonnes() {
-        return EngineRules.LORRY_TONNES + EngineRules.LORRY_CARGO_TONNES * cargoStacks() / SLOTS;
+        return EngineRules.LORRY_TONNES + cargoTonnes();
     }
 
     @Override
     protected double ladenFraction() {
-        return (double) cargoStacks() / SLOTS;
+        return cargoTonnes() / EngineRules.LORRY_RATED_TONNES;
     }
 
     @Override
@@ -121,25 +121,25 @@ public final class Lorry extends MotorVehicle {
         return (int) Math.ceil(metres / meanSpeed(roadQuality) * 20);
     }
 
-    /** 满载跑这么远要烧的热，J。 */
-    private double tripHeat(double metres, double roadQuality) {
+    /** 载着 cargo 吨货跑这么远要烧的热，J。 */
+    private double tripHeat(double metres, double roadQuality, double cargo) {
         double rolling = EngineRules.rolling(RoadRules.Surface.NONE) * (1 - roadQuality) + EngineRules.rolling(RoadRules.Surface.PAVED) * roadQuality;
-        double load = EngineRules.cruisingWatts(meanSpeed(roadQuality), EngineRules.LORRY_TONNES + EngineRules.LORRY_CARGO_TONNES,
+        double load = EngineRules.cruisingWatts(meanSpeed(roadQuality), EngineRules.LORRY_TONNES + cargo,
                 rolling * wheels().rolling(), 0) / motor.model.watts;
         return motor.model.heatWatts(load) * metres / meanSpeed(roadQuality);
     }
 
-    /** 油箱里的够不够商队跑一趟。 */
+    /** 油箱里的够不够跑这一趟：还没装货就按照设计装满算。 */
     public boolean fuelledFor(double metres, double roadQuality) {
-        return Oils.joules(motor.fuel()) >= tripHeat(metres, roadQuality);
+        return Oils.joules(motor.fuel()) >= tripHeat(metres, roadQuality, Math.max(cargoTonnes(), isEmpty() ? EngineRules.LORRY_RATED_TONNES : 0));
     }
 
-    /** 商队回来了：这一趟烧的油从油箱里扣。 */
+    /** 一程跑完了：烧的油从油箱里扣，按眼下车上的货算。 */
     public void burnTrip(double metres, double roadQuality) {
         double held = Oils.joules(motor.fuel());
         if (held <= 0) return;
         var fuel = motor.drainFuel();
-        motor.addFuel(fuel.scaled(Math.max(0, 1 - tripHeat(metres, roadQuality) / held)));
+        motor.addFuel(fuel.scaled(Math.max(0, 1 - tripHeat(metres, roadQuality, cargoTonnes()) / held)));
     }
 
     @Override

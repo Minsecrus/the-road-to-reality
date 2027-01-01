@@ -1,25 +1,44 @@
 package com.trtr.process;
 
-import java.util.List;
-import java.util.function.Predicate;
-
 /**
- * 居民在集市上买什么（docs/021 聚落成长"30+：集市"）。口粮和盐由公共仓库按人发，这里是一家人另外添置的：
- * 吃得好一点的东西最常买，灯油蜡烛和衣服其次，碗罐、零用的盐、药再次，工具好几年才换一件。纯数值。
+ * 过日子用掉什么。一件东西有人要，是因为旧的用完了、穿破了、打碎了：灯油点掉，衣服磨破，陶罐摔了，屋顶要补，天冷要烧火。
+ * 自家的聚落和邻镇用同一份。纯数值。
+ *
+ * <p>一年按 96 天折：四季模组里一年就是这么长，没有装也按它算。
  */
 public final class HouseholdRules {
-    /** 一类想买的东西；reserve 是仓库里至少给工人留几件，不卖到精光。 */
-    public enum Want {
-        FOOD(0), LIGHT(0), CLOTHING(0), POTTERY(0), SALT(8), MEDICINE(2), TOOLS(2);
+    public static final double YEAR_DAYS = 96;
+    /** 一户几口人。 */
+    public static final double HOUSEHOLD = 5;
 
-        private final int reserve;
+    /** 一项用度；units 是一个人一天用掉几件有代表性的东西（一支蜡烛、一匹布……）。口粮、盐、柴火和工具另有算法。 */
+    public enum Need {
+        /** 口粮，一天一份。 */
+        FOOD(1),
+        SALT(SettlerRules.SALT_PER_PERSON_DAY),
+        /** 屋里的火；见 {@link #warmthMegajoules}。 */
+        WARMTH(0),
+        /** 一户四晚点掉一支蜡烛。 */
+        LIGHT(1 / HOUSEHOLD / 4),
+        /** 一身衣服四块布，穿一年。 */
+        CLOTHING(4 / YEAR_DAYS),
+        /** 做饭的陶罐一般用不过一两年：一户一年打碎五件（Foster 1960、David 1972 对陶工村的调查）。 */
+        POTTERY(1 / YEAR_DAYS),
+        /** 一间屋一百五十块料，一年换掉百分之三。 */
+        REPAIR(150 * 0.03 / HOUSEHOLD / YEAR_DAYS),
+        /** 一年病一场。 */
+        MEDICINE(1 / YEAR_DAYS),
+        /** 干活磨掉的工具，按做出来的价值折；见 {@link #TOOL_SHARE}。 */
+        TOOLS(0);
 
-        Want(int reserve) {
-            this.reserve = reserve;
+        private final double units;
+
+        Need(double units) {
+            this.units = units;
         }
 
-        public int reserve() {
-            return reserve;
+        public double units() {
+            return units;
         }
 
         public String key() {
@@ -27,26 +46,28 @@ public final class HouseholdRules {
         }
     }
 
-    /** 买东西的次序，轮着来：十二件里吃的四件，灯火、衣物各两件，陶器、盐、药、工具各一件。 */
-    public static final List<Want> ROUND = List.of(Want.FOOD, Want.LIGHT, Want.CLOTHING, Want.FOOD, Want.POTTERY, Want.SALT,
-            Want.FOOD, Want.CLOTHING, Want.LIGHT, Want.FOOD, Want.TOOLS, Want.MEDICINE);
+    /** 做出一份价值的东西，磨掉这么多价值的工具（工业化以前的农具、矿具约占产值百分之几）。 */
+    public static final double TOOL_SHARE = 0.05;
+
+    /** 老式木屋一户散热约 200 W/K（一百平方米外墙屋顶，U 约 1.5，加上漏风），摊到每人。 */
+    private static final double LOSS_W_PER_K = 200 / HOUSEHOLD;
+    /** 屋里烧到 288 K 就算暖和。 */
+    public static final double COMFORT_K = 288;
+    /** 敞着的火塘只有一成半的热留在屋里。 */
+    private static final double HEARTH = 0.15;
+
+    /** 一个人一天要烧多少兆焦的柴，取决于外面多冷。 */
+    public static double warmthMegajoules(double outdoorK) {
+        return LOSS_W_PER_K * Math.max(0, COMFORT_K - outdoorK) * SettlerRules.SECONDS_PER_DAY / HEARTH / 1e6;
+    }
+
     /** 余粮不到这么多天，仓库里的食物就不拿去集市上卖。 */
     public static final double FOOD_KEEP_DAYS = 5;
     /** 集市上有这么多类东西买得到，算货色齐全。 */
     public static final int GOOD_CHOICE = 4;
-
-    /**
-     * 这一次买哪一类：从第 turn 个起往后找第一类有货的。都没有返回 −1。
-     *
-     * @return {@link #ROUND} 里的下标
-     */
-    public static int next(int turn, Predicate<Want> stocked) {
-        for (int step = 0; step < ROUND.size(); step++) {
-            int at = Math.floorMod(turn + step, ROUND.size());
-            if (stocked.test(ROUND.get(at))) return at;
-        }
-        return -1;
-    }
+    /** 手里攒够这么多天的工钱，多出来的才舍得花在好吃的上，一天花掉多出来的十分之一。 */
+    public static final double SAVINGS_DAYS = 5;
+    public static final double TREAT_SHARE = 0.1;
 
     private HouseholdRules() {}
 }

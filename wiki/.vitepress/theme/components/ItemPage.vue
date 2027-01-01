@@ -66,7 +66,7 @@ const gained = computed(() => v.value.hand || v.value.drops.length || v.value.tr
       <h2>{{ v.found.length || v.signs.length || v.drops.length ? '哪里有' : '怎么得到' }}</h2>
       <p v-if="v.hand"><template v-for="(part, n) in v.hand" :key="n"><a v-if="part.item && items[part.item]?.page" :href="itemLink(items[part.item])">{{ items[part.item].name }}</a><template v-else>{{ part.item ? items[part.item]?.name : part }}</template></template></p>
       <p v-if="v.drops.length">挖<template v-for="(d, n) in v.drops" :key="d"><template v-if="n">、</template><a :href="itemLink(items[d])">{{ items[d].name }}</a></template></p>
-      <p v-if="v.trade != null">文明到 {{ v.trade }} 级，行商会带来</p>
+      <p v-if="v.trade != null">行商会带来<template v-if="v.trade">（文明 {{ v.trade }} 级以后世上才有人做）</template></p>
       <p v-if="v.signs.length">长在矿上面，底下是<template v-for="(d, n) in v.signs" :key="d.id"><template v-if="n">、</template><a :href="withBase(`/deposits#${d.id}`)">{{ d.name }}</a></template></p>
       <dl v-for="d in own" :key="d.id"><template v-for="[what, value] in d.facts" :key="what"><dt>{{ what }}</dt><dd>{{ value }}</dd></template></dl>
       <div v-if="others.length" class="grid small">

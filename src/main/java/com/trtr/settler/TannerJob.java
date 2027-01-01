@@ -47,7 +47,7 @@ public final class TannerJob extends Profession {
             .or(stack -> stack.is(LifeModule.LIMED_HIDE.get()) || stack.is(LifeModule.DELIMED_HIDE.get()));
 
     TannerJob() {
-        super("tanner", 1);
+        super("tanner");
     }
 
     @Override

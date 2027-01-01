@@ -124,14 +124,18 @@ public final class BronzeModule {
 | 看一遍存着气体的密闭空间（格子、气体），按里面的东西做事（爆鸣） | `Atmosphere.forEachPocket(level, visitor)`；取走气体用 `Atmosphere.take` |
 | 动仓库里的东西 | 工人用他走得到的那几处：`Profession` 的 `fetch`、`deposit`、`equip`、`available`，要自己挑就 `worker.stores()` 加 `visit`；整个聚落的账（口粮、工钱、集市、价格）才用 `settlement.store(level)` |
 | 问一个区块此刻有没有人值班（当作有玩家在旁边） | `settler.Watches.watched(level, 区块)` |
-| 新职业 | 继承 `settler.Profession`，`Professions.register`；工位、最低等级、`plan` 返回下一步；夜里也干活、一个工位要几个人、别的不能指派的理由各有一个方法；"带徒弟"的凭据物覆写 `proof(ItemStack)`，或直接调 `Mastery.grant / grantNear`（移民模块） |
+| 新职业 | 继承 `settler.Profession`，`Professions.register`；工位、`plan` 返回下一步；夜里也干活、一个工位要几个人、别的不能指派的理由各有一个方法；"带徒弟"的凭据物覆写 `proof(ItemStack)`，或直接调 `Mastery.grant / grantNear`（移民模块） |
 | 工人操作只收 `Player` 的设备 | `settler.Hands.click / with`：借假玩家走玩家点击的同一段代码（移民模块） |
 | 抄书人写得出的书：附魔、要做成过的事、学堂里谁照着学 | 数据 `data/<ns>/trtr/scribe/*.json`，格式见 `settler.ScribeBooks`；没有物品可以作证的事，做成时调 `Mastery.grant(level, player, "<名字>")`，数据里写 `{"trade": "<名字>"}`。他用的纸、墨、皮革是物品标签 `trtr:scribe/sheets`、`ink`、`binding`（[048](048-scribe.md)） |
 | 自己的设备也能录配料单 | `settler.ChargeSheets.registerDevice(谓词)`；`FurnaceBlockEntity` 派生的炉窑和容器默认就能录（移民模块） |
 | 能灌油断路器的油（以后变压器也用） | 物品标签 `trtr:insulating_oil` |
 | 物品的价值 | 数据 `data/<ns>/trtr/economy/*.json`：`values` 里写物品、`#标签`、`~物质 id`（每 mol）、`~~元素符号`（每 mol 游离态）的种子，`routes` 里写工艺路线；合成配方自动成为路线；代码里 `Economy.registerRoute`。带成分的物品按成分定价，不用另写（移民模块） |
-| 行商货物 | 数据 `data/<ns>/trtr/trader_goods/*.json`（可带 `contents`：物质 id → mol），或 `TraderGoods.register`（移民模块）；行商牵来的牲畜写在同一个文件的 `animals`（`entity`、`min_level`、`count`、`freight`），价值种子的键是 `entity:<实体 id>` |
-| 居民在集市上买的日用品 | 物品标签 `trtr:settler/market/food`、`light`、`tools`、`medicine`，以及 `trtr:settler/clothing`、`pottery`、`salt` |
+| 行商货物 | 数据 `data/<ns>/trtr/trader_goods/*.json`（`item`、`count`；可带 `contents`：物质 id → mol，`distance`：从多少格外来，`since`：工业制品从哪个文明等级起世上才有），或 `TraderGoods.register`（移民模块）；行商牵来的牲畜写在同一个文件的 `animals`（`entity`、`count`、`distance`），价值种子的键是 `entity:<实体 id>`。这一趟带不带由 `settler.Trading.pack` 定 |
+| 居民和邻镇用得上的东西 | 物品标签 `trtr:settler/market/light`、`tools`、`metal`、`medicine`、`repair`，以及 `trtr:settler/clothing`、`pottery`、`salt`；`market/food` 是有余钱时买的好吃的，`settler/meat` 是自带盐分的肉鱼奶。口粮和柴火不用登记。用掉多快在 `process.HouseholdRules` |
+| 一件东西有多重 | `component.Weights.kg / kgEach`，车、船、索道、搬运只问它。没有成分也没有合成配方的东西用 `ItemWeights.raw(物品, 千克)` 报一个 |
+| 运费、一条路有多长多好走 | `process.Freight.cheapest(Way)`、`process.Way`；聚落去邻镇的路 `Settlement.landWay / waterWay` |
+| 邻镇缺什么、有什么、付得起多少 | `settler.Towns.wants / stock / ask / bid / means`；买卖用 `sell / buy / payOut`，账自己会平 |
+| 铸币从一处到另一处 | `settler.Purse`：里面是真的物品，`put / draw` 只搬不生 |
 | 道路、围墙、找零、防护 | 方块标签 `trtr:settler/road/earth\|gravel\|paved`、`trtr:settler/walls`；物品标签 `trtr:settler/small_change`、`trtr:settler/priced_by_contents`、`trtr:settler/not_tradeable`；居民认 `trtr:protective/apron\|gloves\|mask`（移民模块） |
 | 水力锻锤能锤的东西 | 方块实体实现 `power.HammerTarget`（锻造模块的砧已实现）；水力风箱吹任何 `forge.BlastTarget` |
 | 鞣池的石灰、榨机的油料、打谷磨粉的谷物、铅釉与铅玻璃的铅、盐釉的盐 | 物品标签 `trtr:tanning_lime`、`trtr:oil_seeds`、`trtr:grain`、`trtr:glaze/lead_flux`、`trtr:glaze/salt`，各模块在自己的生成脚本里追加 |

@@ -22,7 +22,7 @@ public final class FarmerJob extends Profession {
             stack -> stack.getItem() instanceof BlockItem item && item.getBlock() instanceof CropBlock;
 
     FarmerJob() {
-        super("farmer", 1);
+        super("farmer");
     }
 
     @Override

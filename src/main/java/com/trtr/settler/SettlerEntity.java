@@ -5,7 +5,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
 
-import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import com.trtr.process.SettlerRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -59,29 +59,29 @@ public class SettlerEntity extends PathfinderMob {
     /** 热活（锤打红铁、浇铸）每做这么多下溅一次火星。 */
     public static final int HOT_WORK_INTERVAL = 4;
 
-    /** 行商的一种货：stack 的数量是还剩多少。 */
+    /** 行商的一种货：stack 的数量是还剩多少，carriage 是每件一路上花掉的运费。 */
     public static final class Offer {
         private final ItemStack stack;
-        private final double freight;
+        private final double carriage;
 
-        public Offer(ItemStack stack, double freight) {
+        public Offer(ItemStack stack, double carriage) {
             this.stack = stack;
-            this.freight = freight;
+            this.carriage = carriage;
         }
 
         public ItemStack stack() {
             return stack;
         }
 
-        public double freight() {
-            return freight;
+        public double carriage() {
+            return carriage;
         }
     }
 
     private final SimpleContainer inventory = new SimpleContainer(INVENTORY_SIZE);
     private final List<Offer> offers = new ArrayList<>();
-    /** 行商的钱袋：找零用的小钱（盐、布、铜环）。 */
-    private final SimpleContainer till = new SimpleContainer(3);
+    /** 行商的钱袋：找零用的小钱（盐、布、铜环），和别人付给他的铸币。 */
+    private final SimpleContainer till = new SimpleContainer(9);
     private int settlementId;
     @Nullable
     private BlockPos workstation;
@@ -114,7 +114,6 @@ public class SettlerEntity extends PathfinderMob {
     private boolean housed = true;
     /** 活动范围眼下围着厂里，不是聚落；不存档。 */
     private boolean camping;
-    private int civLevel = 1;
     private int selectedOffer;
     private long departDay = Long.MAX_VALUE;
     /** 坏空气散了以后还要等这么久才回工位（一分钟）。 */
@@ -228,7 +227,7 @@ public class SettlerEntity extends PathfinderMob {
 
     /** 这个工人相对玩家的产出率（效率 × 操作速度 × 工资系数）。 */
     public double output() {
-        return SettlerRules.output(satisfaction, workDays, civLevel, paid);
+        return SettlerRules.output(satisfaction, workDays, paid);
     }
 
     boolean attackedToday() {
@@ -453,14 +452,14 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     /** 今天吃上了饭，该发工钱的也发了。 */
-    boolean kept(int civLevel) {
-        return hungryDays == 0 && (paid || civLevel < SettlerRules.WAGE_MIN_LEVEL);
+    boolean kept() {
+        return hungryDays == 0 && paid;
     }
 
     /** 早上没吃上、没领到的，仓库里又有了：补上，不用等到明天。 */
-    void makeGood(ServerLevel server, Settlement settlement, int civLevel) {
+    void makeGood(ServerLevel server, Settlement settlement) {
         if (hungryDays > 0 && settlement.eatRation(server, Settlements.day(server))) hungryDays = 0;
-        if (!paid && (civLevel < SettlerRules.WAGE_MIN_LEVEL || Coins.payWage(server, settlement, civLevel))) paid = true;
+        if (!paid && (!settlement.marketOpen() || Coins.payWage(server, settlement, Settlements.civLevel(server, settlement)))) paid = true;
     }
 
     /** 今天病倒了：当晚起停工养病。 */
@@ -477,15 +476,15 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     /** 一天结束：记下吃没吃上、满意度，熟练度加一天。返回是否该离开了。 */
-    boolean endDay(int civLevel, SettlerRules.Needs needs, int moralePenalty, boolean paid) {
-        return endDay(civLevel, needs, moralePenalty, paid, false);
+    boolean endDay(SettlerRules.Needs needs, int moralePenalty, boolean paid) {
+        return endDay(needs, moralePenalty, paid, false);
     }
 
     /**
      * 一天结束。伤病（docs/021 需求表"生病停工"、危害"受伤、生病，停工数日"）：先按有没有医馆养好一些，
      * 再把今天新添的伤（{@link SettlerRules#INJURY_DAYS}）和病（{@link SettlerRules#SICK_DAYS}）记上。
      */
-    boolean endDay(int civLevel, SettlerRules.Needs needs, int moralePenalty, boolean paid, boolean infirmary) {
+    boolean endDay(SettlerRules.Needs needs, int moralePenalty, boolean paid, boolean infirmary) {
         offWorkDays = SettlerRules.offWorkAfterNight(offWorkDays, infirmary, injuredToday, poisonedToday);
         injuredToday = false;
         // 医馆里有药就真的治（药品模块的 Clinic），没有就还是只能躺着养。
@@ -493,10 +492,9 @@ public class SettlerEntity extends PathfinderMob {
             for (NightCare care : NIGHT_CARE) care.treat(server, this, infirmary);
         }
         heal(infirmary ? 10 : 4); // a night's rest: the lungs and the burns mend slowly, faster under the infirmary sign
-        this.civLevel = civLevel;
         this.paid = paid;
         hungryDays = needs.fed() ? 0 : hungryDays + 1;
-        satisfaction = SettlerRules.satisfaction(civLevel, needs, moralePenalty);
+        satisfaction = SettlerRules.satisfaction(needs, moralePenalty);
         unhappyDays = satisfaction < SettlerRules.UNHAPPY_LEVEL ? unhappyDays + 1 : 0;
         if (workedToday) workDays++;
         workedToday = false;
@@ -803,14 +801,14 @@ public class SettlerEntity extends PathfinderMob {
             ItemStack old = getItemBySlot(slot);
             setItemSlot(slot, held.split(1));
             setDropChance(slot, 2.0F);
-            if (!old.isEmpty()) KnappingMenu.give(player, old);
+            if (!old.isEmpty()) Carried.give(player, old);
             say(player, Component.translatable("message.trtr.gear_given", getName()));
         } else if (held.is(SettlerModule.BLUEPRINT.get())) {
             if (!held.has(SettlerModule.WALL_PLAN.get())) {
                 say(player, Component.translatable("message.trtr.blueprint_blank"));
             } else {
                 ItemStack old = giveSheet(held.split(1));
-                if (!old.isEmpty()) KnappingMenu.give(player, old);
+                if (!old.isEmpty()) Carried.give(player, old);
                 say(player, Component.translatable("message.trtr.blueprint_given", getName()));
             }
         } else if (held.is(SettlerModule.WORK_ORDER.get())) {
@@ -818,7 +816,7 @@ public class SettlerEntity extends PathfinderMob {
                 say(player, Component.translatable("message.trtr.order_blank"));
             } else {
                 ItemStack old = giveSheet(held.split(1));
-                if (!old.isEmpty()) KnappingMenu.give(player, old);
+                if (!old.isEmpty()) Carried.give(player, old);
                 say(player, Component.translatable("message.trtr.order_given", getName()));
             }
         } else if (held.is(SettlerModule.CHARGE_SHEET.get())) {
@@ -826,7 +824,7 @@ public class SettlerEntity extends PathfinderMob {
                 say(player, Component.translatable("message.trtr.sheet_blank"));
             } else {
                 ItemStack old = giveSheet(held.split(1));
-                if (!old.isEmpty()) KnappingMenu.give(player, old);
+                if (!old.isEmpty()) Carried.give(player, old);
                 say(player, Component.translatable("message.trtr.sheet_given", getName()));
             }
         } else {
@@ -879,14 +877,13 @@ public class SettlerEntity extends PathfinderMob {
         tag.putBoolean("paid", paid);
         tag.putLong("settled_day", settledDay);
         tag.putBoolean("housed", housed);
-        tag.putInt("civ_level", civLevel);
         if (isTrader()) {
             ListTag goods = new ListTag();
             for (Offer offer : offers) {
                 if (offer.stack().isEmpty()) continue;
                 CompoundTag entry = new CompoundTag();
                 entry.put("stack", offer.stack().save(registryAccess()));
-                entry.putDouble("freight", offer.freight());
+                entry.putDouble("carriage", offer.carriage());
                 goods.add(entry);
             }
             tag.put("offers", goods);
@@ -922,13 +919,12 @@ public class SettlerEntity extends PathfinderMob {
         paid = !tag.contains("paid") || tag.getBoolean("paid");
         settledDay = tag.contains("settled_day") ? tag.getLong("settled_day") : UNSETTLED;
         housed = !tag.contains("housed") || tag.getBoolean("housed");
-        civLevel = tag.contains("civ_level") ? tag.getInt("civ_level") : 1;
         offers.clear();
         ListTag goods = tag.getList("offers", Tag.TAG_COMPOUND);
         for (int i = 0; i < goods.size(); i++) {
             CompoundTag entry = goods.getCompound(i);
             ItemStack stack = ItemStack.parseOptional(registryAccess(), entry.getCompound("stack"));
-            if (!stack.isEmpty()) offers.add(new Offer(stack, entry.getDouble("freight")));
+            if (!stack.isEmpty()) offers.add(new Offer(stack, entry.getDouble("carriage")));
         }
         if (tag.contains("till")) till.fromTag(tag.getList("till", Tag.TAG_COMPOUND), registryAccess());
         departDay = tag.contains("depart_day") ? tag.getLong("depart_day") : Long.MAX_VALUE;
@@ -1021,8 +1017,7 @@ public class SettlerEntity extends PathfinderMob {
 
         @Override
         public void start() {
-            wait = SettlerRules.actionTicks(task.playerTicks(), settler.satisfaction, settler.workDays, settler.civLevel,
-                    settler.paid);
+            wait = SettlerRules.actionTicks(task.playerTicks(), settler.satisfaction, settler.workDays, settler.paid);
             reach.start(task.target());
         }
 

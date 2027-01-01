@@ -102,7 +102,7 @@ write('data/trtr/trtr/economy/vacuum.json', {
           {'rectifier_valve': 'molybdenum_anode', 'power_triode': 'molybdenum_anode', 'xray_tube': 'tungsten_target', 'cathode_ray_tube': 'screen_flask'}.items()],
         route('dud_valve', 4, {'nickel_anode': 1}, 0)]})
 write('data/trtr/trtr/trader_goods/vacuum.json', {'goods': [
-    {'item': 'trtr:crystals', 'contents': {'thorium_nitrate': 0.5}, 'min_level': 8, 'count': 4, 'freight': 1.5}]})
+    {'item': 'trtr:crystals', 'contents': {'thorium_nitrate': 0.5}, 'since': 8, 'count': 4}]})
 
 # ---- notebook nodes (the page is the knowledge module's)
 NODES = {

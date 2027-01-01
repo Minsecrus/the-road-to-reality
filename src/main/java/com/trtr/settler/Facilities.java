@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * 聚落设施的清点（docs/021 五）：把聚落范围扫一遍，数出住所、水井、围墙、照明、医馆、学堂、码头和道路。
- * 每天结算时清点一次，结果只用来算需求和运费，不存档。
+ * 每天结算时清点一次，结果只用来算需求，不存档。
  *
  * <ul>
  * <li>住所：带顶的床（床头正上方挡雨），{@value #DOOR_RANGE} 格内有一扇门。</li>
@@ -27,10 +27,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <li>围墙：范围内的栅栏、墙、料石等（方块标签 {@code minecraft:fences}、{@code minecraft:walls}、
  * {@code trtr:settler/walls}）每张床不少于 {@value #WALL_PER_BED} 块。</li>
  * <li>水井：井口正下方 {@value #WELL_DEPTH} 格内一路无阻见到水。水脏不脏、有没有汞看那里的水体（{@link #bad}）：
- * 有别的清水井时没人去喝臭的那口；汞看不出来，照喝。</li>
+ * 有别的清水井时没人去喝臭的那口；汞看不出来，照喝。村里有一条干净的溪、一口塘（不是海水），没有井也行。</li>
  * <li>医馆、学堂：带顶的屋里挂着医馆牌、学堂牌。</li>
  * <li>码头：系船柱，水平 {@value #DOCK_REACH} 格内有水。</li>
- * <li>道路：从篝火往四个方向各看一条线，路面（三个等级的标签）的平均质量，取最好的一条。</li>
  * </ul>
  */
 public final class Facilities {
@@ -49,14 +48,14 @@ public final class Facilities {
      * @param homes 其中有门的（算住所）
      * @param litBeds 其中有照明的
      * @param enclosedBeds 其中被围合住的（从床位出发走不出聚落边界）
+     * @param water 有干净的水喝：一口好井，或者一条溪
      * @param badWell 大家在喝、水却不好的那口井；没有是 null
      * @param foulWater 那口井的水又脏又臭
      * @param mercury 那口井的水里有几档汞，0～3
      */
-    public record Survey(int beds, int homes, int litBeds, int enclosedBeds, boolean well, boolean infirmary, boolean school,
-            boolean dock, boolean stall, double roadQuality, @org.jetbrains.annotations.Nullable BlockPos badWell,
-            boolean foulWater, int mercury) {
-        public static final Survey NONE = new Survey(0, 0, 0, 0, false, false, false, false, false, 0, null, false, 0);
+    public record Survey(int beds, int homes, int litBeds, int enclosedBeds, boolean water, boolean infirmary, boolean school,
+            boolean stall, @org.jetbrains.annotations.Nullable BlockPos badWell, boolean foulWater, int mercury) {
+        public static final Survey NONE = new Survey(0, 0, 0, 0, false, false, false, false, null, false, 0);
 
         /** 夜间居住区有照明，且过半床位真的被墙围住（docs/021：不是数围墙方块，是围合）。 */
         public boolean safe() {
@@ -206,41 +205,6 @@ public final class Facilities {
         return here != RoadRules.Surface.NONE ? here : surface(level.getBlockState(at.below()));
     }
 
-    private static double roadQuality(ServerLevel level, Settlement settlement) {
-        BlockPos center = settlement.center();
-        double best = 0;
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            double total = 0;
-            int length = settlement.radius();
-            for (int i = 2; i <= length; i++) {
-                total += ground(level, center.relative(side, i)).quality();
-            }
-            best = Math.max(best, total / Math.max(1, length - 1));
-        }
-        return best;
-    }
-
-    /** 铁路连接（docs/021 邻近聚落）：从篝火往四个方向看，有一条连续铺到聚落边缘的铁轨（容许一格断口）。 */
-    public static boolean railLink(ServerLevel level, Settlement settlement) {
-        BlockPos center = settlement.center();
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            int rails = 0;
-            int gaps = 0;
-            for (int i = 2; i <= settlement.radius() && gaps <= 1; i++) {
-                BlockPos at = center.relative(side, i);
-                boolean rail = isRail(level, at) || isRail(level, at.below()) || isRail(level, at.above());
-                if (rail) rails++;
-                else if (rails > 0) gaps++;
-            }
-            if (rails >= settlement.radius() - 3) return true;
-        }
-        return false;
-    }
-
-    private static boolean isRail(ServerLevel level, BlockPos pos) {
-        return level.isLoaded(pos) && level.getBlockState(pos).is(BlockTags.RAILS);
-    }
-
     public static Survey survey(ServerLevel level, Settlement settlement) {
         BlockPos center = settlement.center();
         int radius = settlement.radius();
@@ -248,7 +212,9 @@ public final class Facilities {
         List<BlockPos> beds = new ArrayList<>();
         List<BlockPos> doors = new ArrayList<>();
         List<BlockPos> wells = new ArrayList<>();
-        boolean infirmary = false, school = false, dock = false, stall = false;
+        boolean infirmary = false, school = false, stall = false;
+        int cells = 0;
+        BlockPos brook = null;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -height, -radius), center.offset(radius, height, radius))) {
             if (!level.isLoaded(pos)) continue;
             BlockState state = level.getBlockState(pos);
@@ -263,10 +229,11 @@ public final class Facilities {
                 infirmary |= roofed(level, pos);
             } else if (state.is(SettlerModule.SCHOOL_SIGN.get())) {
                 school |= roofed(level, pos);
-            } else if (state.is(SettlerModule.MOORING_POST.get())) {
-                dock |= postAtWater(level, pos);
             } else if (state.is(SettlerModule.MARKET_STALL.get())) {
                 stall = true;
+            } else if (state.getFluidState().is(FluidTags.WATER) && state.getFluidState().isSource() && level.getBlockState(pos.above()).isAir()) {
+                cells++;
+                brook = pos.immutable();
             }
         }
         int homes = 0;
@@ -283,14 +250,17 @@ public final class Facilities {
             if (level.getBrightness(LightLayer.BLOCK, bed.above()) >= LIT_LEVEL) lit++;
             if (enclosed(level, bed, center, radius)) enclosedBeds++;
         }
+        boolean open = cells >= com.trtr.process.SettlerRules.OPEN_WATER_CELLS && !com.trtr.bronze.JarItem.seaWater(level, brook)
+                && !com.trtr.life.Provisions.foul(level, brook);
         BlockPos bad = bad(level, wells);
-        Survey survey = new Survey(beds.size(), homes, lit, enclosedBeds, !wells.isEmpty(), infirmary, school, dock, stall,
-                roadQuality(level, settlement), bad, bad != null && foulWell(level, bad), bad == null ? 0 : mercuryInWell(level, bad));
+        if (bad != null && open && foulWell(level, bad)) bad = null; // they fetch it from the brook rather than drink that
+        Survey survey = new Survey(beds.size(), homes, lit, enclosedBeds, open || !wells.isEmpty() && bad == null, infirmary, school, stall,
+                bad, bad != null && foulWell(level, bad), bad == null ? 0 : mercuryInWell(level, bad));
         settlement.cacheSurvey(survey, level.getGameTime());
         return survey;
     }
 
-    /** 最近一次清点；{@value #CACHE_TICKS} 刻之内清点过就用那一次的（报价、运费用，不必每次重扫）。 */
+    /** 最近一次清点；{@value #CACHE_TICKS} 刻之内清点过就用那一次的。 */
     public static Survey recent(ServerLevel level, Settlement settlement) {
         Survey cached = settlement.cachedSurvey(level.getGameTime(), CACHE_TICKS);
         return cached != null ? cached : survey(level, settlement);

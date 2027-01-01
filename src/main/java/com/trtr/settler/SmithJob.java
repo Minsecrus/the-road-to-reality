@@ -79,7 +79,7 @@ public final class SmithJob extends Profession {
             && Workpieces.treatment(stack).hardened() && Workpieces.treatment(stack).temper() == Temper.NONE;
 
     SmithJob() {
-        super("smith", 4);
+        super("smith");
     }
 
     /** 铁热到火候只有十来秒的窗口。 */

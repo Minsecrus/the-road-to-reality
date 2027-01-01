@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class WatchmanJob extends Profession {
     WatchmanJob() {
-        super("watchman", 1);
+        super("watchman");
     }
 
     @Override

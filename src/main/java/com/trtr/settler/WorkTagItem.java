@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 工牌（docs/021 职业）：右键居民把他写上工牌（见 {@link SettlerEntity#mobInteract}），再右键工位指派。
- * 指派要过三道门槛：工位认得出职业、文明等级够、聚落主人亲手做成过这道工序。
+ * 指派要过两道门槛：工位认得出职业，聚落主人亲手做成过这道工序。
  * 工牌不消耗，指派后擦掉名字可以再用。起了名字的工牌会把名字给居民。
  */
 public class WorkTagItem extends Item {
@@ -81,9 +81,6 @@ public class WorkTagItem extends Item {
         Settlement there = SettlementData.get(level).at(pos);
         if (there != null && there != settlement && !there.canManage(player)) {
             return Component.translatable("message.trtr.station_not_yours");
-        }
-        if (Settlements.civLevel(level, settlement) < profession.minLevel()) {
-            return Component.translatable("message.trtr.profession_level", profession.name(), profession.minLevel());
         }
         if (!profession.mastered(level, settlement)) {
             return Component.translatable("message.trtr.profession_not_mastered", profession.name());
