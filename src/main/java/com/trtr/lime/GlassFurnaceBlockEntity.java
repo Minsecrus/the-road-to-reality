@@ -50,9 +50,11 @@ public class GlassFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
     protected void process() {
         fined = GlassRules.fining(furnace.contents(), furnace.temperature())
                 ? Math.min(GlassRules.FINING_SECONDS, fined + 1) : 0;
-        while (furnace.burntCount(FurnaceFuel.FIREWOOD) >= com.trtr.process.LimeRules.FIREWOOD_PER_ASH) {
-            furnace.takeBurnt(FurnaceFuel.FIREWOOD, com.trtr.process.LimeRules.FIREWOOD_PER_ASH);
-            ash++;
+        for (FurnaceFuel wood : new FurnaceFuel[] {FurnaceFuel.FIREWOOD, FurnaceFuel.GREEN_FIREWOOD}) {
+            while (furnace.burntCount(wood) >= com.trtr.process.LimeRules.FIREWOOD_PER_ASH) {
+                furnace.takeBurnt(wood, com.trtr.process.LimeRules.FIREWOOD_PER_ASH);
+                ash++;
+            }
         }
         furnace.takeBurnt(FurnaceFuel.CHARCOAL, Integer.MAX_VALUE);
     }

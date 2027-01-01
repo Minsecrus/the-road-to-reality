@@ -68,7 +68,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     /** 能和石头一层层码在一起的燃料：木炭、煤、焦炭。木柴太长，只进火膛。不是燃料返回 null。 */
     private static FurnaceFuel columnFuel(ItemStack stack) {
         FurnaceFuel fuel = fuelOf(stack);
-        return fuel == FurnaceFuel.FIREWOOD ? null : fuel;
+        return fuel != null && fuel.wood() ? null : fuel;
     }
 
     /** 往料柱顶上码一件。不是石灰岩、炭，或者料柱满了，返回 false。 */
@@ -304,9 +304,11 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         if (!column.isEmpty()) descend();
         transformed();
         collectThrown();
-        while (furnace.burntCount(FurnaceFuel.FIREWOOD) >= LimeRules.FIREWOOD_PER_ASH) {
-            furnace.takeBurnt(FurnaceFuel.FIREWOOD, LimeRules.FIREWOOD_PER_ASH);
-            ash++;
+        for (FurnaceFuel wood : new FurnaceFuel[] {FurnaceFuel.FIREWOOD, FurnaceFuel.GREEN_FIREWOOD}) {
+            while (furnace.burntCount(wood) >= LimeRules.FIREWOOD_PER_ASH) {
+                furnace.takeBurnt(wood, LimeRules.FIREWOOD_PER_ASH);
+                ash++;
+            }
         }
         furnace.takeBurnt(FurnaceFuel.CHARCOAL, Integer.MAX_VALUE);
     }
@@ -373,7 +375,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     }
 
     public boolean isEmpty() {
-        return ware.isEmpty();
+        return ware.isEmpty() && column.isEmpty() && drawn.isEmpty();
     }
 
     @Override

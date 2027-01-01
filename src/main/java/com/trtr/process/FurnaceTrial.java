@@ -39,6 +39,11 @@ public final class FurnaceTrial {
             return false;
         }
 
+        /** 里头还有没有此刻取出来会裂的东西。 */
+        default boolean hot(FurnaceModel furnace) {
+            return furnace.temperature() > safeK();
+        }
+
         /** 推到这里为止，有没有哪一件是热过了头才没成的。分得清“太热”和“热得够、火不够久”。 */
         default boolean overshot() {
             return false;
@@ -170,15 +175,15 @@ public final class FurnaceTrial {
         if (params.draughtMol() <= 0) furnace.extinguish(); // no air at all: nothing burns, and the fire would never end
         else if (light) furnace.ignite();
         double peak = furnace.temperature(), surroundings = params.targetK(null, false);
-        int second = 0, hotUntil = furnace.temperature() > charge.safeK() ? 1 : 0, doneAfter = charge.done(furnace) ? 0 : -1;
-        while ((furnace.isLit() || furnace.temperature() > surroundings + 1 && (doneAfter < 0 || furnace.temperature() > charge.safeK()))
+        int second = 0, hotUntil = charge.hot(furnace) ? 1 : 0, doneAfter = charge.done(furnace) ? 0 : -1;
+        while ((furnace.isLit() || furnace.temperature() > surroundings + 1 && (doneAfter < 0 || charge.hot(furnace)))
                 && !charge.settled(furnace, setup)) {
             setup.tending.second(furnace);
             furnace.step(params, setup.open);
             charge.second(furnace, params);
             second++;
             peak = Math.max(peak, furnace.temperature());
-            if (furnace.temperature() > charge.safeK()) hotUntil = second + 1;
+            if (charge.hot(furnace)) hotUntil = second + 1;
             if (doneAfter < 0 && charge.done(furnace)) doneAfter = second;
         }
         boolean kept = charge.keeps(furnace);

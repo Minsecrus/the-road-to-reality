@@ -10,8 +10,8 @@ public final class FireSetting {
     /** 柴火能把岩面烧到的温度。 */
     public static final double FIRE_K = 900.0;
     public static final double HEAT_RATE = 0.04;
-    /** 岩石导热慢，要崩下来的只是薄薄一层岩皮：一平方米一两毫米厚，热 1 K 要的热，J。为玩取薄，一垛柴一分钟烤得热三面。 */
-    public static final double SKIN_J_PER_K = 4_000;
+    /** 岩石导热慢，要崩下来的只是薄薄一层岩皮：一平方米不到一毫米厚，热 1 K 要的热，J。为玩取薄，一垛柴一分钟烤得热三面。 */
+    public static final double SKIN_J_PER_K = 2_000;
     public static final double COOL_RATE = 0.01;
     /** 比周围只热这么多就当作凉透了，不再记录。 */
     public static final double SETTLED_ABOVE_K = 10;

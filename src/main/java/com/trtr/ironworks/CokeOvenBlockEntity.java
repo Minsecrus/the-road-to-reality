@@ -37,10 +37,15 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * 煤气从冷凝器沿气管进储气柜。没接冷凝器，副产品全从炉顶跑掉。
  */
 public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
+    /** 进的风只够烧自己干馏出来的气：一格炉排抽的风的一半。 */
+    private static final double AIR_SHARE = 0.5;
+    /** 焦炉一座挨一座砌在土里，装好煤就把门封死：散的热是一样大的敞口炉子的三分之一。 */
+    private static final double BANKED = 1 / 3.0;
+
     private int coal;
     private int coke;
     private int seconds;
-    /** 这一炉的煤气已经拿来烧热炉子的那一份，J。 */
+    /** 这一炉已经烧掉多少来热炉子，J：先是煤气，不够就是焦。 */
     private double burntGas;
     private boolean coking;
     /** 这一炉装的是洗煤（docs/019 洗煤）：一炉只装一种煤；洗煤出的焦硫和灰都低，带成分。 */
@@ -62,7 +67,8 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
 
     @Override
     protected FurnaceParams paramsFor(MasonryScan scan, FurnaceParams.Builder fromGeometry) {
-        return fromGeometry.build();
+        // It lets in only the air its own gas needs, and it is banked in earth on every side but the door.
+        return fromGeometry.grate(AIR_SHARE * scan.crossSection()).loss(BANKED * FurnaceParams.HEARTH_LOSS_W_PER_K * scan.crossSection()).build();
     }
 
     public int capacity() {
@@ -189,11 +195,10 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
 
     /**
      * 炉子烧自己干馏出来的气：从装煤口底下那一层先热，气一路放，一路烧。蜂窝炉的气全在炉里烧掉；
-     * 副产焦炉只烧够保住炉温的那些，剩下的送走。
+     * 副产焦炉只烧够保住炉温的那些，剩下的送走。气不够，烧掉的就是焦：小炉子冷着装一炉煤，要赔进去一些。
      */
     private void fire() {
-        double all = Coking.gasJoules(coal), left = all - burntGas;
-        double joules = Math.min(Math.min(left, all / Coking.COKING_SECONDS), furnace.wantedJoules(stepParams(), Coking.COKING_K));
+        double joules = Math.min(Coking.gasJoules(coal) / Coking.COKING_SECONDS, furnace.wantedJoules(stepParams(), Coking.COKING_K));
         burntGas += joules;
         furnace.heat(joules);
     }
@@ -232,8 +237,9 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
     private void finish() {
         Coking.Batch batch = washedCharge ? Coking.batch(coal, method(), com.trtr.process.CoalWashing.washedCoal())
                 : Coking.batch(coal, method());
-        double sent = 1 - Math.min(1, burntGas / Math.max(1, Coking.gasJoules(coal)));
-        if (washedCharge) cleanCoke += batch.coke(); else coke += batch.coke();
+        double all = Coking.gasJoules(coal), sent = 1 - Math.min(1, burntGas / Math.max(1, all));
+        int made = Math.max(0, batch.coke() - (int) Math.round(Math.max(0, burntGas - all) / FurnaceFuel.COKE.joules()));
+        if (washedCharge) cleanCoke += made; else coke += made;
         washedCharge = false;
         coal = 0;
         coking = false;

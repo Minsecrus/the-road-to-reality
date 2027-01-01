@@ -32,6 +32,11 @@ public final class KilnWares implements WareFiring.Wares<ItemStack> {
         return had.isEmpty() || left.isEmpty() ? 0 : com.trtr.chem.Enthalpies.fired(had, left) * before.getCount();
     }
 
+    @Override
+    public com.trtr.chem.Mixture load(ItemStack ware) {
+        return com.trtr.component.HeatLoad.of(ware);
+    }
+
     private static final java.util.Map<net.minecraft.world.item.Item, Boolean> UNFIRED = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** 还没烧过的泥坯：里头有水，升温时比烧好的多吃一份热。 */

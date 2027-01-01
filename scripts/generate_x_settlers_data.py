@@ -300,7 +300,7 @@ TRTR_RAW = {
     'schist': 0.1, 'marble': 0.3, 'quartzite': 0.12, 'limestone': 0.1, 'marly_limestone': 0.1, 'rock_salt': 6.0,
     'barley': 0.3, 'flax_seeds': 0.15, 'hemp_seeds': 0.15, 'gourd_seeds': 0.15, 'flax_fiber': 0.1, 'hemp_fiber': 0.1,
     'gourd': 0.3, 'copper_flower': 0.1, 'calamine_violet': 0.1, 'leadwort': 0.1, 'thrift': 0.1, 'ironwort': 0.1, 'saltwort': 0.1,
-    'stone_bead': 0.5, 'potsherd': 0.05, 'ochre': 0.3, 'alum': 1.0, 'firewood': 0.1,
+    'stone_bead': 0.5, 'potsherd': 0.05, 'ochre': 0.3, 'alum': 1.0, 'firewood': 0.1, 'green_firewood': 0.07,
 }
 # Parts and wares made on benches and by hand that no grid recipe describes (knapping, the woodworking bench, moulding
 # clay), and blocks that are simply found: priced by the work in them.

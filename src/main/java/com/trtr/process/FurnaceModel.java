@@ -386,7 +386,8 @@ public final class FurnaceModel {
     /** 这一秒要多少热，才能把炉子连料顶到 kelvin，炉壁散掉的也补上；已经更热了是 0。调温器照它开关。 */
     public double wantedJoules(FurnaceParams params, double kelvin) {
         divide(params);
-        return Math.max(0, capacity() * kelvin + fused(kelvin) + params.lossWattsPerK() * (kelvin - params.ambientK()) - heat());
+        return Math.max(0, capacity() * kelvin + fused(kelvin)
+                + (params.lossWattsPerK() + params.draughtMol() * Combustion.AIR_J_PER_K) * (kelvin - params.ambientK()) - heat());
     }
 
     /** 上一步燃料烧出来的烟气，氮和没用完的氧都在内，温度就是炉温。{@link #offGas} 是炉料自己放的，另算。 */

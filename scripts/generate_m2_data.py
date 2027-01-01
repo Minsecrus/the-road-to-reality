@@ -94,6 +94,41 @@ write('assets/trtr/blockstates/firewood_stack.json', {'variants': {
     for axis in ['x', 'z'] for lit, stage in [('false', None), ('true', 0), ('true', 1), ('true', 2)]}})
 block_item_model('firewood_stack')
 
+# Green firewood (heat.GreenStackBlock): the same stack, dark with sap at the ends, paler once it is half dry.
+def green_stack(half):
+    end = 'green_firewood_stack_end' + ('_half' if half else '')
+    side = 'firewood_stack_side' if half else 'green_firewood_stack_side'
+    look = {'n': end, 's': end, '*': side, 'u': 'fire/firewood_top', 'd': 'fire/firewood_top', 'in': 'trim:black', 'in_n': end, 'in_s': end, 'in_e': side, 'in_w': side,
+            'in_u': 'fire/firewood_top'}
+    pile = Solid(wood=look).fill(0, 0, 0, 16, 16, 16, 'wood')
+    for c0, r0, c1, r1 in [(9, 0, 10, 11), (0, 5, 10, 6), (6, 5, 7, 11), (0, 11, 7, 12), (11, 6, 12, 11), (9, 10, 16, 11)]:
+        pile.carve(16 - c1, 16 - r1, 0, 16 - c0, 16 - r0, 1)
+        pile.carve(c0, 16 - r1, 15, c1, 16 - r0, 16)
+    for r0, r1 in [(4, 5), (9, 11), (15, 16)]:
+        pile.carve(0, 16 - r1, 1, 1, 16 - r0, 15).carve(15, 16 - r1, 1, 16, 16 - r0, 15)
+    return Model(side).add(pile)
+
+
+for half in (False, True):
+    green_stack(half).write('green_firewood_stack' + ('_half' if half else ''))
+write('assets/trtr/blockstates/green_firewood_stack.json', {'variants': {
+    f'axis={axis},half_dry={str(half).lower()}': {'model': 'trtr:block/green_firewood_stack' + ('_half' if half else ''), **({'y': 90} if axis == 'x' else {})}
+    for axis in ['x', 'z'] for half in (False, True)}})
+block_item_model('green_firewood_stack')
+item_model('green_firewood')
+shaped('green_firewood_stack', ['WW', 'WW'], {'W': 'green_firewood'})
+unlock('green_firewood_stack', 'green_firewood')
+block_loot('green_firewood_stack', [pool('green_firewood', count=4)])
+
+# The recuperator (heat.HeatModule): fireclay pipes in a brick box, set on top of a kiln.
+write('assets/trtr/models/block/recuperator.json', {'parent': 'minecraft:block/cube_column', 'textures': {
+    'side': 'trtr:block/recuperator_side', 'end': 'trtr:block/recuperator_top'}})
+write('assets/trtr/blockstates/recuperator.json', {'variants': {'': {'model': 'trtr:block/recuperator'}}})
+block_item_model('recuperator')
+shaped('recuperator', ['PR', 'RP'], {'P': 'ceramic_pipe', 'R': 'refractory_brick'})
+unlock('recuperator', 'refractory_brick')
+drops_self('recuperator')
+
 
 def charcoal_heap(height, hot):
     """A slumped heap: the top steps in towards the middle, with a few loose lumps on the slopes.
@@ -327,9 +362,10 @@ block_loot('bellows', [pool('bellows'), pool('bellows_treadle', [state_is('bello
 
 # ---- tags
 tag('block', 'mineable/pickaxe', ['trtr:malachite_ore', 'trtr:kiln', 'trtr:crucible_furnace'], 'minecraft')
-tag('block', 'mineable/axe', ['trtr:firewood_stack', 'trtr:bellows'], 'minecraft')
+tag('block', 'mineable/axe', ['trtr:firewood_stack', 'trtr:green_firewood_stack', 'trtr:bellows'], 'minecraft')
 tag('block', 'mineable/shovel', ['trtr:charcoal_heap'], 'minecraft')
-tag('block', 'chimney', ['minecraft:bricks', 'minecraft:brick_wall'])
+tag('block', 'chimney', ['minecraft:bricks', 'minecraft:brick_wall', 'trtr:recuperator'])
+tag('block', 'mineable/pickaxe', ['trtr:recuperator'], 'minecraft')
 tag('item', 'pickaxes', ['trtr:copper_pickaxe'], 'minecraft')
 tag('item', 'axes', ['trtr:copper_axe'], 'minecraft')
 tag('item', 'shovels', ['trtr:copper_shovel'], 'minecraft')
@@ -340,7 +376,12 @@ tag('item', 'swords', ['trtr:copper_knife'], 'minecraft')
 SHAPE_NAMES = {'ingot': ('锭', 'Ingot'), 'pickaxe': ('镐', 'Pickaxe'), 'axe': ('斧', 'Axe'), 'shovel': ('铲', 'Shovel'),
                'hoe': ('锄', 'Hoe'), 'knife': ('刮刀', 'Knife')}
 t = {
- 'item.trtr.firewood': ('木柴', 'Firewood'), 'item.trtr.tempered_clay': ('夹砂陶泥', 'Tempered Clay'),
+ 'item.trtr.firewood': ('木柴', 'Firewood'), 'item.trtr.green_firewood': ('湿木柴', 'Green Firewood'),
+ 'block.trtr.green_firewood_stack': ('湿柴垛', 'Stack of Green Firewood'), 'block.trtr.recuperator': ('换热器', 'Recuperator'),
+ 'tooltip.trtr.green_firewood': ('断面发深，掂着沉。烧起来冒白汽，窑不热。四份码成一垛晾一天，或者摊在晾架上，靠着热窑、烟囱几分钟就干',
+                                  'Dark at the ends and heavy. It burns with white steam and a cool kiln. Stack four to dry for a day, or spread them on a rack; beside a hot kiln or its chimney it takes minutes'),
+ 'tooltip.trtr.green_firewood_stack': ('露天摆着自己干，雨天不干；断面变浅就是干了。挨着热窑、烟囱快得多', 'Dries where it stands, but not in the rain; the ends turn pale when it is dry. Much faster against a hot kiln or a chimney'),
+ 'tooltip.trtr.recuperator': ('压在窑顶、窑口当第一节烟囱：烟气的热有一半还给进炉的风，火更旺、更省燃料', 'The first length of chimney on a kiln: half the heat of the smoke goes back into the air of the fire, which burns hotter on less fuel'), 'item.trtr.tempered_clay': ('夹砂陶泥', 'Tempered Clay'),
  'item.trtr.raw_crucible': ('坩埚坯', 'Unfired Crucible'), 'item.trtr.crucible': ('坩埚', 'Crucible'),
  'item.trtr.mold_blank': ('范坯', 'Mold Blank'), 'item.trtr.malachite_chunk': ('孔雀石矿块', 'Malachite Ore Chunk'),
  'item.trtr.crushed_ore': ('碎矿', 'Crushed Ore'), 'item.trtr.ore_concentrate': ('精矿', 'Ore Concentrate'),
@@ -379,7 +420,7 @@ t = {
  'message.trtr.sieve_needs_water': ('要对着水淘洗', 'Aim at water to wash ore'),
  'message.trtr.forge_progress': ('冷锻 %s/%s', 'Cold-worked %s/%s'),
  'message.trtr.forge_cracked': ('锻过头，开裂了。回炉重铸吧。', 'Overworked: it cracked. Back to the crucible.'),
- 'tooltip.trtr.firewood': ('持斧潜行右键去皮原木可得四份木柴，能烧窑、炼铜或码成柴堆烧炭', 'Sneak and use an axe on a stripped log for four pieces. Fuel a kiln or furnace, or stack four to burn charcoal.'),
+ 'tooltip.trtr.firewood': ('去皮原木劈开晾干就是它，能烧窑、炼铜或码成柴堆烧炭', 'Split from a stripped log and dried. Fuel a kiln or furnace, or stack four to burn charcoal.'),
  'tooltip.trtr.firewood_stack': ('用火把点燃，再用土石盖住六面，两分钟后成炭', 'Light with a torch, cover all six sides with earth or stone; charcoal in two minutes'),
  'message.trtr.skim_from_top': ('渣浮在上面，从炉口扒', 'The slag floats: rake it off through the mouth'),
  'tooltip.trtr.tempered_clay': ('掺了砂或碎陶片的陶泥，烧制时不易开裂', 'Clay tempered with sand or crushed sherds so it survives firing'),

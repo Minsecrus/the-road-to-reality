@@ -53,7 +53,7 @@ public class KilnScreenGameTests {
         FurnaceModel furnace = new FurnaceModel();
         furnace.setFuel(FurnaceFuel.CHARCOAL, 4);
         return new KilnState(furnace, Heat.AMBIENT_K, chimney, air, KilnScene.NO_DAMPER,
-                List.of(ware, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), new double[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
+                List.of(ItemStack.EMPTY, ItemStack.EMPTY, ware, ItemStack.EMPTY), new double[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
     }
 
     private static void click(ServerPlayer player, Item item, ClickType how) {
@@ -155,7 +155,8 @@ public class KilnScreenGameTests {
         ItemStack ore = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Mixture.of(Heat.AMBIENT_K, RareMetals.MOLYBDENITE, 3).plus(TRTRSubstances.SILICA, 5));
         helper.assertTrue(!KilnRecipes.finished(ore) && KilnRecipes.finished(KilnRecipes.result(ore, 1000)), "Raw ore is not finished, roasted ore is");
         helper.assertTrue(charcoalUnder(0, 1, ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.READY
-                && charcoalUnder(6, DamperBlock.air(DamperBlock.WIDE_OPEN), ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.TOO_HOT, "Four pieces of charcoal roast it, but not up a tall chimney with the damper wide open");
+                && charcoalUnder(6, DamperBlock.air(DamperBlock.WIDE_OPEN), ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().outcome().firedAfter()
+                < charcoalUnder(0, 1, ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().outcome().firedAfter(), "Four pieces of charcoal roast it, and sooner up a tall chimney with the damper wide open");
         player.getServer().getPlayerList().remove(player);
         helper.succeed();
     }

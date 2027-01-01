@@ -255,8 +255,9 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     /** 这一秒真正用的参数，当地气温和风门都算进去了。试算（{@link com.trtr.process.FurnaceTrial}）也问它，所以和真烧的是同一份。 */
     public FurnaceParams stepParams() {
         settle();
-        double air = air();
-        FurnaceParams here = params().withAmbient(ambientK());
+        double air = air(), around = ambientK();
+        FurnaceParams here = params().withAmbient(around);
+        if (recuperator()) here = here.toBuilder().airAt(around + com.trtr.heat.HeatModule.RECUPERATED * Math.max(0, furnace.exhaustK() - around)).build();
         return air == 1 ? here : here.toBuilder().damper(air).build();
     }
 
@@ -267,6 +268,28 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
 
     private void weigh(double coldK) {
         for (int tier = 0; tier < furnace.tiers(); tier++) furnace.setWare(tier, ware(tier), coldK);
+    }
+
+    /** 炉顶、窑口上压着换热器：进炉的风先从里头过，吃回烟气的一半热。 */
+    public boolean recuperator() {
+        return level != null && level.getBlockState(flueAt().above()).is(com.trtr.heat.HeatModule.RECUPERATOR.get());
+    }
+
+    /**
+     * 烟气带走的热，挨着炉子和烟囱的东西还用得上：烘干湿柴，温一缸水。换热器已经吃掉的那一份不再有。
+     * 在它们那里凉到开水的温度为止，再凉酸和焦油就结在烟道里了。
+     */
+    private void spare(net.minecraft.server.level.ServerLevel server, FurnaceParams here) {
+        com.trtr.chem.Mixture smoke = furnace.flueGas();
+        double capacity = com.trtr.process.Combustion.gasJoulesPerK(smoke);
+        if (capacity <= 0) return;
+        double kelvin = smoke.temperatureK() - here.draughtMol() * com.trtr.process.Combustion.AIR_J_PER_K * (here.airK() - here.ambientK()) / capacity;
+        double left = capacity * (kelvin - com.trtr.process.Solutions.BOILING_K);
+        for (BlockPos at = worldPosition; left > 0; at = at.above()) {
+            left -= com.trtr.heat.WasteHeat.offer(server, at, left, kelvin);
+            BlockState next = server.getBlockState(at.above());
+            if (!next.is(com.trtr.block.entity.KilnBlockEntity.CHIMNEY)) return;
+        }
     }
 
     /** 炉膛里剩下的东西低到这个温度就都凝住了、也不再起变化。 */
@@ -317,7 +340,10 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
             weighed = true;
         }
         furnace.step(here, isOpen());
-        if (!alone && level instanceof net.minecraft.server.level.ServerLevel server) flue.second(server, flueAt(), furnace.flueGas());
+        if (!alone && level instanceof net.minecraft.server.level.ServerLevel server) {
+            spare(server, here);
+            flue.second(server, flueAt(), furnace.flueGas());
+        }
         process();
         syncLit();
         setChanged();

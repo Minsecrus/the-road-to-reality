@@ -34,6 +34,11 @@ public final class WareFiring<W> {
             return 0;
         }
 
+        /** 这一整叠要吃多少热，当一份料记；不归窑管冷热的是 null。东西烧变了样，窑里的份量也跟着变，试算才和真烧的一样。 */
+        default com.trtr.chem.Mixture load(W ware) {
+            return null;
+        }
+
         /** 烧到头了，可以取走。 */
         boolean finished(W ware, boolean smothered);
 
@@ -179,7 +184,7 @@ public final class WareFiring<W> {
         private final boolean smothered;
         private final double[] soaked;
         private final IntUnaryOperator tiers;
-        private boolean overshot;
+        private boolean overshot, changed;
 
         private Load(List<Known> start, List<Goal> goals, boolean smothered, List<Known> now, double[] soaked, IntUnaryOperator tiers) {
             this.tiers = tiers;
@@ -222,7 +227,8 @@ public final class WareFiring<W> {
                 public int seconds(Known ware) {
                     return rules.soakSeconds(ware.ware);
                 }
-            }, (before, after) -> {});
+            }, (before, after) -> changed = true);
+            if (changed) weigh(furnace);
             for (int slot = 0; slot < now.size() && !overshot; slot++) {
                 Goal goal = goals.get(slot);
                 double kelvin = furnace.temperature(tiers.applyAsInt(slot));
@@ -230,9 +236,31 @@ public final class WareFiring<W> {
             }
         }
 
+        private void weigh(FurnaceModel furnace) {
+            changed = false;
+            for (int tier = 0; tier < furnace.tiers(); tier++) {
+                com.trtr.chem.Mixture all = com.trtr.chem.Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+                for (int slot = 0; slot < now.size(); slot++) {
+                    if (now.get(slot) == null || tiers.applyAsInt(slot) != tier) continue;
+                    com.trtr.chem.Mixture each = now.get(slot).load();
+                    if (each == null) return;
+                    all = all.plusAll(each);
+                }
+                furnace.recallWare(tier, all, furnace.temperature(tier));
+            }
+        }
+
         @Override
         public boolean overshot() {
             return overshot;
+        }
+
+        @Override
+        public boolean hot(FurnaceModel furnace) {
+            for (int slot = 0; slot < now.size(); slot++) {
+                if (now.get(slot) != null && furnace.temperature(tiers.applyAsInt(slot)) > rules.shockK(now.get(slot).ware)) return true;
+            }
+            return false;
         }
 
         @Override
@@ -329,6 +357,12 @@ public final class WareFiring<W> {
 
         Known(W ware) {
             this.ware = ware;
+        }
+
+        private com.trtr.chem.Mixture load;
+
+        com.trtr.chem.Mixture load() {
+            return load == null ? load = rules.load(ware) : load;
         }
 
         double heatTo(Known after) {

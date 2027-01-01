@@ -409,11 +409,8 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
             Burden bottom = column.getFirst();
             double carbon = bottom.coke().amountOf(TRTRSubstances.CARBON), taken = Math.min(carbon, wanted - burnt);
             burnt += taken;
-            Mixture ash = bottom.coke().filter(substance -> substance != TRTRSubstances.CARBON);
-            double share = carbon <= 1e-9 ? 1 : taken / carbon;
-            slag = slag.plusAll(ash.scaled(share).filter(IronProperties::isSlag));
-            Burden rest = new Burden(bottom.ore(), bottom.coke().scaled(1 - share), bottom.flux());
-            if (share < 1 - 1e-9) {
+            Burden rest = new Burden(bottom.ore(), bottom.coke().plus(TRTRSubstances.CARBON, -taken), bottom.flux());
+            if (taken < carbon - 1e-9) {
                 column.set(0, rest);
                 break;
             }
@@ -518,6 +515,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         burnAtTuyere(carbon * fraction, ratio);
         Mixture rest = bottom.all().filter(substance -> substance != TRTRSubstances.CARBON).scaled(fraction);
         slag = slag.plusAll(rest.filter(IronProperties::isSlag));
+        iron = iron.plus(TRTRSubstances.TROILITE, rest.amountOf(TRTRSubstances.TROILITE)); // the iron sulfide of the ash runs into the iron
         topGas(Mixture.of(BlastFurnaceRules.TOP_K, TRTRSubstances.CARBON_MONOXIDE, carbon * fraction));
         consume(fraction);
     }

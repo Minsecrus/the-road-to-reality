@@ -75,7 +75,8 @@ public final class Bayer {
             return new Calcination(charge, Mixture.empty(Heat.AMBIENT_K), temperatureK);
         }
         double burned = Math.min(Math.min(available, KILN_MOL_PER_SECOND * Math.min(1, ratio)), (temperatureK - SynthesisReactions.CALCINATION_K) * KILN_KJ_PER_K / CALCINE_KJ);
-        if (burned <= 1e-9) return new Calcination(charge, Mixture.empty(Heat.AMBIENT_K), temperatureK);
+        if (available - burned < 1e-4) burned = available; // the last crumbs go with the rest
+        if (burned <= 1e-9 || temperatureK <= SynthesisReactions.CALCINATION_K) return new Calcination(charge, Mixture.empty(Heat.AMBIENT_K), temperatureK);
         com.trtr.chem.ReactionLog.record(SynthesisReactions.ALUMINA_CALCINATION);
         return new Calcination(charge.plus(SynthesisSubstances.GIBBSITE, -burned),
                 Mixture.of(Heat.AMBIENT_K, SynthesisSubstances.ALUMINA, burned / 2), temperatureK - burned * CALCINE_KJ / KILN_KJ_PER_K);

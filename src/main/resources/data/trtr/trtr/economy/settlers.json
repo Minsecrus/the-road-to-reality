@@ -651,6 +651,9 @@
     "trtr:firewood": {
       "0": 0.1
     },
+    "trtr:green_firewood": {
+      "0": 0.07
+    },
     "trtr:wooden_gear": {
       "0": 0.6
     },

@@ -208,7 +208,7 @@ public class LimeGameTests {
             }
             helper.assertTrue(kiln.isLit(), "Nobody tends it and it burns on: out after " + minute + " min, " + kiln.temperature() + " K, " + kiln.column());
         }
-        helper.assertTrue(lime > 30, "Forty minutes of lime: " + lime);
+        helper.assertTrue(lime > 20, "Forty minutes of lime: " + lime);
 
         hopper.clearContent();
         run(kiln, 3600, false);

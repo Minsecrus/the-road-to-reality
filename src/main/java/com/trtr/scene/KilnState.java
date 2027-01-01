@@ -96,7 +96,7 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
 
     /** 攒下的灰，按份算，可以是小数。 */
     public double ash() {
-        return furnace.litCount(FurnaceFuel.FIREWOOD) / (double) SmallFurnaceBlockEntity.FIREWOOD_PER_ASH;
+        return SmallFurnaceBlockEntity.woodLit(furnace) / (double) SmallFurnaceBlockEntity.FIREWOOD_PER_ASH;
     }
 
     /** 有东西可烧：点得着，或者正烧着。 */
