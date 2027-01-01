@@ -188,6 +188,8 @@ public final class LifeModule {
 
     public static final DeferredBlock<LifeBlocks.PenBlock> MANURE_PEN = B.register("manure_pen",
             () -> new LifeBlocks.PenBlock(wood(1.0F).noOcclusion()));
+    public static final DeferredBlock<HeatingPipe> HEATING_PIPE = B.register("heating_pipe", () -> new HeatingPipe(
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<HayBaleBlock> HAY_BALE = B.register("hay_bale", () -> new HayBaleBlock(hay()));
     /** 发霉的草捆：不能喂了，沤肥、盖地还行，里面的养分一点不少。 */
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MOULDY_HAY = B.register("mouldy_hay",
@@ -249,6 +251,7 @@ public final class LifeModule {
             () -> new LifeItems.ClayPotItem(CLAY_POT.get(), new Item.Properties().stacksTo(16)));
     public static final DeferredItem<BlockItem> BRICK_OVEN_ITEM = I.registerSimpleBlockItem(BRICK_OVEN);
     public static final DeferredItem<BlockItem> MANURE_PEN_ITEM = I.registerSimpleBlockItem(MANURE_PEN);
+    public static final DeferredItem<BlockItem> HEATING_PIPE_ITEM = I.registerSimpleBlockItem(HEATING_PIPE);
     public static final DeferredItem<BlockItem> HAY_BALE_ITEM = I.registerSimpleBlockItem(HAY_BALE);
     public static final DeferredItem<BlockItem> MOULDY_HAY_ITEM = I.registerSimpleBlockItem(MOULDY_HAY);
     public static final DeferredItem<BlockItem> LATRINE_ITEM = I.registerSimpleBlockItem(LATRINE);
@@ -266,6 +269,8 @@ public final class LifeModule {
             TRTRBlockEntities.TYPES.register("life_vat", () -> BlockEntityType.Builder
                     .of(LifeBlockEntities.VatBlockEntity::new, CLAY_POT.get(), TANNING_PIT.get(), MANURE_PEN.get(), MEAT_RACK.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeatingPipe.Entity>> HEATING_PIPE_ENTITY =
+            TRTRBlockEntities.TYPES.register("heating_pipe", () -> BlockEntityType.Builder.of(HeatingPipe.Entity::new, HEATING_PIPE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LatrineBlock.Pit>> LATRINE_PIT =
             TRTRBlockEntities.TYPES.register("latrine", () -> BlockEntityType.Builder.of(LatrineBlock.Pit::new, LATRINE.get()).build(null));
     /** 粪槽自己的账；旧存档里的粪槽还是 life_vat，读进来以后换（{@link LifeBlocks.PenBlock#pen}）。 */
@@ -379,6 +384,8 @@ public final class LifeModule {
         PlantFood.init();
         SoilSample.init();
         FieldStake.init();
+        Greenhouses.init();
+        Soils.registerYieldModifier((level, farmland) -> level instanceof net.minecraft.server.level.ServerLevel server ? Greenhouses.mouldFactor(server, farmland.above()) : 1);
         Soils.registerYieldModifier((level, farmland) -> SoilEvents.soddenFactor(level, farmland, level.getBlockState(farmland.above())));
         for (Supplier<? extends Item> item : List.<Supplier<? extends Item>>of(MANURE, WOOD_ASH, () -> Items.BONE_MEAL, RIVER_MUD, AGRICULTURAL_LIME,
                 GYPSUM_POWDER, SUPERPHOSPHATE, AMMONIUM_SULFATE, POTASH_FERTILIZER, NITRE_FERTILIZER, THOMAS_PHOSPHATE)) {
