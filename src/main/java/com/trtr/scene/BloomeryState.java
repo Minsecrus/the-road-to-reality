@@ -56,6 +56,7 @@ public record BloomeryState(FurnaceModel furnace, ShaftFurnace shaft, FurnacePar
         tag.putInt("lining", params.lining().ordinal());
         tag.putInt("ambient", (int) Math.round(params.ambientK())); // whole kelvins: the passing day is not worth a packet every time
         tag.putDouble("damper", params.damper());
+        tag.putInt("air", (int) Math.round(params.airK()));
         tag.putInt("height", height);
         tag.put("bellows", new LongArrayTag(bellows.stream().mapToLong(at -> at.map(BlockPos::asLong).orElse(Long.MIN_VALUE)).toArray()));
         tag.putBoolean("door", door);
@@ -72,7 +73,7 @@ public record BloomeryState(FurnaceModel furnace, ShaftFurnace shaft, FurnacePar
         ShaftFurnace shaft = new ShaftFurnace();
         ShaftNbt.read(tag.getCompound("shaft"), shaft);
         FurnaceParams params = BloomeryRules.hearth(FurnaceParams.builder().body(tag.getDouble("body")).lining(tag.getDouble("rating"), Cell.Lining.values()[tag.getInt("lining")])
-                .ambient(tag.getInt("ambient")).damper(tag.getDouble("damper"))).build();
+                .ambient(tag.getInt("ambient")).airAt(tag.getInt("air")).damper(tag.getDouble("damper"))).build();
         List<Optional<BlockPos>> bellows = new ArrayList<>();
         for (long at : tag.getLongArray("bellows")) bellows.add(at == Long.MIN_VALUE ? Optional.empty() : Optional.of(BlockPos.of(at)));
         return new BloomeryState(furnace, shaft, params, tag.getInt("height"), bellows, tag.getBoolean("door"), tag.getBoolean("door_open"), tag.getInt("low"), tag.getInt("high"));

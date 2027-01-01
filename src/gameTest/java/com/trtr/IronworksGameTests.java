@@ -703,27 +703,33 @@ public class IronworksGameTests {
         player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(CORE.offset(0, 1, -3))));
         helper.assertTrue(furnace.open(player) && player.containerMenu instanceof BlastMenu, "An empty hand opens the furnace");
         BlastMenu menu = (BlastMenu) player.containerMenu;
-        ItemStack coke = new ItemStack(IronworksModule.COKE.get(), 20);
+        var coking = Compositions.of(new ItemStack(IronworksModule.COKE.get()));
+        var stone = Compositions.of(new ItemStack(LimeModule.LIMESTONE_ITEM.get()));
+        ItemStack coke = new ItemStack(IronworksModule.COKE.get(), 6);
         touch(player, BlastMenu.COLUMN, 0, coke);
         helper.assertTrue(coke.isEmpty() && furnace.column().size() == 1, "The left button sends the whole stack down the bell");
         player.getInventory().setItem(10, new ItemStack(IronworksModule.COKE.get(), 64));
         player.getInventory().setItem(11, new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 16));
+        helper.assertTrue(menu.blast().trial(furnace.hearth(), coking, stone).bed() > 0, "Six pieces make no bed");
+        shiftClick(player, 10);
+        helper.assertTrue(menu.blast().trial(furnace.hearth(), coking, stone).bed() == 0 && player.getInventory().getItem(10).getCount() > 30, "A shift click makes the bed up, and no more");
+        touch(player, BlastMenu.COLUMN, 0, new ItemStack(IronworksModule.COKE.get(), 10));
         touch(player, BlastMenu.COLUMN, 1, GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM).copyWithCount(3));
         helper.assertTrue(menu.getCarried().getCount() == 2, "The right button sends one");
         touch(player, BlastMenu.COLUMN, 0, menu.getCarried());
         menu.setCarried(ItemStack.EMPTY);
-        var coking = Compositions.of(new ItemStack(IronworksModule.COKE.get()));
-        var stone = Compositions.of(new ItemStack(LimeModule.LIMESTONE_ITEM.get()));
-        com.trtr.process.BlastTrial.Plan lacking = menu.blast().trial(furnace.column(), coking, stone);
+        com.trtr.process.BlastTrial.Plan lacking = menu.blast().trial(furnace.hearth(), coking, stone);
         helper.assertTrue(lacking.coke() > 0 && lacking.flux() > 0, "Three lumps of ore want coke and stone: " + lacking);
-        for (int guard = 0; guard < 6 && menu.blast().trial(furnace.column(), coking, stone).coke() + menu.blast().trial(furnace.column(), coking, stone).flux() > 0; guard++) {
+        player.getInventory().setItem(10, new ItemStack(IronworksModule.COKE.get(), 64));
+        com.trtr.process.BlastTrial.Plan plan = lacking;
+        for (int guard = 0; guard < 6 && plan.coke() + plan.flux() > 0; guard++) {
             shiftClick(player, 10);
             shiftClick(player, 11);
+            plan = menu.blast().trial(furnace.hearth(), coking, stone);
         }
         int used = 64 - player.getInventory().getItem(10).getCount();
-        com.trtr.process.BlastTrial.Plan plan = BlastState.read(menu.blast().write(helper.getLevel().registryAccess()), helper.getLevel().registryAccess())
-                .trial(furnace.column(), coking, stone);
-        helper.assertTrue(plan.coke() == 0 && plan.flux() == 0 && plan.top().state() == BlastFurnaceRules.State.RUNNING && used <= lacking.coke() + 3,
+        plan = BlastState.read(menu.blast().write(helper.getLevel().registryAccess()), helper.getLevel().registryAccess()).trial(furnace.hearth(), coking, stone);
+        helper.assertTrue(plan.coke() == 0 && plan.flux() == 0 && plan.top() == BlastFurnaceRules.State.RUNNING && used <= lacking.coke() + 3,
                 "A shift click on each makes the batch right without waste: " + used + " coke, " + plan);
 
         player.getInventory().setItem(12, new ItemStack(Items.TORCH));

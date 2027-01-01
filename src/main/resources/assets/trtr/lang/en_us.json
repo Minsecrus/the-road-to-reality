@@ -6839,5 +6839,9 @@
   "scene.trtr.knapping.chips.note": "Done with the stone on the pad? Click to sweep it up as chips, which temper potting clay",
   "scene.trtr.knapping.spare": "Spare flints",
   "scene.trtr.knapping.spare.note": "Click to lay one down when the pad is empty",
-  "tooltip.trtr.knapped": "Half worked: %s. Use to go on with it"
+  "tooltip.trtr.knapped": "Half worked: %s. Use to go on with it",
+  "scene.trtr.blast.column.bed": "The bed wants %s more coke to heat the hearth through",
+  "scene.trtr.blast.column.no_bed": "The bed of coke is too thin to heat the hearth through, and will eat into the batches above",
+  "scene.trtr.blast.hearth.warm": "Heated through in about %s; then it makes iron",
+  "scene.trtr.blast.hearth.freezes": "Like this the hearth freezes in about %s"
 }

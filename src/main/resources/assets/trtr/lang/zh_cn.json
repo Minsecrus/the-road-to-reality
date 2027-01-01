@@ -6839,5 +6839,9 @@
   "scene.trtr.knapping.chips.note": "不要台上这块了，点一下收成一把碎片，能掺进陶泥",
   "scene.trtr.knapping.spare": "备用的燧石",
   "scene.trtr.knapping.spare.note": "垫上空着的时候，点一下放上一块",
-  "tooltip.trtr.knapped": "打了一半：%s。右键接着打"
+  "tooltip.trtr.knapped": "打了一半：%s。右键接着打",
+  "scene.trtr.blast.column.bed": "底焦还差 %s 块，不够把炉缸烧透",
+  "scene.trtr.blast.column.no_bed": "底焦不够，炉缸烧不透，上面几批的焦也会搭进去",
+  "scene.trtr.blast.hearth.warm": "约 %s 烘透，开始出铁",
+  "scene.trtr.blast.hearth.freezes": "照这样约 %s 后炉缸要冻住"
 }

@@ -2,12 +2,7 @@ package com.trtr.process;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.trtr.chem.Mixture;
-import com.trtr.chem.TRTRSubstances;
-import com.trtr.process.BlastFurnaceRules.Burden;
 import com.trtr.process.BloomeryTrial.Plan;
 import com.trtr.process.BloomeryTrial.State;
 import org.junit.jupiter.api.Test;
@@ -90,37 +85,43 @@ class ShaftTrialTest {
         assertEquals(0, bare.layerCount());
     }
 
-    /** 高炉：差几块焦、几块石灰石，添够就正常出铁，少一块就不行；一炉出多少铁和逐秒炼出来的一样。 */
+    private static BlastHearth furnace(Mixture coke, Mixture stone, int bed, int ore, int cokes, int stones) {
+        BlastHearth hearth = new BlastHearth();
+        for (int i = 0; i < bed; i++) hearth.charge(coke, 1, 1e6);
+        for (int i = 0; i < ore; i++) hearth.charge(BlastFurnaceRules.standardOre(), 0, 1e6);
+        for (int i = 0; i < cokes; i++) hearth.charge(coke, 1, 1e6);
+        for (int i = 0; i < stones; i++) hearth.charge(stone, 2, 1e6);
+        return hearth;
+    }
+
+    /** 高炉：底焦差几块、上面这批差几块焦几块石灰石，添够就行，少一块就不行；说出多少铁、多久烘透，照着真吹一炉就是多少。 */
     @Test
-    void theBlastFurnaceIsToldWhatItsTopBatchLacks() {
-        Mixture coke = FurnaceFuel.COKE.made(), stone = LimeRules.limestone(), none = Mixture.empty(293);
-        List<Burden> column = new ArrayList<>(List.of(new Burden(none, coke.scaled(20), none)));
-        column.add(new Burden(BlastFurnaceRules.standardOre().scaled(2), coke.scaled(3), none));
-        BlastTrial.Plan lacking = BlastTrial.plan(column, 293, 7, 1, coke, stone, 400, 500);
-        assertTrue(lacking.coke() > 1 && lacking.flux() > 0 && !lacking.tooBasic(), lacking.toString());
-        Burden bare = new Burden(BlastFurnaceRules.standardOre().scaled(2), none, none);
-        BlastTrial.Plan naked = BlastTrial.plan(List.of(bare), 293, 7, 1, coke, stone, 400, 500);
-        assertEquals(lacking.coke() + 3, naked.coke(), "ore alone wants all of it");
-        assertEquals(BlastFurnaceRules.State.RUNNING, BlastTrial.plan(List.of(new Burden(bare.ore(), coke.scaled(naked.coke()), stone.scaled(naked.flux()))), 293, 7, 1, coke, stone, 400, 500)
-                .top().state());
-        Burden short1 = new Burden(column.getLast().ore(), coke.scaled(3 + lacking.coke() - 1), stone.scaled(lacking.flux()));
-        assertEquals(1, BlastTrial.plan(List.of(short1), 293, 7, 1, coke, stone, 400, 500).coke());
-        Burden right = short1.plus(new Burden(none, coke, none));
-        column.set(1, right);
-        BlastTrial.Plan plan = BlastTrial.plan(column, 293, 7, 1, coke, stone, 400, 500);
-        assertEquals(0, plan.coke() + plan.flux());
-        assertEquals(BlastFurnaceRules.State.RUNNING, plan.top().state());
-        double iron = 0, left = 1;
-        int seconds = 0;
-        for (; left > 1e-9; seconds++) {
-            var result = BlastFurnaceRules.solve(right.scaled(left), 293, 7, 1);
-            double share = Math.min(1, result.fraction());
-            iron += result.hotMetal().amountOf(TRTRSubstances.IRON) * share / result.fraction();
-            left *= 1 - share;
+    void theBlastFurnaceIsToldWhatItLacksAndWhatItWillGive() {
+        Mixture coke = FurnaceFuel.COKE.made(), stone = LimeRules.limestone();
+        BlastTrial.Setup setup = new BlastTrial.Setup(1, 293, 7, 120 * FurnaceParams.WALL_BODY_J_PER_K, 293);
+        int bed = 4 + BlastTrial.plan(furnace(coke, stone, 4, 0, 0, 0), setup, coke, stone).bed();
+        assertTrue(bed > 4, "four pieces do not heat the hearth");
+        assertEquals(0, BlastTrial.plan(furnace(coke, stone, bed, 0, 0, 0), setup, coke, stone).bed());
+        assertEquals(1, BlastTrial.plan(furnace(coke, stone, bed - 1, 0, 0, 0), setup, coke, stone).bed());
+
+        int laid = Math.max(20, bed + 2);
+        BlastTrial.Plan bare = BlastTrial.plan(furnace(coke, stone, laid, 2, 0, 0), setup, coke, stone);
+        assertTrue(bare.coke() > 1 && bare.flux() > 0 && !bare.tooBasic(), bare.toString());
+        BlastHearth right = furnace(coke, stone, laid, 2, bare.coke(), bare.flux());
+        BlastTrial.Plan plan = BlastTrial.plan(right, setup, coke, stone);
+        assertEquals(0, plan.coke() + plan.flux(), plan.toString());
+        assertEquals(BlastFurnaceRules.State.RUNNING, plan.top());
+        assertEquals(1, BlastTrial.plan(furnace(coke, stone, laid, 2, bare.coke() - 1, bare.flux()), setup, coke, stone).coke());
+        assertTrue(BlastTrial.plan(furnace(coke, stone, laid, 2, bare.coke(), 12), setup, coke, stone).tooBasic());
+
+        right.ignite();
+        int warm = -1, second = 0;
+        for (; !right.column().isEmpty() && second < 5000; second++) {
+            right.second(1, 293, 7, setup.bodyJoulesPerK(), 293);
+            if (warm < 0 && right.blown()) warm = second + 1;
         }
-        assertEquals(iron, plan.ironMol(), 0.01);
-        assertEquals(plan.top().seconds(), seconds, 1);
-        assertTrue(BlastTrial.plan(List.of(new Burden(right.ore(), right.coke(), stone.scaled(40))), 293, 7, 1, coke, stone, 400, 500).tooBasic());
+        assertEquals(plan.warm(), warm);
+        assertEquals(plan.ironMol(), right.ironMol(), 1e-9);
     }
 
     /** 锅炉：说水还够多久，照那样烧到那时正好干；没有安全阀、机器忽然停下就炸，有就不炸。 */

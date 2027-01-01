@@ -64,6 +64,8 @@ words('scene.trtr.bloomery.', {
 words('scene.trtr.blast.', {
     'column': ('料钟和料柱', 'Bell and burden'),
     'column.empty': ('先下一批焦垫底，再一批一批下矿、焦、石灰石', 'Send down a bed of coke first, then ore, coke and limestone, batch by batch'),
+    'column.bed': ('底焦还差 %s 块，不够把炉缸烧透', 'The bed wants %s more coke to heat the hearth through'),
+    'column.no_bed': ('底焦不够，炉缸烧不透，上面几批的焦也会搭进去', 'The bed of coke is too thin to heat the hearth through, and will eat into the batches above'),
     'column.coke': ('最上面这批还缺 %s 块焦，不然炉缸要凉', 'The top batch wants %s more coke, or the hearth goes cold'),
     'column.flux': ('最上面这批还缺 %s 块石灰石，不然渣太黏，带走铁，铁里留硫', 'The top batch wants %s more limestone, or the slag is stiff, carries iron off and leaves sulfur behind'),
     'column.basic': ('石灰石多了，渣熔不开，炉缸会冻住。往这批里添矿', 'Too much limestone: the slag will not melt and the hearth freezes. Add ore to this batch'),
@@ -77,6 +79,8 @@ words('scene.trtr.blast.', {
     'hearth.frozen': ('炉缸 · 冻住了', 'Hearth · frozen'),
     'hearth.far': ('站在这里够不着炉缸，下到炉前去', 'The hearth is out of reach from here: go down in front of it'),
     'hearth.light': ('拿火把点这里', 'Touch it with a torch'),
+    'hearth.warm': ('约 %s 烘透，开始出铁', 'Heated through in about %s; then it makes iron'),
+    'hearth.freezes': ('照这样约 %s 后炉缸要冻住', 'Like this the hearth freezes in about %s'),
     'state.out': ('熄着', 'Out'),
     'state.unbuilt': ('没砌好', 'Not finished'),
     'state.frozen': ('铁和渣凝在里头。等凉透了空手点一下掏出来，重新装料开炉', 'Iron and slag have set in it. When it is cold, click with an empty hand to dig it out, then charge and light it again'),

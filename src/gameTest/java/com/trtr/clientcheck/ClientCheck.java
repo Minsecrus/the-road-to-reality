@@ -1526,7 +1526,7 @@ public final class ClientCheck {
                         if (!(level.getBlockEntity(core) instanceof com.trtr.ironworks.BlastFurnaceBlockEntity furnace)) return;
                         ItemStack ore = com.trtr.geology.GeoOres.chunk(com.trtr.process.geo.OreType.HEMATITE, com.trtr.process.Ores.Grade.MEDIUM);
                         ItemStack stone = new ItemStack(com.trtr.lime.LimeModule.LIMESTONE_ITEM.get(), 16);
-                        if (moment.equals("charging")) furnace.charge(coke.copyWithCount(20), null);
+                        if (moment.equals("charging")) furnace.charge(coke.copyWithCount(28), null);
                         for (int round = 0; round < (moment.equals("charging") ? 4 : 2); round++) {
                             furnace.charge(ore.copyWithCount(2), null);
                             furnace.charge(coke.copyWithCount(24), null);

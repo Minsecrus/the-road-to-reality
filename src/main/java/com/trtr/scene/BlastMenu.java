@@ -152,8 +152,13 @@ public final class BlastMenu extends SceneMenu {
         int kind = BlastFurnaceBlockEntity.chargeKind(stack);
         if (kind < 0) return 0;
         Mixture each = Compositions.of(stack);
-        BlastTrial.Plan plan = blast().trial(furnace.column(), kind == 1 ? each : coke(ItemStack.EMPTY), kind == 2 ? each : flux(ItemStack.EMPTY));
-        return charge(who, stack, Math.max(1, kind == 1 ? plan.coke() : kind == 2 ? plan.flux() : 1));
+        BlastTrial.Plan plan = blast().trial(furnace.hearth(), kind == 1 ? each : coke(ItemStack.EMPTY), kind == 2 ? each : flux(ItemStack.EMPTY));
+        return charge(who, stack, wanted(plan, kind));
+    }
+
+    /** Shift 点一下这类料送下去几件：缺几件送几件，什么也不缺就是一件。 */
+    public static int wanted(BlastTrial.Plan plan, int kind) {
+        return Math.max(1, kind == 1 ? Math.max(plan.bed(), plan.coke()) : kind == 2 ? plan.flux() : 1);
     }
 
     /** 试算里拿哪一种焦、哪一种熔剂补：给了就用给的，没有就按焦炭、石灰岩算。 */

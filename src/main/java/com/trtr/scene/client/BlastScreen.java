@@ -11,6 +11,7 @@ import com.trtr.lime.LimeModule;
 import com.trtr.process.BlastFurnaceRules;
 import com.trtr.process.BlastFurnaceRules.Burden;
 import com.trtr.process.BlastFurnaceRules.State;
+import com.trtr.process.BlastHearth;
 import com.trtr.process.BlastTrial;
 import com.trtr.scene.BlastMenu;
 import com.trtr.scene.BlastScene;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** 高炉的界面：画面见 {@link BlastScene}，试算见 {@link BlastTrial}，动作见 {@link BlastMenu}。 */
 public final class BlastScreen extends SceneScreen<BlastMenu> {
+    private static final int REPLAN_MILLIS = 250;
     /** 炉缸满到这个份上，就该放了。 */
     private static final double DUE = .75;
 
@@ -31,6 +33,7 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
 
     private BlastTrial.Plan plan;
     private List<Burden> shown = List.of();
+    private long plannedAt;
     private Planned planned;
     private int refusals = -1;
 
@@ -54,26 +57,27 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
         ItemStack candidate = candidate();
         int kind = BlastFurnaceBlockEntity.chargeKind(candidate);
         boolean carried = !menu.getCarried().isEmpty();
-        if (plan == null || planned.state != state || planned.carried != carried || !ItemStack.matches(planned.offered, candidate)) {
-            var coke = BlastMenu.coke(own(1));
-            var flux = BlastMenu.flux(own(2));
-            BlastTrial.Plan now = state.trial(state.column(), coke, flux);
-            shown = state.column();
-            if (kind >= 0) {
-                int pieces = carried ? candidate.getCount() : Math.min(candidate.getCount(), Math.max(1, kind == 1 ? now.coke() : kind == 2 ? now.flux() : 1));
-                shown = state.with(Compositions.of(candidate), kind, pieces);
-                now = state.trial(shown, coke, flux);
-            }
-            plan = now;
-            planned = new Planned(state, candidate.copy(), carried);
+        boolean same = plan != null && planned.state == state && planned.carried == carried && ItemStack.matches(planned.offered, candidate);
+        long clock = net.minecraft.Util.getMillis();
+        if (same || plan != null && clock - plannedAt < REPLAN_MILLIS) return plan;
+        plannedAt = clock;
+        var coke = BlastMenu.coke(own(1));
+        var flux = BlastMenu.flux(own(2));
+        plan = state.trial(state.hearth(), coke, flux);
+        shown = state.hearth().column();
+        if (kind >= 0) {
+            BlastHearth more = state.with(Compositions.of(candidate), kind, carried ? candidate.getCount() : Math.min(candidate.getCount(), BlastMenu.wanted(plan, kind)));
+            shown = more.column();
+            plan = state.trial(more, coke, flux);
         }
+        planned = new Planned(state, candidate.copy(), carried);
         return plan;
     }
 
     // ---- 画面
 
     private static BlastScene.Layer look(Burden batch, State state) {
-        double full = BlastFurnaceBlockEntity.LAYER_MOL;
+        double full = BlastHearth.LAYER_MOL;
         return new BlastScene.Layer(batch.ore().totalMoles() / full, batch.coke().totalMoles() / full, batch.flux().totalMoles() / full, state);
     }
 
@@ -81,24 +85,16 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
     protected void paint(SceneCanvas canvas, double t) {
         BlastState state = menu.blast();
         BlastTrial.Plan plan = plan();
-        int present = state.column().size();
+        List<Burden> column = state.hearth().column();
+        int present = column.size();
         List<BlastScene.Layer> layers = new ArrayList<>();
-        for (int i = 0; i < present; i++) {
-            // The batch under the one being added is judged as it stands now; the one on top as it will be.
-            layers.add(look(state.column().get(i), i < plan.layers().size() ? plan.layers().get(i).state() : State.IDLE));
-        }
-        boolean more = shown.size() > present || present > 0 && shown.getLast() != state.column().getLast();
-        double pig = Double.NaN;
-        for (BlastTrial.Layer layer : plan.layers()) {
-            if (layer.ironMol() <= 1e-9) continue;
-            pig = layer.silicon();
-            break;
-        }
-        double iron = state.ironMol() / BlastFurnaceBlockEntity.HEARTH_IRON_MOL, slag = state.slagMol() / BlastFurnaceBlockEntity.HEARTH_SLAG_MOL;
-        double reach = plan.top() == null || plan.top().hearthK() < 800 ? 0 : plan.top().hearthK();
-        BlastScene.paint(canvas, t, new BlastScene.View(state.height(), state.lit(), state.frozen(), state.warming(), state.hearthK(), state.ratio(), state.blastK(), state.tuyeres(),
-                state.bell(), state.tapHole(), state.notch(), layers, iron, slag, state.basicity(), state.flare(), iron >= DUE, slag >= DUE,
-                more ? look(shown.getLast(), State.IDLE) : null, shown.size() > present, pig, new double[] {BlastFurnaceRules.PIG_MELT_K}, reach));
+        // The batch under the one being added is judged as it stands now; the one on top as it will be.
+        for (int i = 0; i < present; i++) layers.add(look(column.get(i), i < plan.states().size() ? plan.states().get(i) : State.IDLE));
+        boolean more = shown.size() > present || present > 0 && shown.size() == present && shown.getLast() != column.getLast();
+        double iron = state.hearth().ironMol() / BlastHearth.IRON_MOL, slag = state.hearth().slag().totalMoles() / BlastHearth.SLAG_MOL;
+        BlastScene.paint(canvas, t, new BlastScene.View(state.setup().height(), state.lit(), state.frozen(), state.lit() && !state.hearth().blown(), state.hearth().hearthK(), state.ratio(),
+                state.setup().blastK(), state.tuyeres(), state.bell(), state.tapHole(), state.notch(), layers, iron, slag, state.basicity(), state.flare(), iron >= DUE, slag >= DUE,
+                more ? look(shown.getLast(), State.IDLE) : null, shown.size() > present, plan.silicon(), new double[] {BlastFurnaceRules.PIG_MELT_K}, plan.hearthK()));
     }
 
     @Override
@@ -107,9 +103,10 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
         BlastTrial.Plan plan = plan();
         // What the batch on top still lacks hangs beside the bell, as the thing itself and how many.
         int x = BlastScene.MIDDLE + 40;
-        if (plan.coke() > 0) x = lacking(graphics, own(1).isEmpty() ? new ItemStack(IronworksModule.COKE.get()) : own(1), plan.coke(), x);
+        int coke = Math.max(plan.bed(), plan.coke());
+        if (coke > 0) x = lacking(graphics, own(1).isEmpty() ? new ItemStack(IronworksModule.COKE.get()) : own(1), coke, x);
         if (plan.flux() > 0) lacking(graphics, own(2).isEmpty() ? new ItemStack(LimeModule.LIMESTONE_ITEM.get()) : own(2), plan.flux(), x);
-        int ingots = (int) Math.round(plan.ironMol() / BlastFurnaceRules.INGOT_FE_MOL), held = (int) (state.ironMol() / BlastFurnaceRules.INGOT_FE_MOL);
+        int ingots = (int) Math.round(plan.ironMol() / BlastFurnaceRules.INGOT_FE_MOL), held = (int) (state.hearth().ironMol() / BlastFurnaceRules.INGOT_FE_MOL);
         if (ingots > 0) count(graphics, ingots, BlastScene.PANEL_X + BlastScene.PANEL_W - 4, BlastScene.PIG_Y + BlastScene.PANEL_H - 3, false);
         if (held > 0) count(graphics, held, BlastScene.MIDDLE - 12, BlastScene.BED, false);
         if (state.highK() > 0) {
@@ -142,11 +139,11 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
         parts.add(new Part(BlastMenu.COLUMN, BlastScene.MIDDLE - 38, 0, 76, BlastScene.BOSH - 4, say("column")).noting(columnNote(state, plan))
                 .taking(stack -> room(state, stack)));
         parts.add(new Part(BlastMenu.HEARTH, BlastScene.MIDDLE - 31, BlastScene.BOSH - 2, 62, 42, say(frozen ? "hearth.frozen" : "hearth")).noting(hearthNote(state, plan))
-                .taking(stack -> FirewoodStackBlock.isTorch(stack) && !state.lit() && !state.frozen() && !state.column().isEmpty()));
+                .taking(stack -> FirewoodStackBlock.isTorch(stack) && !state.lit() && !state.frozen() && !state.hearth().column().isEmpty()));
         parts.add(new Part(BlastMenu.BLAST, 14, 34, 104, 76, say("blast")).noting(blastNote(state)));
         if (state.tapHole()) parts.add(new Part(BlastMenu.TAP, 74, 128, 56, 20, say("tap")).noting(tapNote(state, plan)));
         if (state.notch()) parts.add(new Part(BlastMenu.NOTCH, 195, 116, 58, 32, say("notch")).noting(slagNote(state, plan)));
-        parts.add(new Part(BlastMenu.SCALE, 259, 5, 28, 138, say("scale", TrialWords.glow(state.hearthK()))).noting(say("scale.note")));
+        parts.add(new Part(BlastMenu.SCALE, 259, 5, 28, 138, say("scale", TrialWords.glow(state.hearth().hearthK()))).noting(say("scale.note")));
         parts.add(new Part(BlastMenu.PIG, BlastScene.PANEL_X, BlastScene.PIG_Y, BlastScene.PANEL_W, BlastScene.PANEL_H, say("pig")).noting(pigNote(plan)));
         parts.add(new Part(BlastMenu.THREAD, BlastScene.PANEL_X, BlastScene.THREAD_Y, BlastScene.PANEL_W, BlastScene.PANEL_H, say("thread")).noting(
                 say("thread." + (Double.isNaN(state.basicity()) ? "none" : state.basicity() < .8 ? "glassy" : state.basicity() <= 1.3 ? "runny" : "stony"))));
@@ -155,18 +152,20 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
 
     private static boolean room(BlastState state, ItemStack stack) {
         int kind = BlastFurnaceBlockEntity.chargeKind(stack);
-        return kind >= 0 && state.bell() && state.columnMol() + Compositions.of(stack).totalMoles() <= state.capacityMol() + 1e-6;
+        return kind >= 0 && state.bell() && state.hearth().columnMol() + Compositions.of(stack).totalMoles() <= state.capacityMol() + 1e-6;
     }
 
     private static Component[] columnNote(BlastState state, BlastTrial.Plan plan) {
         List<Component> lines = new ArrayList<>();
         if (!state.bell()) lines.add(say("column.no_bell"));
         else if (!state.bellNear()) lines.add(say("column.far"));
-        if (state.column().isEmpty()) lines.add(say("column.empty"));
+        if (state.hearth().column().isEmpty()) lines.add(say("column.empty"));
+        if (plan.bed() > 0) lines.add(say("column.bed", plan.bed()));
+        else if (plan.warm() < 0 && !state.hearth().column().isEmpty() && !state.frozen()) lines.add(say("column.no_bed"));
         if (plan.coke() > 0) lines.add(say("column.coke", plan.coke()));
         if (plan.flux() > 0) lines.add(say("column.flux", plan.flux()));
         if (plan.tooBasic()) lines.add(say("column.basic"));
-        int cold = (int) plan.layers().stream().filter(layer -> layer.state() == State.COLD).count();
+        int cold = (int) plan.states().stream().filter(each -> each == State.COLD).count();
         if (cold > 0 && plan.coke() == 0) lines.add(say("column.cold", cold));
         if (lines.isEmpty()) lines.add(say("column.good"));
         lines.add(say("column.how"));
@@ -178,13 +177,15 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
         lines.add(say("state." + state.state()));
         if (!state.floorNear()) lines.add(say("hearth.far"));
         if (!state.lit() && !state.frozen()) lines.add(say("hearth.light"));
+        if (plan.warm() > 0) lines.add(say("hearth.warm", TrialWords.time(plan.warm())));
+        if (plan.freezes() >= 0) lines.add(say("hearth.freezes", TrialWords.time(plan.freezes())));
         return lines.toArray(Component[]::new);
     }
 
     private static Component[] blastNote(BlastState state) {
         if (state.tuyeres() == 0) return new Component[] {say("blast.no_tuyere")};
         if (state.ratio() <= 0) return new Component[] {say("blast.none")};
-        return new Component[] {say(state.blastK() > 400 ? "blast.hot" : "blast.cold"), say("blast.damper")};
+        return new Component[] {say(state.setup().blastK() > 400 ? "blast.hot" : "blast.cold"), say("blast.damper")};
     }
 
     private static Component[] tapNote(BlastState state, BlastTrial.Plan plan) {
@@ -201,10 +202,7 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
     }
 
     private static Component[] pigNote(BlastTrial.Plan plan) {
-        for (BlastTrial.Layer layer : plan.layers()) {
-            if (layer.ironMol() > 1e-9) return new Component[] {say(layer.silicon() >= BlastFurnaceRules.GREY_SILICON ? "pig.grey" : "pig.white")};
-        }
-        return new Component[] {say("pig.none")};
+        return new Component[] {say(Double.isNaN(plan.silicon()) ? "pig.none" : plan.silicon() >= BlastFurnaceRules.GREY_SILICON ? "pig.grey" : "pig.white")};
     }
 
     private static Component say(String key, Object... args) {
