@@ -6,7 +6,6 @@ import com.trtr.block.FirewoodStackBlock;
 import com.trtr.fluid.WaterPails;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.FurnaceFuel;
-import com.trtr.process.IronworksFuels;
 import com.trtr.process.SteamRules;
 import com.trtr.process.SteamRules.Boiler;
 import net.minecraft.core.BlockPos;
@@ -143,7 +142,7 @@ public final class SteamLocomotive extends Locomotive {
             FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(bunker.getStackInSlot(slot));
             if (fuel == null) continue;
             bunker.extractItem(slot, 1, false);
-            boiler.addFuel(IronworksFuels.joules(fuel));
+            boiler.addFuel(fuel.joules());
             return;
         }
     }

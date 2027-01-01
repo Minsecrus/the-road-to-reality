@@ -39,7 +39,7 @@ import com.trtr.power.ShaftBlock;
 import com.trtr.process.BlastFurnaceRules;
 import com.trtr.process.CastIron;
 import com.trtr.process.CastIron.Casting;
-import com.trtr.process.IronworksFuels;
+import com.trtr.process.FurnaceFuel;
 import com.trtr.process.Ores;
 import com.trtr.process.Rolling;
 import com.trtr.process.SteamRules;
@@ -393,7 +393,7 @@ public class IronworksGameTests {
         BoilerBlockEntity boiler = helper.getBlockEntity(BELL.north(2));
         boiler.boiler().setSafetyValve(true);
         boiler.boiler().addWater(SteamRules.WATER_CAPACITY_MB, true);
-        boiler.boiler().addFuel(3 * IronworksFuels.COAL_JOULES);
+        boiler.boiler().addFuel(3 * FurnaceFuel.COAL.joules());
         boiler.boiler().ignite();
         use(helper, player, new ItemStack(Items.TORCH), CORE);
         double coal = 0, burnt = 0;
@@ -583,7 +583,7 @@ public class IronworksGameTests {
         helper.assertTrue(boiler.boiler().waterMb() == 1000 && player.getMainHandItem().is(Items.BUCKET), "A bucket of water");
         use(helper, player, new ItemStack(Items.COAL, 10), boilerPos);
         for (int i = 0; i < 9; i++) use(helper, player, player.getMainHandItem(), boilerPos);
-        helper.assertTrue(Math.abs(boiler.boiler().fuelJoules() - 10 * IronworksFuels.COAL_JOULES) < 1, "Ten coal: 33 MJ");
+        helper.assertTrue(Math.abs(boiler.boiler().fuelJoules() - 10 * FurnaceFuel.COAL.joules()) < 1, "Ten coal: 33 MJ");
         use(helper, player, new ItemStack(IronworksModule.SAFETY_VALVE.get()), boilerPos);
         use(helper, player, new ItemStack(IronworksModule.PRESSURE_GAUGE.get()), boilerPos);
         use(helper, player, new ItemStack(IronworksModule.WATER_GAUGE.get()), boilerPos);

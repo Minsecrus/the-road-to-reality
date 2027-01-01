@@ -90,7 +90,7 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
 
     @Override
     protected FurnaceParams paramsFor(MasonryScan scan, FurnaceParams.Builder fromGeometry) {
-        return ShaftFurnace.params(fromGeometry.build(), 1);
+        return com.trtr.process.BloomeryRules.hearth(fromGeometry).build();
     }
 
     @Override
@@ -172,12 +172,12 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
         return shaft;
     }
 
-    /** 某个风口的风箱压了一次。炉子没砌好时风进不去，返回 false。 */
-    public boolean blast(BlockPos tuyere) {
+    /** 某个风口进来 mol 的空气。炉子没砌好时风进不去，返回 false。 */
+    public boolean blow(BlockPos tuyere, double mol, double kelvin) {
         if (!operable()) {
             return false;
         }
-        shaft.pump(tuyere.asLong());
+        shaft.blow(tuyere.asLong(), mol, kelvin);
         setChanged();
         return true;
     }
@@ -189,7 +189,7 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
     }
 
     @Override
-    public boolean pump() {
+    public boolean blow(double mol, double kelvin) {
         return false;
     }
 

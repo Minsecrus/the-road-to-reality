@@ -18,7 +18,7 @@ import com.trtr.fluid.FluidTransport;
 import com.trtr.fluid.GasReceiver;
 import com.trtr.fluid.LiquidPort;
 import com.trtr.ironworks.BoilerBlockEntity;
-import com.trtr.process.IronworksFuels;
+import com.trtr.process.Combustion;
 import com.trtr.process.PetroleumRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -541,7 +541,7 @@ public final class PetroleumEntities {
             if (boiler == null || volume <= 1e-6) return;
             double send = Math.min(PetroleumRules.BURNER_MB_PER_SECOND, volume);
             Mixture mist = fuel.scaled(send / volume).atTemperature(600);
-            if (IronworksFuels.gasJoules(mist) <= 0) return;
+            if (Combustion.joules(mist) <= 0) return;
             fuel = fuel.scaled(1 - send / volume);
             Mixture left = boiler.receiveGas(mist);
             // 油雾退回罐里，烟气散出去

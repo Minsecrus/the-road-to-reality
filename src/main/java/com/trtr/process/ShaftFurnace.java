@@ -80,7 +80,10 @@ public final class ShaftFurnace {
     private Mixture bloom = Mixture.empty(Heat.AMBIENT_K);
     private Mixture melt = Mixture.empty(Heat.AMBIENT_K);
     private Mixture slag = Mixture.empty(Heat.AMBIENT_K);
-    private int progress;
+    /** 最底一层已经烧掉了几块炭。 */
+    private double progress;
+    /** 风口刚送进来、还没交给模型的空气。 */
+    private AirBag wind = new AirBag();
     private double ironCharged;
     private double ironTaken;
     private double castIronTapped;
@@ -177,9 +180,16 @@ public final class ShaftFurnace {
 
     // ---- blast
 
-    /** 某个风口的风箱压一次：5 秒风量，最多攒 10 秒（与通用模型一致）。 */
+    /** 某个风口的风箱压一个冲程。 */
     public void pump(long tuyere) {
-        blast.merge(tuyere, FurnaceModel.BLAST_PER_PUMP, (old, add) -> Math.min(FurnaceModel.BLAST_LIMIT, old + add));
+        blow(tuyere, FurnaceModel.STROKE_MOL, Double.NaN);
+    }
+
+    /** 某个风口进来 mol 的空气，kelvin 是风温（NaN 是没预热过）。 */
+    public void blow(long tuyere, double mol, double kelvin) {
+        if (mol <= 0) return;
+        blast.put(tuyere, FurnaceModel.BLAST_PER_PUMP);
+        wind.blow(mol, kelvin);
     }
 
     /** 渣面淹到风口，风吹不进。 */
@@ -212,20 +222,9 @@ public final class ShaftFurnace {
 
     // ---- coupling with the generic furnace model
 
-    /**
-     * 本设备的模型参数：不计抽风（料柱堵着），鼓风时目标温度 = {@link BloomeryRules#tuyereK}，
-     * 每多一只风箱的 +50 K 折成散热系数。耐温、酸碱性沿用 base（来自扫描结果）。
-     */
-    public static FurnaceParams params(FurnaceParams base, int bellows) {
-        double net = FurnaceFuel.CHARCOAL.flameK() - Heat.AMBIENT_K + FurnaceFuel.CHARCOAL.blastBonusK();
-        double wanted = BloomeryRules.tuyereK(Math.max(1, bellows)) - Heat.AMBIENT_K;
-        return base.toBuilder().stack(0, 0).draughtFactor(1).lossFactor(net / wanted).blast(true)
-                .maxTarget(BloomeryRules.MAX_TUYERE_K).air(0, 0).reactions(null)
-                .liningCapacity(BloomeryRules.LINING_CAPACITY).build();
-    }
-
+    /** 本设备的模型参数：料柱堵着，自然抽风小；炉缸小而壁厚，散热也小。耐温、酸碱性、炉体沿用 base（来自扫描结果）。 */
     public FurnaceParams params(FurnaceParams base) {
-        return params(base, activeBellows());
+        return BloomeryRules.hearth(base.toBuilder()).build();
     }
 
     /** 模型步进之前：料柱里的炭就是燃料；把鼓风状态交给模型。 */
@@ -240,8 +239,9 @@ public final class ShaftFurnace {
         } else if (model.fuelCount(FurnaceFuel.CHARCOAL) == 0) {
             model.setFuel(FurnaceFuel.CHARCOAL, 1);
         }
-        model.restore(model.temperature(), burning, burning == null ? 0 : model.burnLeft(), lit,
-                activeBellows() > 0 ? 1 : 0, model.liningWear());
+        if (activeBellows() > 0) model.blow(wind.mol(), wind.kelvin(Double.NaN));
+        wind = new AirBag();
+        model.restore(model.temperature(), burning, model.left(), lit, model.blastMol(), model.liningWear());
     }
 
     /** 模型步进之后：下行或闷烧，风箱余量减一秒，把渣交给模型算炉衬侵蚀。 */
@@ -255,12 +255,13 @@ public final class ShaftFurnace {
         Descent result = null;
         if (model.isLit() && !layers.isEmpty()) {
             if (activeBellows() > 0) {
-                if (++progress >= descentSeconds()) {
+                progress += model.burntPieces();
+                if (progress >= descentPieces()) {
                     progress = 0;
                     result = descend(model.temperature() - BloomeryRules.coldStartPenaltyK(preheated));
                 }
             } else {
-                smoulder(model.air() * CharcoalHeap.CHARCOAL_PIECE_MOL / FurnaceFuel.CHARCOAL.burnSeconds());
+                smoulder(model.burntPieces() * CharcoalHeap.CHARCOAL_PIECE_MOL);
             }
         }
         blast.replaceAll((tuyere, seconds) -> Math.max(0, seconds - 1));
@@ -269,12 +270,14 @@ public final class ShaftFurnace {
         return result;
     }
 
-    /**
-     * 最底一层烧完要多少秒：鼓风量是定的，一份炭 20 秒；一层两份炭就要 40 秒。没有炭的料层也要 20 秒才落下去。
-     */
+    /** 最底一层要烧掉几块炭才落得下去；没有炭的料层也要等炉缸里烧掉一块。 */
+    private double descentPieces() {
+        return Math.max(1, layers.isEmpty() ? 1 : layers.getFirst().carbonMol() / CharcoalHeap.CHARCOAL_PIECE_MOL) - 1e-9;
+    }
+
+    /** 一只风箱吹着，最底一层要多少秒烧完：风多就快。 */
     public int descentSeconds() {
-        double pieces = layers.isEmpty() ? 1 : layers.getFirst().carbonMol() / CharcoalHeap.CHARCOAL_PIECE_MOL;
-        return (int) Math.ceil(BloomeryRules.DESCENT_SECONDS * Math.max(1, pieces) - 1e-9);
+        return (int) Math.ceil(BloomeryRules.DESCENT_SECONDS * descentPieces());
     }
 
     /** 一秒：三步合在一起。规则测试用它；方块实体把中间那步交给基类。 */
@@ -512,8 +515,9 @@ public final class ShaftFurnace {
         return descents;
     }
 
+    /** 最底一层烧到哪了，按一只风箱的风折成秒。 */
     public int progress() {
-        return progress;
+        return (int) (progress * BloomeryRules.DESCENT_SECONDS);
     }
 
     /** 渣面：0 空，1 淹到风口。铁水也占地方。 */
@@ -636,7 +640,7 @@ public final class ShaftFurnace {
         this.bloom = bloom;
         this.melt = melt;
         this.slag = slag;
-        this.progress = progress;
+        this.progress = (double) progress / BloomeryRules.DESCENT_SECONDS;
         this.ironCharged = ironCharged;
         this.descents = descents;
         this.blast.clear();

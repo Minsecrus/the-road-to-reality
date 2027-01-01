@@ -62,7 +62,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
 
         @Override
         public Mixture receiveGas(Mixture gas) {
-            if (com.trtr.process.IronworksFuels.gasJoules(gas) <= 0) return gas;
+            if (com.trtr.process.Combustion.joules(gas) <= 0) return gas;
             Mixture left = motor().takeGas(gas);
             setChanged();
             return left;

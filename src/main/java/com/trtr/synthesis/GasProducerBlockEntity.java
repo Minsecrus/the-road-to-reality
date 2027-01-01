@@ -5,7 +5,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.SynthesisSubstances;
 import com.trtr.chem.TRTRSubstances;
-import com.trtr.power.BlastReceiver;
+import com.trtr.process.AirBag;
 import com.trtr.process.SynGas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -25,17 +25,15 @@ import net.minecraft.world.level.block.state.BlockState;
  * 鼓风气从炉顶走：上面接气管、储气柜就收下来当氮源，什么都不接就放空。
  */
 public class GasProducerBlockEntity extends SynthesisBlockEntity
-        implements BlastReceiver, com.trtr.forge.BlastTarget, com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
+        implements com.trtr.forge.BlastTarget, com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
     public static final double MAX_CARBON_MOL = 640;
     public static final double MAX_WATER_MB = 4000;
-    /** 一次冲程的风量够几秒，与手拉风箱一致。 */
-    public static final int BLAST_PER_PUMP = 5;
 
     private double carbon;
     private double sulfur;
     private double waterMb;
     private double temperature = Heat.AMBIENT_K;
-    private int blast;
+    private final AirBag blast = new AirBag();
 
     public GasProducerBlockEntity(BlockPos pos, BlockState state) {
         super(SynthesisModule.PRODUCER_ENTITY.get(), pos, state);
@@ -60,7 +58,7 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity
     }
 
     public boolean blowing() {
-        return blast > 0;
+        return blast.mol() > 0;
     }
 
     /** 装燃料：只算其中的碳和硫，其余成灰。返回装没装进去。 */
@@ -119,15 +117,10 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity
     }
 
     @Override
-    public boolean blast() {
-        pump();
-        return true;
-    }
-
-    @Override
-    public void pump() {
-        blast = Math.min(2 * BLAST_PER_PUMP, blast + BLAST_PER_PUMP);
+    public boolean blow(double mol, double kelvin) {
+        blast.blow(mol, kelvin);
         setChanged();
+        return true;
     }
 
     @Override
@@ -141,9 +134,8 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity
         SynGas.Producer step;
         boolean blown = false;
         double around = com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
-        if (blast > 0) {
-            blast--;
-            step = SynGas.blow(carbon, sulfur, water, temperature, around);
+        if (blast.mol() > 0) {
+            step = SynGas.blow(carbon, sulfur, water, temperature, blast.release(), around);
             blown = true;
         } else {
             step = SynGas.steam(carbon, sulfur, water, temperature, around);
@@ -191,7 +183,7 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity
 
     @Override
     public Component status() {
-        String mode = blast > 0 ? "blow" : temperature >= com.trtr.chem.SynthesisReactions.WATER_GAS_K && waterMb > 0 && carbon > 0
+        String mode = blowing() ? "blow" : temperature >= com.trtr.chem.SynthesisReactions.WATER_GAS_K && waterMb > 0 && carbon > 0
                 ? "steam" : temperature >= SynGas.IGNITION_K ? "idle" : "cold";
         return Component.translatable("message.trtr.gas_producer", Math.round(temperature), number(carbon), Math.round(waterMb),
                 Component.translatable("message.trtr.gas_producer." + mode));
@@ -204,7 +196,7 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity
         tag.putDouble("sulfur", sulfur);
         tag.putDouble("water", waterMb);
         tag.putDouble("temperature", temperature);
-        tag.putInt("blast", blast);
+        tag.putDouble("wind", blast.mol());
     }
 
     @Override
@@ -214,6 +206,6 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity
         sulfur = tag.getDouble("sulfur");
         waterMb = tag.getDouble("water");
         temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
-        blast = tag.getInt("blast");
+        blast.set(tag.contains("wind") ? tag.getDouble("wind") : tag.getInt("blast") * com.trtr.process.FurnaceModel.STROKE_MOL / com.trtr.process.FurnaceModel.BLAST_PER_PUMP);
     }
 }

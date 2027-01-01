@@ -70,6 +70,7 @@ import com.trtr.process.Carburising;
 import com.trtr.process.Dressing;
 import com.trtr.process.ForgeHeat;
 import com.trtr.process.Forging;
+import com.trtr.process.FurnaceFuel;
 import com.trtr.process.GlassRules;
 import com.trtr.process.GrainSize;
 import com.trtr.process.KilnRules;
@@ -283,13 +284,14 @@ public final class GameProcesses {
 
     /** 陶窑要烧到这个温度至少得用什么燃料、几节烟囱；陶窑到不了就得用砌筑的大窑。 */
     private static void kilnFuel(ProcessEntry.Builder entry, double temperature) {
-        Heat.Fuel bestFuel = null;
+        FurnaceFuel bestFuel = null;
         int bestChimney = 0;
         double bestTarget = Double.MAX_VALUE;
-        for (Heat.Fuel fuel : Heat.Fuel.values()) {
-            for (int chimney = 0; chimney <= Heat.MAX_CHIMNEY; chimney++) {
-                double target = com.trtr.process.FurnaceParams.potteryKiln(chimney).targetK(com.trtr.process.FurnaceFuel.of(fuel), false);
-                if (target > temperature && target < bestTarget) {
+        for (FurnaceFuel fuel : new FurnaceFuel[] {FurnaceFuel.FIREWOOD, FurnaceFuel.CHARCOAL}) {
+            for (int chimney = 0; chimney <= 8; chimney++) { // past eight a course adds only a few kelvin
+                double target = com.trtr.process.FurnaceParams.potteryKiln(chimney).targetK(fuel, false);
+                // It creeps up to the last few dozen kelvin: what is only just in reach is not worth advising.
+                if (target > temperature + 30 && target < bestTarget) {
                     bestTarget = target;
                     bestFuel = fuel;
                     bestChimney = chimney;
@@ -303,8 +305,8 @@ public final class GameProcesses {
         }
     }
 
-    private static Arg fuelName(Heat.Fuel fuel) {
-        return Arg.tr(fuel == Heat.Fuel.CHARCOAL ? Items.CHARCOAL.getDescriptionId() : TRTRItems.FIREWOOD.get().getDescriptionId());
+    private static Arg fuelName(FurnaceFuel fuel) {
+        return Arg.tr(fuel == FurnaceFuel.CHARCOAL ? Items.CHARCOAL.getDescriptionId() : TRTRItems.FIREWOOD.get().getDescriptionId());
     }
 
     // ---- 碎矿

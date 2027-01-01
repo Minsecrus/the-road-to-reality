@@ -841,7 +841,7 @@ public class PipingGameTests {
         for (int round = 1; round <= 3; round++) {
             for (int i = 0; i < 600 && holders.stream().anyMatch(holder -> holder.gas().totalMoles() < 40 - 1e-6); i++) {
                 if (producer.temperatureK() < com.trtr.chem.SynthesisReactions.WATER_GAS_K && !producer.blowing()) {
-                    producer.pump();
+                    producer.blow(50, Double.NaN); // a blower on it
                 }
                 second.run();
             }

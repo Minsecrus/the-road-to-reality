@@ -87,7 +87,7 @@ public final class CementRules {
     /** 回转窑这一秒的参数。ratio 是转速比例：窑筒转得慢，逆流预热就少。 */
     public static FurnaceParams kilnParams(double ratio) {
         double turning = Math.max(0, Math.min(1, ratio));
-        return FurnaceParams.builder().draughtPerCell(COUNTERFLOW_K * turning).stack(1, 1)
+        return FurnaceParams.builder().stack(1).airAt(Heat.AMBIENT_K + COUNTERFLOW_K * turning)
                 .maxTarget(KILN_MAX_K).fuelCapacity(1).build();
     }
 

@@ -262,6 +262,11 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     }
 
     @Override
+    protected com.trtr.chem.Mixture ware() {
+        return ware.heatLoad().plusAll(com.trtr.component.HeatLoad.of(column));
+    }
+
+    @Override
     protected void process() {
         double temperature = furnace.temperature();
         boolean smothered = smothered();

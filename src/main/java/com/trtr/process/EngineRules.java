@@ -113,7 +113,7 @@ public final class EngineRules {
         if (moles <= 0) return 0;
         double oxygen = 0.5 * gas.amountOf(TRTRSubstances.CARBON_MONOXIDE) + 0.5 * gas.amountOf(TRTRSubstances.HYDROGEN)
                 + 2 * gas.amountOf(IronworksChemistry.METHANE);
-        return IronworksFuels.gasJoules(gas) / (moles + oxygen / 0.21);
+        return Combustion.joules(gas) / (moles + oxygen / 0.21);
     }
 
     // ---- 废气
@@ -130,7 +130,7 @@ public final class EngineRules {
     /** 这份油气烧过以后的废气（水汽不计）。 */
     public static Mixture exhaust(Cycle cycle, Mixture burnt) {
         double monoxide = monoxideShare(cycle);
-        if (cycle == Cycle.GAS) return IronworksFuels.burnGas(burnt, 1 - monoxide);
+        if (cycle == Cycle.GAS) return Combustion.burnGas(burnt, 1 - monoxide);
         double carbon = 0, sulfur = 0;
         for (var entry : burnt.asMap().entrySet()) {
             var atoms = entry.getKey().formula().atoms();
@@ -268,7 +268,7 @@ public final class EngineRules {
         }
 
         private double joules() {
-            return model.cycle == Cycle.GAS ? IronworksFuels.gasJoules(fuel) : Oils.joules(fuel);
+            return model.cycle == Cycle.GAS ? Combustion.joules(fuel) : Oils.joules(fuel);
         }
 
         /** 现在转不起来的原因；转得起来返回 null。 */

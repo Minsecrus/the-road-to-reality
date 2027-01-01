@@ -293,7 +293,7 @@ public final class Watchers {
         }
         if (kiln.isLit()) {
             near.forEach(player -> Milestones.award(player, Milestones.KILN));
-            if (kiln.chimneyHeight() >= Heat.MAX_CHIMNEY) {
+            if (kiln.chimneyHeight() >= KilnBlockEntity.TALL_CHIMNEY) {
                 near.forEach(player -> Milestones.award(player, Milestones.CHIMNEY));
             }
         }

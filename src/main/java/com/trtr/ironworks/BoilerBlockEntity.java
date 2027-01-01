@@ -9,8 +9,8 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.fluid.FluidItems;
 import com.trtr.multiblock.FurnaceBlockEntity;
+import com.trtr.process.Combustion;
 import com.trtr.process.FurnaceFuel;
-import com.trtr.process.IronworksFuels;
 import com.trtr.process.SteamRules;
 import com.trtr.process.SteamRules.Boiler;
 import net.minecraft.core.BlockPos;
@@ -148,13 +148,13 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
     @Override
     public Mixture receiveGas(Mixture gas) {
         if (!boiler.lit() || gasRoom <= 0) return gas;
-        double heat = IronworksFuels.gasJoules(gas);
+        double heat = Combustion.joules(gas);
         if (heat <= 0) return gas;
         double fraction = Math.min(1, gasRoom / heat);
         gasRoom -= heat * fraction;
         boiler.addFuel(heat * fraction);
         setChanged();
-        return IronworksFuels.burnGas(gas, fraction);
+        return Combustion.burnGas(gas, fraction);
     }
 
     @Override
@@ -215,7 +215,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
             player.displayClientMessage(Component.translatable("message.trtr.boiler.needs_fire"), true);
             return;
         } else if (fuel != null) {
-            boiler.addFuel(IronworksFuels.joules(fuel));
+            boiler.addFuel(fuel.joules());
             held.consume(1, player);
             level.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
         } else if (FirewoodStackBlock.isTorch(held)) {

@@ -17,7 +17,6 @@ import com.trtr.multiblock.MultiblockCoreBlockEntity;
 import com.trtr.process.Coking;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
-import com.trtr.process.IronworksFuels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;

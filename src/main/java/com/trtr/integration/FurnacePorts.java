@@ -172,7 +172,7 @@ public final class FurnacePorts {
                 return false;
             }
             if (!simulate) {
-                boiler.boiler().addFuel(com.trtr.process.IronworksFuels.joules(fuel));
+                boiler.boiler().addFuel(fuel.joules());
                 boiler.setChanged();
             }
             return true;

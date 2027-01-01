@@ -20,7 +20,6 @@ import com.trtr.multiblock.MultiblockCoreBlockEntity;
 import com.trtr.process.BlastFurnaceRules;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
-import com.trtr.process.IronworksFuels;
 import com.trtr.process.Steelmaking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,9 +37,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 至多 200 锭，约十分钟一炉。用取样勺看含碳量，到了想要的成分空手出钢。
  */
 public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
-    /** 经蓄热室预热的炉气：火温 1700 K，极限 1950 K。 */
-    public static final FurnaceFuel REGENERATIVE_GAS =
-            FurnaceFuel.register(new FurnaceFuel("regenerative_gas", 100, 1700, 0, 12, 1950, 10));
+    /** 两座蓄热室轮换，把进炉的空气和煤气预热到这么热（西门子平炉的蓄热室 1000～1200 ℃）。 */
+    public static final double REGENERATED_K = 1350;
     public static final double CAPACITY_FE_MOL = Steelmaking.OPEN_HEARTH_INGOTS * Steelmaking.INGOT_FE_MOL;
 
     private Mixture bath = Mixture.empty(Heat.AMBIENT_K);
@@ -57,8 +55,8 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     @Override
     protected FurnaceParams paramsFor(MasonryScan scan, FurnaceParams.Builder fromGeometry) {
-        return fromGeometry.stack(PuddlingFurnaceBlockEntity.chimneyCells(level, scan), PuddlingFurnaceBlockEntity.MAX_CHIMNEY)
-                .air(FurnaceParams.EXCESS_AIR_MOL, FurnaceParams.EXCESS_AIR_MOL).fuelCapacity(32).build();
+        return fromGeometry.stack(PuddlingFurnaceBlockEntity.chimneyCells(level, scan))
+                .air(FurnaceParams.EXCESS_AIR_MOL, FurnaceParams.EXCESS_AIR_MOL).build();
     }
 
     public int regenerators() {
@@ -70,11 +68,16 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         return count;
     }
 
-    /** 有两座蓄热室时，加进来的焦炭和煤按预热空气的炉气烧。 */
+    /** 有两座蓄热室时，进炉的空气是预热过的。 */
     @Override
-    public boolean addFuel(FurnaceFuel fuel) {
-        boolean solid = fuel == IronworksFuels.COKE || fuel == IronworksFuels.COAL;
-        return super.addFuel(solid && regenerators() >= 2 ? REGENERATIVE_GAS : fuel);
+    public FurnaceParams params() {
+        FurnaceParams params = super.params();
+        return regenerators() >= 2 ? params.toBuilder().airAt(REGENERATED_K).build() : params;
+    }
+
+    @Override
+    protected Mixture ware() {
+        return bath;
     }
 
     public Cell.Lining lining() {
@@ -138,9 +141,8 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     @Override
     protected void process() {
-        furnace.takeBurnt(REGENERATIVE_GAS, Integer.MAX_VALUE);
-        furnace.takeBurnt(IronworksFuels.COKE, Integer.MAX_VALUE);
-        furnace.takeBurnt(IronworksFuels.COAL, Integer.MAX_VALUE);
+        furnace.takeBurnt(FurnaceFuel.COKE, Integer.MAX_VALUE);
+        furnace.takeBurnt(FurnaceFuel.COAL, Integer.MAX_VALUE);
         if (Steelmaking.ironMol(bath) > 0 && hot()) {
             bath = Steelmaking.openHearthSecond(bath.atTemperature(furnace.temperature()), lining());
             seconds++;

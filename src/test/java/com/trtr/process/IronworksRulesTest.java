@@ -138,6 +138,6 @@ class IronworksRulesTest {
         }
         assertEquals(132, running);
         // 132 s of a Watt engine = 10 pieces of coal at 3.3 MJ
-        assertEquals(10 * IronworksFuels.COAL_JOULES, before - boiler.fuelJoules(), 0.03 * 10 * IronworksFuels.COAL_JOULES);
+        assertEquals(10 * FurnaceFuel.COAL.joules(), before - boiler.fuelJoules(), 0.03 * 10 * FurnaceFuel.COAL.joules());
     }
 }

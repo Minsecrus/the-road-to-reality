@@ -35,6 +35,11 @@ final class WareSlots {
         soak[slot] = 0;
     }
 
+    /** 装着的东西当一份料：要吃多少热。 */
+    public com.trtr.chem.Mixture heatLoad() {
+        return com.trtr.component.HeatLoad.of(items);
+    }
+
     int count() {
         return items.stream().mapToInt(ItemStack::getCount).sum();
     }

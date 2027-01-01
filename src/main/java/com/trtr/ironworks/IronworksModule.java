@@ -31,7 +31,7 @@ import com.trtr.process.Carburising.Profile;
 import com.trtr.process.CastIron;
 import com.trtr.process.CastIron.Casting;
 import com.trtr.process.Coking;
-import com.trtr.process.IronworksFuels;
+import com.trtr.process.FurnaceFuel;
 import com.trtr.process.MachineTools;
 import com.trtr.process.SlagChemistry;
 import com.trtr.process.SteamRules;
@@ -559,9 +559,8 @@ public final class IronworksModule {
     public static void init(IEventBus modBus) {
         // Substances are looked up by id when item components are decoded, so they must exist before any world loads.
         IronworksChemistry.all();
-        IronworksFuels.bootstrap();
-        FurnaceBlockEntity.registerFuel(IronworksFuels.COKE, COKE);
-        FurnaceBlockEntity.registerFuel(IronworksFuels.COAL, () -> Items.COAL);
+        FurnaceBlockEntity.registerFuel(FurnaceFuel.COKE, COKE);
+        FurnaceBlockEntity.registerFuel(FurnaceFuel.COAL, () -> Items.COAL);
         com.trtr.process.CoalGrades.bootstrap();
         FurnaceBlockEntity.registerFuel(com.trtr.process.CoalGrades.LIGNITE, com.trtr.geology.GeologyModule.LIGNITE);
         FurnaceBlockEntity.registerFuel(com.trtr.process.CoalGrades.ANTHRACITE, com.trtr.geology.GeologyModule.ANTHRACITE);

@@ -61,6 +61,8 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     protected final FurnaceModel furnace = new FurnaceModel();
     /** 炉温有来历：读过存档，或者已经按当地气温定过初温。 */
     private boolean settled;
+    /** 读档以后认过炉里装着的东西了：那些本来就是热的，往后多出来的才是刚放进来的冷料。 */
+    private boolean weighed;
 
     protected FurnaceBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -102,7 +104,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
             air = narrower(air, worldPosition.relative(side));
         }
         BlockPos flue = worldPosition.above();
-        for (int cell = 0; cell < Heat.MAX_CHIMNEY + 1 && level.getBlockState(flue).is(com.trtr.block.entity.KilnBlockEntity.CHIMNEY); cell++) {
+        while (level.getBlockState(flue).is(com.trtr.block.entity.KilnBlockEntity.CHIMNEY)) {
             air = narrower(air, flue);
             flue = flue.above();
         }
@@ -128,6 +130,11 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     /** 能否运转；自由砌筑设备在结构无效时返回 false，炉子自行熄灭冷却。 */
     protected boolean canRun() {
         return true;
+    }
+
+    /** 炉里除了炉膛内容物还装着什么（坯、工件、另记的料）：它们跟着炉子一起热，要吃热。 */
+    protected com.trtr.chem.Mixture ware() {
+        return com.trtr.chem.Mixture.empty(Heat.AMBIENT_K);
     }
 
     /** 模型步进之后处理物品。 */
@@ -164,10 +171,15 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return true;
     }
 
-    /** 皮风箱对着炉子压一次（forge.BlastTarget）。 */
+    /** 风箱、鼓风机送风（forge.BlastTarget）。设备不接受鼓风时返回 false。 */
     @Override
-    public boolean blast() {
-        return pump();
+    public boolean blow(double mol, double kelvin) {
+        if (!params().blastAllowed()) {
+            return false;
+        }
+        furnace.blow(mol, kelvin);
+        setChanged();
+        return true;
     }
 
     /** 参数里不许鼓风的炉子（退火窑、焦炉、电炉……）没有地方接风嘴。 */
@@ -184,12 +196,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
 
     /** 风箱压一次。设备不接受鼓风时返回 false。 */
     public boolean pump() {
-        if (!params().blastAllowed()) {
-            return false;
-        }
-        furnace.pump();
-        setChanged();
-        return true;
+        return blast();
     }
 
     /** 一步 = 一秒。测试直接调用它，不必等真实时间。 */
@@ -198,6 +205,12 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
             furnace.extinguish();
         }
         settle();
+        if (weighed) {
+            furnace.setWare(ware(), ambientK());
+        } else {
+            furnace.recallWare(ware());
+            weighed = true;
+        }
         double air = air();
         FurnaceParams here = params().withAmbient(ambientK());
         furnace.step(air == 1 ? here : here.toBuilder().damper(air).build(), isOpen());
@@ -238,9 +251,9 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         super.saveAdditional(tag, registries);
         CompoundTag model = new CompoundTag();
         model.putDouble("temperature", furnace.temperature());
-        model.putInt("burn_left", furnace.burnLeft());
+        model.putDouble("left", furnace.left());
         model.putBoolean("lit", furnace.isLit());
-        model.putInt("blast", furnace.blastSeconds());
+        model.putDouble("wind", furnace.blastMol());
         model.putDouble("lining_wear", furnace.liningWear());
         if (furnace.burning() != null) {
             model.putString("burning", furnace.burning().id());
@@ -262,9 +275,13 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         settled = model.contains("temperature") || tag.contains("temperature");
         // An unknown fuel from a newer version is treated as burnt out.
         FurnaceFuel burning = model.contains("burning") ? FurnaceFuel.byId(model.getString("burning")) : null;
-        furnace.restore(model.contains("temperature") ? model.getDouble("temperature") : Heat.AMBIENT_K, burning,
-                burning == null ? 0 : model.getInt("burn_left"), model.getBoolean("lit"), model.getInt("blast"),
-                model.getDouble("lining_wear"));
+        double temperature = model.contains("temperature") ? model.getDouble("temperature") : Heat.AMBIENT_K;
+        if (model.contains("left")) {
+            furnace.restore(temperature, burning, model.getDouble("left"), model.getBoolean("lit"), model.getDouble("wind"), model.getDouble("lining_wear"));
+        } else { // saved before the furnace kept its account in joules
+            furnace.restore(temperature, burning, model.getInt("burn_left"), model.getBoolean("lit"), model.getInt("blast"), model.getDouble("lining_wear"));
+        }
+        weighed = false;
         for (FurnaceFuel fuel : List.copyOf(furnace.fuelBed().keySet())) {
             furnace.setFuel(fuel, 0);
         }

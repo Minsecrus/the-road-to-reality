@@ -71,6 +71,20 @@ public final class Mixture {
         return capacity <= 0 ? this : atTemperature(Math.max(0, temperatureK + joules / capacity));
     }
 
+    /** 工业的料都不纯，不在一个温度上化开：熔化热摊在熔点以下这么宽的一段里付清。 */
+    private static final double MELTING_RANGE_K = 80;
+
+    /** 这份料热到 kelvin 时已经付掉多少熔化热，J；全固态是 0。两个温度的差就是这一段要多给的热。 */
+    public double fusedJoules(double kelvin) {
+        double total = 0;
+        for (Map.Entry<Substance, Double> e : moles.entrySet()) {
+            double melt = e.getKey().meltK();
+            if (kelvin <= melt - MELTING_RANGE_K || Double.isNaN(melt)) continue;
+            total += e.getValue() * e.getKey().fusionJoules() * Math.min(1, (kelvin - melt) / MELTING_RANGE_K + 1);
+        }
+        return total;
+    }
+
     /** 按比例缩放全部成分。 */
     public Mixture scaled(double factor) {
         Map<Substance, Double> copy = new LinkedHashMap<>();

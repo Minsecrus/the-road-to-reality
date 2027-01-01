@@ -27,10 +27,10 @@ public final class BloomeryRules {
     public static final int LAYER_FLUX_PIECES = 2;
 
     // —— 温度 ——
-    /** 木炭 + 一只风箱的风口温度：FurnaceFuel.CHARCOAL 的火温加鼓风增量。 */
-    public static final double TUYERE_K = FurnaceFuel.CHARCOAL.flameK() + FurnaceFuel.CHARCOAL.blastBonusK();
-    public static final double EXTRA_BELLOWS_K = 50;
-    public static final double MAX_TUYERE_K = 1700;
+    /** 料柱把炉膛堵得密实，自然抽进来的空气只有敞开炉排的一半。一只风箱的风加上它，正好二十秒烧掉一块炭。 */
+    public static final double PACKED_GRATE = 0.53;
+    /** 炉缸小、四周是厚炉壁和料柱，每热 1 K 散 40 W；由一只风箱 1550 K 反推（复原实验的块炼炉，风口前 1450～1550 K）。 */
+    public static final double HEARTH_LOSS_W_PER_K = 40;
     /** 自风口向上每格降 250 K。 */
     public static final double SHAFT_GRADIENT_K = 250;
     /**
@@ -122,12 +122,15 @@ public final class BloomeryRules {
     /** 能投进炉口的东西。 */
     public enum Kind { FUEL, ORE, FLUX, METAL }
 
-    /** 风口温度：一只风箱 1550 K，每多一只 +50 K，上限 1700 K；没有鼓风只有木炭的火温。 */
+    /** 竖炉炉缸那一格的参数，几何和壁材在 base 里。 */
+    public static FurnaceParams.Builder hearth(FurnaceParams.Builder base) {
+        return base.grate(PACKED_GRATE).stack(0).loss(HEARTH_LOSS_W_PER_K).blast(true).air(0, 0).reactions(null)
+                .liningCapacity(LINING_CAPACITY);
+    }
+
+    /** 几只风箱一直压着，风口前有多热。 */
     public static double tuyereK(int bellows) {
-        if (bellows <= 0) {
-            return FurnaceFuel.CHARCOAL.flameK();
-        }
-        return Math.min(MAX_TUYERE_K, TUYERE_K + EXTRA_BELLOWS_K * (bellows - 1));
+        return hearth(FurnaceParams.builder()).build().targetK(FurnaceFuel.CHARCOAL, bellows * FurnaceModel.STROKE_MOL / FurnaceModel.BLAST_PER_PUMP);
     }
 
     /** 第 layer 层料（自下而上，0 起）所在那一格的温度。 */

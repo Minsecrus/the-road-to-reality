@@ -29,10 +29,6 @@ public final class ForgeHeat {
     public static final double SAFE_TO_TOUCH_K = 330;
     /** 熟铁过烧时每秒烧损 5%。 */
     public static final double BURN_LOSS_PER_SECOND = 0.05;
-    /** 两次压风箱相隔不超过这么多秒算"猛吹"。 */
-    public static final int HARD_PUMP_SECONDS = 2;
-    /** 猛吹在鼓风增量之上再加的温度：这时才烧得坏熟铁。 */
-    public static final double HARD_BLAST_BONUS_K = 200;
 
     private static final double WROUGHT_CARBON = 0.1;
     private static final double HIGH_CARBON = 0.8;
@@ -92,11 +88,6 @@ public final class ForgeHeat {
     public static double inFire(double pieceK, double fireK) {
         double rate = fireK > pieceK ? HEATING_PER_SECOND : COOLING_PER_SECOND;
         return pieceK + (fireK - pieceK) * rate;
-    }
-
-    /** 这一下压风箱算不算猛吹：距上一次不超过 2 秒。 */
-    public static boolean hardPump(int secondsSinceLastPump) {
-        return secondsSinceLastPump <= HARD_PUMP_SECONDS;
     }
 
     private ForgeHeat() {}

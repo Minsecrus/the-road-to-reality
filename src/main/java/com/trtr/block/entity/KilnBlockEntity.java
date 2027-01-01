@@ -37,12 +37,15 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         super(TRTRBlockEntities.KILN.get(), pos, state);
     }
 
+    /** 砌到这么高就看得出烟囱的好处了（进度树）；再高还有用，只是一节不如一节。 */
+    public static final int TALL_CHIMNEY = 3;
+
     /** 窑正上方连续的烟囱方块数。 */
     public int chimneyHeight() {
         if (level == null) return 0;
         int height = 0;
         BlockPos.MutableBlockPos cursor = worldPosition.mutable().move(0, 1, 0);
-        while (height < Heat.MAX_CHIMNEY && level.getBlockState(cursor).is(CHIMNEY)) {
+        while (level.getBlockState(cursor).is(CHIMNEY)) {
             height++;
             cursor.move(0, 1, 0);
         }
@@ -58,6 +61,11 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     @Override
     public boolean takesBlast() {
         return false;
+    }
+
+    @Override
+    protected com.trtr.chem.Mixture ware() {
+        return com.trtr.component.HeatLoad.of(items);
     }
 
     @Override
