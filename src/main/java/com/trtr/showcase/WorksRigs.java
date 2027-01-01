@@ -143,9 +143,9 @@ final class WorksRigs {
 
     private static void electricFurnaces() {
         add(Hall.ELECTRIC, "arc_and_carborundum", 11, 7, rig -> {
-            // Twelve blocks of head (75 kW) for an arc furnace and a carborundum furnace, each of which would take 60 kW while
-            // it heats its charge: they share what there is.
-            rig.turbine(2, 1, 12);
+            // Twenty blocks of head, some 160 kW: 60 for the one arc, the rest for the carborundum, which drinks heat as long
+            // as it lasts. Four rods in the resistance furnace let it take that much.
+            rig.turbine(2, 1, 20);
             rig.set(2, 0, 2, "iron_shaft[axis=z]");
             rig.set(2, 0, 3, "dynamo");
             bar(rig, 3, 7, 0, 3);
@@ -171,6 +171,8 @@ final class WorksRigs {
             FinalRigs.stock(rig, 7, 2, 5, new ItemStack(Items.SAND, 64));
             rig.set(7, 0, 4, "minecraft:hopper[facing=south]");
             rig.set(7, 0, 5, "minecraft:chest");
+            for (int n = 0; n < 4; n++) rig.use(7, 1, 4, rig.stack("graphite_electrode"), UP);
+            rig.set(8, 1, 4, "insulating_bricks");
             rig.<com.trtr.electric.ElectricFurnaceBlockEntity>be(7, 1, 4).setOn(true);
             rig.supply(chunk(OreType.CHROMITE, 64));
             rig.supply(chunk(OreType.PYROLUSITE, 64));

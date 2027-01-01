@@ -64,6 +64,10 @@ class IronworksRulesTest {
         assertEquals(State.IDLE, BlastFurnaceRules.solve(standard(2.0, 293, 1.15), 293, 7, 0).state(), "no blast");
     }
 
+    private static double air(double stoveK) {
+        return BlastFurnaceRules.blastOxygen(BlastFurnaceRules.stoveBlastK(stoveK), 1) * BlastFurnaceRules.AIR_PER_O2;
+    }
+
     @Test
     void pairedStovesKeepTheBlastAt700K() {
         double[] stoves = {Heat.AMBIENT_K, Heat.AMBIENT_K};
@@ -71,8 +75,8 @@ class IronworksRulesTest {
         double lowest = Double.MAX_VALUE;
         for (int second = 0; second < 3000; second++) {
             onBlast = BlastFurnaceRules.stoveOnBlast(stoves[0], stoves[1], onBlast);
-            stoves[onBlast] = BlastFurnaceRules.stoveBlown(stoves[onBlast], 1);
-            stoves[1 - onBlast] = BlastFurnaceRules.stoveHeated(stoves[1 - onBlast], 1);
+            stoves[onBlast] = BlastFurnaceRules.stoveBlown(stoves[onBlast], air(stoves[onBlast]), Heat.AMBIENT_K);
+            stoves[1 - onBlast] = BlastFurnaceRules.stoveHeated(stoves[1 - onBlast], BlastFurnaceRules.STOVE_CO_MOL, Heat.AMBIENT_K);
             if (second > 600) {
                 lowest = Math.min(lowest, BlastFurnaceRules.stoveBlastK(stoves[onBlast]));
             }
@@ -81,7 +85,7 @@ class IronworksRulesTest {
         // without gas they run down to cold blast
         for (int second = 0; second < 3000; second++) {
             onBlast = BlastFurnaceRules.stoveOnBlast(stoves[0], stoves[1], onBlast);
-            stoves[onBlast] = BlastFurnaceRules.stoveBlown(stoves[onBlast], 1);
+            stoves[onBlast] = BlastFurnaceRules.stoveBlown(stoves[onBlast], air(stoves[onBlast]), Heat.AMBIENT_K);
         }
         assertTrue(BlastFurnaceRules.stoveBlastK(stoves[onBlast]) < 320);
     }

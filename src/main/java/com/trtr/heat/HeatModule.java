@@ -6,6 +6,7 @@ import com.trtr.TRTR;
 import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
+import com.trtr.crafting.KilnRecipes;
 import com.trtr.module.Module;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.FurnaceFuel;
@@ -13,6 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -42,15 +44,33 @@ public final class HeatModule {
     /** 烟气比外面热的那一截，陶管换热器还得回来几成：十九世纪的陶管换热器四到六成。 */
     public static final double RECUPERATED = 0.5;
 
+    /** 保温砖：耐火泥里掺的草烧没了，留下一肚子气孔，轻，不传热。 */
+    public static final DeferredItem<Item> RAW_INSULATING_BRICK = TRTRItems.ITEMS.registerSimpleItem("raw_insulating_brick");
+    public static final DeferredItem<Item> INSULATING_BRICK = TRTRItems.ITEMS.registerSimpleItem("insulating_brick");
+    public static final DeferredBlock<Block> INSULATING_BRICKS = TRTRBlocks.BLOCKS.register("insulating_bricks", () -> new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.0F, 3.0F).sound(SoundType.TUFF).requiresCorrectToolForDrops()));
+    private static final double INSULATING_FIRED_K = 1300;
+    private static final KilnRecipes.Rule INSULATING_RULE = new KilnRecipes.Rule() {
+        @Override public boolean accepts(ItemStack stack) {
+            return stack.is(RAW_INSULATING_BRICK.get());
+        }
+
+        @Override public ItemStack result(ItemStack stack, double temperatureK) {
+            return temperatureK >= INSULATING_FIRED_K ? new ItemStack(INSULATING_BRICK.get(), stack.getCount()) : null;
+        }
+    };
+
     static {
+        TRTRItems.ITEMS.registerSimpleBlockItem(INSULATING_BRICKS);
         TRTRItems.ITEMS.registerSimpleBlockItem(GREEN_STACK);
         TRTRItems.ITEMS.registerSimpleBlockItem(RECUPERATOR);
     }
 
-    private static final Set<String> HINTS = Set.of("green_firewood", "green_firewood_stack", "recuperator");
+    private static final Set<String> HINTS = Set.of("green_firewood", "green_firewood_stack", "recuperator", "raw_insulating_brick", "insulating_bricks");
 
     public static void init(IEventBus modBus) {
         FurnaceBlockEntity.registerFuel(FurnaceFuel.GREEN_FIREWOOD, GREEN_FIREWOOD);
+        KilnRecipes.register(INSULATING_RULE);
         NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> {
             var id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
             if (id.getNamespace().equals(TRTR.MODID) && HINTS.contains(id.getPath())) {

@@ -349,7 +349,7 @@ ROUTES = [
     # the kiln: a full kiln of 64 on four pieces of charcoal
     *[(fired, 1, {'trtr:' + raw: 1}, 0.02, {C: 0.0625}, 1) for fired, raw in [
         ('crucible', 'raw_crucible'), ('jar', 'raw_jar'), ('crock', 'raw_crock'), ('glazed_jar', 'unfired_glazed_jar'),
-        ('coin_mold', 'raw_coin_mold'), ('test_tile', 'raw_test_tile'), ('refractory_brick', 'raw_refractory_brick'), ('silica_brick', 'raw_silica_brick'),
+        ('coin_mold', 'raw_coin_mold'), ('test_tile', 'raw_test_tile'), ('refractory_brick', 'raw_refractory_brick'), ('insulating_brick', 'raw_insulating_brick'), ('silica_brick', 'raw_silica_brick'),
         ('dolomite_brick', 'raw_dolomite_brick'), ('iron_catalyst', 'raw_iron_catalyst'), ('carbon_anode', 'green_anode'),
         ('graphite_electrode', 'green_electrode'), ('porcelain_insulator', 'raw_porcelain_insulator'), ('stoneware_vat', 'raw_stoneware_vat'), ('ceramic_pipe', 'raw_ceramic_pipe'), ('chamotte', 'fireclay_ball'),
         *[(f'{kind}_mold', f'raw_{kind}_mold') for kind in ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']]]],

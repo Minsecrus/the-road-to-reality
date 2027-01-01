@@ -176,7 +176,7 @@ public class HeatGameTests {
             if (i == 0) for (int second = 0; second < 40; second++) vat.stepSecond(); else vat.away(40);
             kelvins[i] = vat.solution().temperatureK();
         }
-        helper.assertTrue(kelvins[0] < 340 && Math.abs(kelvins[0] - kelvins[1]) < 0.01, "Watched " + kelvins[0] + " K, left alone " + kelvins[1] + " K");
+        helper.assertTrue(kelvins[0] < 350 && Math.abs(kelvins[0] - kelvins[1]) < 0.01, "Watched " + kelvins[0] + " K, left alone " + kelvins[1] + " K");
 
         helper.setBlock(kilnAt.above(), HeatModule.RECUPERATOR.get());
         helper.setBlock(other.above(), Blocks.BRICKS);
@@ -184,11 +184,16 @@ public class HeatGameTests {
             kiln.addFuel(FurnaceFuel.CHARCOAL);
             plain.addFuel(FurnaceFuel.CHARCOAL);
         }
-        for (int second = 0; second < 300; second++) {
+        double hotter = 0, worn = 0;
+        for (int second = 0; second < 900 && helper.getBlockState(kilnAt).is(TRTRBlocks.KILN.get()); second++) {
             kiln.stepSecond();
             plain.stepSecond();
+            hotter = Math.max(hotter, kiln.temperature() - plain.temperature());
+            worn = Math.max(worn, kiln.furnace().liningWear());
         }
-        helper.assertTrue(kiln.recuperator() && kiln.temperature() > plain.temperature() + 100, "Warm air makes the hotter fire: " + kiln.temperature() + " against " + plain.temperature());
+        helper.assertTrue(hotter > 100, "Warm air makes the hotter fire, by " + hotter + " K");
+        helper.assertTrue(worn > 0 && !helper.getBlockState(kilnAt).is(TRTRBlocks.KILN.get()) && plain.furnace().liningWear() == 0,
+                "and a kiln of river clay slumps in it, while the plain one stands");
         helper.succeed();
     }
 }

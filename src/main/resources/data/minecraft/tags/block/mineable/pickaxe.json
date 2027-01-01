@@ -232,6 +232,7 @@
     "trtr:mercury_rectifier",
     "trtr:capacitor_bank",
     "trtr:synchroscope",
+    "trtr:insulating_bricks",
     "trtr:lined_irrigation_channel",
     "trtr:salt_lick",
     "trtr:lattice_mast",

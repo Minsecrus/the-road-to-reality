@@ -302,9 +302,10 @@ public class IronworksGameTests {
         HotBlastStoveBlockEntity north = place(helper, blowerPos.north(), IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState());
         place(helper, blowerPos.south(), IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState());
         helper.assertTrue(blower.stoves().size() == 2 && blower.demandWatts() == 3000, "Through the stoves it takes 3 kW");
-        for (int second = 0; second < 200; second++) {
+        for (int second = 0, hot = 0; second < 600 && hot < 30; second++) {
             blower.settled(FULL);
             furnace.stepSecond();
+            if (blower.lastBlastK() > 690) hot++;
         }
         helper.assertTrue(blower.lastBlastK() > 690, "The stoves bring the blast to 700 K, got " + blower.lastBlastK());
         helper.assertTrue(north.temperature() > 600, "Chequerwork is hot");

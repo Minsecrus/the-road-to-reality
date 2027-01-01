@@ -93,6 +93,34 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         WareFiring.soak(items, soak, furnace, KilnBlockEntity::tierOf, smothered(), KilnWares.RULES,
                 (before, after) -> KilnRecipes.notifyFired(level, worldPosition, before, after));
         transformed();
+        sag();
+    }
+
+    /** 一团夹砂陶泥糊得回窑身的几分之一。 */
+    private static final double PATCH_MOL = com.trtr.process.FurnaceParams.LINING_CAPACITY / 4;
+    private int cracksShown;
+
+    /** 窑身软到什么地步：裂纹一道道爬出来，咯咯响；软透了就塌，坯和陶片散一地。 */
+    private void sag() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+        int stage = furnace.liningWear() <= 0 ? 0 : 1 + (int) (8 * (1 - furnace.liningLeft(params())));
+        if (stage != cracksShown || stage > 0 && level.getGameTime() % 200 < STEP_TICKS) {
+            server.destroyBlockProgress(-1 - worldPosition.hashCode(), worldPosition, stage == 0 ? -1 : Math.min(9, stage));
+            if (stage > cracksShown && cracksShown > 0) com.trtr.knowledge.Cues.sound(server, worldPosition, com.trtr.process.SensoryCues.Sound.CREAK);
+            cracksShown = stage;
+        }
+        if (!furnace.liningFailed(params())) return;
+        server.destroyBlockProgress(-1 - worldPosition.hashCode(), worldPosition, -1);
+        net.minecraft.world.level.block.Block.popResource(level, worldPosition, com.trtr.handwork.Sherds.pottery(4));
+        level.destroyBlock(worldPosition, false);
+    }
+
+    /** 窑身裂了，凉下来拿夹砂陶泥糊上；用掉一团返回 true。 */
+    public boolean patch() {
+        if (furnace.liningWear() <= 0 || temperature() > com.trtr.process.ProtectionRules.BARE_HAND_MAX_K) return false;
+        furnace.patch(PATCH_MOL);
+        setChanged();
+        return true;
     }
 
     /** 烧成了，可以取走。闷着烧的窑里，等着还原的矿还不算。 */
@@ -301,6 +329,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     public Component status() {
         int count = items.stream().mapToInt(ItemStack::getCount).sum();
         Component line = Component.translatable("message.trtr.kiln_status", fireColorText(), fuelCount(), count);
+        if (furnace.liningWear() > 0) line = line.copy().append(Component.translatable("message.trtr.kiln_sags", Math.round(100 * furnace.liningLeft(params()))));
         return sherds == 0 ? line : line.copy().append(Component.translatable("message.trtr.kiln_sherds", sherds));
     }
 
