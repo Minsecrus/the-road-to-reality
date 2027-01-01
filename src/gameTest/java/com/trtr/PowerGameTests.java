@@ -430,6 +430,10 @@ public class PowerGameTests {
         for (int i = 0; i < 4; i++) ((SourceBlockEntity) helper.getBlockEntity(WHEEL.above(i))).recheckWater();
         settle(helper, gearsPos, 400);
         for (int i = 0; i < 4; i++) use(helper, player, shaftPos, nails);
+        // While it stands: a true bearing in the wooden box, which then keeps its oil as iron machines do.
+        click(helper, player, gearsPos, new ItemStack(TRTRItems.STONE_HAMMER.get()), Direction.UP);
+        click(helper, player, gearsPos, new ItemStack(com.trtr.ironworks.IronworksModule.BEARING.get()), Direction.UP);
+        helper.assertTrue(!gears.apart() && gears.journal().make() == com.trtr.process.Oiling.Make.METAL && gears.journal().oiling().rolling(), "A bearing goes into a wooden gearbox too");
         helper.assertTrue(shaft.pins() == 4 && !shaft.sheared() && nails.isEmpty() && moles(player, com.trtr.forge.ForgeModule.IRON_SCRAP.get()) > 1, "Four new ones in, the broken one comes out as scrap");
         for (BlockPos pos : water) helper.setBlock(pos, Blocks.WATER);
         for (int i = 0; i < 4; i++) ((SourceBlockEntity) helper.getBlockEntity(WHEEL.above(i))).recheckWater();

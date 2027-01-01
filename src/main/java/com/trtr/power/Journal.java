@@ -87,7 +87,12 @@ public final class Journal {
         this.machine = machine;
     }
 
+    /** 木机器也镶得进铜瓦、装得上轴承，从此和铁机器一样：木瓦架在快轴上，牛油几十分钟就甩光了。 */
     public Oiling.Make make() {
+        return shell.is(SHELLS) ? Oiling.Make.METAL : built();
+    }
+
+    private Oiling.Make built() {
         return machine.getBlockState().is(BlockTags.MINEABLE_WITH_AXE) ? Oiling.Make.WOOD : Oiling.Make.METAL;
     }
 
@@ -112,7 +117,7 @@ public final class Journal {
 
     /** 没记用料的机器的那副瓦：出厂的当作配得正好；换上去的看它自己的尺寸。 */
     Fits.Bearing plain() {
-        if (shell.isEmpty() || make() == Oiling.Make.WOOD) return new Fits.Bearing(new Fits.Running(Fits.CLEARANCE, 0), 0, 1, AIR_K);
+        if (!shell.is(SHELLS)) return new Fits.Bearing(new Fits.Running(Fits.CLEARANCE, 0), 0, 1, AIR_K);
         Size size = Parts.size(shell);
         return new Fits.Bearing(Fits.running(0, size.spare(), size.form()), 0, Parts.hardness(shell), AIR_K);
     }
@@ -188,7 +193,7 @@ public final class Journal {
     }
 
     private Component needs() {
-        return say("needs." + (machine.getBlockState().getBlock() instanceof GearboxBlock ? "gear" : make() == Oiling.Make.WOOD ? "wood" : "metal"));
+        return say("needs." + (machine.getBlockState().getBlock() instanceof GearboxBlock ? "gear" : built() == Oiling.Make.WOOD ? "wood" : "metal"));
     }
 
     private boolean crooked() {
@@ -218,15 +223,16 @@ public final class Journal {
         return stack.getItem() instanceof HammerItem || ForgeAnvilBlock.isHammer(stack);
     }
 
-    /** 这件东西合不合这副轴承：木机器换一块硬木，齿轮箱换一只木齿轮，铁机器换铜套或滚动轴承。 */
+    /** 这件东西合不合这副轴承：哪种机器都装得上铜套和滚动轴承；木机器换一块硬木，齿轮箱换一只木齿轮也行。 */
     public boolean fits(ItemStack held) {
+        if (held.is(SHELLS)) return true;
         if (machine.getBlockState().getBlock() instanceof GearboxBlock) return held.is(PowerModule.WOODEN_GEAR.get());
-        return make() == Oiling.Make.WOOD ? held.is(ItemTags.PLANKS) : held.is(SHELLS);
+        return built() == Oiling.Make.WOOD && held.is(ItemTags.PLANKS);
     }
 
     /** 拿着它右键，是不是来伺候轴承的。客户端也问，所以木板只在拆开以后才算，平时照样能贴着机器放。 */
     boolean serves(ItemStack held) {
-        return held.is(EngineModule.LUBRICANTS) && Double.isNaN(machine.sump()) || isHammer(held) || open && fits(held) || held.is(SHELLS) && make() == Oiling.Make.METAL;
+        return held.is(EngineModule.LUBRICANTS) && Double.isNaN(machine.sump()) || isHammer(held) || open && fits(held) || held.is(SHELLS);
     }
 
     /** 服务端：把手里的东西用上去。face 是点着的那一面。 */
@@ -310,7 +316,7 @@ public final class Journal {
 
     /** 换下来的瓦和屑，合起来就是装上去的那么多金属。出厂的那副算在机器自己身上，拆机器时一起还；木瓦只剩碎屑。 */
     public List<ItemStack> remains() {
-        if (shell.isEmpty() || make() == Oiling.Make.WOOD) return List.of();
+        if (!shell.is(SHELLS)) return List.of();
         Mixture metal = Compositions.of(shell);
         return metal.isEmpty() ? List.of() : List.of(IronworksModule.chips(metal));
     }
@@ -325,6 +331,14 @@ public final class Journal {
         south = axis == Direction.Axis.Z ? 0 : knocked(random);
         state = new Oiling.State(0, false, offMm(), rolling);
         sound(SoundEvents.SMITHING_TABLE_USE, 0.7F);
+        machine.journalChanged();
+    }
+
+    /** 布景用：直接装好一副瓦，轴正着，油也上满了。 */
+    public void install(ItemStack part) {
+        shell = part;
+        machine.refit(plain());
+        state = new Oiling.State(Oiling.OIL_MB, false, 0, part.is(ROLLING));
         machine.journalChanged();
     }
 
