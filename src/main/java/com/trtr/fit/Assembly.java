@@ -40,7 +40,7 @@ public final class Assembly {
         boolean known = false;
         for (ItemStack used : input.items()) {
             if (used.isEmpty()) continue;
-            known |= used.has(TRTRComponents.COMPOSITION.get()) || Parts.feature(used) != null;
+            known |= used.has(TRTRComponents.COMPOSITION.get()) || used.has(com.trtr.clay.ClayModule.BODY.get()) || Parts.feature(used) != null;
             ItemStack left = used.getCraftingRemainingItem();
             if (!left.isEmpty()) continue; // a bucket, a hammer: it goes back to the builder
             ItemStack part = used.copyWithCount(1);
@@ -107,9 +107,40 @@ public final class Assembly {
         return parts.stream().filter(part -> Parts.feature(part) == feature).mapToInt(part -> Parts.size(part).spare()).max().orElse(0);
     }
 
-    /** 这些零件里没有要镗的气缸时返回 0：不漏。几只缸看最差的那只。 */
+    /** 裂通了的缸，缝有这么宽，微米；镗开的气孔每占 1% 的体积，顶得上缸壁不圆这么多。 */
+    private static final double SPLIT = 50_000, PORE = 40;
+
+    /** 这些零件里没有要镗的气缸时返回 0：不漏。几只缸看最差的那只。气孔镗开了通到壁外，裂了更是，也都漏。 */
     public static double cylinder(List<ItemStack> parts) {
-        return worst(parts, Feature.CYLINDER);
+        double worst = 0;
+        for (ItemStack part : parts) {
+            if (Parts.feature(part) != Feature.CYLINDER) continue;
+            com.trtr.process.Flaw flaw = com.trtr.ironworks.Castings.flaw(part);
+            worst = Math.max(worst, flaw.broken() ? SPLIT : Parts.size(part).form() + PORE * flaw.voids());
+        }
+        return worst;
+    }
+
+    /** 最糟的那只缸里空洞占百分之几；缸都实在、已经裂了的不算，返回 0。 */
+    public static double cylinderVoids(List<ItemStack> parts) {
+        return parts.stream().filter(part -> Parts.feature(part) == Feature.CYLINDER).map(com.trtr.ironworks.Castings::flaw)
+                .filter(flaw -> !flaw.broken()).mapToDouble(com.trtr.process.Flaw::voids).max().orElse(0);
+    }
+
+    /** 缸上的裂纹又长了 percent；返回这些缸里有没有刚刚裂通的。 */
+    public static boolean crack(BlockEntity machine, int percent) {
+        List<ItemStack> parts = new ArrayList<>(parts(machine));
+        double worst = cylinderVoids(parts);
+        boolean split = false;
+        for (ItemStack part : parts) {
+            com.trtr.process.Flaw flaw = com.trtr.ironworks.Castings.flaw(part);
+            if (Parts.feature(part) != Feature.CYLINDER || flaw.broken() || flaw.voids() < worst) continue;
+            com.trtr.process.Flaw now = flaw.cracked(flaw.crack() + percent);
+            com.trtr.ironworks.Castings.with(part, now);
+            split |= now.broken();
+        }
+        rebuild(machine, parts);
+        return split;
     }
 
     /** 轴转在哪一样里：有轴瓦用轴瓦，没有就转在刨好的机架上；都没有返回 null。 */

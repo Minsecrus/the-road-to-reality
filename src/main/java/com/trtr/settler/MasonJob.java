@@ -221,7 +221,7 @@ public final class MasonJob extends Profession {
         boolean drilled = level.getBlockEntity(rock) instanceof DrillHoleBlockEntity;
         Need drill = new Need(RockWork.DRILL, drilled ? 0 : 1);
         Need wedge = new Need(RockWork.IRON_WEDGE, 1);
-        if (!available(worker, level, drill, wedge)) return null;
+        if (!kit(worker, level, drill, wedge)) return null;
         Task kit = equip(worker, level, TOOLS, drill, wedge);
         if (kit != null) return kit;
         settled(worker);

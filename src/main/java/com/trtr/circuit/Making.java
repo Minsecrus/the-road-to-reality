@@ -8,7 +8,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.trtr.chem.MaterialProperties;
 import com.trtr.component.Compositions;
-import com.trtr.haulage.Carried;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -275,26 +274,25 @@ public enum Making implements StringRepresentable {
 
     // ---- made out of what the player carries
 
-    public static boolean affords(Player player, List<Cost> costs) {
+    /** carried：手边的料，随身的和台子旁边架上箱里的（storage.Nearby）。 */
+    public static boolean affords(Player player, Container carried, List<Cost> costs) {
         if (player.hasInfiniteMaterials()) return true;
-        for (Cost cost : costs) if (count(player, cost.tag) < cost.count) return false;
+        for (Cost cost : costs) if (count(carried, cost.tag) < cost.count) return false;
         return true;
     }
 
-    public static int count(Player player, TagKey<Item> tag) {
+    public static int count(Container carried, TagKey<Item> tag) {
         int found = 0;
-        Container carried = Carried.of(player);
         for (int slot = 0; slot < carried.getContainerSize(); slot++) if (carried.getItem(slot).is(tag)) found += carried.getItem(slot).getCount();
         return found;
     }
 
     /** 做一次；材料不够返回空。线圈的电阻看真用掉的线是什么铜。 */
-    public ItemStack make(Player player, Recipe recipe) {
+    public ItemStack make(Player player, Container carried, Recipe recipe) {
         List<Cost> costs = cost(recipe);
-        if (!affords(player, costs)) return ItemStack.EMPTY;
+        if (!affords(player, carried, costs)) return ItemStack.EMPTY;
         double sum = 0;
         int spools = 0;
-        Container carried = Carried.of(player);
         for (Cost cost : costs) {
             int left = player.hasInfiniteMaterials() ? 0 : cost.count;
             for (int slot = 0; slot < carried.getContainerSize() && left > 0; slot++) {

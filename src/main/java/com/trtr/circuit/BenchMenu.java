@@ -1,6 +1,8 @@
 package com.trtr.circuit;
 
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.storage.Nearby;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -159,9 +161,20 @@ public class BenchMenu extends AbstractContainerMenu {
         return true;
     }
 
+    /** 手边的料：随身的，加上台子旁边架上箱里的。 */
+    public Container materials() {
+        return Nearby.of(player, bench == null ? player.blockPosition() : bench.getBlockPos());
+    }
+
+    /** 台子在哪儿；客户端不知道，是 null。 */
+    @Nullable
+    BlockPos at() {
+        return bench == null ? null : bench.getBlockPos();
+    }
+
     private boolean make(int bits) {
         Making.Recipe recipe = Making.Recipe.unpack(bits);
-        ItemStack made = recipe.kind().make(player, recipe);
+        ItemStack made = recipe.kind().make(player, materials(), recipe);
         if (made.isEmpty()) return false;
         KnappingMenu.give(player, made);
         return true;
@@ -188,7 +201,7 @@ public class BenchMenu extends AbstractContainerMenu {
         Board design = design();
         ItemStack blank = boardStack().copy();
         if (design == null || blank.isEmpty()) return false;
-        ItemStack made = BenchBlockEntity.assemble(design, blank, player);
+        ItemStack made = BenchBlockEntity.assemble(design, blank, player, materials());
         if (made.isEmpty()) return false;
         items.setItem(BenchBlockEntity.BOARD, made);
         if (!blank.isEmpty()) KnappingMenu.give(player, blank);

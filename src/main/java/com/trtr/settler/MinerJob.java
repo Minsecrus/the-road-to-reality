@@ -535,7 +535,7 @@ public final class MinerJob extends Profession {
         int fuse = FUSE_LENGTH - (drilled == null ? 0 : drilled.fuse());
         Need[] needs = {new Need(POWDER, powder), new Need(CLAY, tamped ? 0 : 1), new Need(FUSE, fuse), new Need(IGNITER, 1),
                 new Need(RockWork.DRILL, drilled == null ? 1 : 0)};
-        if (!available(worker, level, needs)) return null;
+        if (!kit(worker, level, needs)) return null;
         Task kit = equip(worker, level, SHOT_KIT, needs);
         if (kit != null) return kit;
         settled(worker);

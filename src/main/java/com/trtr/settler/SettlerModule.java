@@ -140,6 +140,10 @@ public final class SettlerModule {
     /** 图纸：一道墙的两端和高度，交给石匠。 */
     public static final DeferredItem<BlueprintItem> BLUEPRINT = TRTRItems.ITEMS.registerItem("blueprint",
             BlueprintItem::new, new Item.Properties().stacksTo(1));
+    /** 常备牌：什么东西、常备几件，挂在仓库旗上。 */
+    public static final DeferredItem<StockCardItem> STOCK_CARD = TRTRItems.ITEMS.registerItem("stock_card", StockCardItem::new, new Item.Properties().stacksTo(16));
+    /** 供货合同：邻镇写的单子。 */
+    public static final DeferredItem<ContractItem> SUPPLY_CONTRACT = TRTRItems.ITEMS.registerItem("supply_contract", ContractItem::new, new Item.Properties().stacksTo(1));
     /** 铜环：铸币以前找零用的小钱。 */
     public static final DeferredItem<Item> COPPER_RING = TRTRItems.ITEMS.registerItem("copper_ring", Item::new);
     /** 币：带成分，一枚 1 mol。 */
@@ -167,6 +171,14 @@ public final class SettlerModule {
                     .persistent(com.mojang.serialization.Codec.STRING)
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
 
+    /** 常备牌上写的。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<StockCardItem.Written>> WRITTEN =
+            TRTRComponents.COMPONENTS.registerComponentType("stock_card", builder -> builder
+                    .persistent(StockCardItem.Written.CODEC).networkSynchronized(StockCardItem.Written.STREAM_CODEC));
+    /** 供货合同上写的。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ContractItem.Paper>> CONTRACT =
+            TRTRComponents.COMPONENTS.registerComponentType("supply_contract", builder -> builder
+                    .persistent(ContractItem.Paper.CODEC).networkSynchronized(ContractItem.Paper.STREAM_CODEC));
     /** 图纸上的墙。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlueprintItem.Wall>> WALL_PLAN =
             TRTRComponents.COMPONENTS.registerComponentType("wall_plan", builder -> builder

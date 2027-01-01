@@ -8,7 +8,10 @@ import com.trtr.civ.Civilization;
 import com.trtr.compat.api.Climate;
 import com.trtr.geology.GeoOres;
 import com.trtr.geology.GeologyWorld;
+import com.trtr.life.Perishables;
 import com.trtr.process.AirTemperature;
+import com.trtr.process.Freshness;
+import com.trtr.process.Hoard;
 import com.trtr.process.HouseholdRules;
 import com.trtr.process.HouseholdRules.Need;
 import com.trtr.process.Ores;
@@ -179,8 +182,9 @@ public final class Towns {
         List<DepositInstance> deposits = deposits(level, pos);
         List<TownLedger.Line> lines = new ArrayList<>();
         for (String good : town.goods()) {
-            double reserve = deposits.stream().filter(deposit -> good.equals(goodOf(deposit.type()))).findFirst()
-                    .map(deposit -> reserve(deposit, good)).orElse(Double.POSITIVE_INFINITY);
+            DepositInstance seam = deposits.stream().filter(deposit -> good.equals(goodOf(deposit.type()))).findFirst().orElse(null);
+            double reserve = seam == null ? Double.POSITIVE_INFINITY : reserve(seam, good);
+            if (seam != null) town.seams.put(good, new Town.Seam(seam.seed(), reserve));
             lines.add(new TownLedger.Line(good, reserve, 0));
         }
         TownLedger ledger = new TownLedger(people, (int) Math.ceil(people / HouseholdRules.HOUSEHOLD) + 2, land, lines);
@@ -208,7 +212,7 @@ public final class Towns {
         return AirTemperature.meanK(level.getBiome(pos.atY(y)).value().getBaseTemperature(), y) + Climate.seasonK(level, pos.atY(y));
     }
 
-    private static TownLedger.Market market(ServerLevel level, Town town) {
+    static TownLedger.Market market(ServerLevel level, Town town) {
         int civ = civ(level);
         double outdoorK = outdoorK(level, town.pos());
         java.util.Map<String, Double> values = new java.util.HashMap<>();
@@ -225,10 +229,36 @@ public final class Towns {
             }
 
             @Override
+            public double keeps(String good) {
+                return daysLeft(level, stackOf(good));
+            }
+
+            @Override
+            public double ageing() {
+                return Freshness.rate(outdoorK);
+            }
+
+            @Override
             public TownLedger.Use ownUse(String good) {
                 return Uses.of(stackOf(good), civ).stream().filter(use -> use.need() != Need.TOOLS && perPersonDay(use.need()) > 0).findFirst().orElse(null);
             }
         };
+    }
+
+    /** 这一件还能放几天，和箱子里的食物同一条规则；不会坏的是正无穷。 */
+    static double daysLeft(ServerLevel level, ItemStack stack) {
+        long left = Perishables.enabled(level) ? Perishables.daysLeft(stack, Perishables.today(level)) : Long.MAX_VALUE;
+        return left == Long.MAX_VALUE ? Hoard.FOREVER : left;
+    }
+
+    /** 一件还能放 left 天的出产：制作日照着写。 */
+    private static ItemStack stackOf(ServerLevel level, String good, double left) {
+        ItemStack stack = stackOf(good);
+        Freshness.Kind kind = Perishables.kind(stack);
+        if (kind != null && left != Hoard.FOREVER) {
+            stack.set(com.trtr.life.LifeModule.MADE_DAY.get(), Perishables.today(level) - kind.shelfLifeDays() + (long) Math.floor(left));
+        }
+        return stack;
     }
 
     /** 把账算到 day 这一天：隔了几天就补几天。 */
@@ -236,9 +266,18 @@ public final class Towns {
         TownLedger ledger = ledger(level, town);
         if (day <= town.day) return;
         reconcile(level, town);
+        for (TownLedger.Line line : ledger.lines()) { // from a save that did not write down which deposit they dig
+            if (!Double.isFinite(line.reserve()) || town.seams.containsKey(line.good())) continue;
+            deposits(level, town.pos()).stream().filter(deposit -> line.good().equals(goodOf(deposit.type()))).findFirst()
+                    .ifPresent(deposit -> town.seams.put(line.good(), new Town.Seam(deposit.seed(), Math.max(line.reserve(), reserve(deposit, line.good())))));
+        }
         TownLedger.Market market = market(level, town);
-        for (; town.day < day; town.day++) ledger.day(market);
+        for (; town.day < day; town.day++) {
+            ledger.day(market);
+            Contracts.expire(level, town, town.day + 1);
+        }
         reconcile(level, town);
+        Workings.publish(level);
         SettlementData.get(level).setDirty();
     }
 
@@ -254,16 +293,17 @@ public final class Towns {
         return ledger(level, town).lines().stream().filter(line -> line.good().equals(good)).mapToInt(line -> (int) Math.floor(line.stock())).sum();
     }
 
-    /** 它付得出多少：钱袋里的币，加上仓里的货（按最贱的时候算），减去已经欠着人家的。 */
+    /** 它付得出多少：钱袋里的币，加上仓里的货（按最贱的时候算），减去已经欠着人家的、签了合同留着的。 */
     public static double means(ServerLevel level, Town town) {
         TownLedger.Market market = market(level, town);
         double goods = ledger(level, town).lines().stream().mapToDouble(line -> Math.floor(line.stock()) * market.value(line.good())).filter(Double::isFinite).sum();
-        return Math.max(0, town.purse.value(civ(level)) + 0.5 * goods - town.owed.values().stream().mapToDouble(Double::doubleValue).sum());
+        return Math.max(0, town.purse.value(civ(level)) + 0.5 * goods - town.owed.values().stream().mapToDouble(Double::doubleValue).sum()
+                - Contracts.setAside(town));
     }
 
     /** 这一叠他们收几件、出多少：用得上的才要，够用了、付不起了就停。自己出产的不往回收。 */
     public static TownLedger.Bid bid(ServerLevel level, Town town, ItemStack stack) {
-        if (stack.isEmpty() || com.trtr.life.Perishables.spoiled(stack, level) || town.goods().stream().anyMatch(good -> stackOf(good).is(stack.getItem()))) {
+        if (stack.isEmpty() || Perishables.spoiled(stack, level) || town.goods().stream().anyMatch(good -> stackOf(good).is(stack.getItem()))) {
             return TownLedger.Bid.NONE;
         }
         int civ = civ(level);
@@ -271,7 +311,7 @@ public final class Towns {
         TownLedger.Market market = market(level, town);
         TownLedger.Bid best = TownLedger.Bid.NONE;
         for (TownLedger.Use use : Uses.of(stack, civ)) {
-            TownLedger.Bid bid = ledger(level, town).bid(use, value, stack.getCount(), means, market);
+            TownLedger.Bid bid = ledger(level, town).bid(use, value, stack.getCount(), means, daysLeft(level, stack), market);
             if (bid.total() > best.total()) best = bid;
         }
         return best;
@@ -292,11 +332,15 @@ public final class Towns {
             earned = SHEET_VALUE;
             stack.shrink(1);
         } else {
+            int before = stack.getCount();
+            earned = Contracts.deliver(level, town, who, stack);
             TownLedger.Bid bid = bid(level, town, stack);
-            if (bid.count() == 0) return 0;
-            town.ledger.buy(bid);
-            stack.shrink(bid.count());
-            earned = bid.total();
+            if (bid.count() > 0) {
+                town.ledger.buy(bid);
+                stack.shrink(bid.count());
+                earned += bid.total();
+            }
+            if (stack.getCount() == before) return 0;
         }
         town.owe(who, earned);
         SettlementData.get(level).setDirty();
@@ -308,11 +352,11 @@ public final class Towns {
         reconcile(level, town);
         double price = ask(level, town, good);
         if (!com.trtr.process.TradeRules.canAfford(town.owed(who), price)) return ItemStack.EMPTY;
-        town.ledger.sell(good, 1);
+        double left = town.ledger.sell(good, 1).getFirst().left();
         town.owe(who, -price);
         reconcile(level, town);
         SettlementData.get(level).setDirty();
-        return stackOf(good);
+        return stackOf(level, good, left);
     }
 
     /** 用铸币结清欠 who 的：尽量付，付不尽的零头接着欠。 */
@@ -369,6 +413,7 @@ public final class Towns {
             goods.add(each);
         }
         news.put("goods", goods);
+        news.putIntArray("offers", Contracts.offers(level, town).stream().mapToInt(deal -> deal.terms().id()).toArray());
         settlement.setNews(news);
     }
 
@@ -393,6 +438,9 @@ public final class Towns {
                 news.getInt("people"), goods));
         lines.add(wants.getSiblings().isEmpty() ? Component.translatable("message.trtr.town_content")
                 : Component.translatable("message.trtr.town_wants", wants, Trading.number(news.getDouble("means"))));
+        for (Contracts.Deal deal : Contracts.heard(level, settlement)) {
+            lines.add(Component.translatable("message.trtr.contract.offer", deal.sample().getHoverName(), deal.terms().count(), Trading.number(deal.terms().price())));
+        }
         return lines;
     }
 
@@ -442,7 +490,7 @@ public final class Towns {
 
     /**
      * 桶里摆着的就是仓里的货。先看上次摆出去的少了几件（有人拿走、桶被砸了）还是多了几件（有人放进来），记到账上；
-     * 再照账把桶添满或者收起来。
+     * 再照账把桶添满或者收起来。会坏的按还能放几天一堆一堆摆，隔天重摆一次。
      */
     public static void layOut(ServerLevel level, Town town) {
         TownLedger ledger = ledger(level, town);
@@ -452,20 +500,39 @@ public final class Towns {
             if (at == null || !level.isLoaded(at)) continue;
             ItemStack sample = stackOf(good);
             Container barrel = level.getBlockEntity(at) instanceof Container container ? container : null;
-            for (int slot = 0; barrel != null && slot < barrel.getContainerSize(); slot++) { // what has gone off is thrown away
-                if (same(barrel.getItem(slot), sample) && com.trtr.life.Perishables.spoiled(barrel.getItem(slot), level)) barrel.setItem(slot, ItemStack.EMPTY);
-            }
             int present = barrel == null ? 0 : count(barrel, sample);
             int missing = town.laidOut.getOrDefault(good, 0) - present;
             if (missing > 0) ledger.sell(good, Math.min(missing, stock(level, town, good)));
-            else if (missing < 0) ledger.put(good, -missing);
+            else if (missing < 0) ledger.put(good, -missing, daysLeft(level, sample));
             if (missing != 0) SettlementData.get(level).setDirty();
             if (barrel == null) {
                 town.laidOut.remove(good);
                 continue;
             }
-            fill(barrel, sample, stock(level, town, good) - present);
+            if (daysLeft(level, sample) == Hoard.FOREVER) fill(barrel, sample, stock(level, town, good) - present);
+            else layOutByAge(level, barrel, good, ledger.lines().stream().filter(line -> line.good().equals(good)).findFirst().orElseThrow().hoard());
             town.laidOut.put(good, count(barrel, sample));
+        }
+    }
+
+    /** 一批一堆，快坏的在前；零头并到后一批里，合起来正好是整件的数。 */
+    private static void layOutByAge(ServerLevel level, Container barrel, String good, Hoard hoard) {
+        ItemStack sample = stackOf(good);
+        List<ItemStack> piles = new ArrayList<>();
+        double carried = 0;
+        for (Hoard.Batch batch : hoard.batches()) {
+            double amount = batch.amount() + carried;
+            int whole = (int) Math.floor(amount + 1e-9);
+            carried = amount - whole;
+            for (; whole > 0; whole -= sample.getMaxStackSize()) {
+                piles.add(stackOf(level, good, batch.left()).copyWithCount(Math.min(whole, sample.getMaxStackSize())));
+            }
+        }
+        for (int slot = 0; slot < barrel.getContainerSize(); slot++) {
+            ItemStack there = barrel.getItem(slot);
+            if (!there.isEmpty() && !same(there, sample)) continue; // something a visitor left there
+            ItemStack pile = piles.isEmpty() ? ItemStack.EMPTY : piles.removeFirst();
+            if (!ItemStack.matches(there, pile)) barrel.setItem(slot, pile);
         }
     }
 

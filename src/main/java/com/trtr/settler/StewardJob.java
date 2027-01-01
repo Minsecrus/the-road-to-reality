@@ -18,13 +18,11 @@ import org.jetbrains.annotations.Nullable;
  * <li><b>派工</b>：聚落记得每一个指派过工人的工位。哪个工位没人了（工人走了、死了、被调走），
  * 他就把一个没活干、没在养伤的居民派过去——和主人用工牌指派过的是同一道门槛（"带徒弟"），
  * 所以他派不出主人自己不会的活。他只填空缺，不改主人的安排。</li>
- * <li><b>补仓</b>：行商在的时候，仓库里哪种行商有的货不足 {@value #RESTOCK_LEVEL} 件，他就用聚落账上的余额买到这个数，
- * 买来的直接入库；余额不够就不买。</li>
+ * <li><b>补仓</b>：行商在的时候，照常备牌（{@link Stockroom}）把缺的买到牌上的数；没挂牌的，按平常用掉的买够他下回来以前用的。
+ * 钱从聚落账上出，买来的直接入库；余额不够就不买。</li>
  * </ul>
  */
 public final class StewardJob extends Profession {
-    public static final int RESTOCK_LEVEL = 8;
-
     StewardJob() {
         super("steward");
     }
@@ -61,6 +59,13 @@ public final class StewardJob extends Profession {
         return null;
     }
 
+    /** 该买几件：挂了常备牌的补到牌上的数；没挂牌的，照平常用掉的买够行商下回来以前用的。 */
+    private static int lacking(ServerLevel level, Settlement settlement, ItemStack goods) {
+        Store store = settlement.store(level);
+        if (settlement.stockroom().cards(null).stream().anyMatch(card -> card.matches(goods))) return store.shortOf(goods);
+        return (int) Math.ceil(settlement.consumption(Store.id(goods)) * SettlerRules.TRADER_INTERVAL_DAYS) - store.count(goods.getItem());
+    }
+
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         Settlement settlement = worker.settlement();
@@ -82,7 +87,7 @@ public final class StewardJob extends Profession {
             for (int index = 0; index < trader.offers().size(); index++) {
                 SettlerEntity.Offer offer = trader.offers().get(index);
                 if (offer.stack().isEmpty() || Livestock.typeOf(offer.stack()) != null) continue; // animals are the owner's to choose
-                int short_ = RESTOCK_LEVEL - settlement.store(level).count(offer.stack().getItem());
+                int short_ = lacking(level, settlement, offer.stack());
                 if (short_ <= 0 || !com.trtr.process.TradeRules.canAfford(settlement.credit(), Trading.price(level, settlement, offer))) {
                     continue;
                 }

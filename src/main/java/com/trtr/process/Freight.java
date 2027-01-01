@@ -52,6 +52,11 @@ public final class Freight {
         return cost(way.walkTicks(), 0);
     }
 
+    /** 车夫走了 ticks 刻、一共运了 kg 千克，每百千克合多少。牲口、油是他自己的，不在这里。 */
+    public static double wagePerHundredKg(double ticks, double kg) {
+        return ticks / WORKDAY_TICKS * DAY_WAGE / kg * 100;
+    }
+
     private static double cost(double oneWayTicks, double feed) {
         return 2 * oneWayTicks / WORKDAY_TICKS * (DAY_WAGE + feed);
     }

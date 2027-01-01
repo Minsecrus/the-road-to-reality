@@ -75,6 +75,54 @@
         "trtr:casting": 0.12
       },
       "model": "trtr:item/wooden_pattern_rail_chair"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.2
+      },
+      "model": "trtr:item/wooden_pattern_ingot"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.21
+      },
+      "model": "trtr:item/wooden_pattern_pickaxe"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.22
+      },
+      "model": "trtr:item/wooden_pattern_axe"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.23
+      },
+      "model": "trtr:item/wooden_pattern_shovel"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.24
+      },
+      "model": "trtr:item/wooden_pattern_hoe"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.25
+      },
+      "model": "trtr:item/wooden_pattern_knife"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.26
+      },
+      "model": "trtr:item/wooden_pattern_sword"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.27
+      },
+      "model": "trtr:item/wooden_pattern_plate"
     }
   ]
 }
