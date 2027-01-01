@@ -100,6 +100,7 @@ public final class YoungTreeBlock extends Block {
         Wood wood = state.getValue(WOOD);
         double years = Woodland.stoolYears(level, pos), toTree = Forestry.saplingYears(Woodland.species(wood.sapling().defaultBlockState()));
         if (years >= toTree) {
+            if (!level.isAreaLoaded(pos, 8)) return; // a crown reaching into a chunk that is not there would pull it in
             long planted = Woodland.bornAt(level, pos);
             // Growing clears the spot first; grown or not (no room), the age stays with it.
             wood.grower.growTree(level, level.getChunkSource().getGenerator(), pos, state, random);
