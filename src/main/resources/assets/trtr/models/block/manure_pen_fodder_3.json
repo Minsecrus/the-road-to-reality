@@ -1,0 +1,96 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "hay": "minecraft:block/hay_block_side",
+    "particle": "minecraft:block/hay_block_side"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        1,
+        2
+      ],
+      "to": [
+        14,
+        7,
+        6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hay"
+        },
+        "north": {
+          "texture": "#hay"
+        },
+        "south": {
+          "texture": "#hay"
+        },
+        "east": {
+          "texture": "#hay"
+        },
+        "west": {
+          "texture": "#hay"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        7,
+        2
+      ],
+      "to": [
+        13,
+        10,
+        5.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hay"
+        },
+        "north": {
+          "texture": "#hay"
+        },
+        "south": {
+          "texture": "#hay"
+        },
+        "east": {
+          "texture": "#hay"
+        },
+        "west": {
+          "texture": "#hay"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        10,
+        2.5
+      ],
+      "to": [
+        11,
+        12,
+        5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hay"
+        },
+        "north": {
+          "texture": "#hay"
+        },
+        "south": {
+          "texture": "#hay"
+        },
+        "east": {
+          "texture": "#hay"
+        },
+        "west": {
+          "texture": "#hay"
+        }
+      }
+    }
+  ]
+}

@@ -80,8 +80,8 @@ public final class BronzeModule {
 | 自己管着温度的柜子 | 方块实体实现 `measure.Heated` 就行；自己算这段时间坏得多快的（冰窖）让方块实现 `Larder.Cellar`。别的容器不用登记，`Larder` 隔十秒看一遍，按当地气温算 |
 | 能撒在地里的肥料、改良剂 | `Soils.registerFertilizer(物品)`；撒下去是什么由它的成分定（`PlantFood.dose`），没有化学成分的登记重量和氮磷钾百分数：`PlantMatter.register(物品 id, kg, 干物质, N%, P%, K%)` |
 | 一件东西里有多少氮磷钾；往一格地里添东西 | `PlantFood.of(stack)`，摩尔；`Soils.add(level, pos, dose)` |
-| 新作物的养分需求；新作物和草料有多重、含多少 | `CropNeeds.register(方块 id, SoilRules.needs(...))`；`PlantMatter.register`，牲口吃的再加进物品标签 `trtr:fodder` |
-| 机器、居民自己种、自己收 | 收用 `SoilEvents.settleHarvest`（折产、扣地力、带秸秆），种完调 `SoilEvents.sown` |
+| 新作物的养分需求、耐盐、哪一科、多冷不长；新作物和草料有多重、含多少 | `CropNeeds.register(方块 id, SoilRules.needs(...).salt(起减的 dS/m, 每 1 dS/m 减百分之几).kin(科, 起始生长的 K))`；`PlantMatter.register`，牲口吃的再加进物品标签 `trtr:fodder` |
+| 机器、居民自己种、自己收 | 收用 `SoilEvents.settleHarvest`（折产、扣地力、带秸秆），种完调 `SoilEvents.sown(level, pos, 种子)`，带上种子，品种才接得下去 |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
 | 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`（`Mixture receiveGas(Mixture)`，返回没收下的）；`Atmosphere.release` 沿气路经过时交给它。全模组只有这一个收气接口 |
 | 接液体管道的设备 | 方块实体实现 `fluid.LiquidPort`（`freeMb / fill` 进液，`outflowMb / peek / drain` 出液），要往外送的在自己的步进里调 `FluidTransport.push(this)`；方块 id 加进生成脚本里的方块标签 `trtr:liquid_ports`（管子朝它伸出一段）。架在容器上的设备要留住下面容器的液体：实现 `LiquidPort.Gate` |

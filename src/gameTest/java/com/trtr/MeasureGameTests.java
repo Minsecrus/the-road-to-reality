@@ -129,7 +129,8 @@ public class MeasureGameTests {
             sum += Double.parseDouble(reading.args().getFirst());
             seen.add(reading.args().getFirst());
         }
-        helper.assertTrue(seen.size() > 1 && Math.abs(sum / 40 - 341) < 6, "Set right it still scatters, about the truth: " + seen + ", mean " + sum / 40);
+        helper.assertTrue(seen.size() > 1 && Math.abs(sum / 40 - 341) < 10, // the one look at the ice was itself a crude reading
+                "Set right it still scatters, about the truth: " + seen + ", mean " + sum / 40);
         NotebookData.Reading last = Notebook.of(player).readings().getFirst();
         BlockPos where = helper.absolutePos(vat);
         helper.assertTrue(last.stamp().known() && last.stamp().x() == where.getX() && last.stamp().z() == where.getZ() && last.stamp().subject().startsWith("block.trtr."),

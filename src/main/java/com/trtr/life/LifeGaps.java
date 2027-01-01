@@ -11,10 +11,8 @@ import com.trtr.TRTRRecipes;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.module.Module;
 import com.trtr.power.PowerRecipes;
-import com.trtr.process.CropNeeds;
 import com.trtr.process.Freshness;
 import com.trtr.process.ProtectionRules.Gear;
-import com.trtr.process.SoilRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -323,7 +321,7 @@ public final class LifeGaps {
      * 灌渠：从贴着它的水里引水，一格一格往前送；有水的渠算水，周围 4 格的耕地照常湿润。
      * 土渠渗漏，每格掉 3 档（引出 5 格）；三合土或陶管衬过的每格掉 1 档（15 格）。
      */
-    public static final class ChannelBlock extends Block {
+    public static class ChannelBlock extends Block {
         public static final IntegerProperty REACH = IntegerProperty.create("reach", 0, 15);
         private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 3, 16), Block.box(0, 3, 0, 16, 10, 2),
                 Block.box(0, 3, 14, 16, 10, 16), Block.box(0, 3, 2, 2, 10, 14), Block.box(14, 3, 2, 16, 10, 14));
@@ -376,9 +374,9 @@ public final class LifeGaps {
             if (!level.isClientSide()) settle(level, pos, state);
         }
 
-        /** 一格渠一天漏掉和浇掉的水：夯土渠底每天渗十厘米，衬过的三厘米，两边的庄稼再用掉几厘米（一格一平方米）。 */
+        /** 一格渠一天漏掉的水：夯土渠底每天渗十厘米，衬过的三厘米（一格一平方米）。庄稼用掉的由 {@link Soils} 按块地取。 */
         private double lostPerDayMb() {
-            return loss > 1 ? 140 : 70;
+            return loss > 1 ? 100 : 30;
         }
 
         /** 平均每 68 秒轮到一次：把这些天漏掉的水从上游的水里扣掉。上游干了，渠也就干了。 */
@@ -393,12 +391,64 @@ public final class LifeGaps {
         }
     }
 
+    /** 分水闸：渠上的一道板。拉起来水过去，放下去那一头就断水；红石也管得动。浇哪块、歇哪块、什么时候灌，由它定。 */
+    public static final class SluiceGateBlock extends ChannelBlock {
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty OPEN =
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN;
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty POWERED =
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
+
+        public SluiceGateBlock(Properties properties, int loss) {
+            super(properties, loss);
+            registerDefaultState(defaultBlockState().setValue(OPEN, true).setValue(POWERED, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(OPEN, POWERED);
+        }
+
+        @Override
+        public int reachAt(LevelReader level, BlockPos pos) {
+            return level.getBlockState(pos).getOptionalValue(OPEN).orElse(true) ? super.reachAt(level, pos) : 0;
+        }
+
+        private void set(Level level, BlockPos pos, BlockState state) {
+            level.setBlock(pos, state, 3);
+            level.playSound(null, pos, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.7F, 0.8F);
+            neighborChanged(state, level, pos, this, pos, false);
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (!LifeBlocks.allowed(player, level, pos)) return InteractionResult.PASS;
+            if (!level.isClientSide()) set(level, pos, state.cycle(OPEN));
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
+
+        @Override
+        protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
+            boolean powered = level.hasNeighborSignal(pos);
+            if (!level.isClientSide() && powered != state.getValue(POWERED)) {
+                set(level, pos, state.setValue(POWERED, powered).setValue(OPEN, powered));
+                return;
+            }
+            super.neighborChanged(level.getBlockState(pos), level, pos, block, from, moved);
+        }
+    }
+
     public static final DeferredBlock<ChannelBlock> IRRIGATION_CHANNEL = B.register("irrigation_channel",
             () -> new ChannelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.6F).sound(SoundType.GRAVEL)
                     .randomTicks().noOcclusion(), 3));
     public static final DeferredBlock<ChannelBlock> LINED_CHANNEL = B.register("lined_irrigation_channel",
             () -> new ChannelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(SoundType.STONE)
                     .randomTicks().noOcclusion(), 1));
+
+    public static final DeferredBlock<SluiceGateBlock> SLUICE_GATE = B.register("sluice_gate",
+            () -> new SluiceGateBlock(wood(1.0F).noOcclusion().randomTicks(), 1));
+    public static final DeferredBlock<DrainTileBlock> DRAIN_TILE = B.register("drain_tile",
+            () -> new DrainTileBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.8F).sound(SoundType.GRAVEL)));
 
     // ================= 纺织 =================
 
@@ -659,6 +709,8 @@ public final class LifeGaps {
     public static final DeferredItem<BlockItem> FISH_WEIR_ITEM = I.registerSimpleBlockItem(FISH_WEIR);
     public static final DeferredItem<BlockItem> IRRIGATION_CHANNEL_ITEM = I.registerSimpleBlockItem(IRRIGATION_CHANNEL);
     public static final DeferredItem<BlockItem> LINED_CHANNEL_ITEM = I.registerSimpleBlockItem(LINED_CHANNEL);
+    public static final DeferredItem<BlockItem> SLUICE_GATE_ITEM = I.registerSimpleBlockItem(SLUICE_GATE);
+    public static final DeferredItem<BlockItem> DRAIN_TILE_ITEM = I.registerSimpleBlockItem(DRAIN_TILE);
     public static final DeferredItem<BlockItem> SPINNING_WHEEL_ITEM = I.registerSimpleBlockItem(SPINNING_WHEEL);
     public static final DeferredItem<BlockItem> ICE_BOX_ITEM = I.registerSimpleBlockItem(ICE_BOX);
     public static final DeferredItem<BlockItem> BEDROLL_ITEM = I.registerSimpleBlockItem(BEDROLL);
@@ -672,8 +724,6 @@ public final class LifeGaps {
             "iron_plough", "iron_sickle", "filter_mask", "waxed_apron", "goggles");
 
     public static void init(IEventBus modBus) {
-        CropNeeds.register("trtr:sugar_beet", SoilRules.needs(SoilRules.Level.HIGH, SoilRules.Level.MEDIUM, SoilRules.Level.HIGH, 6.5, 8));
-
         // 手磨：带壳的谷物一份出一份粉，脱了粒的两份；水磨各多一份（docs/020 磨：手磨 → 水磨）。
         Quern.register(() -> MILLET.get(), () -> new ItemStack(LifeModule.FLOUR.get()));
         Quern.register(() -> RICE.get(), () -> new ItemStack(LifeModule.FLOUR.get()));

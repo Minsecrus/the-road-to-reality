@@ -27,7 +27,6 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -269,20 +268,6 @@ public final class LifeFinal {
         held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
         server.playSound(null, pos, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
         if (server.random.nextFloat() < ROOT_CHANCE) KnappingMenu.give(player, new ItemStack(WILD_ROOT.get()));
-    }
-
-    /** 原版堆肥桶满了（第 8 层）空手掏：给一份堆肥，代替原版的骨粉（骨粉在这里是磷肥，不是万能肥）。 */
-    @SubscribeEvent
-    public static void onComposter(PlayerInteractEvent.RightClickBlock event) {
-        Level level = event.getLevel();
-        BlockState state = level.getBlockState(event.getPos());
-        if (!state.is(Blocks.COMPOSTER) || state.getValue(ComposterBlock.LEVEL) != ComposterBlock.READY) return;
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-        if (level.isClientSide()) return;
-        level.setBlock(event.getPos(), state.setValue(ComposterBlock.LEVEL, 0), 3);
-        net.minecraft.world.level.block.Block.popResource(level, event.getPos().above(), new ItemStack(COMPOST.get()));
-        level.playSound(null, event.getPos(), SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     public static void init(IEventBus modBus) {

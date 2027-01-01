@@ -17,6 +17,7 @@ lang({
     'quantity.trtr.turbidity': ('浑浊度', 'Turbidity'), 'quantity.trtr.humidity': ('湿度', 'Humidity'),
     'quantity.trtr.radiation': ('剂量率', 'Dose rate'),
     'quantity.trtr.nitrogen': ('氮', 'Nitrogen'), 'quantity.trtr.phosphorus': ('磷', 'Phosphorus'), 'quantity.trtr.potassium': ('钾', 'Potassium'),
+    'quantity.trtr.salinity': ('盐分', 'Salinity'),
     'stamp.trtr.when': ('第 %s 天 %s（%s, %s, %s）', 'Day %s, %s (%s, %s, %s)'),
 
     # below a dull red heat: what the hand and a drop of water tell
@@ -31,6 +32,11 @@ lang({
     'sense.trtr.soil.moisture.wet': ('攥得成团', 'holds together in the fist'), 'sense.trtr.soil.moisture.damp': ('有点潮', 'slightly damp'),
     'sense.trtr.soil.moisture.dry': ('干得起灰', 'dry as dust'),
     'sense.trtr.soil.crust': ('土面上一层白霜，肥料化不开', 'a white crust of fertiliser lies on it'),
+    'sense.trtr.soil.salt': ('地面泛白，舔着是咸的', 'the ground is white with salt'),
+    'sense.trtr.soil.leaf.salted': ('叶尖焦白，像是渴着', 'the leaf tips are burnt white, as if parched'),
+    'sense.trtr.soil.leaf.sparse': ('长得稀稀拉拉，拔起来根是黑的', 'a thin, patchy stand; pulled up, the roots are black'),
+    'sense.trtr.soil.leaf.drowned': ('整株灰黄，根沤在水里', 'grey-yellow all over, the roots rotting in water'),
+    'sense.trtr.soil.leaf.chilled': ('缩着不长，叶子发红发暗', 'huddled and not growing, the leaves dull and reddish'),
     'sense.trtr.soil.leaf.green': ('叶子浓绿', 'the leaves are a deep green'), 'sense.trtr.soil.leaf.yellow': ('老叶发黄', 'the old leaves are yellow'),
     'sense.trtr.soil.leaf.purple': ('叶子暗，泛着紫', 'the leaves are dull and purplish'), 'sense.trtr.soil.leaf.scorched': ('叶边焦枯', 'the leaf edges are scorched'),
     'sense.trtr.soil.leaf.stunted': ('苗矮根短', 'the plants are stunted, their roots short'),

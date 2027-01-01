@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "trtr:block/mouldy_hay"
+    },
+    "axis=z": {
+      "model": "trtr:block/mouldy_hay",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "trtr:block/mouldy_hay",
+      "x": 90,
+      "y": 90
+    }
+  }
+}
