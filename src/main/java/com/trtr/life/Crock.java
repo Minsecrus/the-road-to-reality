@@ -173,8 +173,10 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
                 content = Content.WATER;
                 boiled = 0;
             } else if (content == Content.WATER && water == WATER && barley < BARLEY && stack.is(LifeModule.BARLEY.get())) {
-                stack.consume(1, player);
-                if (++barley == BARLEY) content = Content.MASH;
+                int put = Math.min(BARLEY - barley, stack.getCount());
+                stack.consume(put, player);
+                barley += put;
+                if (barley == BARLEY) content = Content.MASH;
                 boiled = 0;
             } else if ((content == Content.EMPTY || content == Content.MILK) && batch == null && milk < MILK && MilkPails.isMilk(stack)
                     && !Perishables.spoiled(stack, level)) {
@@ -255,7 +257,7 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
         private ItemStack product(ServerLevel level, ItemStack stack) {
             if (batch != null && batch.sickness() > 0) stack.set(LifeWorks.GERMS.get(), batch.sickness());
             if (labelled) stack.set(KnowledgeModule.SAMPLED.get(), new Stamp(started, level.dimension().location().toString(),
-                    worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), "block.trtr.crock", number));
+                    worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), "block.trtr.brewing_crock", number));
             Perishables.stamp(stack, level);
             return stack;
         }
@@ -293,7 +295,11 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
         }
 
         public void stepSecond(ServerLevel level) {
-            double fire = com.trtr.heat.Fires.underK(level, worldPosition);
+            stepSecondAt(level, com.trtr.heat.Fires.underK(level, worldPosition));
+        }
+
+        /** 一秒，底下的火是 fire 度（没有火是 NaN）。 */
+        public void stepSecondAt(ServerLevel level, double fire) {
             boolean hot = !Double.isNaN(fire) && fire >= BOILING_K;
             if ((content == Content.WATER || content == Content.MASH) && water == WATER && hot && boiled < BOIL_SECONDS) {
                 boiled++;
