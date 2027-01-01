@@ -8,7 +8,9 @@ SHAPES = ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']
 TOOLS = SHAPES[1:]
 
 # ---- recipes (all fit the 2x2 inventory grid)
-shapeless('tempered_clay', ['minecraft:clay_ball'] * 3 + ['minecraft:sand'], count=4)
+# Sand or crushed sherds: either keeps the clay from cracking as it dries and fires (grog temper is as old as pottery).
+tag('item', 'clay_temper', ['minecraft:sand', 'trtr:potsherd'])
+shapeless('tempered_clay', ['minecraft:clay_ball'] * 3 + ['#trtr:clay_temper'], count=4)
 shaped('raw_crucible', ['TT', 'TT'], {'T': 'tempered_clay'})
 shaped('mold_blank', ['TT'], {'T': 'tempered_clay'})
 shaped('kiln', ['SS', 'TT'], {'S': 'loose_stone', 'T': 'tempered_clay'})
@@ -359,7 +361,7 @@ t = {
  'message.trtr.crucible_worn': ('（坩埚起了细纹，还能冷热 %s 次）', ' (hairline cracks: the crucible will stand %s more heats)'),
  'message.trtr.kiln_bricks_lit': ('%s · 砖要等窑凉了再掏，热着掏会裂', '%s · let the kiln cool before taking bricks out: hot ones crack'),
  'message.trtr.bricks_still_hot': ('窑还烫，砖见冷风会裂。等凉了再掏；非要现在掏就再点一次', 'The kiln is still hot and cold air cracks bricks. Let it cool, or click again to take them anyway'),
- 'message.trtr.bricks_cracked': ('细泥砖急冷，裂了 %s 块。等窑凉了再掏。', '%s bricks of fine clay cracked in the cold air. Let the kiln cool before unloading.'),
+ 'message.trtr.bricks_cracked': ('细泥砖急冷，裂了 %s 块，碎成陶片。等窑凉了再掏。', '%s bricks of fine clay cracked to sherds in the cold air. Let the kiln cool before unloading.'),
  'message.trtr.crucible_molten': ('铜液约 %s 锭，%s', 'about %s ingots of melt, %s'),
  'message.trtr.fuel_full': ('燃料已经装满', 'The firebox is full'),
  'message.trtr.needs_fuel': ('先加木柴或木炭', 'Add firewood or charcoal first'),
@@ -380,7 +382,7 @@ t = {
  'tooltip.trtr.firewood': ('持斧潜行右键去皮原木可得四份木柴，能烧窑、炼铜或码成柴堆烧炭', 'Sneak and use an axe on a stripped log for four pieces. Fuel a kiln or furnace, or stack four to burn charcoal.'),
  'tooltip.trtr.firewood_stack': ('用火把点燃，再用土石盖住六面，两分钟后成炭', 'Light with a torch, cover all six sides with earth or stone; charcoal in two minutes'),
  'message.trtr.skim_from_top': ('渣浮在上面，从炉口扒', 'The slag floats: rake it off through the mouth'),
- 'tooltip.trtr.tempered_clay': ('掺了砂的陶泥，烧制时不易开裂', 'Clay tempered with sand so it survives firing'),
+ 'tooltip.trtr.tempered_clay': ('掺了砂或碎陶片的陶泥，烧制时不易开裂', 'Clay tempered with sand or crushed sherds so it survives firing'),
  'tooltip.trtr.mold_blank': ('另一只手拿样板（石器、铜器或砖），右键压出型腔', 'Hold a pattern (a tool or a brick) in the other hand and use to press a cavity'),
  'tooltip.trtr.raw_mold': ('放进陶窑烧成陶范', 'Fire in a kiln'),
  'tooltip.trtr.mold': ('对着开盖的坩埚炉右键浇铸', 'Use on an open crucible furnace to cast'),

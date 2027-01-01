@@ -159,11 +159,10 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
             }
         }
         if (slot >= 0) {
-            int whole = kiln.getItem(slot).getCount();
-            ItemStack taken = pull(kiln, slot, whole);
-            int cracked = whole - taken.getCount();
-            if (!taken.isEmpty()) KnappingMenu.give(player, taken);
-            player.displayClientMessage(cracked > 0 ? Component.translatable("message.trtr.bricks_cracked", cracked) : kiln.status(), true);
+            Pulled taken = pull(kiln, slot, kiln.getItem(slot).getCount());
+            if (!taken.whole.isEmpty()) KnappingMenu.give(player, taken.whole);
+            if (taken.cracked > 0) KnappingMenu.give(player, taken.sherds());
+            player.displayClientMessage(taken.cracked > 0 ? Component.translatable("message.trtr.bricks_cracked", taken.cracked) : kiln.status(), true);
             return InteractionResult.CONSUME;
         }
         ItemStack ash = kiln.takeAsh();
@@ -181,8 +180,15 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
     private static final java.util.Map<Player, Warning> WARNED = new java.util.WeakHashMap<>();
     private static final int SECOND_THOUGHT_TICKS = 100;
 
-    /** 从一格里掏出至多 max 件，返回完好的那些。窑还通红时细泥砖见冷风，几块里裂一块。界面和潜行空手走的都是这里。 */
-    public static ItemStack pull(KilnBlockEntity kiln, int slot, int max) {
+    /** 掏出来的：完好的，和裂了几块。裂的成了陶片，捣碎掺进陶泥，和掺砂一样防裂。 */
+    public record Pulled(ItemStack whole, int cracked) {
+        public ItemStack sherds() {
+            return new ItemStack(com.trtr.civ.CivModule.POTSHERD.get(), cracked);
+        }
+    }
+
+    /** 从一格里掏出至多 max 件。窑还通红时细泥砖见冷风，几块里裂一块。界面和潜行空手走的都是这里。 */
+    public static Pulled pull(KilnBlockEntity kiln, int slot, int max) {
         Level level = kiln.getLevel();
         boolean cracks = kiln.cracksIfTaken(slot);
         ItemStack taken = kiln.takeOut(slot, max);
@@ -196,7 +202,7 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
         } else {
             level.playSound(null, kiln.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
         }
-        return taken;
+        return new Pulled(taken, cracked);
     }
 
     private static boolean holdsBricks(KilnBlockEntity kiln) {

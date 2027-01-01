@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 
 import com.trtr.TRTRItems;
 import com.trtr.chem.Heat;
-import com.trtr.component.MixtureNbt;
+import com.trtr.component.FurnaceNbt;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceModel;
 import com.trtr.process.FurnaceParams;
@@ -50,6 +50,12 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         FUEL_RULES.add(stack -> stack.is(item.get()) ? fuel : null);
     }
 
+    /** 这种燃料是哪件物品；没有对应物品的返回空气。 */
+    public static Item itemOf(FurnaceFuel fuel) {
+        Supplier<? extends Item> item = FUEL_ITEMS.get(fuel.id());
+        return item == null ? Items.AIR : item.get();
+    }
+
     public static FurnaceFuel fuelOf(ItemStack stack) {
         for (var rule : FUEL_RULES) {
             FurnaceFuel fuel = rule.apply(stack);
@@ -73,6 +79,12 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
 
     /** 当前参数。固定设备返回常量；自由砌筑设备由扫描结果导出。 */
     public abstract FurnaceParams params();
+
+    /** 此刻真正照着烧的参数：{@link #params()} 加上风门。每秒的步进和试算（{@link com.trtr.process.FurnaceTrial}）都问这里。 */
+    public FurnaceParams paramsNow() {
+        double air = air();
+        return air == 1 ? params() : params().toBuilder().damper(air).build();
+    }
 
     /** 风门放进来的风量：没装是 1，装了几扇以关得最小的为准。 */
     public double air() {
@@ -177,8 +189,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         if (!canRun() && furnace.isLit()) {
             furnace.extinguish();
         }
-        double air = air();
-        furnace.step(air == 1 ? params() : params().toBuilder().damper(air).build(), isOpen());
+        furnace.step(paramsNow(), isOpen());
         process();
         syncLit();
         setChanged();
@@ -214,47 +225,12 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        CompoundTag model = new CompoundTag();
-        model.putDouble("temperature", furnace.temperature());
-        model.putInt("burn_left", furnace.burnLeft());
-        model.putBoolean("lit", furnace.isLit());
-        model.putInt("blast", furnace.blastSeconds());
-        model.putDouble("lining_wear", furnace.liningWear());
-        if (furnace.burning() != null) {
-            model.putString("burning", furnace.burning().id());
-        }
-        CompoundTag bed = new CompoundTag();
-        furnace.fuelBed().forEach((fuel, count) -> bed.putInt(fuel.id(), count));
-        model.put("fuel", bed);
-        CompoundTag burnt = new CompoundTag();
-        furnace.burntCounts().forEach((fuel, count) -> burnt.putInt(fuel.id(), count));
-        model.put("burnt", burnt);
-        model.put("contents", MixtureNbt.write(furnace.contents()));
-        tag.put("furnace", model);
+        tag.put("furnace", FurnaceNbt.write(furnace));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        CompoundTag model = tag.getCompound("furnace");
-        // An unknown fuel from a newer version is treated as burnt out.
-        FurnaceFuel burning = model.contains("burning") ? FurnaceFuel.byId(model.getString("burning")) : null;
-        furnace.restore(model.contains("temperature") ? model.getDouble("temperature") : Heat.AMBIENT_K, burning,
-                burning == null ? 0 : model.getInt("burn_left"), model.getBoolean("lit"), model.getInt("blast"),
-                model.getDouble("lining_wear"));
-        for (FurnaceFuel fuel : List.copyOf(furnace.fuelBed().keySet())) {
-            furnace.setFuel(fuel, 0);
-        }
-        CompoundTag bed = model.getCompound("fuel");
-        for (String id : bed.getAllKeys()) {
-            FurnaceFuel fuel = FurnaceFuel.byId(id);
-            if (fuel != null) furnace.setFuel(fuel, bed.getInt(id));
-        }
-        CompoundTag burnt = model.getCompound("burnt");
-        for (String id : burnt.getAllKeys()) {
-            FurnaceFuel fuel = FurnaceFuel.byId(id);
-            if (fuel != null) furnace.setBurnt(fuel, burnt.getInt(id));
-        }
-        furnace.setContents(MixtureNbt.read(model.getCompound("contents")));
+        FurnaceNbt.read(tag.getCompound("furnace"), furnace);
     }
 }

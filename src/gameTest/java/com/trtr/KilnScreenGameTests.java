@@ -1,7 +1,6 @@
 package com.trtr;
 
 import java.util.List;
-import java.util.Map;
 
 import com.trtr.block.entity.KilnBlockEntity;
 import com.trtr.bronze.BronzeModule;
@@ -14,7 +13,11 @@ import com.trtr.crafting.KilnRecipes;
 import com.trtr.furnacegear.DamperBlock;
 import com.trtr.furnacegear.FurnaceGearModule;
 import com.trtr.process.FurnaceFuel;
-import com.trtr.process.KilnTrial;
+import com.trtr.process.FurnaceModel;
+import com.trtr.process.FurnaceTrial;
+import com.trtr.process.WareFiring;
+import com.trtr.crafting.KilnWares;
+import com.trtr.civ.CivModule;
 import com.trtr.scene.KilnMenu;
 import com.trtr.scene.KilnScene;
 import com.trtr.scene.KilnState;
@@ -47,7 +50,9 @@ public class KilnScreenGameTests {
     }
 
     private static KilnState charcoalUnder(int chimney, ItemStack ware) {
-        return new KilnState(new KilnTrial.Fire(Heat.AMBIENT_K, Map.of(FurnaceFuel.CHARCOAL, 4), null, 0, 0, false), 0, chimney, 1, KilnScene.NO_DAMPER,
+        FurnaceModel furnace = new FurnaceModel();
+        furnace.setFuel(FurnaceFuel.CHARCOAL, 4);
+        return new KilnState(furnace, chimney, 1, KilnScene.NO_DAMPER,
                 List.of(ware, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), new int[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
     }
 
@@ -103,12 +108,12 @@ public class KilnScreenGameTests {
         helper.assertBlockProperty(KILN.east(), DamperBlock.SETTING, 3);
 
         // What the client is sent is enough to work the whole firing out; the shift click adds just the firewood it asks for.
-        KilnTrial<ItemStack> trial = KilnState.trial();
-        KilnTrial.Plan plan = KilnState.read(menu.kiln().write(helper.getLevel().registryAccess()), helper.getLevel().registryAccess())
-                .plan(trial, FurnaceFuel.FIREWOOD, 0);
-        helper.assertTrue(plan.state() == KilnTrial.State.SHORT && plan.missing() > 1, "Firewood wanted: " + plan);
+        WareFiring<ItemStack> firing = new WareFiring<>(KilnWares.RULES);
+        FurnaceTrial.Plan plan = KilnState.read(menu.kiln().write(helper.getLevel().registryAccess()), helper.getLevel().registryAccess())
+                .trial(firing, FurnaceFuel.FIREWOOD, 0).plan();
+        helper.assertTrue(plan.state() == FurnaceTrial.State.SHORT && plan.missing() > 1, "Firewood wanted: " + plan);
         click(player, TRTRItems.FIREWOOD.get(), ClickType.QUICK_MOVE);
-        helper.assertTrue(kiln.fuelCount() == plan.missing() && menu.kiln().plan(trial, FurnaceFuel.FIREWOOD, 0).state() == KilnTrial.State.READY,
+        helper.assertTrue(kiln.fuelCount() == plan.missing() && kiln.trial(FurnaceFuel.FIREWOOD).plan().state() == FurnaceTrial.State.READY,
                 kiln.fuelCount() + " pieces in, " + plan.missing() + " asked for");
         touch(player, KilnMenu.FIRE, 0, 0);
         helper.assertTrue(kiln.isLit(), "The torch in the pack lights it");
@@ -127,7 +132,8 @@ public class KilnScreenGameTests {
         helper.assertTrue(menu.kiln().armed() == 0 && kiln.getItem(0).getCount() == 16, "Warned first");
         touch(player, 0, 0, 0);
         int whole = player.getInventory().countItem(Items.BRICK);
-        helper.assertTrue(kiln.getItem(0).isEmpty() && whole <= 16 && menu.kiln().shards() == (whole < 16 ? 0 : -1), whole + " of sixteen whole");
+        helper.assertTrue(kiln.getItem(0).isEmpty() && whole <= 16 && menu.kiln().shards() == (whole < 16 ? 0 : -1)
+                && player.getInventory().countItem(CivModule.POTSHERD.get()) == 16 - whole, whole + " of sixteen whole, the rest in sherds");
 
         for (int second = plan.outcome().firedAfter(); second < plan.outcome().coolAfter(); second++) {
             helper.assertTrue(kiln.cracksIfTaken(1), "Still hot after " + second + " s");
@@ -139,8 +145,8 @@ public class KilnScreenGameTests {
         // Ore goes by its own rules: molybdenite is roasted at a dull red, and what it turns into boils away near 1400 K.
         ItemStack ore = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Mixture.of(Heat.AMBIENT_K, RareMetals.MOLYBDENITE, 3).plus(TRTRSubstances.SILICA, 5));
         helper.assertTrue(!KilnRecipes.finished(ore) && KilnRecipes.finished(KilnRecipes.result(ore, 1000)), "Raw ore is not finished, roasted ore is");
-        helper.assertTrue(charcoalUnder(0, ore).plan(trial, FurnaceFuel.CHARCOAL, 0).state() == KilnTrial.State.READY
-                && charcoalUnder(3, ore).plan(trial, FurnaceFuel.CHARCOAL, 0).state() == KilnTrial.State.TOO_HOT, "Four pieces of charcoal roast it, but not with a tall chimney");
+        helper.assertTrue(charcoalUnder(0, ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.READY
+                && charcoalUnder(3, ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.TOO_HOT, "Four pieces of charcoal roast it, but not with a tall chimney");
         player.getServer().getPlayerList().remove(player);
         helper.succeed();
     }

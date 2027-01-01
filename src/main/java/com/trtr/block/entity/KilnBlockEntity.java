@@ -5,9 +5,10 @@ import com.trtr.TRTRBlockEntities;
 import com.trtr.chem.Heat;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.crafting.KilnWares;
+import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
 import com.trtr.process.KilnRules;
-import com.trtr.process.KilnTrial;
+import com.trtr.process.WareFiring;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -64,7 +65,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
 
     @Override
     protected void process() {
-        KilnTrial.soak(items, soak, temperature(), smothered(), KilnWares.RULES,
+        WareFiring.soak(items, soak, temperature(), smothered(), KilnWares.RULES,
                 (before, after) -> KilnRecipes.notifyFired(level, worldPosition, before, after));
     }
 
@@ -92,7 +93,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         ItemStack present = items.get(slot);
         int count = Math.min(Math.min(max, stack.getCount()), roomFor(slot, stack));
         if (count <= 0) return 0;
-        soak[slot] = soak[slot] * present.getCount() / (present.getCount() + count);
+        soak[slot] = WareFiring.diluted(soak[slot], present.getCount(), count);
         if (present.isEmpty()) {
             items.set(slot, stack.split(count));
         } else {
@@ -133,7 +134,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
 
     /** 这一格此刻掏出来见冷风会裂：窑还通红，里头是细泥砖。 */
     public boolean cracksIfTaken(int slot) {
-        return temperature() > FINE_CLAY_SHOCK_K && items.get(slot).is(net.minecraft.world.item.Items.BRICK);
+        return temperature() > KilnWares.RULES.shockK(items.get(slot));
     }
 
     /** 此刻装不装得下这一件（漏斗先问再给）。 */
@@ -159,6 +160,27 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     /** 这一格够热以后已经保温了几秒。 */
     public int soaked(int slot) {
         return soak[slot];
+    }
+
+    /** 试算的结果，和每一格各要什么火候（对着格位，没有要烧的是 null）。 */
+    public record Trial(com.trtr.process.FurnaceTrial.Plan plan, java.util.List<WareFiring.Goal> goals, boolean endless) {}
+
+    /** 服务端共用：问过的温度都记着。客户端的界面自己有一份，不和服务端的线程抢。 */
+    private static final WareFiring<ItemStack> FIRING = new WareFiring<>(KilnWares.RULES);
+
+    /** 照此刻这样烧下去会怎样，缺燃料时按 fuel 补（docs/054 第 17 条）。添柴的人和陶工都问这里。 */
+    public Trial trial(FurnaceFuel fuel) {
+        return trial(FIRING, furnace, paramsNow(), items, soak, fuel);
+    }
+
+    /** 同一个问题，窑的样子由人给出：界面在客户端拿发过来的状态问。 */
+    public static Trial trial(WareFiring<ItemStack> firing, com.trtr.process.FurnaceModel furnace, FurnaceParams params, java.util.List<ItemStack> load, int[] soak, FurnaceFuel fuel) {
+        java.util.List<ItemStack> wares = new java.util.ArrayList<>();
+        for (ItemStack stack : load) wares.add(stack.isEmpty() ? null : stack.copy());
+        var charge = firing.load(wares, soak, params);
+        FurnaceParams best = params.toBuilder().stack(Heat.MAX_CHIMNEY, Heat.MAX_CHIMNEY).damper(com.trtr.furnacegear.DamperBlock.air(com.trtr.furnacegear.DamperBlock.WIDE_OPEN)).build();
+        return new Trial(com.trtr.process.FurnaceTrial.plan(furnace, com.trtr.process.FurnaceTrial.Setup.of(params), charge, fuel,
+                com.trtr.process.FurnaceTrial.Setup.of(best), FurnaceFuel.CHARCOAL), charge.goals(), charge.endless());
     }
 
     /** 装着的风门里关得最小的一扇，炉子的风量听它的（{@link #air()}）；没装返回 null。 */

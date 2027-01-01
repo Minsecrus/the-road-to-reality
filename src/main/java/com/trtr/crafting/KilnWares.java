@@ -5,11 +5,12 @@ import com.trtr.component.Compositions;
 import com.trtr.knowledge.PyrometricConeItem;
 import com.trtr.lime.KilnHearthBlockEntity;
 import com.trtr.process.KilnRules;
-import com.trtr.process.KilnTrial;
+import com.trtr.process.WareFiring;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
-/** 陶窑里的物品怎么变：{@link KilnRecipes} 的规则，交给实烧和试算共用的步进（{@link KilnTrial}）。 */
-public final class KilnWares implements KilnTrial.Wares<ItemStack> {
+/** 窑里的物品怎么变：{@link KilnRecipes} 的规则，交给实烧和试算共用的步进（{@link WareFiring}）。陶窑和砌筑的大窑都问这一份。 */
+public final class KilnWares implements WareFiring.Wares<ItemStack> {
     public static final KilnWares RULES = new KilnWares();
 
     @Override
@@ -27,8 +28,14 @@ public final class KilnWares implements KilnTrial.Wares<ItemStack> {
     public boolean finished(ItemStack ware, boolean smothered) {
         if (ware.isEmpty() || ware.getItem() instanceof PyrometricConeItem) return true;
         if (!done(ware, smothered)) return false;
-        ItemStack hotter = KilnRecipes.result(ware, KilnTrial.HOTTEST_K);
+        ItemStack hotter = KilnRecipes.result(ware, WareFiring.HOTTEST_K);
         return hotter == null || ItemStack.isSameItem(ware, hotter);
+    }
+
+    /** 没掺砂的细泥砖急冷即裂，别的都经得起（docs/017 抗热震）。 */
+    @Override
+    public double shockK(ItemStack ware) {
+        return ware.is(Items.BRICK) ? KilnRules.FINE_CLAY_SHOCK_K : Double.POSITIVE_INFINITY;
     }
 
     /** 此刻这座窑里算不算烧成。闷着烧的窑里，等着还原的矿还不算。 */

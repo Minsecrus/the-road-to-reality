@@ -25,6 +25,7 @@ public class DamperBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<DamperBlock> CODEC = simpleCodec(DamperBlock::new);
     /** 0 封火，1 半开，2 平常（同没装一样），3 全开。 */
     public static final IntegerProperty SETTING = IntegerProperty.create("setting", 0, 3);
+    public static final int WIDE_OPEN = 3;
     /** 各档的进风量，以没装风门时为 1。 */
     private static final double[] AIR = {0.35, 0.7, 1, 1.25};
 
@@ -59,7 +60,7 @@ public class DamperBlock extends HorizontalDirectionalBlock {
         return state.getBlock() instanceof DamperBlock ? air(state.getValue(SETTING)) : Double.NaN;
     }
 
-    /** 开到这一档放进来的风。 */
+    /** 开到这一档放进来的风，没装风门是 1。 */
     public static double air(int setting) {
         return AIR[setting];
     }

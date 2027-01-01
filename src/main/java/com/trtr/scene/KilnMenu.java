@@ -8,7 +8,6 @@ import com.trtr.block.entity.SmallFurnaceBlockEntity;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.furnacegear.DamperBlock;
 import com.trtr.process.FurnaceFuel;
-import com.trtr.process.KilnTrial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -34,11 +33,13 @@ import net.minecraft.world.item.ItemStack;
 public final class KilnMenu extends SceneMenu {
     public static final int FIRE = KilnBlockEntity.SLOTS, ASH = FIRE + 1, VENT = FIRE + 2, CHIMNEY = FIRE + 3, SCALE = FIRE + 4;
 
+    private static final int GLANCE_TICKS = 5;
+
     private final KilnBlockEntity kiln;
-    private final KilnTrial<ItemStack> trial = KilnState.trial();
     private int armed = -1, shards = -1;
     private KilnState seen = KilnState.COLD;
-    private CompoundTag written = new CompoundTag();
+    private CompoundTag written;
+    private int sinceWritten;
 
     /** 客户端：窑在哪里由服务端管，这里只有发过来的状态。 */
     public KilnMenu(int id, Inventory inventory) {
@@ -56,11 +57,13 @@ public final class KilnMenu extends SceneMenu {
 
     // ---- 状态
 
+    /** 自己动了手马上写一份；窑一秒才走一步，平时隔几刻看一眼就够。 */
     @Override
     protected CompoundTag describe() {
-        KilnState now = kiln();
-        if (written.isEmpty() || !now.same(seen)) written = now.write(player.registryAccess());
-        seen = now;
+        if (written == null || ++sinceWritten >= GLANCE_TICKS) {
+            written = kiln().write(player.registryAccess());
+            sinceWritten = 0;
+        }
         return written;
     }
 
@@ -69,7 +72,7 @@ public final class KilnMenu extends SceneMenu {
         seen = KilnState.read(state(), player.registryAccess());
     }
 
-    /** 客户端画的、两边试算用的那一份。 */
+    /** 客户端是最近收到的那一份，服务端是此刻。 */
     public KilnState kiln() {
         return kiln == null ? seen : KilnState.of(kiln, player, armed, shards);
     }
@@ -90,6 +93,7 @@ public final class KilnMenu extends SceneMenu {
     public void act(ServerPlayer who, ScenePayloads.Act act) {
         int before = armed;
         armed = shards = -1;
+        written = null;
         if (!mayWork(who)) return;
         boolean one = act.button() == 1;
         ItemStack held = getCarried();
@@ -123,6 +127,7 @@ public final class KilnMenu extends SceneMenu {
     @Override
     protected int feed(ServerPlayer who, ItemStack stack) {
         armed = shards = -1;
+        written = null;
         if (!mayWork(who)) return 0;
         if (FirewoodStackBlock.isTorch(stack)) return light() ? 1 : 0;
         FurnaceFuel fuel = SmallFurnaceBlockEntity.smallFuelOf(stack);
@@ -134,9 +139,10 @@ public final class KilnMenu extends SceneMenu {
 
     private void take(ServerPlayer who, int slot, int count) {
         int asked = Math.min(count, kiln.getItem(slot).getCount());
-        ItemStack taken = KilnBlock.pull(kiln, slot, asked);
-        if (taken.getCount() < asked) shards = slot;
-        give(who, taken);
+        KilnBlock.Pulled taken = KilnBlock.pull(kiln, slot, asked);
+        if (taken.cracked() > 0) shards = slot;
+        give(who, taken.whole());
+        give(who, taken.sherds());
     }
 
     /** 烧成的全取下来；通红的砖留着，要掏得一格一格来。 */
@@ -150,7 +156,7 @@ public final class KilnMenu extends SceneMenu {
     /** 添燃料，从 stack 里扣，返回添了几份。 */
     private int stoke(FurnaceFuel fuel, ItemStack stack, boolean one) {
         if (kiln.fuelCount() >= SmallFurnaceBlockEntity.FUEL_CAPACITY) return 0;
-        int wanted = one ? 1 : Math.max(1, kiln().plan(trial, fuel, 0).missing()), added = 0;
+        int wanted = one ? 1 : Math.max(1, kiln.trial(fuel).plan().missing()), added = 0;
         while (added < wanted && !stack.isEmpty() && kiln.addFuel(fuel)) {
             stack.shrink(1);
             added++;

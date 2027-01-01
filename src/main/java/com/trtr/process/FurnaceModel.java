@@ -291,6 +291,25 @@ public final class FurnaceModel {
         }
     }
 
+    /** 原样抄一份：试算（{@link FurnaceTrial}）从此刻接着往下推，不动真的那座。 */
+    public FurnaceModel copy() {
+        FurnaceModel copy = new FurnaceModel();
+        copy.temperature = temperature;
+        copy.fuelBed.putAll(fuelBed);
+        copy.burnt.putAll(burnt);
+        copy.burning = burning;
+        copy.burnLeft = burnLeft;
+        copy.burnShare = burnShare;
+        copy.air = air;
+        copy.lit = lit;
+        copy.blastSeconds = blastSeconds;
+        copy.contents = contents;
+        copy.offGas = offGas;
+        copy.liningWear = liningWear;
+        copy.atmosphere = atmosphere;
+        return copy;
+    }
+
     // ---- persistence (plain values; the block entity maps them to NBT)
 
     public void restore(double temperature, FurnaceFuel burning, int burnLeft, boolean lit, int blastSeconds, double liningWear) {
@@ -306,7 +325,7 @@ public final class FurnaceModel {
         if (count == 0) burnt.remove(fuel); else burnt.put(fuel, count);
     }
 
-    /** 正在烧的那份里还没凑够一秒的零头：试算从这一刻接着算，差它就差一秒。 */
+    /** 正在烧的那份里还没凑够一秒的零头。 */
     public double burnShare() {
         return burnShare;
     }
