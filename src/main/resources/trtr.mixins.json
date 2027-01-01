@@ -8,6 +8,7 @@
     "CraftingMenuMixin",
     "InventoryMenuMixin",
     "MenuAccessor",
+    "RecipeBookMenuMixin",
     "ServerPlayerMixin"
   ],
   "client": [

@@ -244,8 +244,8 @@ public final class SmithJob extends Profession {
         Predicate<ItemStack> stock = stockFor(worker, level, product, piece);
         // No bars, but a bloom in the store: shingle that into bars first.
         boolean shingle = !available(worker, level, new Need(stock, product.bars())) && available(worker, level, new Need(BLOOM, 1));
-        if (piece.isEmpty() && hearth.isEmpty() && worker.carried(GLASS_HARD) == 0 && !shingle
-                && !available(worker, level, new Need(stock, product.bars()))) {
+        if (piece.isEmpty() && hearth.isEmpty() && worker.carried(GLASS_HARD) == 0 && (enough(worker, WorkOrderItem.icon(worker.sheet()))
+                || !shingle && !kit(worker, level, new Need(stock, product.bars())))) {
             return null;
         }
         Predicate<ItemStack> keep = TOOLS.or(CHARCOAL).or(stock).or(GLASS_HARD).or(shingle ? BLOOM : stack -> false);

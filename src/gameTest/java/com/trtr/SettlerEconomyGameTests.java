@@ -46,7 +46,6 @@ import com.trtr.settler.SettlementData;
 import com.trtr.settler.Settlements;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.SettlerModule;
-import com.trtr.settler.StewardJob;
 import com.trtr.settler.Town;
 import com.trtr.settler.Towns;
 import com.trtr.settler.TradeMenu;
@@ -276,13 +275,14 @@ public class SettlerEconomyGameTests {
                 && gatherer.profession() == null, "The idle settler is posted to the gathering flag");
         helper.assertTrue(!steward.workStep(), "And that is all");
 
-        // A trader calls: the steward buys the store up to eight of each thing he carries, on the settlement's account.
+        // A trader calls: the steward buys what the card on the flag says is to be kept, on the settlement's account.
+        SettlerGameTests.click(helper, owner, SettlerGameTests.STORE_FLAG, com.trtr.settler.StockCardItem.of(new ItemStack(LifeModule.SALT.get()), 8), Direction.UP);
         SettlerEntity trader = Settlements.spawnTrader(level, settlement, helper.absolutePos(CENTER.above()));
         helper.assertTrue(!steward.workStep(), "No credit, no purchases");
         settlement.addCredit(1000);
         double salt = Trading.price(level, settlement, trader.offers().stream().filter(o -> o.stack().is(LifeModule.SALT.get())).findFirst().orElseThrow());
         work(helper, steward);
-        helper.assertTrue(stored(helper, LifeModule.SALT.get()) == StewardJob.RESTOCK_LEVEL, "Eight and no more: " + stored(helper, LifeModule.SALT.get()));
+        helper.assertTrue(stored(helper, LifeModule.SALT.get()) == 8, "Eight and no more: " + stored(helper, LifeModule.SALT.get()));
         helper.assertTrue(settlement.credit() < 1000 - 8 * salt + 1e-9 && settlement.credit() > 0, "Paid from the account: " + settlement.credit());
         trader.discard();
         finish(helper, settlement);
@@ -319,8 +319,15 @@ public class SettlerEconomyGameTests {
         field.addForced(DepositInstance.create(greisen, 1, village.getX(), 64, village.getZ()));
         helper.assertTrue("trtr:cassiterite_quartz_ore".equals(Towns.speciality(level, village)), "A town on a tin greisen lives off cassiterite");
 
-        // ---- a salt works, so that the sums are plain, and the owner walks there
         SettlementData data = SettlementData.get(level);
+        Town miners = data.addTown(village, List.of("trtr:cassiterite_quartz_ore"));
+        Towns.settle(level, miners, Settlements.day(level) + 40);
+        double dug = com.trtr.settler.Workings.taken(level.dimension(), field.intersecting(village.getX() - 8, village.getZ() - 8, village.getX() + 8, village.getZ() + 8).stream()
+                .filter(each -> each.type() == greisen).findFirst().orElseThrow().seed());
+        helper.assertTrue(dug > 0 && dug < 1, "What they dig comes out of that very deposit: " + dug);
+        data.removeTown(miners);
+
+        // ---- a salt works, so that the sums are plain, and the owner walks there
         Town town = data.addTown(center.offset(-900, 0, -600), List.of("trtr:salt", "trtr:alum", "minecraft:leather"));
         settlement.setNeighbour(town);
         double guess = settlement.landWay().length();

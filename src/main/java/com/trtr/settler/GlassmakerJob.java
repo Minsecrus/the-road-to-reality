@@ -141,6 +141,7 @@ public final class GlassmakerJob extends Profession {
             Task deposit = deposit(worker, level, keep);
             if (deposit != null) return deposit;
         }
+        if (!furnace.isLit() && enough(worker, WorkOrderItem.icon(worker.sheet()))) return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
         boolean melt = furnace.glass().totalMoles() + 1e-6 >= GlassRules.GATHER_MOL;
         if (!melt) {
             if (worker.carried(BATCH) > 0) {

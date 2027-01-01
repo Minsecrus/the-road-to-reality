@@ -47,16 +47,18 @@ public final class Uses {
         };
     }
 
-    /** 一项用度拿什么东西折算。 */
-    private static String sample(Need need) {
+    /** 一项用度拿什么东西折算，合同上也写它。 */
+    static String sample(Need need) {
         return switch (need) {
+            case FOOD -> "minecraft:wheat";
+            case WARMTH -> "trtr:firewood";
+            case TOOLS -> "minecraft:copper_ingot";
             case SALT -> "trtr:salt";
             case LIGHT -> "trtr:tallow_candle";
             case CLOTHING -> "trtr:cloth";
             case POTTERY -> "trtr:jar";
             case REPAIR -> "minecraft:oak_planks";
             case MEDICINE -> "trtr:alum";
-            default -> throw new IllegalArgumentException(need.name());
         };
     }
 
@@ -106,6 +108,13 @@ public final class Uses {
             if (goods != null && (stack.is(goods) || need == Need.TOOLS && stack.is(METAL))) uses.add(new Use(need, value));
         }
         return uses;
+    }
+
+    /** 在 need 这一项上顶多少；顶不上是 0。 */
+    static double worth(ItemStack stack, Need need, int civ) {
+        TagKey<Item> goods = goods(need);
+        if (stack.isEmpty() || goods != null && !stack.is(goods) && !(need == Need.TOOLS && stack.is(METAL))) return 0;
+        return of(stack, civ).stream().filter(use -> use.need() == need).mapToDouble(Use::worth).findFirst().orElse(0);
     }
 
     private Uses() {}

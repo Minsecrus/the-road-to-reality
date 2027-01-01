@@ -59,15 +59,38 @@ public final class HaulageRules {
     public static final double GRADE = 0.1;
     /** 黏着系数：轮子抓得住的牵引力是自重的四分之一，再大就打滑。 */
     public static final double ADHESION = 0.25;
-    public static final double LOCOMOTIVE_WATTS = 30_000;
-    /** 闸和加速的快慢，格/秒²。加速按算出来的两倍给。 */
-    public static final double BRAKE = 4;
     private static final double GRAVITY = 9.81;
+    /** 算出来的加速、减速都按两倍给：线路比真的短得多。 */
+    private static final double HASTE = 2;
 
-    /** 最大牵引力，kN：低速受黏着限制，高速受功率限制。 */
-    public static double tractiveForce(double speed) {
-        double adhesion = LOCOMOTIVE_TONNES * GRAVITY * ADHESION;
-        return Math.min(adhesion, LOCOMOTIVE_WATTS / 1000 / Math.max(0.1, Math.abs(speed)));
+    /** 轮子抓得住的牵引力，kN；再大就打滑。 */
+    public static double adhesion() {
+        return LOCOMOTIVE_TONNES * GRAVITY * ADHESION;
+    }
+
+    /** 最大牵引力，kN：低速受黏着限制，高速受功率限制。watts 是机器此刻拿得出的功率。 */
+    public static double tractiveForce(double speed, double watts) {
+        return Math.min(adhesion(), watts / 1000 / Math.max(0.1, Math.abs(speed)));
+    }
+
+    /** 静止的列车动起来要多大的力，kN。 */
+    public static double resistance(double tonnes, double climbing) {
+        return climbing * GRAVITY * GRADE + tonnes * GRAVITY * ROLLING;
+    }
+
+    /**
+     * 踩着闸过 seconds 秒以后的速度，格/秒，往前为正。矿车没有闸，全列只有机车自己的轮子在制动，车越多停得越慢；
+     * 停在没通电的动力铁轨上的每一辆都被铁轨抱住，所以重车要长站台。坡太陡、车太重，闸就抱不住，列车往下溜。
+     *
+     * @param held 全列里站在这种制动轨上的吨数，不算机车
+     */
+    public static double braked(double speed, double tonnes, double held, double climbing, double seconds) {
+        double downhill = -climbing * GRAVITY * GRADE;
+        double grip = ((LOCOMOTIVE_TONNES + held) * ADHESION + tonnes * ROLLING) * GRAVITY;
+        if (speed == 0 && Math.abs(downhill) <= grip) return 0;
+        double way = speed != 0 ? Math.signum(speed) : Math.signum(downhill);
+        double next = speed + HASTE * (downhill - way * grip) / tonnes * seconds;
+        return next * way <= 0 && Math.abs(downhill) <= grip ? 0 : next;
     }
 
     /**
@@ -77,14 +100,15 @@ public final class HaulageRules {
      * @param speed      现在的速度，格/秒，往前为正
      * @param tonnes     全列的重量
      * @param climbing   全列里上坡的吨数减下坡的吨数（按往前的方向）
+     * @param watts      机器此刻拿得出的功率
      */
-    public static double trainAcceleration(double drive, double speed, double tonnes, double climbing) {
-        double force = drive * tractiveForce(speed) - climbing * GRAVITY * GRADE;
+    public static double trainAcceleration(double drive, double speed, double tonnes, double climbing, double watts) {
+        double force = drive * tractiveForce(speed, watts) - climbing * GRAVITY * GRADE;
         double drag = tonnes * GRAVITY * ROLLING;
         if (Math.abs(speed) > 0.01) force -= Math.signum(speed) * drag;
         else if (Math.abs(force) <= drag) return 0;
         else force -= Math.signum(force) * drag;
-        return 2 * force / tonnes;
+        return HASTE * force / tonnes;
     }
 
     private HaulageRules() {}

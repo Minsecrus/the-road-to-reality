@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/storage_shelf"
+    },
+    "facing=east": {
+      "model": "trtr:block/storage_shelf",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/storage_shelf",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/storage_shelf",
+      "y": 270
+    }
+  }
+}

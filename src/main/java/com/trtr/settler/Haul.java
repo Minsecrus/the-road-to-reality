@@ -11,6 +11,7 @@ import com.trtr.barge.BargeEntity;
 import com.trtr.engine.Chauffeur;
 import com.trtr.engine.Lorry;
 import com.trtr.haulage.OxCart;
+import com.trtr.storage.ToteItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -137,42 +138,128 @@ final class Haul {
         return used;
     }
 
-    /** 旗边容器里符合条件的东西尽量往货舱里装。simulate 只问装不装得进一件。返回装了（装得进）没有。 */
-    static boolean load(List<IItemHandler> from, Container hold, Predicate<ItemStack> what, boolean simulate) {
-        IItemHandler into = new net.neoforged.neoforge.items.wrapper.InvWrapper(hold);
+    /** 这一趟要装什么：这样的东西还要几件；装上了说一声，好接着数。 */
+    interface Order {
+        Order EVERYTHING = stack -> Integer.MAX_VALUE;
+
+        int wants(ItemStack stack);
+
+        default void loaded(ItemStack stack) {}
+
+        static Order of(Predicate<ItemStack> what) {
+            return stack -> what.test(stack) ? Integer.MAX_VALUE : 0;
+        }
+    }
+
+    /** 照单子往货舱里装。simulate 只问装不装得进一件。返回装了（装得进）没有。 */
+    static boolean load(List<Store.Free> from, Container hold, Order order, boolean simulate) {
         boolean any = false;
-        for (IItemHandler handler : from) {
-            for (int slot = 0; slot < handler.getSlots(); slot++) {
-                ItemStack present = handler.getStackInSlot(slot);
-                if (present.isEmpty() || !what.test(present)) continue;
-                int room = present.getCount() - ItemHandlerHelper.insertItemStacked(into, present.copy(), true).getCount();
-                ItemStack taken = room <= 0 ? ItemStack.EMPTY : handler.extractItem(slot, room, simulate);
-                if (taken.isEmpty()) continue;
-                any = true;
-                if (simulate) return true;
-                ItemHandlerHelper.insertItemStacked(into, taken, false);
-            }
+        for (Store.Free free : from) {
+            ItemStack present = free.stack();
+            int wanted = present.isEmpty() ? 0 : Math.min(free.count(), order.wants(present));
+            int room = wanted <= 0 ? 0 : wanted - stow(hold, present.copyWithCount(wanted), true).getCount();
+            ItemStack taken = room <= 0 ? ItemStack.EMPTY : free.chest().extractItem(free.slot(), room, simulate);
+            if (taken.isEmpty()) continue;
+            any = true;
+            if (simulate) return true;
+            order.loaded(taken);
+            stow(hold, taken, false);
         }
         return any;
     }
 
-    /** 货舱里的东西尽量卸进容器，卸不下的留在车上。simulate 只问卸不卸得下一件。 */
+    /** 装进货舱：车上有没封的周转箱就先装箱，一箱一卸。返回装不下的。 */
+    private static ItemStack stow(Container hold, ItemStack stack, boolean simulate) {
+        ItemStack rest = stack;
+        for (int slot = 0; slot < hold.getContainerSize() && !rest.isEmpty(); slot++) {
+            if (!ToteItem.open(hold.getItem(slot))) continue;
+            rest = ToteItem.insert(hold.getItem(slot), rest, simulate);
+            if (!simulate) hold.setChanged();
+        }
+        return ItemHandlerHelper.insertItemStacked(new net.neoforged.neoforge.items.wrapper.InvWrapper(hold), rest, simulate);
+    }
+
+    private static ItemStack put(ItemStack stack, List<IItemHandler> to, boolean simulate) {
+        ItemStack rest = stack.copy();
+        for (IItemHandler handler : to) {
+            if (rest.isEmpty()) break;
+            rest = ItemHandlerHelper.insertItemStacked(handler, rest, simulate);
+        }
+        return rest;
+    }
+
+    /**
+     * 货舱里的东西尽量卸进容器，卸不下的留在车上。没封的周转箱把货取出来，空箱留在车上下趟用；封着的整箱交到。
+     * simulate 只问卸不卸得下一件。
+     */
     static boolean unload(Container hold, List<IItemHandler> to, boolean simulate) {
-        boolean any = false;
+        boolean[] any = {false};
         for (int slot = 0; slot < hold.getContainerSize(); slot++) {
             ItemStack present = hold.getItem(slot);
             if (present.isEmpty()) continue;
-            ItemStack rest = present.copy();
-            for (IItemHandler handler : to) {
-                if (rest.isEmpty()) break;
-                rest = ItemHandlerHelper.insertItemStacked(handler, rest, simulate);
+            if (ToteItem.open(present)) {
+                ItemStack box = present.copy();
+                ToteItem.rewrite(box, inside -> {
+                    ItemStack rest = inside.isEmpty() ? inside : put(inside, to, simulate);
+                    any[0] |= rest.getCount() < inside.getCount();
+                    return rest;
+                });
+                if (!simulate) hold.setItem(slot, box);
+            } else {
+                ItemStack rest = put(present, to, simulate);
+                if (rest.getCount() == present.getCount()) continue;
+                any[0] = true;
+                if (!simulate) hold.setItem(slot, rest);
             }
-            if (rest.getCount() == present.getCount()) continue;
-            any = true;
-            if (simulate) return true;
-            hold.setItem(slot, rest);
+            if (simulate && any[0]) return true;
         }
-        return any;
+        return any[0];
+    }
+
+    /** 车上有没有要卸的货；没封的空周转箱是家什，不算货。 */
+    static boolean laden(Container hold) {
+        for (int slot = 0; slot < hold.getContainerSize(); slot++) {
+            ItemStack stack = hold.getItem(slot);
+            if (!stack.isEmpty() && !(ToteItem.open(stack) && ToteItem.empty(stack))) return true;
+        }
+        return false;
+    }
+
+    /** 车上已经有几件合 what 的，周转箱里的也算。 */
+    static int aboard(Container hold, Predicate<ItemStack> what) {
+        int count = 0;
+        for (int slot = 0; slot < hold.getContainerSize(); slot++) {
+            ItemStack stack = hold.getItem(slot);
+            if (ToteItem.open(stack)) {
+                count += stack.getOrDefault(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY)
+                        .nonEmptyStream().filter(what).mapToInt(ItemStack::getCount).sum();
+            } else if (!stack.isEmpty() && what.test(stack)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    /** store 那处的常备牌还缺的，车上已经有的不再要：回程就带这些。 */
+    static Order lacking(Store store, Container hold) {
+        List<Stockroom.Card> cards = store.lacking();
+        int[] left = cards.stream().mapToInt(card -> store.shortOf(card.sample()) - aboard(hold, card::matches)).toArray();
+        return new Order() {
+            @Override
+            public int wants(ItemStack stack) {
+                for (int i = 0; i < left.length; i++) if (left[i] > 0 && cards.get(i).matches(stack)) return left[i];
+                return 0;
+            }
+
+            @Override
+            public void loaded(ItemStack stack) {
+                for (int i = 0; i < left.length; i++) {
+                    if (left[i] <= 0 || !cards.get(i).matches(stack)) continue;
+                    left[i] -= stack.getCount();
+                    return;
+                }
+            }
+        };
     }
 
     // ---- 牵车

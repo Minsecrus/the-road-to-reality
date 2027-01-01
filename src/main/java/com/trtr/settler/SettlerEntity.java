@@ -559,6 +559,7 @@ public class SettlerEntity extends PathfinderMob {
     public void unassign() {
         Profession old = profession();
         if (old != null) old.release(this);
+        if (settlement() != null) settlement().stockroom().release(getUUID());
         entityData.set(PROFESSION, "");
         workstation = null;
         jobData = new CompoundTag();
@@ -594,6 +595,10 @@ public class SettlerEntity extends PathfinderMob {
     @Nullable
     Profession.Task planTask() {
         Profession profession = profession();
+        // Out of work: what he still has on him belongs to the store.
+        if (profession == null && !isTrader() && offWorkDays == 0 && settlement() != null && carriedCount() > 0) {
+            return Profession.deposit(this, (ServerLevel) level(), stack -> false);
+        }
         if (isTrader() || profession == null || workstation == null || !(level() instanceof ServerLevel server)
                 || offWorkDays > 0 || avoidingFumes() || com.trtr.radiation.Exposure.stoodDown(this) || settlement() == null || !server.isLoaded(workstation)) {
             return null;
@@ -675,7 +680,8 @@ public class SettlerEntity extends PathfinderMob {
     /** 他走得到的仓库，离他的工位近的在前。 */
     public List<Store> stores() {
         Settlement settlement = settlement();
-        return settlement == null ? List.of() : settlement.stores((ServerLevel) level(), workstation == null ? blockPosition() : workstation, blockPosition());
+        return settlement == null ? List.of() : settlement.stores((ServerLevel) level(), workstation == null ? blockPosition() : workstation, blockPosition())
+                .stream().map(store -> store.as(getUUID())).toList();
     }
 
     /** 把不属于 keep 的东西交进仓库；满了的留在身上。 */
@@ -998,8 +1004,9 @@ public class SettlerEntity extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            if (settler.isTrader() || settler.profession() == null || settler.tickCount < idleUntil
-                    || !settler.level().isDay() && !settler.profession().roundTheClock()) {
+            boolean idle = settler.profession() == null;
+            if (settler.isTrader() || idle && (settler.carriedCount() == 0 || settler.settlement() == null) || settler.tickCount < idleUntil
+                    || !settler.level().isDay() && (idle || !settler.profession().roundTheClock())) {
                 return false;
             }
             task = settler.planTask();

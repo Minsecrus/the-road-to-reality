@@ -234,7 +234,7 @@ public class CircuitGameTests {
 
         // A part made at the bench costs its wire, and poor copper makes a poor coil.
         Making.Recipe coil = Making.COIL.nearest(50, 8, 0);
-        helper.assertTrue(coil.kind().make(player, coil).isEmpty(), "No wire, no coil");
+        helper.assertTrue(coil.kind().make(player, com.trtr.haulage.Carried.of(player), coil).isEmpty(), "No wire, no coil");
         helper.succeed();
     }
 

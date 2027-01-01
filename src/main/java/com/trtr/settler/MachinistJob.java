@@ -88,6 +88,7 @@ public final class MachinistJob extends Profession {
             Task deposit = deposit(worker, level, stack -> false);
             if (deposit != null) return deposit;
         }
+        if (enough(worker, WorkOrderItem.icon(worker.sheet()))) return null;
         Task stock = fetch(worker, level, blank, 4);
         if (stock == null && ordered != null) report(worker, level, "message.trtr.machinist_no_stock");
         return stock;
