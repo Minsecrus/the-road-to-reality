@@ -14,6 +14,7 @@ public final class ShaftClient {
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ShaftModule.BLOOMERY.get(), BloomeryScreen::new);
         event.register(ShaftModule.BLAST_FURNACE.get(), BlastScreen::new);
+        event.register(ShaftModule.LIME_KILN.get(), LimeScreen::new);
         event.register(ShaftModule.BOILER.get(), BoilerScreen::new);
     }
 

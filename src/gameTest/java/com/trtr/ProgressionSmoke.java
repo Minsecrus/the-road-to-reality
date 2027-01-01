@@ -630,7 +630,9 @@ final class ProgressionSmoke {
             kiln.stepSecond();
             Pacing.seconds(1);
         }
+        player.setShiftKeyDown(true); // an empty hand that does not sneak opens the kiln's screen
         for (int i = 0; i < 9 && !kiln.isEmpty(); i++) use(LIME_KILN, ItemStack.EMPTY);
+        player.setShiftKeyDown(false);
         quicklime = need(LimeModule.QUICKLIME.get(), "Limestone burns to quicklime");
         check(quicklime.getCount() == 12 && kiln.isEmpty(), "Twelve limestone, twelve quicklime: " + quicklime);
 

@@ -177,6 +177,11 @@ public final class FurnaceParams {
     }
 
     public double damper() { return b.damper; }
+    public double grate() { return b.grate; }
+    public double tightness() { return b.tightness; }
+    /** 炉门（炉盖）开着、关着时每步进到料上的 O2，mol。 */
+    public double openAirMol() { return b.openAirMol; }
+    public double closedAirMol() { return b.closedAirMol; }
     public int stackCells() { return b.stackCells; }
     /** 窑膛分几层，火膛那一层算一层。 */
     public int tiers() { return b.tiers; }

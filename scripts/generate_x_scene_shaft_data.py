@@ -178,3 +178,50 @@ words('scene.trtr.knapping.', {
 })
 lang({'tooltip.trtr.knapped': ('打了一半：%s。右键接着打', 'Half worked: %s. Use to go on with it')})
 print('Shaft furnace, boiler and knapping screen data generated.')
+
+
+words('scene.trtr.lime_kiln.', {
+    'slot': ('架子上的一格', 'A place on the shelves'),
+    'slot.done': ('烧好了', 'Fired'),
+    'slot.stone': ('石灰岩放架子上要停火才取得出来；从右边窑口码下去，边烧边出灰', 'Limestone on a shelf waits for the kiln to stop. Laid in at the mouth on the right, it comes out as lime while the kiln burns'),
+
+    'column': ('窑口和料柱', 'Mouth and burden'),
+    'column.empty': ('石灰岩和炭从窑口一件件码下去，一块石头配两块炭。石头一路往下走，烧透了落到窑底', 'Limestone and charcoal go in at the mouth, two of charcoal to a stone. The stone works its way down and drops out at the foot when it is burnt through'),
+    'column.cold': ('这座窑这样烧，到不了石灰岩分解的火候。看看风门，或者把窑膛砌高', 'Like this the kiln never gets hot enough to burn limestone. Look to the damper, or build the shaft higher'),
+    'column.short': ('还缺 %s 块木炭。添够了，约 %s 烧透', '%s more charcoal. With that it is burnt through in about %s'),
+    'column.ready': ('炭够了，点着以后约 %s 全落下来', 'Enough charcoal: lit now, it is all down in about %s'),
+    'column.burning': ('约 %s 后这一柱全落下来', 'This column is all down in about %s'),
+    'column.keep': ('窑正热着，接着往上添：不用再烧热一遍窑，料柱还盖住窑口的火光', 'The kiln is hot: keep feeding it. It need not be heated all over again, and the burden covers the glow at the mouth'),
+    'column.how': ('左键照比例尽量多放，右键放一件；窑凉着，空手点一下拿回最顶上的', 'The left button lays in as many as belong, the right one a single piece; in a cold kiln an empty hand takes back the top one'),
+
+    'board': ('烧一块石头要几块炭', 'Charcoal to burn one stone'),
+    'board.once': ('左边：凉窑烧一柱就停，%s 块', 'On the left: one column from cold, then stop: %s'),
+    'board.going': ('右边：一直添着不停火，%s 块', 'On the right: fed without a stop: %s'),
+    'board.never': ('这座窑烧不成', 'This kiln never gets there'),
+    'board.why': ('差的那些，是一次次把窑体从凉烧热，和敞着的窑口照出去的', 'The difference goes into heating the brickwork again each time, and out at the open mouth'),
+
+    'fire': ('火膛', 'Hearth'),
+    'fire.stoke': ('火膛 · 添燃料', 'Hearth · stoke'),
+    'fire.idle': ('木柴、木炭、煤、焦炭都烧得。料柱里的炭会自己落下来', 'Burns wood, charcoal, coal or coke. Charcoal in the burden comes down by itself'),
+    'fire.torch': ('拿火把点这里', 'Touch it with a torch'),
+
+    'ash': ('草木灰', 'Wood ash'),
+    'ash.note': ('点一下掏出来', 'Click to rake it out'),
+    'lime': ('窑底', 'Foot of the kiln'),
+    'lime.note': ('点一下全取走。堆满六十四件就不再往下落', 'Click to take it all. At sixty-four pieces nothing more comes down'),
+
+    'bellows': ('风箱', 'Bellows'),
+    'bellows.hand': ('按住就接着压', 'Hold to keep pumping'),
+    'bellows.shaft': ('轴带着它，不用手压', 'The shaft works it'),
+    'bellows.note': ('压着风烧得快，也更热', 'The blast burns it faster, and hotter'),
+
+    'scale': ('火色标尺 · %s', 'Fire colours · %s'),
+    'scale.lime': ('左边的尖标：石灰岩从这里起分解。分解时一直吃热，火色就停在这一带', 'The mark on the left: limestone breaks down from here. It takes in heat as it does, so the colour stays about there'),
+    'scale.ware': ('左边的尖标：架子上的东西要的火色', 'The mark on the left: what the ware on the shelves needs'),
+    'scale.tiers': ('标的是火膛那一层；越往上越凉', 'This is the lowest storey; it is cooler higher up'),
+
+    'hotter.charcoal': ('换木炭', 'burn charcoal'),
+    'hotter.bellows': ('压风箱', 'use bellows'),
+    'hotter.taller': ('把窑膛砌高', 'build the shaft higher'),
+    'cooler.less': ('少添些燃料', 'less fuel'),
+})

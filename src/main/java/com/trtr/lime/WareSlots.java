@@ -89,6 +89,33 @@ final class WareSlots {
         return moved;
     }
 
+    double soaked(int slot) {
+        return soak[slot];
+    }
+
+    /** 往这一格里放至多 most 件：空着，或者是同样的东西。返回放了几件。 */
+    int insertAt(int slot, ItemStack stack, int most) {
+        ItemStack present = items.get(slot);
+        if (!present.isEmpty() && !ItemStack.isSameItemSameComponents(present, stack)) return 0;
+        int count = Math.min(Math.min(most, stack.getCount()), Math.min(limit, stack.getMaxStackSize()) - present.getCount());
+        if (count <= 0) return 0;
+        soak[slot] = WareFiring.diluted(soak[slot], present.getCount(), count);
+        if (present.isEmpty()) {
+            items.set(slot, stack.split(count));
+        } else {
+            present.grow(count);
+            stack.shrink(count);
+        }
+        return count;
+    }
+
+    /** 从这一格取至多 most 件。 */
+    ItemStack take(int slot, int most) {
+        ItemStack taken = items.get(slot).split(most);
+        if (items.get(slot).isEmpty()) set(slot, ItemStack.EMPTY);
+        return taken;
+    }
+
     boolean any(Predicate<ItemStack> test) {
         return items.stream().anyMatch(stack -> !stack.isEmpty() && test.test(stack));
     }
