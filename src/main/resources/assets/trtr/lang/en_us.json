@@ -81,7 +81,7 @@
   "tooltip.trtr.firewood": "Sneak and use an axe on a stripped log for four pieces. Fuel a kiln or furnace, or stack four to burn charcoal.",
   "tooltip.trtr.firewood_stack": "Light with a torch, cover all six sides with earth or stone; charcoal in two minutes",
   "tooltip.trtr.tempered_clay": "Clay tempered with sand or crushed sherds so it survives firing",
-  "tooltip.trtr.mold_blank": "Hold a pattern (a tool or a brick) in the other hand and use to press a cavity",
+  "tooltip.trtr.mold_blank": "Use to carve a cavity along an outline; with a pattern (a brick, a stone or copper tool) in the other hand it is pressed at once",
   "tooltip.trtr.raw_mold": "Fire in a kiln",
   "tooltip.trtr.mold": "Use on an open crucible furnace to cast",
   "tooltip.trtr.raw_crucible": "Needs an orange-red kiln: firewood with a three-block brick chimney, or charcoal",

@@ -20,21 +20,25 @@ public final class KilnScene {
 
     /** 一件东西画成什么形状。PICTURE 是物品自己的贴图，别的是这里画的。 */
     public enum Shape {
-        JAR, CRUCIBLE, BRICKS, MOLD_SWORD, MOLD_AXE, MOLD_INGOT, PICTURE
+        JAR, CRUCIBLE, BRICKS, MOLD, PICTURE
     }
 
-    /** 一件东西的样子。picture 是 16×16 的 0xAARRGGBB，只有 PICTURE 用。 */
-    public record Look(Shape shape, int[] colours, int[] picture) {
+    /** 一件东西的样子。mold 是范里刻的形状（{@link MoldArt}），只有 MOLD 用；picture 是 16×16 的 0xAARRGGBB，只有 PICTURE 用。 */
+    public record Look(Shape shape, int[] colours, String mold, int[] picture) {
         public static Look raw(Shape shape) {
-            return new Look(shape, RAW, null);
+            return new Look(shape, RAW, null, null);
         }
 
         public static Look fired(Shape shape) {
-            return new Look(shape, FIRED, null);
+            return new Look(shape, FIRED, null, null);
+        }
+
+        public static Look mold(String shape, boolean fired) {
+            return new Look(Shape.MOLD, fired ? FIRED : RAW, shape, null);
         }
 
         public static Look picture(int[] pixels) {
-            return new Look(Shape.PICTURE, RAW, pixels);
+            return new Look(Shape.PICTURE, RAW, null, pixels);
         }
     }
 
@@ -212,23 +216,16 @@ public final class KilnScene {
             case BRICKS -> {
                 for (int j = 0; j < 3; j++) bar(c, x - 22 + j % 2 * 4, y + 4 - 9 * j, 42, 10, p);
             }
-            case MOLD_SWORD, MOLD_AXE, MOLD_INGOT -> mold(c, look.shape, x - 32, y - 13, p);
+            case MOLD -> { // the cavity is the one the carver cut
+                face(c, x - 32, y - 13, 64, 29, p, 3);
+                MoldArt.draw(c, look.mold, x - 27, y - 10, 54, 23, CAVITY);
+            }
             case PICTURE -> {
                 // A heap of two or three is drawn as one: the picture behind, shifted and darker.
                 for (int behind = Math.min(2, count - 1); behind >= 0; behind--) {
                     picture(c, look.picture, x - 16 + (behind == 1 ? -11 : behind == 2 ? 11 : 0), y - 18 - (behind == 0 ? 0 : 3), kelvin, glow, behind == 0 ? 0 : .28);
                 }
             }
-        }
-    }
-
-    private static void mold(SceneCanvas c, Shape shape, int x, int y, int[] p) {
-        int w = 64, h = 29, inner = (int) Math.round(w * .82), left = x + (int) Math.round(w * .09), middle = y + h / 2;
-        face(c, x, y, w, h, p, 3);
-        switch (shape) {
-            case MOLD_SWORD -> blade(c, left, middle, inner, 7, CAVITY);
-            case MOLD_AXE -> axeHead(c, left, middle, inner, 5, CAVITY);
-            default -> bar(c, left + Math.round(inner * .17), middle - 7, Math.round(inner * .66), 14, CAVITY);
         }
     }
 

@@ -20,6 +20,7 @@ import com.trtr.scene.KilnScene;
 import com.trtr.scene.KilnScene.Look;
 import com.trtr.scene.KilnScene.Shape;
 import com.trtr.scene.KilnState;
+import com.trtr.scene.MoldArt;
 import com.trtr.scene.SceneCanvas;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
@@ -168,13 +169,8 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         if (stack.is(Items.CLAY_BALL)) return Look.raw(Shape.BRICKS);
         if (stack.is(Items.BRICK)) return Look.fired(Shape.BRICKS);
         TRTRItems.CastShape raw = TRTRItems.CastShape.ofRawMold(stack), mold = TRTRItems.CastShape.ofMold(stack);
-        Shape cavity = raw == null && mold == null ? null : switch (raw != null ? raw : mold) {
-            case SWORD -> Shape.MOLD_SWORD;
-            case AXE -> Shape.MOLD_AXE;
-            case INGOT -> Shape.MOLD_INGOT;
-            default -> null;
-        };
-        if (cavity != null) return raw != null ? Look.raw(cavity) : Look.fired(cavity);
+        if (raw != null && MoldArt.knows(raw.key())) return Look.mold(raw.key(), false);
+        if (mold != null && MoldArt.knows(mold.key())) return Look.mold(mold.key(), true);
         return Look.picture(ItemPictures.of(stack));
     }
 

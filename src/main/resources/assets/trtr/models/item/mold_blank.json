@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/mold_blank"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:carved": 1
+      },
+      "model": "trtr:item/mold_blank_carved"
+    }
+  ]
 }

@@ -365,7 +365,7 @@ BY_HAND = {
     'aramid_cloth': '{hand_loom}上用四绞{aramid_yarn}织',
     'nylon_tyre': '{nylon_green_tyre}进火上的{moulding_press}定型硫化',
     # 武器与盔甲（docs/047）
-    'raw_sword_mold': '拿木剑往{mold_blank}上压', 'raw_plate_mold': '拿木碗往{mold_blank}上压',
+    'raw_sword_mold': '拿{mold_blank}对着空中右键刻出来，或拿剑条、铜剑往上压', 'raw_plate_mold': '拿{mold_blank}对着空中右键刻出来，或拿木碗、甲片往上压',
     'copper_sword_head': '铜液或青铜液浇进{sword_mold}', 'copper_plate_head': '铜液或青铜液浇进{plate_mold}',
     'carbide_tip': '{carbide_blank}在通氢的{sintering_bottle}里自己通电烧到 1720 K',
     'ceramic_plate': '{green_ceramic_plate}在{resistance_furnace}里烧到 1750 K 保温',
