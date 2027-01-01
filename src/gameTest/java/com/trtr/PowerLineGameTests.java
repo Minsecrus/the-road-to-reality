@@ -250,8 +250,11 @@ public class PowerLineGameTests {
         ServerPlayer player = TestPlayers.mock(helper);
         player.teleportTo(level, helper.absolutePos(near).getX() + 0.5, helper.absolutePos(near).getY() + 2, helper.absolutePos(near).getZ() + 0.5, 0, 0);
         player.setNoGravity(true);
-        // Not after so many ticks: the server puts chunks away only when it has time to spare.
-        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(!level.isLoaded(helper.absolutePos(towers[2])), "The chunks in between are not gone yet")).thenIdle(20).thenExecute(() -> {
+        // Not after so many ticks: the server puts chunks away only when it has time to spare. What was read in for building goes as well,
+        // the far end too, until the line asks for it (every two seconds); from then on it has to stay.
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(!level.isLoaded(helper.absolutePos(towers[2])), "The chunks in between are not gone yet")).thenIdle(80).thenWaitUntil(() ->
+            helper.assertTrue(level.isLoaded(helper.absolutePos(batteryPos)) && helper.<BatteryBlockEntity>getBlockEntity(batteryPos).networkComponent() != null, "The far end has not been fetched yet")
+        ).thenIdle(200).thenExecute(() -> {
             boolean middle = level.isLoaded(helper.absolutePos(towers[2])); // the player still sees the first one, 150 m off
             boolean far = level.isLoaded(helper.absolutePos(towers[3]));
             ElectricSettlement.Result result = settle(helper, near);
