@@ -368,14 +368,13 @@ public final class Pollution {
                 sulfideAt = find(chunk, section, chunk.getSectionYFromSectionIndex(index));
             }
         }
-        int wet = acidRock ? wetAcidRock(level, chunk) : 0;
+        List<BlockPos> seeps = acidRock ? wetAcidRock(level, chunk) : List.of();
+        int wet = seeps.size();
         int solid = counts[0] + counts[1];
         if (solid != (int) Math.round(stored(level, pos).solidWaste())) {
             change(level, pos.x, pos.z, load -> load.withSolidWaste(solid));
         }
-        if (wet > 0) {
-            addWastewater(level, pos.getMiddleBlockPosition(level.getSeaLevel()), PollutionRules.drainage(wet, seconds));
-        }
+        for (BlockPos seep : seeps) addWastewater(level, seep, PollutionRules.drainage(1, seconds));
         if (sulfideAt != null) {
             com.trtr.integration.ReactionWatch.near(level, sulfideAt, EnvironmentSubstances.SULFIDE_WASTE_WEATHERING);
             Atmosphere.release(level, sulfideAt.above(), EnvironmentSubstances.HYDROGEN_SULFIDE,
@@ -401,33 +400,21 @@ public final class Pollution {
         return null;
     }
 
-    /** 每一列最上面那块实心方块：是产酸岩石，而且淋着雨或挨着水，就算一块。 */
-    private static int wetAcidRock(ServerLevel level, LevelChunk chunk) {
-        int wet = 0;
+    /** 每一列最上面那块实心方块：是产酸岩石，而且淋着雨或挨着水，就算一块。返回每块的酸水流到哪里：挨着的水，没有就是石头面上。 */
+    private static List<BlockPos> wetAcidRock(ServerLevel level, LevelChunk chunk) {
+        List<BlockPos> wet = new java.util.ArrayList<>();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 int y = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
                 cursor.set(chunk.getPos().getMinBlockX() + x, y, chunk.getPos().getMinBlockZ() + z);
-                if (chunk.getBlockState(cursor).is(ACID_GENERATING) && isWet(level, cursor)) {
-                    wet++;
-                }
+                if (!chunk.getBlockState(cursor).is(ACID_GENERATING)) continue;
+                BlockPos beside = Waters.beside(level, cursor);
+                if (beside != null && beside.getY() >= y) wet.add(beside);
+                else if (level.isRainingAt(cursor.above())) wet.add(cursor.above().immutable());
             }
         }
         return wet;
-    }
-
-    private static boolean isWet(ServerLevel level, BlockPos pos) {
-        if (level.isRainingAt(pos.above())) {
-            return true;
-        }
-        for (Direction direction : Direction.values()) {
-            if (direction != Direction.DOWN && level.isLoaded(pos.relative(direction))
-                    && level.getFluidState(pos.relative(direction)).is(FluidTags.WATER)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     // ---- 后果
@@ -459,9 +446,13 @@ public final class Pollution {
         return load == Load.CLEAN ? 0 : PollutionRules.soilPhShift(load, irrigated(level, farmland));
     }
 
-    /** pos 处水的 pH。 */
+    /** pos 处水的 pH：舀起来是多少就是多少；地里渗过来的酸水没进到这一格，也看得出来。 */
     public static double waterPh(Level level, BlockPos pos) {
-        return PollutionRules.waterPh(at(level, pos));
+        double around = PollutionRules.waterPh(at(level, pos));
+        if (!(level instanceof ServerLevel server) || !enabled(level)) return around;
+        Solution dipped = Waters.sample(server, pos);
+        double here = dipped.isEmpty() ? 7 : dipped.pH();
+        return Math.abs(here - 7) > Math.abs(around - 7) ? here : around;
     }
 
     /** pos 处裸铁生锈速度的倍数（1 = 平常）。生锈机制接这里。 */

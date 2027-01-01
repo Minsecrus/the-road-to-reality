@@ -9,6 +9,8 @@ import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.fluid.Atmosphere;
+import com.trtr.measure.Measures;
+import com.trtr.measure.Quantity;
 import com.trtr.power.ChainPumpBlockEntity;
 import com.trtr.power.MachineBlock;
 import com.trtr.power.MechanicalBlockEntity;
@@ -51,6 +53,10 @@ public class WaterGameTests {
             if (helper.getLevel().getFluidState(helper.absolutePos(pos)).isSource()) count++;
         }
         return count;
+    }
+
+    private static double read(ServerLevel level, BlockPos pos, Quantity quantity) {
+        return Measures.truth(level, pos, quantity, null);
     }
 
     @SuppressWarnings("unchecked")
@@ -185,7 +191,10 @@ public class WaterGameTests {
 
         data.ledger.put(cells.getFirst().toLong(), Solution.of(0, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SULFURIC_ACID, 50), Heat.AMBIENT_K),
                 0, 5e6, false, now);
+        double warm = read(level, water, Quantity.TEMPERATURE), sour = read(level, water, Quantity.ACIDITY);
+        helper.assertTrue(Math.abs(read(level, water, Quantity.FLOW) - 25) < 0.1, "A gauge in the stream reads the litres left: " + read(level, water, Quantity.FLOW));
         Solution pail = Waters.scoop(level, water, 1000);
+        helper.assertTrue(Math.abs(pail.pH() - sour) < 0.01 && Math.abs(pail.temperatureK() - warm) < 0.01, "River and pail read alike: " + sour + ", " + warm);
         double acid = pail.solutes().amountOf(FluidSubstances.SULFURIC_ACID);
         double expected = 50 / 60.0 / (0.25 * flow) * 1000;
         helper.assertTrue(Math.abs(acid - expected) < 0.05 * expected, "The pail holds the river's acid: " + acid + ", expected " + expected);
@@ -239,6 +248,8 @@ public class WaterGameTests {
         helper.assertTrue(Math.abs(watts[0] - WaterScale.turbineWatts(WaterScale.turbineIntakeMb(5), 5)) < 1 && watts[0] > 30_000, "Flow times fall: " + watts[0]);
         helper.assertTrue(Math.abs(sets[0].flow() + sets[1].flow() - flow) < 1 && watts[1] < 0.5 * watts[0], "The second gets what is left: " + watts[1]);
         for (int i = 0; i < 2; i++) sets[i].settled(new com.trtr.network.PowerSettlement.Result(watts[i], watts[i], watts[i], 0, 1));
+        helper.assertTrue(Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.FLOW) - 805) < 2
+                && Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.PRESSURE) - 49) < 1, "Its own dials say so: litres a second, kilopascals");
         WaterData data = WaterData.get(level);
         long now = level.getGameTime();
         helper.assertTrue(data.ledger.flow(bend.get(0).toLong(), 0, now) > 0.99 * flow && data.ledger.flow(bend.get(3).toLong(), 0, now) < 0.01 * flow
@@ -248,7 +259,7 @@ public class WaterGameTests {
         fill(helper, intakeFrom, tailTo, Blocks.AIR);
 
         BlockPos trough = new BlockPos(1, 4, 1);
-        fill(helper, new BlockPos(0, 4, 0), new BlockPos(4, 4, 2), Blocks.STONE);
+        fill(helper, new BlockPos(0, 3, 0), new BlockPos(4, 4, 2), Blocks.STONE);
         fill(helper, trough, trough.east(2), Blocks.WATER);
         Waters.openSpring(level, helper.absolutePos(trough), 50);
         BlockPos spring = helper.absolutePos(trough);
@@ -259,9 +270,7 @@ public class WaterGameTests {
         }
         Waters.recheck(level);
         Standing.refill(level, data);
-        helper.assertTrue(sources(helper, trough, trough.east(2)) == 2, "Two blocks have come back meanwhile: " + sources(helper, trough, trough.east(2))
-                + data.ponds.values().stream().filter(pond -> pond.anchor.closerThan(spring, 4)).map(pond -> " inflow " + pond.inflow + ", stored "
-                        + pond.stored + ", missing " + pond.missing + ", debt " + pond.debt).toList() + Standing.basin(level, data, spring));
+        helper.assertTrue(sources(helper, trough, trough.east(2)) == 2, "Two blocks have come back meanwhile: " + sources(helper, trough, trough.east(2)));
         Waters.openSpring(level, spring, 0);
         fill(helper, trough, trough.east(2), Blocks.AIR);
         helper.succeed();

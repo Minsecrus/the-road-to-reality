@@ -1,9 +1,12 @@
 package com.trtr.electric;
 
-import java.util.Locale;
+import java.util.Set;
 
 import com.trtr.chem.Solution;
 import com.trtr.compat.api.Climate;
+import com.trtr.knowledge.Senses;
+import com.trtr.measure.Measured;
+import com.trtr.measure.Quantity;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.WaterScale;
 import com.trtr.water.Waters;
@@ -22,12 +25,16 @@ import net.minecraft.world.level.block.state.BlockState;
  * 还要加上这条河从取水口到尾水口一路降下来的那一份，所以把河湾的两头接起来就有落差。
  * 水头越高过的水越多（{@link WaterScale#turbineIntakeMb}）；轴上用多少，闸门就开多少。
  */
-public class TurbineBlockEntity extends MechanicalBlockEntity {
+public class TurbineBlockEntity extends MechanicalBlockEntity implements Measured {
     private double head;
     private double flow;
     private BlockPos intake;
     private BlockPos tail;
     private double output;
+    private boolean frozen;
+    /** 上一秒真正过了多少水、给了轴多少功率：闸门跟着负荷开。 */
+    private double passed;
+    private double delivered;
 
     public TurbineBlockEntity(BlockPos pos, BlockState state) {
         super(ElectricModule.TURBINE_ENTITY.get(), pos, state);
@@ -81,8 +88,10 @@ public class TurbineBlockEntity extends MechanicalBlockEntity {
         output = 0;
         if (!(level instanceof ServerLevel server)) return 0;
         survey(server);
+        frozen = false;
         if (head <= 0 || tail == null) return 0;
         if (Climate.isFreezing(level, intake)) {
+            frozen = true;
             server.sendParticles(ParticleTypes.SNOWFLAKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5,
                     3, 0.4, 0.1, 0.4, 0.01);
             return 0;
@@ -94,9 +103,12 @@ public class TurbineBlockEntity extends MechanicalBlockEntity {
 
     @Override
     protected void work(double ratio) {
+        passed = 0;
+        delivered = 0;
         if (ratio <= 0 || flow <= 0 || !(level instanceof ServerLevel server)) return;
         Solution used = Waters.draw(server, intake, flow * drawn(), worldPosition);
-        flow = 0;
+        passed = used.waterMb();
+        delivered = WaterScale.turbineWatts(passed, head);
         if (used.isEmpty()) return;
         Waters.release(server, tail, used, worldPosition);
         server.sendParticles(ParticleTypes.SPLASH, tail.getX() + 0.5, tail.getY() + 0.5, tail.getZ() + 0.5, 6, 0.3, 0.1, 0.3, 0.05);
@@ -110,12 +122,41 @@ public class TurbineBlockEntity extends MechanicalBlockEntity {
     @Override
     public void useEmpty(Player player) {
         Waters.recheck(level);
-        double watts = supplyWatts();
-        Component line = intake == null ? Component.translatable("message.trtr.turbine_no_penstock")
-                : tail == null ? Component.translatable("message.trtr.turbine_no_tail")
-                : head <= 0 ? Component.translatable("message.trtr.turbine_no_head")
-                : Component.translatable("message.trtr.turbine", String.format(Locale.ROOT, "%.1f", head),
-                        String.format(Locale.ROOT, "%.0f", WaterScale.cubicMetresPerSecond(flow) * 1000), watts(watts));
-        player.displayClientMessage(Component.empty().append(line).append(" · ").append(status()), true);
+        supplyWatts();
+        player.displayClientMessage(Component.empty().append(look()).append(" · ").append(status()), true);
+    }
+
+    /** 先是看得见、听得见的；壳子封着看不到水，所以带着自己的压力表和流量表。表压约十千帕就是一格落差。 */
+    private Component look() {
+        if (intake == null) return Component.translatable("message.trtr.turbine_no_penstock");
+        if (tail == null) return Component.translatable("message.trtr.turbine_no_tail");
+        if (head <= 0) return Component.translatable("message.trtr.turbine_no_head");
+        if (frozen) return Component.translatable("message.trtr.wheel_frozen");
+        double wanted = WaterScale.turbineIntakeMb(head);
+        String gate = flow < 0.9 * wanted ? "starved" : passed <= 0 ? "shut" : passed < 0.6 * wanted ? "part" : "open";
+        return Component.translatable("message.trtr.turbine", Component.translatable("sense.trtr.turbine." + gate),
+                Senses.dial(this, Quantity.PRESSURE, measure(Quantity.PRESSURE, null), 200),
+                Senses.dial(this, Quantity.FLOW, measure(Quantity.FLOW, null), litres(wanted)));
+    }
+
+    private static double litres(double milliBuckets) {
+        return WaterScale.cubicMetresPerSecond(milliBuckets) * 1000;
+    }
+
+    // ---- 测点
+
+    @Override
+    public Set<Quantity> quantities(Direction side) {
+        return Set.of(Quantity.FLOW, Quantity.PRESSURE, Quantity.POWER);
+    }
+
+    @Override
+    public double measure(Quantity quantity, Direction side) {
+        return switch (quantity) {
+            case FLOW -> litres(passed);
+            case PRESSURE -> intake == null ? 0 : WaterScale.WEIGHT * head / 1000;
+            case POWER -> delivered;
+            default -> Double.NaN;
+        };
     }
 }

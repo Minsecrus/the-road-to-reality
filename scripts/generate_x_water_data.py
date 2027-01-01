@@ -13,5 +13,10 @@ lang({
     'message.trtr.turbine_no_penstock': ('正上方没有水柱', 'No column of water above it'),
     'message.trtr.turbine_no_tail': ('用过的水没处去：底下或旁边要放得出水', 'Nowhere for the spent water: open a way out below or beside it'),
     'message.trtr.turbine_no_head': ('两头的水一样高，没有落差', 'The water stands as high on both sides: no head'),
+    # The casing hides the water: what is left is the sound of it and what the tail race looks like.
+    'sense.trtr.turbine.shut': ('闸门关着，尾水静静的', 'The gates are shut, the tail race is still'),
+    'sense.trtr.turbine.part': ('闸门半开，水声平稳', 'Gates half open, a steady rush'),
+    'sense.trtr.turbine.open': ('闸门大开，尾水翻着白沫', 'Gates wide open, the tail race runs white'),
+    'sense.trtr.turbine.starved': ('闸门大开还是呼呼吸气，来水不够', 'Gates wide open and sucking air: the water does not keep up'),
     'message.trtr.water_not_fresh': ('这水又咸又脏，不往里灌', 'Salt or foul: not in a drinking skin'),
 })

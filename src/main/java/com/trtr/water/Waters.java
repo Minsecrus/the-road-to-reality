@@ -251,11 +251,20 @@ public final class Waters {
         return WaterScale.speed(data.rivers.meanMb(body.cell), data.ledger.flow(body.cell, WaterLedger.NOWHERE, level.getGameTime()));
     }
 
-    /** 这一段河此刻的流量，mB/秒；不是河返回 0。 */
+    /** 这一段河此刻的流量，泉和井是每秒涌出多少，mB/秒；没有来水的死水和海是 0。 */
     public static double flow(ServerLevel level, BlockPos pos) {
         WaterData data = WaterData.get(level);
         Body body = Standing.find(level, data, pos);
-        return body == null || body.kind != Kind.RIVER ? 0 : data.ledger.flow(body.cell, WaterLedger.NOWHERE, level.getGameTime());
+        if (body == null || body.kind == Kind.SEA) return 0;
+        return body.kind == Kind.POND ? body.inflow : data.ledger.flow(body.cell, WaterLedger.NOWHERE, level.getGameTime());
+    }
+
+    /** 死水池还剩几成，按抽走以前算，%；活水没有这个数，是 NaN。 */
+    public static double fullness(ServerLevel level, BlockPos pos) {
+        Body body = Standing.find(level, WaterData.get(level), pos);
+        if (body == null || body.kind != Kind.POND) return Double.NaN;
+        double full = (body.sources.size() + body.pond.missing) * WaterScale.BLOCK_MB;
+        return full <= 0 ? 0 : 100 * Math.max(0, body.volumeMb() - body.pond.debt) / full;
     }
 
     /**
