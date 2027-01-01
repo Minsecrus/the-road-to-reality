@@ -33,9 +33,11 @@ public final class Gauges {
         return switch (quantity) {
             // 热电偶（镍铬、铂铑），电阻温度计（铂丝，冷库里用），光学高温计（钨丝隐灭式，电弧炉里用）。
             case TEMPERATURE -> List.of(dial(273, 1873), dial(173, 473), dial(1000, 3800));
-            case PRESSURE -> dials(200, 1000, 4000, 25_000);
+            // 最后一档是微压表：一米深的水只有十千帕。
+            case PRESSURE -> dials(200, 1000, 4000, 25_000, 20);
             case LEVEL, HUMIDITY -> dials(100);
-            case FLOW -> dials(10, 100, 1000, 10_000);
+            // 管子里一秒几十毫升，河里、坝后一秒几吨。
+            case FLOW -> dials(0.1, 1, 10, 100, 1000, 10_000);
             case SPEED -> dials(100, 400, 1500, 6000);
             case TORQUE -> dials(100, 1000, 10_000, 100_000);
             case POWER -> dials(1000, 10_000, 100_000, 1_000_000);

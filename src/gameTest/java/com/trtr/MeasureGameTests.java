@@ -140,6 +140,11 @@ public class MeasureGameTests {
         helper.assertTrue(signal(helper, vat.above(), FluidModule.HYDROMETER_SWITCH.get().defaultBlockState().setValue(SensorBlock.FACING, Direction.DOWN))
                 == Math.round(15 * (vessel.solution().density() - 1)), "And the switch on it");
 
+        // A tube let in at the bottom feels the weight of what stands over it; at the top there is nothing to feel.
+        double head = Measures.truth(helper.getLevel(), where, Quantity.PRESSURE, Direction.DOWN);
+        helper.assertTrue(Math.abs(head - 9.80665 * vessel.solution().density() * truth(helper, vat, Quantity.LEVEL) / 100) < 1e-6
+                && Double.isNaN(Measures.truth(helper.getLevel(), where, Quantity.PRESSURE, Direction.UP)), "Pressure at the foot of the vat: " + head);
+
         // No instrument, no number: the eye and the hand only. With the pyrometer in the bag the number is the pyrometer's.
         BlockPos hearth = new BlockPos(7, 1, 1);
         helper.setBlock(hearth, TRTRBlocks.KILN.get());
