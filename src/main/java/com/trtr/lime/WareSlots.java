@@ -4,6 +4,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
+import com.trtr.process.WareFiring;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -55,9 +56,9 @@ final class WareSlots {
                 int room = Math.min(limit, stack.getMaxStackSize()) - present.getCount();
                 int count = Math.min(room, stack.getCount());
                 if (count <= 0) continue;
+                soak[slot] = WareFiring.diluted(soak[slot], present.getCount(), count);
                 if (fresh) {
                     items.set(slot, stack.split(count));
-                    soak[slot] = 0;
                 } else {
                     present.grow(count);
                     stack.shrink(count);
@@ -90,23 +91,13 @@ final class WareSlots {
 
     /** 一秒：result 给出此刻会变成什么（null 表示不变），连续满 seconds 秒后转变。 */
     void step(Function<ItemStack, ItemStack> result, ToIntFunction<ItemStack> seconds) {
-        step(result, seconds, null);
+        step(result, seconds, (before, after) -> {});
     }
 
     /** 同上；fired 在一格物品转变的那一刻收到（转变前, 转变后）。 */
     void step(Function<ItemStack, ItemStack> result, ToIntFunction<ItemStack> seconds,
             java.util.function.BiConsumer<ItemStack, ItemStack> fired) {
-        for (int slot = 0; slot < items.size(); slot++) {
-            ItemStack stack = items.get(slot);
-            ItemStack next = stack.isEmpty() ? null : result.apply(stack);
-            if (next == null) {
-                soak[slot] = 0;
-            } else if (++soak[slot] >= seconds.applyAsInt(stack)) {
-                if (fired != null) fired.accept(stack, next);
-                items.set(slot, next);
-                soak[slot] = 0;
-            }
-        }
+        WareFiring.soak(items, soak, stack -> stack.isEmpty() ? null : result.apply(stack), seconds, fired);
     }
 
     /** 把每一格换成 change 给出的物品（null 表示不动）；返回动了几格。计时不清零。 */

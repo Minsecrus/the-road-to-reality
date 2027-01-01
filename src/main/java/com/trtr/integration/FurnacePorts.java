@@ -58,7 +58,8 @@ public final class FurnacePorts {
             public ItemStack extractItem(int max, boolean simulate) {
                 for (int slot = 0; slot < com.trtr.block.entity.KilnBlockEntity.SLOTS; slot++) {
                     ItemStack present = kiln.getItem(slot);
-                    if (!present.isEmpty() && kiln.finished(present)) {
+                    // Glowing bricks would crack for a hopper as they do in the hand: it waits for the kiln to cool.
+                    if (!present.isEmpty() && kiln.finished(present) && !kiln.cracksIfTaken(slot)) {
                         return simulate ? present.copyWithCount(Math.min(max, present.getCount())) : kiln.takeOut(slot, max);
                     }
                 }

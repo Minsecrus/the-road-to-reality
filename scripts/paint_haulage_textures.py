@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint the textures of the cableway and the barge.
+"""Paint the textures of the cableway, the barge and the packs.
 
 Run:  python scripts/paint_haulage_textures.py        (before paint_looks_textures.py)
 Writes 16x16 RGBA PNGs under src/main/resources/assets/trtr/textures/ and a preview sheet at
@@ -48,12 +48,38 @@ def barge() -> Image.Image:
                 '..333333333333')
 
 
+# Half-dried grass: still green in the shade, straw where the light falls.
+PLAIT = ramp((222, 206, 122), (190, 176, 86), (150, 146, 64), (108, 112, 46), (70, 76, 34))
+
+
+def grass_weave() -> Image.Image:
+    """Flat plaits over one, under one; each strand two texels wide with a dark gap where it dives. Tiles both ways."""
+    rows = ('11234422', '22345331', '34421123', '53312234')
+    return paint(PLAIT, tuple((row[shift:] + row[:shift]) * 2 for shift in (0, 4, 2, 6) for row in rows))
+
+
+TWIG = ramp((196, 168, 112), (152, 116, 68), (104, 76, 44), L=(146, 186, 78), M=(98, 142, 50), D=(62, 98, 36))
+
+
+def pliant_twig() -> Image.Image:
+    """Two slender shoots spreading from one cut end, in young leaf."""
+    return draw(TWIG, '', '.......LM', '...LM..1MD', '...MD..2', '....D.12.LM', '......1..MD.LM', '..LM..2..D.1MD', '..MDM12...12D', '....D1..112',
+                '.....2.12.MM', '....12.2...LD', '....112', '....12', '...12', '...2')
+
+
+def empty_back_slot() -> Image.Image:
+    """The ghost of a pack in the empty slot, in the grey of the vanilla armour slots."""
+    return paint({'#': (85, 85, 85, 255)}, tuple(line.ljust(16, '.') for line in (
+        '', '.....######', '....#......#', '..############', '..#..........#', '..#..........#', '..############', '...#........#',
+        '...#.#....#.#', '...#.#....#.#', '...#........#', '...#........#', '...#........#', '...##########', '', '')))
+
+
 def items() -> dict[str, Image.Image]:
-    return {'wire_rope': wire_rope(), 'barge': barge()}
+    return {'wire_rope': wire_rope(), 'barge': barge(), 'pliant_twig': pliant_twig(), 'empty_back_slot': empty_back_slot()}
 
 
 def blocks() -> dict[str, Image.Image]:
-    return {'barge_hull': barge_hull()}
+    return {'barge_hull': barge_hull(), 'grass_weave': grass_weave()}
 
 
 def main() -> None:

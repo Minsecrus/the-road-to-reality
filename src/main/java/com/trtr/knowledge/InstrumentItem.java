@@ -14,6 +14,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.component.Compositions;
 import com.trtr.fluid.Atmosphere;
+import com.trtr.haulage.Carried;
 import com.trtr.measure.Gauge;
 import com.trtr.measure.Gauges;
 import com.trtr.measure.Measures;
@@ -26,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -90,23 +92,32 @@ public class InstrumentItem extends Item {
     }
 
     /** 第一次用：出厂时零点差多少，这时才看得出来。 */
-    static double settleZero(ItemStack held, Gauge gauge, net.minecraft.util.RandomSource random) {
+    private static double settleZero(ItemStack held, Gauge gauge, net.minecraft.util.RandomSource random) {
         if (gauge.bias() > 0 && !held.has(KnowledgeModule.INSTRUMENT_ZERO.get())) {
             held.set(KnowledgeModule.INSTRUMENT_ZERO.get(), gauge.bias() * random.nextGaussian());
         }
         return zero(held);
     }
 
-    /** 这个人身上的那一件：先看手里，再翻背包。 */
+    /** 这个人身上的那一件：先看手里，再翻随身的格子。没用过的到这时才定下零点差多少。 */
     static ItemStack carried(Player player, Instrument instrument) {
         for (InteractionHand hand : InteractionHand.values()) {
-            if (InstrumentReach.is(player.getItemInHand(hand), instrument)) return player.getItemInHand(hand);
+            if (InstrumentReach.is(player.getItemInHand(hand), instrument)) return settled(player, instrument, player.getItemInHand(hand));
         }
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
-            if (InstrumentReach.is(stack, instrument)) return stack;
+        net.minecraft.world.Container carried = Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+            ItemStack stack = carried.getItem(slot);
+            if (!InstrumentReach.is(stack, instrument)) continue;
+            settled(player, instrument, stack);
+            carried.setChanged();
+            return stack;
         }
         return ItemStack.EMPTY;
+    }
+
+    private static ItemStack settled(Player player, Instrument instrument, ItemStack held) {
+        if (!player.level().isClientSide() && gaugeOf(instrument) != null) settleZero(held, gauge(instrument, held), player.getRandom());
+        return held;
     }
 
     /** 量的是哪一种量；不对着方块用的返回 null。 */
@@ -202,7 +213,7 @@ public class InstrumentItem extends Item {
                 ItemStack sample = player.getItemInHand(other(context.getHand()));
                 Mixture mixture = Compositions.of(sample);
                 reading = sample.isEmpty() || mixture.isEmpty() ? new Reading(PREFIX + "no_sample", List.of())
-                        : flameTest(mixture, player.getInventory().contains(new ItemStack(KnowledgeModule.BLUE_GLASS.get())));
+                        : flameTest(mixture, Carried.of(player).hasAnyMatching(stack -> stack.is(KnowledgeModule.BLUE_GLASS.get())));
             }
             case BURETTE -> {
                 if (!(level.getBlockEntity(context.getClickedPos()) instanceof com.trtr.fluid.VesselBlockEntity vessel)
@@ -280,10 +291,10 @@ public class InstrumentItem extends Item {
     /** 滴定要指示剂：用掉一张石蕊试纸。 */
     private static boolean takeIndicator(Player player, boolean simulate) {
         if (player.hasInfiniteMaterials()) return true;
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
-            if (stack.is(KnowledgeModule.LITMUS_PAPER.get())) {
-                if (!simulate) stack.shrink(1);
+        Container carried = Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+            if (carried.getItem(slot).is(KnowledgeModule.LITMUS_PAPER.get())) {
+                if (!simulate) carried.removeItem(slot, 1);
                 return true;
             }
         }

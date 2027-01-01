@@ -1,15 +1,22 @@
 package com.trtr.scene;
 
 import com.trtr.crafting.KnappingMenu;
-import com.trtr.haulage.PackContainer;
+import com.trtr.haulage.PackSlot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -22,7 +29,6 @@ public abstract class SceneMenu extends AbstractContainerMenu {
     public static final int ROWS = 27, CARRIED = 36;
 
     protected final Player player;
-    private final int packSize;
     private CompoundTag state = new CompoundTag();
 
     protected SceneMenu(MenuType<?> type, int id, Inventory inventory) {
@@ -30,20 +36,7 @@ public abstract class SceneMenu extends AbstractContainerMenu {
         player = inventory.player;
         for (int slot = 9; slot < 36; slot++) addSlot(new Slot(inventory, slot, 0, 0));
         for (int slot = 0; slot < 9; slot++) addSlot(new Slot(inventory, slot, 0, 0));
-        PackContainer pack = PackContainer.of(player);
-        packSize = pack.getContainerSize();
-        for (int slot = 0; slot < packSize; slot++) {
-            addSlot(new Slot(pack, slot, 0, 0) {
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return pack.canPlaceItem(getContainerSlot(), stack);
-                }
-            });
-        }
-    }
-
-    public int packSize() {
-        return packSize;
+        PackSlot.all(player).forEach(this::addSlot);
     }
 
     // ---- 状态
@@ -84,6 +77,11 @@ public abstract class SceneMenu extends AbstractContainerMenu {
     /** Shift 点格子：把这一摞尽量送进机器，直接从 stack 里扣，返回送了几件。收不下就返回 0，改在随身、快捷栏和背包之间挪。 */
     protected abstract int feed(ServerPlayer player, ItemStack stack);
 
+    /** 这类东西归机器管：机器此刻收不下，Shift 点它也不改在格子之间挪，免得东西跳走。 */
+    protected boolean claims(ItemStack stack) {
+        return false;
+    }
+
     @Override
     public ItemStack quickMoveStack(Player who, int index) {
         Slot slot = slots.get(index);
@@ -92,9 +90,11 @@ public abstract class SceneMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
         if (feed(server, stack) > 0) {
-            slot.set(stack.isEmpty() ? ItemStack.EMPTY : stack);
+            // What the machine gave back may already lie in this slot, if the stack was used up.
+            if (slot.getItem() == stack) slot.set(stack.isEmpty() ? ItemStack.EMPTY : stack); else slot.setChanged();
             return ItemStack.EMPTY; // one helping per click: what is left stays in its slot
         }
+        if (claims(stack)) return ItemStack.EMPTY;
         boolean moved = index < ROWS ? moveItemStackTo(stack, ROWS, CARRIED, false) || moveItemStackTo(stack, CARRIED, slots.size(), false)
                 : index < CARRIED ? moveItemStackTo(stack, 0, ROWS, false) || moveItemStackTo(stack, CARRIED, slots.size(), false)
                         : moveItemStackTo(stack, 0, CARRIED, false);
@@ -108,15 +108,36 @@ public abstract class SceneMenu extends AbstractContainerMenu {
         if (!stack.isEmpty()) KnappingMenu.give(player, stack);
     }
 
-    /** 随身、快捷栏和背包里有没有这样东西。 */
-    public boolean carries(java.util.function.Predicate<ItemStack> wanted) {
-        if (wanted.test(getCarried())) return true;
-        for (Slot slot : slots) if (wanted.test(slot.getItem())) return true;
-        return false;
+    /**
+     * 照世界里的样子用一下：把这一摞临时放到手上，对着机器的这一面右键。规则、事件、配料单记录都是世界里那一套，
+     * 界面里不另写。stack 当场被扣；要用空手就给 EMPTY。没有这种用法的东西什么也不发生，不会被放成方块。
+     */
+    protected static void useInWorld(ServerPlayer player, ItemStack stack, BlockPos pos, Direction face) {
+        Inventory inventory = player.getInventory();
+        ItemStack inHand = inventory.items.get(inventory.selected);
+        inventory.items.set(inventory.selected, stack);
+        try {
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).relative(face, 0.5), face, pos, false);
+            if (CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit).isCanceled()) return;
+            BlockState state = player.serverLevel().getBlockState(pos);
+            if (stack.isEmpty()) state.useWithoutItem(player.serverLevel(), player, hit);
+            else state.useItemOn(stack, player.serverLevel(), player, InteractionHand.MAIN_HAND, hit);
+        } finally {
+            ItemStack left = inventory.items.get(inventory.selected);
+            inventory.items.set(inventory.selected, inHand);
+            if (left != stack) give(player, left); // something handed back landed where the used-up stack had been
+        }
     }
 
-    /** 换了背包，格子就对不上了：关掉重开。 */
-    protected boolean samePack(Player who) {
-        return PackContainer.of(who).getContainerSize() == packSize;
+    /** 随身、快捷栏和背包里有没有这样东西。 */
+    public boolean carries(java.util.function.Predicate<ItemStack> wanted) {
+        return !find(wanted).isEmpty();
+    }
+
+    /** 随身、快捷栏和背包里的第一件，没有返回 EMPTY。 */
+    protected ItemStack find(java.util.function.Predicate<ItemStack> wanted) {
+        if (wanted.test(getCarried())) return getCarried();
+        for (Slot slot : slots) if (wanted.test(slot.getItem())) return slot.getItem();
+        return ItemStack.EMPTY;
     }
 }

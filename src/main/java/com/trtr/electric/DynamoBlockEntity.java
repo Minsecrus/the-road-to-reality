@@ -2,7 +2,7 @@ package com.trtr.electric;
 
 import java.util.ArrayList;
 import java.util.List;
-import com.trtr.network.Carried;
+import com.trtr.network.Unspent;
 import com.trtr.network.ElectricNode;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.ElectricSupply;
@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 它只取电网用得上的那么多轴功率（需求 + 线损 + 蓄电池充电），并且不超过轴上此刻给得出的，
  * 所以一只水轮带不动满负荷的电解车间时不会把整条轴拖停，只是电网按比例降电流。
  *
- * 没人用的电从来没有发出来过：线上用得少，转子就少受力，轴上少取功。一秒里收下没送完的留在转子里（{@link Carried}），下一秒先用。
+ * 没人用的电从来没有发出来过：线上用得少，转子就少受力，轴上少取功。一秒里收下没送完的留在转子里（{@link Unspent}），下一秒先用。
  */
 public class DynamoBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint, com.trtr.measure.Wired {
     /** 轴上的余量留一点，免得刚好压在供需相等的线上。 */
@@ -79,7 +79,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     private final Node node = createNode();
     private final ElectricPort port = new ElectricPort(this, node);
     private ElectricSettlement.Result electric = new ElectricSettlement.Result(0, 0, 0, 0, 0);
-    private final Carried rotor = new Carried();
+    private final Unspent rotor = new Unspent();
     private double shaftWatts;
     private double sending, sent;
     private double wanted;

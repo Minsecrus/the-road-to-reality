@@ -131,7 +131,7 @@ class ElectricSettlementTest {
     /** A machine with a shaft: takes what it lacks for the coming second, and never more than the shaft gives. */
     private static final class Machine implements ElectricNode {
         final double shaft;
-        final Carried rotor = new Carried();
+        final Unspent rotor = new Unspent();
         double wanted, taken, sent;
 
         Machine(double shaft) {

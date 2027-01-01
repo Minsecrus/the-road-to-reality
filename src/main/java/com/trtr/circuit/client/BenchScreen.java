@@ -11,6 +11,7 @@ import com.trtr.circuit.Making;
 import com.trtr.circuit.Part;
 import com.trtr.circuit.Parts;
 import com.trtr.circuit.Trial;
+import com.trtr.haulage.Carried;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
@@ -369,7 +370,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         if (!view.board.parts().isEmpty()) return Component.empty();
         if (!BenchBlockEntity.suits(design, view.board.kind())) return Component.translatable("menu.trtr.bench.too_small");
         if (view.board.kind() == Board.Kind.COPPER_CLAD) return Component.translatable("menu.trtr.bench.traceable");
-        ItemStack missing = minecraft.player.hasInfiniteMaterials() ? ItemStack.EMPTY : BenchBlockEntity.missing(design, minecraft.player.getInventory());
+        ItemStack missing = minecraft.player.hasInfiniteMaterials() ? ItemStack.EMPTY : BenchBlockEntity.missing(design, Carried.of(minecraft.player));
         return missing.isEmpty() ? Component.translatable("menu.trtr.bench.buildable")
                 : Component.translatable("menu.trtr.bench.missing", missing.getHoverName(), Parts.describe(Parts.of(missing)));
     }

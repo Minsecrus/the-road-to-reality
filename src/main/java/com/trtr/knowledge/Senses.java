@@ -53,11 +53,8 @@ public final class Senses {
         Gauge gauge = InstrumentItem.gaugeOf(instrument);
         ItemStack held = viewer == null || gauge == null ? ItemStack.EMPTY : InstrumentItem.carried(viewer, instrument);
         if (held.isEmpty()) return null;
-        // A tooltip is drawn anew every frame: no shaking there, and the zero is settled on the server.
-        boolean client = viewer.level().isClientSide();
-        Gauge own = InstrumentItem.gauge(instrument, held);
-        Gauge.Reading reading = own.read(truth, client ? InstrumentItem.zero(held) : InstrumentItem.settleZero(held, own, viewer.getRandom()),
-                client ? 0 : viewer.getRandom().nextGaussian());
+        Gauge.Reading reading = InstrumentItem.gauge(instrument, held).read(truth, InstrumentItem.zero(held),
+                viewer.level().isClientSide() ? 0 : viewer.getRandom().nextGaussian()); // a tooltip is drawn anew every frame: no shaking there
         return reading.state() == Gauge.State.READS ? reading : null;
     }
 

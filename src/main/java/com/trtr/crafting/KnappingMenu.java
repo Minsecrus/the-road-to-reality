@@ -2,10 +2,12 @@ package com.trtr.crafting;
 
 import com.trtr.TRTRItems;
 import com.trtr.TRTRMenus;
+import com.trtr.haulage.Carried;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -87,10 +89,7 @@ public final class KnappingMenu extends AbstractContainerMenu {
     public boolean undoSpent() { return data.get(3) == 1; }
 
     private boolean hasUndoTool(Player player) {
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            if (undoTool.test(player.getInventory().getItem(i))) return true;
-        }
-        return false;
+        return Carried.of(player).hasAnyMatching(undoTool);
     }
 
     @Override
@@ -98,10 +97,11 @@ public final class KnappingMenu extends AbstractContainerMenu {
         if (player.level().isClientSide() || !stillValid(player)) return false;
         if (button == NEW_FLINT) {
             if (hasMaterial() && mask() == KnappingPattern.FULL) return false;
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                ItemStack source = player.getInventory().getItem(i);
+            Container carried = Carried.of(player);
+            for (int i = 0; i < carried.getContainerSize(); i++) {
+                ItemStack source = carried.getItem(i);
                 if (isFlint(source)) {
-                    material = player.hasInfiniteMaterials() ? source.copyWithCount(1) : source.split(1);
+                    material = player.hasInfiniteMaterials() ? source.copyWithCount(1) : carried.removeItem(i, 1);
                     data.set(0, KnappingPattern.FULL);
                     data.set(1, 1);
                     data.set(3, 0);
@@ -146,10 +146,9 @@ public final class KnappingMenu extends AbstractContainerMenu {
         return true;
     }
 
-    /** 放进随身，装不下就掉在脚边。人死了或者断了线，随身已经掉完、存好了，再放进去就没了：也掉在脚边。 */
+    /** 见 {@link Carried#give}。 */
     public static void give(Player player, ItemStack stack) {
-        boolean here = player.isAlive() && !(player instanceof ServerPlayer server && server.hasDisconnected());
-        if (!here || !player.getInventory().add(stack)) player.drop(stack, false);
+        Carried.give(player, stack);
     }
 
     @Override

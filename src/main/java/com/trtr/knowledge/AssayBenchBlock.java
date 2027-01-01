@@ -4,16 +4,17 @@ import com.trtr.chem.Mixture;
 import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import com.trtr.life.FacingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -32,7 +33,7 @@ public class AssayBenchBlock extends FacingBlock {
         super(properties, Shapes.or(box(0, 0, 0, 16, 11, 16), box(0.5, 11, 8, 15.5, 15, 14))); // the table; balance and bottles
     }
 
-    private static int reagentSlot(Inventory inventory) {
+    private static int reagentSlot(Container inventory) {
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             if (inventory.getItem(slot).is(KnowledgeModule.ASSAY_REAGENT.get())) return slot;
         }
@@ -48,12 +49,13 @@ public class AssayBenchBlock extends FacingBlock {
         if (Descriptor.assayed(sample)) {
             return Result.ALREADY_ASSAYED;
         }
-        int slot = reagentSlot(player.getInventory());
+        Container carried = Carried.of(player);
+        int slot = reagentSlot(carried);
         if (slot < 0) {
             return Result.NO_REAGENT;
         }
         if (!player.hasInfiniteMaterials()) {
-            player.getInventory().getItem(slot).shrink(1);
+            carried.removeItem(slot, 1);
         }
         sample.set(KnowledgeModule.ASSAY.get(), true);
         Composition composition = Composition.of(mixture);

@@ -7,7 +7,7 @@ package com.trtr.network;
  *
  * <p>因此轴上取走的功，不是送上了线，就是变成损耗的热，或者还在这里，三样相加分文不差。
  */
-public final class Carried {
+public final class Unspent {
     /** 手里留着下一秒用量的一成：负荷忽然上来，头一拍不至于整网塌下去。留着的不算损耗。 */
     private static final double SPARE = 1.1;
 

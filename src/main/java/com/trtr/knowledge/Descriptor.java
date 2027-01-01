@@ -6,6 +6,7 @@ import java.util.Set;
 
 import com.trtr.TRTRComponents;
 import com.trtr.component.Composition;
+import com.trtr.haulage.Carried;
 import com.trtr.process.Describing;
 import com.trtr.process.Describing.Phrase;
 import com.trtr.process.InfoLevel;
@@ -13,6 +14,7 @@ import com.trtr.process.Instrument;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -45,8 +47,9 @@ public final class Descriptor {
     /** 这个玩家背包里那架天平的质量（docs/022 三：精度随制造质量）；没有带着（靠化验台的那架）按标准。 */
     public static Describing.Quality balanceQuality(Player player) {
         if (player == null) return Describing.Quality.STANDARD;
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
+        Container carried = Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+            ItemStack stack = carried.getItem(slot);
             if (stack.getItem() instanceof InstrumentItem item && item.instrument() == Instrument.BALANCE) {
                 return InstrumentItem.quality(stack);
             }

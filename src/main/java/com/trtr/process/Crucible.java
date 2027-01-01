@@ -61,6 +61,61 @@ public final class Crucible {
     private final FurnaceModel furnace;
     /** 见 {@link #onceMolten()}。 */
     private double fused;
+    private int heats;
+    private boolean hot;
+
+    /**
+     * docs/017 抗热震：夹砂坩埚受得住 20 次急冷急热。烧过 {@link #HOT_K} 再凉到 {@link #COLD_K} 以下算一次；
+     * 一直不熄火就不磨损。第 20 次凉下来时开裂。
+     */
+    public static final int HEATS = 20;
+    public static final double HOT_K = 1000;
+    public static final double COLD_K = 450;
+
+    /**
+     * 一只坩埚自己的状态，和它坐在哪座炉子里无关：里面的料、余温、化过多少金属、受过几次冷热、这会儿是不是正热着。
+     * 存盘、换炉、以后端着走，都只交接这一份。现在的炉窑模型里坩埚和炉膛同温，所以 {@link #restore} 不动炉温；
+     * 搬到别的炉子里怎么与炉膛换热，由那座炉子拿 temperatureK 去算。
+     */
+    public record State(Mixture contents, double temperatureK, double onceMolten, int heats, boolean hot) {
+        /** 一只新坩埚，放进这个温度的炉子里。 */
+        public static State fresh(double temperatureK) {
+            return new State(Mixture.empty(Heat.AMBIENT_K), temperatureK, 0, 0, temperatureK > HOT_K);
+        }
+    }
+
+    public State state(double temperatureK) {
+        return new State(contents(), temperatureK, onceMolten(), heats, hot);
+    }
+
+    public void restore(State state) {
+        furnace.setContents(state.contents());
+        fused = Math.max(0, state.onceMolten());
+        heats = state.heats();
+        hot = state.hot();
+    }
+
+    /** 裂了兜不住东西。 */
+    public boolean cracked() {
+        return heats >= HEATS;
+    }
+
+    /** 还能受几次冷热。 */
+    public int heatsLeft() {
+        return Math.max(0, HEATS - heats);
+    }
+
+    /** 在这个温度下又过了一秒：记下化开了多少、冷热了几次。正好这一秒裂开时返回 true。 */
+    public boolean second(double temperatureK) {
+        noteMelt(temperatureK);
+        if (temperatureK > HOT_K) {
+            hot = true;
+        } else if (hot && temperatureK < COLD_K) {
+            hot = false;
+            return !cracked() && ++heats >= HEATS;
+        }
+        return false;
+    }
 
     /** 坩埚炉里的坩埚：内容物就是炉子模型的内容物。 */
     public Crucible(FurnaceModel furnace) {
@@ -87,11 +142,6 @@ public final class Crucible {
      */
     public double onceMolten() {
         return Math.min(fused, metal().totalMoles());
-    }
-
-    /** 读存档。 */
-    public void restoreMolten(double mol) {
-        fused = Math.max(0, mol);
     }
 
     /** 化过又凝住：此刻没化开，锅里却留着一整块化开过的金属。 */

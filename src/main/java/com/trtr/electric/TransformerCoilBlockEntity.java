@@ -4,7 +4,7 @@ import com.trtr.component.Composition;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
-import com.trtr.network.Carried;
+import com.trtr.network.Unspent;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.ElectricSupply;
 import com.trtr.process.Conductors;
@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 所以两边是两张网，电压比等于圈数比，功率两边一样。直流的磁场不变，传不过去。
  *
  * <p>哪边是一次侧由哪边有电决定。一次侧像用电器一样取电，二次侧像发电机一样送电；和发电机一样，下一秒照对面这一秒的要数取。
- * 两张网各结算各的，先后差着一拍；已经过了铁芯、对面还没用的那一点记在二次侧（{@link Carried}），下一秒就少取这么多。
+ * 两张网各结算各的，先后差着一拍；已经过了铁芯、对面还没用的那一点记在二次侧（{@link Unspent}），下一秒就少取这么多。
  */
 public class TransformerCoilBlockEntity extends ElectricBlockEntity implements ElectricNetwork.GridAware, Synchronism.Machine {
     /** 一段导线绕几圈。 */
@@ -56,7 +56,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     /** 这一次结算里要了多少，W。 */
     private double drawn;
     private double sending, sent;
-    private final Carried coupled = new Carried();
+    private final Unspent coupled = new Unspent();
     /** 一次侧：这张网还余得出多少给它，W。 */
     private double spared;
 

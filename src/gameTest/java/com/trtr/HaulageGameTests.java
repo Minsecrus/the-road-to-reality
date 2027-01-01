@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.trtr.fluid.WaterPails;
-import com.trtr.haulage.BackBasketItem;
 import com.trtr.haulage.HaulageModule;
 import com.trtr.haulage.OxCart;
 import com.trtr.haulage.SteamLocomotive;
@@ -19,7 +18,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.MinecartChest;
@@ -36,11 +34,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** 运输：背篓、牛车、机车（docs/018“运输的实现状态”）。 */
+/** 运输：牛车、机车（docs/018“运输的实现状态”）。 */
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class HaulageGameTests {
-    /** 牵牛套车、存盘读回、赶车走一段、漏斗卸货、打掉掉货，煤的总数不变；背着的背篓收下背包装不下的。 */
+    /** 牵牛套车、存盘读回、赶车走一段、漏斗卸货、打掉掉货，煤的总数不变。 */
     @GameTest(template = "empty", batch = "haulage_cart", timeoutTicks = 400)
     public static void anOxPullsALoadedCartAndNothingIsLost(GameTestHelper helper) {
         for (int x = 0; x < 9; x++) {
@@ -49,15 +47,6 @@ public class HaulageGameTests {
         ServerPlayer driver = TestPlayers.mock(helper);
         Vec3 start = helper.absoluteVec(new Vec3(1.5, 1, 4.5));
         driver.moveTo(start.x, start.y, start.z, -90, 0);
-
-        driver.setItemSlot(EquipmentSlot.CHEST, new ItemStack(HaulageModule.BACK_BASKET.get()));
-        for (int slot = 0; slot < 36; slot++) driver.getInventory().setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
-        ItemEntity dropped = new ItemEntity(helper.getLevel(), start.x, start.y, start.z, new ItemStack(Items.COAL, 5));
-        dropped.setNoPickUpDelay();
-        dropped.playerTouch(driver);
-        helper.assertTrue(dropped.isRemoved() && BackBasketItem.contents(driver.getItemBySlot(EquipmentSlot.CHEST)).getFirst().getCount() == 5,
-                "a full player's worn basket takes the pickup");
-        driver.getInventory().clearContent();
 
         OxCart made = new OxCart(HaulageModule.OX_CART.get(), helper.getLevel());
         made.moveTo(start.x, start.y, start.z, -90, 0);
