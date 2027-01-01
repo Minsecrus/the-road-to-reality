@@ -115,6 +115,7 @@ public class DressingGameTests {
             helper.setBlock(pos, Blocks.WATER);
             water.add(pos);
         }
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(water.getFirst()), 400_000);
         return water;
     }
 
@@ -183,7 +184,6 @@ public class DressingGameTests {
         return (SluiceBlockEntity) helper.getBlockEntity(head);
     }
 
-    private static final BlockState FLOWING_WATER = Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 2);
 
     @GameTest(template = "empty")
     public static void handPickStampAndSluiceReproduceTheDocumentedRecovery(GameTestHelper helper) {
@@ -239,7 +239,8 @@ public class DressingGameTests {
         BlockPos outlet = head.south(3);
         helper.assertTrue(sluice.length() == 3 && ((SluiceBlockEntity) helper.getBlockEntity(head.south(2))).head() == sluice,
                 "Three troughs in a line are one sluice");
-        helper.setBlock(head.above(), FLOWING_WATER);
+        helper.setBlock(head.above(), Blocks.WATER);
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(head.above()), 400_000);
         use(helper, player, head.south(1), sand.copy());
         helper.assertTrue(player.getMainHandItem().isEmpty() && sluice.input().getCount() == 1, "Feed put on any trough goes to the head");
         sluice.stepSecond();
@@ -293,9 +294,7 @@ public class DressingGameTests {
         for (int i = 0; i < 4; i++) sluice.stepSecond();
         helper.assertTrue(!sluice.hasFlow() && sluice.input().getCount() == 12 && sluice.riffles().isEmpty(), "A dry sluice does nothing");
         helper.setBlock(head.above(), Blocks.WATER);
-        for (int i = 0; i < 4; i++) sluice.stepSecond();
-        helper.assertTrue(!sluice.hasFlow() && sluice.input().getCount() == 12, "Standing water is not flowing water");
-        helper.setBlock(head.above(), FLOWING_WATER);
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(head.above()), 400_000);
         helper.setBlock(head.south(), Blocks.STONE);
         for (int i = 0; i < 4; i++) sluice.stepSecond();
         helper.assertTrue(!sluice.hasFlow() && sluice.input().getCount() == 12, "A blocked foot stops the flow");

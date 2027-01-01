@@ -91,6 +91,7 @@ public class ChemWorksGameTests {
                     .setValue(WheelBlock.AXIS, Direction.Axis.Z));
         }
         for (int i = 0; i < sources; i++) helper.setBlock(WHEEL.above(2).east(i), Blocks.WATER);
+        if (sources > 0) com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(WHEEL.above(2)), 400_000);
         helper.setBlock(new BlockPos(1, 1, 2), PowerModule.WOODEN_SHAFT.get().defaultBlockState()
                 .setValue(ShaftBlock.AXIS, Direction.Axis.Z));
         helper.setBlock(KILN, ChemWorksModule.CEMENT_KILN.get());

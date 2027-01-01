@@ -269,6 +269,7 @@ public class IntegrationGameTests {
         BlockPos tinLode = quietGround(field, 61_000, -53_000);
         BlockPos goldLode = quietGround(field, -58_000, 44_000);
         field.addForced(com.trtr.process.geo.DepositInstance.create(com.trtr.geology.DepositLoader.type("trtr:greisen_tin"), 9, tinLode.getX(), 80, tinLode.getZ()));
+        drains(level, tinLode, tinLode.east(30));
         var random = net.minecraft.util.RandomSource.create(7);
         int tin = 0;
         for (int pan = 0; pan < 2000; pan++) {
@@ -282,6 +283,11 @@ public class IntegrationGameTests {
             if (!sampler.pan(level, new BlockPos(tinLode.getX() + 600, 70, tinLode.getZ()), random).isEmpty()) barren++;
         }
         helper.assertTrue(barren == 0, "No lode upstream, nothing in the pan: " + barren);
+        int uphill = 0;
+        for (int pan = 0; pan < 2000; pan++) {
+            if (!sampler.pan(level, new BlockPos(tinLode.getX() - 30, 70, tinLode.getZ()), random).isEmpty()) uphill++;
+        }
+        helper.assertTrue(uphill < 0.6 * tin, "Above the lode the river carries little of it: " + uphill + " against " + tin);
 
         // Any deposit type that sheds a placer mineral other than tin gives that mineral as a concentrate.
         com.trtr.process.geo.DepositType other = null;
@@ -293,6 +299,7 @@ public class IntegrationGameTests {
         }
         helper.assertTrue(other != null, "Some deposit sheds another heavy mineral");
         field.addForced(com.trtr.process.geo.DepositInstance.create(other, 5, goldLode.getX(), 80, goldLode.getZ()));
+        drains(level, goldLode, goldLode.east(20));
         Substance mineral = com.trtr.process.geo.GeoSubstances.get(other.placerMineral());
         ItemStack heavy = ItemStack.EMPTY;
         for (int pan = 0; pan < 4000 && heavy.isEmpty(); pan++) {
@@ -306,6 +313,7 @@ public class IntegrationGameTests {
         BlockPos chromiteLode = quietGround(field, 57_000, 49_000);
         field.addForced(com.trtr.process.geo.DepositInstance.create(com.trtr.geology.DepositLoader.type("trtr:chromite_pods"), 3,
                 chromiteLode.getX(), 80, chromiteLode.getZ()));
+        drains(level, chromiteLode, chromiteLode.east(20));
         List<ItemStack> grains = new ArrayList<>();
         int pans = 0;
         for (; pans < 60_000 && grains.size() < 5; pans++) {
@@ -322,6 +330,14 @@ public class IntegrationGameTests {
                     "No platinum in tin sand");
         }
         helper.succeed();
+    }
+
+    /** A river from the lode past the place where the pan is dipped. */
+    private static void drains(net.minecraft.server.level.ServerLevel level, BlockPos lode, BlockPos sample) {
+        com.trtr.water.Waters.layRiver(level, net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(lode, sample),
+                new net.minecraft.world.level.ChunkPos(sample),
+                java.util.stream.IntStream.rangeClosed(lode.getX() >> 4, sample.getX() >> 4)
+                        .mapToObj(x -> new net.minecraft.world.level.ChunkPos(x, lode.getZ() >> 4)).toList(), 1e6, 0);
     }
 
     /** 脚本的反应不只进坩埚：陶窑、石灰窑、柴堆的反应表各有登记口，设备的求解真的用上。 */

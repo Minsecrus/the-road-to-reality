@@ -284,10 +284,9 @@ public final class LifeGaps {
             return SHAPE;
         }
 
-        public static boolean inStream(LevelReader level, BlockPos pos) {
+        public static boolean inStream(ServerLevel level, BlockPos pos) {
             for (Direction side : Direction.Plane.HORIZONTAL) {
-                FluidState fluid = level.getFluidState(pos.relative(side));
-                if (fluid.is(FluidTags.WATER) && !fluid.isSource()) return true;
+                if (com.trtr.water.Waters.running(level, pos.relative(side))) return true;
             }
             return false;
         }
@@ -375,6 +374,17 @@ public final class LifeGaps {
             if (!level.isClientSide()) settle(level, pos, state);
         }
 
+        /** 一格渠一天漏掉的水：夯土渠底每天渗十厘米，衬过的三厘米（一格一平方米）。庄稼用掉的由 {@link Soils} 按块地取。 */
+        private double lostPerDayMb() {
+            return loss > 1 ? 100 : 30;
+        }
+
+        /** 平均每 68 秒轮到一次：把这些天漏掉的水从上游的水里扣掉。上游干了，渠也就干了。 */
+        @Override
+        protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            if (state.getValue(REACH) > 0) com.trtr.water.Waters.draw(level, pos, lostPerDayMb() * 68.27 / 1200);
+        }
+
         @Override
         protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
             if (!level.isClientSide()) settle(level, pos, state);
@@ -430,13 +440,13 @@ public final class LifeGaps {
 
     public static final DeferredBlock<ChannelBlock> IRRIGATION_CHANNEL = B.register("irrigation_channel",
             () -> new ChannelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.6F).sound(SoundType.GRAVEL)
-                    .noOcclusion(), 3));
+                    .randomTicks().noOcclusion(), 3));
     public static final DeferredBlock<ChannelBlock> LINED_CHANNEL = B.register("lined_irrigation_channel",
             () -> new ChannelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(SoundType.STONE)
-                    .noOcclusion(), 1));
+                    .randomTicks().noOcclusion(), 1));
 
     public static final DeferredBlock<SluiceGateBlock> SLUICE_GATE = B.register("sluice_gate",
-            () -> new SluiceGateBlock(wood(1.0F).noOcclusion(), 1));
+            () -> new SluiceGateBlock(wood(1.0F).noOcclusion().randomTicks(), 1));
     public static final DeferredBlock<DrainTileBlock> DRAIN_TILE = B.register("drain_tile",
             () -> new DrainTileBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.8F).sound(SoundType.GRAVEL)));
 

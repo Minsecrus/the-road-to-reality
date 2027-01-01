@@ -141,10 +141,15 @@ public final class EnvironmentEvents {
         }
         ItemStack stack = item.getItem();
         if (stack.is(EnvironmentModule.FOULS_WATER) && Pollution.enabled(level)) {
-            Pollution.addWastewater(level, item.blockPosition(), tailingsUnits(stack));
+            Pollution.addSludge(level, item.blockPosition(), solids(stack));
             level.sendParticles(ACID_WATER, item.getX(), item.getY() + 0.3, item.getZ(), 8, 0.3, 0.1, 0.3, 0);
             item.discard();
         }
+    }
+
+    /** 这一叠东西的全部固体。 */
+    public static Mixture solids(ItemStack stack) {
+        return Compositions.of(stack).scaled(stack.getCount());
     }
 
     /** 这一叠尾矿进了水算多少废水当量。 */

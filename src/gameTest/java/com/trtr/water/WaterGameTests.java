@@ -1,0 +1,299 @@
+package com.trtr.water;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.trtr.TRTR;
+import com.trtr.chem.FluidSubstances;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Solution;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.measure.Measures;
+import com.trtr.measure.Quantity;
+import com.trtr.network.PowerSettlement;
+import com.trtr.power.ChainPumpBlockEntity;
+import com.trtr.power.MachineBlock;
+import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.power.PowerModule;
+import com.trtr.power.SourceBlockEntity;
+import com.trtr.power.WheelBlock;
+import com.trtr.process.Drainage;
+import com.trtr.process.WaterScale;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** One ledger for the water of the world (docs/058): pumped, fallen, scooped and fouled, it all adds up. */
+@GameTestHolder(TRTR.MODID)
+@PrefixGameTestTemplate(false)
+public class WaterGameTests {
+    private static void fill(GameTestHelper helper, BlockPos from, BlockPos to, Block block) {
+        for (BlockPos pos : BlockPos.betweenClosed(from, to)) helper.setBlock(pos, block);
+    }
+
+    private static int sources(GameTestHelper helper, BlockPos from, BlockPos to) {
+        int count = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+            if (helper.getLevel().getFluidState(helper.absolutePos(pos)).isSource()) count++;
+        }
+        return count;
+    }
+
+    private static double read(ServerLevel level, BlockPos pos, Quantity quantity) {
+        return Measures.truth(level, pos, quantity, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T place(GameTestHelper helper, BlockPos pos, BlockState state) {
+        helper.setBlock(pos, state);
+        if (helper.getBlockEntity(pos) instanceof MechanicalBlockEntity node) helper.assertTrue(node.ensureJoined(), "Joined at " + pos);
+        return (T) helper.getBlockEntity(pos);
+    }
+
+    /**
+     * A pit of eighteen blocks under a chain pump, and a walled tank beside it. The pump goes on and on: bucket after bucket
+     * comes up, the pit runs dry, and every block of it is in the tank. Then the pump has nothing left to do.
+     */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aPumpEmptiesThePitIntoTheTank(GameTestHelper helper) {
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(8, 3, 4), Blocks.STONE);
+        BlockPos pitFrom = new BlockPos(1, 1, 1), pitTo = new BlockPos(3, 2, 3);
+        fill(helper, pitFrom, pitTo, Blocks.WATER);
+        helper.setBlock(new BlockPos(2, 3, 2), Blocks.AIR); // the shaft
+        BlockPos tankFrom = new BlockPos(3, 4, 1), tankTo = new BlockPos(6, 5, 3);
+        fill(helper, new BlockPos(1, 4, 0), new BlockPos(7, 5, 4), Blocks.STONE);
+        fill(helper, tankFrom.east(), tankTo, Blocks.AIR);
+        helper.setBlock(new BlockPos(3, 5, 2), Blocks.AIR); // the spout, over its own sill
+        BlockPos pumpPos = new BlockPos(2, 5, 2);
+        helper.setBlock(new BlockPos(2, 4, 2), Blocks.AIR);
+        ChainPumpBlockEntity pump = place(helper, pumpPos, PowerModule.CHAIN_PUMP.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
+        helper.assertTrue(pump.head() == 3 && pump.demandWatts() == 200, "Three blocks down to the water: " + pump.head());
+        int before = sources(helper, pitFrom, pitTo);
+        helper.assertTrue(before == 18, "The pit is full");
+        ServerLevel level = helper.getLevel();
+        double lifted = 0;
+        int seconds = 0;
+        while (pump.intake() != null && seconds++ < 400) {
+            // Somebody at the crank, at full speed: what the shaft does is tested elsewhere.
+            lifted += ChainPumpBlockEntity.lift(level, helper.absolutePos(pumpPos), pump.intake(), helper.absolutePos(pumpPos.east()), 100);
+            if (seconds == 30) helper.assertTrue(sources(helper, pitFrom, pitTo) == 15 && sources(helper, tankFrom, tankTo) == 3, "Three buckets in half a minute, and no stop: "
+                    + sources(helper, pitFrom, pitTo) + " left, " + sources(helper, tankFrom, tankTo) + " up, " + lifted + " mB");
+            if (sources(helper, pitFrom, pitTo) == 0) break;
+        }
+        helper.assertTrue(seconds == 180 && Math.abs(lifted - 18_000) < 1, "Eighteen blocks take three minutes: " + seconds + " s, " + lifted + " mB");
+        helper.assertTrue(sources(helper, pitFrom, pitTo) == 0 && sources(helper, tankFrom, tankTo) == 18, "Every block of the pit stands in the tank: "
+                + sources(helper, tankFrom, tankTo));
+        helper.runAfterDelay(40, () -> {
+            // Vanilla would have bred new sources in the corners by now.
+            helper.assertTrue(sources(helper, pitFrom, pitTo) == 0 && sources(helper, tankFrom, tankTo) == 18, "and it stays that way");
+            Waters.recheck(level);
+            helper.assertTrue(pump.demandWatts() == 0, "A dry pit asks for no power");
+            fill(helper, tankFrom, tankTo, Blocks.AIR);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A wheel under a trough of eight, a chain pump on its own shaft lifting the tail water back up. It runs down: the trough
+     * empties into the race below, the pump cannot keep up, and no water is made or lost on the way.
+     */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aWheelCannotPumpItsOwnWaterBack(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos foot = new BlockPos(1, 2, 1);
+        // The race below: a walled pit that catches the tail water. The trough above, walled too.
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(5, 1, 2), Blocks.STONE);
+        fill(helper, new BlockPos(1, 1, 1), new BlockPos(4, 1, 1), Blocks.AIR);
+        fill(helper, new BlockPos(0, 6, 0), new BlockPos(5, 6, 2), Blocks.STONE);
+        fill(helper, new BlockPos(2, 5, 1), new BlockPos(4, 5, 1), Blocks.STONE);
+        for (int i = 0; i < 4; i++) place(helper, foot.above(i), PowerModule.OVERSHOT_WHEEL.get().defaultBlockState().setValue(WheelBlock.AXIS, Direction.Axis.Z));
+        BlockPos troughFrom = new BlockPos(1, 6, 1), troughTo = new BlockPos(4, 6, 1);
+        fill(helper, troughFrom, troughTo, Blocks.WATER);
+        Waters.recheck(level);
+        SourceBlockEntity wheel = (SourceBlockEntity) helper.getBlockEntity(foot);
+        helper.assertTrue(Math.abs(wheel.supplyWatts() - 400) < 1, "Full while the water lasts: " + wheel.supplyWatts());
+        helper.assertTrue(sources(helper, troughFrom, troughTo) == 4, "Looking at the water does not use it");
+        double joules = 0;
+        int seconds = 0;
+        for (; seconds < 60; seconds++) {
+            double supply = wheel.supplyWatts();
+            if (supply <= 0) break;
+            // Everything it can give is taken: the fastest way to spend a trough.
+            for (int i = 0; i < 4; i++) ((SourceBlockEntity) helper.getBlockEntity(foot.above(i))).supplyWatts();
+            for (int i = 0; i < 4; i++) ((SourceBlockEntity) helper.getBlockEntity(foot.above(i))).settled(PowerSettlement.Result.turning(1, supply));
+            joules += 4 * supply;
+        }
+        double potential = WaterScale.watts(4000, 4);
+        helper.assertTrue(seconds <= 3, "Four blocks of still water last a second or two: " + seconds);
+        helper.assertTrue(joules <= potential && joules > 0.8 * potential, "It gives what the water was worth, less the wheel's own loss: " + joules + " of " + potential);
+        helper.assertTrue(sources(helper, troughFrom, troughTo) == 0 && sources(helper, new BlockPos(1, 1, 1), new BlockPos(4, 1, 1)) == 4,
+                "All of it lies in the race below now");
+        helper.assertTrue(joules < 4000 / 100.0 * com.trtr.process.MechanicalPower.pump(5), "Lifting it back costs more than it gave");
+        fill(helper, new BlockPos(1, 1, 1), new BlockPos(4, 1, 1), Blocks.STONE);
+        helper.succeed();
+    }
+
+    /**
+     * A small river with its upper reaches far away in chunks nobody has loaded. What is tipped in and taken out up there
+     * is felt here; the pail comes up with the same water the river carries; and it is all still so after a save.
+     */
+    @GameTest(template = "empty", batch = "water_river")
+    public static void aRiverRemembersWhatHappensUpstream(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos from = new BlockPos(1, 1, 1), to = new BlockPos(6, 2, 2);
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(7, 2, 3), Blocks.STONE);
+        fill(helper, from, to, Blocks.WATER);
+        BoundingBox box = BoundingBox.fromCorners(helper.absolutePos(from), helper.absolutePos(to));
+        ChunkPos here = new ChunkPos(helper.absolutePos(from));
+        List<ChunkPos> cells = new ArrayList<>();
+        for (int i = 6; i >= 0; i--) cells.add(new ChunkPos(here.x + 400 + i, here.z + 400));
+        cells.add(here);
+        double flow = WaterScale.mbPerSecond(0.1); // a brook: a hundred litres a second
+        Waters.layRiver(level, box, here, cells, flow, 0.5);
+        BlockPos water = helper.absolutePos(from.above());
+        BlockPos far = cells.getFirst().getWorldPosition();
+        helper.assertTrue(level.getChunkSource().getChunkNow(cells.getFirst().x, cells.getFirst().z) == null, "The headwaters are not loaded");
+        WaterData data = WaterData.get(level);
+        long now = level.getGameTime();
+
+        helper.assertTrue(Waters.running(level, water) && Math.abs(Waters.flow(level, water) - flow) < 1, "It runs with its natural flow");
+        helper.assertTrue(Waters.fresh(level, water), "and clean");
+        data.ledger.use(1, cells.getFirst().toLong(), 0.75 * flow, now);
+        helper.assertTrue(Math.abs(Waters.flow(level, water) - 0.25 * flow) < 1, "Three quarters led away upstream are missing here");
+        double first = Waters.reserve(level, water, flow, water), second = Waters.reserve(level, water, flow, water.east());
+        helper.assertTrue(Math.abs(first - 0.25 * flow) < 1 && second < 1, "One user takes the rest, the next gets nothing: " + first + ", " + second);
+        data.ledger.use(water.asLong(), here.toLong(), 0, now);
+
+        data.ledger.put(cells.getFirst().toLong(), Solution.of(0, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SULFURIC_ACID, 50), Heat.AMBIENT_K),
+                0, 5e6, false, now);
+        double warm = read(level, water, Quantity.TEMPERATURE), sour = read(level, water, Quantity.ACIDITY);
+        helper.assertTrue(Math.abs(read(level, water, Quantity.FLOW) - 25) < 0.1, "A gauge in the stream reads the litres left: " + read(level, water, Quantity.FLOW));
+        Solution pail = Waters.scoop(level, water, 1000);
+        helper.assertTrue(Math.abs(pail.pH() - sour) < 0.01 && Math.abs(pail.temperatureK() - warm) < 0.01, "River and pail read alike: " + sour + ", " + warm);
+        double acid = pail.solutes().amountOf(FluidSubstances.SULFURIC_ACID);
+        double expected = 50 / 60.0 / (0.25 * flow) * 1000;
+        helper.assertTrue(Math.abs(acid - expected) < 0.05 * expected, "The pail holds the river's acid: " + acid + ", expected " + expected);
+        helper.assertTrue(pail.temperatureK() > Atmosphere.waterK(level, water) + 2, "and its warmth: " + pail.temperatureK());
+        helper.assertTrue(!Waters.fresh(level, water) && com.trtr.environment.Pollution.fishFactor(level, water) < 1, "Nobody drinks that, and fish die");
+
+        CompoundTag saved = data.save(new CompoundTag(), level.registryAccess());
+        WaterData read = WaterData.load(level, saved);
+        read.rivers.lay(box, here.toLong(), cells.stream().map(ChunkPos::toLong).toList(), flow, 0.5);
+        Waters.grow(read);
+        helper.assertTrue(Math.abs(read.ledger.flow(here.toLong(), 7, now) - data.ledger.flow(here.toLong(), 7, now)) < 1e-6
+                && Math.abs(read.ledger.read(here.toLong(), now).dissolved().totalMoles() - data.ledger.read(here.toLong(), now).dissolved().totalMoles()) < 1e-6,
+                "Read back, the river knows the same");
+        helper.assertTrue(read.ledger.read(here.toLong(), now + 24_000).dissolved().totalMoles() < 1e-6, "A day later it has all gone by");
+
+        data.ledger.use(1, cells.getFirst().toLong(), 0, now);
+        for (ChunkPos cell : cells) Waters.clear(level, cell);
+        Waters.unlayRiver(level, box);
+        fill(helper, from, to, Blocks.STONE);
+        helper.succeed();
+    }
+
+    /**
+     * The neck of a river bend: both ends lie at the same height to the eye, but the river falls five blocks on its way round.
+     * A turbine across the neck gives flow times fall, a second one only what the first leaves, and the bend between runs low.
+     * And a small spring fills its trough again while nobody is there.
+     */
+    @GameTest(template = "empty", batch = "water_bend")
+    public static void aTurbineAcrossARiverBend(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(6, 3, 6), Blocks.STONE);
+        ChunkPos origin = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
+        List<ChunkPos> bend = new ArrayList<>();
+        for (int i = 0; i <= 8; i++) bend.add(new ChunkPos(origin.x - 300 + i, origin.z - 300));
+        double flow = WaterScale.mbPerSecond(1);
+        BlockPos[] turbines = {new BlockPos(2, 1, 2), new BlockPos(2, 1, 4)};
+        BlockPos intakeFrom = new BlockPos(2, 2, 1), intakeTo = new BlockPos(2, 3, 5), tailFrom = new BlockPos(3, 1, 1), tailTo = new BlockPos(4, 3, 5);
+        fill(helper, intakeFrom, intakeTo, Blocks.WATER);
+        fill(helper, tailFrom, tailTo, Blocks.WATER);
+        BoundingBox above = BoundingBox.fromCorners(helper.absolutePos(intakeFrom), helper.absolutePos(intakeTo));
+        BoundingBox below = BoundingBox.fromCorners(helper.absolutePos(tailFrom), helper.absolutePos(tailTo));
+        Waters.layRiver(level, above, bend.get(1), bend, flow, 1);
+        Waters.layRiver(level, below, bend.get(6), bend, flow, 1);
+        double[] watts = new double[2];
+        com.trtr.electric.TurbineBlockEntity[] sets = new com.trtr.electric.TurbineBlockEntity[2];
+        for (int i = 0; i < 2; i++) {
+            sets[i] = place(helper, turbines[i], com.trtr.electric.ElectricModule.WATER_TURBINE.get().defaultBlockState());
+            watts[i] = sets[i].supplyWatts();
+        }
+        helper.assertTrue(Math.abs(sets[0].head() - 5) < 1e-3, "Five cells of river, a block each: " + sets[0].head());
+        helper.assertTrue(Math.abs(watts[0] - WaterScale.turbineWatts(WaterScale.turbineIntakeMb(5), 5)) < 1 && watts[0] > 30_000, "Flow times fall: " + watts[0]);
+        helper.assertTrue(Math.abs(sets[0].flow() + sets[1].flow() - flow) < 1 && watts[1] < 0.5 * watts[0], "The second gets what is left: " + watts[1]);
+        for (int i = 0; i < 2; i++) sets[i].settled(PowerSettlement.Result.turning(1, watts[i]));
+        helper.assertTrue(Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.FLOW) - 805) < 2
+                && Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.PRESSURE) - 49) < 1, "Its own dials say so: litres a second, kilopascals");
+        WaterData data = WaterData.get(level);
+        long now = level.getGameTime();
+        helper.assertTrue(data.ledger.flow(bend.get(0).toLong(), 0, now) > 0.99 * flow && data.ledger.flow(bend.get(3).toLong(), 0, now) < 0.01 * flow
+                && data.ledger.flow(bend.get(8).toLong(), 0, now) > 0.99 * flow, "Round the bend the river is dry, below it whole again");
+        Waters.unlayRiver(level, above);
+        Waters.unlayRiver(level, below);
+        fill(helper, intakeFrom, tailTo, Blocks.AIR);
+
+        BlockPos trough = new BlockPos(1, 4, 1);
+        fill(helper, new BlockPos(0, 3, 0), new BlockPos(4, 4, 2), Blocks.STONE);
+        fill(helper, trough, trough.east(2), Blocks.WATER);
+        Waters.openSpring(level, helper.absolutePos(trough), 50);
+        BlockPos spring = helper.absolutePos(trough);
+        helper.assertTrue(Math.abs(Waters.draw(level, spring, 10_000).waterMb() - 3500) < 1e-6 && sources(helper, trough, trough.east(2)) == 0,
+                "Three blocks and what ten seconds of the spring had brought");
+        for (WaterData.Pond pond : data.ponds.values()) {
+            if (pond.anchor.closerThan(spring, 4)) pond.at -= 20 * 41; // away for forty seconds
+        }
+        Waters.recheck(level);
+        Standing.refill(level, data);
+        helper.assertTrue(sources(helper, trough, trough.east(2)) == 2, "Two blocks have come back meanwhile: " + sources(helper, trough, trough.east(2)));
+        Waters.openSpring(level, spring, 0);
+        fill(helper, trough, trough.east(2), Blocks.AIR);
+        helper.succeed();
+    }
+
+    /** On the real overworld generator, no chunk loaded: every river finds the sea, and the big ones carry what their width promises. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void realRiversRunToTheSea(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var biomes = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                .getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 20241229L);
+        int size = 96;
+        Drainage.Map map = Drainage.survey(new BiomeTerrain(biomes, state.sampler(), settings.value().seaLevel()), -48, -48, size, 48, 192);
+        int rivers = 0;
+        double most = 0;
+        for (int z = -48; z < 48; z++) {
+            for (int x = -48; x < 48; x++) {
+                if (map.ground(x, z) != Drainage.Ground.RIVER) continue;
+                rivers++;
+                most = Math.max(most, WaterScale.cubicMetresPerSecond(map.flowMb(x, z)));
+                int atX = x, atZ = z, steps = 0;
+                while (map.covers(atX, atZ) && map.ground(atX, atZ) != Drainage.Ground.SEA) {
+                    int way = map.direction(atX, atZ);
+                    helper.assertTrue(way >= 0 && steps++ < size * size, "A river goes nowhere at " + x + ", " + z);
+                    atX += Drainage.dx(way);
+                    atZ += Drainage.dz(way);
+                }
+            }
+        }
+        helper.assertTrue(rivers > 100 && most > 1 && most < 200, "Rivers of a believable size: " + rivers + " cells, up to " + most + " m3/s");
+        helper.succeed();
+    }
+}

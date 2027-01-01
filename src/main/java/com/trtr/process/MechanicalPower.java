@@ -8,13 +8,7 @@ public final class MechanicalPower {
     // —— 动力源（W）——
     public static final double CRANK_WATTS = 75;
     public static final double WHIM_WATTS = 400;
-    public static final double UNDERSHOT_WATTS = 400;
-    public static final double OVERSHOT_WATTS_PER_HEAD = 400;
-    /** 上击水轮最多利用 4 格落差，即 1600 W。 */
-    public static final int OVERSHOT_MAX_HEAD = 4;
-    /** 流量 = 引水槽上游 16 格内的水源方块数，封顶 8。 */
-    public static final int FLOW_CAP = 8;
-    public static final int FLOW_SEARCH = 16;
+    // 水轮的出力 = 流量 × 落差，见 WaterScale。
     public static final double WINDMILL_MAX_WATTS = 1200;
 
     // —— 负载（W）与产能 ——
@@ -77,18 +71,6 @@ public final class MechanicalPower {
         public double wind() {
             return wind;
         }
-    }
-
-    /** 下击水轮：轮底浸在流水里就是 400 W；封冻为零。 */
-    public static double undershot(boolean inFlowingWater, boolean frozen) {
-        return inFlowingWater && !frozen ? UNDERSHOT_WATTS : 0;
-    }
-
-    /** 上击水轮：每格落差 400 W，最多 4 格；再乘 流量 ÷ 8；封冻为零。 */
-    public static double overshot(int headBlocks, int flow, boolean frozen) {
-        if (frozen || headBlocks <= 0 || flow <= 0) return 0;
-        int head = Math.min(headBlocks, OVERSHOT_MAX_HEAD);
-        return OVERSHOT_WATTS_PER_HEAD * head * Math.min(flow, FLOW_CAP) / FLOW_CAP;
     }
 
     /** 高度系数：海平面（Y 63）0.4，高 64 格到顶；低处不低于 0.2（风车停转靠"不开阔"，不靠海拔）。 */
