@@ -373,9 +373,9 @@ public final class ChemWorksModule {
         com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("chemworks/bleaching_powder",
                 "trtr:bleaching_powder", 9, java.util.Map.of("trtr:slaked_lime", 1.0, "trtr:salt", 4.0), 2,
                 java.util.Map.of("minecraft:charcoal", 1.0), 7));
-        com.trtr.settler.TraderGoods.register("trtr:platinum_net", 7, 1, 3.0);
-        com.trtr.settler.TraderGoods.register("trtr:vanadium_catalyst", 7, 2, 2.0);
-        com.trtr.settler.TraderGoods.register("trtr:saltpeter", 4, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
+        com.trtr.settler.TraderGoods.register("trtr:platinum_net", 7, 1);
+        com.trtr.settler.TraderGoods.register("trtr:vanadium_catalyst", 7, 2);
+        com.trtr.settler.TraderGoods.register("trtr:saltpeter", 0, 16);
     }
 
     private ChemWorksModule() {}

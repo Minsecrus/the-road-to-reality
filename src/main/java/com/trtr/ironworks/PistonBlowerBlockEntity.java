@@ -81,6 +81,12 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements co
         return side != getBlockState().getValue(MachineBlock.FACING) && super.connects(side, other);
     }
 
+    /** 鼓风活塞每分钟打二三十个来回，先是水轮带，后来才是蒸汽机。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         BlastFurnaceBlockEntity furnace = furnace();

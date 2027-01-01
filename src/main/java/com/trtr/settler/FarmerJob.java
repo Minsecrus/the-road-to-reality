@@ -2,7 +2,6 @@ package com.trtr.settler;
 
 import java.util.function.Predicate;
 
-import com.trtr.TRTRItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockItem;
@@ -23,7 +22,7 @@ public final class FarmerJob extends Profession {
             stack -> stack.getItem() instanceof BlockItem item && item.getBlock() instanceof CropBlock;
 
     FarmerJob() {
-        super("farmer", 1);
+        super("farmer");
     }
 
     @Override
@@ -45,11 +44,11 @@ public final class FarmerJob extends Profession {
         BlockPos ripe = Work.nearest(level, station, radius, 0, worker.blockPosition(),
                 (pos, state) -> state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state));
         if (ripe != null) {
-            return new Task(ripe, 10, () -> reap(worker, level, ripe));
+            return new Task(ripe, 10, () -> Work.harvest(worker, level, ripe));
         }
         // 施肥（docs/021 职业表"用仓库里的肥料"；docs/020 土壤）：哪块耕地的氮磷钾有一项低于一半，就施一份补得上那一项的肥；
         // 缺氮的地撒骨粉没有用，仓库里只有骨粉就放着。
-        // 肥料是生活模块登记的那些（Soils.fertilizerOf），施法也是同一个入口（Soils.fertilize）。
+        // 肥料是生活模块登记的那些（Soils.isFertilizer），施法也是同一个入口（Soils.fertilize），一把撒开九块地。
         BlockPos poor = Work.nearest(level, station, radius, 1, worker.blockPosition(), (pos, state) -> state.is(Blocks.FARMLAND)
                 && hungry(level, pos) && available(worker, level, new Need(fertilizerFor(level, pos), 1)));
         if (poor != null) {
@@ -57,8 +56,7 @@ public final class FarmerJob extends Profession {
             if (worker.carried(wanted) > 0) {
                 return new Task(poor, 10, () -> {
                     ItemStack dose = worker.takeCarried(wanted);
-                    var kind = com.trtr.life.Soils.fertilizerOf(dose);
-                    if (kind != null) com.trtr.life.Soils.fertilize(level, poor, kind);
+                    if (!dose.isEmpty()) com.trtr.life.Soils.fertilize(level, poor, dose);
                 });
             }
             Task fertilizer = fetch(worker, level, wanted, 8);
@@ -81,24 +79,25 @@ public final class FarmerJob extends Profession {
     }
 
     /** 仓库里的肥料：粪肥、草木灰、河泥、骨粉……石灰和石膏是改良酸碱的，他不乱撒。 */
-    private static final Predicate<ItemStack> FERTILIZER = stack -> com.trtr.life.Soils.fertilizerOf(stack) != null
+    private static final Predicate<ItemStack> FERTILIZER = stack -> com.trtr.life.Soils.isFertilizer(stack)
             && !stack.is(com.trtr.life.LifeModule.AGRICULTURAL_LIME.get()) && !stack.is(com.trtr.life.LifeModule.GYPSUM_POWDER.get());
     /** 补得上这块地缺的养分的肥料。 */
     private static Predicate<ItemStack> fertilizerFor(ServerLevel level, BlockPos farmland) {
         var soil = com.trtr.life.Soils.get(level, farmland);
         return FERTILIZER.and(stack -> {
-            var kind = com.trtr.life.Soils.fertilizerOf(stack);
-            return soil.n() < HUNGRY_SOIL && kind.n > 0 || soil.p() < HUNGRY_SOIL && kind.p > 0 || soil.k() < HUNGRY_SOIL && kind.k > 0;
+            var food = com.trtr.life.PlantFood.of(stack);
+            return soil.fullN() < HUNGRY_SOIL && food.n() > 0 || soil.fullP() < HUNGRY_SOIL && food.p() > 0
+                    || soil.fullK() < HUNGRY_SOIL && food.k() > 0;
         });
     }
 
-    /** 肥力低到要施肥的线：满分 100 的一半。 */
-    public static final double HUNGRY_SOIL = 50;
+    /** 肥力低到要施肥的线：存得下的一半，麦子再往下就减产。 */
+    public static final double HUNGRY_SOIL = 0.5;
 
     private static boolean hungry(ServerLevel level, BlockPos farmland) {
         if (!com.trtr.life.Soils.hasRecord(level, farmland)) return false; // never cropped: still as the land made it
         var soil = com.trtr.life.Soils.get(level, farmland);
-        return Math.min(soil.n(), Math.min(soil.p(), soil.k())) < HUNGRY_SOIL;
+        return Math.min(soil.fullN(), Math.min(soil.fullP(), soil.fullK())) < HUNGRY_SOIL;
     }
 
     private static boolean tillable(BlockState soil) {
@@ -117,20 +116,12 @@ public final class FarmerJob extends Profession {
         CropBlock crop = cropOf(seed);
         if (crop != null) {
             level.setBlock(pos, crop.defaultBlockState(), 3);
+            com.trtr.life.SoilEvents.sown(level, pos);
         }
     }
 
     @Nullable
     private static CropBlock cropOf(ItemStack seed) {
         return seed.getItem() instanceof BlockItem item && item.getBlock() instanceof CropBlock crop ? crop : null;
-    }
-
-    private static void reap(SettlerEntity worker, ServerLevel level, BlockPos pos) {
-        boolean wheat = level.getBlockState(pos).is(Blocks.WHEAT);
-        Work.harvest(worker, level, pos);
-        if (wheat) {
-            // Straw: the same two fibres a player gets from ripe wheat.
-            worker.carry(new ItemStack(TRTRItems.PLANT_FIBER.get(), 2));
-        }
     }
 }

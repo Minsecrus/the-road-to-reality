@@ -52,6 +52,15 @@ public final class Mixture {
         return out;
     }
 
+    /** 取走一份以后剩下的。取走的比有的多时，那一样归零。 */
+    public Mixture minus(Mixture part) {
+        Mixture out = this;
+        for (Map.Entry<Substance, Double> e : part.moles.entrySet()) {
+            out = out.plus(e.getKey(), -Math.min(e.getValue(), out.amountOf(e.getKey())));
+        }
+        return out;
+    }
+
     /** 整份料升高 1 K 要多少焦耳。 */
     public double heatCapacity() {
         return moles.entrySet().stream().mapToDouble(e -> e.getKey().heatCapacity(temperatureK) * e.getValue()).sum();
@@ -161,10 +170,22 @@ public final class Mixture {
                 .sum();
     }
 
-    /** 纯度：目标物质摩尔占比（ADR-006）。 */
+    /** 纯度：这种物质占总重量的比例（ADR-006）。成色、品位、百分数一律按重量，天平称的就是重量。 */
     public double purityOf(Substance substance) {
-        double total = totalMoles();
-        return total == 0 ? 0 : amountOf(substance) / total;
+        double total = totalMass();
+        return total <= 0 ? 0 : amountOf(substance) * substance.molarMass() / total;
+    }
+
+    /** 某元素占总重量的百分数，化合物里的也算。冶金上说的“锡一成”“钨 18%”都是重量，不是原子数。 */
+    public double weightPercent(Element element) {
+        double total = totalMass();
+        if (total <= 0) return 0;
+        double wanted = 0;
+        for (Map.Entry<Substance, Double> e : moles.entrySet()) {
+            Integer atoms = e.getKey().formula().atoms().get(element);
+            if (atoms != null) wanted += atoms * e.getValue();
+        }
+        return 100 * wanted * element.atomicMass() / total;
     }
 
     public double temperatureK() {

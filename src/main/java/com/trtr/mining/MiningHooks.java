@@ -2,7 +2,7 @@ package com.trtr.mining;
 
 import com.trtr.TRTR;
 import com.trtr.TRTRItems;
-import com.trtr.chem.MaterialProperties;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.component.Compositions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -34,7 +34,7 @@ public final class MiningHooks {
             float material = RockHardness.speedFactor(event.getEntity().getMainHandItem());
             ItemStack tool = event.getEntity().getMainHandItem();
             if (TRTRItems.isCopperTool(tool)) {
-                material *= MaterialProperties.copperSpeedFactor(Compositions.of(tool), Compositions.workHardening(tool));
+                material *= (float) (CopperAlloy.speed(Compositions.of(tool), Compositions.workHardening(tool)) / CopperAlloy.COPPER_BASE_SPEED);
             }
             event.setNewSpeed(event.getNewSpeed() * HardnessModel.efficiency(diff) * material);
         });

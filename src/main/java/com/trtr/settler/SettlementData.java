@@ -35,6 +35,8 @@ public final class SettlementData extends SavedData {
     /** 设备 → 正在录它的那张配料单；设备 → 正在照单干它的工人。由 {@link ChargeSheets} 读写。 */
     final Map<BlockPos, ChargeSheets.Recording> recordings = new HashMap<>();
     final Map<BlockPos, ChargeSheets.Replay> replays = new HashMap<>();
+    /** 世界里的邻镇，不归哪个聚落。 */
+    private final List<Town> towns = new ArrayList<>();
     private int nextId = 1;
 
     public static SettlementData get(ServerLevel level) {
@@ -43,6 +45,22 @@ public final class SettlementData extends SavedData {
 
     public List<Settlement> all() {
         return Collections.unmodifiableList(settlements);
+    }
+
+    public List<Town> towns() {
+        return Collections.unmodifiableList(towns);
+    }
+
+    /** 在 pos 添一座邻镇，goods 是它的出产，主业在前。 */
+    public Town addTown(BlockPos pos, List<String> goods) {
+        Town town = new Town(towns.stream().mapToInt(Town::id).max().orElse(0) + 1, pos, goods);
+        towns.add(town);
+        setDirty();
+        return town;
+    }
+
+    public void removeTown(Town town) {
+        if (towns.remove(town)) setDirty();
     }
 
     /** 以某个篝火为中心建立聚落。 */
@@ -133,9 +151,10 @@ public final class SettlementData extends SavedData {
 
     public static SettlementData load(CompoundTag tag, HolderLookup.Provider registries) {
         SettlementData data = new SettlementData();
+        for (Tag town : tag.getList("towns", Tag.TAG_COMPOUND)) data.towns.add(Town.load((CompoundTag) town, registries));
         ListTag list = tag.getList("settlements", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            Settlement settlement = Settlement.load(list.getCompound(i), registries);
+            Settlement settlement = Settlement.load(list.getCompound(i), registries, data.towns);
             settlement.onDirty(data::setDirty);
             data.settlements.add(settlement);
             data.nextId = Math.max(data.nextId, settlement.id() + 1);
@@ -161,6 +180,9 @@ public final class SettlementData extends SavedData {
         ListTag list = new ListTag();
         settlements.forEach(settlement -> list.add(settlement.save(registries)));
         tag.put("settlements", list);
+        ListTag places = new ListTag();
+        towns.forEach(town -> places.add(town.save(registries)));
+        tag.put("towns", places);
         CompoundTag players = new CompoundTag();
         mastered.forEach((player, done) -> {
             ListTag entries = new ListTag();

@@ -8,7 +8,6 @@ import com.trtr.TRTRRecipes;
 import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.chem.Element;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.environment.Pollution;
 import com.trtr.module.Module;
@@ -210,7 +209,7 @@ public final class Provisions {
         String refusal = !level.getBlockState(pos).getValue(CrucibleFurnaceBlock.OPEN) ? "lid_closed"
                 : furnace.cracked() ? "crucible_cracked"
                 : !crucible.molten(furnace.temperature()) ? "not_molten"
-                : MaterialProperties.weightPercent(crucible.metal(), Element.SN) < MIN_TIN_PERCENT ? "needs_pure_tin"
+                : crucible.metal().weightPercent(Element.SN) < MIN_TIN_PERCENT ? "needs_pure_tin"
                 : !crucible.canPour(furnace.temperature(), TIN_PER_DIP) ? "not_enough_metal" : null;
         if (refusal != null) {
             player.displayClientMessage(Component.translatable("message.trtr." + refusal), true);
@@ -292,7 +291,7 @@ public final class Provisions {
 
     public static void init(IEventBus modBus) {
         Perishables.register(PACKED_CAN, Freshness.Kind.COOKED);
-        Soils.registerFertilizer(GUANO, com.trtr.process.SoilRules.Fertilizer.GUANO);
+        Soils.registerFertilizer(GUANO);
         // 岩盐碾碎就是盐，不必化水再熬。
         Quern.register(Provisions::rockSalt, () -> new ItemStack(LifeModule.SALT.get(), SALT_PER_BLOCK));
         com.trtr.power.PowerRecipes.registerMilling(stack -> stack.is(rockSalt()) ? new ItemStack(LifeModule.SALT.get(), SALT_PER_BLOCK) : null);

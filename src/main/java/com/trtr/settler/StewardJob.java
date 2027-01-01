@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <ul>
  * <li><b>派工</b>：聚落记得每一个指派过工人的工位。哪个工位没人了（工人走了、死了、被调走），
- * 他就把一个没活干、没在养伤的居民派过去——和主人用工牌指派过的是同一道门槛（文明等级、"带徒弟"），
+ * 他就把一个没活干、没在养伤的居民派过去——和主人用工牌指派过的是同一道门槛（"带徒弟"），
  * 所以他派不出主人自己不会的活。他只填空缺，不改主人的安排。</li>
  * <li><b>补仓</b>：行商在的时候，仓库里哪种行商有的货不足 {@value #RESTOCK_LEVEL} 件，他就用聚落账上的余额买到这个数，
  * 买来的直接入库；余额不够就不买。</li>
@@ -26,7 +26,7 @@ public final class StewardJob extends Profession {
     public static final int RESTOCK_LEVEL = 8;
 
     StewardJob() {
-        super("steward", 1);
+        super("steward");
     }
 
     @Override
@@ -49,8 +49,7 @@ public final class StewardJob extends Profession {
                 settlement.forgetStation(station);
                 continue;
             }
-            if (profession instanceof StewardJob || Settlements.civLevel(level, settlement) < profession.minLevel()
-                    || !profession.mastered(level, settlement) || profession.objection(level, settlement, station) != null) {
+            if (profession instanceof StewardJob || !profession.mastered(level, settlement) || profession.objection(level, settlement, station) != null) {
                 continue;
             }
             int hands = 0;

@@ -169,7 +169,7 @@ public class VacuumGameTests {
         helper.assertTrue(swager.demandWatts() == 0, "Cold tungsten is not struck");
         for (int i = 0; i < 70; i++) {
             swager.receiveGas(gas(TRTRSubstances.CARBON_MONOXIDE, 1));
-            swager.settled(new com.trtr.network.PowerSettlement.Result(5000, 3000, 3000, 0, 1));
+            swager.settled(com.trtr.network.PowerSettlement.Result.turning(1));
         }
         ItemStack wire = swager.extractItem(64, false);
         helper.assertTrue(wire.is(VacuumModule.FINE_WIRE.get()) && wire.getCount() == SwagingMachineBlockEntity.COILS, "Drawn to wire: " + wire);
@@ -182,7 +182,7 @@ public class VacuumGameTests {
         com.trtr.electric.VacuumPumpBlockEntity sprengel = place(helper, new BlockPos(7, 2, 1), ElectricModule.MERCURY_VACUUM_PUMP.get());
         helper.assertTrue(sprengel.insertItem(blank, false) && !sprengel.insertItem(new ItemStack(ElectricModule.AIR_FILLED_LAMP.asItem()), true),
                 "The old mercury pump takes tungsten lamps too, one kind at a time");
-        for (int i = 0; i < 31; i++) sprengel.settled(new com.trtr.network.PowerSettlement.Result(100, 60, 60, 0, 1));
+        for (int i = 0; i < 31; i++) sprengel.settled(com.trtr.network.PowerSettlement.Result.turning(1));
         ItemStack lamp = sprengel.extractItem(1, false);
         helper.assertTrue(lamp.is(VacuumModule.TUNGSTEN_LAMP.asItem()), "Exhausted: " + lamp);
 
@@ -229,7 +229,7 @@ public class VacuumGameTests {
         for (int seconds : new int[] {15, bake, glow}) {
             use(helper, player, at, ItemStack.EMPTY);
             for (int i = 0; i < seconds; i++) {
-                pump.settled(new com.trtr.network.PowerSettlement.Result(500, 400, 400, 0, 1));
+                pump.settled(com.trtr.network.PowerSettlement.Result.turning(1));
                 bench.settled(AC, 1, 0);
             }
         }
@@ -348,7 +348,7 @@ public class VacuumGameTests {
         helper.setBlock(exhaustAt.west(), VacuumModule.MCLEOD_GAUGE.get());
         for (int second = 0; second < 400 && SettlerGameTests.stored(helper, VacuumModule.TRIODE.get()) == 0; second++) {
             SettlerGameTests.work(helper, maker);
-            pump.settled(new com.trtr.network.PowerSettlement.Result(500, 400, 400, 0, 1));
+            pump.settled(com.trtr.network.PowerSettlement.Result.turning(1));
             exhaust.settled(AC, 1, 0);
         }
         helper.assertTrue(SettlerGameTests.stored(helper, stack -> stack.is(VacuumModule.TRIODE.get()) && Part.of(stack) != null) == 1,

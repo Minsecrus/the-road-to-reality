@@ -2,7 +2,7 @@ package com.trtr.item;
 
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
-import com.trtr.chem.MaterialProperties;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.handwork.HandWork;
@@ -49,7 +49,7 @@ public class HammerItem extends Item {
         }
         Mixture metal = Compositions.of(other);
         int worked = Compositions.workHardening(other);
-        if (worked >= MaterialProperties.copperWorkLimit(metal)) {
+        if (worked >= CopperAlloy.workLimit(metal)) {
             // Worked past its limit: the piece cracks. The metal is not lost, it goes back to the crucible.
             player.setItemInHand(otherHand, Compositions.with(TRTRItems.CRUDE_COPPER.get(), metal));
             level.playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 0.8F);
@@ -58,7 +58,7 @@ public class HammerItem extends Item {
             other.set(TRTRComponents.WORK_HARDENING.get(), worked + 1);
             level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.3F, 1.6F);
             player.displayClientMessage(Component.translatable("message.trtr.forge_progress", worked + 1,
-                    MaterialProperties.copperWorkLimit(metal)), true);
+                    CopperAlloy.workLimit(metal)), true);
         }
         hammer.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         player.getCooldowns().addCooldown(this, COOLDOWN);

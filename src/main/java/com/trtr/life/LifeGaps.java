@@ -57,6 +57,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -481,7 +482,7 @@ public final class LifeGaps {
             ItemStack potted = new ItemStack(POTTED_MEAT.get());
             String glaze = crock.get(com.trtr.lime.LimeModule.GLAZE.get());
             if (glaze != null) potted.set(com.trtr.lime.LimeModule.GLAZE.get(), glaze);
-            return potted;
+            return Perishables.made(potted, input.items());
         }
 
         @Override public boolean canCraftInDimensions(int width, int height) { return width * height >= 3; }
@@ -513,7 +514,7 @@ public final class LifeGaps {
 
         @Override
         public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-            return new ItemStack(FRIED_MEAT.get());
+            return Perishables.made(new ItemStack(FRIED_MEAT.get()), input.items());
         }
 
         @Override
@@ -535,17 +536,11 @@ public final class LifeGaps {
             TRTRRecipes.SERIALIZERS.register("frying", () -> new SimpleCraftingRecipeSerializer<>(Frying::new));
 
     /**
-     * 冰窖（冰箱）：九格。里面有冰时，生鲜的保质期 ×10：过去的游戏时间里有九成从存放天数里抹掉；冰每个游戏日化一块。
-     * 按上次结算到现在过了多少游戏时间算，所以睡觉跳过的夜、走远没加载的日子都算数。每个随机刻和每次打开时结算。
+     * 冰窖（冰箱）：九格。里面有冰时是冰水的温度，食物就照那个温度变（{@link Larder}），保质期是常温的十倍；冰漏进多少热化多少。
      */
-    public static final class IceBoxBlock extends LifeBlocks.StorageBlock {
-        /**
-         * 冰窖里是冰水共存，略低于 0 ℃（{@code Refrigeration.ICE_CELLAR_K}）；倍数就是保质期标尺在那一点的值，
-         * 取整数。冷库、冷藏柜用的是同一条标尺（docs/051），冰窖因此落在它最温的那一端。
-         */
-        public static final double SLOWDOWN =
-                Math.round(com.trtr.process.Refrigeration.spoilageFactor(com.trtr.process.Refrigeration.ICE_CELLAR_K));
-        private static final String SETTLED = "trtrIceSettled";
+    public static final class IceBoxBlock extends LifeBlocks.StorageBlock implements Larder.Cellar {
+        /** 还没化满一块的零头。 */
+        private static final String THAWED = "trtrThawed";
 
         public IceBoxBlock(Properties properties) {
             super(properties, 9);
@@ -555,62 +550,56 @@ public final class LifeGaps {
             return stack.is(Items.ICE) || stack.is(Items.PACKED_ICE) || stack.is(Items.SNOW_BLOCK);
         }
 
-        @Override
-        protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-            if (level.getBlockEntity(pos) instanceof LifeBlockEntities.StorageBlockEntity box) settle(level, box, random);
+        /** 里面还有冰。 */
+        public static boolean stocked(Level level, BlockPos pos) {
+            return level.getBlockEntity(pos) instanceof LifeBlockEntities.StorageBlockEntity box && ice(box) > 0;
         }
 
-        @Override
-        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-            if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof LifeBlockEntities.StorageBlockEntity box) {
-                settle(server, box, level.random);
-            }
-            return super.useWithoutItem(state, level, pos, player, hit);
-        }
-
-        /** 一天化掉几块冰：漏进来的热和里外温差成正比，平原上一天一块，冰天雪地里不化。 */
-        private static double meltPerDay(ServerLevel level, BlockPos pos) {
-            double mild = com.trtr.process.AirTemperature.meanK(0.8);
-            return Math.max(0, (com.trtr.fluid.Atmosphere.dailyK(level, pos) - 273) / (mild - 273));
-        }
-
-        /** 把上次结算以来的时间算给里面的冰和生鲜。冰不够撑满这段时间，后面的日子照常坏。 */
-        public static void settle(ServerLevel level, LifeBlockEntities.StorageBlockEntity box, RandomSource random) {
-            long now = level.getDayTime();
-            var data = box.getPersistentData();
-            double days = data.contains(SETTLED) ? Math.max(0, now - data.getLong(SETTLED)) / (double) Freshness.TICKS_PER_DAY : 0;
-            data.putLong(SETTLED, now);
-            box.setChanged();
+        private static int ice(LifeBlockEntities.StorageBlockEntity box) {
             int ice = 0;
             for (int slot = 0; slot < box.getContainerSize(); slot++) {
                 if (isIce(box.getItem(slot))) ice += box.getItem(slot).getCount();
             }
-            double melt = meltPerDay(level, box.getBlockPos());
-            if (melt > 0) days = Math.min(days, ice / melt);
-            if (days <= 0) return;
-            long today = Perishables.today(level);
-            for (int slot = 0; slot < box.getContainerSize(); slot++) {
-                ItemStack stack = box.getItem(slot);
-                if (Perishables.kind(stack) != Freshness.Kind.FRESH || !stack.has(LifeModule.MADE_DAY.get())) continue;
-                long made = Perishables.madeDay(stack);
-                if (made < today) stack.set(LifeModule.MADE_DAY.get(), Math.min(today, made + whole(days * (1 - 1 / SLOWDOWN), random)));
-            }
-            int melted = whole(days * melt, random);
+            return ice;
+        }
+
+        /** 打开看一眼也把账结清，化了几块当场就对得上。 */
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (level instanceof ServerLevel server && level.getBlockEntity(pos) != null) Larder.visit(server, level.getBlockEntity(pos));
+            return super.useWithoutItem(state, level, pos, player, hit);
+        }
+
+        /** 这段日子化掉该化的冰；有冰的那几天里面是冰水的温度，冰不够撑满，后面的日子就是外面的气温。 */
+        @Override
+        public double meanRate(ServerLevel level, BlockEntity holder, double days, double outsideK) {
+            double natural = Freshness.rate(outsideK);
+            if (!(holder instanceof LifeBlockEntities.StorageBlockEntity box) || days <= 0) return natural;
+            int ice = ice(box);
+            double melt = meltPerDay(outsideK);
+            double cold = ice == 0 ? 0 : melt <= 0 ? days : Math.min(days, (ice - holder.getPersistentData().getDouble(THAWED)) / melt);
+            double thawed = holder.getPersistentData().getDouble(THAWED) + cold * melt;
+            int melted = (int) Math.floor(thawed + 1e-9);
+            holder.getPersistentData().putDouble(THAWED, Math.max(0, thawed - melted));
             for (int slot = 0; slot < box.getContainerSize() && melted > 0; slot++) {
                 if (!isIce(box.getItem(slot))) continue;
                 int here = Math.min(melted, box.getItem(slot).getCount());
                 box.getItem(slot).shrink(here);
                 melted -= here;
+                box.setChanged();
             }
+            double inside = Math.min(natural, Freshness.rate(com.trtr.process.Refrigeration.ICE_CELLAR_K));
+            return (inside * cold + natural * (days - cold)) / days;
         }
 
-        /** 零头按概率进位，平均起来不多不少。 */
-        private static int whole(double amount, RandomSource random) {
-            return (int) Math.floor(amount + random.nextDouble());
+        /** 一天化掉几块冰：漏进来的热和里外温差成正比，平原上一天一块，冰天雪地里不化。 */
+        private static double meltPerDay(double outsideK) {
+            double mild = com.trtr.process.AirTemperature.meanK(0.8);
+            return Math.max(0, (outsideK - 273) / (mild - 273));
         }
     }
 
-    public static final DeferredBlock<IceBoxBlock> ICE_BOX = B.register("ice_box", () -> new IceBoxBlock(wood(1.5F).randomTicks()));
+    public static final DeferredBlock<IceBoxBlock> ICE_BOX = B.register("ice_box", () -> new IceBoxBlock(wood(1.5F)));
 
     // ================= 住、畜牧 =================
 

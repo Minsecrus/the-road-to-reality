@@ -22,7 +22,7 @@ final class PetroleumRigs {
         add(Hall.PETROLEUM, "oil_well", 14, 8, rig -> {
             rig.wheel(2, 1, 4);
             rig.set(2, 0, 2, "wooden_shaft[axis=z]");
-            rig.set(2, 0, 3, "gearbox");
+            rig.set(2, 0, 3, "gearbox[axis=z,ratio=5]");
             rig.set(3, 0, 3, "wooden_shaft[axis=x]");
             rig.set(4, 0, 3, "gearbox");
             rig.set(5, 0, 3, "oil_derrick[facing=north]");

@@ -9,7 +9,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.trtr.process.HouseholdRules.Need;
 import com.trtr.process.SettlerRules;
+import com.trtr.process.Way;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -52,14 +54,22 @@ public final class Settlement {
     private final Map<UUID, Double> balances = new HashMap<>();
     /** 指派过工人的工位（管事据此找缺人的工位）。 */
     private final Set<BlockPos> stations = new LinkedHashSet<>();
-    /** 集市：欠着的日用品份数、上一次有没有买到。 */
-    private double marketDebt;
-    private boolean marketSupplied;
-    /** 集市：下一件轮到买哪一类（process.HouseholdRules.ROUND 的下标）。 */
-    private int marketTurn;
-    /** 邻近的 AI 聚落；还没有时为 null。 */
+    /** 各项用度用掉了多少、还没从仓库补上的，按价值计（process.HouseholdRules）；负的是领来还没用完的。 */
+    private final java.util.EnumMap<Need, Double> used = new java.util.EnumMap<>(Need.class);
+    /** 集市开着：人够多，有摊位。开张以后大家要领工钱。 */
+    private boolean market;
+    /** 居民手里的铸币：工钱发到这里，在集市上花回仓库。 */
+    private final Purse people = new Purse();
+    /** 挨着的邻镇。 */
     @org.jetbrains.annotations.Nullable
-    private Neighbour neighbour;
+    private Town neighbour;
+    /** 走通过的去邻镇的路：陆路、水路；没走过是 null。 */
+    @org.jetbrains.annotations.Nullable
+    private Way landWay;
+    @org.jetbrains.annotations.Nullable
+    private Way waterWay;
+    /** 最近一次听说的邻镇的情形（{@link Towns#bringNews}）；没听说过是空的。 */
+    private CompoundTag news = new CompoundTag();
     /** 上次清点设施的结果和时刻（不存档）。 */
     private Facilities.Survey survey = Facilities.Survey.NONE;
     private long surveyTime = Long.MIN_VALUE;
@@ -70,9 +80,6 @@ public final class Settlement {
     private Store open;
     private Runnable dirty = () -> { };
 
-    /**
-     * 邻近聚落（docs/021 邻近聚落）：位置、出产（物品的 id，主业在前）、买过几张配料单、买过哪些（按内容的哈希）。
-     */
     /** 玩家之间的挂单（docs/021 六"玩家之间可在集市挂单"）：卖家押上的货和要价。货押在单上，跟聚落一起存盘。 */
     public static final class Order {
         final UUID seller;
@@ -105,76 +112,45 @@ public final class Settlement {
         if (orders.remove(order)) setDirty();
     }
 
-    public static final class Neighbour {
-        private final BlockPos pos;
-        private final String good;
-        /** 另外还出产的几样（当地别的矿、水土养出来的东西）。 */
-        private final java.util.List<String> others = new java.util.ArrayList<>();
-        /** 另外几样已经查过了；旧存档里的邻居还没有。 */
-        private boolean surveyed = true;
-        private final Set<Integer> sheets = new LinkedHashSet<>();
-        /** 玩家走近过、房子已经立起来了。 */
-        private boolean materialised;
-
-        public Neighbour(BlockPos pos, String good) {
-            this.pos = pos.immutable();
-            this.good = good;
-        }
-
-        public BlockPos pos() {
-            return pos;
-        }
-
-        public String good() {
-            return good;
-        }
-
-        /** 它出产的全部东西，主业在前。 */
-        public java.util.List<String> goods() {
-            java.util.List<String> all = new java.util.ArrayList<>(others);
-            all.add(0, good);
-            return all;
-        }
-
-        boolean surveyed() {
-            return surveyed;
-        }
-
-        void setOthers(java.util.List<String> goods) {
-            others.clear();
-            for (String other : goods) if (!other.equals(good)) others.add(other);
-            surveyed = true;
-        }
-
-        public boolean materialised() {
-            return materialised;
-        }
-
-        void setMaterialised() {
-            materialised = true;
-        }
-
-        /** 卖给他们的配料单张数：每张让他们的产量上升、价格下降。 */
-        public int technology() {
-            return sheets.size();
-        }
-
-        public boolean knows(int sheetHash) {
-            return sheets.contains(sheetHash);
-        }
-
-        boolean learn(int sheetHash) {
-            return sheets.add(sheetHash);
-        }
-    }
-
     @org.jetbrains.annotations.Nullable
-    public Neighbour neighbour() {
+    public Town neighbour() {
         return neighbour;
     }
 
-    public void setNeighbour(@org.jetbrains.annotations.Nullable Neighbour neighbour) {
+    public void setNeighbour(Town neighbour) {
         this.neighbour = neighbour;
+        landWay = waterWay = null;
+        news = new CompoundTag();
+        setDirty();
+    }
+
+    /** 去邻镇的陆路：有人走通过就是他走的那条，没有就照没路的野地算。 */
+    public Way landWay() {
+        return landWay != null ? landWay : Way.untrodden(neighbour == null ? 0 : Math.sqrt(center.distSqr(neighbour.pos())));
+    }
+
+    /** 去邻镇的水路；没人走通过返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public Way waterWay() {
+        return waterWay;
+    }
+
+    /** 有人从这头走到了那头（或者反过来）。水路记水路的，陆路记陆路的，哪条快留哪条。 */
+    void walked(Way way) {
+        if (way.navigable()) {
+            if (waterWay == null || way.length() < waterWay.length()) waterWay = way;
+        } else if (landWay == null || way.cartTicks() < landWay.cartTicks()) {
+            landWay = way;
+        }
+        setDirty();
+    }
+
+    CompoundTag news() {
+        return news;
+    }
+
+    void setNews(CompoundTag news) {
+        this.news = news;
         setDirty();
     }
 
@@ -190,27 +166,29 @@ public final class Settlement {
         if (stations.remove(pos)) setDirty();
     }
 
-    double marketDebt() {
-        return marketDebt;
+    // ---- 过日子的用度（Growth）
+
+    double used(Need need) {
+        return used.getOrDefault(need, 0.0);
     }
 
-    int marketTurn() {
-        return marketTurn;
-    }
-
-    void setMarketTurn(int turn) {
-        marketTurn = Math.floorMod(turn, com.trtr.process.HouseholdRules.ROUND.size());
+    void setUsed(Need need, double value) {
+        if (Math.abs(value) > 1e-9) used.put(need, value); else used.remove(need);
         setDirty();
     }
 
-    boolean marketSupplied() {
-        return marketSupplied;
+    public boolean marketOpen() {
+        return market;
     }
 
-    void setMarket(double debt, boolean supplied) {
-        marketDebt = debt;
-        marketSupplied = supplied;
-        setDirty();
+    void setMarketOpen(boolean open) {
+        if (market != open) setDirty();
+        market = open;
+    }
+
+    /** 居民手里的铸币。 */
+    public Purse people() {
+        return people;
     }
 
     // ---- 值班（Watches）
@@ -420,24 +398,37 @@ public final class Settlement {
     /** 一连算许多天，公共仓库的箱子只找一遍：关上以前 {@link #store} 给的都是这一个。 */
     OpenStore openStore(ServerLevel level) {
         open = store(level);
+        open.settleFood();
         return () -> open = null;
     }
 
     /** 公共仓库的余粮，按人·日。 */
     public double rationDays(ServerLevel level) {
-        return SettlerRules.rationDays(foodBuffer + store(level).stacks().mapToInt(stack -> Store.nutrition(stack) * stack.getCount()).sum());
+        long today = Settlements.day(level);
+        return SettlerRules.rationDays(foodBuffer + store(level).stacks().filter(stack -> edible(level, stack, today))
+                .mapToInt(stack -> Store.nutrition(stack) * stack.getCount()).sum());
     }
 
     /** 公共仓库里有几种食物。 */
     int foodKinds(ServerLevel level) {
-        return (int) store(level).stacks().filter(stack -> Store.nutrition(stack) > 0).map(ItemStack::getItem).distinct().count();
+        long today = Settlements.day(level);
+        return (int) store(level).stacks().filter(stack -> edible(level, stack, today)).map(ItemStack::getItem).distinct().count();
     }
 
-    /** 吃掉一份口粮：一件一件取食物，凑够 {@link SettlerRules#RATION_NUTRITION} 点，多出的留给下一份。 */
-    boolean eatRation(ServerLevel level) {
+    /** 到 day 那天还吃得的食物。坏了的没人吃，也不算余粮。 */
+    private static boolean edible(ServerLevel level, ItemStack stack, long day) {
+        return Store.nutrition(stack) > 0 && !(com.trtr.life.Perishables.enabled(level) && com.trtr.life.Perishables.spoiledOn(stack, day));
+    }
+
+    /**
+     * 吃掉 day 那天的一份口粮：一件一件取食物，凑够 {@link SettlerRules#RATION_NUTRITION} 点，多出的留给下一份。
+     * 先吃快坏的，坏了的不吃。
+     */
+    boolean eatRation(ServerLevel level, long day) {
         setDirty();
         while (foodBuffer < SettlerRules.RATION_NUTRITION) {
-            List<ItemStack> food = store(level).take(stack -> Store.nutrition(stack) > 0, 1);
+            List<ItemStack> food = store(level).takeFirst(stack -> edible(level, stack, day),
+                    Comparator.comparingLong(stack -> com.trtr.life.Perishables.daysLeft(stack, day)));
             if (food.isEmpty()) return false;
             foodBuffer += Store.nutrition(food.getFirst());
         }
@@ -468,7 +459,7 @@ public final class Settlement {
         return routes.get(flag);
     }
 
-    /** 与行商的账：卖出去的东西折成的余额。 */
+    /** 行商欠着聚落的：卖给他们的东西还没换成货的那部分。 */
     public double credit() {
         return credit;
     }
@@ -479,21 +470,18 @@ public final class Settlement {
     }
 
     /**
-     * 这个玩家在这里做买卖用的账（docs/021 六）：建立者和授权名单里的人用聚落的公账，别人各用各的私账——
-     * 外人卖东西的钱记在他自己名下，也只能花他自己名下的，动不了聚落的账。
+     * 这个玩家在这里做买卖用的账（docs/021 六）：建立者和授权名单里的人用聚落的公账，别人各用各的私账。
+     * 私账是聚落欠他的货：他往仓库里卖了多少，就能从仓库里拿回多少，动不了聚落在外面的账。
      */
     public double balance(UUID player) {
         return canManage(player) ? credit : balances.getOrDefault(player, 0.0);
     }
 
     public void addBalance(UUID player, double amount) {
-        if (canManage(player)) {
-            addCredit(amount);
-        } else {
-            double left = Math.max(0, balances.getOrDefault(player, 0.0) + amount);
-            if (left <= 1e-9) balances.remove(player); else balances.put(player, left);
-            setDirty();
-        }
+        if (canManage(player)) return; // the left hand does not owe the right
+        double left = Math.max(0, balances.getOrDefault(player, 0.0) + amount);
+        if (left <= 1e-9) balances.remove(player); else balances.put(player, left);
+        setDirty();
     }
 
     /** 某种物品近期的日均消耗。 */
@@ -562,6 +550,7 @@ public final class Settlement {
         setDirty();
     }
 
+    /** 发给居民的比该发的多出来的：零头找不开，留到下次。负的是仓库里没地方收他们买东西付的钱。 */
     double wagePool() {
         return wagePool;
     }
@@ -608,22 +597,15 @@ public final class Settlement {
             posted.add(line);
         }
         tag.put("orders", posted);
-        tag.putDouble("market_debt", marketDebt);
-        tag.putBoolean("market_supplied", marketSupplied);
-        tag.putInt("market_turn", marketTurn);
-        if (neighbour != null) {
-            CompoundTag other = new CompoundTag();
-            other.put("pos", NbtUtils.writeBlockPos(neighbour.pos));
-            other.putString("good", neighbour.good);
-            if (neighbour.surveyed) {
-                ListTag goods = new ListTag();
-                neighbour.others.forEach(good -> goods.add(net.minecraft.nbt.StringTag.valueOf(good)));
-                other.put("others", goods);
-            }
-            other.putIntArray("sheets", neighbour.sheets.stream().mapToInt(Integer::intValue).toArray());
-            other.putBoolean("materialised", neighbour.materialised);
-            tag.put("neighbour", other);
-        }
+        CompoundTag worn = new CompoundTag();
+        this.used.forEach((need, value) -> worn.putDouble(need.key(), value));
+        tag.put("used", worn);
+        tag.putBoolean("market", market);
+        tag.put("people", people.save(registries));
+        if (neighbour != null) tag.putInt("town", neighbour.id());
+        if (landWay != null) tag.put("land_way", save(landWay));
+        if (waterWay != null) tag.put("water_way", save(waterWay));
+        tag.put("news", news);
         ListTag clocks = new ListTag();
         watches.forEach(watch -> clocks.add(watch.save()));
         tag.put("watches", clocks);
@@ -644,7 +626,26 @@ public final class Settlement {
         return tag;
     }
 
-    static Settlement load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+    private static CompoundTag save(Way way) {
+        CompoundTag tag = new CompoundTag();
+        tag.putDouble("wild", way.wild());
+        tag.putDouble("earth", way.earth());
+        tag.putDouble("gravel", way.gravel());
+        tag.putDouble("paved", way.paved());
+        tag.putDouble("rail", way.rail());
+        tag.putDouble("water", way.water());
+        return tag;
+    }
+
+    @Nullable
+    private static Way loadWay(CompoundTag tag, String key) {
+        CompoundTag way = tag.getCompound(key);
+        return way.isEmpty() ? null : new Way(way.getDouble("wild"), way.getDouble("earth"), way.getDouble("gravel"), way.getDouble("paved"),
+                way.getDouble("rail"), way.getDouble("water"));
+    }
+
+    /** @param towns 存档里的邻镇；旧存档里还记在聚落名下的，搬到这里去 */
+    static Settlement load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries, List<Town> towns) {
         BlockPos center = NbtUtils.readBlockPos(tag, "center").orElse(BlockPos.ZERO);
         Settlement settlement = new Settlement(tag.getInt("id"), center, tag.getUUID("owner"), tag.getLong("last_day"));
         readUuids(tag.getList("authorised", Tag.TAG_INT_ARRAY), settlement.authorised);
@@ -685,18 +686,21 @@ public final class Settlement {
                 settlement.orders.add(new Order(line.getUUID("seller"), goods, line.getDouble("each")));
             }
         }
-        settlement.marketDebt = tag.getDouble("market_debt");
-        settlement.marketSupplied = tag.getBoolean("market_supplied");
-        settlement.marketTurn = tag.getInt("market_turn");
-        if (tag.contains("neighbour")) {
-            CompoundTag other = tag.getCompound("neighbour");
-            Neighbour neighbour = new Neighbour(NbtUtils.readBlockPos(other, "pos").orElse(BlockPos.ZERO), other.getString("good"));
-            for (int hash : other.getIntArray("sheets")) neighbour.sheets.add(hash);
-            neighbour.materialised = other.getBoolean("materialised");
-            neighbour.surveyed = other.contains("others");
-            for (Tag good : other.getList("others", Tag.TAG_STRING)) neighbour.others.add(good.getAsString());
-            settlement.neighbour = neighbour;
+        for (Need need : Need.values()) {
+            double value = tag.getCompound("used").getDouble(need.key());
+            if (value != 0) settlement.used.put(need, value);
         }
+        settlement.market = tag.getBoolean("market");
+        settlement.people.load(tag.getList("people", Tag.TAG_COMPOUND), registries);
+        if (tag.contains("town")) {
+            settlement.neighbour = towns.stream().filter(town -> town.id() == tag.getInt("town")).findFirst().orElse(null);
+        } else if (tag.contains("neighbour")) {
+            settlement.neighbour = Town.migrate(towns.stream().mapToInt(Town::id).max().orElse(0) + 1, tag.getCompound("neighbour"));
+            towns.add(settlement.neighbour);
+        }
+        settlement.landWay = loadWay(tag, "land_way");
+        settlement.waterWay = loadWay(tag, "water_way");
+        settlement.news = tag.getCompound("news").copy();
         for (Tag watch : tag.getList("watches", Tag.TAG_COMPOUND)) settlement.watches.add(Watch.load((CompoundTag) watch));
         for (Tag each : tag.getList("desks", Tag.TAG_COMPOUND)) {
             Desk desk = Desk.load((CompoundTag) each);

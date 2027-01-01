@@ -299,9 +299,15 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         return kind() != Kind.BALL_MILL || grindingMedia.consume(this, true);
     }
 
+    /** 选矿机从水轮时代用起，按慢轴做。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
-        return canWork() ? kind().watts() : 0;
+        return canWork() ? kind().watts() * (plate.isEmpty() ? 1 : com.trtr.process.JawPlates.SPEED) : 0;
     }
 
     private static ItemStack merge(ItemStack slot, ItemStack result) {

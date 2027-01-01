@@ -236,6 +236,9 @@ public final class PolymerModule {
             "terephthalic_acid", "phenylenediamine", "ppta_resin", "aramid_yarn", "aramid_cloth");
 
     public static void init(IEventBus modBus) {
+        // 平带按宽度和层数算拉力：四层帆布的橡胶带每厘米约 150 N，尼龙片基的约 300 N，带宽都是 18 cm
+        com.trtr.power.PulleyBlockEntity.registerBelt("trtr:rubber_belt", 2700);
+        com.trtr.power.PulleyBlockEntity.registerBelt("trtr:nylon_belt", 5400);
         PolymerSubstances.bootstrap();
         PolymerReactions.bootstrap();
         com.trtr.knowledge.Notebook.registerReactions(PolymerReactions.all());

@@ -188,19 +188,21 @@ public final class Refrigeration {
 
     // ---- 保质期
 
-    /**
-     * 温度每降 10 K 微生物生长慢到几分之一：食品微生物在冷藏区间的 Q10 实测 2～3，取 3。
-     */
-    public static final double SPOILAGE_Q10 = 3;
-    /** −18 ℃ 以下微生物不再生长，倍数封顶（再冷也只剩氧化、脱水那些慢账，本模组不记）。 */
-    public static final double FROZEN_K = 255;
-    /** 冰窖：冰水共存，略低于 0 ℃。{@link #spoilageFactor} 在这里正好是 10，就是冰窖一直用的那个倍数。 */
+    /** 冰窖：冰水共存，略低于 0 ℃。保质期在这里正好是常温的十倍。 */
     public static final double ICE_CELLAR_K = 272;
 
-    /** 这个温度下保质期是常温的几倍。常温及以上为 1。 */
+    /** 这个温度下保质期是常温的几倍，{@link Freshness#rate} 的倒数；比常温热就不到 1。 */
     public static double spoilageFactor(double temperatureK) {
-        double effective = Math.max(FROZEN_K, Math.min(Heat.AMBIENT_K, temperatureK));
-        return Math.pow(SPOILAGE_Q10, (Heat.AMBIENT_K - effective) / 10.0);
+        return 1 / Freshness.rate(temperatureK);
+    }
+
+    /**
+     * 停了机的冷库、冷藏柜搁了 seconds 秒以后几度：漏进来的热把它往外面的温度拉，越近越慢。
+     * 和一秒一秒走 {@link #chilledStep} 算出来的一样。
+     */
+    public static double warmedK(double insideK, double outsideK, double insulatedFaces, double plainFaces, double heatCapacity, double seconds) {
+        double wattsPerK = leakWatts(insulatedFaces, plainFaces, 0, 1);
+        return outsideK + (insideK - outsideK) * Math.exp(-wattsPerK * seconds / heatCapacity);
     }
 
     private Refrigeration() {}

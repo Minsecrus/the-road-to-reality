@@ -11,15 +11,14 @@ public final class Castings {
     public static ItemStack ingot(Mixture poured) {
         boolean whole = Math.abs(poured.totalMoles() - Compositions.INGOT_MOL) < 1e-6;
         return switch (LeadAlloys.classify(poured)) {
-            case LEAD -> whole ? new ItemStack(LeadSilverModule.LEAD_INGOT.get())
+            case LEAD -> whole ? Compositions.ingot(LeadSilverModule.LEAD_INGOT.get(), poured)
                     : Compositions.with(LeadSilverModule.CRUDE_LEAD.get(), poured);
             case CRUDE_LEAD -> Compositions.with(LeadSilverModule.CRUDE_LEAD.get(), poured);
             case SOLDER -> Compositions.with(LeadSilverModule.SOLDER.get(), poured);
-            case SILVER -> whole ? new ItemStack(LeadSilverModule.SILVER_INGOT.get())
+            case SILVER -> whole ? Compositions.ingot(LeadSilverModule.SILVER_INGOT.get(), poured)
                     : Compositions.with(LeadSilverModule.SILVER_BUTTON.get(), poured);
-            case ZINC -> whole ? new ItemStack(LeadSilverModule.ZINC_INGOT.get())
-                    : Compositions.with(LeadSilverModule.ZINC_INGOT.get(), poured);
-            case BRASS -> Compositions.with(LeadSilverModule.BRASS_INGOT.get(), poured);
+            case ZINC -> Compositions.ingot(LeadSilverModule.ZINC_INGOT.get(), poured);
+            case BRASS -> Compositions.ingot(LeadSilverModule.BRASS_INGOT.get(), poured);
             case LIQUATION_CAKE -> Compositions.with(LeadSilverModule.LIQUATION_CAKE.get(), poured);
             case OTHER -> null;
         };

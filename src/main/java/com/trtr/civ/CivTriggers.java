@@ -2,7 +2,6 @@ package com.trtr.civ;
 
 import com.trtr.TRTR;
 import com.trtr.chem.Element;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.component.Compositions;
 import com.trtr.haulage.Carried;
 import com.trtr.process.CivLedger;
@@ -70,7 +69,7 @@ public final class CivTriggers {
             return null;
         }
         if (stack.is(CivModule.BRONZE_CASTINGS)
-                && CivLedger.countsAsBronze(MaterialProperties.weightPercent(Compositions.of(stack), Element.SN))) {
+                && CivLedger.countsAsBronze(Compositions.of(stack).weightPercent(Element.SN))) {
             return Milestone.BRONZE;
         }
         if (stack.is(CivModule.COPPER_TOOLS)) {

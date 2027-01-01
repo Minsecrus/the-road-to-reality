@@ -66,6 +66,9 @@ public class InstrumentRecipe extends CustomRecipe {
                     graded("minecraft:stick", Quality.STANDARD, "trtr:brass_ingot", Quality.FINE))),
             new Plan(KnowledgeModule.PYROMETER, List.of(Part.of("trtr:ammeter"), Part.of("trtr:copper_ring"),
                     graded("trtr:iron_nails", Quality.STANDARD, "trtr:platinum_net", Quality.FINE))),
+            // a worm wheel to count the turns, a clock to time them, and a spring for the pull
+            new Plan(KnowledgeModule.DYNAMOMETER, List.of(Part.of("trtr:wooden_gear"), Part.of("minecraft:clock"),
+                    graded("minecraft:iron_ingot", Quality.STANDARD, "trtr:brass_ingot", Quality.FINE))),
             new Plan(KnowledgeModule.BURETTE, List.of(Part.of("trtr:glass_tube"), Part.of("trtr:glass_flask"), Part.of("trtr:soda_ash"))),
             new Plan(KnowledgeModule.SPECTROSCOPE, List.of(Part.of("minecraft:spyglass"), Part.of("trtr:glass_lens"), Part.of("trtr:brass_ingot"))),
             new Plan(KnowledgeModule.MICROSCOPE, List.of(Part.of("trtr:magnifier"), Part.of("trtr:glass_lens"), Part.of("trtr:brass_ingot"))));

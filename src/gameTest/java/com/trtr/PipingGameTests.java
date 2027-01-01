@@ -645,7 +645,7 @@ public class PipingGameTests {
     // —— 合成氨 ——
 
     private static final com.trtr.network.PowerSettlement.Result FULL_POWER =
-            new com.trtr.network.PowerSettlement.Result(20_000, 15_000, 15_000, 0, 1.0);
+            com.trtr.network.PowerSettlement.Result.turning(1);
 
     /**
      * 六只装着 3:1 氢氮气的储气柜贴着一条气管，红石开着：压缩机收多少柜里放多少（封闭管线，不放空），

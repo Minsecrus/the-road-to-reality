@@ -2,7 +2,6 @@ package com.trtr.circuit;
 
 import com.trtr.component.Compositions;
 import com.trtr.electric.ElectricModule;
-import com.trtr.process.Conductors;
 import com.trtr.chem.Element;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -38,7 +37,7 @@ public class MagnetWireRecipe extends CustomRecipe {
             else return ItemStack.EMPTY;
         }
         // Iron and aluminium are drawn no thinner than line wire here.
-        if (wire.isEmpty() || covering != 1 || Conductors.massPercent(Compositions.of(wire), Element.CU) < 50) return ItemStack.EMPTY;
+        if (wire.isEmpty() || covering != 1 || Compositions.of(wire).weightPercent(Element.CU) < 50) return ItemStack.EMPTY;
         return Compositions.with(CircuitModule.MAGNET_WIRE.get(), Compositions.of(wire).scaled(1.0 / SPOOLS)).copyWithCount(SPOOLS);
     }
 

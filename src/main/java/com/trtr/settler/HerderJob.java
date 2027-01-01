@@ -3,9 +3,9 @@ package com.trtr.settler;
 import java.util.List;
 import java.util.function.Predicate;
 
-import com.trtr.life.LifeBlockEntities.VatBlockEntity;
 import com.trtr.life.LifeBlocks.PenBlock;
 import com.trtr.life.LifeModule;
+import com.trtr.life.PenBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.Animal;
@@ -21,7 +21,8 @@ import net.minecraft.world.phys.AABB;
  * {@link PenBlock#RANGE} 格内的牲畜：
  *
  * <ul>
- * <li><b>收粪</b>：槽里攒下粪就起出来交仓库（他的"手"点粪槽，量按牲畜数和天数，和玩家一样）。</li>
+ * <li><b>添料</b>：槽里的草料不够圈里的牲口吃一天，就从仓库取干草和秸秆添上；粮食和种子不动。</li>
+ * <li><b>收粪</b>：槽里攒下粪就起出来交仓库（他的"手"点粪槽，吃进去多少出多少，和玩家一样）。</li>
  * <li><b>剪毛</b>：长好毛的羊剪下来——不要剪刀，一只羊一份羊毛，和它身上的颜色一样。</li>
  * <li><b>喂养</b>：栏里的成年牲畜不到 {@value #HERD} 头时，从仓库取它们吃的东西，两头两头地喂到发情，让它们自己繁殖；
  * 到了数就不再喂，免得把粮仓喂空。</li>
@@ -34,10 +35,13 @@ public final class HerderJob extends Profession {
     private static final String FED = "fed";
     private static final String MILKED = "milked";
     private static final Predicate<ItemStack> FODDER = stack -> stack.is(Items.WHEAT);
+    /** 往槽里添的只有草：干草捆和秸秆、割来的草。粮食和种子留给人。 */
+    private static final Predicate<ItemStack> FORAGE = stack -> stack.is(Items.HAY_BLOCK) || stack.is(com.trtr.TRTRItems.PLANT_FIBER.get());
+    private static final int FORAGE_PER_TRIP = 32;
     private static final Predicate<ItemStack> PAIL = com.trtr.fluid.WaterPails::empty;
 
     HerderJob() {
-        super("herder", 1);
+        super("herder");
     }
 
     @Override
@@ -52,10 +56,26 @@ public final class HerderJob extends Profession {
 
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
-        if (!(level.getBlockEntity(station) instanceof VatBlockEntity pen)) return null;
+        PenBlockEntity pen = PenBlock.pen(level, station);
+        if (pen == null) return null;
         List<Animal> herd = level.getEntitiesOfClass(Animal.class, new AABB(station).inflate(PenBlock.RANGE), Animal::isAlive);
-        if (PenBlock.manure(herd.size(), pen.elapsed()) > 0) {
+        if (pen.dung() > 0) {
             return new Task(station, 20, () -> Hands.click(worker, level, station, null));
+        }
+        if (pen.shortOfFodder()) {
+            if (worker.carried(FORAGE) > 0) {
+                return new Task(station, 20, () -> {
+                    for (ItemStack load = worker.takeCarried(FORAGE); !load.isEmpty(); load = worker.takeCarried(FORAGE)) {
+                        ItemStack rest = pen.feed(load, false);
+                        if (!rest.isEmpty()) {
+                            worker.carry(rest);
+                            break;
+                        }
+                    }
+                });
+            }
+            Task forage = fetch(worker, level, FORAGE, FORAGE_PER_TRIP);
+            if (forage != null) return forage;
         }
         for (Animal animal : herd) {
             if (animal instanceof Sheep sheep && sheep.readyForShearing()) {

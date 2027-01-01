@@ -12,17 +12,21 @@ icon: trtr:watt_engine
 
 | 机床 | 动力 | 做什么 |
 |---|---|---|
-| <Item id="trtr:treadle_lathe" /> | 空手右键踩踏板，每踩一下顶 2 秒 | 铜锭 → <Item id="trtr:turned_bushing" />；熟铁条 → <Item id="trtr:crude_lead_screw" /> |
+| <Item id="trtr:treadle_lathe" /> | 空手右键踩踏板，每踩一下顶 2 秒 | 铜锭、青铜锭、黄铜锭 → <Item id="trtr:turned_bushing" />；熟铁条 → <Item id="trtr:crude_lead_screw" /> |
 | <Item id="trtr:boring_mill" /> | 600 W | <Item id="trtr:rough_cylinder" /> → <Item id="trtr:bored_cylinder" /> |
-| <Item id="trtr:screw_lathe" /> | 500 W | 先装一根丝杠；熟铁条 → 更好的丝杠，最后是 <Item id="trtr:steel_shaft" /> |
+| <Item id="trtr:screw_lathe" /> | 500 W | 先装一根丝杠；铁条 → 更好的丝杠；最后**钢条** → <Item id="trtr:steel_shaft" /> |
 | <Item id="trtr:planer" /> | 800 W | <Item id="trtr:gear_blank" /> → <Item id="trtr:cut_gear" />；<Item id="trtr:machine_frame" /> → <Item id="trtr:machined_frame" /> |
-| <Item id="trtr:grinder" /> | 500 W | 钢轴 → <Item id="trtr:bearing" />；镗过的气缸 → <Item id="trtr:valve_gear" /> |
+| <Item id="trtr:grinder" /> | 500 W | 钢轴 → <Item id="trtr:bearing" />；**钢板** → <Item id="trtr:valve_gear" /> |
 
 <Recipe id="trtr:treadle_lathe" />
 
 <Recipe id="trtr:boring_mill" />
 
 每台机床拿料右键放进去，8 秒一件，空手右键取出成品。拿一把铁凿头右键可以装成刀具，钢好的刀切得快。丝杠车床是一代代把自己升上去的：装粗丝杠车出丝杠，换上丝杠车出精密丝杠，换上精密丝杠才车得出钢轴。状态行第一项“精度”就是它现在的档次。
+
+轴和阀件要[熔炼过的钢](/guide/steelmaking)：转炉、平炉或坩埚钢炉出的钢条，和拿它轧的板。熟铁里夹着渣，机床不收，会告诉你。
+
+零件和切屑加起来正好是那块毛坯。铁屑是 <Item id="trtr:iron_scrap" />，扔进平炉、转炉或坩埚钢炉；铜屑放回坩埚。
 
 瓦特机只要镗床；高压机、复胀机要刨床和丝杠车床；汽轮机还要磨床。
 
@@ -95,8 +99,8 @@ icon: trtr:watt_engine
 效率低就是吃煤多：满负荷时，大气式一块煤只够十秒，出 4 kW；瓦特机一块煤十五秒，出 10 kW。负载轻，烧得也少。
 
 1. 蒸汽机紧挨锅炉放（任意一面），面朝要出轴的那一侧。
-2. 蒸汽机是机械网络里的动力源，往下接轴、齿轮箱，和水轮一样。瓦特机以上，同一个网络里要有一只 <Item id="trtr:flywheel" />。
-3. **装调速器**：拿 <Item id="trtr:centrifugal_governor" /> 右键蒸汽机。没装调速器的机器汽门是死的，负载轻了就越转越快，超速一分钟脱扣停车。装了以后汽门跟着负载走，负载轻就少耗汽。
+2. 蒸汽机是机械网络里的动力源，往下接轴、齿轮箱，和水轮一样，只是转得快，每分钟一百五十转：机床、轧机、发电机直接接，锤和磨盘也带得动，只是多转的不多出活。瓦特机以上，同一个网络里要有一只 <Item id="trtr:flywheel" />。
+3. **装调速器**：拿 <Item id="trtr:centrifugal_governor" /> 右键蒸汽机。没装调速器的机器汽门是死的，负载轻了整根轴就越转越快，轴上的机器、发电机一起飞车，超速一分钟脱扣停车。装了以后轴一快汽门就关小，转速稳住，负载轻就少耗汽。
 4. 空手右键蒸汽机看状态：
 
 | 状态 | 怎么办 |
@@ -114,7 +118,7 @@ icon: trtr:watt_engine
 
 <Recipe id="trtr:rolling_mill" />
 
-<Item id="trtr:rolling_mill" /> 3 kW，接在蒸汽机的轴线上。
+<Item id="trtr:rolling_mill" /> 接在蒸汽机的轴线上。一道轧下去的铁越多越费劲：板、角钢、管 3 kW，梁和轨 6 kW，大梁 9 kW。轧件咬进去的一下最重，飞轮就是替蒸汽机顶这一下的。
 
 1. 拿两根 <Item id="trtr:mill_roll" />（铸件）右键装上。
 2. 空手右键（里面没料时）换孔型：板、角钢、管、工字梁、钢轨。

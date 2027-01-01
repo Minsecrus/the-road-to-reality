@@ -26,7 +26,6 @@ import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.network.ElectricNode;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.SeriesCellGroup;
-import com.trtr.process.Conductors;
 import com.trtr.process.Electrolysis;
 import com.trtr.process.Electrolysis.Process;
 import com.trtr.process.Plating;
@@ -108,6 +107,7 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
 
     private Mixture anode = Mixture.empty(Heat.AMBIENT_K);
     private Mixture bath = Mixture.empty(Heat.AMBIENT_K);
+    private final com.trtr.chem.Portions cathode = new com.trtr.chem.Portions();
     private Mixture deposit = Mixture.empty(Heat.AMBIENT_K);
     private Mixture slime = Mixture.empty(Heat.AMBIENT_K);
     private double temperature = Heat.AMBIENT_K;
@@ -505,7 +505,7 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     public boolean wants(ItemStack held) {
         Mixture mixture = Compositions.of(held);
         return switch (kind()) {
-            case COPPER_REFINING -> Conductors.massPercent(mixture, com.trtr.chem.Element.CU) >= 50
+            case COPPER_REFINING -> mixture.weightPercent(com.trtr.chem.Element.CU) >= 50
                     && !held.is(ElectricModule.OVERHEAD_WIRE.asItem()) && !held.is(ElectricModule.BUSBAR.asItem());
             case MERCURY -> share(mixture, ElectricSubstances.MERCURY) >= 0.9;
             case HALL_HEROULT -> isCarbon(mixture) || isCharge(mixture);
@@ -562,8 +562,9 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         double soda = caustic;
         ItemStack out = ItemStack.EMPTY;
         if (kind() == Kind.COPPER_REFINING && deposit.totalMoles() >= Compositions.INGOT_MOL) {
-            out = Compositions.with(Items.COPPER_INGOT, deposit.scaled(Compositions.INGOT_MOL / deposit.totalMoles()));
-            deposit = deposit.scaled(1 - Compositions.INGOT_MOL / deposit.totalMoles());
+            Mixture sheet = cathode.pour(deposit, Compositions.INGOT_MOL);
+            out = Compositions.ingot(Items.COPPER_INGOT, sheet);
+            deposit = deposit.minus(sheet);
         } else if (kind() != Kind.COPPER_REFINING && deposit.totalMoles() >= DEPOSIT_PORT_MOL) {
             out = ElectricModule.metal(deposit);
             deposit = Mixture.empty(Heat.AMBIENT_K);
@@ -621,17 +622,16 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     private List<ItemStack> takeProducts() {
         List<ItemStack> out = new ArrayList<>();
         if (kind() == Kind.COPPER_REFINING) {
-            double total = deposit.totalMoles();
-            int ingots = (int) Math.floor(total / Compositions.INGOT_MOL + 1e-9);
-            if (ingots > 0) {
-                ItemStack ingot = Compositions.with(Items.COPPER_INGOT, deposit.scaled(Compositions.INGOT_MOL / total));
-                ingot.setCount(ingots);
-                out.add(ingot);
-                double left = total - ingots * Compositions.INGOT_MOL;
-                deposit = left <= 1e-9 ? Mixture.empty(Heat.AMBIENT_K) : deposit.scaled(left / total);
+            while (deposit.totalMoles() >= Compositions.INGOT_MOL - 1e-9) {
+                Mixture sheet = cathode.pour(deposit, Compositions.INGOT_MOL);
+                ItemStack ingot = Compositions.ingot(Items.COPPER_INGOT, sheet);
+                deposit = deposit.minus(sheet);
+                if (!out.isEmpty() && ItemStack.isSameItemSameComponents(out.getLast(), ingot) && out.getLast().getCount() < ingot.getMaxStackSize()) out.getLast().grow(1);
+                else out.add(ingot);
             }
         } else if (deposit.totalMoles() >= 0.01) {
-            out.add(ElectricModule.metal(deposit));
+            ItemStack metal = ElectricModule.metal(deposit);
+            out.add(kind().molten() ? com.trtr.forge.Workpieces.hot(metal, temperature, level, worldPosition) : metal); // 熔盐槽里舀出来的是烫的
             deposit = Mixture.empty(Heat.AMBIENT_K);
         }
         if (slime.totalMoles() >= 0.01) {

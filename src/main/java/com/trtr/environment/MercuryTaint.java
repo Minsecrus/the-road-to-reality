@@ -1,11 +1,14 @@
 package com.trtr.environment;
 
+import java.util.List;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.trtr.TRTR;
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRRecipes;
 import com.trtr.leadsilver.Toxicity;
+import com.trtr.life.Perishables;
 import com.trtr.process.ChronicLoad;
 import com.trtr.process.PollutionRules;
 import net.minecraft.ChatFormatting;
@@ -51,7 +54,7 @@ public final class MercuryTaint {
             TRTRComponents.COMPONENTS.registerComponentType("mercury_taint",
                     builder -> builder.persistent(Codec.intRange(1, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    /** 三种烹饪都继承原料里的汞，保留原版各自的配方类型。 */
+    /** 三种烹饪都继承原料里的汞和新鲜度，保留原版各自的配方类型。 */
     public static final class Cooking extends CampfireCookingRecipe {
         public Cooking(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int time) {
             super(group, category, ingredient, result, experience, time);
@@ -59,7 +62,12 @@ public final class MercuryTaint {
 
         @Override
         public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
-            return taint(super.assemble(input, registries), input.item().getOrDefault(MERCURY.get(), 0));
+            return cooked(super.assemble(input, registries), List.of(input.item()));
+        }
+
+        @Override
+        public boolean matches(SingleRecipeInput input, Level level) {
+            return super.matches(input, level) && !Perishables.ruins(result, List.of(input.item()), level);
         }
 
         @Override
@@ -75,7 +83,12 @@ public final class MercuryTaint {
 
         @Override
         public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
-            return taint(super.assemble(input, registries), input.item().getOrDefault(MERCURY.get(), 0));
+            return cooked(super.assemble(input, registries), List.of(input.item()));
+        }
+
+        @Override
+        public boolean matches(SingleRecipeInput input, Level level) {
+            return super.matches(input, level) && !Perishables.ruins(result, List.of(input.item()), level);
         }
 
         @Override
@@ -91,7 +104,12 @@ public final class MercuryTaint {
 
         @Override
         public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
-            return taint(super.assemble(input, registries), input.item().getOrDefault(MERCURY.get(), 0));
+            return cooked(super.assemble(input, registries), List.of(input.item()));
+        }
+
+        @Override
+        public boolean matches(SingleRecipeInput input, Level level) {
+            return super.matches(input, level) && !Perishables.ruins(result, List.of(input.item()), level);
         }
 
         @Override
@@ -100,7 +118,7 @@ public final class MercuryTaint {
         }
     }
 
-    /** 无序合成，原料里的汞还在成品里。 */
+    /** 无序合成，原料里的汞和新鲜度还在成品里。 */
     public static final class Mixing extends ShapelessRecipe {
         private final ItemStack made;
 
@@ -115,9 +133,12 @@ public final class MercuryTaint {
 
         @Override
         public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-            int level = 0;
-            for (ItemStack stack : input.items()) level = Math.max(level, stack.getOrDefault(MERCURY.get(), 0));
-            return taint(made.copy(), level);
+            return cooked(made.copy(), input.items());
+        }
+
+        @Override
+        public boolean matches(CraftingInput input, Level level) {
+            return super.matches(input, level) && !Perishables.ruins(made, input.items(), level);
         }
 
         @Override
@@ -149,6 +170,13 @@ public final class MercuryTaint {
             TRTRRecipes.SERIALIZERS.register("tainted_smoking", () -> new SimpleCookingSerializer<>(Smoking::new, 100));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Mixing>> MIXING =
             TRTRRecipes.SERIALIZERS.register("tainted_mixing", MixingSerializer::new);
+
+    /** 锅里有什么，出锅还有什么：料里的汞、料坏没坏都带给成品。 */
+    private static ItemStack cooked(ItemStack made, List<ItemStack> from) {
+        int level = 0;
+        for (ItemStack stack : from) level = Math.max(level, stack.getOrDefault(MERCURY.get(), 0));
+        return taint(Perishables.made(made, from), level);
+    }
 
     /** 记上 level 档汞；0 档原样返回。 */
     public static ItemStack taint(ItemStack stack, int level) {

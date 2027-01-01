@@ -331,7 +331,7 @@ public class DressingGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void poweredJigStopsWhenTheNetworkIsOverloaded(GameTestHelper helper) {
+    public static void poweredJigStandsStillOnAWeakShaftAndRunsOnAStrongOne(GameTestHelper helper) {
         FakePlayer player = player(helper);
         BlockPos crankPos = new BlockPos(1, 1, 1);
         place(helper, crankPos, PowerModule.HAND_CRANK.get());
@@ -345,8 +345,7 @@ public class DressingGameTests {
 
         use(helper, player, crankPos, ItemStack.EMPTY);
         PowerSettlement.Result stalled = settle(helper, crankPos);
-        helper.assertTrue(near(stalled.supply(), 75, 1e-6) && near(stalled.ratedDemand(), 300, 1e-6) && stalled.ratio() == 0,
-                "75 W against a 300 W jig is 25%: below 30% everything stops, got " + stalled.ratio());
+        helper.assertTrue(stalled.stalled() && stalled.push() < stalled.hold(), "A man at a crank cannot move a 300 W jig: " + stalled);
         for (int i = 0; i < 4; i++) {
             use(helper, player, crankPos, ItemStack.EMPTY);
             settle(helper, crankPos);
@@ -354,20 +353,19 @@ public class DressingGameTests {
         helper.assertTrue(jig.ratio() == 0 && jig.input().getCount() == 2 && jig.output().isEmpty() && jig.tailings().isEmpty(),
                 "A stalled jig does no work");
 
-        // 接上一只水轮：400 W 带得动。
+        // 接上一只水轮：400 W 带得动，几秒转稳。
         BlockPos wheelPos = new BlockPos(1, 1, 3);
         List<BlockPos> water = wheel(helper, wheelPos, 1);
         PowerSettlement.Result running = settle(helper, jigPos);
-        helper.assertTrue(running.supply() >= 400 && running.ratio() == 1.0, "With a water wheel the jig runs at rated speed");
-        settle(helper, jigPos);
+        for (int i = 0; i < 20 && jig.output().isEmpty(); i++) running = settle(helper, jigPos);
+        helper.assertTrue(running.ratio() > 0.8 && running.line().sourceWatts() > 300, "With a water wheel the jig comes up to speed: " + running);
         helper.assertTrue(jig.input().getCount() == 1 && jig.output().getCount() == 1 && jig.tailings().getCount() == 1,
-                "Two seconds, one portion");
+                "One portion through");
         helper.assertTrue(near(amount(jig.output(), GALENA), 4 * 0.96, 2e-3) && near(amount(jig.output(), SILICA), 12 * 0.06, 2e-3),
                 "A jig keeps 96% heavy and 6% light");
         helper.assertTrue(near(amount(jig.output(), GALENA) + amount(jig.tailings(), GALENA), 4, 2e-3), "Nothing lost");
-        settle(helper, jigPos);
-        settle(helper, jigPos);
-        helper.assertTrue(jig.input().isEmpty() && jig.output().getCount() == 2 && settle(helper, jigPos).ratedDemand() == 0,
+        for (int i = 0; i < 5; i++) settle(helper, jigPos);
+        helper.assertTrue(jig.input().isEmpty() && jig.output().getCount() == 2 && settle(helper, jigPos).torque() == 0,
                 "Done: equal portions stack and the jig idles");
         // 拆掉机器，里面的东西掉出来。
         helper.setBlock(jigPos, Blocks.AIR);

@@ -15,6 +15,10 @@
     "trtr:bone_needle",
     "trtr:cast_iron_pot",
     "trtr:copper_pot",
-    "trtr:tinned_copper_pot"
+    "trtr:tinned_copper_pot",
+    "#minecraft:pickaxes",
+    "#minecraft:axes",
+    "#minecraft:shovels",
+    "#minecraft:hoes"
   ]
 }

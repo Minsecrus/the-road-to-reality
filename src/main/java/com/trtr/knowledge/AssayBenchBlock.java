@@ -40,6 +40,21 @@ public class AssayBenchBlock extends FacingBlock {
         return -1;
     }
 
+    /** 用掉身上的一份试剂；没有返回 false。 */
+    private static boolean spendReagent(ServerPlayer player) {
+        Container carried = Carried.of(player);
+        int slot = reagentSlot(carried);
+        if (slot >= 0 && !player.hasInfiniteMaterials()) carried.removeItem(slot, 1);
+        return slot >= 0;
+    }
+
+    /** 化验一袋土样：数写在袋子上。 */
+    private static void soil(ServerPlayer player, ItemStack bag, BlockPos bench) {
+        boolean spent = spendReagent(player);
+        player.displayClientMessage(spent ? com.trtr.life.SoilSample.test(player, bag) : Component.translatable("message.trtr.knowledge.assay.no_reagent"), true);
+        if (spent) player.level().playSound(null, bench, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.6F, 1.2F);
+    }
+
     /** 化验一叠物品：消耗一份试剂，标记这一叠，化验单进背包。服务端调用。 */
     public static Result assay(ServerPlayer player, ItemStack sample) {
         Mixture mixture = Compositions.of(sample);
@@ -49,13 +64,8 @@ public class AssayBenchBlock extends FacingBlock {
         if (Descriptor.assayed(sample)) {
             return Result.ALREADY_ASSAYED;
         }
-        Container carried = Carried.of(player);
-        int slot = reagentSlot(carried);
-        if (slot < 0) {
+        if (!spendReagent(player)) {
             return Result.NO_REAGENT;
-        }
-        if (!player.hasInfiniteMaterials()) {
-            carried.removeItem(slot, 1);
         }
         sample.set(KnowledgeModule.ASSAY.get(), true);
         Composition composition = Composition.of(mixture);
@@ -85,6 +95,10 @@ public class AssayBenchBlock extends FacingBlock {
             Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.isEmpty()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (com.trtr.life.SoilSample.untested(stack)) {
+            if (player instanceof ServerPlayer server) soil(server, stack, pos);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         if (player instanceof ServerPlayer server) {
             if (hand == InteractionHand.MAIN_HAND && itemised(server, stack, player.getOffhandItem())) {

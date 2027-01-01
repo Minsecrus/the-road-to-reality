@@ -257,7 +257,7 @@ public class LimeGameTests {
         // Natural draught: a little under 1400 K. Chamotte and the lead glaze are done; nothing that needs 1500 K is.
         run(kiln, 300, false);
         helper.assertTrue(kiln.temperature() > 1350 && kiln.temperature() < 1420, "Natural draught: " + kiln.temperature());
-        fuel(helper, player, CORE, Items.CHARCOAL, 12);
+        fuel(helper, player, CORE, Items.CHARCOAL, 20);
         helper.assertTrue(kiln.furnace().liningWear() == 0, "Within the red brick's rating");
         player.getInventory().clearContent();
         use(helper, player, ItemStack.EMPTY, CORE);
@@ -283,7 +283,7 @@ public class LimeGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.getBlockState(bellows).useWithoutItem(helper.getLevel(), player, hit(helper, bellows, Direction.UP));
         helper.assertTrue(kiln.furnace().blastSeconds() == 5, "One pump, five seconds of blast");
-        run(kiln, 120, true);
+        run(kiln, 160, true);
         helper.assertTrue(kiln.temperature() > 1500, "Charcoal and bellows: " + kiln.temperature());
         helper.assertTrue(kiln.furnace().liningWear() > 0 && kiln.furnace().liningLeft(kiln.params()) > 0,
                 "Firing refractory in red brick shortens the kiln's life: " + kiln.furnace().liningWear());

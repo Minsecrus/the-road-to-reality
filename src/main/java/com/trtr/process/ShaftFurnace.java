@@ -460,7 +460,7 @@ public final class ShaftFurnace {
         }
         Mixture metal = work.filter(ShaftFurnace::isMetal);
         double iron = BloomeryRules.metallicIronMol(metal);
-        boolean molten = iron > 1e-9 && hearthK >= BloomeryRules.liquidusK(IronProperties.carbonPercent(metal));
+        boolean molten = iron > 1e-9 && hearthK >= com.trtr.chem.AlloySteel.liquidusK(IronProperties.carbonPercent(metal));
         if (molten) {
             // Liquid iron trickling through the charcoal bed takes up carbon to about 4%.
             double wanted = BloomeryRules.carbonPerIron(BloomeryRules.PIG_CARBON_PERCENT) * iron

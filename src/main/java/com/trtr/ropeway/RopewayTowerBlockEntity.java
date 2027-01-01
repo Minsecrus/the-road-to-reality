@@ -218,6 +218,12 @@ public class RopewayTowerBlockEntity extends MechanicalBlockEntity {
 
     // ---------------------------------------------------------------- running
 
+    /** 绳轮慢慢转。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         RopewayTowerBlockEntity owner = homeTower();
@@ -227,7 +233,7 @@ public class RopewayTowerBlockEntity extends MechanicalBlockEntity {
     private double watts() {
         boolean outward = heading > 0 || heading == 0 && travelled <= 0;
         int rise = outward ? partner.getY() - worldPosition.getY() : worldPosition.getY() - partner.getY();
-        return Ropeway.watts(span(), isEmpty(bucket) ? 0 : Math.max(0, rise));
+        return Ropeway.watts(span(), rise, kg(bucket));
     }
 
     @Override
@@ -288,6 +294,12 @@ public class RopewayTowerBlockEntity extends MechanicalBlockEntity {
         obstacle = blocked(level, worldPosition, partner);
         if (obstacle == null) heading = travelled <= 0 ? 1 : -1;
         setChanged();
+    }
+
+    private static double kg(ItemStackHandler store) {
+        double kg = 0;
+        for (int slot = 0; slot < store.getSlots(); slot++) kg += com.trtr.component.Weights.kg(store.getStackInSlot(slot));
+        return kg;
     }
 
     private static boolean isEmpty(ItemStackHandler store) {
@@ -361,7 +373,7 @@ public class RopewayTowerBlockEntity extends MechanicalBlockEntity {
         if (problem == null) {
             held.consume(coils, player);
             level.playSound(null, worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
-            problem = Component.translatable("message.trtr.cableway_linked", (int) Math.round(span()), watts(Ropeway.watts(span(), 0)));
+            problem = Component.translatable("message.trtr.cableway_linked", (int) Math.round(span()), watts(Ropeway.watts(span(), 0, 0)));
         }
         player.displayClientMessage(problem, true);
     }

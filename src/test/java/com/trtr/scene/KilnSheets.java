@@ -21,7 +21,7 @@ final class KilnSheets {
         Look jar = Look.raw(Shape.JAR), fired = Look.fired(Shape.JAR), clay = Look.raw(Shape.BRICKS), brick = Look.fired(Shape.BRICKS);
         sheets.put("kiln_short_of_fuel", c -> KilnScene.paint(c, new View(293, false, false, 0, 0, .9, 0, 1, KilnScene.NO_DAMPER,
                 Arrays.asList(new Ware(jar, fired, 0, 2, false), new Ware(clay, brick, 0, 16, false), new Ware(Look.mold("sword", false), Look.mold("sword", true), 0, 1, false), null),
-                Look.mold("ingot", false), 3, -1, 6, true, new double[] {1050}, 1110, false), 1.3));
+                Look.mold("ingot", false), 3, -1, 4, true, new double[] {1050}, 1110, false), 1.3));
         sheets.put("kiln_too_cool", c -> KilnScene.paint(c, new View(420, false, false, 3, 0, 1.3, 1, 1, 2,
                 Arrays.asList(new Ware(Look.raw(Shape.CRUCIBLE), Look.fired(Shape.CRUCIBLE), 0, 2, false), null, null, null), null, -1, -1,
                 0, true, new double[] {1250}, 1231, true), .3));

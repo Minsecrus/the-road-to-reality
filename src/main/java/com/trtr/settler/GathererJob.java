@@ -16,7 +16,7 @@ public final class GathererJob extends Profession {
     private static final int HEIGHT = 3;
 
     GathererJob() {
-        super("gatherer", 1);
+        super("gatherer");
     }
 
     @Override

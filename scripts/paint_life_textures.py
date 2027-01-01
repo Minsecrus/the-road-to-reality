@@ -876,6 +876,29 @@ def manure() -> Image.Image:
     )
 
 
+def soil_sample() -> Image.Image:
+    return item(
+        ramp((236, 226, 200), (214, 200, 168), (190, 173, 138), (160, 141, 108), (118, 100, 74)) | {
+            "w": (246, 244, 236, 255), "k": (92, 84, 76, 255), "s": (96, 68, 46, 255), "d": (64, 45, 32, 255), "t": (140, 92, 52, 255)},
+        "................",
+        ".......22.......",
+        "......2332......",
+        "......3443......",
+        "......tttt......",
+        ".....122334.....",
+        "....12223344....",
+        "...1222233344...",
+        "...12wwww3344...",
+        "...2wkkkw3345...",
+        "...2wwwww3345...",
+        "...2wkkww3445...",
+        "...3wwwww4455...",
+        "..ds334444455s..",
+        ".dssdd5555dssdd.",
+        "................",
+    )
+
+
 def river_mud() -> Image.Image:
     return item(
         ramp((214, 218, 212), (150, 140, 122), (119, 107, 90), (89, 78, 65), (62, 53, 45)),
@@ -1701,6 +1724,7 @@ def build_items() -> dict[str, Image.Image]:
         "hemp_fiber": hemp_fiber(),
         "manure": manure(),
         "river_mud": river_mud(),
+        "soil_sample": soil_sample(),
         "agricultural_lime": agricultural_lime(),
         "gypsum_powder": gypsum_powder(),
         "superphosphate": granules(SUPERPHOSPHATE, "super"),

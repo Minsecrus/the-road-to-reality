@@ -34,7 +34,7 @@ public final class ValveMakerJob extends Profession {
     private static final double OVEN_HOT_K = 600, GLOW_HOT_K = 1150;
 
     ValveMakerJob() {
-        super("valve_maker", 8);
+        super("valve_maker");
     }
 
     @Override

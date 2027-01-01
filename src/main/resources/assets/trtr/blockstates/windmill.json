@@ -4,14 +4,14 @@
       "model": "trtr:block/windmill"
     },
     "axis=z,running=true": {
-      "model": "trtr:block/windmill_running"
+      "model": "trtr:block/windmill_frame"
     },
     "axis=x,running=false": {
       "model": "trtr:block/windmill",
       "y": 90
     },
     "axis=x,running=true": {
-      "model": "trtr:block/windmill_running",
+      "model": "trtr:block/windmill_frame",
       "y": 90
     }
   }

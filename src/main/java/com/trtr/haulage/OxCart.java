@@ -60,6 +60,7 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
     private static final EntityDataAccessor<Boolean> HITCHED = SynchedEntityData.defineId(OxCart.class, EntityDataSerializers.BOOLEAN);
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+    private final Load load = new Load(this);
     private ResourceKey<LootTable> lootTable;
     private long lootTableSeed;
     private UUID animalId;
@@ -228,9 +229,7 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
         // a path or slab road is lower than a block: the entity's own cell is the road
         BlockState own = level().getBlockState(blockPosition());
         var surface = Facilities.surface(own).quality() > Facilities.surface(road).quality() ? Facilities.surface(own) : Facilities.surface(road);
-        int full = 0;
-        for (ItemStack stack : items) if (!stack.isEmpty()) full++;
-        double speed = HaulageRules.cartSpeed(surface, animal instanceof AbstractHorse, full / (double) SLOTS);
+        double speed = HaulageRules.cartSpeed(surface, animal instanceof AbstractHorse, load.kg(tickCount));
         return isInWater() ? speed * 0.4 : speed;
     }
 

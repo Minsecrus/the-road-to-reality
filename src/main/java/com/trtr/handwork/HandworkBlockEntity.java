@@ -187,8 +187,10 @@ public final class HandworkBlockEntity extends BlockEntity {
             worked = 0;
             ItemStack piece = raw.getFirst().split(1);
             if (raw.getFirst().isEmpty()) raw.removeFirst();
+            ItemStack left = work.leavings(piece);
             ItemStack made = work.finish(piece, tool, player, broken -> player.onEquippedItemBroken(broken, LivingEntity.getSlotForHand(hand)));
             if (!made.isEmpty()) merge(done, made);
+            if (!left.isEmpty()) merge(done, left);
             if (work == HandWork.WASH && sieve.isEmpty()) { // worn through: what was in it falls out
                 clear();
                 return;

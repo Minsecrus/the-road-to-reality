@@ -1,6 +1,6 @@
 package com.trtr.power;
 
-import com.trtr.network.PowerSettlement;
+import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -16,7 +16,7 @@ public class ClutchBlock extends ShaftBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public ClutchBlock(Properties properties) {
-        super(properties, PowerSettlement.WOODEN_SHAFT_LOSS, false, 5, 1, 15, TransmissionBlockEntity::new);
+        super(properties, Shafting.WOODEN_SHAFT_DRAG, Shafting.WOODEN_SHAFT_INERTIA, false, 5, 1, 15, TransmissionBlockEntity::new);
         registerDefaultState(defaultBlockState().setValue(POWERED, false));
     }
 

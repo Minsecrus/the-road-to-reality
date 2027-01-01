@@ -2,9 +2,7 @@
   "goods": [
     {
       "item": "trtr:borax",
-      "min_level": 5,
-      "count": 8,
-      "freight": 2.0
+      "count": 8
     }
   ]
 }

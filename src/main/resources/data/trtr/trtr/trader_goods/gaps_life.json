@@ -2,9 +2,7 @@
   "goods": [
     {
       "item": "trtr:asbestos_fibre",
-      "min_level": 6,
-      "count": 8,
-      "freight": 2.0
+      "count": 8
     }
   ]
 }

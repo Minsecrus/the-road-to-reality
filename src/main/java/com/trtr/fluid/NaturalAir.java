@@ -15,7 +15,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * 一处的自然气温：从世界里取群系、高度、遮蔽、时刻和天气，交给 {@link AirTemperature} 算。
+ * 一处自然的空气，几度、多潮：从世界里取群系、高度、遮蔽、时刻和天气，交给 {@link AirTemperature} 算。
  *
  * <p>和外面通不通气看天光：露天 15 级，屋里离门窗越远越暗，封死的房间和深处的矿道是 0。
  *
@@ -24,14 +24,27 @@ import net.minecraft.world.level.levelgen.Heightmap;
  */
 final class NaturalAir {
     private static final int SURVEY_TICKS = 200;
+    /** 埋在地下这么多格、见不到光的地方算矿道、地窖，四壁返潮。 */
+    private static final int DEEP = 4;
     private static final Map<ServerLevel, Sites> SITES = new WeakHashMap<>();
 
-    /** @param chillK 下雨下雪时直接淋着要低多少；有遮挡或者这里不下雨是 0。 */
-    private record Site(double meanK, double swingK, double openness, double chillK, long surveyed) {
+    /**
+     * @param chillK 下雨下雪时直接淋着要低多少；有遮挡或者这里不下雨是 0
+     * @param vapourPa 平常空气里的水汽；一天里差不多不变，相对湿度跟着气温走
+     */
+    private record Site(double meanK, double swingK, double openness, double chillK, double vapourPa, long surveyed) {
         double at(Level level) {
             double rain = chillK == 0 && openness == 0 ? 0 : level.getRainLevel(1);
             return AirTemperature.airK(meanK, swingK, openness, level.getDayTime(), rain) - chillK * rain;
         }
+    }
+
+    /** 这一处空气里的水汽，Pa。airK 是要在几度的地方问：露天、屋里、冷库里是同一股空气。 */
+    static double humidity(Level level, BlockPos pos, double airK) {
+        Site site = site(level, pos);
+        double rain = site.chillK == 0 ? 0 : level.getRainLevel(1) * site.openness;
+        double dry = AirTemperature.humidity(site.vapourPa, airK);
+        return Math.max(dry, dry + (AirTemperature.NEARLY_SATURATED - dry) * rain);
     }
 
     private static final class Sites {
@@ -87,8 +100,10 @@ final class NaturalAir {
             };
         }
         double season = Climate.seasonK(level, pos) * (light > 0 ? 1 : AirTemperature.seasonReaching(surface - pos.getY()));
-        return new Site(AirTemperature.meanK(temperature, pos.getY()) + season, AirTemperature.swingK(climate.downfall()), light / 15.0,
-                chill, level.getGameTime());
+        double meanK = AirTemperature.meanK(temperature, pos.getY()) + season;
+        boolean deep = light == 0 && surface - pos.getY() > DEEP;
+        double vapour = (deep ? AirTemperature.NEARLY_SATURATED : AirTemperature.meanHumidity(climate.downfall())) * AirTemperature.saturationPa(meanK);
+        return new Site(meanK, AirTemperature.swingK(climate.downfall()), light / 15.0, chill, vapour, level.getGameTime());
     }
 
     private NaturalAir() {}

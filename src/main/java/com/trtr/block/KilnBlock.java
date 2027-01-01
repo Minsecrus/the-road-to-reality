@@ -183,7 +183,7 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
     /** 掏出来的：完好的，和裂了几块。裂的成了陶片，捣碎掺进陶泥，和掺砂一样防裂。 */
     public record Pulled(ItemStack whole, int cracked) {
         public ItemStack sherds() {
-            return new ItemStack(com.trtr.civ.CivModule.POTSHERD.get(), cracked);
+            return com.trtr.handwork.Sherds.pottery(cracked);
         }
     }
 

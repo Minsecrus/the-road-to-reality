@@ -15,10 +15,10 @@ final class TailRigs {
             // The wheel turns the vacuum pump and a dynamo; lamps go in with their exhaust tubes open and come out sealed.
             rig.wheel(1, 1, 4);
             rig.set(1, 0, 2, "wooden_shaft[axis=z]");
-            rig.set(1, 0, 3, "gearbox");
-            rig.set(2, 0, 3, "mercury_vacuum_pump[facing=north]");
-            rig.use(2, 0, 3, rig.stack("air_filled_lamp", 8), UP);
-            rig.set(1, 0, 4, "dynamo[facing=north]");
+            rig.set(1, 0, 3, "gearbox[axis=z,ratio=5]"); // the pump on the slow side, the dynamo on the quick one
+            rig.set(1, 0, 4, "mercury_vacuum_pump[facing=north]");
+            rig.use(1, 0, 4, rig.stack("air_filled_lamp", 8), UP);
+            rig.set(2, 0, 3, "dynamo[facing=north]");
             for (int x = 2; x <= 5; x++) rig.wire(x, 0, 4, "overhead_wire");
             rig.set(6, 0, 4, "incandescent_lamp");
             rig.chain(4, 2, "filament_pack", "carbon_filament", "air_filled_lamp", "incandescent_lamp");

@@ -3,9 +3,12 @@ package com.trtr.chemworks;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.FluidModule;
 import com.trtr.life.LifeModule;
+import com.trtr.life.PlantFood;
 import com.trtr.lime.FurnaceStation;
 import com.trtr.lime.LimeModule;
 import com.trtr.process.NitreRules;
+import com.trtr.process.Nutrients;
+import com.trtr.process.PlantMatter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity
         implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.ItemPort.Device {
     private int manure;
+    /** 投进来的粪里有什么；拆了床，粪照原样还。 */
+    private Nutrients dung = Nutrients.NONE;
     private int lime;
     private int ash;
     private long chargedAt = Long.MIN_VALUE;
@@ -71,6 +76,7 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
         }
         if (isManure(stack) && manure < NitreRules.MANURE_ITEMS) {
             manure++;
+            dung = dung.plus(PlantFood.of(stack));
         } else if (isLime(stack) && lime < NitreRules.LIME_ITEMS) {
             lime++;
         } else if (isAsh(stack) && ash < NitreRules.ASH_ITEMS) {
@@ -93,6 +99,7 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
         }
         KnappingMenu.give(player, new ItemStack(ChemWorksModule.NITRE_DIRT.get(), NitreRules.DIRT_PER_BED));
         manure = 0;
+        dung = Nutrients.NONE;
         lime = 0;
         ash = 0;
         chargedAt = Long.MIN_VALUE;
@@ -113,8 +120,10 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
                 : isAsh(one) && ash < NitreRules.ASH_ITEMS;
         if (!fits) return false;
         if (!simulate) {
-            if (isManure(one)) manure++;
-            else if (isLime(one)) lime++;
+            if (isManure(one)) {
+                manure++;
+                dung = dung.plus(PlantFood.of(one));
+            } else if (isLime(one)) lime++;
             else ash++;
             if (manure >= NitreRules.MANURE_ITEMS && lime >= NitreRules.LIME_ITEMS && ash >= NitreRules.ASH_ITEMS && level != null) {
                 chargedAt = level.getGameTime();
@@ -130,6 +139,7 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
             if (simulate) return new ItemStack(ChemWorksModule.NITRE_DIRT.get(), Math.min(max, NitreRules.DIRT_PER_BED));
             pendingDirt = NitreRules.DIRT_PER_BED;
             manure = 0;
+            dung = Nutrients.NONE;
             lime = 0;
             ash = 0;
             chargedAt = Long.MIN_VALUE;
@@ -166,7 +176,7 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
                     new ItemStack(ChemWorksModule.NITRE_DIRT.get(), NitreRules.DIRT_PER_BED));
         } else if (manure > 0) {
             net.minecraft.world.level.block.Block.popResource(level, worldPosition,
-                    new ItemStack(LifeModule.MANURE.get(), manure));
+                    PlantFood.dung(dung.times(1.0 / manure), manure));
         }
     }
 
@@ -174,6 +184,8 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("manure", manure);
+        tag.putDouble("dung_p", dung.p());
+        tag.putDouble("dung_k", dung.k());
         tag.putInt("lime", lime);
         tag.putInt("ash", ash);
         tag.putLong("charged_at", chargedAt);
@@ -184,6 +196,8 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         manure = tag.getInt("manure");
+        Nutrients plain = PlantMatter.DUNG.times(manure); // beds filled before dung had a composition
+        dung = new Nutrients(plain.n(), tag.contains("dung_p") ? tag.getDouble("dung_p") : plain.p(), tag.contains("dung_k") ? tag.getDouble("dung_k") : plain.k());
         lime = tag.getInt("lime");
         ash = tag.getInt("ash");
         chargedAt = tag.contains("charged_at") ? tag.getLong("charged_at") : Long.MIN_VALUE;

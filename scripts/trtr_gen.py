@@ -239,6 +239,19 @@ def running_states(name, textures=None, models=None):
     split_states(name, 'running', {'false': '', 'true': (lambda model: 'trtr:block/' + models[model.split('/', 1)[1]]) if models else '_running'})
 
 
+def turning_states(name, frames=None):
+    """running=true for a block whose turning parts are drawn at the true speed of the shaft by power.client.ShaftClient:
+    the block model keeps only what stands still. frames: still model -> the model of that; a model not named there turns
+    as a whole and leaves nothing behind (<model>_frame, which still knows its particles)."""
+    used = sorted({apply['model'].split('trtr:block/', 1)[1] for apply in read_states(name)['variants'].values()})
+    frames = frames or {}
+    for model in used:
+        if model not in frames:
+            value = json.loads((ROOT / f'assets/trtr/models/block/{model}.json').read_text(encoding='utf-8'))
+            write(f'assets/trtr/models/block/{model}_frame.json', {'textures': {'particle': value['textures']['particle']}})
+    split_states(name, 'running', {'false': '', 'true': lambda model: 'trtr:block/' + frames.get(model.split('/', 1)[1], model.split('/', 1)[1] + '_frame')})
+
+
 def tinted_item_model(name):
     """Item coloured by what it is made of (com.trtr.integration.ProductTints): layer 0 is the grey body the
     item colour handler tints, layer 1 the outline; paint_looks_textures.py makes both, from its own PRODUCTS maps or, for

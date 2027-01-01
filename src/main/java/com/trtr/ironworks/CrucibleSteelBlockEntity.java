@@ -112,7 +112,8 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
     /** 取出：熔透了是钢锭；没熔透原样倒不出来，只能等。 */
     public java.util.List<ItemStack> takeSteel() {
         if (!melted() || level == null) return java.util.List.of();
-        java.util.List<ItemStack> bars = IronworksModule.steelBars(Steelmaking.crucibleMelt(charge), 1400, level.getGameTime(), ambientK());
+        java.util.List<ItemStack> bars = new java.util.ArrayList<>(IronworksModule.steelBars(Steelmaking.crucibleMelt(charge), 1400, level.getGameTime(), ambientK()));
+        bars.addAll(IronworksModule.slagPieces(charge.filter(IronProperties::isSlag), furnace.temperature(), level, worldPosition)); // 浮在面上撇出来的
         charge = Mixture.empty(Heat.AMBIENT_K);
         soak = 0;
         setChanged();
@@ -135,15 +136,7 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
     @Override
     public void dropContents() {
         // an unmelted charge comes back as scrap of the same make-up
-        int pieces = (int) Math.floor(IronProperties.ironMol(charge) / 5 + 1e-9);
-        if (pieces > 0 && level != null) {
-            Mixture each = charge.scaled(1.0 / pieces);
-            for (int i = 0; i < pieces; i++) {
-                ItemStack scrap = new ItemStack(com.trtr.forge.ForgeModule.IRON_SCRAP.get());
-                com.trtr.forge.Workpieces.setComposition(scrap, each);
-                drop(scrap);
-            }
-        }
+        if (level != null) IronworksModule.skulls(charge).forEach(this::drop);
         charge = Mixture.empty(Heat.AMBIENT_K);
         dropFuel();
     }

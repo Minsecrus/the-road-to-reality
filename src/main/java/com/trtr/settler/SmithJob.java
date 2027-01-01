@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import com.trtr.TRTRItems;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.IronProperties;
 import com.trtr.chem.IronProperties.Quench;
 import com.trtr.chem.IronProperties.Temper;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.component.Compositions;
 import com.trtr.forge.ForgeAnvilBlock;
 import com.trtr.forge.ForgeAnvilBlockEntity;
@@ -81,7 +81,7 @@ public final class SmithJob extends Profession {
             && Workpieces.treatment(stack).hardened() && Workpieces.treatment(stack).temper() == Temper.NONE;
 
     SmithJob() {
-        super("smith", 4);
+        super("smith");
     }
 
     /** 铁热到火候只有十来秒的窗口。 */
@@ -190,7 +190,7 @@ public final class SmithJob extends Profession {
 
     /** 刚浇出来、还没锤到头的铜或青铜工具头。 */
     private static final Predicate<ItemStack> SOFT_HEAD = stack -> TRTRItems.CastShape.ofHead(stack) != null
-            && Compositions.workHardening(stack) < MaterialProperties.copperWorkLimit(Compositions.of(stack));
+            && Compositions.workHardening(stack) < CopperAlloy.workLimit(Compositions.of(stack));
 
     @Nullable
     private Task coldWork(SettlerEntity worker, ServerLevel level, BlockPos anvil) {

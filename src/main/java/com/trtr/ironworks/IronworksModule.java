@@ -331,6 +331,11 @@ public final class IronworksModule {
         return Steelmaking.pig(Steelmaking.INGOT_FE_MOL, 4.0, 1.0, 0, 0.1).atTemperature(Heat.AMBIENT_K);
     }
 
+    /** 没有记录的钢件：一根条料的中碳钢，含碳 0.45%。 */
+    private static Mixture mediumSteel() {
+        return IronProperties.withCarbonPercent(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.IRON, Compositions.INGOT_MOL), 0.45);
+    }
+
     private static Mixture defaultComposition(ItemStack stack) {
         if (stack.is(COKE.get())) return Coking.coke();
         if (stack.is(COAL_TAR_PITCH.get())) return Mixture.of(Heat.AMBIENT_K, IronworksChemistry.COAL_TAR, PITCH_TAR_MOL);
@@ -338,6 +343,15 @@ public final class IronworksModule {
         if (stack.is(Items.COAL)) return Coking.coal();
         if (stack.is(WASHED_COAL.get())) return com.trtr.process.CoalWashing.washedCoal();
         if (stack.is(COAL_REFUSE.get())) return com.trtr.process.CoalWashing.refuse();
+        // 没有记录的零件（旧存档、行商）：从没有记录的毛坯上切下来就是这个样子。
+        if (stack.is(TURNED_BUSHING.get())) return Compositions.plainCopper(MachineTools.BUSHING_KEPT * MachineTools.BUSHING_MOL);
+        if (screwPrecision(stack) > 0) return Workpieces.wroughtIron(MachineTools.SCREW_KEPT * Compositions.INGOT_MOL);
+        if (stack.is(STEEL_SHAFT.get())) return mediumSteel().scaled(MachineTools.SHAFT_KEPT);
+        if (stack.is(BEARING.get())) return mediumSteel().scaled(MachineTools.SHAFT_KEPT * MachineTools.BEARING_KEPT);
+        if (stack.is(VALVE_GEAR.get())) return mediumSteel().scaled(MachineTools.VALVE_KEPT);
+        if (stack.is(BORED_CYLINDER.get())) return defaultPig().scaled(Casting.CYLINDER.ingots() * MachineTools.CYLINDER_KEPT);
+        if (stack.is(CUT_GEAR.get())) return defaultPig().scaled(Casting.GEAR_BLANK.ingots() * MachineTools.GEAR_KEPT);
+        if (stack.is(MACHINED_FRAME.get())) return defaultPig().scaled(Casting.FRAME.ingots() * MachineTools.FRAME_KEPT);
         Casting casting = castingOf(stack);
         if (casting != null) return defaultPig().scaled(casting.ingots() / (double) casting.count());
         return null;
@@ -345,8 +359,36 @@ public final class IronworksModule {
 
     /** 一锭生铁；含锰 8% 以上的是镜铁。 */
     public static ItemStack pigIngot(Mixture mixture) {
-        Item item = CastIron.massPercent(mixture, Element.MN) >= 8 ? SPIEGELEISEN.get() : PIG_IRON_ITEM.get();
+        Item item = IronProperties.metalWeightPercent(mixture, Element.MN) >= 8 ? SPIEGELEISEN.get() : PIG_IRON_ITEM.get();
         return Compositions.with(item, mixture.atTemperature(Heat.AMBIENT_K).withoutGases());
+    }
+
+    /** 一摊铁水凝成的生铁：整锭的零头摊进每一锭里，一点不丢。 */
+    public static List<ItemStack> pigs(Mixture metal) {
+        double iron = IronProperties.ironMol(metal);
+        return iron < 1e-3 ? List.of() : pieces(metal, Math.max(1, (int) Math.floor(iron / Steelmaking.INGOT_FE_MOL + 1e-9)), IronworksModule::pigIngot);
+    }
+
+    /** 倒出来的炼钢渣、搅炼渣：凝成大小差不多的几块，带着成分和热。 */
+    public static List<ItemStack> slagPieces(Mixture slag, double temperatureK, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        if (slag.totalMoles() < 1e-3) return List.of();
+        int count = Math.max(1, (int) Math.round(slag.totalMoles() / BlastFurnaceBlockEntity.SLAG_ITEM_MOL));
+        List<ItemStack> lumps = pieces(slag, count, each -> Compositions.with(BLAST_FURNACE_SLAG.get(), each.atTemperature(Heat.AMBIENT_K)));
+        lumps.forEach(stack -> Workpieces.hot(stack, temperatureK, level, pos));
+        return lumps;
+    }
+
+    /** 漏在地上、凝在炉里的钢铁：一块一块的碎铁，成分原样，回炉就是料。 */
+    public static List<ItemStack> skulls(Mixture metal) {
+        double iron = IronProperties.ironMol(metal);
+        return iron < 1e-3 ? List.of() : pieces(metal, Math.max(1, (int) Math.round(iron / Steelmaking.INGOT_FE_MOL)), IronworksModule::chips);
+    }
+
+    private static List<ItemStack> pieces(Mixture whole, int count, java.util.function.Function<Mixture, ItemStack> form) {
+        ItemStack one = form.apply(whole.scaled(1.0 / count));
+        List<ItemStack> out = new ArrayList<>();
+        for (int left = count; left > 0; left -= one.getMaxStackSize()) out.add(one.copyWithCount(Math.min(left, one.getMaxStackSize())));
+        return out;
     }
 
     /** 铸件对应的物品（生铁锭除外：它按成分分生铁和镜铁）。 */
@@ -383,16 +425,14 @@ public final class IronworksModule {
         return null;
     }
 
-    /** 铸出来的物品：本模块的铸件带成分（灰口白口看它），管和砧是别的模块的物品，不带。 */
+    /** 铸出来的物品，带着这一份铁水的成分和重量（灰口白口看它）。 */
     public static ItemStack castItem(Casting casting, Mixture metal) {
         Mixture each = metal.scaled(1.0 / casting.count()).atTemperature(Heat.AMBIENT_K).withoutGases();
         if (casting == Casting.PIG) {
             return pigIngot(each);
         }
         ItemStack stack = new ItemStack(castingItem(casting), casting.count());
-        if (castingOf(stack) != null) {
-            stack.set(TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(each));
-        }
+        stack.set(TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(each));
         if (casting == Casting.JAW_PLATE) {
             stack.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE, com.trtr.process.JawPlates.life(each));
         }
@@ -412,16 +452,22 @@ public final class IronworksModule {
 
     /**
      * 把一炉钢分成钢锭：锻造模块的铁条，每根 10 mol 铁，带成分、均匀的含碳分布和夹渣量；热的。
-     * 不足一根的余料丢弃。ambientK 是它们凉下来时周围的气温。
+     * 碳和合金差一点就是另一种钢，所以照原样平分，不取档；不足一根的余料是最后一块碎铁。ambientK 是它们凉下来时周围的气温。
      */
     public static List<ItemStack> steelBars(Mixture steel, double temperatureK, long gameTime, double ambientK) {
         List<ItemStack> bars = new ArrayList<>();
         double iron = IronProperties.ironMol(steel);
         int count = (int) Math.floor(iron / Steelmaking.INGOT_FE_MOL + 1e-9);
+        steel = steel.atTemperature(Heat.AMBIENT_K).withoutGases();
+        boolean even = count > 0 && iron - count * Steelmaking.INGOT_FE_MOL < 0.1; // 差一点点就是整数：摊匀，不留一粒屑
+        Mixture each = count <= 0 ? steel.scaled(0) : steel.scaled(even ? 1.0 / count : Steelmaking.INGOT_FE_MOL / iron);
+        for (ItemStack end : even ? List.<ItemStack>of() : skulls(steel.minus(each.scaled(count)))) {
+            Workpieces.setTemperature(end, temperatureK, gameTime, ambientK);
+            bars.add(end);
+        }
         if (count <= 0) {
             return bars;
         }
-        Mixture each = steel.scaled(Steelmaking.INGOT_FE_MOL / iron).atTemperature(Heat.AMBIENT_K).withoutGases();
         double carbon = IronProperties.carbonPercent(each);
         double slag = IronProperties.slagPercent(each);
         for (int left = count; left > 0; left -= 64) {
@@ -454,25 +500,87 @@ public final class IronworksModule {
 
     // ---- machine tool recipes
 
+    /** 一件毛坯上了机床变成什么：零件，和切下来的屑。两样加起来就是那块毛坯，成分也一样。 */
+    public record Machined(ItemStack part, List<ItemStack> chips) {
+        static final Machined NOTHING = new Machined(ItemStack.EMPTY, List.of());
+    }
+
     /** 机床的加工表：返回成品；这台机床不加工这件东西时返回空。screw 是丝杠车床里装着的丝杠的精度。 */
     public static ItemStack machined(MachineTools.Tool tool, ItemStack input, int screw) {
-        boolean grey = CastIron.machinable(Compositions.of(input));
+        return machining(tool, input, screw).part();
+    }
+
+    /** 同上，连切屑。 */
+    public static Machined machining(MachineTools.Tool tool, ItemStack input, int screw) {
+        if (refusal(tool, input, screw) != null) return Machined.NOTHING;
         return switch (tool) {
-            case TREADLE_LATHE -> input.is(Items.COPPER_INGOT) ? new ItemStack(TURNED_BUSHING.get())
-                    : Workpieces.isBar(input) ? new ItemStack(CRUDE_LEAD_SCREW.get()) : ItemStack.EMPTY;
-            case BORING_MILL -> input.is(ROUGH_CYLINDER.get()) && grey ? new ItemStack(BORED_CYLINDER.get())
+            case TREADLE_LATHE -> isCopperStock(input) ? cut(input, TURNED_BUSHING.get(), MachineTools.BUSHING_KEPT * MachineTools.BUSHING_MOL / Compositions.of(input).totalMoles())
+                    : Workpieces.isBar(input) ? cut(input, CRUDE_LEAD_SCREW.get(), MachineTools.SCREW_KEPT) : Machined.NOTHING;
+            case BORING_MILL -> input.is(ROUGH_CYLINDER.get()) ? cut(input, BORED_CYLINDER.get(), MachineTools.CYLINDER_KEPT)
                     // The barrel keeps its iron: how much powder it stands depends on it (process.Gunnery).
-                    : input.is(OrdnanceModule.CANNON_CASTING.get()) && grey ? Compositions.with(OrdnanceModule.CANNON_BARREL.get(), Compositions.of(input)) : ItemStack.EMPTY;
-            case SCREW_LATHE -> !Workpieces.isBar(input) ? ItemStack.EMPTY : switch (MachineTools.screwLathePrecision(screw)) {
-                case 2 -> screw == 1 ? new ItemStack(LEAD_SCREW.get()) : ItemStack.EMPTY;
-                case 3 -> new ItemStack(screw == 2 ? PRECISION_LEAD_SCREW.get() : STEEL_SHAFT.get());
-                default -> ItemStack.EMPTY;
-            };
-            case PLANER -> input.is(GEAR_BLANK.get()) && grey ? new ItemStack(CUT_GEAR.get())
-                    : input.is(MACHINE_FRAME.get()) && grey ? new ItemStack(MACHINED_FRAME.get()) : ItemStack.EMPTY;
-            case GRINDER -> input.is(STEEL_SHAFT.get()) ? new ItemStack(BEARING.get())
-                    : input.is(BORED_CYLINDER.get()) ? new ItemStack(VALVE_GEAR.get()) : ItemStack.EMPTY;
+                    : input.is(OrdnanceModule.CANNON_CASTING.get()) ? cut(input, OrdnanceModule.CANNON_BARREL.get(), MachineTools.BARREL_KEPT) : Machined.NOTHING;
+            case SCREW_LATHE -> {
+                Item part = Workpieces.isBar(input) ? screwLathePart(screw) : null;
+                yield part == null ? Machined.NOTHING : cut(input, part, part == STEEL_SHAFT.get() ? MachineTools.SHAFT_KEPT : MachineTools.SCREW_KEPT);
+            }
+            case PLANER -> input.is(GEAR_BLANK.get()) ? cut(input, CUT_GEAR.get(), MachineTools.GEAR_KEPT)
+                    : input.is(MACHINE_FRAME.get()) ? cut(input, MACHINED_FRAME.get(), MachineTools.FRAME_KEPT) : Machined.NOTHING;
+            case GRINDER -> input.is(STEEL_SHAFT.get()) ? cut(input, BEARING.get(), MachineTools.BEARING_KEPT)
+                    : Workpieces.isPlate(input) ? cut(input, VALVE_GEAR.get(), MachineTools.VALVE_KEPT) : Machined.NOTHING;
         };
+    }
+
+    /** 装着这样精度的丝杠，丝杠车床出什么；没装返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public static Item screwLathePart(int screw) {
+        return switch (screw) {
+            case 1 -> LEAD_SCREW.get();
+            case 2 -> PRECISION_LEAD_SCREW.get();
+            case 3 -> STEEL_SHAFT.get();
+            default -> null;
+        };
+    }
+
+    /** 这件毛坯的料不行：返回语言键 message.trtr.machine_tool.&lt;后缀&gt; 的后缀；料没问题（或者根本不是这台机床的活）返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public static String refusal(MachineTools.Tool tool, ItemStack input, int screw) {
+        if (tool == MachineTools.Tool.BORING_MILL || tool == MachineTools.Tool.PLANER) {
+            return castingOf(input) != null && !CastIron.machinable(Compositions.of(input)) ? "white_iron" : null;
+        }
+        // 轴受弯受扭，阀面要磨得密不透汽：熟铁里一丝一丝的渣一转就开裂，要熔炼过的钢。
+        boolean shaft = tool == MachineTools.Tool.SCREW_LATHE && Workpieces.isBar(input) && screwLathePart(screw) == STEEL_SHAFT.get();
+        boolean valve = tool == MachineTools.Tool.GRINDER && Workpieces.isPlate(input);
+        return (shaft || valve) && !cleanSteel(input) ? "needs_steel" : null;
+    }
+
+    /** 熔炼过的钢：含碳够、几乎没有渣。 */
+    public static boolean cleanSteel(ItemStack stack) {
+        return com.trtr.process.Rolling.steelGirder(Workpieces.carbon(stack).mean(), Workpieces.slag(stack));
+    }
+
+    /** 车轴套的铜料：铜锭、青铜锭、黄铜锭，粗铜够干净的也行。 */
+    private static boolean isCopperStock(ItemStack stack) {
+        return (stack.is(Items.COPPER_INGOT) || stack.is(com.trtr.TRTRItems.CRUDE_COPPER.get()) || stack.is(com.trtr.bronze.BronzeModule.BRONZE_INGOT.get())
+                || stack.is(com.trtr.leadsilver.LeadSilverModule.BRASS_INGOT.get())) && MachineTools.bushingStock(Compositions.of(stack));
+    }
+
+    /** 切一件：零件留下毛坯重量的 kept，其余是屑。铁屑是碎铁，能进平炉、转炉和坩埚钢炉；铜屑回坩埚。 */
+    private static Machined cut(ItemStack blank, Item part, double kept) {
+        Mixture stock = Compositions.of(blank).withoutGases();
+        Mixture made = stock.scaled(kept);
+        return new Machined(Compositions.ingot(part, made), List.of(chips(stock.minus(made))));
+    }
+
+    /** 切下来的屑。 */
+    public static ItemStack chips(Mixture metal) {
+        if (IronProperties.ironMol(metal) > metal.totalMoles() / 2) {
+            ItemStack scrap = new ItemStack(ForgeModule.IRON_SCRAP.get());
+            Workpieces.setComposition(scrap, metal);
+            return scrap;
+        }
+        ItemStack turnings = Compositions.with(com.trtr.TRTRItems.CRUDE_COPPER.get(), metal);
+        turnings.set(net.minecraft.core.component.DataComponents.ITEM_NAME, Component.translatable("item.trtr.copper_turnings"));
+        return turnings;
     }
 
     /** 丝杠的精度；不是丝杠返回 0。 */
@@ -606,7 +714,7 @@ public final class IronworksModule {
         // Thomas phosphate is a by-product of the basic heat: its cost is breaking up and carting the slag (17 pieces a heat).
         com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/thomas_phosphate",
                 "trtr:thomas_phosphate", 17, none, 4, none, 6));
-        com.trtr.settler.TraderGoods.register("trtr:thomas_phosphate", 6, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
+        com.trtr.settler.TraderGoods.register("trtr:thomas_phosphate", 6, 16);
         // coal: what it costs to win a lump at the face, then the washing and the coking (10 coal a cavity block, 7 coke)
         com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/coal_mining",
                 "minecraft:coal", 1, none, 0.3, none, 4));
@@ -620,11 +728,11 @@ public final class IronworksModule {
                 "trtr:coal_refuse", 1, none, 0.01, none, 6));
         com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/coke",
                 "trtr:coke", 7, java.util.Map.of("minecraft:coal", 10.0), 1, none, 6));
-        com.trtr.settler.TraderGoods.register("trtr:lignite", 4, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
-        com.trtr.settler.TraderGoods.register("trtr:anthracite", 6, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
-        com.trtr.settler.TraderGoods.register("trtr:washed_coal", 6, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
-        com.trtr.settler.TraderGoods.register("trtr:centrifugal_governor", 6, 1, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
-        com.trtr.settler.TraderGoods.register("trtr:boiler_feed_pump", 6, 1, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
+        com.trtr.settler.TraderGoods.register("trtr:lignite", 0, 16);
+        com.trtr.settler.TraderGoods.register("trtr:anthracite", 0, 16);
+        com.trtr.settler.TraderGoods.register("trtr:washed_coal", 6, 16);
+        com.trtr.settler.TraderGoods.register("trtr:centrifugal_governor", 6, 1);
+        com.trtr.settler.TraderGoods.register("trtr:boiler_feed_pump", 6, 1);
     }
 
     /**

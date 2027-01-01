@@ -448,6 +448,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             if (all.filter(ElectricFurnaceBlockEntity::isMetal).totalMoles() >= 0.01) {
                 com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/arc_furnace");
             }
+            for (ItemStack made : out) com.trtr.forge.Workpieces.hot(made, Math.min(hearthK, MAX_SOLID_K), level, worldPosition);
         }
         setChanged();
         return out;
@@ -456,6 +457,9 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     private LadleBlockEntity ladleBelow() {
         return level != null && level.getBlockEntity(worldPosition.below()) instanceof LadleBlockEntity ladle ? ladle : null;
     }
+
+    /** 倒出来凝住的那一块至多这么热：炉里三千多度，离了弧很快就不那么白了。 */
+    private static final double MAX_SOLID_K = 1800;
 
     /** 铁水里溶得住的碳，占金属质量的比例：炼钢时钢里的碳不会浮到渣里去。 */
     public static final double DISSOLVED_CARBON = 0.02;

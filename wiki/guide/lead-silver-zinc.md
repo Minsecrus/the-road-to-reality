@@ -27,7 +27,7 @@ icon: trtr:silver_button
 5. 动作栏显示“锅温：暗红　铅液 1.6 锭”，空手右键舀出一锭。不够一锭舀不出来。
 6. 蹲下空手右键，把锅里剩下的东西都刮出来：没化完的铅、闪锌矿之类的杂质成一块渣。
 
-方铅矿里带着银，舀出来的是 <Item id="trtr:crude_lead" />，鼠标指着能看到“每百份铅含银 0.25 份”。不含银的才是 <Item id="trtr:lead_ingot" />。
+方铅矿里带着银，舀出来的是 <Item id="trtr:crude_lead" />，鼠标指着能看到“每百份铅含银 0.13 份”。不含银的才是 <Item id="trtr:lead_ingot" />。
 
 铅锅还能：
 

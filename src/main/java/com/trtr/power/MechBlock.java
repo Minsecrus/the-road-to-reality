@@ -1,6 +1,7 @@
 package com.trtr.power;
 
 import java.util.function.BiFunction;
+import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -38,9 +39,19 @@ public abstract class MechBlock extends Block implements EntityBlock {
     /** 这一面有没有传动接口。 */
     public abstract boolean connects(BlockState state, Direction side);
 
-    /** 功率经过这个部件损失的比例。 */
+    /** 功率经过这个部件损失的比例：齿轮、皮带轮。 */
     public double loss() {
         return 0;
+    }
+
+    /** 轴承的摩擦扭矩，N·m。 */
+    public double drag() {
+        return Shafting.MACHINE_DRAG;
+    }
+
+    /** 转动惯量，kg·m²。 */
+    public double inertia() {
+        return Shafting.MACHINE_INERTIA;
     }
 
     @Override

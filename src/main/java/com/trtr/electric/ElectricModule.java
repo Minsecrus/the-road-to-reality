@@ -12,6 +12,7 @@ import com.trtr.TRTRItems;
 import com.trtr.TRTRRecipes;
 import com.trtr.chem.ElectricReactions;
 import com.trtr.chem.ElectricSubstances;
+import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solubility;
 import com.trtr.chem.Substance;
@@ -289,7 +290,7 @@ public final class ElectricModule {
         }
         if (stack.is(OVERHEAD_WIRE.asItem()) || stack.is(BUSBAR.asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.conductor_resistance", String.format(java.util.Locale.ROOT,
-                    "%.1f", Conductors.relativeResistance(Compositions.of(stack)))).withStyle(ChatFormatting.DARK_AQUA));
+                    "%.1f", MaterialProperties.relativeResistance(Compositions.of(stack)))).withStyle(ChatFormatting.DARK_AQUA));
         }
         if (stack.is(DYNAMO.asItem()) || stack.is(ELECTRIC_MOTOR.asItem()) || stack.is(ALTERNATOR.asItem()) || stack.is(INDUCTION_MOTOR.asItem())) {
             double resistance = MachineLosses.windingResistance(stack.getOrDefault(WINDING.get(), Composition.EMPTY).toMixture());

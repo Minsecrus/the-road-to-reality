@@ -18,11 +18,11 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 集市摊位（docs/021 五）：显示本地价格。拿着东西右键看它的基准价值和本地价（不消耗）；
- * 空手右键开交易界面，潜行空手右键看聚落概况。
+ * 空手右键开交易界面，潜行空手右键看聚落概况和最近听说的邻镇消息。邻镇的摊位同一个用法，对面是他们。
  *
  * <p><b>玩家之间的挂单</b>（docs/021 六）：拿着货潜行右键把整摞押上摊位挂单（要价 = 本地价）；
  * 别的玩家潜行空手右键买下最早一张不是自己挂的单（钱从他的账上扣、记到卖家账上，货到手）。
- * 挂单记录在内存里，服务器重启即丢。
+ * 聚落自己人挂的单，买主欠聚落的账就此抵掉；自己人买外人的单，由聚落欠着卖家。
  */
 public class MarketStallBlock extends FacingBlock {
     public MarketStallBlock(Properties properties) {
@@ -34,6 +34,12 @@ public class MarketStallBlock extends FacingBlock {
     @Nullable
     public static Component quote(ServerLevel level, BlockPos pos, ItemStack stack) {
         Settlement settlement = SettlementData.get(level).at(pos);
+        Town town = settlement == null ? Towns.at(level, pos) : null;
+        if (town != null) {
+            var bid = Towns.bid(level, town, stack);
+            return bid.count() == 0 ? Component.translatable("message.trtr.town_refuses", stack.getHoverName())
+                    : Component.translatable("message.trtr.town_bids", stack.getHoverName(), bid.count(), Trading.number(bid.total()));
+        }
         if (settlement == null) return null;
         double base = Prices.base(stack, Settlements.civLevel(level, settlement));
         if (!Double.isFinite(base)) {
@@ -75,6 +81,11 @@ public class MarketStallBlock extends FacingBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server) {
             Settlement settlement = SettlementData.get(server).at(pos);
+            Town town = settlement == null ? Towns.at(server, pos) : null;
+            if (town != null && player instanceof net.minecraft.server.level.ServerPlayer visitor && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)) {
+                TradeMenu.openAbroad(visitor, town, pos);
+                return InteractionResult.CONSUME;
+            }
             if (settlement != null && player.isShiftKeyDown() && player instanceof net.minecraft.server.level.ServerPlayer buyer
                     && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer) && fillOrder(server, settlement, buyer)) {
                 return InteractionResult.CONSUME;
@@ -90,6 +101,7 @@ public class MarketStallBlock extends FacingBlock {
                             Trading.number(settlement.rationDays(server)), Trading.number(settlement.credit())), true);
             if (settlement != null) settlement.watches().forEach(watch -> player.sendSystemMessage(Watches.line(server, watch)));
             if (settlement != null && settlement.population() >= com.trtr.process.SettlerRules.MARKET_POPULATION) wanted(server, settlement, player);
+            if (settlement != null) Towns.tell(server, settlement).forEach(player::sendSystemMessage);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -117,7 +129,7 @@ public class MarketStallBlock extends FacingBlock {
         for (Settlement.Order order : settlement.orders()) {
             if (order.seller().equals(buyer.getUUID())) continue;
             double price = order.each() * order.goods().getCount();
-            if (settlement.balance(buyer.getUUID()) < price) {
+            if (!settlement.canManage(buyer) && settlement.balance(buyer.getUUID()) < price) {
                 buyer.displayClientMessage(Component.translatable("message.trtr.order_too_dear",
                         order.goods().getCount(), order.goods().getHoverName(), Trading.number(price)), true);
                 return true;

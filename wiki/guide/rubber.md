@@ -28,7 +28,7 @@ icon: trtr:vulcanised_rubber
 ## 橡胶做什么
 
 - **轮胎**：<Item id="trtr:solid_tyre" />（硫化胶直接拼）慢而结实；快车要 <Item id="trtr:green_tyre" />（胎面胶加胶布缠成生胎）进**热压模**定型硫化，出 <Item id="trtr:pneumatic_tyre" />。天然胶跑不热，拉重货、拖农具都是它的活。各种胎的限速和里程见 [汽车和拖拉机](/guide/motor-vehicles)。
-- **传动带**：<Item id="trtr:rubber_belt" /> 挂皮带轮，和皮带一样使；不怕潮，省下一张张牛皮。
+- **传动带**：<Item id="trtr:rubber_belt" /> 挂皮带轮，和皮带一样使；不怕潮，比牛皮带多拉得动三成，省下一张张牛皮。
 - **垫片与胶管**：<Item id="trtr:gasket" /> 垫在法兰间，蒸汽接头不再嘶嘶漏；<Item id="trtr:rubber_hose" /> 由挤出机出。
 - **护具**：<Item id="trtr:rubber_gloves" /> 戴着碰一千伏以下的带电裸线不伤人（高压线照样要命）；<Item id="trtr:rubber_boots" /> 踩热渣蹚碱水；<Item id="trtr:rubber_apron" /> 挡酸挡雨。
 - **绝缘电缆**：胶片喂进挤出机，裸线从另一头进去——见 [塑料](/guide/plastics)。

@@ -1,12 +1,10 @@
 package com.trtr.engine;
 
-import com.trtr.TRTRItems;
 import com.trtr.life.LifeItems;
 import com.trtr.life.SoilEvents;
 import com.trtr.process.EngineRules;
 import com.trtr.process.EngineRules.Model;
 import com.trtr.settler.FarmerJob;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -94,7 +92,7 @@ public final class Tractor extends MotorVehicle {
 
     @Override
     protected double tonnes() {
-        return EngineRules.TRACTOR_TONNES + cargoStacks() * 0.02;
+        return EngineRules.TRACTOR_TONNES + cargoTonnes();
     }
 
     /** 带抓地齿的铁轮：地里走得动，上了硬路颠得厉害。 */
@@ -166,8 +164,7 @@ public final class Tractor extends MotorVehicle {
     private void reap(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)) return;
-        List<ItemStack> cut = new ArrayList<>(SoilEvents.settleHarvest(level, pos, state, Block.getDrops(state, level, pos, null, this, ItemStack.EMPTY)));
-        if (state.is(Blocks.WHEAT)) cut.add(new ItemStack(TRTRItems.PLANT_FIBER.get(), 2)); // the straw, as the farmer gets it
+        List<ItemStack> cut = SoilEvents.settleHarvest(level, pos, state, Block.getDrops(state, level, pos, null, this, ItemStack.EMPTY));
         InvWrapper bin = new InvWrapper(this);
         for (ItemStack stack : cut) {
             ItemStack left = ItemHandlerHelper.insertItemStacked(bin, stack, false);

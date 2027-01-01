@@ -50,11 +50,15 @@ public final class Senses {
     /** 这个人身上那件仪器量出来的数；没带着、超出量程返回 null。 */
     @Nullable
     private static Gauge.Reading read(@Nullable Player viewer, Instrument instrument, double truth) {
-        Gauge gauge = InstrumentItem.gaugeOf(instrument);
-        ItemStack held = viewer == null || gauge == null ? ItemStack.EMPTY : InstrumentItem.carried(viewer, instrument);
-        if (held.isEmpty()) return null;
-        Gauge.Reading reading = InstrumentItem.gauge(instrument, held).read(truth, InstrumentItem.zero(held), steady(viewer));
-        return reading.state() == Gauge.State.READS ? reading : null;
+        Gauge.Reading reading = shown(viewer, instrument, InstrumentItem.gaugeOf(instrument), truth);
+        return reading != null && reading.state() == Gauge.State.READS ? reading : null;
+    }
+
+    /** 同上，指针顶到头的也算；一件仪器上有几把尺的，说明读的是哪一把。 */
+    @Nullable
+    private static Gauge.Reading shown(@Nullable Player viewer, Instrument instrument, @Nullable Gauge standard, double truth) {
+        ItemStack held = viewer == null || standard == null ? ItemStack.EMPTY : InstrumentItem.carried(viewer, instrument);
+        return held.isEmpty() ? null : InstrumentItem.gauge(standard, held).read(truth, InstrumentItem.zero(held), steady(viewer));
     }
 
     /** 盯着看的人一秒抄一个数：界面几刻问一遍，同一秒里指针不乱跳。客户端每帧重画的提示框里干脆不动。 */
@@ -140,6 +144,33 @@ public final class Senses {
         String text = Gauge.write(through.value(), through.step()) + " A";
         Gauge.Reading across = read(viewer, Instrument.VOLTMETER, volts);
         return Component.literal(across == null ? text : text + " · " + Math.round(through.value() * across.value()) + " W");
+    }
+
+    // ---- 轴
+
+    /** 一圈要多久，盯着轴上一道印子就数得出来；转快了只见一片影子。带着测功仪的人后面还有转速、扭矩和乘出来的功率。 */
+    public static Component turning(BlockEntity at, double rpm, double torque) {
+        String key = rpm < 6 ? "creeping" : rpm < 20 ? "lazy" : rpm < 45 ? "steady" : rpm < 110 ? "brisk" : rpm < 200 ? "quick" : "racing";
+        return dynamometer(at, Component.translatable("sense.trtr.shaft." + key), rpm, torque);
+    }
+
+    /** 有力顶着，就是不动：轴拧过去一点又弹回来，差得越少拧得越多。lacking 是要的劲比使得出的大几倍。 */
+    public static Component straining(BlockEntity at, double lacking, double torque) {
+        return dynamometer(at, Component.translatable("sense.trtr.shaft." + (lacking < 1.5 ? "nearly" : lacking < 3.5 ? "short" : "hopeless")), 0, torque);
+    }
+
+    /** 测功仪上读到的转速，r/min；手边没有返回 NaN。 */
+    public static double rpm(BlockEntity at, double rpm) {
+        Gauge.Reading reading = shown(viewer(at.getLevel(), at.getBlockPos()), Instrument.DYNAMOMETER, Gauges.REVOLUTIONS, rpm);
+        return reading == null ? Double.NaN : reading.value();
+    }
+
+    private static Component dynamometer(BlockEntity at, MutableComponent word, double rpm, double torque) {
+        Player viewer = viewer(at.getLevel(), at.getBlockPos());
+        Gauge.Reading turns = shown(viewer, Instrument.DYNAMOMETER, Gauges.REVOLUTIONS, rpm), pull = shown(viewer, Instrument.DYNAMOMETER, Gauges.TORSION, torque);
+        if (turns == null || pull == null) return word;
+        return word.append(" · ").append(Component.translatable("message.trtr.knowledge.dynamometer", Gauge.write(turns.value(), turns.step()),
+                Gauge.write(pull.value(), pull.step()), Math.round(com.trtr.process.Shafting.rpm(turns.value()) * pull.value())));
     }
 
     // ---- 设备自带的表

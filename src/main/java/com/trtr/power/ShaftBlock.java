@@ -24,21 +24,27 @@ public class ShaftBlock extends MechBlock {
 
     private static final int SHAFT_RADIUS = 3;
 
-    private final double loss;
+    private final double drag;
+    private final double inertia;
     private final boolean camshaft;
     private final VoxelShape[] shapes;
 
-    /** @param radius 半径（1/16 格），决定外形 */
-    public ShaftBlock(Properties properties, double loss, boolean camshaft, int radius,
+    /**
+     * @param drag    轴承的摩擦扭矩，N·m
+     * @param inertia 转动惯量，kg·m²
+     * @param radius  半径（1/16 格），决定外形
+     */
+    public ShaftBlock(Properties properties, double drag, double inertia, boolean camshaft, int radius,
             BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
-        this(properties, loss, camshaft, radius, 0, 16, factory);
+        this(properties, drag, inertia, camshaft, radius, 0, 16, factory);
     }
 
     /** 轴上套着轮子：轮子半径 radius，从 low 到 high（沿轴线，1/16 格），其余部分是 {@link #SHAFT_RADIUS} 粗的轴。 */
-    public ShaftBlock(Properties properties, double loss, boolean camshaft, int radius, int low, int high,
+    public ShaftBlock(Properties properties, double drag, double inertia, boolean camshaft, int radius, int low, int high,
             BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
         super(properties, factory);
-        this.loss = loss;
+        this.drag = drag;
+        this.inertia = inertia;
         this.camshaft = camshaft;
         this.shapes = new VoxelShape[3];
         for (Direction.Axis axis : Direction.Axis.values()) {
@@ -74,8 +80,13 @@ public class ShaftBlock extends MechBlock {
     }
 
     @Override
-    public double loss() {
-        return loss;
+    public double drag() {
+        return drag;
+    }
+
+    @Override
+    public double inertia() {
+        return inertia;
     }
 
     public boolean isCamshaft() {

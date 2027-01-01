@@ -27,6 +27,8 @@ public class SandBedBlockEntity extends BlockEntity implements Device {
     private Casting mold;
     private Mixture metal = Mixture.empty(Heat.AMBIENT_K);
     private long castTick;
+    /** 浇进来时多热；凝住以后从凝固点往下凉。 */
+    private double castK;
 
     public SandBedBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.SAND_BED_ENTITY.get(), pos, state);
@@ -66,6 +68,7 @@ public class SandBedBlockEntity extends BlockEntity implements Device {
         }
         metal = CastIron.portion(hotMetal, wanted).atTemperature(Heat.AMBIENT_K);
         castTick = gameTime;
+        castK = Math.min(temperatureK, com.trtr.chem.MaterialProperties.liquidus(metal));
         setChanged();
         if (level != null) DeviceBlock.setLit(level, worldPosition, true);
         return wanted;
@@ -80,12 +83,20 @@ public class SandBedBlockEntity extends BlockEntity implements Device {
         if (!filled() || !solid()) {
             return ItemStack.EMPTY;
         }
-        ItemStack result = IronworksModule.castItem(casting(), metal);
+        ItemStack result = casting(level == null ? 0 : level.getGameTime());
         metal = Mixture.empty(Heat.AMBIENT_K);
         mold = null;
         setChanged();
         if (level != null) DeviceBlock.setLit(level, worldPosition, false);
         return result;
+    }
+
+    /** 砂里这一件此刻的样子：在砂型里也一直在凉。 */
+    private ItemStack casting(long now) {
+        ItemStack made = IronworksModule.castItem(casting(), metal);
+        double ambient = level == null ? Heat.AMBIENT_K : com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
+        double kelvin = com.trtr.process.ForgeHeat.cooled(castK, ambient, now - castTick);
+        return com.trtr.forge.Workpieces.tooHotToTouch(kelvin) ? com.trtr.forge.Workpieces.hot(made, kelvin, level, worldPosition) : made;
     }
 
     @Override
@@ -128,7 +139,7 @@ public class SandBedBlockEntity extends BlockEntity implements Device {
         if (level == null) return;
         if (filled()) {
             net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
-                    IronworksModule.castItem(casting(), metal));
+                    casting(level.getGameTime()));
         }
         if (mold != null) {
             net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
@@ -144,6 +155,7 @@ public class SandBedBlockEntity extends BlockEntity implements Device {
         if (mold != null) tag.putString("mold", mold.key());
         tag.put("metal", MixtureNbt.write(metal));
         tag.putLong("cast_tick", castTick);
+        tag.putDouble("cast_k", castK);
     }
 
     @Override
@@ -152,6 +164,7 @@ public class SandBedBlockEntity extends BlockEntity implements Device {
         mold = tag.contains("mold") ? Casting.byKey(tag.getString("mold")) : null;
         metal = MixtureNbt.read(tag.getCompound("metal"));
         castTick = tag.getLong("cast_tick");
+        castK = tag.getDouble("cast_k");
     }
 
     /** 状态变了就把外观属性对上；只在档位变化时写方块。 */

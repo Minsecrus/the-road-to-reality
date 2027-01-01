@@ -1,9 +1,13 @@
 package com.trtr.life;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.trtr.TRTR;
+import com.trtr.TRTRItems;
 import com.trtr.process.CropNeeds;
+import com.trtr.process.Nutrients;
 import com.trtr.process.SoilRules;
-import com.trtr.process.SoilRules.Fertilizer;
 import com.trtr.process.SoilRules.Needs;
 import com.trtr.process.SoilRules.Soil;
 import net.minecraft.core.BlockPos;
@@ -34,7 +38,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
- * 土壤肥力接到世界里的地方（docs/020 第三节）：收获按产量系数折算并耗肥，种下时结算休耕，
+ * 土壤肥力接到世界里的地方（docs/020 第三节）：收获按产量系数折算，拿走多少扣多少，种子带着养分落土，
  * 施肥，骨粉改为补磷，刀耕火种，镰刀范围收割。规则在 process.SoilRules。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
@@ -53,16 +57,19 @@ public final class SoilEvents {
                 * Soils.yieldMultiplier(level, cropPos.below());
     }
 
-    /** 一次收获落在哪块土上、按哪种作物结算。 */
-    private record Plot(BlockPos ground, Needs needs) {}
+    /** 一次收获落在哪块土上、按哪种作物结算、熟了没有。 */
+    private record Plot(BlockPos ground, Needs needs, boolean ripe) {}
 
     /**
-     * 掉下来的这一方块算不算收成（不算返回 null）：熟了的作物记在脚下的耕地；西瓜、南瓜记在旁边熟透的藤脚下的耕地；
+     * 掉下来的这一方块从哪块地里长出来（不是地里长的返回 null）：作物记在脚下的耕地；西瓜、南瓜记在旁边熟透的藤脚下的耕地；
      * 甘蔗每一节记在根下那块土。瓜被挖掉的那一刻，连着的藤已经变回熟透的普通藤，所以两种藤都认。
      */
     private static Plot plot(ServerLevel level, BlockPos pos, BlockState state) {
         if (state.getBlock() instanceof CropBlock crop) {
-            return crop.isMaxAge(state) && level.getBlockState(pos.below()).is(Blocks.FARMLAND) ? new Plot(pos.below(), needsOf(state)) : null;
+            return tilled(level, pos.below()) ? new Plot(pos.below(), needsOf(state), crop.isMaxAge(state)) : null;
+        }
+        if (state.getBlock() instanceof StemBlock) {
+            return tilled(level, pos.below()) ? new Plot(pos.below(), needsOf(state), false) : null;
         }
         if (state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN)) {
             var stem = state.is(Blocks.MELON) ? Blocks.MELON_STEM : Blocks.PUMPKIN_STEM;
@@ -72,15 +79,21 @@ public final class SoilEvents {
                 BlockState at = level.getBlockState(vine);
                 boolean bearing = at.is(attached) && at.getValue(net.minecraft.world.level.block.AttachedStemBlock.FACING) == side.getOpposite()
                         || at.is(stem) && at.getValue(StemBlock.AGE) == StemBlock.MAX_AGE;
-                if (bearing && level.getBlockState(vine.below()).is(Blocks.FARMLAND)) return new Plot(vine.below(), needsOf(stem.defaultBlockState()));
+                if (bearing && tilled(level, vine.below())) return new Plot(vine.below(), needsOf(stem.defaultBlockState()), true);
             }
             return null;
         }
         if (state.is(Blocks.SUGAR_CANE)) {
             BlockPos ground = caneGround(level, pos);
-            return ground == null ? null : new Plot(ground, CropNeeds.SUGAR_CANE);
+            return ground == null ? null : new Plot(ground, CropNeeds.SUGAR_CANE, true);
         }
         return null;
+    }
+
+    /** 耕地；刚被踩回泥土的那一块也算，账还在。 */
+    private static boolean tilled(Level level, BlockPos ground) {
+        BlockState soil = level.getBlockState(ground);
+        return soil.is(Blocks.FARMLAND) || soil.is(Blocks.DIRT) && Soils.hasRecord(level, ground);
     }
 
     /** 甘蔗根下的土；下面的几节可能刚被挖掉。 */
@@ -97,33 +110,44 @@ public final class SoilEvents {
         return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND);
     }
 
+    /** 一茬麦子的秸秆，折成植物纤维。 */
+    private static final int STRAW = 2;
+
     /**
-     * 结算一次收获：收成按产量系数折算，土壤扣掉这一茬带走的。玩家、居民、机器收的走同一条。
-     * 不是收成（没熟、不在耕地上、规则关着）时原样返回。
+     * 结算一次收获：收成按产量系数折算，拿走的每一件里有多少氮磷钾，地里就少多少。玩家、居民、机器、菜园收的走同一条。
+     * 没熟就拔的，把带下去的种子连同里面的养分拿回来。不在地里、规则关着时只加上秸秆。
      */
-    public static java.util.List<ItemStack> settleHarvest(ServerLevel level, BlockPos pos, BlockState state, java.util.List<ItemStack> drops) {
+    public static List<ItemStack> settleHarvest(ServerLevel level, BlockPos pos, BlockState state, List<ItemStack> found) {
+        List<ItemStack> drops = new ArrayList<>(found);
+        if (state.is(Blocks.WHEAT) && ((CropBlock) state.getBlock()).isMaxAge(state)) drops.add(new ItemStack(TRTRItems.PLANT_FIBER.get(), STRAW));
         Plot plot = Soils.enabled(level) ? plot(level, pos, state) : null;
         if (plot == null) return drops;
         Soil soil = Soils.get(level, plot.ground());
+        if (!plot.ripe()) {
+            Soils.set(level, plot.ground(), soil.with(soil.store().minus(PlantFood.ofAll(drops)).positive()));
+            return drops;
+        }
         double factor = SoilRules.yieldFactor(soil, plot.needs()) * Soils.yieldMultiplier(level, plot.ground());
         Item seed = state.getBlock() instanceof CropBlock crop ? crop.getCloneItemStack(level, pos, state).getItem() : Items.AIR;
-        boolean seedIsProduce = drops.stream().allMatch(stack -> stack.is(seed));
-        boolean keptOne = false;
-        java.util.List<ItemStack> kept = new java.util.ArrayList<>();
+        List<ItemStack> kept = reaped(drops, seed, state.is(Blocks.SUGAR_CANE), factor, level.random::nextDouble);
+        // 庄稼要的总是比带走的多，平常够；零头进位进出来的、时运多掉出来的，以地里除了那一粒种子真还有的为限。
+        Nutrients one = drops.stream().anyMatch(stack -> stack.is(seed)) ? PlantFood.of(new ItemStack(seed)) : Nutrients.NONE;
+        double share = SoilRules.affords(soil.with(soil.store().minus(one).positive()), plot.needs(), PlantFood.ofAll(kept).minus(one).positive());
+        if (share < 1) kept = reaped(kept, seed, state.is(Blocks.SUGAR_CANE), share, () -> 1);
+        Soils.set(level, plot.ground(), SoilRules.harvest(soil, plot.needs(), PlantFood.ofAll(kept), factor));
+        return kept;
+    }
+
+    /** 掉落物按 factor 折算。种下去的那一粒总收得回来；地再贫，砍下的这一节甘蔗也还在手里（它的肥一半来自水边的水）。 */
+    private static List<ItemStack> reaped(List<ItemStack> drops, Item seed, boolean cane, double factor, java.util.function.DoubleSupplier roll) {
+        List<ItemStack> kept = new ArrayList<>();
+        boolean sown = false;
         for (ItemStack stack : drops) {
-            if (stack.is(seed) && !seedIsProduce) { // 种子照常，减的是收成
-                kept.add(stack);
-                continue;
-            }
-            int count = SoilRules.scaledCount(stack.getCount(), factor, level.random.nextDouble());
-            if (stack.is(seed) && !keptOne) {
-                count = Math.max(1, count); // 至少留一份种
-                keptOne = true;
-            }
-            if (state.is(Blocks.SUGAR_CANE)) count = Math.max(1, count); // 地再贫，砍下的这一节也还在手里
+            int sure = cane || stack.is(seed) && !sown ? 1 : 0;
+            sown |= stack.is(seed);
+            int count = sure + SoilRules.scaledCount(stack.getCount() - sure, factor, roll.getAsDouble());
             if (count > 0) kept.add(stack.copyWithCount(count));
         }
-        Soils.set(level, plot.ground(), SoilRules.harvest(soil, plot.needs(), Perishables.today(level)));
         return kept;
     }
 
@@ -132,7 +156,7 @@ public final class SoilEvents {
         ServerLevel level = event.getLevel();
         BlockState state = event.getState();
         BlockPos pos = event.getPos();
-        if (!Soils.enabled(level) || plot(level, pos, state) == null) return;
+        if (!isCrop(state) && !state.is(Blocks.MELON) && !state.is(Blocks.PUMPKIN) && !state.is(Blocks.SUGAR_CANE)) return;
         var settled = settleHarvest(level, pos, state, event.getDrops().stream().map(ItemEntity::getItem).toList());
         event.getDrops().clear();
         for (ItemStack stack : settled) {
@@ -140,7 +164,7 @@ public final class SoilEvents {
             drop.setDefaultPickUpDelay();
             event.getDrops().add(drop);
         }
-        if (!(state.getBlock() instanceof CropBlock)) return;
+        if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)) return;
 
         if (event.getBreaker() instanceof Player player && event.getTool().getItem() instanceof LifeItems.SickleItem) {
             ItemStack sickle = player.getMainHandItem();
@@ -157,12 +181,15 @@ public final class SoilEvents {
 
     @SubscribeEvent
     public static void onPlanted(BlockEvent.EntityPlaceEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !isCrop(event.getPlacedBlock())) return;
-        BlockPos ground = event.getPos().below();
-        if (!level.getBlockState(ground).is(Blocks.FARMLAND) || !Soils.hasRecord(level, ground)) return;
-        Soil soil = Soils.get(level, ground);
-        Soil planted = SoilRules.plant(soil, Perishables.today(level));
-        if (!planted.equals(soil)) Soils.set(level, ground, planted);
+        if (event.getLevel() instanceof ServerLevel level) sown(level, event.getPos());
+    }
+
+    /** pos 刚种上东西：种子里的养分回到地里。居民和机器种的也要说一声。 */
+    public static void sown(ServerLevel level, BlockPos pos) {
+        BlockState crop = level.getBlockState(pos);
+        if (isCrop(crop) && level.getBlockState(pos.below()).is(Blocks.FARMLAND)) {
+            Soils.add(level, pos.below(), PlantFood.dose(crop.getBlock().getCloneItemStack(level, pos, crop)));
+        }
     }
 
     /** 骨粉对耕地上的作物不再催熟，改为给土壤补磷。 */
@@ -174,7 +201,7 @@ public final class SoilEvents {
             return;
         }
         if (level instanceof ServerLevel server) {
-            Soils.fertilize(server, pos.below(), Fertilizer.BONE_MEAL);
+            Soils.fertilize(server, pos.below(), event.getStack());
             event.getStack().shrink(1);
         }
         event.setSuccessful(true);
@@ -209,24 +236,29 @@ public final class SoilEvents {
         }
         BlockPos farmland = farmlandAt(level, pos);
         if (farmland == null) return;
-        Fertilizer fertilizer = Soils.fertilizerOf(held);
         // 骨粉施在作物上走 BonemealEvent（发射器也走那里），这里只管直接施在耕地上的。
-        if (fertilizer != null && !(held.is(Items.BONE_MEAL) && !farmland.equals(pos))) {
+        if (Soils.isFertilizer(held) && !(held.is(Items.BONE_MEAL) && !farmland.equals(pos))) {
             cancel(event);
             if (level instanceof ServerLevel server) {
-                Soils.fertilize(server, farmland, fertilizer);
+                Soils.fertilize(server, farmland, held);
                 held.consume(1, player);
                 server.sendParticles(ParticleTypes.HAPPY_VILLAGER, farmland.getX() + 0.5, farmland.getY() + 1.1,
                         farmland.getZ() + 0.5, 6, 0.3, 0.1, 0.3, 0);
                 server.playSound(null, farmland, SoundEvents.BONE_MEAL_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
-                player.displayClientMessage(LifeEvents.soilReport(Soils.get(level, farmland)), true);
+                player.displayClientMessage(SoilSample.feel(server, farmland), true);
+            }
+        } else if (held.is(net.minecraft.tags.ItemTags.SHOVELS) && player.isShiftKeyDown() && level.getBlockState(farmland).is(Blocks.FARMLAND)) {
+            // 蹲下拿锹铲一袋土样
+            cancel(event);
+            if (level instanceof ServerLevel server) {
+                com.trtr.crafting.KnappingMenu.give(player, SoilSample.dug(server, farmland));
+                held.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(event.getHand()));
+                server.playSound(null, farmland, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
             }
         } else if (held.isEmpty() && player.isShiftKeyDown() && event.getHand() == InteractionHand.MAIN_HAND) {
-            // 蹲下空手摸一把土，看看肥力
+            // 蹲下空手抓一把土，翻翻叶子
             cancel(event);
-            if (!level.isClientSide()) {
-                player.displayClientMessage(LifeEvents.soilReport(Soils.get(level, farmland)), true);
-            }
+            if (level instanceof ServerLevel server) player.displayClientMessage(SoilSample.feel(server, farmland), true);
         }
     }
 

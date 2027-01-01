@@ -128,7 +128,7 @@ public final class LineHazards {
     /** 结上（正）或化掉（负）一层冰；太厚就压断。 */
     static void ice(LineData data, LineSpan span, double mm) {
         span.iceMm = Math.clamp(span.iceMm + mm, 0, PowerLines.MAX_ICE_MM);
-        double limit = PowerLines.iceLimit(span.conductor, span.length);
+        double limit = PowerLines.iceLimit(span.wire, span.length);
         if (span.iceMm > limit) {
             data.fall(span, LineSpan.Down.ICE);
             return;

@@ -4,7 +4,7 @@ import java.util.Map;
 
 import com.trtr.TRTRItems;
 import com.trtr.TRTRBlocks;
-import com.trtr.chem.MaterialProperties;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.component.Compositions;
 
 import net.minecraft.core.BlockPos;
@@ -143,7 +143,7 @@ public final class RockHardness {
         }
         if (TRTRItems.isCopperTool(tool)) {
             // ADR-007: computed from what the tool is actually made of and how it was worked.
-            return MaterialProperties.copperHardness(Compositions.of(tool), Compositions.workHardening(tool));
+            return CopperAlloy.hardness(Compositions.of(tool), Compositions.workHardening(tool));
         }
         if (tool.getItem() instanceof TieredItem tiered) {
             return VANILLA_TIERS.getOrDefault(tiered.getTier(), 2.0);

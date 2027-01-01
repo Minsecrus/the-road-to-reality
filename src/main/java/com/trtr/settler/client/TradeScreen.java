@@ -83,7 +83,7 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 
     private void enableButtons() {
         sell.active = menu.open() && menu.sellValue() > 0;
-        change.active = menu.open() && menu.balance() > 0;
+        change.active = menu.open() && !menu.own() && menu.balance() > 0;
         previous.visible = next.visible = menu.pages() > 1;
         previous.active = menu.page() > 0;
         next.active = menu.page() < menu.pages() - 1;
@@ -102,7 +102,7 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
     }
 
     private boolean affordable(int offer) {
-        return TradeRules.canAfford(menu.balance(), menu.price(offer));
+        return menu.own() || TradeRules.canAfford(menu.balance(), menu.price(offer));
     }
 
     @Override
@@ -123,7 +123,8 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
             String price = tag(menu.price(index));
             graphics.drawString(font, price, slot.x + 8 - font.width(price) / 2, slot.y + 19, affordable(index) ? PRICE : TOO_DEAR, false);
         }
-        graphics.drawString(font, Component.translatable("menu.trtr.trade.balance", money(menu.balance())), NOTE_X, 86, TEXT, false);
+        graphics.drawString(font, menu.own() ? Component.translatable("menu.trtr.trade.own")
+                : Component.translatable("menu.trtr.trade.balance", money(menu.balance())), NOTE_X, 86, TEXT, false);
         boolean wanted = menu.open() && menu.sellValue() > 0;
         Component note = !menu.open() ? Component.translatable("menu.trtr.trade.closed")
                 : menu.sellingStack().isEmpty() ? Component.translatable("menu.trtr.trade.offer_hint")

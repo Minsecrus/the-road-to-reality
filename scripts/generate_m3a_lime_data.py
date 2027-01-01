@@ -207,7 +207,7 @@ write('data/trtr/trtr/economy/gaps_lime.json', {'values': {
     'trtr:magnifier': {'0': 8.0, '8': 3.0}, 'trtr:whitewashed_bricks': {'0': 1.2}, 'trtr:whitewashed_stone': {'0': 0.3},
     'trtr:whitewashed_planks': {'0': 0.3}}})
 write('data/trtr/trtr/trader_goods/gaps_lime.json', {'goods': [
-    {'item': 'trtr:borax', 'min_level': 5, 'count': 8, 'freight': 2.0}]})
+    {'item': 'trtr:borax', 'count': 8}]})
 
 # ---- worldgen: limestone and fireclay come from the lithology and deposit generator (docs/015).
 # Marly limestone has no deposit type there yet, so it keeps a small interim feature inside limestone.

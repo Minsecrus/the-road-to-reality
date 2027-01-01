@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 /**
  * 东西有多重（docs/057）。矿车、汽车、驳船、索道、桥和吊车都问这里，同一件货换一辆车还是一样重。
@@ -15,14 +14,7 @@ public final class Weights {
     /** 没人登记过的东西按这个算：一格货在矿车里一向约 74 kg，合每件 1.16 kg。 */
     public static final double UNKNOWN_KG = 1.16;
 
-    /** 手里捏成一团的泥，拳头大小，烧成一块薄砖。 */
-    public static final double CLAY_BALL_KG = 0.6;
-
     private static final List<Function<ItemStack, Double>> RULES = new CopyOnWriteArrayList<>();
-
-    static {
-        register(stack -> stack.is(Items.CLAY_BALL) || stack.is(Items.BRICK) ? CLAY_BALL_KG : null);
-    }
 
     /** 扩展点：给不带成分的物品报每件多少千克；不归自己管的返回 null。 */
     public static void register(Function<ItemStack, Double> kgEach) {
@@ -43,6 +35,13 @@ public final class Weights {
     /** 这一叠多少千克。 */
     public static double kg(ItemStack stack) {
         return kgEach(stack) * stack.getCount();
+    }
+
+    /** 一只货舱、一个背包里全部的货，千克。 */
+    public static double kg(net.minecraft.world.Container hold) {
+        double kg = 0;
+        for (int slot = 0; slot < hold.getContainerSize(); slot++) kg += kg(hold.getItem(slot));
+        return kg;
     }
 
     private Weights() {}

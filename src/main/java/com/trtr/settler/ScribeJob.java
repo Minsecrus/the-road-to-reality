@@ -57,7 +57,7 @@ public final class ScribeJob extends Profession {
     private static final String DRAFT = "trtr_draft";
 
     ScribeJob() {
-        super("scribe", 2);
+        super("scribe");
     }
 
     private static TagKey<Item> tag(String path) {

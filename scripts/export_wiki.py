@@ -287,12 +287,12 @@ BY_HAND = {
     'porridge': '{clay_pot}里加水煮谷物，用碗盛', 'steamed_bun': '{clay_pot}上架{steamer}，蒸{flour}', 'brine_pot': '拿{clay_pot}舀海水',
     'ore_chunk': '挖矿石方块掉落，或敲地上的转石', 'fireclay': '煤层底下和高岭土坑', 'salt_spring': '岩盐丘上方的地面',
     'slaked_lime': '{quicklime}受潮，或丢进水里', 'glassmakers_soap': '软锰矿{ore_chunk}单独放进合成格', 'magnifier': '一片{glass_lens}和木棍合成',
-    'grog': '一手{stone_hammer}，一手{chamotte}，右键砸碎', 'marly_limestone': '石灰岩地带，和石灰岩混在一起',
+    'grog': '一手{stone_hammer}，一手{chamotte}，右键砸碎', 'flint_chips': '打制燧石时敲坏了，剩下一把碎片', 'marly_limestone': '石灰岩地带，和石灰岩混在一起',
     'whitewashed_bricks': '拿{limewash}刷砖墙', 'whitewashed_stone': '拿{limewash}刷石墙', 'whitewashed_planks': '拿{limewash}刷木板',
     'barley': '打草，三十次约一次；种下收更多', 'bean': '打草，五十次约一次；种下收更多',
     'rice': '在河边、沼泽和丛林打草，偶尔得到；种在水田里收更多', 'millet': '打草偶尔得到；种下收更多', 'rapeseed': '打草偶尔得到；种下收更多',
     'sesame': '打草偶尔得到；种下收更多', 'sugar_beet': '打草偶尔得到；种下收更多',
-    'manure': '{manure_pen}里养着牲口，每天攒一些', 'river_mud': '拿{digging_stick}对着水下的泥底右键', 'thomas_phosphate': '{basic_converter}吹高磷生铁倒出的渣',
+    'soil_sample': '蹲下拿锹对着耕地右键', 'manure': '给{manure_pen}添上草料，圈里的牲口吃进去多少就攒下多少', 'river_mud': '拿{digging_stick}对着水下的泥底右键', 'thomas_phosphate': '{basic_converter}吹高磷生铁倒出的渣',
     'scraped_hide': '{hide}搭在{scraping_beam}上用{flint_knife}刮净，也可以一手拿皮一手拿刀',
     'limed_hide': '刮净的皮在石灰水的{tanning_pit}里泡三天', 'delimed_hide': '{limed_hide}在清水的{tanning_pit}里过一下',
     'tawed_leather': '脱灰皮在加了{alum}和{salt}的{tanning_pit}里泡一天', 'thread': '拿纤维和{spindle}纺，或用{spinning_wheel}', 'cloth': '{hand_loom}上织',
@@ -306,11 +306,12 @@ BY_HAND = {
     'jaw_plate': '合金钢水化在{steel_ladle}里，拿颚板的砂型去浇；生铁也能在铸床上浇', 'machine_frame': '生铁浇进机架的砂型', 'washed_coal': '烟煤过一遍{ore_jig}', 'coal_refuse': '{ore_jig}洗煤时沉下来',
     'cannon_casting': '生铁浇进炮管的砂型', 'cannon_ball': '生铁浇进铁弹的砂型', 'rail_chair': '生铁浇进轨枕座的砂型',
     'crude_lead_screw': '{treadle_lathe}车铁条', 'lead_screw': '{screw_lathe}装上{crude_lead_screw}车铁条', 'precision_lead_screw': '{screw_lathe}装上{lead_screw}车铁条',
-    'steel_shaft': '{screw_lathe}装上{precision_lead_screw}车铁条', 'cut_gear': '{planer}刨{gear_blank}', 'machined_frame': '{planer}刨{machine_frame}',
-    'valve_gear': '{grinder}磨{bored_cylinder}', 'balance': '合成格里用零件拼装，零件越精，读数越准', 'hydrometer': '合成格里用零件拼装，零件越精，读数越准',
+    'steel_shaft': '{screw_lathe}装上{precision_lead_screw}车钢条', 'cut_gear': '{planer}刨{gear_blank}', 'machined_frame': '{planer}刨{machine_frame}',
+    'valve_gear': '{grinder}磨熔炼过的钢轧的{iron_plate}', 'balance': '合成格里用零件拼装，零件越精，读数越准', 'hydrometer': '合成格里用零件拼装，零件越精，读数越准',
     'burette': '{glass_tube}、{glass_flask}和{soda_ash}在合成格里拼装', 'spectroscope': '望远镜、{glass_lens}和{brass_ingot}在合成格里拼装',
     'microscope': '{magnifier}、{glass_lens}和{brass_ingot}在合成格里拼装',
     'mercury_thermometer': '合成格里用零件拼装，零件越精，读数越准', 'pyrometer': '合成格里用零件拼装，零件越精，读数越准',
+    'dynamometer': '{wooden_gear}、钟和一锭铁在合成格里拼装，换成黄铜更准',
     'assay_reagent': '硝酸和{glazed_jar}合成', 'assay_slip': '{assay_bench}上化验一份矿',
     'lead_ingot': '{lead_pan}或{crucible_furnace}炼方铅矿，浇锭', 'crude_lead': '{lead_pan}炼含银的方铅矿', 'solder': '铅和锡同炉熔化，浇锭',
     'liquation_cake': '含银粗铜和铅同炉熔化，浇锭', 'silver_button': '{crude_lead}放在{cupellation_hearth}的灰皿上吹，铅吹尽后留下', 'silver_ingot': '银扣进{crucible_furnace}浇锭',
@@ -480,7 +481,7 @@ FOOD = re.compile(r'(meat|stew|porridge|bun|bread|cheese|butter|flour|seeds|rice
                   r'superphosphate|ammonium|agricultural|thomas|river_mud|milk|cotton|saltwort|clay_pot|steamer|meat_rack|salt_lick|farm)')
 TOOL = re.compile(r'(_axe$|_pickaxe$|_shovel$|_hoe$|_knife$|_saw$|_file$|_sickle$|_hammer$|_spear|_tongs$|_chisel|_plough$|hammer$|chisel|needle|spindle$|sieve|pan$|drill$|'
                   r'punch|flail|thrower|scraper|digging_stick|hook|tongs|wedge|plug_and|plane$|bow|blowpipe|fire_drill|spyglass|magnifier|lodestone|cone|bar_kit|balance|'
-                  r'hydrometer$|burette|spectroscope|microscope|thermometer|pyrometer|barometer|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
+                  r'hydrometer$|burette|spectroscope|microscope|thermometer|pyrometer|barometer|dynamometer$|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
 ARMS = re.compile(r'(_sword$|_spear$|_crossbow$|_shield$|_helmet$|^quilted_|^bronze_(cuirass|greaves|boots)$|^mail_|^plate_(cuirass|leggings|boots|vest)$|^aramid_(leggings|boots)$|nylon_vest$)')
 MACHINE = re.compile(r'(furnace|kiln|hearth|oven|mill|engine|boiler|turbine|dynamo|motor|wheel|windmill|whim|crank|shaft|gearbox|belt|clutch|flywheel|camshaft|bellows|blower|'
                      r'crusher|jig$|table$|buddle|sluice|separator|flotation|cell$|bath$|pile$|battery|relay|contactor|switch|fuse|meter$|telegraph|wire$|busbar|converter|tower|'
@@ -641,7 +642,7 @@ def main() -> None:
     trades = defaultdict(int)
     for file in (DATA / 'trtr/trader_goods').glob('*.json'):
         for good in json.loads(file.read_text(encoding='utf-8'))['goods']:
-            trades[ident(good['item'])] = good['min_level']
+            trades[ident(good['item'])] = good.get('since', 0)
     ore_blocks = {ore for place in places for ore in place['ores']}
 
     steps = [step for step in steps if step['category'] != 'reaction' and (step['in'] or step['out'])]

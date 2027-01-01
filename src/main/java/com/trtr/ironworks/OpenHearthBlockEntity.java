@@ -159,11 +159,8 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         for (int left = phosphate; left > 0; left -= 64) {
             out.add(new ItemStack(LifeModule.THOMAS_PHOSPHATE.get(), Math.min(64, left)));
         }
-        Mixture rest = slag.filter(substance -> !substance.id().equals("tricalcium_phosphate"));
-        int pieces = (int) Math.floor(rest.totalMoles() / BlastFurnaceBlockEntity.SLAG_ITEM_MOL + 1e-9);
-        for (int left = pieces; left > 0; left -= 64) {
-            out.add(new ItemStack(IronworksModule.BLAST_FURNACE_SLAG.get(), Math.min(64, left)));
-        }
+        out.addAll(IronworksModule.slagPieces(slag.plus(com.trtr.chem.IronworksChemistry.TRICALCIUM_PHOSPHATE, -phosphate * Steelmaking.PHOSPHATE_PER_FERTILIZER),
+                furnace.temperature(), level, worldPosition));
         bath = Mixture.empty(Heat.AMBIENT_K);
         seconds = 0;
         setChanged();
@@ -221,11 +218,8 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     @Override
     protected void spill() {
-        int ingots = (int) Math.floor(Steelmaking.ironMol(bath) / Steelmaking.INGOT_FE_MOL + 1e-9);
-        if (ingots > 0) {
-            Mixture each = com.trtr.process.CastIron.portion(IronProperties.metalPart(bath), Steelmaking.INGOT_FE_MOL);
-            for (int i = 0; i < ingots; i++) drop(IronworksModule.pigIngot(each));
-        }
+        IronworksModule.pigs(IronProperties.metalPart(bath)).forEach(this::drop);
+        IronworksModule.slagPieces(bath.filter(IronProperties::isSlag), Heat.AMBIENT_K, level, worldPosition).forEach(this::drop);
         bath = Mixture.empty(Heat.AMBIENT_K);
         seconds = 0;
     }

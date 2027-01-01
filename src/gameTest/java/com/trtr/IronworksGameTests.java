@@ -74,7 +74,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class IronworksGameTests {
     private static final BlockPos CORE = new BlockPos(4, 1, 4);
-    private static final PowerSettlement.Result FULL = new PowerSettlement.Result(10_000, 3_000, 3_000, 0, 1);
+    private static final PowerSettlement.Result FULL = PowerSettlement.Result.turning(1);
 
     private static FakePlayer player(GameTestHelper helper) {
         FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "ironworks-test"));
@@ -270,8 +270,9 @@ public class IronworksGameTests {
             helper.assertTrue(entity.filled() && Math.abs(IronProperties.ironMol(entity.metal()) - 10) < 1e-6, "Each bed takes an ingot");
         }
         double inConverter = IronProperties.ironMol(converter.bath());
-        helper.assertTrue(inConverter > 0 && furnace.hearthIronMol() < 1e-6, "The rest runs into the converter: " + inConverter);
-        helper.assertTrue(Math.abs(inConverter + 50 - made) < 1e-6, "Tapped iron is all accounted for");
+        helper.assertTrue(inConverter > 0 && furnace.hearthIronMol() < 0.1, "The rest runs into the converter, but for the odds and ends of the grading: " + inConverter);
+        helper.assertTrue(Math.abs(inConverter + 50 + furnace.hearthIronMol() - made) < 1e-6, "Tapped iron is all accounted for");
+        double tapped = inConverter + 50;
         use(helper, player, ItemStack.EMPTY, first);
         helper.assertTrue(count(player, com.trtr.bloomery.BloomeryModule.PIG_IRON.get()) == 0, "Too hot to lift yet");
 
@@ -299,7 +300,7 @@ public class IronworksGameTests {
                 && monoxide > 5 && monoxide < 15, "The gas main fills the holder with top gas, about a quarter CO: " + monoxide);
         helper.assertTrue(furnace.lastResult().siliconPercent() > result.siliconPercent() + 0.3
                 && furnace.lastResult().recovery() > result.recovery(), "Hot blast on a cold-blast burden: a hotter hearth, more silicon");
-        helper.assertTrue(Math.abs(ironInSystem(furnace) + made - charged) < 1e-6, "Still no iron made or lost");
+        helper.assertTrue(Math.abs(ironInSystem(furnace) + tapped - charged) < 1e-6, "Still no iron made or lost");
 
         // slag
         double slag = furnace.hearthSlag().totalMoles();
@@ -445,7 +446,7 @@ public class IronworksGameTests {
         }
         net.minecraft.world.level.block.entity.ChestBlockEntity pigs = helper.getBlockEntity(bed.east(2));
         int cast = pigs.countItem(com.trtr.bloomery.BloomeryModule.PIG_IRON.get());
-        helper.assertTrue(cast == (int) Math.floor((iron - 10) / 10 + 1e-6) && furnace.hearthIronMol() < 1e-6 && gun.demandWatts() == 0,
+        helper.assertTrue(cast == (int) Math.floor((iron - 10) / 10 + 1e-6) && furnace.hearthIronMol() < 0.1 && gun.demandWatts() == 0,
                 "One pig stays in the bed, the rest are in the chest, the hole is plugged: " + cast + " of " + iron / 10);
 
         furnace.blowOut();
@@ -592,7 +593,7 @@ public class IronworksGameTests {
         use(helper, player, ItemStack.EMPTY, millPos);
         helper.assertTrue(count(player, ForgeModule.WROUGHT_IRON_BAR.get()) == 6, "It comes back out");
         use(helper, player, hot, millPos);
-        helper.assertTrue(mill.input().getCount() == 6 && mill.demandWatts() == Rolling.WATTS, "Hot steel: the mill asks for 3 kW");
+        helper.assertTrue(mill.input().getCount() == 6 && mill.demandWatts() == 2 * Rolling.WATTS, "Hot steel: two bars to a rail take 6 kW");
 
         // the boiler: water, coal, fittings, fire
         use(helper, player, new ItemStack(Items.WATER_BUCKET), boilerPos);
@@ -616,19 +617,21 @@ public class IronworksGameTests {
         place(helper, flywheelPos, PowerModule.FLYWHEEL.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X));
         boiler.addWater(com.trtr.chem.Solution.water(3000));
         double fuelBefore = boiler.boiler().fuelJoules(), waterBefore = boiler.boiler().waterMb();
-        for (int second = 0; second < 12; second++) {
+        double hardest = 0;
+        for (int second = 0; second < 20; second++) {
             boiler.stepSecond();
             MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(enginePos));
+            hardest = Math.max(hardest, engine.output());
         }
-        helper.assertTrue(engine.output() == 10_000 && engine.stopped().equals("running"), "10 kW on the shaft: " + engine.stopped());
-        helper.assertTrue(engine.lastResult().ratio() == 1, "The mill runs at full speed");
+        helper.assertTrue(hardest > 2 * Rolling.WATTS && hardest < 12_000, "The engine gives what the rolls and the flywheel take: " + hardest);
+        helper.assertTrue(engine.stopped().equals("running") && engine.lastResult().ratio() > 1, "With its work done the engine runs light and fast: " + engine.lastResult());
         int rails = mill.output().getCount();
         helper.assertTrue(mill.output().is(IronworksModule.STEEL_RAIL.get()) && rails >= 3, "Rails come out, got " + rails);
         helper.assertTrue(mill.input().isEmpty() && rails == 3, "Two bars a rail: three rails from six bars");
         Mixture rail = Compositions.of(mill.output());
         helper.assertTrue(Math.abs(IronProperties.ironMol(rail) - 20) < 1e-6, "Each rail holds the iron of two bars");
         helper.assertTrue(fuelBefore - boiler.boiler().fuelJoules() > 1e6, "And coal is burnt for it");
-        double boiled = 12 * SteamRules.Engine.WATT.steamWatts() / com.trtr.process.Solutions.VAPORISATION_J_PER_MB;
+        double boiled = 20 * SteamRules.Engine.WATT.steamWatts() / com.trtr.process.Solutions.VAPORISATION_J_PER_MB;
         helper.assertTrue(boiler.boiler().waterMb() > waterBefore - 0.5 * boiled, "The condenser gives most of its water back: " + (waterBefore - boiler.boiler().waterMb()) + " of " + boiled);
 
         // out of water: the engine stops (and the fire is drawn before worse happens)

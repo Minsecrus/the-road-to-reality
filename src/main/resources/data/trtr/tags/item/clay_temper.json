@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "minecraft:sand",
-    "trtr:potsherd"
+    "trtr:potsherd",
+    "trtr:flint_chips",
+    "trtr:grog"
   ]
 }

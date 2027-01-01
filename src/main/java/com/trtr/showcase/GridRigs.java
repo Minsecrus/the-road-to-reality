@@ -146,8 +146,8 @@ final class GridRigs {
             int[] at = {2, 13};
             for (int x : at) {
                 rig.wheel(x, 5, 4);
-                rig.set(x, 0, 4, "wooden_shaft[axis=z]");
-                rig.set(x, 0, 3, "alternator[facing=south]");
+                rig.set(x, 0, 4, "gearbox[axis=z,ratio=5]");
+                rig.set(x == 2 ? 3 : 12, 0, 4, "alternator[facing=south]");
             }
             for (int x : new int[] {3, 5, 7, 9, 11, 12}) rig.wire(x, 0, 3, "overhead_wire");
             rig.wire(4, 0, 3, "voltmeter");
@@ -160,7 +160,7 @@ final class GridRigs {
             rig.wire(7, 0, 2, "overhead_wire");
             rig.wire(9, 0, 2, "overhead_wire");
             rig.set(8, 0, 2, "synchroscope[facing=north]");
-            rig.sneakUse(13, 0, 3, ItemStack.EMPTY, UP);
+            rig.sneakUse(12, 0, 4, ItemStack.EMPTY, UP);
             rig.check(rig.<ConductorBlockEntity>be(8, 0, 3).isOpen(), "the switch between the alternators is not open");
             rig.supply("fuse_link", 16);
         });

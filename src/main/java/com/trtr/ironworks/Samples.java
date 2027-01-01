@@ -2,7 +2,6 @@ package com.trtr.ironworks;
 
 import com.trtr.chem.IronProperties;
 import com.trtr.chem.Mixture;
-import com.trtr.chem.Substance;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.forge.ForgeModule;
 import com.trtr.forge.Workpieces;
@@ -10,7 +9,6 @@ import com.trtr.knowledge.KnowledgeModule;
 import com.trtr.measure.Stamps;
 import com.trtr.process.CastIron;
 import com.trtr.process.Steelmaking;
-import java.util.Map;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -42,10 +40,7 @@ final class Samples {
         sample.set(KnowledgeModule.SAMPLED.get(), Stamps.at(furnace.getLevel(), furnace.getBlockPos()));
         sample.set(DataComponents.ITEM_NAME, Component.translatable("item.trtr.metal_sample"));
         KnappingMenu.give(player, sample);
-        Mixture left = bath;
-        Mixture taken = CastIron.portion(IronProperties.metalPart(bath), FE_MOL);
-        for (Map.Entry<Substance, Double> part : taken.asMap().entrySet()) left = left.plus(part.getKey(), -part.getValue());
-        return left;
+        return bath.minus(metal); // 舀走的正好是手里这一块，别的都还在池里
     }
 
     private Samples() {}

@@ -206,9 +206,17 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         if (!canRun() || !furnace.ignite()) {
             return false;
         }
+        heatNumber++;
         syncLit();
         setChanged();
         return true;
+    }
+
+    private int heatNumber;
+
+    /** 这座炉子点过几次火，也就是现在（或者刚灭的）是第几炉；写料签用。 */
+    public int heatNumber() {
+        return heatNumber;
     }
 
     /** 风箱、鼓风机送风（forge.BlastTarget）。设备不接受鼓风时返回 false。 */
@@ -330,6 +338,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putInt("heat_number", heatNumber);
         CompoundTag model = FurnaceNbt.write(furnace);
         if (!weighed) model.remove("ware"); // not looked at yet since an old save was read
         tag.put("furnace", model);
@@ -339,6 +348,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        heatNumber = tag.getInt("heat_number");
         CompoundTag model = tag.getCompound("furnace");
         settled = model.contains("temperature") || tag.contains("temperature");
         FurnaceNbt.read(model, furnace);

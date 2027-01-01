@@ -1,7 +1,7 @@
 package com.trtr.process;
 
 /**
- * 自然气温（docs/054）：原版群系的气候参数 → 开尔文，再算昼夜、云雨、海拔。纯 Java，世界里的读数由 fluid.NaturalAir 取。
+ * 自然的空气（docs/054）：原版群系的气候参数 → 几度、多潮，再算昼夜、云雨、海拔。纯 Java，世界里的读数由 fluid.NaturalAir 取。
  *
  * <p>平均气温和日较差都按 1991～2020 年气候平均值（各地气象台站）标定，每个参数值取一处植被相当的地方：
  * <pre>
@@ -77,6 +77,54 @@ public final class AirTemperature {
     /** 季节的冷暖透到地下 depth 格还剩几成。一年的波比一天的透得深 √365 倍，约三米减到 1/e，所以深井冬暖夏凉。 */
     public static double seasonReaching(int depth) {
         return Math.exp(-Math.max(0, depth) / 3.0);
+    }
+
+    // ---- 湿度
+
+    /**
+     * 各地年均相对湿度随群系 downfall 走：沙漠利雅得约 27%，平原俄克拉何马城 65%，针叶林阿尔汉格尔斯克和
+     * 海边的丘吉尔港 80% 上下，丛林马瑙斯 83%。上扬斯克冷而干，与平原同一档。
+     */
+    private static final double[] DOWNFALL = {0, 0.4, 0.8, 1};
+    private static final double[] MEAN_HUMIDITY = {0.27, 0.65, 0.80, 0.85};
+    /** 下雨下雪时露天的相对湿度；深处的矿道常年渗水，也在这一档。 */
+    public static final double NEARLY_SATURATED = 0.95;
+
+    public static double meanHumidity(double downfall) {
+        double d = Math.max(0, Math.min(1, downfall));
+        int i = 1;
+        while (i < DOWNFALL.length - 1 && d > DOWNFALL[i]) i++;
+        return MEAN_HUMIDITY[i - 1] + (MEAN_HUMIDITY[i] - MEAN_HUMIDITY[i - 1]) * (d - DOWNFALL[i - 1]) / (DOWNFALL[i] - DOWNFALL[i - 1]);
+    }
+
+    /** 水面上的饱和水汽压，Pa（Magnus 公式，Alduchov、Eskridge 1996 的系数）。 */
+    public static double saturationPa(double temperatureK) {
+        double celsius = temperatureK - 273.15;
+        return 610.94 * Math.exp(17.625 * celsius / (celsius + 243.04));
+    }
+
+    /**
+     * 空气里的水汽一天里差不多不变，变的是温度：同样这些水汽，午后热了就显得干，夜里凉了就返潮，
+     * 搬进冷库更是饱和、结露。返回相对湿度 0～1。
+     */
+    public static double humidity(double vapourPa, double temperatureK) {
+        return Math.max(0, Math.min(1, vapourPa / saturationPa(temperatureK)));
+    }
+
+    /** 平原一天里平均的饱和差，Pa：晾一件东西要多久都是照这样的天气定的。 */
+    private static final double MILD_DEFICIT_PA = (1 - meanHumidity(0.4)) * saturationPa(meanK(0.8));
+
+    /** 东西晾在这样的空气里干得多快，平原平均的天气是 1。水汽跑得多快看饱和差，所以又热又干的沙漠最快，冷和潮都慢。 */
+    public static double drying(double temperatureK, double humidity) {
+        return (1 - humidity) * saturationPa(temperatureK) / MILD_DEFICIT_PA;
+    }
+
+    /** 湿球温度 K：水面靠蒸发能凉到几度，冷却塔、泼水降温都到此为止（Stull 2011 的拟合，5%～99%、−20～50 ℃ 内误差约 1 K）。 */
+    public static double wetBulbK(double temperatureK, double humidity) {
+        double t = temperatureK - 273.15;
+        double rh = Math.max(5, Math.min(99, humidity * 100));
+        return 273.15 + t * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) + Math.atan(t + rh) - Math.atan(rh - 1.676331)
+                + 0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh) - 4.686035;
     }
 
     private AirTemperature() {}

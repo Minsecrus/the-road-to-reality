@@ -37,7 +37,7 @@ public final class OreDresserJob extends Profession {
     private static final int BATCH = 16;
 
     OreDresserJob() {
-        super("ore_dresser", 2);
+        super("ore_dresser");
     }
 
     @Override
@@ -102,6 +102,8 @@ public final class OreDresserJob extends Profession {
                 ItemStack crushed = worker.takeCarried(CRUSHED);
                 ItemStack concentrate = crushed.isEmpty() ? ItemStack.EMPTY : DressingEvents.sieved(crushed);
                 if (!concentrate.isEmpty()) worker.carry(concentrate);
+                ItemStack tailings = crushed.isEmpty() ? ItemStack.EMPTY : DressingEvents.washedOut(crushed);
+                if (!tailings.isEmpty()) worker.carry(tailings);
             });
         }
         return fetch(worker, level, UNPICKED, BATCH);

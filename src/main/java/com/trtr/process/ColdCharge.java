@@ -1,6 +1,6 @@
 package com.trtr.process;
 
-import com.trtr.chem.IronProperties;
+import com.trtr.chem.AlloySteel;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 
@@ -13,10 +13,10 @@ import com.trtr.chem.TRTRSubstances;
  * 铁水的热容                             46 J/(mol·K)   → 熔池里每化进 1% 的冷料，炉温降约 14 K
  * 焦炭在转炉里烧给铁的热                 每 mol C 394 kJ × 40% = 158 kJ → 每块焦炭化 2.5 锭生铁
  * 冷料化进铁水的速度                     每秒化掉相当于熔池 2% 的铁
- * 凝固点                                 1780 − 85 × C%，不低于 1420 K
+ * 凝固点                                 {@link AlloySteel#liquidusK}：1811 − 90 × C%，不低于 1420 K
  * </pre>
  *
- * 标准生铁（Si 1.5%、C 4%）吹到终点是 1900 K，钢水 1772 K 凝固：富余 128 K，够化 9% 的冷料。
+ * 标准生铁（Si 1.5%、C 4%）吹到终点是 1900 K，钢水 1802 K 凝固：富余 98 K，够化 7% 的冷料。
  * 冷料加多了，炉温掉到凝固点以下，整炉凝死（"冷炉"）。
  */
 public final class ColdCharge {
@@ -29,9 +29,6 @@ public final class ColdCharge {
     public static final double CUPOLA_EFFICIENCY = 0.4;
     /** 每秒化进熔池的冷料：熔池铁量的这个比例。 */
     public static final double DISSOLVE_SHARE_PER_SECOND = 0.02;
-    public static final double FREEZING_PURE_K = 1780;
-    public static final double FREEZING_PER_CARBON_PERCENT = 85;
-    public static final double FREEZING_FLOOR_K = 1420;
     /** 凿掉一炉凝钢伤掉的炉衬寿命（占全寿命的比例）。 */
     public static final double SKULL_LINING_DAMAGE = 0.10;
 
@@ -43,7 +40,7 @@ public final class ColdCharge {
 
     /** 熔池的凝固点，K：碳越低越高。 */
     public static double freezingK(Mixture bath) {
-        return Math.max(FREEZING_FLOOR_K, FREEZING_PURE_K - FREEZING_PER_CARBON_PERCENT * IronProperties.carbonPercent(bath));
+        return AlloySteel.liquidusK(bath);
     }
 
     /** 出钢时炉温要比凝固点高出这么多才倒得干净。 */
@@ -52,7 +49,7 @@ public final class ColdCharge {
     public static final double SKULL_PER_K = 0.005;
     public static final double MOST_SKULL = 0.30;
 
-    /** 吹得不够热（铁水含硅低）时，出钢倒不出来、凝在炉壁上的份额。标准生铁富余 128 K，一点不凝。 */
+    /** 吹得不够热（铁水含硅低）时，出钢倒不出来、凝在炉壁上的份额。标准生铁富余 98 K，一点不凝。 */
     public static double skullShare(Mixture bath, double temperatureK) {
         return Math.clamp((POUR_SUPERHEAT_K - (temperatureK - freezingK(bath))) * SKULL_PER_K, 0, MOST_SKULL);
     }

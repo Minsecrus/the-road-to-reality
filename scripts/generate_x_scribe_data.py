@@ -19,7 +19,7 @@ tag('item', 'scribe/ink', ['trtr:ink_stick', MC + 'ink_sac'])
 tag('item', 'scribe/binding', [MC + 'leather', 'trtr:tanned_leather', 'trtr:tawed_leather'])
 
 # ---- sugar cane for those who live far from the water (paper has no other source)
-write('data/trtr/trtr/trader_goods/scribe.json', {'goods': [{'item': MC + 'sugar_cane', 'min_level': 1, 'count': 8, 'freight': 1.5}]})
+write('data/trtr/trtr/trader_goods/scribe.json', {'goods': [{'item': MC + 'sugar_cane', 'count': 8}]})
 
 # ---- what ink is worth: charcoal, a bone and a few minutes (the grid recipe is written with tags, which have no price)
 write('data/trtr/trtr/economy/scribe.json', {'routes': [

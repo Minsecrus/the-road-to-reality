@@ -13,6 +13,12 @@ public final class Gauges {
     public static final Gauge PYROMETER = new Gauge(250, 2000, 5, 3, 8);
     /** 比重计：浮在液面上读颈上的刻度，弯月面看高看低差半格。 */
     public static final Gauge HYDROMETER = new Gauge(0.6, 2, 0.01, 0.003, 0.006);
+    /**
+     * 测功仪（莫兰，1830 年代）：夹在轴上，弹簧被轴上的劲拧开多少，笔就画多高，蜗轮同时数着转了几圈。转速、扭矩各有一把尺，
+     * 两样相乘就是功率。
+     */
+    public static final Gauge REVOLUTIONS = new Gauge(0, 2000, 1, 0.3, 0);
+    public static final Gauge TORSION = new Gauge(0, 20_000, 1, 0.5, 0);
     /** 夹在线上、并在线间的手携电表：2.5 级，零点靠表盖上的调零螺丝。 */
     public static final Gauge AMMETER = new Gauge(0, 3000, 0.1, 0.05, 0);
     public static final Gauge VOLTMETER = new Gauge(0, 15_000, 1, 0.3, 0);
@@ -37,6 +43,10 @@ public final class Gauges {
             case ACIDITY -> dials(14);
             case TURBIDITY -> dials(100, 1000, 10_000);
             case RADIATION -> dials(10, 1000, 100_000);
+            // 土样浸提后比色、滴定：重复化验差百分之二三，少的时候差一个最小分度。
+            case NITROGEN -> List.of(new Gauge(0, 20, 0.05, 0.05, 0));
+            case PHOSPHORUS -> List.of(new Gauge(0, 5, 0.005, 0.004, 0));
+            case POTASSIUM -> List.of(new Gauge(0, 20, 0.02, 0.03, 0));
         };
     }
 
@@ -70,6 +80,7 @@ public final class Gauges {
             case TEMPERATURE -> 4;
             case LEVEL, PRESSURE, FLOW, MASS, DENSITY, ACIDITY, TURBIDITY, HUMIDITY -> 2;
             case SPEED, TORQUE, POWER, ENERGY, VOLTAGE, CURRENT, FREQUENCY, RADIATION -> 1;
+            case NITROGEN, PHOSPHORUS, POTASSIUM -> 0; // read in the laboratory, not by a probe
         };
     }
 
