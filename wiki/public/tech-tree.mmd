@@ -1,0 +1,406 @@
+flowchart LR
+%% stone-age 1134 694
+  start["空手开局"]
+  flint["燧石打制"]
+  rope["植物纤维与绳"]
+  axe["燧石斧与刮刀"]
+  pick["粗石镐"]
+  fire["钻木取火与火把"]
+  hide["刮皮与晾皮"]
+%% fire-and-pottery 936 1154
+  wood["劈柴"]
+  coal["封堆烧木炭"]
+  clay["夹砂陶泥"]
+  kiln["陶窑"]
+  jar["陶罐"]
+  brick["砖"]
+  crucible["坩埚"]
+  mold["压范与烧陶范"]
+%% copper 1698 719
+  bellows["皮风箱"]
+  pot["坩埚炉"]
+  ore["孔雀石"]
+  wash["碎矿与淘洗"]
+  melt["熔炼铜液"]
+  cast["浇铸铜锭与工具"]
+  harden["冷锻铜器"]
+%% bronze 2136 241
+  sandtin["淘砂锡"]
+  tin["炼锡"]
+  bronze["配制青铜"]
+  arsenic["砷铜"]
+  bell["铸钟"]
+%% lime 2334 1591
+  lime["石灰窑与生石灰"]
+  mortar["石灰膏与砂浆"]
+  refractory["耐火砖"]
+%% glass 5934 672
+  glass["玻璃窑"]
+  bottle["吹制与退火"]
+%% bloomery 2136 1171
+  ironore["铁矿备料"]
+  bloom["块炼炉与铁坯"]
+%% forging 1698 1636
+  iron["锻成熟铁"]
+  carburize["渗碳钢"]
+  temper["淬火与回火"]
+%% lead-silver-zinc 3336 1198
+  lead["方铅矿炼铅"]
+  silver["灰吹取银"]
+  zinc["蒸锌"]
+  brass["黄铜"]
+%% prospecting 2334 740
+  find["地表找矿"]
+  sample["敲样与罗盘"]
+  drill["岩芯钻探"]
+%% mining 1134 1566
+  crack["火烧水激与木楔"]
+  mine["巷道与支护"]
+  air["通风与排水"]
+  blast["爆破采矿"]
+%% dressing 3534 738
+  crush["破碎与重选"]
+  wet["水力选矿"]
+  magnetic["磁选"]
+  roast["焙烧硫化矿"]
+%% wells 2700 1178
+  brine["卤水井"]
+  sulfur["弗拉施采硫"]
+%% transport 1500 210
+  basket["背篓"]
+  cart["牛车"]
+  train["蒸汽机车"]
+%% canal 300 1185
+  canal["驳船与运河"]
+%% stockpiles 936 2058
+  stock["散料堆场"]
+%% cableway 1698 2572
+  cable["钢索与吊斗"]
+%% motor-vehicles 5100 193
+  car["汽车"]
+  tractor["拖拉机"]
+%% water-power 2136 2088
+  shop["木工台与铁工具"]
+  wheel["水轮与传动轴"]
+  machines["锻锤与捣矿机"]
+  pump["水泵与提升机"]
+  turbine["水轮机"]
+%% blast-furnace 2700 2024
+  coke["炼焦"]
+  furnace["高炉鼓风"]
+  pig["生铁与铸件"]
+  gas["炉顶煤气"]
+%% steam 2898 1578
+  lathe["机床与精密零件"]
+  boiler["锅炉"]
+  steam["蒸汽机"]
+  roll["轧机"]
+%% steelmaking 2898 2555
+  puddle["搅炼熟铁"]
+  steel["坩埚钢"]
+  converter["转炉炼钢"]
+  hearth["平炉炼钢"]
+%% engines 4536 262
+  engine["内燃机"]
+  genset["发电机组"]
+%% sulfuric-acid 2898 705
+  nitrate["硝石与硫"]
+  acid["钟罩制酸"]
+  chamber["铅室法"]
+  strong["浓硫酸与接触法"]
+  phosphate["磷肥"]
+%% soda-and-alkali 4536 1179
+  ash["草木碱灰"]
+  salt["盐饼"]
+  soda["路布兰纯碱"]
+  solvay["索尔维纯碱"]
+  alkali["苛化烧碱"]
+  bleach["漂白粉"]
+%% deacon 5100 1177
+  chlorine["迪肯法制氯"]
+%% coal-tar 3534 2518
+  tar["煤焦油精馏"]
+  phenol["酚与染料"]
+  bakelite["电木"]
+%% refrigeration 2334 2556
+  fridge["压缩制冷"]
+  cold["冷藏与结晶"]
+%% liquid-air 3534 1591
+  fraction["空气液化与分馏"]
+  oxygen["纯氧与纯氮"]
+%% barium-peroxide 4098 664
+  barium["重晶石与钡盐"]
+  peroxide["过氧化氢"]
+%% ammonia 4098 1600
+  hydrogen["造气制氢"]
+  ammonia["合成氨"]
+  nitric["硝酸与氮肥"]
+%% petroleum 3900 181
+  oil["钻井采油"]
+  distill["原油蒸馏"]
+  fuels["汽油与柴油"]
+  cracking["裂化与烯烃"]
+%% rubber 3336 211
+  latex["采胶与凝固"]
+  rubber["硫化橡胶"]
+  synthetic["合成橡胶"]
+  tyres["轮胎与密封件"]
+%% plastics 4098 2556
+  poly["聚乙烯"]
+  pvc["聚氯乙烯与氟塑料"]
+  nylon["尼龙与芳纶"]
+  extrude["挤出成型"]
+%% rare-metals 3900 1149
+  tungsten["钨与高速钢"]
+  moly["钼与合金钢"]
+  selenium["硒与光电池"]
+%% electricity 3336 2075
+  wire["铜导线与瓷瓶"]
+  dc["直流发电"]
+  battery["电池"]
+  lamp["碳丝灯与电报"]
+%% electrolysis 4734 1649
+  cell["电解槽"]
+  pure["电解铜与锌"]
+  caustic["氯碱与水电解"]
+  magnesium["钠与镁"]
+  alumina["氧化铝"]
+  aluminium["电解铝"]
+  plating["电镀"]
+%% electric-furnaces 3900 2087
+  electrode["石墨电极"]
+  arc["电弧炉"]
+  carbide["电石与铁合金"]
+  sic["电阻炉与碳化硅"]
+  siliconsteel["硅钢片"]
+%% alternating-current 5100 2037
+  ac["交流发电"]
+  transformer["变压器"]
+  motor["感应电动机"]
+%% power-lines 4734 2480
+  grid["架空输电"]
+  breaker["断路器与报警"]
+%% vacuum 5736 1197
+  filament["钨丝与封接丝"]
+  vacuum["抽真空"]
+  bulb["钨丝灯"]
+  tube["电子管"]
+  xray["X 射线管"]
+%% circuits 5298 1612
+  bench["电工台与电路板"]
+  cabinet["控制柜"]
+  scope["示波器"]
+%% radio 5934 1574
+  antenna["天线"]
+  radio["火花发报与矿石收音"]
+  broadcast["电子管无线电"]
+%% germanium-and-silicon 4536 2084
+  ge["提锗与区熔"]
+  si["提纯硅"]
+  crystal["拉单晶"]
+  wafer["切片与抛光"]
+%% transistors 5298 2516
+  transistor["锗晶体管"]
+  diode["硅整流管"]
+  solar["太阳电池"]
+  planar["平面晶体管"]
+  chip["集成电路"]
+%% control 5736 2073
+  relay["继电器逻辑"]
+  regulator["过程调节器"]
+  plc["可编程控制器"]
+%% radioactivity 5298 661
+  radiation["射线探测与剂量"]
+  uranium["铀矿与黄饼"]
+  radium["提镭"]
+%% nuclear-power 4734 697
+  fuel["反应堆燃料"]
+  graphite["核级石墨"]
+  reactor["反应堆与冷却"]
+  nuclear["汽轮机与核电"]
+  spent["乏燃料管理"]
+  heavy["重水"]
+%% farming-and-food 936 190
+  farm["种田与地力"]
+  food["磨粮与保存食物"]
+  fish["鱼梁"]
+%% settlers 498 667
+  camp["建立聚落"]
+  jobs["分工与值班"]
+  trade["行商与集市"]
+%% instruments 2700 199
+  notes["笔记本"]
+  meter["成分与炉温测量"]
+%% pollution 1500 2068
+  hazard["粉尘与毒气防护"]
+  clean["治理工业污染"]
+%% arms-and-armour 1500 1183
+  armour["青铜武器与棉甲"]
+  sword["钢剑与板甲"]
+  vest["防护背心"]
+%% scribe 300 180
+  book["纸墨与装订"]
+  scribe["抄书与附魔"]
+%% medicine 498 1576
+  vinegar["醋酸与乙酸酐"]
+  aspirin["阿司匹林"]
+  sulfa["磺胺"]
+  penicillin["青霉素"]
+  clinic["医馆用药"]
+
+  start --> flint --> axe --> wood
+  start --> rope --> axe
+  rope --> pick
+  rope --> fire
+  axe --> hide --> bellows
+  start --> clay --> kiln
+  wood --> coal --> crucible
+  fire --> coal
+  kiln --> crucible --> pot
+  kiln --> brick --> pot
+  kiln --> jar
+  wood --> jar
+  fire --> jar
+  clay --> mold
+  clay --> crucible
+  coal --> melt
+  kiln --> mold
+  jar -.-> coal
+  start --> find --> ore --> wash --> melt
+  pick -.-> ore
+  pot --> melt
+  bellows --> melt
+  melt --> cast --> harden
+  mold --> cast
+  find --> sandtin --> tin --> bronze --> bell
+  pot --> tin
+  cast --> bronze
+  roast -.-> arsenic
+  brick --> lime --> mortar --> refractory --> glass --> bottle
+  ash -.-> glass
+  find --> ironore --> bloom --> iron --> carburize --> temper
+  mortar --> bloom
+  bellows --> bloom
+  find --> lead --> silver
+  roast --> zinc --> brass
+  cast --> brass
+  find --> sample --> drill
+  jar --> crack -.-> mine --> air
+  pick --> mine --> crush
+  mine --> stock
+  crush --> roast
+  crush --> wet
+  wet -.-> magnetic
+  find --> nitrate -.-> blast
+  drill -.-> brine
+  drill -.-> sulfur
+  rope --> basket -.-> cart
+  wood -.-> canal
+  steam --> train
+  wheel --> cable
+  iron --> shop --> wheel --> machines
+  wheel --> pump --> air
+  wheel --> turbine
+  machines --> wet
+  mine --> coke --> furnace --> pig
+  refractory --> furnace
+  mortar --> furnace
+  wheel --> furnace --> gas
+  pig --> lathe --> steam --> roll
+  boiler --> steam
+  iron --> boiler
+  pig --> puddle
+  pig --> steel
+  pig --> converter
+  pig --> hearth
+  gas -.-> engine
+  lathe --> engine --> genset
+  steam --> sulfur
+  nitrate --> acid --> chamber --> strong
+  lead --> chamber
+  sulfur -.-> acid
+  acid --> phosphate
+  start --> ash
+  brine -.-> salt
+  acid --> salt --> soda --> alkali
+  ash -.-> alkali
+  salt --> chlorine --> bleach
+  coke --> tar --> phenol --> bakelite
+  wheel --> fridge --> cold
+  turbine --> fraction --> oxygen
+  steam -.-> fraction
+  soda --> barium --> peroxide
+  oxygen --> peroxide
+  acid --> peroxide
+  coke --> hydrogen --> ammonia --> nitric
+  oxygen --> ammonia
+  moly --> ammonia
+  ammonia --> solvay -.-> alkali
+  drill --> oil --> distill --> fuels --> engine
+  distill --> cracking --> synthetic --> tyres
+  start --> latex --> rubber --> tyres
+  tyres --> car
+  engine --> car
+  engine --> tractor
+  cracking --> poly --> extrude
+  carbide --> pvc --> extrude
+  tar --> nylon --> vest
+  crush --> tungsten
+  crush --> moly
+  pure --> selenium
+  cast --> wire --> dc --> lamp
+  turbine --> dc
+  steam -.-> dc
+  lead --> battery -.-> lamp
+  dc --> cell --> pure
+  cell --> caustic
+  cell --> magnesium
+  cell --> plating
+  alkali --> alumina --> aluminium
+  cell --> aluminium
+  coke --> electrode --> arc --> carbide
+  dc --> electrode
+  dc --> arc
+  dc --> sic
+  arc --> siliconsteel
+  pure --> ac --> transformer --> grid --> breaker
+  ac --> motor
+  tungsten --> filament --> bulb
+  bottle --> vacuum --> bulb
+  filament --> tube
+  vacuum --> tube --> xray
+  dc --> bench --> cabinet --> relay
+  bench --> scope
+  bench --> antenna --> radio
+  tube --> broadcast
+  antenna --> broadcast
+  zinc --> ge --> transistor
+  arc --> si --> crystal --> wafer --> diode
+  sic --> wafer
+  nitric --> wafer
+  wafer --> solar
+  wafer --> planar --> chip --> plc
+  cabinet --> regulator
+  cabinet --> plc
+  find --> radiation --> uranium --> radium
+  uranium --> fuel --> reactor --> nuclear
+  peroxide --> fuel
+  electrode --> graphite --> reactor --> spent
+  chlorine -.-> graphite
+  caustic -.-> graphite
+  boiler --> nuclear
+  cell --> heavy
+  start --> farm --> food
+  start --> fish -.-> food
+  jar -.-> camp --> jobs
+  coal -.-> jobs
+  food --> camp --> trade
+  find -.-> notes --> meter
+  mine -.-> hazard --> clean
+  bronze --> armour
+  temper --> sword
+  hide --> book --> scribe
+  camp --> scribe
+  wood -.-> vinegar --> aspirin -.-> clinic
+  phenol --> sulfa -.-> clinic
+  farm -.-> penicillin -.-> clinic

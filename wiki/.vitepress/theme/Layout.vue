@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import { plainPath } from './links.js'
 import SearchBox from './components/SearchBox.vue'
@@ -14,14 +14,16 @@ import GuideArticle from './components/GuideArticle.vue'
 const { frontmatter, isDark, page, site } = useData()
 const route = useRoute()
 const searching = ref(false)
+const TechTree = defineAsyncComponent(() => import('./components/TechTree.vue'))
 const sections = [
   { text: '物品', link: '/items', on: (p) => p.startsWith('/item') },
   { text: '反应', link: '/reactions', on: (p) => p.startsWith('/reactions') },
   { text: '矿床', link: '/deposits', on: (p) => p.startsWith('/deposits') },
   { text: '攻略', link: '/guide/', on: (p) => p.startsWith('/guide') },
+  { text: '科技树', link: '/tech-tree', on: (p) => p.startsWith('/tech-tree') },
 ]
 const path = computed(() => plainPath(route, site.value.base))
-const body = computed(() => ({ home: HomePage, items: ItemsPage, item: ItemPage, reactions: ReactionsPage, deposits: DepositsPage, guides: GuidesPage })[frontmatter.value.layout]
+const body = computed(() => ({ home: HomePage, items: ItemsPage, item: ItemPage, reactions: ReactionsPage, deposits: DepositsPage, guides: GuidesPage, tree: TechTree })[frontmatter.value.layout]
   || GuideArticle)
 
 function keys(event) {

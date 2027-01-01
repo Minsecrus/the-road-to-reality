@@ -207,7 +207,7 @@ a.word:hover { text-decoration: underline; text-decoration-thickness: 2px; text-
   .bar { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
   .find { flex: 1; }
   .bar nav { position: fixed; inset: auto 0 0; z-index: 10; justify-content: space-around; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); }
-  .bar nav a { padding: 8px 18px; }
+  .bar nav a { padding: 8px clamp(6px, 2.5vw, 14px); }
   main { padding-bottom: 112px; }
   .home { min-height: calc(100dvh - var(--bar) - 104px); margin-bottom: -16px; }
   .home p { font-size: 16px; }
