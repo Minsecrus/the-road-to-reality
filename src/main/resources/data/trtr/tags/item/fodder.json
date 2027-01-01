@@ -27,6 +27,8 @@
     "minecraft:melon_slice",
     "minecraft:melon",
     "trtr:gourd",
-    "trtr:hay_bale"
+    "trtr:hay_bale",
+    "trtr:bran",
+    "trtr:middlings"
   ]
 }

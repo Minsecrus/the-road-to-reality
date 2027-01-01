@@ -50,6 +50,9 @@ public class RouteFlagBlock extends FlagBlock {
             if (end == null) continue;
             Settlement.Run here = settlement.lastRun(pos), run = here != null ? here : settlement.lastRun(end);
             player.displayClientMessage(Component.translatable("message.trtr.route", (int) Math.sqrt(pos.distSqr(end)), end.getX(), end.getZ()), run == null);
+            for (SettlerEntity man : Settlements.residents(server, settlement)) {
+                if (man.profession() instanceof CarterJob && (pos.equals(man.workstation()) || end.equals(man.workstation()))) player.displayClientMessage(CarterJob.doing(man), false);
+            }
             if (run == null || run.kgOut() + run.kgBack() <= 0) return InteractionResult.CONSUME;
             player.displayClientMessage(Component.translatable("message.trtr.route_run", Math.round(run.kgOut()), Math.round(run.kgBack()), run.ticks() / 20,
                     Trading.number(Freight.wagePerHundredKg(run.ticks(), run.kgOut() + run.kgBack()))), false);

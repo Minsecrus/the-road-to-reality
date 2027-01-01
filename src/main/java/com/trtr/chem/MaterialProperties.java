@@ -81,6 +81,28 @@ public final class MaterialProperties {
         return mixture.isEmpty() ? 0 : average(mixture, Metal::expansion, STONE_EXPANSION);
     }
 
+    /**
+     * 玻璃、釉、搪瓷的线膨胀，1e-6/K，由各种氧化物按重量相加：碱多的胀得厉害，硅和硼多的几乎不胀。
+     * 系数是 Winkelmann 和 Schott（1894）的体胀表（1e-7/K，每 1%），线胀是它的三分之一；他们量到 100 ℃，
+     * 从常温到玻璃定住的温度平均要再多 8%。碳酸盐里的二氧化碳早跑了，不算。
+     */
+    public static double glassExpansion(Mixture glass) {
+        double oxides = 0, sum = 0;
+        for (Oxide oxide : GLASS) {
+            double grams = glass.weightPercent(oxide.element) / oxide.element.atomicMass() * oxide.grams;
+            oxides += grams;
+            sum += grams * oxide.expansion;
+        }
+        return oxides <= 0 ? 0 : 1.08 * sum / oxides / 3 * 10;
+    }
+
+    /** 每 mol 元素合几克氧化物；每 1% 重量给体胀添多少，1e-7/K。 */
+    private record Oxide(Element element, double grams, double expansion) {}
+
+    private static final Oxide[] GLASS = {new Oxide(Element.SI, 60.08, 0.8), new Oxide(Element.B, 34.81, 0.1), new Oxide(Element.AL, 50.98, 5), new Oxide(Element.NA, 30.99, 10),
+            new Oxide(Element.K, 47.10, 8.5), new Oxide(Element.CA, 56.08, 5), new Oxide(Element.MG, 40.30, 0.1), new Oxide(Element.PB, 223.2, 3), new Oxide(Element.ZN, 81.38, 1.8),
+            new Oxide(Element.FE, 79.84, 4)};
+
     /** 一种纯金属的线膨胀，1e-6/K。 */
     public static double expansion(Element metal) {
         return METALS.get(metal).expansion;

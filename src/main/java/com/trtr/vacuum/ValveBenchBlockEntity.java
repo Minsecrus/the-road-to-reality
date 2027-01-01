@@ -179,7 +179,7 @@ public class ValveBenchBlockEntity extends BlockEntity implements ElectricBlock.
             say(player, status());
             return;
         }
-        if (Math.abs(ValveRules.glassExpansion(glass(bulb)) - ValveRules.glassExpansion(draft.glass())) > ValveRules.MAX_MISMATCH) {
+        if (!com.trtr.process.Fusing.seals(ValveRules.glassExpansion(glass(bulb)), ValveRules.glassExpansion(draft.glass()))) {
             say(player, Component.translatable("message.trtr.valve_bench.glass_differs"));
             return;
         }

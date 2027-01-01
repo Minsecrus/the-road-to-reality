@@ -1,542 +1,2162 @@
 {
   "variants": {
-    "facing=north,loaves=0,lit=false,baked=false": {
+    "facing=north,loaves=0,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven"
     },
-    "facing=north,loaves=0,lit=false,baked=true": {
+    "facing=north,loaves=0,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven"
     },
-    "facing=north,loaves=0,lit=true,baked=false": {
+    "facing=north,loaves=0,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven"
     },
-    "facing=north,loaves=0,lit=true,baked=true": {
+    "facing=north,loaves=0,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven"
     },
-    "facing=north,loaves=1,lit=false,baked=false": {
+    "facing=north,loaves=0,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=0,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven"
+    },
+    "facing=north,loaves=1,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_dough_half"
     },
-    "facing=north,loaves=1,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half"
-    },
-    "facing=north,loaves=1,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half"
-    },
-    "facing=north,loaves=1,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half"
-    },
-    "facing=north,loaves=2,lit=false,baked=false": {
+    "facing=north,loaves=1,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_dough_half"
     },
-    "facing=north,loaves=2,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half"
-    },
-    "facing=north,loaves=2,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half"
-    },
-    "facing=north,loaves=2,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half"
-    },
-    "facing=north,loaves=3,lit=false,baked=false": {
+    "facing=north,loaves=1,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven_dough_half"
     },
-    "facing=north,loaves=3,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half"
-    },
-    "facing=north,loaves=3,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half"
-    },
-    "facing=north,loaves=3,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half"
-    },
-    "facing=north,loaves=4,lit=false,baked=false": {
+    "facing=north,loaves=1,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven_dough_half"
     },
-    "facing=north,loaves=4,lit=false,baked=true": {
+    "facing=north,loaves=1,lit=false,baked=true,measured=false,white=false": {
       "model": "trtr:block/brick_oven_baked_half"
     },
-    "facing=north,loaves=4,lit=true,baked=false": {
+    "facing=north,loaves=1,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=1,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=1,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=1,lit=true,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_lit_half"
     },
-    "facing=north,loaves=4,lit=true,baked=true": {
+    "facing=north,loaves=1,lit=true,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_lit_half"
     },
-    "facing=north,loaves=5,lit=false,baked=false": {
+    "facing=north,loaves=1,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=1,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=1,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=1,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=1,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=1,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=2,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=2,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=2,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=2,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=2,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=2,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=2,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=2,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=2,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=2,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=2,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=2,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=2,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=2,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=2,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=2,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=3,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=3,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=3,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=3,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=3,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=3,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=3,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=3,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=3,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=3,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=3,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=3,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=3,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=3,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=3,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=3,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=4,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=4,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=4,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=4,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half"
+    },
+    "facing=north,loaves=4,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=4,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=4,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=4,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half"
+    },
+    "facing=north,loaves=4,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=4,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=4,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=4,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=4,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=4,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=4,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=4,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half"
+    },
+    "facing=north,loaves=5,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_dough_full"
     },
-    "facing=north,loaves=5,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full"
-    },
-    "facing=north,loaves=5,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full"
-    },
-    "facing=north,loaves=5,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full"
-    },
-    "facing=north,loaves=6,lit=false,baked=false": {
+    "facing=north,loaves=5,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_dough_full"
     },
-    "facing=north,loaves=6,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full"
-    },
-    "facing=north,loaves=6,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full"
-    },
-    "facing=north,loaves=6,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full"
-    },
-    "facing=north,loaves=7,lit=false,baked=false": {
+    "facing=north,loaves=5,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven_dough_full"
     },
-    "facing=north,loaves=7,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full"
-    },
-    "facing=north,loaves=7,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full"
-    },
-    "facing=north,loaves=7,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full"
-    },
-    "facing=north,loaves=8,lit=false,baked=false": {
+    "facing=north,loaves=5,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven_dough_full"
     },
-    "facing=north,loaves=8,lit=false,baked=true": {
+    "facing=north,loaves=5,lit=false,baked=true,measured=false,white=false": {
       "model": "trtr:block/brick_oven_baked_full"
     },
-    "facing=north,loaves=8,lit=true,baked=false": {
+    "facing=north,loaves=5,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=5,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=5,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=5,lit=true,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_lit_full"
     },
-    "facing=north,loaves=8,lit=true,baked=true": {
+    "facing=north,loaves=5,lit=true,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_lit_full"
     },
-    "facing=east,loaves=0,lit=false,baked=false": {
+    "facing=north,loaves=5,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=5,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=5,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=5,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=5,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=5,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=6,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=6,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=6,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=6,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=6,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=6,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=6,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=6,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=6,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=6,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=6,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=6,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=6,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=6,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=6,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=6,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=7,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=7,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=7,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=7,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=7,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=7,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=7,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=7,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=7,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=7,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=7,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=7,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=7,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=7,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=7,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=7,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=8,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=8,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=8,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=8,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full"
+    },
+    "facing=north,loaves=8,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=8,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=8,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=8,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full"
+    },
+    "facing=north,loaves=8,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=8,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=8,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=8,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=8,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=8,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=8,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=north,loaves=8,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full"
+    },
+    "facing=east,loaves=0,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven",
       "y": 90
     },
-    "facing=east,loaves=0,lit=false,baked=true": {
+    "facing=east,loaves=0,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven",
       "y": 90
     },
-    "facing=east,loaves=0,lit=true,baked=false": {
+    "facing=east,loaves=0,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven",
       "y": 90
     },
-    "facing=east,loaves=0,lit=true,baked=true": {
+    "facing=east,loaves=0,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven",
       "y": 90
     },
-    "facing=east,loaves=1,lit=false,baked=false": {
+    "facing=east,loaves=0,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=0,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 90
+    },
+    "facing=east,loaves=1,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 90
     },
-    "facing=east,loaves=1,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half",
-      "y": 90
-    },
-    "facing=east,loaves=1,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 90
-    },
-    "facing=east,loaves=1,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 90
-    },
-    "facing=east,loaves=2,lit=false,baked=false": {
+    "facing=east,loaves=1,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 90
     },
-    "facing=east,loaves=2,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half",
-      "y": 90
-    },
-    "facing=east,loaves=2,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 90
-    },
-    "facing=east,loaves=2,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 90
-    },
-    "facing=east,loaves=3,lit=false,baked=false": {
+    "facing=east,loaves=1,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 90
     },
-    "facing=east,loaves=3,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half",
-      "y": 90
-    },
-    "facing=east,loaves=3,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 90
-    },
-    "facing=east,loaves=3,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 90
-    },
-    "facing=east,loaves=4,lit=false,baked=false": {
+    "facing=east,loaves=1,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 90
     },
-    "facing=east,loaves=4,lit=false,baked=true": {
+    "facing=east,loaves=1,lit=false,baked=true,measured=false,white=false": {
       "model": "trtr:block/brick_oven_baked_half",
       "y": 90
     },
-    "facing=east,loaves=4,lit=true,baked=false": {
+    "facing=east,loaves=1,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=1,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=1,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=1,lit=true,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_lit_half",
       "y": 90
     },
-    "facing=east,loaves=4,lit=true,baked=true": {
+    "facing=east,loaves=1,lit=true,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_lit_half",
       "y": 90
     },
-    "facing=east,loaves=5,lit=false,baked=false": {
+    "facing=east,loaves=1,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=1,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=1,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=1,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=1,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=1,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=2,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=3,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=4,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 90
+    },
+    "facing=east,loaves=5,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 90
     },
-    "facing=east,loaves=5,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full",
-      "y": 90
-    },
-    "facing=east,loaves=5,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 90
-    },
-    "facing=east,loaves=5,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 90
-    },
-    "facing=east,loaves=6,lit=false,baked=false": {
+    "facing=east,loaves=5,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 90
     },
-    "facing=east,loaves=6,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full",
-      "y": 90
-    },
-    "facing=east,loaves=6,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 90
-    },
-    "facing=east,loaves=6,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 90
-    },
-    "facing=east,loaves=7,lit=false,baked=false": {
+    "facing=east,loaves=5,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 90
     },
-    "facing=east,loaves=7,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full",
-      "y": 90
-    },
-    "facing=east,loaves=7,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 90
-    },
-    "facing=east,loaves=7,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 90
-    },
-    "facing=east,loaves=8,lit=false,baked=false": {
+    "facing=east,loaves=5,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 90
     },
-    "facing=east,loaves=8,lit=false,baked=true": {
+    "facing=east,loaves=5,lit=false,baked=true,measured=false,white=false": {
       "model": "trtr:block/brick_oven_baked_full",
       "y": 90
     },
-    "facing=east,loaves=8,lit=true,baked=false": {
+    "facing=east,loaves=5,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=5,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=5,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=5,lit=true,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_lit_full",
       "y": 90
     },
-    "facing=east,loaves=8,lit=true,baked=true": {
+    "facing=east,loaves=5,lit=true,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_lit_full",
       "y": 90
     },
-    "facing=south,loaves=0,lit=false,baked=false": {
+    "facing=east,loaves=5,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=5,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=5,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=5,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=5,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=5,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=6,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=7,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=east,loaves=8,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 90
+    },
+    "facing=south,loaves=0,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven",
       "y": 180
     },
-    "facing=south,loaves=0,lit=false,baked=true": {
+    "facing=south,loaves=0,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven",
       "y": 180
     },
-    "facing=south,loaves=0,lit=true,baked=false": {
+    "facing=south,loaves=0,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven",
       "y": 180
     },
-    "facing=south,loaves=0,lit=true,baked=true": {
+    "facing=south,loaves=0,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven",
       "y": 180
     },
-    "facing=south,loaves=1,lit=false,baked=false": {
+    "facing=south,loaves=0,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=0,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 180
+    },
+    "facing=south,loaves=1,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 180
     },
-    "facing=south,loaves=1,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half",
-      "y": 180
-    },
-    "facing=south,loaves=1,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 180
-    },
-    "facing=south,loaves=1,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 180
-    },
-    "facing=south,loaves=2,lit=false,baked=false": {
+    "facing=south,loaves=1,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 180
     },
-    "facing=south,loaves=2,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half",
-      "y": 180
-    },
-    "facing=south,loaves=2,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 180
-    },
-    "facing=south,loaves=2,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 180
-    },
-    "facing=south,loaves=3,lit=false,baked=false": {
+    "facing=south,loaves=1,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 180
     },
-    "facing=south,loaves=3,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half",
-      "y": 180
-    },
-    "facing=south,loaves=3,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 180
-    },
-    "facing=south,loaves=3,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 180
-    },
-    "facing=south,loaves=4,lit=false,baked=false": {
+    "facing=south,loaves=1,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 180
     },
-    "facing=south,loaves=4,lit=false,baked=true": {
+    "facing=south,loaves=1,lit=false,baked=true,measured=false,white=false": {
       "model": "trtr:block/brick_oven_baked_half",
       "y": 180
     },
-    "facing=south,loaves=4,lit=true,baked=false": {
+    "facing=south,loaves=1,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=1,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=1,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=1,lit=true,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_lit_half",
       "y": 180
     },
-    "facing=south,loaves=4,lit=true,baked=true": {
+    "facing=south,loaves=1,lit=true,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_lit_half",
       "y": 180
     },
-    "facing=south,loaves=5,lit=false,baked=false": {
+    "facing=south,loaves=1,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=1,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=1,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=1,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=1,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=1,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=2,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=3,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=4,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 180
+    },
+    "facing=south,loaves=5,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 180
     },
-    "facing=south,loaves=5,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full",
-      "y": 180
-    },
-    "facing=south,loaves=5,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 180
-    },
-    "facing=south,loaves=5,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 180
-    },
-    "facing=south,loaves=6,lit=false,baked=false": {
+    "facing=south,loaves=5,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 180
     },
-    "facing=south,loaves=6,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full",
-      "y": 180
-    },
-    "facing=south,loaves=6,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 180
-    },
-    "facing=south,loaves=6,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 180
-    },
-    "facing=south,loaves=7,lit=false,baked=false": {
+    "facing=south,loaves=5,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 180
     },
-    "facing=south,loaves=7,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full",
-      "y": 180
-    },
-    "facing=south,loaves=7,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 180
-    },
-    "facing=south,loaves=7,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 180
-    },
-    "facing=south,loaves=8,lit=false,baked=false": {
+    "facing=south,loaves=5,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 180
     },
-    "facing=south,loaves=8,lit=false,baked=true": {
+    "facing=south,loaves=5,lit=false,baked=true,measured=false,white=false": {
       "model": "trtr:block/brick_oven_baked_full",
       "y": 180
     },
-    "facing=south,loaves=8,lit=true,baked=false": {
+    "facing=south,loaves=5,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=5,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=5,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=5,lit=true,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_lit_full",
       "y": 180
     },
-    "facing=south,loaves=8,lit=true,baked=true": {
+    "facing=south,loaves=5,lit=true,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_lit_full",
       "y": 180
     },
-    "facing=west,loaves=0,lit=false,baked=false": {
+    "facing=south,loaves=5,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=5,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=5,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=5,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=5,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=5,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=6,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=7,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=south,loaves=8,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 180
+    },
+    "facing=west,loaves=0,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven",
       "y": 270
     },
-    "facing=west,loaves=0,lit=false,baked=true": {
+    "facing=west,loaves=0,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven",
       "y": 270
     },
-    "facing=west,loaves=0,lit=true,baked=false": {
+    "facing=west,loaves=0,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven",
       "y": 270
     },
-    "facing=west,loaves=0,lit=true,baked=true": {
+    "facing=west,loaves=0,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven",
       "y": 270
     },
-    "facing=west,loaves=1,lit=false,baked=false": {
+    "facing=west,loaves=0,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=0,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven",
+      "y": 270
+    },
+    "facing=west,loaves=1,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 270
     },
-    "facing=west,loaves=1,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half",
-      "y": 270
-    },
-    "facing=west,loaves=1,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 270
-    },
-    "facing=west,loaves=1,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 270
-    },
-    "facing=west,loaves=2,lit=false,baked=false": {
+    "facing=west,loaves=1,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 270
     },
-    "facing=west,loaves=2,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half",
-      "y": 270
-    },
-    "facing=west,loaves=2,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 270
-    },
-    "facing=west,loaves=2,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 270
-    },
-    "facing=west,loaves=3,lit=false,baked=false": {
+    "facing=west,loaves=1,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 270
     },
-    "facing=west,loaves=3,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_half",
-      "y": 270
-    },
-    "facing=west,loaves=3,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 270
-    },
-    "facing=west,loaves=3,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_half",
-      "y": 270
-    },
-    "facing=west,loaves=4,lit=false,baked=false": {
+    "facing=west,loaves=1,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven_dough_half",
       "y": 270
     },
-    "facing=west,loaves=4,lit=false,baked=true": {
+    "facing=west,loaves=1,lit=false,baked=true,measured=false,white=false": {
       "model": "trtr:block/brick_oven_baked_half",
       "y": 270
     },
-    "facing=west,loaves=4,lit=true,baked=false": {
+    "facing=west,loaves=1,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=1,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=1,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=1,lit=true,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_lit_half",
       "y": 270
     },
-    "facing=west,loaves=4,lit=true,baked=true": {
+    "facing=west,loaves=1,lit=true,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_lit_half",
       "y": 270
     },
-    "facing=west,loaves=5,lit=false,baked=false": {
+    "facing=west,loaves=1,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=1,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=1,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=1,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=1,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=1,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=2,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=3,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=4,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_half",
+      "y": 270
+    },
+    "facing=west,loaves=5,lit=false,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 270
     },
-    "facing=west,loaves=5,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full",
-      "y": 270
-    },
-    "facing=west,loaves=5,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 270
-    },
-    "facing=west,loaves=5,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 270
-    },
-    "facing=west,loaves=6,lit=false,baked=false": {
+    "facing=west,loaves=5,lit=false,baked=false,measured=true,white=false": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 270
     },
-    "facing=west,loaves=6,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full",
-      "y": 270
-    },
-    "facing=west,loaves=6,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 270
-    },
-    "facing=west,loaves=6,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 270
-    },
-    "facing=west,loaves=7,lit=false,baked=false": {
+    "facing=west,loaves=5,lit=false,baked=false,measured=false,white=true": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 270
     },
-    "facing=west,loaves=7,lit=false,baked=true": {
-      "model": "trtr:block/brick_oven_baked_full",
-      "y": 270
-    },
-    "facing=west,loaves=7,lit=true,baked=false": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 270
-    },
-    "facing=west,loaves=7,lit=true,baked=true": {
-      "model": "trtr:block/brick_oven_lit_full",
-      "y": 270
-    },
-    "facing=west,loaves=8,lit=false,baked=false": {
+    "facing=west,loaves=5,lit=false,baked=false,measured=true,white=true": {
       "model": "trtr:block/brick_oven_dough_full",
       "y": 270
     },
-    "facing=west,loaves=8,lit=false,baked=true": {
+    "facing=west,loaves=5,lit=false,baked=true,measured=false,white=false": {
       "model": "trtr:block/brick_oven_baked_full",
       "y": 270
     },
-    "facing=west,loaves=8,lit=true,baked=false": {
+    "facing=west,loaves=5,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=5,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=5,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=5,lit=true,baked=false,measured=false,white=false": {
       "model": "trtr:block/brick_oven_lit_full",
       "y": 270
     },
-    "facing=west,loaves=8,lit=true,baked=true": {
+    "facing=west,loaves=5,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=5,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=5,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=5,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=5,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=5,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=5,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=6,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=7,lit=true,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=false,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=false,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=false,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=false,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_dough_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=false,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=false,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=false,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=false,baked=true,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_baked_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=true,baked=false,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=true,baked=false,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=true,baked=false,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=true,baked=false,measured=true,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=true,baked=true,measured=false,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=true,baked=true,measured=true,white=false": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=true,baked=true,measured=false,white=true": {
+      "model": "trtr:block/brick_oven_lit_full",
+      "y": 270
+    },
+    "facing=west,loaves=8,lit=true,baked=true,measured=true,white=true": {
       "model": "trtr:block/brick_oven_lit_full",
       "y": 270
     }

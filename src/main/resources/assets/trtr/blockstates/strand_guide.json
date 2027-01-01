@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "running=false": {
+      "model": "trtr:block/strand_guide"
+    },
+    "running=true": {
+      "model": "trtr:block/strand_guide_running"
+    }
+  }
+}

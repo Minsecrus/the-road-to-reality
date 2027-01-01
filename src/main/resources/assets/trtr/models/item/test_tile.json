@@ -76,6 +76,78 @@
         "trtr:tile": 0.11
       },
       "model": "trtr:item/test_tile_32"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.5
+      },
+      "model": "trtr:item/test_tile_glazed_00"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.51
+      },
+      "model": "trtr:item/test_tile_glazed_01"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.52
+      },
+      "model": "trtr:item/test_tile_glazed_02"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.53
+      },
+      "model": "trtr:item/test_tile_glazed_10"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.54
+      },
+      "model": "trtr:item/test_tile_glazed_11"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.55
+      },
+      "model": "trtr:item/test_tile_glazed_12"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.56
+      },
+      "model": "trtr:item/test_tile_glazed_20"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.57
+      },
+      "model": "trtr:item/test_tile_glazed_21"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.58
+      },
+      "model": "trtr:item/test_tile_glazed_22"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.59
+      },
+      "model": "trtr:item/test_tile_glazed_30"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.6
+      },
+      "model": "trtr:item/test_tile_glazed_31"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.61
+      },
+      "model": "trtr:item/test_tile_glazed_32"
     }
   ]
 }

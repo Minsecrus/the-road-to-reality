@@ -185,7 +185,7 @@ public final class LifeGaps {
 
     // ================= 打谷、磨 =================
 
-    /** 脱了粒的谷子：上磨出粉更多（手磨 2，水磨 3；带壳的 1 和 2）。 */
+    /** 脱了粒的麦子：和麦穗一样重，打下来的秸秆另给一束。 */
     public static final DeferredItem<Item> THRESHED_GRAIN = item("threshed_grain");
     public static final DeferredItem<Item> FLAIL = I.registerItem("flail", LifeItems.PlainTool::new,
             new Item.Properties().durability(96));
@@ -208,7 +208,7 @@ public final class LifeGaps {
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                 InteractionHand hand, BlockHitResult hit) {
             ItemStack grain = player.getItemInHand(LifeItems.other(hand));
-            if (!stack.is(FLAIL.get()) || !grain.is(GRAIN)) {
+            if (!stack.is(FLAIL.get()) || !grain.is(Items.WHEAT)) {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             if (!level.isClientSide() && !player.getCooldowns().isOnCooldown(stack.getItem())) {
@@ -494,7 +494,8 @@ public final class LifeGaps {
     public static final DeferredItem<Item> WOODEN_MILK_BUCKET = I.registerItem("wooden_milk_bucket", MilkPails.MilkItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BUTTER = food("butter", 3, 0.8F);
     public static final DeferredItem<Item> CHEESE = food("cheese", 5, 0.7F);
-    public static final DeferredItem<Item> FLATBREAD = food("flatbread", 4, 0.5F);
+    /** 一件面粉烙一张，三百多克：两点饱食。 */
+    public static final DeferredItem<Item> FLATBREAD = food("flatbread", 2, 0.5F);
     public static final DeferredItem<Item> FRIED_MEAT = food("fried_meat", 8, 0.9F);
     /** 油封在陶缸里的熟肉：放 200 天，吃完还缸。铅釉的缸会溶出铅。 */
     public static final DeferredItem<Item> POTTED_MEAT = I.registerItem("potted_meat", Item::new, new Item.Properties().stacksTo(16)
@@ -542,6 +543,7 @@ public final class LifeGaps {
             ItemStack potted = new ItemStack(POTTED_MEAT.get());
             String glaze = crock.get(com.trtr.lime.LimeModule.GLAZE.get());
             if (glaze != null) potted.set(com.trtr.lime.LimeModule.GLAZE.get(), glaze);
+            if (crock.has(com.trtr.clay.ClayModule.BODY.get())) potted.set(com.trtr.clay.ClayModule.BODY.get(), crock.get(com.trtr.clay.ClayModule.BODY.get()));
             return Perishables.made(potted, input.items());
         }
 
@@ -724,14 +726,11 @@ public final class LifeGaps {
             "iron_plough", "iron_sickle", "filter_mask", "waxed_apron", "goggles");
 
     public static void init(IEventBus modBus) {
-        // 手磨：带壳的谷物一份出一份粉，脱了粒的两份；水磨各多一份（docs/020 磨：手磨 → 水磨）。
-        Quern.register(() -> MILLET.get(), () -> new ItemStack(LifeModule.FLOUR.get()));
-        Quern.register(() -> RICE.get(), () -> new ItemStack(LifeModule.FLOUR.get()));
-        Quern.register(() -> THRESHED_GRAIN.get(), () -> new ItemStack(LifeModule.FLOUR.get(), 2));
-        PowerRecipes.registerMilling(stack -> stack.is(THRESHED_GRAIN.get()) ? new ItemStack(LifeModule.FLOUR.get(), 3)
-                : stack.is(GRAIN) ? new ItemStack(LifeModule.FLOUR.get(), 2) : null);
-        // 水力打谷（M3c）：捣矿机的捣杆就是水碓，谷物进去脱粒。
-        PowerRecipes.registerStamping(stack -> stack.is(GRAIN) ? new ItemStack(THRESHED_GRAIN.get()) : null);
+        // 手磨、水磨都是一件麦子一件全麦粉，重量不多不少（process.Milling）；水磨快，不用人推。白面、次粉、麸皮要过筛粉箱。
+        Quern.register(() -> THRESHED_GRAIN.get(), () -> new ItemStack(LifeModule.FLOUR.get()));
+        PowerRecipes.registerMilling(stack -> stack.is(THRESHED_GRAIN.get()) || stack.is(Items.WHEAT) ? new ItemStack(LifeModule.FLOUR.get()) : null);
+        // 水力打谷（M3c）：捣矿机的捣杆就是水碓，麦穗进去脱粒。
+        PowerRecipes.registerStamping(stack -> stack.is(Items.WHEAT) ? new ItemStack(THRESHED_GRAIN.get()) : null);
 
         MilkPails.init();
         Perishables.register(BUTTER, Freshness.Kind.DRIED);

@@ -15,6 +15,8 @@ final class MapSink implements DepositGenerator.BlockSink {
     final Map<Cell, Placed> blocks = new HashMap<>();
     final Map<Cell, String> surface = new HashMap<>();
     private final IntBinaryOperator surfaceY;
+    /** 已经被人挖掉的那几成。 */
+    java.util.function.ToDoubleFunction<DepositInstance> worked = deposit -> 0;
 
     MapSink(IntBinaryOperator surfaceY) {
         this.surfaceY = surfaceY;
@@ -32,6 +34,11 @@ final class MapSink implements DepositGenerator.BlockSink {
     @Override
     public int surfaceY(int x, int z) {
         return surfaceY.applyAsInt(x, z);
+    }
+
+    @Override
+    public double worked(DepositInstance deposit) {
+        return worked.applyAsDouble(deposit);
     }
 
     @Override

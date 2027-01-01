@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:iron_tank"
+    },
+    {
+      "item": "trtr:enamel_slip"
+    },
+    {
+      "item": "trtr:enamel_slip"
+    }
+  ],
+  "result": {
+    "id": "trtr:unfired_enamelled_tank",
+    "count": 1
+  }
+}

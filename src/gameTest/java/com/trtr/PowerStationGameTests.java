@@ -201,7 +201,7 @@ public class PowerStationGameTests {
             // Any other winding: burnt it is burnt in the hand too, and two lengths of wire put it right where it stands.
             BlockPos at = new BlockPos(1, 2, 6);
             com.trtr.control.PositionerBlockEntity actuator = place(helper, at, ControlModule.POSITIONER.get().defaultBlockState());
-            actuator.skin().rules().breakDown(true);
+            actuator.skin().rules().breakDown(false); // nobody cut it off: charred right through
             var level = helper.getLevel();
             var won = net.minecraft.world.level.block.Block.getDrops(actuator.getBlockState(), level, actuator.getBlockPos(), actuator).getFirst();
             helper.assertTrue(won.has(ElectricModule.INSULATION_STATE.get()) && !actuator.working(), "Taken up it is no better: " + won);

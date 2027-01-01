@@ -1,0 +1,28 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "chipped": "false"
+      },
+      "apply": {
+        "model": "trtr:block/enamelled_tank"
+      }
+    },
+    {
+      "when": {
+        "chipped": "true"
+      },
+      "apply": {
+        "model": "trtr:block/enamelled_tank_chipped"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/enamelled_tank_liquid_2"
+      }
+    }
+  ]
+}
