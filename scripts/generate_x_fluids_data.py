@@ -413,7 +413,7 @@ for tool, names in TOOLS.items():
 # The earthen jar block is the bronze module's jar put down: it breaks back into that item, with its contents.
 block_loot('earthen_jar', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
     'type': 'minecraft:item', 'name': 'trtr:jar', 'functions': [{
-        'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid']}]}]}])
+        'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid', 'trtr:clay_body']}]}]}])
 
 tag('block', 'mineable/pickaxe', ['trtr:cast_iron_pot'], 'minecraft')
 block_loot('cast_iron_pot', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{

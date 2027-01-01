@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
  * <li>窑位：拿着坯料左键尽量多放、右键放一件；空手左键整格取下、右键取一件，Shift 把烧成的全取下。
  * <li>火膛：燃料左键尽量多添、右键添一份，Shift 点物品格正好补上试算说缺的几份；拿着火把，或者空手而身上带着火把，左键就是点火。
  * 没点着的时候空手右键拿回一份。
- * <li>灰堆掏灰；风门拖到哪档，改的就是世界里关得最小的那一扇。
+ * <li>灰堆掏灰，烧坏的碎陶连着一起掏；风门拖到哪档，改的就是世界里关得最小的那一扇。
  * </ul>
  * 通红的砖第一下只记下来，界面露出裂纹；再点同一格才硬掏。
  */
@@ -79,7 +79,7 @@ public final class KilnMenu extends SceneMenu {
         if (kiln == null) return seen;
         double now = kiln.ambientK();
         if (!(Math.abs(now - ambient) < 0.5)) ambient = now; // the passing day is not worth a packet every time
-        return KilnState.of(kiln, player, ambient, armed, shards);
+        return KilnState.of(kiln, player, ambient, armed, shards >= 0 ? shards : kiln.sherdSlot());
     }
 
     @Override
@@ -112,6 +112,8 @@ public final class KilnMenu extends SceneMenu {
                 armed = slot;
             } else if (!kiln.getItem(slot).isEmpty()) {
                 take(who, slot, one ? 1 : kiln.getItem(slot).getCount());
+            } else {
+                sweep(who);
             }
         } else if (act.part() == FIRE) {
             FurnaceFuel fuel = SmallFurnaceBlockEntity.smallFuelOf(held);
@@ -119,6 +121,7 @@ public final class KilnMenu extends SceneMenu {
             else if (held.isEmpty() && one) give(who, kiln.takeFuel());
             else light(who, held.isEmpty() ? find(FirewoodStackBlock::isTorch) : held);
         } else if (act.part() == ASH) {
+            sweep(who);
             ItemStack ash = kiln.takeAsh();
             if (!ash.isEmpty()) {
                 give(who, ash);
@@ -146,6 +149,14 @@ public final class KilnMenu extends SceneMenu {
         int moved = KilnRecipes.accepts(stack) ? kiln.insert(stack) : 0;
         if (moved > 0) sound(SoundEvents.ITEM_PICKUP, 0.4F, 0.8F);
         return moved;
+    }
+
+    /** 掏出烧坏的碎陶。 */
+    private void sweep(ServerPlayer who) {
+        int lost = kiln.takeSherds();
+        if (lost == 0) return;
+        give(who, com.trtr.handwork.Sherds.pottery(lost));
+        sound(SoundEvents.ITEM_PICKUP, 0.4F, 0.8F);
     }
 
     private void take(ServerPlayer who, int slot, int count) {

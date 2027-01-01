@@ -38,7 +38,7 @@ import com.trtr.power.PowerModule;
 import com.trtr.power.ShaftBlock;
 import com.trtr.process.BlastFurnaceRules;
 import com.trtr.process.CastIron;
-import com.trtr.process.CastIron.Casting;
+import com.trtr.process.CastForm;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.Ores;
 import com.trtr.process.Rolling;
@@ -274,9 +274,9 @@ public class IronworksGameTests {
         List<BlockPos> beds = List.of(first, first.west(), first.west(2), first.east(), first.east(2));
         for (BlockPos bed : beds) helper.setBlock(bed, IronworksModule.SAND_BED.get());
         ConverterBlockEntity converter = place(helper, first.east(3), IronworksModule.ACID_CONVERTER.get().defaultBlockState());
-        use(helper, player, IronworksModule.sandMold(Casting.GRATE), first.west(2));
+        use(helper, player, IronworksModule.sandMold(CastForm.GRATE), first.west(2));
         SandBedBlockEntity molded = helper.getBlockEntity(first.west(2));
-        helper.assertTrue(molded.hasMold() && molded.casting() == Casting.GRATE, "A grate mould on the last bed");
+        helper.assertTrue(molded.hasMold() && molded.casting() == CastForm.GRATE, "A grate mould on the last bed");
         use(helper, player, ItemStack.EMPTY, TAP);
         for (BlockPos bed : beds) {
             SandBedBlockEntity entity = helper.getBlockEntity(bed);
@@ -322,7 +322,7 @@ public class IronworksGameTests {
         helper.assertTrue(total(dropped(helper, IronworksModule.BLAST_FURNACE_SLAG.get())) == (int) Math.floor(slag / 20),
                 "A piece of slag per 20 mol");
 
-        helper.runAfterDelay(CastIron.SOLIDIFY_SECONDS * 20L + 5, () -> {
+        helper.runAfterDelay(CastForm.PIG.solidifySeconds() * 20L + 5, () -> {
             use(helper, player, ItemStack.EMPTY, first);
             ItemStack pig = find(player, com.trtr.bloomery.BloomeryModule.PIG_IRON.get());
             helper.assertTrue(!pig.isEmpty() && Math.abs(IronProperties.ironMol(Compositions.of(pig)) - 10) < 1e-6, "A pig of ten mol");

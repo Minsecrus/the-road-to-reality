@@ -89,6 +89,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
 
     @Override
     protected void process() {
+        for (ItemStack ware : items) dry(ware);
         WareFiring.soak(items, soak, furnace, KilnBlockEntity::tierOf, smothered(), KilnWares.RULES,
                 (before, after) -> KilnRecipes.notifyFired(level, worldPosition, before, after));
         transformed();
@@ -117,6 +118,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     /** 往一格里装至多 max 件，返回装入了多少。后添的还没受热，那一格保温的进度按件数摊薄。 */
     public int insert(int slot, ItemStack stack, int max) {
         ItemStack present = items.get(slot);
+        dry(stack);
         int count = Math.min(Math.min(max, stack.getCount()), roomFor(slot, stack));
         if (count <= 0) return 0;
         soak[slot] = WareFiring.diluted(soak[slot], present.getCount(), count);
@@ -298,12 +300,44 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     @Override
     public Component status() {
         int count = items.stream().mapToInt(ItemStack::getCount).sum();
-        return Component.translatable("message.trtr.kiln_status", fireColorText(), fuelCount(), count);
+        Component line = Component.translatable("message.trtr.kiln_status", fireColorText(), fuelCount(), count);
+        return sherds == 0 ? line : line.copy().append(Component.translatable("message.trtr.kiln_sherds", sherds));
+    }
+
+    /** 坯搁在窑里也接着晾。 */
+    private void dry(ItemStack ware) {
+        if (level == null) return;
+        com.trtr.clay.Clays.startDrying(ware, level, worldPosition);
+        com.trtr.clay.Clays.settle(ware, level.getGameTime());
+    }
+
+    /** 烧裂、炸开的坯留在窑里的碎陶，和最后一次碎在哪一格。 */
+    private int sherds, sherdSlot;
+
+    /** ware 是正在烧成的那一格，碎了 pieces 件。 */
+    public void addSherds(ItemStack ware, int pieces) {
+        for (int slot = 0; slot < SLOTS; slot++) if (items.get(slot) == ware) sherdSlot = slot;
+        sherds += pieces;
+        setChanged();
+    }
+
+    /** 碎陶躺在哪一格，没有是 −1。 */
+    public int sherdSlot() {
+        return sherds > 0 ? sherdSlot : -1;
+    }
+
+    /** 掏出碎陶，返回几片。 */
+    public int takeSherds() {
+        int taken = sherds;
+        sherds = 0;
+        if (taken > 0) setChanged();
+        return taken;
     }
 
     public void dropContents() {
         items.forEach(this::drop);
         items.clear();
+        if (sherds > 0) drop(com.trtr.handwork.Sherds.pottery(takeSherds()));
         dropFuel();
     }
 
@@ -312,6 +346,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, items, registries);
         tag.putIntArray("soak_ms", WareFiring.milliseconds(soak));
+        tag.putInt("sherds", sherds);
     }
 
     @Override
@@ -320,5 +355,6 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         items.clear();
         ContainerHelper.loadAllItems(tag, items, registries);
         WareFiring.recall(soak, tag.getIntArray("soak_ms"), tag.getIntArray("soak"));
+        sherds = tag.getInt("sherds");
     }
 }

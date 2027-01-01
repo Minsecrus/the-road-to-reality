@@ -35,6 +35,11 @@ public final class Gunnery {
         return 1 + 0.5 * white + (IronProperties.metalWeightPercent(barrel, Element.P) > BRITTLE_PHOSPHORUS_PERCENT ? 0.3 : 0);
     }
 
+    /** 同上，炮管里还有 voids（%）的空洞：应力在孔边上翻倍，口子从那里开。 */
+    public static double weakness(Mixture barrel, double voids) {
+        return weakness(barrel) + (voids < Soundness.SOUND ? 0 : 0.12 * voids);
+    }
+
     /** 这一炮炸膛的机会，0～0.9。 */
     public static double burstChance(int powder, double weakness) {
         double over = powder * weakness - FULL_CHARGE;

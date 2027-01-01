@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:mold_blank",
+    "trtr:raw_crucible",
+    "trtr:raw_jar",
+    "trtr:raw_crock",
+    "trtr:raw_clay_pot",
+    "trtr:raw_steamer",
+    "trtr:raw_oil_lamp",
+    "trtr:raw_stoneware_vat",
+    "trtr:raw_ceramic_pipe",
+    "trtr:raw_test_tile",
+    "trtr:raw_coin_mold",
+    "trtr:raw_ingot_mold",
+    "trtr:raw_pickaxe_mold",
+    "trtr:raw_axe_mold",
+    "trtr:raw_shovel_mold",
+    "trtr:raw_hoe_mold",
+    "trtr:raw_knife_mold",
+    "trtr:raw_bell_mold",
+    "trtr:raw_sword_mold",
+    "trtr:raw_plate_mold"
+  ]
+}

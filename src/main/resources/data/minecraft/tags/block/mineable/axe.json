@@ -35,6 +35,7 @@
     "trtr:crystal_receiver",
     "trtr:radio_receiver",
     "trtr:spark_transmitter",
+    "trtr:potters_wheel",
     "trtr:insulating_panel",
     "trtr:ore_sorting_table",
     "trtr:ore_sluice",
