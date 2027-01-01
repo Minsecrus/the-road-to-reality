@@ -228,10 +228,12 @@ public final class Store {
         List<StockNotes.Held> held = new ArrayList<>();
         Stockroom room = settlement.stockroom();
         for (Stockroom.Claim claim : room.others(site(), null, level.getGameTime())) held.add(new StockNotes.Held(claim.sample(), claim.count(), claim.name()));
-        for (Stockroom.Card card : room.cards(site())) {
+        for (Stockroom.Card card : room.cards()) {
+            if (!java.util.Objects.equals(card.site(), site())) continue;
             ItemStack sample = card.sample();
             held.add(new StockNotes.Held(sample, card.keep(), Component.translatable("message.trtr.store.card", card.keep(), all(card::matches))));
         }
+        for (Stockroom.Want want : room.wants(site())) held.add(new StockNotes.Held(want.sample(), want.count(), Component.translatable("message.trtr.store.wanted", want.why())));
         if (home) for (Contracts.Deal deal : Contracts.signed(settlement)) held.add(new StockNotes.Held(deal.sample(), (int) Math.ceil(deal.terms().remaining()), deal.text(level)));
         return held;
     }

@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>真动手的是装卸工（{@link StevedoreJob}）和吊车（{@link CraneBlockEntity}），都从 {@link #move} 走。牌子自己只看：货在等谁，等了多久，
  * 堵在哪一步。每两秒看一遍，写在牌面上，颜色分得出好坏，远远走过去就知道该管哪一块。
  */
-public class YardBoardBlockEntity extends BlockEntity {
+public class YardBoardBlockEntity extends BlockEntity implements Notice {
     /** 货等在这里的缘由，就是牌子上写的那一句。 */
     public enum State {
         /** 没有货，也没有车。 */
@@ -106,8 +106,14 @@ public class YardBoardBlockEntity extends BlockEntity {
         return state;
     }
 
+    @Override
     public List<Component> lines() {
         return lines;
+    }
+
+    @Override
+    public int colour() {
+        return state.colour;
     }
 
     /** 这块牌子叫什么：给它起的名字；没起是 null。封了的周转箱上写着这个名字的，只在这里卸。 */

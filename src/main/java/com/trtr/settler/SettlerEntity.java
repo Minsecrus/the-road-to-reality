@@ -690,6 +690,16 @@ public class SettlerEntity extends PathfinderMob {
         return ItemStack.EMPTY;
     }
 
+    /** 同上，最多 count 件同一样的。 */
+    public ItemStack takeCarried(Predicate<ItemStack> filter, int count) {
+        ItemStack taken = takeCarried(filter);
+        for (int slot = 0; slot < inventory.getContainerSize() && !taken.isEmpty() && taken.getCount() < Math.min(count, taken.getMaxStackSize()); slot++) {
+            if (!ItemStack.isSameItemSameComponents(inventory.getItem(slot), taken)) continue;
+            taken.grow(inventory.removeItem(slot, Math.min(count, taken.getMaxStackSize()) - taken.getCount()).getCount());
+        }
+        return taken;
+    }
+
     /** 身上第一件符合条件的物品本身（不取出），用来就地磨损范之类。 */
     public ItemStack findCarried(Predicate<ItemStack> filter) {
         for (ItemStack stack : inventory.getItems()) {
