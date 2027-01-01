@@ -6403,5 +6403,7 @@
   "message.trtr.engine.blows_by": "活塞边上窜气",
   "message.trtr.machine_tool.nothing": "无",
   "message.trtr.machine_tool.needs_screw": "没有丝杠走不了刀：装一根",
-  "message.trtr.fit.no_better": "现在的轴瓦还好，换上这一副也不会更准"
+  "message.trtr.fit.no_better": "现在的轴瓦还好，换上这一副也不会更准",
+  "message.trtr.fit.needs_more": "这台机器有 %s 副轴瓦，要一起换",
+  "message.trtr.fit.too_wide": "这台机器的轴当初照着原来的瓦车细了，这副的孔太大，装上更旷"
 }

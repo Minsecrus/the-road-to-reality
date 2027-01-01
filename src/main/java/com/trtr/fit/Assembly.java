@@ -92,10 +92,8 @@ public final class Assembly {
 
     // ---- 配合
 
-    @Nullable
-    private static ItemStack first(List<ItemStack> parts, Feature feature) {
-        for (ItemStack part : parts) if (Parts.feature(part) == feature) return part;
-        return null;
+    private static boolean has(List<ItemStack> parts, Feature feature) {
+        return parts.stream().anyMatch(part -> Parts.feature(part) == feature);
     }
 
     private static int worst(List<ItemStack> parts, Feature feature) {
@@ -104,65 +102,75 @@ public final class Assembly {
         return form;
     }
 
+    /** 同样的几件里余量最大的那件卡得最紧。 */
+    private static int fullest(List<ItemStack> parts, Feature feature) {
+        return parts.stream().filter(part -> Parts.feature(part) == feature).mapToInt(part -> Parts.size(part).spare()).max().orElse(0);
+    }
+
     /** 这些零件里没有要镗的气缸时返回 0：不漏。几只缸看最差的那只。 */
     public static double cylinder(List<ItemStack> parts) {
         return worst(parts, Feature.CYLINDER);
     }
 
-    /** 轴在哪一件里转；没有返回 null。有轴瓦用轴瓦，没有就转在刨好的机架上。 */
+    /** 轴转在哪一样里：有轴瓦用轴瓦，没有就转在刨好的机架上；都没有返回 null。 */
     @Nullable
-    static ItemStack seat(List<ItemStack> parts) {
-        ItemStack bushing = first(parts, Feature.SEAT);
-        return bushing != null ? bushing : first(parts, Feature.FRAME);
+    private static Feature seat(List<ItemStack> parts) {
+        return has(parts, Feature.SEAT) ? Feature.SEAT : has(parts, Feature.FRAME) ? Feature.FRAME : null;
     }
 
-    /** 轴瓦以外的零件带来的歪斜：机架不平的一半，齿轮不匀的四分之一（齿一推一松，轴跟着晃）。 */
-    private static double shake(List<ItemStack> parts) {
-        return (first(parts, Feature.SEAT) == null ? 0 : worst(parts, Feature.FRAME) / 2.0) + worst(parts, Feature.GEAR) / 4.0;
+    /** 这台机器有几副轴瓦，要换就一起换；直接转在机架上的镶一副进去。 */
+    static int bushings(List<ItemStack> parts) {
+        return Math.max(1, parts.stream().filter(part -> Parts.feature(part) == Feature.SEAT).mapToInt(ItemStack::getCount).sum());
     }
 
-    /** 刚拼好的时候轴和轴瓦配成什么样；这台机器没有要配的轴返回 null。 */
+    /** 轴和轴瓦以外的零件带来的歪斜：机架不平的一半，齿轮不匀的四分之一（齿一推一松，轴跟着晃）。 */
+    private static double shake(List<ItemStack> parts, boolean bushed) {
+        return worst(parts, Feature.JOURNAL) + (bushed ? worst(parts, Feature.FRAME) / 2.0 : 0) + worst(parts, Feature.GEAR) / 4.0;
+    }
+
+    /** 刚拼好的时候轴和轴瓦的样子；这台机器没有要配的轴返回 null。零件里没有轴的，轴是照着瓦现做的。 */
     @Nullable
-    public static Fits.Running running(List<ItemStack> parts) {
-        ItemStack journal = first(parts, Feature.JOURNAL), seat = seat(parts);
-        if (journal == null && seat == null) return null;
-        return Fits.running(journal == null ? null : Parts.size(journal), seat == null ? null : Parts.size(seat), shake(parts));
+    public static Fits.Bearing fresh(List<ItemStack> parts, double ambientK) {
+        Feature seat = seat(parts);
+        boolean shaft = has(parts, Feature.JOURNAL);
+        if (seat == null && !shaft) return null;
+        double spare = seat == null ? 0 : fullest(parts, seat);
+        double form = shake(parts, seat == Feature.SEAT) + (seat == null ? 0 : worst(parts, seat));
+        double journal = shaft && seat != null ? fullest(parts, Feature.JOURNAL) : Fits.madeFor(spare, form);
+        double hardness = parts.stream().filter(part -> Parts.feature(part) == seat).mapToDouble(Parts::hardness).min().orElse(1);
+        return new Fits.Bearing(Fits.running(journal, spare, form), journal, hardness, ambientK);
     }
 
-    /** 轴瓦比纯铜耐磨几倍。 */
-    public static double hardness(List<ItemStack> parts) {
-        ItemStack seat = seat(parts);
-        return seat == null ? 1 : Parts.hardness(seat);
-    }
-
-    /** 拿一件现成的轴瓦换进去会配成什么样。机器里的轴没有记录时是标准的。 */
-    static Fits.Running refitted(List<ItemStack> parts, ItemStack seat) {
-        ItemStack journal = first(parts, Feature.JOURNAL);
-        double shake = worst(parts, Feature.FRAME) / 2.0 + worst(parts, Feature.GEAR) / 4.0;
-        return Fits.running(journal == null ? new Size(0, 0) : Parts.size(journal), Parts.size(seat), shake);
+    /** 这台机器的轴换上这样一副瓦，会配成什么样。 */
+    static Fits.Running refitted(List<ItemStack> parts, Fits.Bearing now, ItemStack seat) {
+        return Fits.running(now.journal(), Parts.size(seat).spare(), shake(parts, true) + Parts.size(seat).form());
     }
 
     /** 轴瓦用过以后自己成了什么样：磨掉的、锉掉的都算在瓦上，它比轴软。 */
-    static ItemStack used(List<ItemStack> parts, ItemStack seat, Fits.Running now) {
-        ItemStack journal = first(parts, Feature.JOURNAL);
-        Size shaft = journal == null ? new Size(0, 0) : Parts.size(journal);
-        double form = Math.max(Parts.size(seat).form(), now.form() - shaft.form() - shake(parts));
-        return Parts.sized(seat.copy(), Size.of(Fits.CLEARANCE - shaft.spare() - now.gap(), form));
+    static List<ItemStack> used(List<ItemStack> parts, Fits.Bearing now) {
+        Fits.Bearing start = fresh(parts, now.kelvin());
+        Feature seat = seat(parts);
+        List<ItemStack> out = new ArrayList<>();
+        for (ItemStack part : parts) {
+            if (start == null || seat == null || Parts.feature(part) != seat) {
+                out.add(part);
+                continue;
+            }
+            Size was = Parts.size(part);
+            double gone = now.fit().gap() - (Fits.CLEARANCE - now.journal() - fullest(parts, seat));
+            double scored = Math.max(0, now.fit().form() - start.fit().form());
+            out.add(gone == 0 && scored == 0 ? part : Parts.sized(part.copy(), Size.of(was.spare() - gone, was.form() + scored)));
+        }
+        return out;
     }
 
     // ---- 拆开
 
-    /** 拆开得到哪些零件。now 是轴和轴瓦此刻的样子，没有返回 null；没有记录的机器照配方给标准料。 */
-    static List<ItemStack> takenApart(Level level, BlockEntity machine, @Nullable Fits.Running now) {
-        List<ItemStack> parts = new ArrayList<>(parts(machine));
+    /** 拆开得到哪些零件；没有记录的机器照配方给标准料。 */
+    static List<ItemStack> takenApart(Level level, BlockEntity machine, @Nullable Fits.Bearing now) {
+        List<ItemStack> parts = parts(machine);
         if (parts.isEmpty()) return machine.getBlockState().getBlock() instanceof MechBlock ? standard(level, machine.getBlockState().getBlock().asItem()) : List.of();
-        ItemStack seat = now == null || now.equals(running(parts)) ? null : seat(parts);
-        if (seat == null) return parts;
-        ItemStack worn = used(parts, seat, now).copyWithCount(1);
-        seat.shrink(1);
-        parts.removeIf(ItemStack::isEmpty);
-        parts.add(worn);
-        return parts;
+        return now == null ? parts : used(parts, now);
     }
 
     private static List<ItemStack> standard(Level level, Item machine) {

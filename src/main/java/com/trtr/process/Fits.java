@@ -38,15 +38,17 @@ public final class Fits {
         }
     }
 
+    /** 余量 journal 的轴颈转在余量 seat 的瓦里，两件连同别的零件一共歪斜 form。 */
+    public static Running running(double journal, double seat, double form) {
+        return new Running(CLEARANCE - journal - seat, form);
+    }
+
     /**
-     * 现成的轴配现成的瓦：两件的余量都算。只有一件现成、另一件照着它做的，尺寸总合得上，剩下的只有形状误差。
-     *
-     * @param shake 别的零件带来的歪斜：机架不平、齿轮不匀，都叫轴跟着晃
+     * 照着余量 seat 的瓦现做一根轴，做成什么余量才转得起来：瓦孔小了轴就车细。这台机器从此只认这样的瓦，标准的换进去反而旷，
+     * 所以要想以后换得上备件，一开始就得用合标准的。
      */
-    public static Running running(@org.jetbrains.annotations.Nullable Size journal, @org.jetbrains.annotations.Nullable Size seat, double shake) {
-        double form = (journal == null ? 0 : journal.form()) + (seat == null ? 0 : seat.form()) + shake;
-        return journal != null && seat != null ? new Running(CLEARANCE - journal.spare() - seat.spare(), form)
-                : new Running(Math.max(CLEARANCE, EASY + form / 2), form);
+    public static double madeFor(double seat, double form) {
+        return CLEARANCE - Math.max(CLEARANCE, EASY + form / 2) - seat;
     }
 
     /** 轴瓦散热，W/K：巴掌大的铸铁轴承座露在空气里，约 0.05 m² × 10 W/(m²·K)。 */
@@ -69,14 +71,20 @@ public final class Fits {
     /** 装在机器里的这副轴和瓦，会热，会磨。 */
     public static final class Bearing {
         private double gap, form, hardness, kelvin;
+        private final double journal;
         private boolean seized;
 
-        /** @param hardness 瓦比纯铜耐磨几倍 */
-        public Bearing(Running fit, double hardness, double kelvin) {
-            this(fit, hardness, kelvin, false);
+        /** 新装好的一副。 */
+        public Bearing(Running fit, double journal, double hardness, double kelvin) {
+            this(fit, journal, hardness, kelvin, false);
         }
 
-        public Bearing(Running fit, double hardness, double kelvin, boolean seized) {
+        /**
+         * @param journal  机器里那根轴颈的余量；换瓦的时候它不变
+         * @param hardness 瓦比纯铜耐磨几倍
+         */
+        public Bearing(Running fit, double journal, double hardness, double kelvin, boolean seized) {
+            this.journal = journal;
             gap = fit.gap();
             form = fit.form();
             this.hardness = Math.max(0.1, hardness);
@@ -86,6 +94,10 @@ public final class Fits {
 
         public Running fit() {
             return new Running(gap, form);
+        }
+
+        public double journal() {
+            return journal;
         }
 
         public double hardness() {

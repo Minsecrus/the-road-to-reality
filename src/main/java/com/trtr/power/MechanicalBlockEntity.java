@@ -68,15 +68,11 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         fitted = true;
         java.util.List<ItemStack> parts = com.trtr.fit.Assembly.parts(this);
         cylinder = com.trtr.fit.Assembly.cylinder(parts);
-        com.trtr.process.Fits.Running fit = com.trtr.fit.Assembly.running(parts);
-        if (fit == null) {
-            bearing = null;
-            return;
-        }
-        double kelvin = bearing == null ? com.trtr.fluid.Atmosphere.ambientK(level, worldPosition) : bearing.kelvin();
+        com.trtr.process.Fits.Bearing began = com.trtr.fit.Assembly.fresh(parts, com.trtr.fluid.Atmosphere.ambientK(level, worldPosition));
         // What use has made of it comes from the save, or with the item; the parts only say how it began.
-        bearing = new com.trtr.process.Fits.Bearing(bearing == null ? fit : bearing.fit(), com.trtr.fit.Assembly.hardness(parts), kelvin, bearing != null && bearing.seized());
-        savedGap = bearing.fit().gap();
+        bearing = began == null || bearing == null ? began
+                : new com.trtr.process.Fits.Bearing(bearing.fit(), bearing.journal(), began.hardness(), bearing.kelvin(), bearing.seized());
+        if (bearing != null) savedGap = bearing.fit().gap();
     }
 
     /** 这台机器的轴和轴瓦；没有要配的轴，或者没记用料，返回 null。 */
@@ -92,8 +88,8 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     }
 
     /** 换了一副轴瓦。 */
-    public void refit(com.trtr.process.Fits.Running fit) {
-        bearing = new com.trtr.process.Fits.Bearing(fit, 1, com.trtr.fluid.Atmosphere.ambientK(level, worldPosition));
+    public void refit(com.trtr.process.Fits.Bearing fresh) {
+        bearing = fresh;
         fitted = false;
         readParts();
     }
@@ -152,7 +148,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     protected void applyImplicitComponents(DataComponentInput input) {
         super.applyImplicitComponents(input);
         com.trtr.fit.FitModule.Worn worn = input.get(com.trtr.fit.FitModule.WORN.get());
-        bearing = worn == null ? null : new com.trtr.process.Fits.Bearing(new com.trtr.process.Fits.Running(worn.gap(), worn.form()), 1, com.trtr.chem.Heat.AMBIENT_K, worn.seized());
+        bearing = worn == null ? null : new com.trtr.process.Fits.Bearing(new com.trtr.process.Fits.Running(worn.gap(), worn.form()), worn.journal(), 1, com.trtr.chem.Heat.AMBIENT_K, worn.seized());
         fitted = false;
     }
 
@@ -160,8 +156,10 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
         com.trtr.process.Fits.Bearing now = bearing();
-        if (now != null && (now.seized() || !now.fit().equals(com.trtr.fit.Assembly.running(com.trtr.fit.Assembly.parts(components().get(com.trtr.fit.FitModule.BUILT_OF.get())))))) {
-            builder.set(com.trtr.fit.FitModule.WORN.get(), new com.trtr.fit.FitModule.Worn(now.fit().gap(), now.fit().form(), now.seized()));
+        if (now == null) return;
+        com.trtr.process.Fits.Bearing began = com.trtr.fit.Assembly.fresh(com.trtr.fit.Assembly.parts(this), now.kelvin());
+        if (began == null || now.seized() || !now.fit().equals(began.fit()) || now.journal() != began.journal()) {
+            builder.set(com.trtr.fit.FitModule.WORN.get(), new com.trtr.fit.FitModule.Worn(now.fit().gap(), now.fit().form(), now.journal(), now.seized()));
         }
     }
 
@@ -275,6 +273,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
             net.minecraft.nbt.CompoundTag fit = new net.minecraft.nbt.CompoundTag();
             fit.putDouble("gap", now.fit().gap());
             fit.putDouble("form", now.fit().form());
+            fit.putDouble("journal", now.journal());
             fit.putDouble("kelvin", now.kelvin());
             fit.putBoolean("seized", now.seized());
             tag.put("bearing", fit);
@@ -287,7 +286,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         oiledUntil = tag.getLong("oiled_until");
         speed = savedSpeed = tag.getDouble("shaft_speed");
         net.minecraft.nbt.CompoundTag fit = tag.getCompound("bearing");
-        bearing = fit.isEmpty() ? null : new com.trtr.process.Fits.Bearing(new com.trtr.process.Fits.Running(fit.getDouble("gap"), fit.getDouble("form")), 1,
+        bearing = fit.isEmpty() ? null : new com.trtr.process.Fits.Bearing(new com.trtr.process.Fits.Running(fit.getDouble("gap"), fit.getDouble("form")), fit.getDouble("journal"), 1,
                 fit.getDouble("kelvin"), fit.getBoolean("seized"));
         fitted = false;
         if (tag.contains("turned_at")) turning((float) speed, (float) tag.getDouble("shaft_angle"), tag.getLong("turned_at"));

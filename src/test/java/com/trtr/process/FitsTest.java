@@ -43,9 +43,9 @@ class FitsTest {
             assertTrue(byEye.spare() >= 0, "metal is left on, never short: " + byEye);
         }
         Size gauged = MachineTools.cut(good, Measuring.GAUGE, Double.POSITIVE_INFINITY, 20, 1);
-        assertTrue(Fits.running(gauged, gauged, 0).tight() > Fits.EASY, "any journal goes in any bearing");
+        assertTrue(pair(gauged, gauged).tight() > Fits.EASY, "any journal goes in any bearing");
         Size byEye = MachineTools.cut(good, Measuring.CALLIPERS, Double.POSITIVE_INFINITY, Double.NaN, 0);
-        Fits.Running fit = Fits.running(byEye, byEye, 0);
+        Fits.Running fit = pair(byEye, byEye);
         assertTrue(fit.tight() < 0, "turned by eye they will not go together");
         int strokes = 0;
         for (Fits.Running next = fit.filed(); !next.equals(fit); next = fit.filed()) {
@@ -53,9 +53,16 @@ class FitsTest {
             strokes++;
         }
         assertTrue(strokes > 5 && Math.abs(fit.tight() - Fits.EASY) < 1e-9, "filed together in " + strokes + " strokes");
+        // A shaft made for one undersized bushing turns in it, and rattles in a true one: only standard work takes standard spares.
+        double own = Fits.madeFor(300, 100);
+        assertTrue(Fits.running(own, 300, 100).tight() >= Fits.EASY && Fits.running(own, 0, 100).play() > 400, "made for its own bushing and no other");
         assertFalse(MachineTools.passes(new Setup(Tool.TREADLE_LATHE, Double.NaN, 1, Fits.CLEARANCE).form(), 20), "no gauge cures a bad lathe");
         Size finished = MachineTools.cut(new Setup(Tool.GRINDER, 25, 1, Fits.CLEARANCE), Measuring.MICROMETER, 0, Double.NaN, 0);
         assertTrue(finished.form() < 10 && finished.spare() < 0, "ground with nothing left to grind, it comes out small: " + finished);
+    }
+
+    private static Fits.Running pair(Size journal, Size seat) {
+        return Fits.running(journal.spare(), seat.spare(), journal.form() + seat.form());
     }
 
     /** 转 seconds 秒，返回抱死没有。 */
@@ -70,11 +77,11 @@ class FitsTest {
     @Test
     void tightRunsHotAndSeizesLooseKnocksItselfToPieces() {
         Fits.Running tight = new Fits.Running(15, 5), right = new Fits.Running(75, 10), loose = new Fits.Running(250, 250);
-        assertTrue(run(new Fits.Bearing(tight, 1, 293), Shafting.LINE, false, 600), "tight and fast: it seizes");
-        Fits.Bearing eased = new Fits.Bearing(tight, 1, 293);
+        assertTrue(run(new Fits.Bearing(tight, 0, 1, 293), Shafting.LINE, false, 600), "tight and fast: it seizes");
+        Fits.Bearing eased = new Fits.Bearing(tight, 0, 1, 293);
         assertFalse(run(eased, Shafting.MILL, true, 600), "slowly and with oil it beds in");
         assertTrue(eased.fit().gap() > tight.gap(), "and is the easier for it");
-        Fits.Bearing good = new Fits.Bearing(right, 1, 293), bad = new Fits.Bearing(loose, 1, 293), oiled = new Fits.Bearing(right, 1, 293);
+        Fits.Bearing good = new Fits.Bearing(right, 0, 1, 293), bad = new Fits.Bearing(loose, 0, 1, 293), oiled = new Fits.Bearing(right, 0, 1, 293);
         int hours = 0;
         while (good.fit().play() < Fits.WORN_OUT && hours < 100) {
             run(good, Shafting.LINE, false, 3600);
@@ -84,7 +91,7 @@ class FitsTest {
             if (hours == 4) assertTrue(bad.fit().play() > 2 * Fits.WORN_OUT / 3 && good.fit().play() < Fits.WORN_OUT / 3, "after four hours " + good.fit() + " " + bad.fit());
         }
         assertTrue(hours >= 7 && hours <= 15 && oiled.fit().play() < 250, hours + " hours dry, and oiled only " + oiled.fit());
-        Fits.Bearing stuck = new Fits.Bearing(tight, 1, 293);
+        Fits.Bearing stuck = new Fits.Bearing(tight, 0, 1, 293);
         run(stuck, Shafting.LINE, false, 600);
         assertTrue(stuck.seized() && stuck.stuck());
         for (int i = 0; i < 10; i++) stuck.file();

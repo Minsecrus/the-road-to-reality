@@ -149,7 +149,7 @@ public final class FitGameTests {
         helper.assertTrue(Math.abs(engine.bearing().fit().gap() - worn) < 1e-6, "as worn as it was");
 
         // Worn out, it takes a bearing in the bored-out seat.
-        engine.refit(new Fits.Running(Fits.WORN_OUT, 0));
+        engine.refit(new Fits.Bearing(new Fits.Running(Fits.WORN_OUT, 0), engine.bearing().journal(), 1, 293));
         helper.assertTrue(engine.bearingFeel().equals("worn_out") && engine.bearingStuck(), "Worn right through it stops");
         ItemStack gauged = sized(IronworksModule.BEARING.get(), 0, 5);
         click(helper, player, at, gauged.copy());
@@ -203,9 +203,26 @@ public final class FitGameTests {
         lathe.loadWithComponents(lathe.saveWithFullMetadata(registries), registries);
         List<ItemStack> gauged = turnAll(lathe);
         helper.assertTrue(gauged.size() == 1 && gauged.getFirst().getCount() == 12 && FitModule.verdict(Parts.size(gauged.getFirst())).equals("passes"), "To the gauge they are one pile: " + gauged);
-        Fits.Running any = Assembly.running(List.of(gauged.getFirst(), sized(IronworksModule.BEARING.get(), 0, 32)));
+        Fits.Running any = Assembly.fresh(List.of(gauged.getFirst(), sized(IronworksModule.BEARING.get(), 0, 32)), 293).fit();
         helper.assertTrue(any.tight() > Fits.EASY, "Any of them runs in any bearing: " + any);
-        helper.assertTrue(byEye.stream().anyMatch(stack -> Assembly.running(List.of(stack, sized(IronworksModule.BEARING.get(), 0, 32))).tight() < 0), "The others want the file: " + byEye);
+        helper.assertTrue(byEye.stream().anyMatch(stack -> Assembly.fresh(List.of(stack, sized(IronworksModule.BEARING.get(), 0, 32)), 293).fit().tight() < 0), "The others want the file: " + byEye);
+        // The first screw lathe, built on hand-held turning, shakes in its bushings; truer ones of the same shop mend it, two at a time.
+        ServerPlayer player = fitter(helper, "fit-turner");
+        ItemStack crude = sized(IronworksModule.TURNED_BUSHING.get(), 300, 250), better = sized(IronworksModule.TURNED_BUSHING.get(), 300, 50);
+        ItemStack built = MatterGameTests.craft(helper.getLevel(), 3, 2, List.of(crude, new ItemStack(IronworksModule.GEAR_BLANK.get()), crude,
+                ItemStack.EMPTY, new ItemStack(IronworksModule.MACHINE_FRAME.get()), ItemStack.EMPTY));
+        BlockPos second = new BlockPos(5, 2, 2);
+        MachineToolBlockEntity first = (MachineToolBlockEntity) put(helper, player, built, second);
+        first.installScrew(new ItemStack(IronworksModule.PRECISION_LEAD_SCREW.get()));
+        double shaken = first.setup(1).form();
+        helper.assertTrue(first.setup(1).worst() == MachineTools.Cause.SPINDLE, "Its spindle is the trouble: " + first.setup(1));
+        click(helper, player, second, better.copy());
+        helper.assertTrue(first.setup(1).form() == shaken && player.getMainHandItem().getCount() == 1, "One bushing does not do for two");
+        click(helper, player, second, sized(IronworksModule.TURNED_BUSHING.get(), 0, 50).copyWithCount(2));
+        helper.assertTrue(first.setup(1).form() == shaken && player.getMainHandItem().getCount() == 2, "Standard ones are too wide for a shaft turned down to odd ones");
+        click(helper, player, second, better.copyWithCount(2));
+        helper.assertTrue(first.setup(1).form() < 0.8 * shaken && player.getInventory().countItem(IronworksModule.TURNED_BUSHING.get()) == 2
+                && player.getInventory().items.stream().anyMatch(stack -> Parts.size(stack).equals(Parts.size(crude)) && stack.is(crude.getItem())), "The better pair goes in and the old pair comes out: " + shaken + " to " + first.setup(1).form());
         // Fast, the tool chatters; slow, it cuts truer.
         helper.assertTrue(lathe.setup(1.25).form() > lathe.setup(0.5).form() * 1.3, "Speed costs truth: " + lathe.setup(1.25).form() + " against " + lathe.setup(0.5).form());
         helper.succeed();

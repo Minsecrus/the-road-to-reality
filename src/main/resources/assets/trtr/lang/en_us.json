@@ -6403,5 +6403,7 @@
   "message.trtr.engine.blows_by": "gas blows past the piston",
   "message.trtr.machine_tool.nothing": "nothing",
   "message.trtr.machine_tool.needs_screw": "It has no lead screw to feed the tool: fit one",
-  "message.trtr.fit.no_better": "The bearing in it is sound, and this one is no truer"
+  "message.trtr.fit.no_better": "The bearing in it is sound, and this one is no truer",
+  "message.trtr.fit.needs_more": "This machine has %s bearings, and they are changed together",
+  "message.trtr.fit.too_wide": "The shaft was turned down to suit the bearing it has; this one is too wide for it and would only shake more"
 }

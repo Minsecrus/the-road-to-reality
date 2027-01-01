@@ -48,6 +48,8 @@ lang({
     'message.trtr.fit.nothing_to_file': ('这里没有要锉的配合', 'Nothing here wants filing'), 'message.trtr.fit.stop_first': ('先让它停下来', 'Stop it first'),
     'message.trtr.fit.file_easy': ('转得动了，再锉就旷了', 'It turns; more filing would only make it loose'),
     'message.trtr.fit.file_loose': ('旷了的瓦越锉越旷，拿一副新轴瓦来换', 'Filing makes a loose bearing looser: bring a new one'),
+    'message.trtr.fit.needs_more': ('这台机器有 %s 副轴瓦，要一起换', 'This machine has %s bearings, and they are changed together'),
+    'message.trtr.fit.too_wide': ('这台机器的轴当初照着原来的瓦车细了，这副的孔太大，装上更旷', 'The shaft was turned down to suit the bearing it has; this one is too wide for it and would only shake more'),
     'message.trtr.fit.no_better': ('现在的轴瓦还好，换上这一副也不会更准', 'The bearing in it is sound, and this one is no truer'),
     'message.trtr.fit.not_apart': ('拆不成零件', 'It does not come apart'),
     'message.trtr.steam_engine.leaks': (' · %s', ' · %s'), 'message.trtr.steam_engine.leaks.some': ('活塞边上在漏汽', 'steam leaks past the piston'),

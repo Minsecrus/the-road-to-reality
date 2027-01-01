@@ -74,9 +74,10 @@ public final class FitModule {
             builder -> builder.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
     /** 用过、锉过以后轴和轴瓦的样子；刚拼好的没有。 */
-    public record Worn(double gap, double form, boolean seized) {
+    public record Worn(double gap, double form, double journal, boolean seized) {
         static final Codec<Worn> CODEC = RecordCodecBuilder.create(instance -> instance.group(Codec.DOUBLE.fieldOf("gap").forGetter(Worn::gap),
-                Codec.DOUBLE.fieldOf("form").forGetter(Worn::form), Codec.BOOL.optionalFieldOf("seized", false).forGetter(Worn::seized)).apply(instance, Worn::new));
+                Codec.DOUBLE.fieldOf("form").forGetter(Worn::form),
+                Codec.DOUBLE.optionalFieldOf("journal", 0.0).forGetter(Worn::journal), Codec.BOOL.optionalFieldOf("seized", false).forGetter(Worn::seized)).apply(instance, Worn::new));
     }
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Worn>> WORN = TRTRComponents.COMPONENTS.registerComponentType("bearing_wear",
@@ -160,7 +161,8 @@ public final class FitModule {
         List<ItemStack> parts = Assembly.parts(stack);
         if (parts.isEmpty()) return;
         Worn worn = stack.get(WORN.get());
-        Fits.Running fit = worn != null ? new Fits.Running(worn.gap(), worn.form()) : Assembly.running(parts);
+        Fits.Bearing fresh = Assembly.fresh(parts, 0);
+        Fits.Running fit = worn != null ? new Fits.Running(worn.gap(), worn.form()) : fresh == null ? null : fresh.fit();
         if (fit != null) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.fit.bearing", Component.translatable("sense.trtr.fit." + (worn != null && worn.seized() ? "seized" : feel(fit, Fits.WORN_OUT))))
                     .append(millimetres(player, "play", Math.max(0, fit.play()))).withStyle(ChatFormatting.GRAY));
@@ -196,33 +198,29 @@ public final class FitModule {
         List<ItemStack> parts = Assembly.parts(machine);
         if (seat) {
             double now = bearing.fit().play();
-            if (!bearing.stuck() && now < machine.wornOut() && Assembly.refitted(parts, held).play() > 0.8 * now) {
-                return machine.wants(held) ? null : Component.translatable("message.trtr.fit.no_better"); // on a grinder it may have come to be ground
+            if (!bearing.stuck() && now < machine.wornOut() && Assembly.refitted(parts, bearing, held).play() > 0.8 * now) {
+                if (machine.wants(held)) return null; // on a grinder it may have come to be ground
+                boolean wide = Parts.size(held).spare() < -bearing.journal() - Fits.CLEARANCE;
+                return Component.translatable("message.trtr.fit." + (wide ? "too_wide" : "no_better"));
             }
         }
         if (machine.speed() > 0) return Component.translatable("message.trtr.fit.stop_first");
+        int needed = Assembly.bushings(parts);
+        if (seat && held.getCount() < needed && !player.hasInfiniteMaterials()) return Component.translatable("message.trtr.fit.needs_more", needed);
         if (file) {
             if (!bearing.file()) return Component.translatable("message.trtr.fit." + (bearing.fit().play() > 3 * Fits.CLEARANCE ? "file_loose" : "file_easy"));
             held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             player.causeFoodExhaustion(0.1F);
             machine.level().playSound(null, machine.getBlockPos(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.4F, 1.6F);
         } else {
-            List<ItemStack> rebuilt = new java.util.ArrayList<>();
-            ItemStack old = Assembly.seat(parts), out = ItemStack.EMPTY;
-            boolean bushing = old != null && Parts.feature(old) == Feature.SEAT;
-            for (ItemStack part : parts) {
-                if (part == old && bushing) {
-                    out = Assembly.used(parts, old, bearing.fit()).copyWithCount(1);
-                    part.shrink(1);
-                }
-                if (!part.isEmpty()) rebuilt.add(part);
-            }
-            Fits.Running fit = Assembly.refitted(parts, held);
-            rebuilt.add(held.copyWithCount(1));
-            held.consume(1, player);
+            Fits.Bearing fitted = new Fits.Bearing(Assembly.refitted(parts, bearing, held), bearing.journal(), Parts.hardness(held), bearing.kelvin());
+            List<ItemStack> used = Assembly.used(parts, bearing), rebuilt = new java.util.ArrayList<>(used);
+            rebuilt.removeIf(part -> Parts.feature(part) == Feature.SEAT);
+            rebuilt.add(held.copyWithCount(needed));
+            held.consume(needed, player);
             Assembly.rebuild(machine, rebuilt);
-            machine.refit(fit);
-            if (!out.isEmpty()) com.trtr.crafting.KnappingMenu.give(player, out);
+            machine.refit(fitted);
+            for (ItemStack part : used) if (Parts.feature(part) == Feature.SEAT) com.trtr.crafting.KnappingMenu.give(player, part);
             machine.level().playSound(null, machine.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
         }
         machine.setChanged();
@@ -243,7 +241,7 @@ public final class FitModule {
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
         if (level.isClientSide() || !level.mayInteract(player, pos)) return;
         Fits.Bearing bearing = mechanical ? ((MechanicalBlockEntity) machine).bearing() : null;
-        List<ItemStack> parts = Assembly.takenApart(level, machine, bearing == null ? null : bearing.fit());
+        List<ItemStack> parts = Assembly.takenApart(level, machine, bearing);
         if (parts.isEmpty()) {
             player.displayClientMessage(Component.translatable("message.trtr.fit.not_apart"), true);
             return;
