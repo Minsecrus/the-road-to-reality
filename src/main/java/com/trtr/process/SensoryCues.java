@@ -58,6 +58,19 @@ public final class SensoryCues {
         return Glow.of(temperatureK).light();
     }
 
+    /** {@link #heatStep} 的最高一档。 */
+    public static final int HOTTEST_STEP = Glow.YELLOW_WHITE.ordinal() + 1;
+
+    /** 小炉的炉体看得出多热：0 凉透，空手摸得；1 还烫手，但不发光；2 起照火色一档一档从暗红到黄白。 */
+    public static int heatStep(double temperatureK) {
+        return temperatureK < ProtectionRules.BARE_HAND_MAX_K ? 0 : Math.min(HOTTEST_STEP, 1 + Glow.of(temperatureK).ordinal());
+    }
+
+    /** 这一档发多少光，与 {@link Glow#light()} 相同。 */
+    public static int heatLight(int step) {
+        return Glow.values()[Math.max(0, step - 1)].light();
+    }
+
     /** 烟：颜色（RGB）、是否贴地、浓度（每次提示的粒子数）。 */
     public enum Smoke {
         /** 水汽：还在脱水，没到火候。 */

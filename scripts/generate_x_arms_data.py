@@ -270,7 +270,7 @@ T.update({
     'tooltip.trtr.ceramic_plate': ('两块插进芳纶背心；不会碎，不用换', 'Two go into an aramid vest; they do not crack or need replacing'),
     'tooltip.trtr.chainsaw': ('对着装汽油的容器右键灌油，或把油罐拿在另一只手；锯断树脚整棵树倒下，潜行只锯一段',
                               'Use on a vessel of petrol to fill, or hold the can in the other hand; cut the foot and the whole tree falls, sneak for one log'),
-    'tooltip.trtr.sword_mold': ('拿木剑或铜剑往范坯上压', 'Press a wooden or copper sword into a mold blank'), 'tooltip.trtr.plate_mold': ('拿木碗往范坯上压', 'Press a wooden bowl into a mold blank'),
+    'tooltip.trtr.sword_mold': ('在范坯上刻出来，或拿剑条、铜剑往上压', 'Carve it in a mold blank, or press a cast blade or a copper sword into one'), 'tooltip.trtr.plate_mold': ('在范坯上刻出来，或拿木碗、甲片往上压', 'Carve it in a mold blank, or press a wooden bowl or a cast plate into one'),
     # the exhibition
     **{f'showcase.trtr.suit.{key}': names for key, names in {'quilted': ('棉甲', 'Quilt'), 'bronze': ('青铜甲', 'Bronze'), 'mail': ('锁子甲', 'Mail'), 'plate': ('板甲', 'Plate'),
                                                           'nylon': ('尼龙背心', 'Nylon vest'), 'composite': ('锰钢盔、插板背心、芳纶', 'Manganese steel, ceramic, aramid')}.items()},

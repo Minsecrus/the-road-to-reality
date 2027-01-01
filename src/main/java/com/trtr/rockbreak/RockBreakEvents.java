@@ -2,6 +2,7 @@ package com.trtr.rockbreak;
 
 import com.trtr.TRTR;
 import com.trtr.TRTRItems;
+import com.trtr.handwork.HandWork;
 import com.trtr.item.HammerItem;
 import com.trtr.process.RockDamage;
 import net.minecraft.core.BlockPos;
@@ -62,7 +63,7 @@ public final class RockBreakEvents {
 
     private static boolean otherHandIsHammerWork(Player player, InteractionHand hand) {
         ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
-        return HammerItem.isOreChunk(other) || TRTRItems.CastShape.ofHead(other) != null;
+        return HandWork.CRUSH.takes(other) || TRTRItems.CastShape.ofHead(other) != null;
     }
 
     @SubscribeEvent

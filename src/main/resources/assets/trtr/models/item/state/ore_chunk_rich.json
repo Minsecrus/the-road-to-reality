@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trtr:item/ore_chunk",
+    "layer1": "trtr:item/state/ore_chunk_mineral_rich"
+  }
+}

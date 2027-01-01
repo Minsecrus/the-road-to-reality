@@ -206,6 +206,7 @@ public final class WoodworkingRecipes {
                 .needs(1, PowerModule.WOODEN_GEAR).register();
         recipe("winch", PowerModule.WINCH, 1).needs(1, PowerModule.WOODEN_SHAFT).needs(4, ItemTags.PLANKS)
                 .needs(2, TRTRItems.ROPE).register();
+        recipe("bellows_beam", PowerModule.BELLOWS_BEAM, 1).needs(2, ItemTags.PLANKS).needs(1, Items.STICK).register();
     }
 
     private WoodworkingRecipes() {}

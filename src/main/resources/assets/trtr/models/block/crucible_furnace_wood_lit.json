@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/hearth/dead_embers",
+    "firewood_end_1": "trtr:block/hearth/firewood_end_1",
+    "firewood_side_1": "trtr:block/hearth/firewood_side_1"
+  },
+  "elements": [
+    {"from": [4.16, 1.4, 0.6], "to": [6.48, 3.6, 5], "faces": {"north": {"texture": "#firewood_end_1", "uv": [0, 0, 4, 4]}, "east": {"texture": "#firewood_side_1"}, "west": {"texture": "#firewood_side_1"}, "up": {"texture": "#firewood_side_1"}, "down": {"texture": "#firewood_side_1"}}},
+    {"from": [6.88, 1.4, 1], "to": [9.2, 3.6, 5], "faces": {"north": {"texture": "#firewood_end_1", "uv": [6, 5, 10, 9]}, "east": {"texture": "#firewood_side_1"}, "west": {"texture": "#firewood_side_1"}, "up": {"texture": "#firewood_side_1"}, "down": {"texture": "#firewood_side_1"}}},
+    {"from": [9.52, 1.4, 0.5], "to": [11.84, 3.6, 5], "faces": {"north": {"texture": "#firewood_end_1", "uv": [0, 12, 4, 16]}, "east": {"texture": "#firewood_side_1"}, "west": {"texture": "#firewood_side_1"}, "up": {"texture": "#firewood_side_1"}, "down": {"texture": "#firewood_side_1"}}}
+  ]
+}

@@ -49,8 +49,17 @@ public final class MechanicalPower {
     }
 
     // —— 人与牲畜 ——
-    /** 摇一秒曲柄消耗的饥饿（疲劳值）。手拉风箱一次 0.1，约 5 秒一次；曲柄是持续出力。 */
+    /** 摇一秒曲柄消耗的饥饿（疲劳值）：75 J 的功。 */
     public static final float CRANK_EXHAUSTION_PER_SECOND = 0.1F;
+    /**
+     * 手压一次皮囊的疲劳值，也折成 75 J 的功。估算：小坩埚炉每分钟吹两三百升，压头按一千帕，风里约 5 W；
+     * 皮褶、进气口的漏和抬起上板吃掉大半，人要出 15 W 左右，一下管五秒。
+     */
+    public static final float BELLOWS_HAND_EXHAUSTION = 0.1F;
+    /** 人把食物变成功的效率，手臂低于腿（摇臂和蹬车的对照测量）；两个数取常见的量级。 */
+    private static final float ARM_EFFICIENCY = 0.16F, LEG_EFFICIENCY = 0.21F;
+    /** 踩一脚送的风和手压一下一样多，腿的效率高，人就省些力气。 */
+    public static final float BELLOWS_TREADLE_EXHAUSTION = BELLOWS_HAND_EXHAUSTION * ARM_EFFICIENCY / LEG_EFFICIENCY;
     /** 一份小麦让牲畜干活的秒数；干草块是 9 份。 */
     public static final int FODDER_SECONDS_PER_WHEAT = 300;
     public static final int FODDER_CAPACITY_SECONDS = 9 * FODDER_SECONDS_PER_WHEAT * 2;

@@ -6,9 +6,35 @@
   "overrides": [
     {
       "predicate": {
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/iron_pickaxe_worn"
+    },
+    {
+      "predicate": {
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/iron_pickaxe_chipped"
+    },
+    {
+      "predicate": {
         "trtr:steel": 0.5
       },
       "model": "trtr:item/steel_pickaxe"
+    },
+    {
+      "predicate": {
+        "trtr:steel": 0.5,
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/steel_pickaxe_worn"
+    },
+    {
+      "predicate": {
+        "trtr:steel": 0.5,
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/steel_pickaxe_chipped"
     }
   ]
 }

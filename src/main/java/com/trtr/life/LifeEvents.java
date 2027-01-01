@@ -203,23 +203,15 @@ public final class LifeEvents {
         ItemStack tool = event.getItemStack();
         if (!isCutter(tool)) return;
         ItemStack other = player.getItemInHand(LifeItems.other(event.getHand()));
-        ItemStack result;
-        if (other.is(Items.BONE)) {
-            result = new ItemStack(LifeModule.BONE_NEEDLE.get());
-        } else if (other.is(TRTRItems.HIDE.get()) && LifeModule.isScraper(tool)) {
-            result = new ItemStack(TRTRItems.SCRAPED_HIDE.get()); // 刮刀刮皮由 SurvivalInteractions 处理
-        } else {
-            return;
-        }
+        if (!other.is(Items.BONE)) return; // 刮皮由 SurvivalInteractions 处理
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (!player.level().isClientSide() && !player.getCooldowns().isOnCooldown(tool.getItem())) {
             other.consume(1, player);
-            KnappingMenu.give(player, result);
-            net.minecraft.world.item.Item used = tool.getItem();
+            KnappingMenu.give(player, new ItemStack(LifeModule.BONE_NEEDLE.get()));
+            Item used = tool.getItem();
             tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-            // 黑曜石片比燧石锋利：快一倍（docs/020 材料）。
-            player.getCooldowns().addCooldown(used, used == LifeGaps.OBSIDIAN_FLAKE.get() ? COOLDOWN / 2 : COOLDOWN);
+            player.getCooldowns().addCooldown(used, com.trtr.handwork.HandWork.ticks(used));
         }
     }
 

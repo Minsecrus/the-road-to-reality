@@ -158,7 +158,7 @@ public final class GlassmakerJob extends Profession {
         }
         if (furnace.isLit()) {
             // Tend the bellows: one stroke when the last is nearly spent.
-            return melt && furnace.furnace().blastSeconds() <= 1 ? new Task(station, 10, furnace::pump) : null;
+            return melt && furnace.furnace().blastSeconds() <= 1 ? new Task(station, 10, () -> com.trtr.block.Bellows.tend(level, station, furnace)) : null;
         }
         if (furnace.fuelCount() >= FUEL_PER_FIRING) {
             return new Task(station, 10, furnace::ignite);

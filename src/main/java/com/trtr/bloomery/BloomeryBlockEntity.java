@@ -172,15 +172,22 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
         return shaft;
     }
 
-    /** 某个风口的风箱压了一次。 */
-    public void blast(BlockPos tuyere) {
-        if (operable()) {
-            shaft.pump(tuyere.asLong());
-            setChanged();
+    /** 某个风口的风箱压了一次。炉子没砌好时风进不去，返回 false。 */
+    public boolean blast(BlockPos tuyere) {
+        if (!operable()) {
+            return false;
         }
+        shaft.pump(tuyere.asLong());
+        setChanged();
+        return true;
     }
 
     /** 出渣口不接风箱：风要从风口进。 */
+    @Override
+    public boolean takesBlast() {
+        return false;
+    }
+
     @Override
     public boolean pump() {
         return false;

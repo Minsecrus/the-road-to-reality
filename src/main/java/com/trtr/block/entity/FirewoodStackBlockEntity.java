@@ -27,6 +27,12 @@ public class FirewoodStackBlockEntity extends BlockEntity {
         return steps >= CharcoalHeap.STEPS;
     }
 
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
+    }
+
     public int finish() {
         return CharcoalHeap.charcoalPieces(CharcoalHeap.finish(heap));
     }

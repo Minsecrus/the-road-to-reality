@@ -50,18 +50,19 @@ public final class TRTRBlocks {
 
     public static final DeferredBlock<CharcoalHeapBlock> CHARCOAL_HEAP = BLOCKS.register("charcoal_heap",
             () -> new CharcoalHeapBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
-                    .strength(0.5F).sound(SoundType.BASALT).noOcclusion()));
+                    .strength(0.5F).sound(SoundType.BASALT).noOcclusion()
+                    .lightLevel(state -> state.getValue(com.trtr.block.Looks.HOT) ? 3 : 0)));
 
     public static final DeferredBlock<KilnBlock> KILN = BLOCKS.register("kiln",
             () -> new KilnBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT)
                     .strength(2.0F).sound(SoundType.MUD_BRICKS).noOcclusion()
-                    .lightLevel(com.trtr.block.FireGlow::light)));
+                    .lightLevel(com.trtr.block.Looks::furnaceLight)));
 
     // —— M2b ——
     public static final DeferredBlock<CrucibleFurnaceBlock> CRUCIBLE_FURNACE = BLOCKS.register("crucible_furnace",
             () -> new CrucibleFurnaceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .strength(2.0F).sound(SoundType.STONE).noOcclusion()
-                    .lightLevel(com.trtr.block.FireGlow::light)));
+                    .lightLevel(com.trtr.block.Looks::furnaceLight)));
 
     public static final DeferredBlock<BellowsBlock> BELLOWS = BLOCKS.register("bellows",
             () -> new BellowsBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)

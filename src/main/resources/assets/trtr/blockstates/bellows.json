@@ -1,18 +1,243 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,bag=full,joined=false,treadle=false": {
       "model": "trtr:block/bellows"
     },
-    "facing=east": {
+    "facing=east,bag=full,joined=false,treadle=false": {
       "model": "trtr:block/bellows",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,bag=full,joined=false,treadle=false": {
       "model": "trtr:block/bellows",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,bag=full,joined=false,treadle=false": {
       "model": "trtr:block/bellows",
+      "y": 270
+    },
+    "facing=north,bag=full,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle"
+    },
+    "facing=east,bag=full,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle",
+      "y": 90
+    },
+    "facing=south,bag=full,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle",
+      "y": 180
+    },
+    "facing=west,bag=full,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle",
+      "y": 270
+    },
+    "facing=north,bag=full,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_joined"
+    },
+    "facing=east,bag=full,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_joined",
+      "y": 90
+    },
+    "facing=south,bag=full,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_joined",
+      "y": 180
+    },
+    "facing=west,bag=full,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_joined",
+      "y": 270
+    },
+    "facing=north,bag=full,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_joined"
+    },
+    "facing=east,bag=full,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_joined",
+      "y": 90
+    },
+    "facing=south,bag=full,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_joined",
+      "y": 180
+    },
+    "facing=west,bag=full,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_joined",
+      "y": 270
+    },
+    "facing=north,bag=sinking,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_half"
+    },
+    "facing=east,bag=sinking,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_half",
+      "y": 90
+    },
+    "facing=south,bag=sinking,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_half",
+      "y": 180
+    },
+    "facing=west,bag=sinking,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_half",
+      "y": 270
+    },
+    "facing=north,bag=filling,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_half"
+    },
+    "facing=east,bag=filling,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_half",
+      "y": 90
+    },
+    "facing=south,bag=filling,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_half",
+      "y": 180
+    },
+    "facing=west,bag=filling,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_half",
+      "y": 270
+    },
+    "facing=north,bag=sinking,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half"
+    },
+    "facing=east,bag=sinking,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half",
+      "y": 90
+    },
+    "facing=south,bag=sinking,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half",
+      "y": 180
+    },
+    "facing=west,bag=sinking,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half",
+      "y": 270
+    },
+    "facing=north,bag=filling,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half"
+    },
+    "facing=east,bag=filling,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half",
+      "y": 90
+    },
+    "facing=south,bag=filling,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half",
+      "y": 180
+    },
+    "facing=west,bag=filling,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half",
+      "y": 270
+    },
+    "facing=north,bag=sinking,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_half_joined"
+    },
+    "facing=east,bag=sinking,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_half_joined",
+      "y": 90
+    },
+    "facing=south,bag=sinking,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_half_joined",
+      "y": 180
+    },
+    "facing=west,bag=sinking,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_half_joined",
+      "y": 270
+    },
+    "facing=north,bag=filling,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_half_joined"
+    },
+    "facing=east,bag=filling,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_half_joined",
+      "y": 90
+    },
+    "facing=south,bag=filling,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_half_joined",
+      "y": 180
+    },
+    "facing=west,bag=filling,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_half_joined",
+      "y": 270
+    },
+    "facing=north,bag=sinking,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half_joined"
+    },
+    "facing=east,bag=sinking,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half_joined",
+      "y": 90
+    },
+    "facing=south,bag=sinking,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half_joined",
+      "y": 180
+    },
+    "facing=west,bag=sinking,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half_joined",
+      "y": 270
+    },
+    "facing=north,bag=filling,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half_joined"
+    },
+    "facing=east,bag=filling,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half_joined",
+      "y": 90
+    },
+    "facing=south,bag=filling,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half_joined",
+      "y": 180
+    },
+    "facing=west,bag=filling,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_half_joined",
+      "y": 270
+    },
+    "facing=north,bag=flat,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_flat"
+    },
+    "facing=east,bag=flat,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_flat",
+      "y": 90
+    },
+    "facing=south,bag=flat,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_flat",
+      "y": 180
+    },
+    "facing=west,bag=flat,joined=false,treadle=false": {
+      "model": "trtr:block/bellows_flat",
+      "y": 270
+    },
+    "facing=north,bag=flat,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_flat"
+    },
+    "facing=east,bag=flat,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_flat",
+      "y": 90
+    },
+    "facing=south,bag=flat,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_flat",
+      "y": 180
+    },
+    "facing=west,bag=flat,joined=false,treadle=true": {
+      "model": "trtr:block/bellows_treadle_flat",
+      "y": 270
+    },
+    "facing=north,bag=flat,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_flat_joined"
+    },
+    "facing=east,bag=flat,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_flat_joined",
+      "y": 90
+    },
+    "facing=south,bag=flat,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_flat_joined",
+      "y": 180
+    },
+    "facing=west,bag=flat,joined=true,treadle=false": {
+      "model": "trtr:block/bellows_flat_joined",
+      "y": 270
+    },
+    "facing=north,bag=flat,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_flat_joined"
+    },
+    "facing=east,bag=flat,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_flat_joined",
+      "y": 90
+    },
+    "facing=south,bag=flat,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_flat_joined",
+      "y": 180
+    },
+    "facing=west,bag=flat,joined=true,treadle=true": {
+      "model": "trtr:block/bellows_treadle_flat_joined",
       "y": 270
     }
   }

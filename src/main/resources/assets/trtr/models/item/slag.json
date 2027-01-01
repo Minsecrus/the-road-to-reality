@@ -1,7 +1,27 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/tint/slag",
-    "layer1": "trtr:item/tint/slag_outline"
-  }
+    "layer0": "trtr:item/state/slag",
+    "layer1": "trtr:item/state/slag_outline"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:slag": 0.25
+      },
+      "model": "trtr:item/state/slag_prills"
+    },
+    {
+      "predicate": {
+        "trtr:slag": 0.5
+      },
+      "model": "trtr:item/state/charge_unmelted"
+    },
+    {
+      "predicate": {
+        "trtr:slag": 0.75
+      },
+      "model": "trtr:item/state/charge_unreduced"
+    }
+  ]
 }

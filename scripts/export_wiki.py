@@ -292,6 +292,7 @@ BY_HAND = {
     'rice': '在河边、沼泽和丛林打草，偶尔得到；种在水田里收更多', 'millet': '打草偶尔得到；种下收更多', 'rapeseed': '打草偶尔得到；种下收更多',
     'sesame': '打草偶尔得到；种下收更多', 'sugar_beet': '打草偶尔得到；种下收更多',
     'manure': '{manure_pen}里养着牲口，每天攒一些', 'river_mud': '拿{digging_stick}对着水下的泥底右键', 'thomas_phosphate': '{basic_converter}吹高磷生铁倒出的渣',
+    'scraped_hide': '{hide}搭在{scraping_beam}上用{flint_knife}刮净，也可以一手拿皮一手拿刀',
     'limed_hide': '刮净的皮在石灰水的{tanning_pit}里泡三天', 'delimed_hide': '{limed_hide}在清水的{tanning_pit}里过一下',
     'tawed_leather': '脱灰皮在加了{alum}和{salt}的{tanning_pit}里泡一天', 'thread': '拿纤维和{spindle}纺，或用{spinning_wheel}', 'cloth': '{hand_loom}上织',
     'tallow': '{raw_fat}放进不加水的{clay_pot}里熬', 'plant_oil': '油料放进{oil_press}榨',
@@ -364,7 +365,7 @@ BY_HAND = {
     'aramid_cloth': '{hand_loom}上用四绞{aramid_yarn}织',
     'nylon_tyre': '{nylon_green_tyre}进火上的{moulding_press}定型硫化',
     # 武器与盔甲（docs/047）
-    'raw_sword_mold': '拿木剑往{mold_blank}上压', 'raw_plate_mold': '拿木碗往{mold_blank}上压',
+    'raw_sword_mold': '拿{mold_blank}对着空中右键刻出来，或拿剑条、铜剑往上压', 'raw_plate_mold': '拿{mold_blank}对着空中右键刻出来，或拿木碗、甲片往上压',
     'copper_sword_head': '铜液或青铜液浇进{sword_mold}', 'copper_plate_head': '铜液或青铜液浇进{plate_mold}',
     'carbide_tip': '{carbide_blank}在通氢的{sintering_bottle}里自己通电烧到 1720 K',
     'ceramic_plate': '{green_ceramic_plate}在{resistance_furnace}里烧到 1750 K 保温',
@@ -576,7 +577,11 @@ def item_picture(item: str) -> Image.Image | None:
         layer = Image.open(io.BytesIO(raw)).convert('RGBA')
         layer = layer.crop((0, 0, layer.width, layer.width))
         tint = TINTS.get(item)
-        if tint and index == 0:
+        if tint and isinstance(tint[0], tuple):  # one for each layer: gangue, mineral
+            tint = tint[index] if index < len(tint) else None
+        elif index:
+            tint = None
+        if tint:
             r, g, b, a = layer.split()
             layer = Image.merge('RGBA', [band.point(lambda v, k=k: v * k // 255) for band, k in zip((r, g, b), tint)] + [a])
         base = layer if base is None else Image.alpha_composite(base, layer.resize(base.size, Image.NEAREST))
@@ -599,8 +604,8 @@ def soft_outline(picture: Image.Image) -> Image.Image:
 
 
 TINTS = {  # grey sprites that the game colours by their contents: the usual contents
-    'trtr:crystals': (240, 240, 235), 'trtr:metal_button': (205, 200, 195), 'trtr:crushed_ore': (150, 140, 120), 'trtr:ore_concentrate': (110, 120, 105),
-    'trtr:slag': (90, 85, 85), 'trtr:crude_copper': (200, 125, 80), 'trtr:roasted_iron_ore': (150, 70, 55), 'trtr:pig_iron': (120, 120, 125),
+    'trtr:crystals': (240, 240, 235), 'trtr:metal_button': (205, 200, 195), 'trtr:crushed_ore': ((227, 218, 206), (59, 198, 138)), 'trtr:ore_concentrate': ((206, 174, 161), (59, 198, 138)),
+    'trtr:slag': (124, 122, 122), 'trtr:crude_copper': (200, 125, 80), 'trtr:roasted_iron_ore': (150, 70, 55), 'trtr:pig_iron': (120, 120, 125),
     'trtr:glass_batch': (216, 210, 184), 'trtr:liquation_cake': (175, 130, 110), 'trtr:anode_slime': (90, 85, 90), 'trtr:cement_clinker': (125, 120, 112),
     'trtr:platinum_gauze': (210, 208, 200), 'trtr:platinum_net': (210, 208, 200), 'minecraft:potion': (56, 93, 198)}
 

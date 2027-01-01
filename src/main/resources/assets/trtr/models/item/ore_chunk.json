@@ -3,5 +3,25 @@
   "textures": {
     "layer0": "trtr:item/ore_chunk",
     "layer1": "trtr:item/ore_chunk_mineral"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:grade": 0
+      },
+      "model": "trtr:item/state/ore_chunk_poor"
+    },
+    {
+      "predicate": {
+        "trtr:grade": 0.5
+      },
+      "model": "trtr:item/state/ore_chunk_medium"
+    },
+    {
+      "predicate": {
+        "trtr:grade": 1
+      },
+      "model": "trtr:item/state/ore_chunk_rich"
+    }
+  ]
 }

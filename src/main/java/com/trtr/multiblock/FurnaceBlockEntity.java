@@ -170,7 +170,13 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return pump();
     }
 
-    /** 压完风箱后给玩家看的炉况；设备自己有 status() 的（FurnaceStation）覆盖这里。 */
+    /** 参数里不许鼓风的炉子（退火窑、焦炉、电炉……）没有地方接风嘴。 */
+    @Override
+    public boolean takesBlast() {
+        return params().blastAllowed();
+    }
+
+    /** 炉况；设备自己有 status() 的（FurnaceStation）覆盖这里。 */
     @Override
     public Component status() {
         return fireColorText();

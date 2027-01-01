@@ -6,9 +6,41 @@
   "overrides": [
     {
       "predicate": {
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/iron_spear_head_worn"
+    },
+    {
+      "predicate": {
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/iron_spear_head_chipped"
+    },
+    {
+      "predicate": {
         "trtr:steel": 0.5
       },
       "model": "trtr:item/steel_spear_head"
+    },
+    {
+      "predicate": {
+        "trtr:steel": 0.5,
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/steel_spear_head_worn"
+    },
+    {
+      "predicate": {
+        "trtr:steel": 0.5,
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/steel_spear_head_chipped"
+    },
+    {
+      "predicate": {
+        "trtr:glow": 1
+      },
+      "model": "trtr:item/state/iron_spear_head_glow"
     }
   ]
 }

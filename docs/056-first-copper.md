@@ -51,7 +51,7 @@
 
 ### 第一只范从哪里来
 
-现行[压范规则](../src/main/java/com/trtr/TRTRItems.java)接受木剑或已有的铜剑，[默认配方](../src/main/resources/data/trtr/trtr/disabled_recipes/progression.json)却禁用了木剑。第一只剑范应当能靠早期工具从湿泥做出来。
+原先压剑范只认木剑或已有的铜剑，[默认配方](../src/main/resources/data/trtr/trtr/disabled_recipes/progression.json)却禁用了木剑，第一只剑范无从做起。所以要能靠早期工具从湿泥做出来。
 
 1. **直接刻。** 沿用燧石打制时看轮廓的习惯。选剑条、斧头或锭等标准轮廓作参照，刮去多余的泥，刻深了用挖出的泥补回去。烧前可改，烧后定形。先做能直接脱模的常用形状，钟保留失蜡法。
 2. **拿现物压。** 砖、石器、已有的铜器和合适的样板都能留下相应型腔。压印不消耗样板。同形的陶范共用金属用量和浇铸规则，刻范也能做出合格的第一件。

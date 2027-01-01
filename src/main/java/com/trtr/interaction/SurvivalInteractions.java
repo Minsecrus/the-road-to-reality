@@ -4,13 +4,13 @@ import java.util.Set;
 import com.trtr.TRTR;
 import com.trtr.TRTRItems;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.handwork.HandWork;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -39,7 +39,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 public final class SurvivalInteractions {
     private static final Set<Block> FIBER_PLANTS = Set.of(
             Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN);
-    private static final int SCRAPE_COOLDOWN = 10;
+    private static final int COOLDOWN = 10;
     public static final int FIREWOOD_PER_LOG = 4;
 
     public static boolean isStrippedLog(BlockState state) {
@@ -90,18 +90,11 @@ public final class SurvivalInteractions {
             KnappingMenu.open(player, event.getHand());
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
-        } else if (TRTRItems.isKnife(tool)) {
-            ItemStack hide = player.getItemInHand(event.getHand() == InteractionHand.MAIN_HAND
-                    ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
-            if (!hide.is(TRTRItems.HIDE.get())) return;
+        } else {
+            InteractionResult scraped = HandWork.SCRAPE.byHand(player, event.getHand());
+            if (scraped == InteractionResult.PASS) return;
             event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            if (!player.level().isClientSide() && !player.getCooldowns().isOnCooldown(tool.getItem())) {
-                hide.consume(1, player);
-                KnappingMenu.give(player, new ItemStack(TRTRItems.SCRAPED_HIDE.get()));
-                tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-                player.getCooldowns().addCooldown(tool.getItem(), SCRAPE_COOLDOWN);
-            }
+            event.setCancellationResult(scraped);
         }
     }
 
@@ -119,7 +112,7 @@ public final class SurvivalInteractions {
             if (!level.destroyBlock(event.getPos(), false, player)) return;
             Block.popResource(level, event.getPos(), new ItemStack(TRTRItems.FIREWOOD.get(), FIREWOOD_PER_LOG));
             tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-            player.getCooldowns().addCooldown(tool.getItem(), SCRAPE_COOLDOWN);
+            player.getCooldowns().addCooldown(tool.getItem(), COOLDOWN);
         } else if (TRTRItems.isKnife(tool) && state.is(BlockTags.LOGS)) {
             var stripped = state.getToolModifiedState(new UseOnContext(player, event.getHand(), event.getHitVec()),
                     ItemAbilities.AXE_STRIP, false);
@@ -130,7 +123,7 @@ public final class SurvivalInteractions {
             level.setBlock(event.getPos(), stripped, 3);
             if (!player.hasInfiniteMaterials()) KnappingMenu.give(player, new ItemStack(Items.STICK, 2));
             tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-            player.getCooldowns().addCooldown(tool.getItem(), SCRAPE_COOLDOWN);
+            player.getCooldowns().addCooldown(tool.getItem(), COOLDOWN);
             level.playSound(null, event.getPos(), SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, event.getPos());
         } else if (tool.is(Items.STICK) && state.is(Blocks.CAMPFIRE) && state.getValue(CampfireBlock.LIT)) {

@@ -45,6 +45,8 @@ public final class PowerModule {
     public static final DeferredItem<Item> BARREL_STAVE = TRTRItems.ITEMS.registerItem("barrel_stave", Item::new);
     public static final DeferredItem<Item> BARREL_HOOP = TRTRItems.ITEMS.registerItem("barrel_hoop", Item::new);
     public static final DeferredItem<Item> DRIVE_BELT = TRTRItems.ITEMS.registerItem("drive_belt", Item::new);
+    /** 风箱摇梁：装在已经放好的皮风箱上，就成了 {@link #POWERED_BELLOWS}。 */
+    public static final DeferredItem<Item> BELLOWS_BEAM = TRTRItems.ITEMS.registerItem("bellows_beam", Item::new);
 
     /** 刨（docs/013：铁锯、刨、凿出现后才有木工台）：木刨身里卡一片凿头当刨刀。 */
     public static final DeferredItem<Item> HAND_PLANE = TRTRItems.ITEMS.registerItem("hand_plane", Item::new,
@@ -87,8 +89,8 @@ public final class PowerModule {
     private static final VoxelShape WINCH_SHAPE = Shapes.or(Block.box(0, 0, 1, 2, 16, 15), Block.box(14, 0, 1, 16, 16, 15),
             Block.box(2, 3, 3, 14, 13, 13), Block.box(2, 14, 11.7, 14, 16, 13.3), Block.box(3, 0, 0, 13, 2, 6));
 
-    public static final DeferredBlock<MachineBlock> POWERED_BELLOWS = block("powered_bellows",
-            () -> new MachineBlock(wood(), BELLOWS_SHAPE, PoweredBellowsBlockEntity::new));
+    public static final DeferredBlock<PoweredBellowsBlock> POWERED_BELLOWS = block("powered_bellows",
+            () -> new PoweredBellowsBlock(wood(), BELLOWS_SHAPE));
     /** 锤头悬在上半格，下半格空着摆工件；锤头朝着放下它的玩家，立柱在后面。 */
     public static final DeferredBlock<MachineBlock> TRIP_HAMMER = block("trip_hammer",
             () -> new MachineBlock(wood(), FacingShapes.of(HAMMER_SHAPE).get(Direction.SOUTH), TripHammerBlockEntity::new));

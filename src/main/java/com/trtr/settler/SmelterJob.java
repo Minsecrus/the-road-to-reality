@@ -6,14 +6,13 @@ import java.util.function.Predicate;
 
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
-import com.trtr.block.BellowsBlock;
+import com.trtr.block.Bellows;
 import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.civ.Milestone;
 import com.trtr.process.ChargeSheetRules;
 import com.trtr.process.ChargeSheetRules.Op;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -192,7 +191,8 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
             case LIGHT -> furnace.ignite();
             case LID -> level.setBlock(station, level.getBlockState(station).cycle(CrucibleFurnaceBlock.OPEN), 3);
             case PUMP -> {
-                if (hasBellows(level, station)) furnace.pump();
+                BlockPos bellows = Bellows.against(level, station);
+                if (bellows != null) Bellows.stroke(level, bellows, null, 0);
             }
             case CAST -> cast(worker, level, furnace, op.item());
             case SKIM -> {
@@ -219,17 +219,6 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
         mold.hurtAndBreak(1, level, worker, item -> { });
         worker.carry(cast);
         worker.hotWork(); // molten metal spits: sparks every few pours, an apron stops them
-    }
-
-    /** 有没有一只出风口对着这座炉子的风箱。 */
-    private static boolean hasBellows(ServerLevel level, BlockPos furnace) {
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockState state = level.getBlockState(furnace.relative(side));
-            if (state.getBlock() instanceof BellowsBlock && state.getValue(BellowsBlock.FACING) == side.getOpposite()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     @Override

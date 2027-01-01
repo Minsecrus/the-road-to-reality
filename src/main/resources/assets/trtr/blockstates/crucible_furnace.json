@@ -1,64 +1,903 @@
 {
-  "variants": {
-    "facing=north,lit=false,open=false": {
-      "model": "trtr:block/crucible_furnace"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "heat": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace"
+      }
     },
-    "facing=east,lit=false,open=false": {
-      "model": "trtr:block/crucible_furnace",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "heat": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open"
+      }
     },
-    "facing=south,lit=false,open=false": {
-      "model": "trtr:block/crucible_furnace",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "heat": "1",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_1"
+      }
     },
-    "facing=west,lit=false,open=false": {
-      "model": "trtr:block/crucible_furnace",
-      "y": 270
+    {
+      "when": {
+        "facing": "north",
+        "heat": "1",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_1"
+      }
     },
-    "facing=north,lit=false,open=true": {
-      "model": "trtr:block/crucible_furnace_open"
+    {
+      "when": {
+        "facing": "north",
+        "heat": "2",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_2"
+      }
     },
-    "facing=east,lit=false,open=true": {
-      "model": "trtr:block/crucible_furnace_open",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "heat": "2",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_2"
+      }
     },
-    "facing=south,lit=false,open=true": {
-      "model": "trtr:block/crucible_furnace_open",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "heat": "3",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_3"
+      }
     },
-    "facing=west,lit=false,open=true": {
-      "model": "trtr:block/crucible_furnace_open",
-      "y": 270
+    {
+      "when": {
+        "facing": "north",
+        "heat": "3",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_3"
+      }
     },
-    "facing=north,lit=true,open=false": {
-      "model": "trtr:block/crucible_furnace_lit"
+    {
+      "when": {
+        "facing": "north",
+        "heat": "4",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_4"
+      }
     },
-    "facing=east,lit=true,open=false": {
-      "model": "trtr:block/crucible_furnace_lit",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "heat": "4",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_4"
+      }
     },
-    "facing=south,lit=true,open=false": {
-      "model": "trtr:block/crucible_furnace_lit",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "heat": "5",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_5"
+      }
     },
-    "facing=west,lit=true,open=false": {
-      "model": "trtr:block/crucible_furnace_lit",
-      "y": 270
+    {
+      "when": {
+        "facing": "north",
+        "heat": "5",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_5"
+      }
     },
-    "facing=north,lit=true,open=true": {
-      "model": "trtr:block/crucible_furnace_lit_open"
+    {
+      "when": {
+        "facing": "north",
+        "heat": "6",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_6"
+      }
     },
-    "facing=east,lit=true,open=true": {
-      "model": "trtr:block/crucible_furnace_lit_open",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "heat": "6",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_6"
+      }
     },
-    "facing=south,lit=true,open=true": {
-      "model": "trtr:block/crucible_furnace_lit_open",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "fuel": "wood",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_wood"
+      }
     },
-    "facing=west,lit=true,open=true": {
-      "model": "trtr:block/crucible_furnace_lit_open",
-      "y": 270
+    {
+      "when": {
+        "facing": "north",
+        "fuel": "wood",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_wood_lit"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fuel": "charcoal",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_charcoal"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fuel": "charcoal",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_charcoal_lit"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_fire"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_cinders"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "heat": "2|3|4|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_embers"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "1",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "1",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "2",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "2",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "3",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "3",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "4",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "4",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "5",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "5",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "6",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "heat": "6",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fuel": "wood",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_wood",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fuel": "wood",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_wood_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fuel": "charcoal",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_charcoal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fuel": "charcoal",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_charcoal_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_fire",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_cinders",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "heat": "2|3|4|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_embers",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "1",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "1",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "2",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "2",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "3",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "3",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "4",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "4",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "5",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "5",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "6",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "heat": "6",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fuel": "wood",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_wood",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fuel": "wood",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_wood_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fuel": "charcoal",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_charcoal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fuel": "charcoal",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_charcoal_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_fire",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_cinders",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "heat": "2|3|4|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_embers",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "1",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "1",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "2",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "2",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "3",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "3",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "4",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "4",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "5",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "5",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "6",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_heat_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "heat": "6",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_open_heat_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fuel": "wood",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_wood",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fuel": "wood",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_wood_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fuel": "charcoal",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_charcoal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fuel": "charcoal",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_charcoal_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_fire",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_cinders",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "heat": "2|3|4|5|6"
+      },
+      "apply": {
+        "model": "trtr:block/crucible_furnace_embers",
+        "y": 270
+      }
     }
-  }
+  ]
 }

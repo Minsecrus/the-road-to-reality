@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/crucible_furnace_side",
+    "crucible_furnace_side_6": "trtr:block/hearth/crucible_furnace_side_6",
+    "soot_brick_6": "trtr:block/hearth/soot_brick_6",
+    "crucible_furnace_top_6": "trtr:block/hearth/crucible_furnace_top_6",
+    "crucible_furnace_front_6": "trtr:block/hearth/crucible_furnace_front_6"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 14, 16], "shade": false, "faces": {"west": {"texture": "#crucible_furnace_side_6", "cullface": "west"}}},
+    {"from": [12, 1, 0], "to": [12, 6, 5], "shade": false, "faces": {"west": {"texture": "#soot_brick_6"}}},
+    {"from": [4, 1, 0], "to": [4, 6, 5], "shade": false, "faces": {"east": {"texture": "#soot_brick_6"}}},
+    {"from": [16, 0, 0], "to": [16, 14, 16], "shade": false, "faces": {"east": {"texture": "#crucible_furnace_side_6", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "shade": false, "faces": {"down": {"texture": "#crucible_furnace_side_6", "cullface": "down"}}},
+    {"from": [4, 6, 0], "to": [12, 6, 5], "shade": false, "faces": {"down": {"texture": "#soot_brick_6"}}},
+    {"from": [4, 1, 0], "to": [12, 1, 5], "shade": false, "faces": {"up": {"texture": "#soot_brick_6"}}},
+    {"from": [0, 14, 0], "to": [16, 14, 16], "shade": false, "faces": {"up": {"texture": "#crucible_furnace_top_6"}}},
+    {"from": [0, 0, 0], "to": [16, 1, 0], "shade": false, "faces": {"north": {"texture": "#crucible_furnace_front_6", "cullface": "north"}}},
+    {"from": [0, 1, 0], "to": [4, 14, 0], "shade": false, "faces": {"north": {"texture": "#crucible_furnace_front_6", "cullface": "north"}}},
+    {"from": [12, 1, 0], "to": [16, 14, 0], "shade": false, "faces": {"north": {"texture": "#crucible_furnace_front_6", "cullface": "north"}}},
+    {"from": [4, 6, 0], "to": [12, 14, 0], "shade": false, "faces": {"north": {"texture": "#crucible_furnace_front_6", "cullface": "north"}}},
+    {"from": [4, 1, 5], "to": [12, 6, 5], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#soot_brick_6"}}},
+    {"from": [0, 0, 16], "to": [16, 14, 16], "shade": false, "faces": {"south": {"texture": "#crucible_furnace_side_6", "cullface": "south"}}},
+    {"from": [5.515, 13, 1.9], "to": [10.485, 15, 13.9], "faces": {"north": {"texture": "#crucible_furnace_top_6"}, "south": {"texture": "#crucible_furnace_top_6"}, "up": {"texture": "#crucible_furnace_top_6"}}},
+    {"from": [2, 13.02, 5.415], "to": [14, 14.98, 10.385], "faces": {"east": {"texture": "#crucible_furnace_top_6"}, "west": {"texture": "#crucible_furnace_top_6"}, "up": {"texture": "#crucible_furnace_top_6"}}},
+    {"from": [5.515, 13.04, 1.9], "to": [10.485, 14.96, 13.9], "rotation": {"origin": [8, 14, 7.9], "axis": "y", "angle": 45}, "faces": {"north": {"texture": "#crucible_furnace_top_6"}, "south": {"texture": "#crucible_furnace_top_6"}, "up": {"texture": "#crucible_furnace_top_6"}}},
+    {"from": [2, 13.06, 5.415], "to": [14, 14.94, 10.385], "rotation": {"origin": [8, 14, 7.9], "axis": "y", "angle": 45}, "faces": {"east": {"texture": "#crucible_furnace_top_6"}, "west": {"texture": "#crucible_furnace_top_6"}, "up": {"texture": "#crucible_furnace_top_6"}}},
+    {"from": [6.5, 15, 6.4], "to": [9.5, 16, 9.4], "faces": {"north": {"texture": "#crucible_furnace_top_6"}, "south": {"texture": "#crucible_furnace_top_6"}, "east": {"texture": "#crucible_furnace_top_6"}, "west": {"texture": "#crucible_furnace_top_6"}, "up": {"texture": "#crucible_furnace_top_6", "cullface": "up"}}}
+  ]
+}

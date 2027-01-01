@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/hearth/dead_embers",
+    "firewood_stack_end": "trtr:block/firewood_stack_end",
+    "firewood_stack_side": "trtr:block/firewood_stack_side"
+  },
+  "elements": [
+    {"from": [5.12, 1.4, 0.6], "to": [6.86, 2.72, 6], "faces": {"north": {"texture": "#firewood_stack_end", "uv": [0, 0, 4, 4]}, "east": {"texture": "#firewood_stack_side"}, "west": {"texture": "#firewood_stack_side"}, "up": {"texture": "#firewood_stack_side"}, "down": {"texture": "#firewood_stack_side"}}},
+    {"from": [7.16, 1.4, 1], "to": [8.9, 2.72, 6], "faces": {"north": {"texture": "#firewood_stack_end", "uv": [6, 5, 10, 9]}, "east": {"texture": "#firewood_stack_side"}, "west": {"texture": "#firewood_stack_side"}, "up": {"texture": "#firewood_stack_side"}, "down": {"texture": "#firewood_stack_side"}}},
+    {"from": [9.14, 1.4, 0.5], "to": [10.88, 2.72, 6], "faces": {"north": {"texture": "#firewood_stack_end", "uv": [0, 12, 4, 16]}, "east": {"texture": "#firewood_stack_side"}, "west": {"texture": "#firewood_stack_side"}, "up": {"texture": "#firewood_stack_side"}, "down": {"texture": "#firewood_stack_side"}}},
+    {"from": [6.2, 2.654, 1.2], "to": [7.94, 3.974, 6], "faces": {"north": {"texture": "#firewood_stack_end", "uv": [7, 11, 11, 15]}, "east": {"texture": "#firewood_stack_side"}, "west": {"texture": "#firewood_stack_side"}, "up": {"texture": "#firewood_stack_side"}, "down": {"texture": "#firewood_stack_side"}}},
+    {"from": [8.18, 2.654, 0.8], "to": [9.92, 3.974, 6], "faces": {"north": {"texture": "#firewood_stack_end", "uv": [12, 6, 16, 10]}, "east": {"texture": "#firewood_stack_side"}, "west": {"texture": "#firewood_stack_side"}, "up": {"texture": "#firewood_stack_side"}, "down": {"texture": "#firewood_stack_side"}}}
+  ]
+}

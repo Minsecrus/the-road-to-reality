@@ -11,7 +11,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.ContainerHelper;
@@ -155,6 +157,57 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
 
     public boolean isEmpty() {
         return items.stream().allMatch(ItemStack::isEmpty);
+    }
+
+    // ---- 从窑口看见的坯
+
+    /** 客户端上次收到的四格：每格一件，只为画出来（{@code client.FurnaceContents}）。 */
+    private final NonNullList<ItemStack> shown = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+
+    public java.util.List<ItemStack> shown() {
+        return java.util.Collections.unmodifiableList(shown);
+    }
+
+    /** 记下此刻每格装的是什么，返回和上次是不是不一样。件数不算。 */
+    private boolean showWare() {
+        boolean changed = false;
+        for (int slot = 0; slot < SLOTS; slot++) {
+            if (ItemStack.isSameItemSameComponents(items.get(slot), shown.get(slot))) continue;
+            shown.set(slot, items.get(slot).copyWithCount(1));
+            changed = true;
+        }
+        return changed;
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (level == null || level.isClientSide() || isRemoved()) return;
+        com.trtr.block.Looks.refresh(this);
+        if (showWare()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        NonNullList<ItemStack> now = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+        for (int slot = 0; slot < SLOTS; slot++) now.set(slot, items.get(slot).copyWithCount(1));
+        return ContainerHelper.saveAllItems(new CompoundTag(), now, registries);
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+        shown.clear();
+        ContainerHelper.loadAllItems(tag, shown, registries);
+    }
+
+    @Override
+    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        handleUpdateTag(packet.getTag(), registries);
     }
 
     @Override

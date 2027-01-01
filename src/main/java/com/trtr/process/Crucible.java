@@ -37,6 +37,11 @@ public final class Crucible {
         METAL_PHASE.add(substance);
     }
 
+    /** 倒得出来的那一相：金属和锍。 */
+    public static boolean isMetalPhase(Substance substance) {
+        return METAL_PHASE.contains(substance);
+    }
+
     /** 扩展点：模块替换坩埚的反应表（优先级即顺序）。通常是在 TRTRReactions.crucibleRegistry() 基础上插入。 */
     public static void setReactions(ReactionRegistry registry) {
         REACTIONS = registry;
@@ -54,6 +59,8 @@ public final class Crucible {
     }
 
     private final FurnaceModel furnace;
+    /** 见 {@link #onceMolten()}。 */
+    private double fused;
 
     /** 坩埚炉里的坩埚：内容物就是炉子模型的内容物。 */
     public Crucible(FurnaceModel furnace) {
@@ -71,6 +78,30 @@ public final class Crucible {
 
     public void setContents(Mixture contents) {
         furnace.setContents(contents);
+        fused = onceMolten();
+    }
+
+    /**
+     * 锅里的金属有多少化开过，mol。凝住以后靠它认出"化过又凝住"：这部分连成一整块，锅里其余的金属
+     * （{@link #metal()} 减去它）是还没化过的颗粒。浇掉、扒走、烧蚀掉多少减多少，加新料不清零。
+     */
+    public double onceMolten() {
+        return Math.min(fused, metal().totalMoles());
+    }
+
+    /** 读存档。 */
+    public void restoreMolten(double mol) {
+        fused = Math.max(0, mol);
+    }
+
+    /** 化过又凝住：此刻没化开，锅里却留着一整块化开过的金属。 */
+    public boolean frozen(double temperatureK) {
+        return onceMolten() > 1e-9 && !molten(temperatureK);
+    }
+
+    /** 每秒记一次：化开了，锅里的金属就全在熔体里。炉子自己走步时由方块实体调用。 */
+    public void noteMelt(double temperatureK) {
+        fused = molten(temperatureK) ? metal().totalMoles() : onceMolten();
     }
 
     public boolean isEmpty() {
@@ -95,6 +126,7 @@ public final class Crucible {
 
     public boolean add(Mixture charge) {
         if (!fits(charge)) return false;
+        fused = onceMolten(); // 烧蚀掉的先扣掉，免得新加的金属被当成化过的
         furnace.setContents(contents().plusAll(charge));
         return true;
     }
@@ -118,6 +150,7 @@ public final class Crucible {
     /** 在给定温度下待一秒（炉子自己走步时由模型做同一件事）：开盖则进空气；反应求解到稳态；排走气体。 */
     public void step(double temperatureK, boolean lidOpen) {
         furnace.react(FurnaceParams.crucibleFurnace(), temperatureK, lidOpen);
+        noteMelt(temperatureK);
     }
 
     public Mixture metal() {
@@ -175,10 +208,12 @@ public final class Crucible {
 
     /** 清空坩埚，返回全部内容物。 */
     public Mixture dump() {
+        fused = 0;
         return furnace.dump();
     }
 
     private void remove(Mixture part) {
+        fused = Math.max(0, onceMolten() - part.filter(METAL_PHASE::contains).totalMoles());
         Mixture out = contents();
         for (var entry : part.asMap().entrySet()) {
             out = out.plus(entry.getKey(), -entry.getValue());
