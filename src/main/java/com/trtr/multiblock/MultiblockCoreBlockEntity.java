@@ -78,6 +78,20 @@ public abstract class MultiblockCoreBlockEntity extends FurnaceBlockEntity {
         return scan;
     }
 
+    /** 烟从内膛最高的那一格上头出去：敞着的窑口，或者拱顶上砌的烟囱。 */
+    @Override
+    protected BlockPos flueAt() {
+        MasonryScan current = scan();
+        Pos top = null;
+        if (current != null && current.valid()) {
+            for (Pos cell : current.interior()) {
+                if (top == null || cell.y() > top.y() || cell.y() == top.y()
+                        && level.getBlockState(new BlockPos(cell.x(), cell.y() + 2, cell.z())).is(com.trtr.fluid.Atmosphere.CHIMNEY)) top = cell;
+            }
+        }
+        return top == null ? worldPosition : new BlockPos(top.x(), top.y() + 1, top.z());
+    }
+
     /** 自由砌筑的炉子，风门砌在炉壁上。 */
     @Override
     public double air() {

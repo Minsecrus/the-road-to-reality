@@ -79,7 +79,7 @@ public class MeasureGameTests {
         BlockPos boilerPos = new BlockPos(4, 1, 4);
         helper.setBlock(boilerPos, IronworksModule.IRON_BOILER.get());
         BoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
-        boiler.boiler().restore(2000, 0.6 * boiler.boiler().drumJoules(), 0, 0, 0, false, true, false, 0);
+        boiler.boiler().restore(0.5 * com.trtr.process.SteamRules.WATER_CAPACITY_MB, 0.6 * boiler.boiler().drumJoules(), 0, 0, 0, false, true, false, 0);
         double kpa = Quantity.ATM_KPA * boiler.boiler().gaugeAtm();
         helper.assertTrue(Math.abs(truth(helper, boilerPos, Quantity.PRESSURE) - kpa) < 1e-9 && truth(helper, boilerPos, Quantity.LEVEL) == 50, "The boiler reports its water and its steam");
         BlockPos on = boilerPos.above();

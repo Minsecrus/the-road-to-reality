@@ -1,11 +1,12 @@
 package com.trtr.power;
 
-import java.util.ArrayDeque;
-import java.util.HashSet;
-import java.util.Set;
+import com.trtr.chem.Solution;
+import com.trtr.compat.api.Climate;
 import com.trtr.network.TorqueCurve;
 import com.trtr.process.MechanicalPower;
 import com.trtr.process.Shafting;
+import com.trtr.process.WaterScale;
+import com.trtr.water.Waters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -25,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -65,17 +65,18 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     }
 
     private static final int CRANK_HOLD_TICKS = 30;
-    private static final int FLOW_CACHE_TICKS = 100;
     private static final int ANIMAL_RANGE = 5;
     private static final int GUST_PERIOD_TICKS = 2400;
 
     private long crankedUntil = Long.MIN_VALUE;
     private long crankPaidUntil = Long.MIN_VALUE;
     private int fodder;
-    private int flow;
-    private boolean flowKnown;
-    private long flowCheckedAt;
     private double output;
+    /** 这一秒给轮子留下的水，mB；上击水轮记在最上面那一格。 */
+    private double reserved;
+    private long reservedAt = -1;
+    /** 水轮为什么没有出力：看样子知道，右键也说。 */
+    private Trouble trouble = Trouble.NONE;
     /** 风车的帆：收着、破了；这场雷雨从什么时候开始扯着张开的帆。 */
     private boolean furled;
     private boolean torn;
@@ -107,7 +108,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         output = level == null ? 0 : switch (kind()) {
             case CRANK -> level.getGameTime() <= crankedUntil ? MechanicalPower.CRANK_WATTS : 0;
             case WHIM -> fodder > 0 && hasDraughtAnimal() ? MechanicalPower.WHIM_WATTS : 0;
-            case UNDERSHOT -> MechanicalPower.undershot(inFlowingWater(), frozen());
+            case UNDERSHOT -> undershotWatts();
             case OVERSHOT -> overshotWatts();
             case WINDMILL -> furled || torn ? 0 : windmillWatts();
         };
@@ -145,6 +146,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         }
         if (kind() == Kind.UNDERSHOT || kind() == Kind.OVERSHOT) {
             com.trtr.integration.ProgressLinks.waterWheelTurning(level, worldPosition);
+            if (ratio > 0) spend();
         }
         if (level instanceof ServerLevel server && (kind() == Kind.UNDERSHOT || kind() == Kind.OVERSHOT)
                 && server.getGameTime() % 3 == 0) {
@@ -190,72 +192,112 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
 
     // —— 水轮 ——
 
-    private boolean frozen() {
-        return freezeTest.test(level, worldPosition);
-    }
+    private enum Trouble { NONE, DRY, FROZEN, DROWNED }
 
-    private boolean isWater(BlockPos pos) {
-        return level.isLoaded(pos) && level.getFluidState(pos).is(FluidTags.WATER);
-    }
-
-    private boolean inFlowingWater() {
-        BlockPos below = worldPosition.below();
-        if (!isWater(below)) return false;
-        FluidState fluid = level.getFluidState(below);
-        return !fluid.isSource() || fluid.getFlow(level, below).lengthSqr() > 1.0E-4;
-    }
-
-    /** 这一格在轮子里从上往下数第几格（0 起）；轮顶没有水返回 -1。 */
-    private int depthBelowFeed() {
+    /** 每一格轮子只知道自己；水从最上面那一格进，从最下面那一格出，一路推过每一格。 */
+    private SourceBlockEntity end(Direction way) {
         BlockPos.MutableBlockPos cursor = worldPosition.mutable();
-        for (int depth = 0; depth < MechanicalPower.OVERSHOT_MAX_HEAD * 2; depth++) {
-            cursor.move(Direction.UP);
-            BlockState above = level.getBlockState(cursor);
-            if (above.is(getBlockState().getBlock())) continue;
-            return isWater(cursor) ? depth : -1;
+        SourceBlockEntity last = this;
+        while (level.getBlockEntity(cursor.move(way)) instanceof SourceBlockEntity next && next.getBlockState().is(getBlockState().getBlock())) {
+            last = next;
         }
-        return -1;
+        return last;
     }
 
-    private BlockPos feedPos(int depth) {
-        return worldPosition.above(depth + 1);
+    /** 轮子底下的水往哪里排：正下方，那里实着就从两侧。都堵着返回 null，水没处去，轮子泡在水里转不动。 */
+    private BlockPos tail() {
+        BlockPos bottom = end(Direction.DOWN).worldPosition;
+        ServerLevel server = (ServerLevel) level;
+        if (Waters.room(server, bottom.below()) > 1) return bottom.below();
+        Direction.Axis axis = getBlockState().getValue(WheelBlock.AXIS);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (side.getAxis() != axis && Waters.drains(server, bottom.relative(side))) return bottom.relative(side);
+        }
+        return null;
     }
 
-    /** 每格轮子贡献一格落差的功率；只有最上面 4 格算数，整只轮子合计 ≤ 1600 W。 */
-    private double overshotWatts() {
-        int depth = depthBelowFeed();
-        if (depth < 0 || depth >= MechanicalPower.OVERSHOT_MAX_HEAD) return 0;
+    /** 上击水轮顶上这一秒能接多少水；只由最上面那一格去问，别的格子问它。 */
+    private double feed() {
         long now = level.getGameTime();
-        if (!flowKnown || now - flowCheckedAt >= FLOW_CACHE_TICKS || now < flowCheckedAt) {
-            flow = countSources(feedPos(depth));
-            flowCheckedAt = now;
-            flowKnown = true;
+        if (reservedAt == now) return reserved;
+        reservedAt = now;
+        reserved = 0;
+        BlockPos above = worldPosition.above();
+        if (!level.getFluidState(above).is(FluidTags.WATER)) {
+            trouble = Trouble.DRY;
+        } else if (Climate.isFreezing(level, worldPosition)) {
+            trouble = Trouble.FROZEN;
+        } else if (tail() instanceof BlockPos tail) {
+            ServerLevel server = (ServerLevel) level;
+            reserved = Waters.reserve(server, above, Math.min(WaterScale.overshotIntakeMb(), Waters.room(server, tail)), worldPosition);
+            trouble = reserved > 0 ? Trouble.NONE : Trouble.DRY;
+        } else {
+            trouble = Trouble.DROWNED;
         }
-        return MechanicalPower.overshot(1, flow, frozen());
+        show();
+        return reserved;
     }
 
-    /** 流量：从引水口沿水体往上游找，16 格内的水源方块数，封顶 8。不往引水口以下找。 */
-    private int countSources(BlockPos feed) {
-        Set<BlockPos> seen = new HashSet<>();
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        queue.add(feed);
-        seen.add(feed);
-        int sources = 0;
-        while (!queue.isEmpty() && sources < MechanicalPower.FLOW_CAP) {
-            BlockPos current = queue.poll();
-            if (level.getFluidState(current).isSource()) sources++;
-            for (Direction side : Direction.values()) {
-                BlockPos next = current.relative(side);
-                if (next.getY() < feed.getY() || next.distManhattan(feed) > MechanicalPower.FLOW_SEARCH) continue;
-                if (isWater(next) && seen.add(next)) queue.add(next);
-            }
-        }
-        return sources;
+    /** 每格轮子吃一格落差；叠得越高落差越大，用的是同一股水。 */
+    private double overshotWatts() {
+        if (!(level instanceof ServerLevel)) return 0;
+        SourceBlockEntity top = end(Direction.UP);
+        double flow = top.feed();
+        trouble = top.trouble;
+        return WaterScale.overshotWatts(flow, 1);
     }
 
-    /** 让流量缓存作废（水槽改动后）。 */
+    /** 下击水轮只吃流速：河里看这一段流得多快，别处看水从多高淌下来。 */
+    private double undershotWatts() {
+        reserved = 0;
+        if (!(level instanceof ServerLevel server)) return 0;
+        BlockPos below = worldPosition.below();
+        if (Climate.isFreezing(level, worldPosition)) {
+            trouble = Trouble.FROZEN;
+            show();
+            return 0;
+        }
+        double speed = Waters.speed(server, below);
+        if (speed > 0) {
+            reserved = Waters.skim(server, below, WaterScale.undershotIntakeMb(speed), worldPosition);
+        } else if (Waters.running(server, below)) {
+            double drop = Waters.surface(server, below) - Waters.datum(server, below) - 1 / 9.0 - below.getY()
+                    - level.getFluidState(below).getOwnHeight();
+            speed = Math.sqrt(2 * 9.81 * Math.max(0, drop));
+            reserved = Waters.reserve(server, below, WaterScale.undershotIntakeMb(speed), worldPosition);
+        }
+        trouble = reserved > 0 ? Trouble.NONE : Trouble.DRY;
+        return WaterScale.undershotWatts(reserved, speed);
+    }
+
+    /** 站在旁边看得出为什么不转：冻住的挂着冰屑，泡在尾水里的冒气泡，没水的什么也没有。 */
+    private void show() {
+        if (!(level instanceof ServerLevel server) || trouble != Trouble.FROZEN && trouble != Trouble.DROWNED) return;
+        server.sendParticles(trouble == Trouble.FROZEN ? ParticleTypes.SNOWFLAKE : ParticleTypes.BUBBLE_POP,
+                worldPosition.getX() + 0.5, worldPosition.getY() + 0.3, worldPosition.getZ() + 0.5, 3, 0.4, 0.3, 0.4, 0.01);
+    }
+
+    /** 轴上用了几成的力，就放过几成的水：守轮子的人会收小闸门。用过的水从轮底走。 */
+    private void spend() {
+        if (!(level instanceof ServerLevel server) || reserved <= 0) return;
+        double water = reserved * drawn(output);
+        reserved = 0;
+        reservedAt = -1;
+        if (kind() == Kind.UNDERSHOT) {
+            BlockPos below = worldPosition.below();
+            if (Waters.living(server, below)) return; // it never left the river
+            Waters.release(server, below, Waters.draw(server, below, water, worldPosition), worldPosition);
+            return;
+        }
+        BlockPos tail = tail();
+        Solution used = Waters.draw(server, worldPosition.above(), water, worldPosition);
+        if (tail != null) Waters.release(server, tail, used, worldPosition);
+    }
+
+    /** 让水的缓存作废（水槽改动后）。 */
     public void recheckWater() {
-        flowKnown = false;
+        reservedAt = -1;
+        Waters.recheck(level);
     }
 
     // —— 风车 ——
@@ -385,18 +427,23 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
                     return;
                 }
                 recheckWater();
-                player.displayClientMessage(Component.translatable("message.trtr.source_status", strength(), status()), true);
+                Component strength = strength();
+                player.displayClientMessage(Component.translatable("message.trtr.source_status", trouble == Trouble.NONE ? strength
+                        : Component.translatable("message.trtr.wheel_" + trouble.name().toLowerCase(java.util.Locale.ROOT)), status()), true);
             }
         }
     }
+
+    /** 大河下游的流速，m/s：下击水轮的劲足不足和它比。 */
+    private static final double BIG_RIVER_SPEED = 1.1;
 
     /** 水斗满不满、帆绷得紧不紧，看得出它使得上多大劲。 */
     private Component strength() {
         double most = switch (kind()) {
             case CRANK -> MechanicalPower.CRANK_WATTS;
             case WHIM -> MechanicalPower.WHIM_WATTS;
-            case UNDERSHOT -> MechanicalPower.UNDERSHOT_WATTS;
-            case OVERSHOT -> MechanicalPower.OVERSHOT_WATTS_PER_HEAD;
+            case UNDERSHOT -> WaterScale.undershotWatts(WaterScale.undershotIntakeMb(BIG_RIVER_SPEED), BIG_RIVER_SPEED);
+            case OVERSHOT -> WaterScale.overshotWatts(WaterScale.overshotIntakeMb(), 1);
             case WINDMILL -> MechanicalPower.WINDMILL_MAX_WATTS;
         };
         double share = supplyWatts() / most;
@@ -422,15 +469,8 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
 
     // —— 气候接缝（compat-world）：默认只看群系，季节模组接入时由 com.trtr.compat 换掉 ——
 
-    private static volatile java.util.function.BiPredicate<net.minecraft.world.level.Level, BlockPos> freezeTest =
-            (level, pos) -> level.getBiome(pos).value().coldEnoughToSnow(pos);
     private static volatile java.util.function.ToDoubleBiFunction<net.minecraft.world.level.Level, BlockPos> windFactor =
             (level, pos) -> 1.0;
-
-    /** 扩展点：水轮封冻的判据（默认：群系冷到会下雪）。 */
-    public static void setFreezeTest(java.util.function.BiPredicate<net.minecraft.world.level.Level, BlockPos> test) {
-        freezeTest = java.util.Objects.requireNonNull(test);
-    }
 
     /** 扩展点：风车功率的气候系数（默认 1）。 */
     public static void setWindFactor(java.util.function.ToDoubleBiFunction<net.minecraft.world.level.Level, BlockPos> factor) {

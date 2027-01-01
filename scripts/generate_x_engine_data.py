@@ -19,8 +19,8 @@ item_view('tractor', 'engine_tractor_item', gui_scale=0.42, gui_shift=(0, -2.6, 
 item_view('motor_locomotive', 'engine_locomotive', gui_scale=0.36, gui_shift=(0.4, -1.4, 0), hand=0.28, ground=0.28)
 tag('item', 'engine_lubricants', ['trtr:plant_oil', 'trtr:tallow'])
 
-# ---- recipes. What a part must be made on decides which engine can be built: the gas engine takes planed and screw-cut
-# work (precision 3), the oil engines ground bearings (4): crankshafts that run at a thousand turns came with Norton's grinder.
+# ---- recipes. Any cylinder goes into an engine; whether it holds the gas is for its bore to say (process.EngineRules.compression).
+# The oil engines ask for ground bearings: crankshafts that run at a thousand turns came with Norton's grinder.
 BAR, PLATE, COPPER, WIRE, PLANKS, SHAFT, GEAR = ('wrought_iron_bar', 'iron_plate', 'minecraft:copper_ingot', 'overhead_wire', '#minecraft:planks',
                                                 'steel_shaft', 'cut_gear')
 RECIPES = {
@@ -33,11 +33,11 @@ RECIPES = {
     'starter_battery': (['LNL', 'PLP'], {'L': '#c:ingots/lead', 'N': 'porcelain_insulator', 'P': PLANKS}, 'porcelain_insulator', 1),
     'starting_handle': (['SB ', ' B ', ' BB'], {'S': 'minecraft:stick', 'B': BAR}, BAR, 1),
     'leather_tyre': (['LRL', 'R R', 'LRL'], {'L': 'minecraft:leather', 'R': 'rope'}, 'rope', 2),
-    'gas_engine': (['PGT', 'CKF'], {'P': 'iron_pipe', 'G': GEAR, 'T': 'turned_bushing', 'C': 'bored_cylinder', 'K': 'engine_piston', 'F': 'machined_frame'},
+    'gas_engine': (['PGT', 'CKF'], {'P': 'iron_pipe', 'G': GEAR, 'T': 'turned_bushing', 'C': '#trtr:cylinders', 'K': 'engine_piston', 'F': 'machined_frame'},
                    'engine_piston', 1),
-    'petrol_engine': (['MAS', 'KBK', 'CFC'], {'M': 'magneto', 'A': 'carburettor', 'S': 'spark_plug', 'K': 'engine_piston', 'C': 'bored_cylinder',
+    'petrol_engine': (['MAS', 'KBK', 'CFC'], {'M': 'magneto', 'A': 'carburettor', 'S': 'spark_plug', 'K': 'engine_piston', 'C': '#trtr:cylinders',
                                               'B': 'bearing', 'F': 'machined_frame'}, 'carburettor', 1),
-    'diesel_engine': (['KJK', 'CFC', 'B B'], {'J': 'injection_pump', 'K': 'engine_piston', 'C': 'bored_cylinder', 'B': 'bearing', 'F': 'machined_frame'},
+    'diesel_engine': (['KJK', 'CFC', 'B B'], {'J': 'injection_pump', 'K': 'engine_piston', 'C': '#trtr:cylinders', 'B': 'bearing', 'F': 'machined_frame'},
                       'injection_pump', 1),
     # The three vehicles are laid out alike: radiator, engine and gear in front, a body between two beams, the running gear below.
     'lorry': (['REG', 'IPI', 'WSW'], {'R': 'radiator', 'E': 'petrol_engine', 'G': GEAR, 'I': 'i_beam', 'P': PLANKS, 'W': 'wheel_spoke', 'S': SHAFT},

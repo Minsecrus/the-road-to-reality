@@ -48,11 +48,6 @@ public final class SereneSeasonsCompat implements Climate.Service {
         };
     }
 
-    /** 链泵用：有四季的地方冬季、且进水口上方露天时，水面封冻。井下的水不冻。 */
-    public static boolean surfaceWaterFrozen(Level level, BlockPos water) {
-        return seasonal(level, water) && season(level) == ClimateRules.Season.WINTER && level.canSeeSky(water.above());
-    }
-
     @Override
     public boolean isFreezing(Level level, BlockPos pos) {
         boolean seasonal = seasonal(level, pos);

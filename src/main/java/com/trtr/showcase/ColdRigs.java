@@ -52,7 +52,7 @@ final class ColdRigs {
             rig.set(2, 0, 2, "gearbox");
             rig.set(2, 0, 3, "gearbox");
             rig.set(2, 0, 4, "ammonia_compressor[facing=east]");
-            rig.water(4, -1, 4); // the condenser rejects its heat into the water under it: 30 °C, the best it gets
+            rig.spring(4, -1, 4); // the condenser rejects its heat into the water under it: 30 °C, the best it gets
             rig.set(4, 0, 4, "refrigerant_condenser[facing=east]");
             rig.set(6, 0, 4, "expansion_valve[facing=east,setting=chill]");
             line(rig, at(3, 0, 4), at(5, 0, 4));
@@ -76,6 +76,7 @@ final class ColdRigs {
             // hopper under it dropping the frozen cans into the ice cellar. An iron tank would do no good here:
             // its own rust hangs in the water and the plant will not freeze anything but clean water.
             for (int[] cell : new int[][] {{1, 5}, {2, 5}, {1, 6}, {2, 6}}) rig.water(cell[0], -1, cell[1]);
+            rig.spring(2, -1, 5);
             rig.set(2, 0, 5, "pump[facing=up]"); // draws from the pool under it, delivers upward
             for (int z = 5; z <= 8; z++) rig.set(2, 1, z, "cast_iron_pipe");
             rig.set(3, 1, 8, "cast_iron_pipe");

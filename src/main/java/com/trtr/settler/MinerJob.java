@@ -394,7 +394,7 @@ public final class MinerJob extends Profession {
             if (!pool(level.getBlockState(water))) return;
             ItemStack empty = worker.takeCarried(EMPTY_PAIL);
             if (empty.isEmpty()) return;
-            level.setBlock(water, Blocks.AIR.defaultBlockState(), 3);
+            com.trtr.water.Waters.scoop(level, water, WaterPails.BUCKET_MB);
             worker.carry(WaterPails.filled(empty));
             worker.jobData().putBoolean(BAILING, true);
         });
@@ -404,7 +404,12 @@ public final class MinerJob extends Profession {
     private static Task empty(SettlerEntity worker, BlockPos station, Direction heading) {
         return new Task(station.relative(heading.getOpposite(), 2), 10, () -> {
             ItemStack pail = worker.takeCarried(RockWork.PAIL);
-            if (!pail.isEmpty()) worker.carry(WaterPails.emptied(pail));
+            if (!pail.isEmpty()) {
+                worker.carry(WaterPails.emptied(pail));
+                if (worker.level() instanceof ServerLevel level) {
+                    com.trtr.water.Waters.discharge(level, station.relative(heading.getOpposite(), 2), com.trtr.chem.Solution.water(WaterPails.BUCKET_MB));
+                }
+            }
             worker.jobData().remove(BAILING);
         });
     }

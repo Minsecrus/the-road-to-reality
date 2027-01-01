@@ -1,0 +1,120 @@
+package com.trtr;
+
+import com.trtr.block.entity.KilnBlockEntity;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Solution;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.fluid.FluidModule;
+import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.fluid.VesselKind;
+import com.trtr.heat.Fires;
+import com.trtr.ironworks.BoilerBlockEntity;
+import com.trtr.ironworks.IronworksModule;
+import com.trtr.process.FurnaceFuel;
+import com.trtr.process.Solutions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CandleBlock;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** 热只有一本账（docs/057）：架在火上的从火里取，烟带着成分走，余热有人接，没人看着的炉子按经过的时间走完。 */
+@GameTestHolder(TRTR.MODID)
+@PrefixGameTestTemplate(false)
+public class HeatGameTests {
+    @GameTest(template = "empty")
+    public static void whatTheFireGivesIsWhatThePotTakes(GameTestHelper helper) {
+        BlockPos fire = new BlockPos(2, 1, 2);
+        helper.setBlock(fire, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true));
+        helper.assertTrue(Fires.under(helper.getLevel(), helper.absolutePos(fire.above())) == null, "A candle is no fire to boil on");
+
+        helper.setBlock(fire, Blocks.CAMPFIRE);
+        helper.setBlock(fire.above(), FluidModule.block(VesselKind.EVAPORATING_PAN));
+        VesselBlockEntity pan = helper.getBlockEntity(fire.above());
+        pan.setSolution(Solution.water(900));
+        var campfire = helper.getLevel().getBlockEntity(helper.absolutePos(fire));
+        double wood = Fires.campfireJoules(campfire), cold = pan.solution().temperatureK(), capacity = Solutions.heatCapacity(pan.solution()) + Fires.BODY_J_PER_K;
+        for (int i = 0; i < 5; i++) pan.stepSecond();
+        double gained = capacity * (pan.solution().temperatureK() - cold), burnt = wood - Fires.campfireJoules(campfire);
+        helper.assertTrue(pan.solution().waterMb() == 900 && gained > 2.5e5 && Math.abs(gained - burnt / 2) < 1e-3 * gained,
+                "Half of what the wood gave is in the water, the rest went up with the smoke: " + gained + " of " + burnt);
+        for (int i = 0; i < 60 && pan.solution().temperatureK() < Solutions.BOILING_K - 1e-6; i++) pan.stepSecond();
+        double water = pan.solution().waterMb();
+        wood = Fires.campfireJoules(campfire);
+        for (int i = 0; i < 10; i++) pan.stepSecond();
+        helper.assertTrue(Math.abs((water - pan.solution().waterMb()) * Solutions.VAPORISATION_J_PER_MB - (wood - Fires.campfireJoules(campfire)) / 2) < 1e3,
+                "At the boil every joule goes into steam: " + (water - pan.solution().waterMb()) + " mB");
+
+        // It is a pile of wood, not a well of heat: it burns out, and wood keeps it going.
+        int seconds = 0;
+        while (helper.getBlockState(fire).getValue(CampfireBlock.LIT) && seconds++ < 3600) {
+            if (pan.solution().waterMb() < 300) pan.setSolution(Solution.water(900));
+            pan.stepSecond();
+        }
+        helper.assertTrue(seconds > 200 && seconds < 3600 && Fires.under(helper.getLevel(), helper.absolutePos(fire.above())) == null, "The campfire is out after " + seconds + " s");
+        helper.assertTrue(Fires.feedCampfire(helper.getLevel(), helper.absolutePos(fire), FurnaceFuel.FIREWOOD)
+                && Fires.campfireJoules(campfire) >= FurnaceFuel.FIREWOOD.joules(), "A stick of firewood goes on");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aBoilerSmokesAndItsFlueWarmsTheFeedTank(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(1, 1, 1), new BlockPos(6, 5, 5))) {
+            boolean wall = pos.getX() == 1 || pos.getX() == 6 || pos.getY() == 1 || pos.getY() == 5 || pos.getZ() == 1 || pos.getZ() == 5;
+            helper.setBlock(pos, wall ? Blocks.STONE : Blocks.AIR);
+        }
+        BlockPos at = new BlockPos(3, 2, 3);
+        helper.setBlock(at, IronworksModule.COPPER_BOILER.get());
+        helper.setBlock(at.east(), FluidModule.block(VesselKind.LARGE_BARREL));
+        VesselBlockEntity tank = helper.getBlockEntity(at.east());
+        tank.setSolution(Solution.water(4000));
+        BoilerBlockEntity boiler = helper.getBlockEntity(at);
+        boiler.boiler().setSafetyValve(true);
+        boiler.boiler().addWater(10_000, true);
+        for (int i = 0; i < 20; i++) boiler.boiler().addFuel(FurnaceFuel.COAL);
+        boiler.boiler().ignite();
+        double cold = tank.solution().temperatureK();
+        for (int i = 0; i < 40; i++) boiler.stepSecond();
+        BlockPos air = helper.absolutePos(at.above());
+        helper.assertTrue(Atmosphere.concentration(helper.getLevel(), air, TRTRSubstances.CARBON_MONOXIDE) > 0
+                && Atmosphere.concentration(helper.getLevel(), air, TRTRSubstances.SULFUR_DIOXIDE) > 0, "Coal under a boiler in a shut room fouls the air like any other fire");
+        helper.assertTrue(tank.solution().temperatureK() > cold + 5 && tank.solution().waterMb() == 4000, "The tank against the boiler is warmed by the flue: " + tank.solution().temperatureK());
+        helper.succeed();
+    }
+
+    /** 同样的两窑：一窑有人守着，一窑烧到一半人走远了，回来时一模一样。 */
+    @GameTest(template = "empty")
+    public static void aKilnLeftAloneComesToTheSameEnd(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        KilnBlockEntity[] kilns = new KilnBlockEntity[2];
+        for (int i = 0; i < 2; i++) {
+            BlockPos pos = new BlockPos(2 + 3 * i, 1, 3);
+            helper.setBlock(pos, TRTRBlocks.KILN.get());
+            kilns[i] = helper.getBlockEntity(pos);
+            kilns[i].insert(new ItemStack(Items.CLAY_BALL, 16));
+            for (int piece = 0; piece < 8; piece++) kilns[i].addFuel(FurnaceFuel.FIREWOOD);
+            kilns[i].ignite();
+            for (int second = 0; second < 50; second++) kilns[i].stepSecond();
+        }
+        for (int away : new int[] {100, 1500}) { // back while it still burns, and again long after it is out
+            for (int second = 0; second < away; second++) kilns[0].stepSecond();
+            CompoundTag tag = kilns[1].saveWithoutMetadata(registries);
+            tag.putLong("asleep", helper.getLevel().getGameTime() - away * 20L);
+            kilns[1].loadWithComponents(tag, registries);
+            kilns[1].catchUp();
+            helper.assertTrue(Math.abs(kilns[0].temperature() - kilns[1].temperature()) < 1e-3 && kilns[0].isLit() == kilns[1].isLit()
+                    && kilns[0].fuelCount() == kilns[1].fuelCount() && kilns[0].ash() == kilns[1].ash()
+                    && ItemStack.matches(kilns[0].getItem(0), kilns[1].getItem(0)), "After " + away + " s: " + kilns[0].temperature() + " K and "
+                    + kilns[0].getItem(0) + " watched, " + kilns[1].temperature() + " K and " + kilns[1].getItem(0) + " left alone");
+        }
+        helper.assertTrue(kilns[1].getItem(0).is(Items.BRICK) && kilns[1].temperature() < Heat.AMBIENT_K + 100, "Fired, out and cold");
+        helper.succeed();
+    }
+}

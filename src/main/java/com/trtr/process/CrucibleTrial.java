@@ -5,7 +5,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 
 /**
- * 坩埚炉的试算（docs/056 点火前能算，动手后能补救）：把此刻的炉子抄一份，合着盖往下走，走的就是 {@link FurnaceModel#step}，
+ * 坩埚炉的试算（docs/056 点火前能算，动手后能补救）：把此刻的炉子抄一份，合着盖往下走，走的就是 {@link FurnaceTrial} 那一处逐秒循环，
  * 所以算出来的和真烧的是同一回事。客户端画虚影和标尺用它，服务端 Shift 添料时用它算该送几块。
  */
 public final class CrucibleTrial {
@@ -28,7 +28,85 @@ public final class CrucibleTrial {
      */
     public record Plan(boolean molten, int charcoal, FurnaceFuel fuel, int fuelShort, double needK, double stillK, double blownK, boolean blast) {}
 
-    private record Run(boolean melted, double needK) {}
+    /** 合着盖烧着的一锅：记下化开以后稳了几秒。 */
+    private static final class Melt implements FurnaceTrial.Charge {
+        private final Crucible pot;
+        private final boolean blown;
+        private int held;
+
+        Melt(FurnaceModel furnace, boolean blown) {
+            pot = new Crucible(furnace);
+            this.blown = blown;
+        }
+
+        @Override
+        public Melt copy() {
+            throw new UnsupportedOperationException("the pot belongs to one furnace");
+        }
+
+        @Override
+        public void second(FurnaceModel furnace, FurnaceParams params) {
+            if (pot.molten(furnace.temperature())) held++;
+        }
+
+        boolean ready() {
+            return held >= POURING_SECONDS;
+        }
+
+        @Override
+        public boolean done(FurnaceModel furnace) {
+            return ready();
+        }
+
+        @Override
+        public boolean settled(FurnaceModel furnace, FurnaceTrial.Setup setup) {
+            return ready() || !furnace.isLit() || !pot.molten(furnace.temperature()) && spent(furnace, setup.params(), blown);
+        }
+
+        @Override
+        public double[] needsK() {
+            return new double[] {pot.liquidus()};
+        }
+
+        double needK() {
+            return pot.metal().totalMoles() > 1e-6 ? pot.liquidus() : Double.NaN;
+        }
+    }
+
+    /** 只看炉温到得了哪里。正从更高处往下凉的，算凉到的那个温度。 */
+    private static final class Reach implements FurnaceTrial.Charge {
+        private final boolean blown;
+        private double reached;
+
+        Reach(boolean blown) {
+            this.blown = blown;
+        }
+
+        @Override
+        public Reach copy() {
+            return new Reach(blown);
+        }
+
+        @Override
+        public void second(FurnaceModel furnace, FurnaceParams params) {
+            if (furnace.burning() != null) reached = Math.max(reached, Math.min(furnace.temperature(), params.targetK(furnace.burning(), blown)));
+        }
+
+        @Override
+        public boolean done(FurnaceModel furnace) {
+            return false;
+        }
+
+        @Override
+        public boolean settled(FurnaceModel furnace, FurnaceTrial.Setup setup) {
+            return !furnace.isLit() || spent(furnace, setup.params(), blown);
+        }
+
+        @Override
+        public double[] needsK() {
+            return new double[0];
+        }
+    }
 
     public static Plan plan(FurnaceModel now, FurnaceParams params) {
         Crucible pot = new Crucible(now);
@@ -43,22 +121,22 @@ public final class CrucibleTrial {
             FurnaceModel ready = now.copy();
             ready.setContents(now.contents().plus(TRTRSubstances.CARBON, charcoal * CharcoalHeap.CHARCOAL_PIECE_MOL));
             int room = Math.max(0, params.fuelCapacity() - now.fuelCount());
-            Run full = melt(ready, params, kind, room, false);
-            if (!full.melted && kind != FurnaceFuel.CHARCOAL) {
+            Melt full = melt(ready, params, kind, room, false);
+            if (!full.ready() && kind != FurnaceFuel.CHARCOAL) {
                 kind = FurnaceFuel.CHARCOAL;
                 full = melt(ready, params, kind, room, false);
             }
-            if (!full.melted && params.blastAllowed()) {
+            if (!full.ready() && params.blastAllowed()) {
                 blast = true;
                 full = melt(ready, params, kind, room, true);
             }
-            if (!Double.isNaN(full.needK)) need = full.needK;
-            if (full.melted && !melt(ready, params, kind, 0, blast).melted) {
+            if (!Double.isNaN(full.needK())) need = full.needK();
+            if (full.ready() && !melt(ready, params, kind, 0, blast).ready()) {
                 FurnaceFuel stoked = kind;
                 boolean blown = blast;
-                missing = FurnaceTrial.least(room, extra -> melt(ready, params, stoked, extra, blown).melted);
+                missing = FurnaceTrial.least(room, extra -> melt(ready, params, stoked, extra, blown).ready());
             }
-            stocked = full.melted ? missing : room; // out of reach: show how far a full firebox gets
+            stocked = full.ready() ? missing : room; // out of reach: show how far a full firebox gets
         }
         return new Plan(molten, charcoal, kind, missing, need,
                 peak(now, params, kind, stocked, false), peak(now, params, kind, stocked, true), blast);
@@ -87,16 +165,8 @@ public final class CrucibleTrial {
                 && (now.burning() == FurnaceFuel.FIREWOOD || now.fuelCount(FurnaceFuel.FIREWOOD) > 0);
     }
 
-    private static FurnaceModel stoked(FurnaceModel now, FurnaceFuel fuel, int extra) {
-        FurnaceModel out = now.copy();
-        out.setFuel(fuel, out.fuelCount(fuel) + extra);
-        out.ignite();
-        return out;
-    }
-
-    private static void second(FurnaceModel model, FurnaceParams params, boolean blast) {
-        if (blast) FurnaceTrial.Tending.BLOWN.second(model);
-        model.step(params, false);
+    private static FurnaceTrial.Setup shut(FurnaceParams params, boolean blown) {
+        return new FurnaceTrial.Setup(params, false, blown ? FurnaceTrial.Tending.BLOWN : FurnaceTrial.Tending.NONE);
     }
 
     /**
@@ -110,29 +180,19 @@ public final class CrucibleTrial {
     }
 
     /** 添上这么多燃料，合着盖烧下去，化不化得开。 */
-    private static Run melt(FurnaceModel now, FurnaceParams params, FurnaceFuel fuel, int extra, boolean blast) {
-        FurnaceModel model = stoked(now, fuel, extra);
-        Crucible pot = new Crucible(model);
-        int held = 0;
-        while (model.isLit() && held < POURING_SECONDS) {
-            second(model, params, blast);
-            if (pot.molten(model.temperature())) held++;
-            else if (spent(model, params, blast)) break;
-        }
-        return new Run(held >= POURING_SECONDS, pot.metal().totalMoles() > 1e-6 ? pot.liquidus() : Double.NaN);
+    private static Melt melt(FurnaceModel now, FurnaceParams params, FurnaceFuel fuel, int extra, boolean blast) {
+        FurnaceModel model = FurnaceTrial.stoked(now, fuel, extra);
+        Melt charge = new Melt(model, blast);
+        FurnaceTrial.drive(model, shut(params, blast), charge, true);
+        return charge;
     }
 
-    /** 这样烧下去炉温到得了哪里。正从更高处往下凉的，算凉到的那个温度。 */
+    /** 这样烧下去炉温到得了哪里。 */
     private static double peak(FurnaceModel now, FurnaceParams params, FurnaceFuel fuel, int extra, boolean blast) {
-        FurnaceParams heat = params.toBuilder().reactions(null).build(); // the charge does not change the heat
-        FurnaceModel model = stoked(now, fuel, extra);
-        double peak = 0;
-        while (model.isLit()) {
-            second(model, heat, blast);
-            if (model.burning() != null) peak = Math.max(peak, Math.min(model.temperature(), heat.targetK(model.burning(), blast)));
-            if (spent(model, heat, blast)) break;
-        }
-        return peak;
+        Reach charge = new Reach(blast);
+        FurnaceParams heat = params.toBuilder().reactions(null).build(); // what the charge turns into does not change the heat
+        FurnaceTrial.drive(FurnaceTrial.stoked(now, fuel, extra), shut(heat, blast), charge, true);
+        return charge.reached;
     }
 
     private CrucibleTrial() {}

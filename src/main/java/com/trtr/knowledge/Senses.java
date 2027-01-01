@@ -104,6 +104,30 @@ public final class Senses {
                 ? java.util.Set.of(Instrument.FIRE_COLOUR_CARD) : java.util.Set.of());
     }
 
+    // ---- 尺寸
+
+    /** 带着千分尺的人读到的尺寸，毫米；没带、量不到返回 null。 */
+    @Nullable
+    public static String microns(@Nullable Player viewer, double truth) {
+        Gauge.Reading reading = read(viewer, Instrument.MICROMETER, truth);
+        return reading == null ? null : millimetres(reading.value());
+    }
+
+    public static String millimetres(double microns) {
+        return Gauge.write(microns / 1000, 0.01);
+    }
+
+    /** 设备加工面的误差；没带千分尺返回空。 */
+    public static Component microns(BlockEntity at, String key, double truth) {
+        String read = microns(viewer(at.getLevel(), at.getBlockPos()), truth);
+        return read == null ? Component.empty() : Component.literal(" · ").append(Component.translatable("sense.trtr.mm." + key, read));
+    }
+
+    /** 轴在瓦里旷多少；没带千分尺返回空。 */
+    public static Component play(BlockEntity at, double truth) {
+        return microns(at, "play", Math.max(0, truth));
+    }
+
     // ---- 酸碱
 
     /** 水的样子：很酸的水清得见底、石头上结黄锈，碱水摸着滑腻。带着试纸的人知道它变红还是变蓝。 */

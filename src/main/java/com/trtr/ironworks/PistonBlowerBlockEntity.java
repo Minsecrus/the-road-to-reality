@@ -6,7 +6,8 @@ import java.util.List;
 import com.trtr.chem.Heat;
 import com.trtr.knowledge.Milestones;
 import com.trtr.multiblock.FurnaceBlockEntity;
-import com.trtr.power.BlastReceiver;
+import com.trtr.forge.BlastTarget;
+import com.trtr.process.FurnaceModel;
 import com.trtr.power.MachineBlock;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.BlastFurnaceRules;
@@ -21,9 +22,14 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 活塞鼓风机（docs/018 负载）：2 kW，顶 13 只风箱。出风口对着鼓风炉的风口或转炉。
  * 旁边挨着两座蓄热室时风从热的那座穿过去（3 kW，风温 700 K），另一座烧炉顶煤气，凉了就换。
- * 对着别的炉子时等于一直在拉的风箱。
+ * 对着别的炉子时，风要从一只风嘴里挤过去，吹得进的只有额定的一小半，也只费那么多力。
  */
 public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements com.trtr.measure.Heated {
+    /** 一只内径五厘米的风嘴，3 kPa 的风压下每秒过得去这么多空气，mol：约 0.16 m³，顶三只不停压的皮风箱。 */
+    public static final double NOZZLE_MOL = 3 * FurnaceModel.STROKE_MOL / FurnaceModel.BLAST_PER_PUMP;
+    /** 送这么多风要的轴功率：同样的风压，和三只凸轮风箱一样。 */
+    public static final double NOZZLE_WATTS = 3 * com.trtr.process.MechanicalPower.BELLOWS_WATTS;
+
     private int onBlast;
     private double lastBlastK = Heat.AMBIENT_K;
 
@@ -47,8 +53,8 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements co
         BlockPos pos = targetPos();
         if (level == null || !level.isLoaded(pos)) return null;
         BlockEntity entity = level.getBlockEntity(pos);
-        return entity instanceof ConverterBlockEntity || entity instanceof BlastReceiver
-                || entity instanceof FurnaceBlockEntity && !(entity instanceof com.trtr.block.entity.SmallFurnaceBlockEntity)
+        return entity instanceof ConverterBlockEntity
+                || entity instanceof BlastTarget target && target.takesBlast() && !(entity instanceof com.trtr.block.entity.SmallFurnaceBlockEntity)
                 ? entity : null;
     }
 
@@ -91,8 +97,7 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements co
         if (other instanceof ConverterBlockEntity converter) {
             return converter.wantsBlast() ? BlastFurnaceRules.COLD_BLAST_WATTS : 0;
         }
-        return other instanceof FurnaceBlockEntity lit && lit.isLit() || other instanceof BlastReceiver
-                ? BlastFurnaceRules.COLD_BLAST_WATTS : 0;
+        return other instanceof BlastTarget target && target.isLit() ? NOZZLE_WATTS : 0;
     }
 
     @Override
@@ -124,10 +129,8 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements co
         BlockEntity other = other();
         if (other instanceof ConverterBlockEntity converter) {
             converter.blow(ratio);
-        } else if (other instanceof FurnaceBlockEntity target) {
-            target.pump();
-        } else if (other instanceof BlastReceiver receiver) {
-            receiver.pump();
+        } else if (other instanceof BlastTarget target) {
+            target.blow(NOZZLE_MOL * ratio, Double.NaN);
         }
     }
 

@@ -2,8 +2,11 @@ package com.trtr.settler;
 
 import java.util.function.Predicate;
 
+import com.trtr.fit.FitModule;
+import com.trtr.fit.Parts;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.ironworks.MachineToolBlockEntity;
+import com.trtr.knowledge.KnowledgeModule;
 import com.trtr.process.MachineTools;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -16,9 +19,9 @@ import org.jetbrains.annotations.Nullable;
  * 机工（docs/021 职业表；docs/014 机床）：工位是一台机床（脚踏车床、镗床、丝杠车床、刨床、磨床）。
  * 从仓库取这台机床加工得了的毛坯装上，零件出来就取下交货。脚踏车床由他自己踩（每隔一秒半踩一脚）；
  * 别的机床要轴上有动力，没动力他只是装好料等着。手里有 {@code machine/…} 订单时只做订单上的那种零件，
- * 没有订单就是什么毛坯能加工做什么。机床出什么零件由机床、毛坯和丝杠决定（{@code IronworksModule.machined}），
- * 所以他自己换丝杠：有订单就装车得出那种零件的一根，没有订单就装仓库里最准的一根。刀具（锻造模块的凿头，磨床是碳化硅砂轮）
- * 仓库里有切得更快的就换上，换下来的交仓库——刀具和丝杠在本模组里不会磨损，没有"磨钝了"这回事。"带徒弟"的凭据：主人背包里有过机床出的零件。
+ * 没有订单就是什么毛坯能加工做什么。零件有多准看机床，
+ * 所以他总把仓库里最准的丝杠换上去走刀：要精密丝杠的订单，他就一根接一根地车，车出更准的就换上再车。床边没有量具时从仓库拿量规，没有就拿千分尺。
+ * 刀具（锻造模块的凿头，磨床是碳化硅砂轮）仓库里有切得更快的就换上，换下来的交仓库。"带徒弟"的凭据：主人背包里有过机床出的零件。
  */
 public final class MachinistJob extends Profession {
     private static final String LAST_TREADLE = "treadle";
@@ -49,7 +52,7 @@ public final class MachinistJob extends Profession {
         if (!(level.getBlockEntity(station) instanceof MachineToolBlockEntity tool)) return null;
         if (!tool.output().isEmpty()) {
             return new Task(station, 10, () -> {
-                worker.carry(tool.takeOutput());
+                while (!tool.output().isEmpty()) worker.carry(tool.takeOutput());
                 tool.takeChips().forEach(worker::carry);
             });
         }
@@ -59,8 +62,10 @@ public final class MachinistJob extends Profession {
             if (change != null) return change;
         }
         Predicate<ItemStack> blank = stack -> {
-            ItemStack part = IronworksModule.machined(tool.tool(), stack, tool.screwPrecision());
-            return !part.isEmpty() && (ordered == null || part.is(ordered));
+            // Without an order he does not take the same finished part round and round the grinder.
+            if (ordered == null) return tool.partOf(stack) != null && tool.partOf(stack) != stack.getItem();
+            IronworksModule.Job job = IronworksModule.job(tool.tool(), stack, turned(ordered));
+            return job != null && job.part() == turned(ordered) && !stack.is(ordered);
         };
         if (!tool.input().isEmpty()) {
             if (worker.carried(blank.negate()) > 0) {
@@ -81,6 +86,7 @@ public final class MachinistJob extends Profession {
             settled(worker);
             return new Task(station, 20, () -> {
                 ItemStack stock = worker.findCarried(blank);
+                tool.choose(ordered == null ? null : turned(ordered));
                 if (!stock.isEmpty()) tool.insert(stock);
             });
         }
@@ -99,18 +105,23 @@ public final class MachinistJob extends Profession {
     private static Task changeOver(SettlerEntity worker, ServerLevel level, BlockPos station, MachineToolBlockEntity tool, @Nullable Item ordered) {
         Settlement settlement = worker.settlement();
         if (settlement == null) return null;
-        if (tool.tool() == MachineTools.Tool.SCREW_LATHE) {
-            for (int precision = 3; precision > 0; precision--) {
-                int wanted = precision;
-                if (ordered == null && wanted <= tool.screwPrecision()) break;
-                if (wanted == tool.screwPrecision() || ordered != null && IronworksModule.screwLathePart(wanted) != ordered) continue;
-                Task fit = fit(worker, level, station, stack -> IronworksModule.screwPrecision(stack) == wanted);
-                if (fit != null) return fit;
-            }
+        // The truest screw there is, if it is truer than the one in the machine; then something to measure with.
+        int now = tool.screw().isEmpty() ? Integer.MAX_VALUE : Parts.size(tool.screw()).form();
+        Task screw = fit(worker, level, station, stack -> IronworksModule.isScrew(stack) && Parts.size(stack).form() < now);
+        if (screw != null) return screw;
+        if (!tool.measure().is(FitModule.LIMIT_GAUGE.get())) {
+            Task gauge = fit(worker, level, station, stack -> stack.is(FitModule.LIMIT_GAUGE.get()));
+            if (gauge == null && tool.measure().isEmpty()) gauge = fit(worker, level, station, stack -> stack.is(KnowledgeModule.MICROMETER.get()));
+            if (gauge != null) return gauge;
         }
         // A faster cutter (high-speed steel; carborundum for the grinder).
-        double now = tool.cutter().isEmpty() ? 1 : tool.cuttingSpeed();
-        return fit(worker, level, station, stack -> tool.isCutter(stack) && speed(tool, stack) > now + 1e-9);
+        double cutting = tool.cutter().isEmpty() ? 1 : tool.cuttingSpeed();
+        return fit(worker, level, station, stack -> tool.isCutter(stack) && speed(tool, stack) > cutting + 1e-9);
+    }
+
+    /** 订单上写精密丝杠，活还是车丝杠：够不够准，车出来才知道。 */
+    private static Item turned(Item ordered) {
+        return ordered == IronworksModule.PRECISION_LEAD_SCREW.get() ? IronworksModule.LEAD_SCREW.get() : ordered;
     }
 
     private static double speed(MachineToolBlockEntity tool, ItemStack cutter) {

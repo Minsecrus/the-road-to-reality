@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
  * "正在运转"的方块状态，只管外观和发光：炉门后的火光、熔盐、钢包里的钢水。
- * 不用原版的 lit：别的设备把 lit 的方块当成火源（VesselBlockEntity.heatSourceK、SynthesisBlockEntity.fireBelowK），
+ * 不用原版的 lit：别的设备把 lit 的方块当成火源（原版的漏斗、比较器和别的模组都这么看），
  * 换个样子不该让上面的容器烧开。
  */
 public final class RunningState {

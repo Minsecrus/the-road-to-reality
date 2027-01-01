@@ -38,8 +38,8 @@ public final class CellVoltage {
     public static final double MIN_CONDUCTIVITY_FACTOR = 0.02;
     /** 设计点（1000 A、参考浓度）电解液比环境高出的温度，K。 */
     public static final double DESIGN_RISE_K = 40;
-    public static final double WATER_HEAT_J_PER_G_K = 4.18;
-    public static final double WATER_VAPORISATION_J_PER_G = 2260;
+    public static final double WATER_HEAT_J_PER_G_K = Solutions.SPECIFIC_HEAT;
+    public static final double WATER_VAPORISATION_J_PER_G = Solutions.VAPORISATION_J_PER_MB;
 
     /** 一种槽的几何与电化学参数。 */
     public record Cell(double decompositionVolts, double gapM, double areaM2, double referenceMolPerL) {}

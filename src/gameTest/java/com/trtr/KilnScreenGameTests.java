@@ -143,10 +143,10 @@ public class KilnScreenGameTests {
         var chute = kiln.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, kiln.getBlockPos(), net.minecraft.core.Direction.DOWN);
         java.util.function.IntSupplier drawable = () -> java.util.stream.IntStream.range(0, chute.getSlots()).map(slot -> chute.extractItem(slot, 64, true).getCount()).sum();
         helper.assertTrue(drawable.getAsInt() == 0, "A hopper does not draw glowing bricks either");
-        for (int second = plan.outcome().firedAfter(); second < plan.outcome().coolAfter(); second++) {
-            helper.assertTrue(kiln.cracksIfTaken(1), "Still hot after " + second + " s");
-            kiln.stepSecond();
-        }
+        int second = plan.outcome().firedAfter();
+        for (; kiln.cracksIfTaken(1); second++) kiln.stepSecond();
+        helper.assertTrue(second > plan.outcome().firedAfter() + 10 && second <= plan.outcome().coolAfter(),
+                "With most of the load out it cools no later than the trial said: " + second + " s, " + plan.outcome());
         helper.assertTrue(drawable.getAsInt() > 0, "But takes them cool");
         touch(player, 1, 0, 0);
         helper.assertTrue(player.getInventory().countItem(Items.BRICK) == whole + 1 && kiln.isEmpty(), "Cool when the trial said, and the last brick is whole");
@@ -155,7 +155,7 @@ public class KilnScreenGameTests {
         ItemStack ore = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Mixture.of(Heat.AMBIENT_K, RareMetals.MOLYBDENITE, 3).plus(TRTRSubstances.SILICA, 5));
         helper.assertTrue(!KilnRecipes.finished(ore) && KilnRecipes.finished(KilnRecipes.result(ore, 1000)), "Raw ore is not finished, roasted ore is");
         helper.assertTrue(charcoalUnder(0, 1, ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.READY
-                && charcoalUnder(3, DamperBlock.air(DamperBlock.WIDE_OPEN), ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.TOO_HOT, "Four pieces of charcoal roast it, but not up a tall chimney with the damper wide open");
+                && charcoalUnder(6, DamperBlock.air(DamperBlock.WIDE_OPEN), ore).trial(firing, FurnaceFuel.CHARCOAL, 0).plan().state() == FurnaceTrial.State.TOO_HOT, "Four pieces of charcoal roast it, but not up a tall chimney with the damper wide open");
         player.getServer().getPlayerList().remove(player);
         helper.succeed();
     }

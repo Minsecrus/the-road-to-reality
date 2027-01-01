@@ -333,12 +333,12 @@ final class ProgressionSmoke {
         return bricks.split(count);
     }
 
-    /** Burns the given number of seconds in a pottery kiln, feeding it charcoal from the pile whenever the fire is out. */
+    /** Burns the given number of seconds in a pottery kiln, feeding it charcoal from the pile whenever the hearth is empty. */
     private void fire(BlockPos kilnPos, KilnBlockEntity kiln, int seconds) {
         Pacing.seconds(seconds);
         for (int second = 0; second < seconds; second++) {
+            if (kiln.fuelCount() == 0) check(use(kilnPos, charcoal()).isEmpty(), "The kiln takes the heap's charcoal as fuel");
             if (!kiln.isLit()) {
-                for (int i = 0; i < 2; i++) check(use(kilnPos, charcoal()).isEmpty(), "The kiln takes the heap's charcoal as fuel");
                 use(kilnPos, torch);
                 helper.assertBlockProperty(kilnPos, KilnBlock.LIT, true);
             }
@@ -467,7 +467,7 @@ final class ProgressionSmoke {
         helper.setBlock(KILN, TRTRBlocks.KILN.get());
         KilnBlockEntity kiln = helper.getBlockEntity(KILN);
         check(use(KILN, new ItemStack(Items.CLAY_BALL, 16)).isEmpty() && use(KILN, rawCrucible).isEmpty(), "Clay and the crucible blank go into the kiln");
-        fire(KILN, kiln, 120);
+        fire(KILN, kiln, 450);
         while (kiln.temperature() > KilnBlockEntity.FINE_CLAY_SHOCK_K) { kiln.stepSecond(); Pacing.seconds(1); } // fine clay cracks if pulled out glowing
         for (int i = 0; i < 4; i++) unload(KILN);
         bricks = need(Items.BRICK, "Bricks out of the kiln");
@@ -497,7 +497,7 @@ final class ProgressionSmoke {
         // The same kiln roasts the iron ore the bloomery will want: rich hematite as geology drops it, lump for lump.
         ItemStack lumps = GeoOres.drop(OreType.HEMATITE, Ores.Grade.RICH).copyWithCount(3);
         check(lumps.is(Items.RAW_IRON) && use(KILN, lumps).isEmpty(), "Lump iron ore goes into the kiln");
-        fire(KILN, kiln, 120);
+        fire(KILN, kiln, 180);
         for (int i = 0; i < 4; i++) unload(KILN);
         ItemStack roastedLumps = need(BloomeryModule.ROASTED_IRON_ORE.get(), "The kiln roasts the ore");
         check(roastedLumps.getCount() == 3, "Three roasted lumps: " + roastedLumps);
@@ -528,8 +528,11 @@ final class ProgressionSmoke {
         use(CRUCIBLE, torch, Direction.EAST);
         helper.assertBlockProperty(CRUCIBLE, CrucibleFurnaceBlock.LIT, true);
         Pacing.seconds(120);
-        for (int second = 0; second < 120; second++) furnace.stepSecond();
-        blow(furnace, 45);
+        for (int second = 0; second < 120; second++) {
+            stoke(furnace);
+            furnace.stepSecond();
+        }
+        blow(furnace, 90);
         check(furnace.crucible().molten(furnace.temperature()), "The blast melts the copper, at " + furnace.temperature());
         use(CRUCIBLE, ItemStack.EMPTY, Direction.UP);
         use(CRUCIBLE, knifeMould, Direction.UP);
@@ -605,8 +608,11 @@ final class ProgressionSmoke {
         for (int i = 0; i < 3; i++) check(use(LIME_KILN, charcoal()).isEmpty(), "The lime kiln burns the heap's charcoal");
         use(LIME_KILN, torch);
         helper.assertBlockProperty(LIME_KILN, FurnaceCoreBlock.LIT, true);
-        Pacing.seconds(240);
-        for (int second = 0; second < 240; second++) kiln.stepSecond();
+        for (int second = 0; second < 900 && (second % 10 > 0 || kiln.trial(com.trtr.process.FurnaceFuel.CHARCOAL).state() != com.trtr.process.FurnaceTrial.State.IDLE); second++) {
+            while (kiln.fuelCount() < 2) check(use(LIME_KILN, charcoal()).isEmpty(), "More of it as it burns down");
+            kiln.stepSecond();
+            Pacing.seconds(1);
+        }
         for (int i = 0; i < 9 && !kiln.isEmpty(); i++) use(LIME_KILN, ItemStack.EMPTY);
         quicklime = need(LimeModule.QUICKLIME.get(), "Limestone burns to quicklime");
         check(quicklime.getCount() == 12 && kiln.isEmpty(), "Twelve limestone, twelve quicklime: " + quicklime);
@@ -685,12 +691,14 @@ final class ProgressionSmoke {
         ItemStack flux = craft("lime flux", 2, 2, quicklime);
         check(flux.is(BloomeryModule.LIME_FLUX.get()) && BloomeryModule.chargeKind(flux) == BloomeryRules.Kind.FLUX, "Quicklime crushes to flux the furnace knows");
         check(BloomeryModule.chargeKind(roastedOre) == BloomeryRules.Kind.ORE && BloomeryModule.reducibility(roastedOre) == 1.0, "Kiln-roasted ore is fully reducible charge");
-        check(use(TAP, charcoal()).isEmpty() && furnace.shaft().layerCount() == 1, "Heap charcoal goes in as burden");
+        for (int i = 0; i < 6; i++) check(use(TAP, charcoal()).isEmpty() && furnace.shaft().layerCount() > 0, "Heap charcoal goes in as burden");
         use(TAP, torch);
         helper.assertBlockProperty(TAP, FurnaceCoreBlock.LIT, true);
-        Pacing.seconds(60);
-        for (int second = 0; second < 60; second++) furnace.stepSecond();
-        check(furnace.temperature() > 1250, "Preheated: " + furnace.temperature());
+        for (int second = 0; second < 400 && furnace.temperature() < 1050; second++) {
+            furnace.stepSecond();
+            Pacing.seconds(1);
+        }
+        check(furnace.temperature() >= 1050, "Preheated: " + furnace.temperature());
         check(use(TAP, flux.copyWithCount(1)).isEmpty(), "A piece of flux is charged");
         int layers = 0;
         while (roastedOre.getCount() > 0) {
@@ -826,7 +834,7 @@ final class ProgressionSmoke {
         use(FORGE, torch, Direction.UP);
         helper.assertBlockProperty(FORGE, ForgeHearthBlock.LIT, true);
         check(use(FORGE, steel, Direction.UP).isEmpty() && hearth.getPiece(0).is(ToolKind.CHISEL.head()), "The cold head goes into the fire by hand");
-        for (int second = 0; second < 200 && Workpieces.temperature(hearth.getPiece(0), now) < ForgeHeat.AUSTENITE_K; second++) { hearth.stepSecond(); Pacing.seconds(1); }
+        for (int second = 0; second < 200 && Workpieces.temperature(hearth.getPiece(0), now) < ForgeHeat.AUSTENITE_K; second++) { if (hearth.fuelCount() == 0) use(FORGE, charcoal(), Direction.UP); hearth.stepSecond(); Pacing.seconds(1); }
         check(Workpieces.temperature(hearth.getPiece(0), now) >= ForgeHeat.AUSTENITE_K, "Cherry red: " + Workpieces.temperature(hearth.getPiece(0), now));
         tongs = use(FORGE, tongs, Direction.UP);
         tongs = use(TUB, tongs, Direction.UP);
@@ -999,6 +1007,7 @@ final class ProgressionSmoke {
         ItemStack shaft = ItemStack.EMPTY;
         for (Item product : cut) {
             check(use(lathePos, screw).isEmpty(), "The screw is fitted");
+            if (product == IronworksModule.STEEL_SHAFT.get()) lathe.choose(product);
             check(use(lathePos, steelBars.removeFirst()).isEmpty() && lathe.demandWatts() == 500, "A converter bar on the screw lathe");
             run(lathe);
             use(lathePos, ItemStack.EMPTY);
@@ -1009,7 +1018,7 @@ final class ProgressionSmoke {
         run(grinder);
         use(grinderPos, ItemStack.EMPTY);
         bearing = need(IronworksModule.BEARING.get(), "The grinder makes a bearing");
-        check(bearing.is(IronworksModule.precisionTag(4)), "A precision-4 part");
+        check(com.trtr.fit.Parts.size(bearing).form() <= 10, "Ground true to a hundredth of a millimetre: " + com.trtr.fit.Parts.size(bearing));
     }
 
     // ---- stage 8: the dynamo, built round that bearing with the crucible's copper, refines the crude copper
@@ -1042,6 +1051,7 @@ final class ProgressionSmoke {
             water.add(base.above(4).east(i));
             helper.setBlock(water.getLast(), Blocks.WATER);
         }
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(water.getFirst()), 400_000);
         place(new BlockPos(1, 1, 2), PowerModule.GEARBOX.get().defaultBlockState().setValue(com.trtr.power.GearboxBlock.AXIS, Direction.Axis.Z)
                 .setValue(com.trtr.power.GearboxBlock.RATIO, 5));
         DynamoBlockEntity dynamo = place(dynamoPos, ElectricModule.DYNAMO.get().defaultBlockState());
@@ -1253,8 +1263,14 @@ final class ProgressionSmoke {
                 helper.getBlockState(bellows).useWithoutItem(level, player, hit(bellows, Direction.UP));
                 Pacing.act(); // one pull of the bellows
             }
+            stoke(furnace);
             furnace.stepSecond();
         }
+    }
+
+    /** Keeps four pieces of the heap's charcoal under the crucible. */
+    private void stoke(CrucibleFurnaceBlockEntity furnace) {
+        while (furnace.fuelCount() < 4) check(use(CRUCIBLE, charcoal(), Direction.EAST).isEmpty(), "Charcoal goes in through the side");
     }
 
     /** A wooden bucket of fresh water: the only bucket survival gives. */

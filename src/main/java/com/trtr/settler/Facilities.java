@@ -250,7 +250,7 @@ public final class Facilities {
             if (level.getBrightness(LightLayer.BLOCK, bed.above()) >= LIT_LEVEL) lit++;
             if (enclosed(level, bed, center, radius)) enclosedBeds++;
         }
-        boolean open = cells >= com.trtr.process.SettlerRules.OPEN_WATER_CELLS && !com.trtr.bronze.JarItem.seaWater(level, brook)
+        boolean open = cells >= com.trtr.process.SettlerRules.OPEN_WATER_CELLS && !com.trtr.water.Waters.salty(level, brook)
                 && !com.trtr.life.Provisions.foul(level, brook);
         BlockPos bad = bad(level, wells);
         if (bad != null && open && foulWell(level, bad)) bad = null; // they fetch it from the brook rather than drink that

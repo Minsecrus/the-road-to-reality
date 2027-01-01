@@ -134,7 +134,7 @@ public abstract class Profession {
     protected record Need(Predicate<ItemStack> what, int count) {
         public Need {} // jobs of other modules make them too
 
-        boolean met(SettlerEntity worker) {
+        public boolean met(SettlerEntity worker) {
             return worker.carried(what) >= count;
         }
     }

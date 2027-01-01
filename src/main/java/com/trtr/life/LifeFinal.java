@@ -100,7 +100,7 @@ public final class LifeFinal {
     // ---- 散放的木柴（docs/012 火烧法："在岩面旁点燃柴堆或木柴"）
 
     /**
-     * 一抱木柴：拿木柴对着地面蹲下右键放下（至多 4 份），火把、火种罐、燧石钢点着，一份烧 40 秒（{@code Heat.Fuel.FIREWOOD}）。
+     * 一抱木柴：拿木柴对着地面蹲下右键放下（至多 4 份），火把、火种罐、燧石钢点着，一份烧多久见 {@code FurnaceFuel.FIREWOOD}。
      * 点着时进 {@code trtr:rock_heaters}，所以破岩模块照样把它当火源烤旁边的岩面；烧完不留东西。
      */
     public static final class FirewoodPileBlock extends net.minecraft.world.level.block.Block {
@@ -141,7 +141,7 @@ public final class LifeFinal {
 
         /** 一份木柴烧多少刻。 */
         public static int burnTicks() {
-            return com.trtr.chem.Heat.Fuel.FIREWOOD.burnSeconds() * 20;
+            return com.trtr.process.FurnaceFuel.FIREWOOD.burnSeconds() * 20;
         }
 
         public static boolean lighter(ItemStack stack, Level level) {

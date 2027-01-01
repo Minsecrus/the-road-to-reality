@@ -106,7 +106,7 @@ public final class KilnScene {
                 c.dotBox(17, y, 32, 26, HINT);
             }
         }
-        if (v.burning) smoke(c, t, 33, 90 - 27 * v.chimney, v.air < .5, 7);
+        if (v.burning) smoke(c, t, 33, 90 - 27 * Math.min(3, v.chimney), v.air < .5, 7);
     }
 
     // ---- 窑体

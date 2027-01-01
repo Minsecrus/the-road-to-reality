@@ -167,7 +167,11 @@ public final class Rig {
         for (int py = 0; py < y; py++) set(x, py, z, post);
         for (int wy = y; wy < top; wy++) set(x, wy, z, s("overshot_wheel[axis=z]"));
         for (int dx = 0; dx <= 7; dx++) water(x + dx, top, z);
+        com.trtr.water.Waters.openSpring(stage.level, p(x, top, z), SPRING_MB);
     }
+
+    /** The halls have no river to lead in: every launder and pool is fed by a spring that nothing here drinks dry. */
+    private static final double SPRING_MB = 400_000;
 
     /**
      * The closed chamber of a furnace whose core stands at (x, y, z): the cavity above the core walled on four sides
@@ -181,7 +185,7 @@ public final class Rig {
 
     /**
      * A water turbine at (x, 0, z) under a glass penstock of the given head with a pond of eight sources on top:
-     * 781 W for every block of head and source, nothing below 20 kW (head 4 gives 25 kW).
+     * the power goes with the head to the three halves (head 4 gives 25 kW, head 6 45 kW).
      */
     public void turbine(int x, int z, int head) {
         BlockState glass = net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState();
@@ -199,6 +203,7 @@ public final class Rig {
         for (int y = 0; y < head - 1; y++) set(x + 7, y, z, net.minecraft.world.level.block.Blocks.SPRUCE_FENCE.defaultBlockState());
         for (int y = 1; y < head; y++) water(x, y, z);
         for (int dx = 0; dx <= 7; dx++) water(x + dx, head, z);
+        com.trtr.water.Waters.openSpring(stage.level, p(x, head, z), SPRING_MB);
     }
 
     /** Posts under something that stands above the floor. */
@@ -326,9 +331,17 @@ public final class Rig {
         stage.level.setBlock(p(x, y, z), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
     }
 
+    /** Water that a machine draws on or heats: a spring under it keeps it full and cool. */
+    public void spring(int x, int y, int z) {
+        water(x, y, z);
+        com.trtr.water.Waters.openSpring(stage.level, p(x, y, z), SPRING_MB);
+    }
+
     /** A lit campfire. */
     public void campfire(int x, int y, int z) {
         set(x, y, z, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+        net.minecraft.world.level.block.entity.BlockEntity fire = be(x, y, z);
+        if (fire != null) com.trtr.heat.Fires.setCampfireJoules(fire, 1e12); // nobody tends the fires in the hall
     }
 
     /**
