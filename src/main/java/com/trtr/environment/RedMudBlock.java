@@ -123,7 +123,7 @@ public class RedMudBlock extends Block {
         if (level.getBlockState(ground).is(Blocks.FARMLAND)) {
             Soil soil = Soils.get(level, ground);
             if (Soils.enabled(level) && soil.ph() < RedMudRules.DROWNED_SOIL_PH) {
-                Soils.set(level, ground, new Soil(soil.n(), soil.p(), soil.k(), RedMudRules.DROWNED_SOIL_PH, soil.leach(), soil.burned(), soil.fallowSince()));
+                Soils.set(level, ground, soil.withPh(RedMudRules.DROWNED_SOIL_PH));
             }
             level.setBlock(ground, Blocks.DIRT.defaultBlockState(), 3);
         }

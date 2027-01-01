@@ -154,7 +154,9 @@ public final class MatterGameTests {
     /** 料签：对着炉子写，系上就和没签的分开；化验单抄着同一张签；解下来又叠得到一起。 */
     @GameTest(template = "empty")
     public static void aTaggedLotIsToldFromTheRest(GameTestHelper helper) {
-        ServerPlayer player = TestPlayers.mock(helper);
+        ServerPlayer player = TestPlayers.survivor(helper, "matter-foreman");
+        Vec3 stand = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
+        player.moveTo(stand.x, stand.y, stand.z);
         ServerLevel level = helper.getLevel();
         BlockPos furnaceAt = new BlockPos(2, 2, 2);
         helper.setBlock(furnaceAt, TRTRBlocks.CRUCIBLE_FURNACE.get());

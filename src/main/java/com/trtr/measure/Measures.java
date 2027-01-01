@@ -90,12 +90,12 @@ public final class Measures {
                 || entity instanceof Wired && LINE.contains(quantity);
     }
 
-    /** 从这一面量得到哪些量：设备报的在前，此刻没有读数的也算（空罐子照样有液位这一项）。 */
+    /** 现场从这一面量得到哪些量：设备报的在前，此刻没有读数的也算（空罐子照样有液位这一项）。要化验才知道的不在内。 */
     public static List<Quantity> quantities(@Nullable Level level, BlockPos pos, @Nullable Direction side) {
         if (level == null || !level.isLoaded(pos)) return List.of();
         BlockEntity entity = level.getBlockEntity(pos);
         Set<Quantity> found = EnumSet.noneOf(Quantity.class);
-        for (Quantity quantity : Quantity.values()) {
+        for (Quantity quantity : Quantity.onSite()) {
             if (offers(entity, quantity, side) || !Double.isNaN(truth(level, pos, quantity, side))) found.add(quantity);
         }
         return new ArrayList<>(found);

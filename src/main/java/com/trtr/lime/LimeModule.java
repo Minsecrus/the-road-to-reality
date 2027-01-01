@@ -335,8 +335,8 @@ public final class LimeModule {
         KilnRecipes.register(CROCK_RULE);
         KilnRecipes.register(BARILLA_RULE);
         // 石灰的去处（docs/013 石灰浆：改土）：熟石灰、石灰浆撒在耕地上 pH +1.0。
-        com.trtr.life.Soils.registerFertilizer(() -> SLAKED_LIME.get(), com.trtr.process.SoilRules.Fertilizer.LIME);
-        com.trtr.life.Soils.registerFertilizer(() -> LIMEWASH.get(), com.trtr.process.SoilRules.Fertilizer.LIME);
+        com.trtr.life.Soils.registerFertilizer(SLAKED_LIME);
+        com.trtr.life.Soils.registerFertilizer(LIMEWASH);
         Compositions.registerDefault(LimeModule::defaultComposition);
         RockHardness.registerRock(state -> state.is(LIMESTONE.get()) ? OptionalDouble.of(3.0)
                 : state.is(MARLY_LIMESTONE.get()) ? OptionalDouble.of(2.5) : OptionalDouble.empty());

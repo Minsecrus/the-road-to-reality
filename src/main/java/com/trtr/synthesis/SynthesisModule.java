@@ -20,7 +20,6 @@ import com.trtr.life.Soils;
 import com.trtr.module.Module;
 import com.trtr.power.MachineBlock;
 import com.trtr.process.MaterialCompatibility.Material;
-import com.trtr.process.SoilRules;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -171,7 +170,7 @@ public final class SynthesisModule {
         Compositions.registerDefault(SynthesisModule::defaultComposition);
         KilnRecipes.register(new Firing(RAW_IRON_CATALYST, IRON_CATALYST, CATALYST_FIRING_K));
         KilnRecipes.register(new Firing(GREEN_ANODE, CARBON_ANODE, ANODE_BAKING_K));
-        Soils.registerFertilizer(() -> AMMONIUM_NITRATE.get(), SoilRules.Fertilizer.SYNTHETIC_NITROGEN);
+        Soils.registerFertilizer(AMMONIUM_NITRATE);
         // 合金钢锭进锻炉成条料：成分原样带过去，锻造模块按合金算硬度、韧性。
         com.trtr.forge.Workpieces.registerStockSource(stack -> stack.is(ALLOY_STEEL_INGOT.get())
                 && com.trtr.chem.IronProperties.ironMol(Compositions.of(stack)) > 0

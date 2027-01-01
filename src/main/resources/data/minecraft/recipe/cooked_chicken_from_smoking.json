@@ -1,0 +1,12 @@
+{
+  "type": "trtr:tainted_smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "minecraft:chicken"
+  },
+  "result": {
+    "id": "minecraft:cooked_chicken"
+  }
+}

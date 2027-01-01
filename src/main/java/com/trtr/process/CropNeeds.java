@@ -15,8 +15,8 @@ public final class CropNeeds {
     /** 原版其余作物：中/中/中，pH 6～7。 */
     public static final Needs DEFAULT = SoilRules.needs(MEDIUM, MEDIUM, MEDIUM, 6, 7);
 
-    /** 甘蔗按节结算：收一节带走的约是一茬麦子的三分之一；耗氮、耗钾。 */
-    public static final Needs SUGAR_CANE = new Needs(50, 25, 40, 5, 2, 4, 5, 8);
+    /** 甘蔗按节收：耗氮、耗钾。 */
+    public static final Needs SUGAR_CANE = new Needs(0.5, 0.25, 0.4, false, 5, 8);
 
     private static final Map<String, Needs> TABLE = new ConcurrentHashMap<>();
 

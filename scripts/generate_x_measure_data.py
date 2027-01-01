@@ -16,6 +16,7 @@ lang({
     'quantity.trtr.density': ('比重', 'Density'), 'quantity.trtr.acidity': ('酸碱度', 'Acidity'),
     'quantity.trtr.turbidity': ('浑浊度', 'Turbidity'), 'quantity.trtr.humidity': ('湿度', 'Humidity'),
     'quantity.trtr.radiation': ('剂量率', 'Dose rate'),
+    'quantity.trtr.nitrogen': ('氮', 'Nitrogen'), 'quantity.trtr.phosphorus': ('磷', 'Phosphorus'), 'quantity.trtr.potassium': ('钾', 'Potassium'),
     'stamp.trtr.when': ('第 %s 天 %s（%s, %s, %s）', 'Day %s, %s (%s, %s, %s)'),
 
     # below a dull red heat: what the hand and a drop of water tell
@@ -24,6 +25,16 @@ lang({
     'sense.trtr.heat.hot': ('手放不住', 'too hot to hold'), 'sense.trtr.heat.steaming': ('冒热气', 'steaming'),
     'sense.trtr.heat.hissing': ('水滴上去滋滋响', 'a drop of water hisses on it'),
     'sense.trtr.heat.dancing': ('水滴成珠乱跑，还没发红', 'water drops dance on it, not yet glowing'),
+    # a handful of soil and a look at the leaves (com.trtr.life.SoilSample)
+    'sense.trtr.soil.tilth.black': ('土色发黑', 'dark, crumbly soil'), 'sense.trtr.soil.tilth.brown': ('土色褐黄', 'brown soil'),
+    'sense.trtr.soil.tilth.pale': ('土色灰白', 'pale, lean soil'),
+    'sense.trtr.soil.moisture.wet': ('攥得成团', 'holds together in the fist'), 'sense.trtr.soil.moisture.damp': ('有点潮', 'slightly damp'),
+    'sense.trtr.soil.moisture.dry': ('干得起灰', 'dry as dust'),
+    'sense.trtr.soil.crust': ('土面上一层白霜，肥料化不开', 'a white crust of fertiliser lies on it'),
+    'sense.trtr.soil.leaf.green': ('叶子浓绿', 'the leaves are a deep green'), 'sense.trtr.soil.leaf.yellow': ('老叶发黄', 'the old leaves are yellow'),
+    'sense.trtr.soil.leaf.purple': ('叶子暗，泛着紫', 'the leaves are dull and purplish'), 'sense.trtr.soil.leaf.scorched': ('叶边焦枯', 'the leaf edges are scorched'),
+    'sense.trtr.soil.leaf.stunted': ('苗矮根短', 'the plants are stunted, their roots short'),
+    'sense.trtr.soil.leaf.veined': ('叶子发黄，只有叶脉是绿的', 'the leaves are yellow between green veins'),
     'sense.trtr.water.rusty': ('清得见底，石头上结着黄锈', 'clear to the bottom, with yellow rust on the stones'),
     'sense.trtr.water.barren': ('清得没有水草也没有虫', 'clear, and nothing grows or swims in it'),
     'sense.trtr.water.plain': ('和平常的水一样', 'looks like any other water'),

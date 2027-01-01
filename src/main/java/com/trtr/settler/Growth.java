@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <li><b>修补住所</b>：一张床头顶上漏了天，就取一块木板，照着旁边屋顶的高度补上；一天补一处。</li>
  * <li><b>小菜地</b>：每五口人一畦，开在床位 {@value #GARDEN_RANGE} 格内露天的泥土上：翻成耕地，
  * 种下仓库里的一粒种子。菜地里熟了的作物当天收进仓库，原地用收下的种子补种。菜地不耗谁的工，也就那么几畦——
- * 它不顶替农夫。</li>
+ * 它不顶替农夫。收成和地力照田里的规矩算（{@link com.trtr.life.SoilEvents#settleHarvest}）。</li>
  * <li><b>集市</b>（30+，有摊位）：每 10 人·日有一件日用品被居民从仓库买走，它的本地价记回聚落账上——
  * 发出去的工钱就这样流回来。买什么轮着来（{@link HouseholdRules#ROUND}）：好吃的、灯火、衣物、陶器、盐、药、工具；
  * 轮到的没货就买下一类。买得到，当天人人 +5，有四类以上可买再 +5。</li>
@@ -114,7 +114,8 @@ public final class Growth {
                     if (crop.isMaxAge(above)) {
                         // Reap into the store and sow one of the seeds straight back.
                         boolean resown = false;
-                        for (ItemStack drop : net.minecraft.world.level.block.Block.getDrops(above, level, pos.above(), null)) {
+                        for (ItemStack drop : com.trtr.life.SoilEvents.settleHarvest(level, pos.above(), above,
+                                net.minecraft.world.level.block.Block.getDrops(above, level, pos.above(), null))) {
                             if (!resown && isSeed(drop) && ((BlockItem) drop.getItem()).getBlock() == crop) {
                                 drop.shrink(1);
                                 resown = true;
@@ -125,6 +126,7 @@ public final class Growth {
                             }
                         }
                         level.setBlock(pos.above(), resown ? crop.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
+                        com.trtr.life.SoilEvents.sown(level, pos.above());
                         reaped++;
                     }
                 } else if (free == null && (soil.is(BlockTags.DIRT) || soil.getBlock() instanceof FarmBlock) && above.isAir()
@@ -139,6 +141,7 @@ public final class Growth {
             if (!seed.isEmpty()) {
                 level.setBlock(free, Blocks.FARMLAND.defaultBlockState(), 3);
                 level.setBlock(free.above(), ((BlockItem) seed.get(0).getItem()).getBlock().defaultBlockState(), 3);
+                com.trtr.life.SoilEvents.sown(level, free.above());
                 planted = 1;
             }
         }
@@ -197,7 +200,7 @@ public final class Growth {
         var tag = tag(want);
         int civ = Settlements.civLevel(level, settlement);
         Store store = settlement.store(level);
-        ItemStack found = store.peek(stack -> stack.is(tag) && Double.isFinite(Prices.base(stack, civ)));
+        ItemStack found = store.peek(stack -> stack.is(tag) && Double.isFinite(Prices.base(stack, civ)) && !com.trtr.life.Perishables.spoiled(stack, level));
         return found.isEmpty() || want.reserve() > 0 && store.count(stack -> stack.is(tag)) <= want.reserve()
                 ? ItemStack.EMPTY : found.copyWithCount(1);
     }

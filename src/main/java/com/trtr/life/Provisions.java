@@ -291,7 +291,7 @@ public final class Provisions {
 
     public static void init(IEventBus modBus) {
         Perishables.register(PACKED_CAN, Freshness.Kind.COOKED);
-        Soils.registerFertilizer(GUANO, com.trtr.process.SoilRules.Fertilizer.GUANO);
+        Soils.registerFertilizer(GUANO);
         // 岩盐碾碎就是盐，不必化水再熬。
         Quern.register(Provisions::rockSalt, () -> new ItemStack(LifeModule.SALT.get(), SALT_PER_BLOCK));
         com.trtr.power.PowerRecipes.registerMilling(stack -> stack.is(rockSalt()) ? new ItemStack(LifeModule.SALT.get(), SALT_PER_BLOCK) : null);

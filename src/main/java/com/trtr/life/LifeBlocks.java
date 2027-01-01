@@ -269,8 +269,8 @@ public final class LifeBlocks {
             } else if (recipe.isEmpty()) {
                 say(player, "pit_needs_food");
             } else {
-                ItemStack cooked = recipe.get().value().assemble(new SingleRecipeInput(food), level.registryAccess());
-                Perishables.stamp(cooked, level);
+                ItemStack cooked = Perishables.made(recipe.get().value().assemble(new SingleRecipeInput(food), level.registryAccess()),
+                        java.util.List.of(food));
                 food.consume(1, player);
                 player.setItemInHand(hand, new ItemStack(TRTRItems.LOOSE_STONE.get()));
                 KnappingMenu.give(player, cooked);
@@ -338,7 +338,7 @@ public final class LifeBlocks {
     }
 
     /**
-     * 晾架：挂生肉、鱼，两步晾成肉干；下雨淋着不前进；整个过程下方有闷烧的篝火则成熏肉。
+     * 晾架：挂生肉、鱼，两步晾成肉干；天干风热就快，潮就慢，下雨淋着不前进；整个过程下方有闷烧的篝火则成熏肉。
      * 挂着的那块肉存在方块实体里，拆架子时原样掉出来。
      */
     public static final class MeatRackBlock extends FacingBlock implements EntityBlock {
@@ -363,9 +363,16 @@ public final class LifeBlocks {
             return new VatBlockEntity(pos, state);
         }
 
-        public static ItemStack product(BlockState state) {
-            return new ItemStack(Freshness.rackResult(state.getValue(SMOKED)) == Freshness.Kind.SMOKED
-                    ? LifeModule.SMOKED_MEAT.get() : LifeModule.DRIED_MEAT.get());
+        /** 这块肉晾成了什么。挂得太久、没干就臭了的，晾出来也是臭的。 */
+        private static ItemStack product(BlockState state, VatBlockEntity vat) {
+            return Perishables.made(new ItemStack(Freshness.rackResult(state.getValue(SMOKED)) == Freshness.Kind.SMOKED
+                    ? LifeModule.SMOKED_MEAT.get() : LifeModule.DRIED_MEAT.get()), vat.items());
+        }
+
+        /** 架子上晾好的那一块；旧存档里晾好了的还记着生肉。 */
+        private static ItemStack taken(BlockState state, VatBlockEntity vat) {
+            ItemStack hung = vat.items().get(0);
+            return hung.is(LifeModule.SMOKED_MEAT.get()) || hung.is(LifeModule.DRIED_MEAT.get()) ? hung.copy() : product(state, vat);
         }
 
         @Override
@@ -377,8 +384,7 @@ public final class LifeBlocks {
             int stage = state.getValue(STAGE);
             if (stage == 3) {
                 if (!level.isClientSide() && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
-                    ItemStack product = product(state);
-                    Perishables.stamp(product, level);
+                    ItemStack product = taken(state, vat);
                     vat.clear();
                     level.setBlock(pos, state.setValue(STAGE, 0).setValue(SMOKED, false), 3);
                     KnappingMenu.give(player, product);
@@ -391,7 +397,7 @@ public final class LifeBlocks {
                     vat.add(stack.copyWithCount(1));
                     stack.consume(1, player);
                     level.setBlock(pos, state.setValue(STAGE, 1).setValue(SMOKED, smokeBelow(level, pos)), 3);
-                    level.scheduleTick(pos, this, STEP_TICKS);
+                    level.scheduleTick(pos, this, step(level, pos, smokeBelow(level, pos)));
                 }
                 return itemDone(level);
             }
@@ -412,26 +418,31 @@ public final class LifeBlocks {
             if (stage <= 0 || stage >= 3) {
                 return;
             }
-            int next = Freshness.rackStep(stage, level.isRainingAt(pos.above()), !level.getFluidState(pos).isEmpty());
-            if (next != stage) {
-                level.setBlock(pos, state.setValue(STAGE, next)
-                        .setValue(SMOKED, state.getValue(SMOKED) && smokeBelow(level, pos)), 3);
+            boolean smoke = smokeBelow(level, pos);
+            boolean wet = com.trtr.block.DryingRackBlock.wet(level, pos);
+            if (!wet) {
+                level.setBlock(pos, state.setValue(STAGE, ++stage).setValue(SMOKED, state.getValue(SMOKED) && smoke), 3);
+                if (stage == 3 && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
+                    ItemStack product = product(level.getBlockState(pos), vat);
+                    vat.clear();
+                    vat.add(product);
+                }
             }
-            if (next < 3) {
-                level.scheduleTick(pos, this, STEP_TICKS);
-            }
+            if (stage < 3) level.scheduleTick(pos, this, wet ? STEP_TICKS : step(level, pos, smoke));
+        }
+
+        /** 下一步要多久：看天气；下面生着火就不会比平常慢，火烘着它。 */
+        private static int step(Level level, BlockPos pos, boolean smoke) {
+            int ticks = com.trtr.block.DryingRackBlock.step(level, pos, STEP_TICKS);
+            return smoke ? Math.min(STEP_TICKS, ticks) : ticks;
         }
 
         @Override
         protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
             if (!state.is(newState.getBlock())) {
                 int stage = state.getValue(STAGE);
-                if (stage == 3) {
-                    ItemStack product = product(state);
-                    Perishables.stamp(product, level);
-                    Block.popResource(level, pos, product);
-                } else if (stage > 0 && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
-                    Containers.dropContents(level, pos, vat.items());
+                if (stage > 0 && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
+                    Block.popResource(level, pos, stage == 3 ? taken(state, vat) : vat.items().get(0));
                 }
             }
             super.onRemove(state, level, pos, newState, moved);
@@ -445,6 +456,8 @@ public final class LifeBlocks {
      */
     public static final class PotBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
         public static final int COOK_TICKS = 600;
+        /** 锅里这一锅是哪天煮好的。 */
+        private static final String COOKED = "trtrCooked";
         /** 外观：0 空，1 清水，2 有料（在煮或煮好了）。 */
         public static final IntegerProperty CONTENTS = IntegerProperty.create("contents", 0, 2);
         public static final BooleanProperty STEAMER = BooleanProperty.create("steamer");
@@ -528,7 +541,9 @@ public final class LifeBlocks {
                 return;
             }
             ItemStack serving = new ItemStack(vat.mode().equals("stew") ? LifeModule.STEW.get() : LifeModule.PORRIDGE.get());
-            Perishables.stamp(serving, level);
+            if (Perishables.kind(serving) != null) {
+                serving.set(LifeModule.MADE_DAY.get(), vat.getPersistentData().contains(COOKED) ? vat.getPersistentData().getLong(COOKED) : Perishables.today(level));
+            }
             bowl.consume(1, player);
             KnappingMenu.give(player, serving);
             vat.setC(vat.c() - 1);
@@ -560,6 +575,7 @@ public final class LifeBlocks {
             } else {
                 boolean meat = false;
                 for (ItemStack stack : vat.items()) meat |= Perishables.kind(stack) != null;
+                vat.getPersistentData().putLong(COOKED, Perishables.madeDay(Perishables.made(new ItemStack(LifeModule.STEW.get()), vat.items())));
                 vat.clear();
                 vat.setMode(meat ? "stew" : "porridge");
                 vat.setC(count);
@@ -684,43 +700,46 @@ public final class LifeBlocks {
         }
     }
 
-    /** 牲畜圈的粪槽：按附近牲畜数和过去的天数累积粪肥，右键收取。只存上次收取的时刻。 */
+    /** 牲畜圈的粪槽：拿草料右键添料，空手右键起粪。账在 {@link PenBlockEntity}。 */
     public static final class PenBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
         public static final int RANGE = 5;
-        public static final int CAP = 16;
-        public static final int TICKS_PER_DAY = 24000;
+        /** 槽里有没有料。 */
+        public static final BooleanProperty FODDER = BooleanProperty.create("fodder");
+        /** 攒到这么多件看上去就是一堆。 */
+        private static final int HEAP = 16;
+        private static final int STEP_TICKS = 200;
         private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 6, 15);
 
         public PenBlock(Properties properties) {
             super(properties);
-            registerDefaultState(stateDefinition.any().setValue(com.trtr.block.Looks.FILL, 0));
+            registerDefaultState(stateDefinition.any().setValue(com.trtr.block.Looks.FILL, 0).setValue(FODDER, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(com.trtr.block.Looks.FILL);
+            builder.add(com.trtr.block.Looks.FILL, FODDER);
         }
 
-        /** 槽里攒了多少粪。量是按时间和牲畜数算出来的，所以靠随机刻隔一阵对一次，收取时再对一次。 */
         @Override
         public BlockState look(BlockState state, BlockEntity entity) {
-            if (!(entity instanceof VatBlockEntity vat) || entity.getLevel() == null) {
-                return state;
-            }
-            int animals = entity.getLevel().getEntitiesOfClass(Animal.class, new AABB(entity.getBlockPos()).inflate(RANGE)).size();
-            return state.setValue(com.trtr.block.Looks.FILL, com.trtr.block.Looks.fill(manure(animals, vat.elapsed()), CAP));
+            return entity instanceof PenBlockEntity pen
+                    ? state.setValue(com.trtr.block.Looks.FILL, com.trtr.block.Looks.fill(pen.dung(), HEAP)).setValue(FODDER, pen.hasFodder()) : state;
         }
 
-        @Override
-        protected boolean isRandomlyTicking(BlockState state) {
-            return true;
-        }
-
-        @Override
-        protected void randomTick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
-            if (level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
-                com.trtr.block.Looks.refresh(vat);
+        /** 这口槽的账。旧存档里是一只桶（{@link VatBlockEntity}），只记着上次收粪的时刻：照那时的算法把攒下的粪结清，换成新的。 */
+        public static PenBlockEntity pen(Level level, BlockPos pos) {
+            if (level.getBlockEntity(pos) instanceof PenBlockEntity pen) return pen;
+            if (!(level instanceof ServerLevel) || !(level.getBlockState(pos).getBlock() instanceof PenBlock)) return null;
+            int owed = 0;
+            if (level.getBlockEntity(pos) instanceof VatBlockEntity old) {
+                int animals = level.getEntitiesOfClass(Animal.class, new AABB(pos).inflate(RANGE)).size();
+                owed = (int) Math.min(HEAP, animals * Math.max(0, old.elapsed() / Freshness.TICKS_PER_DAY));
             }
+            level.removeBlockEntity(pos);
+            PenBlockEntity pen = new PenBlockEntity(pos, level.getBlockState(pos));
+            level.setBlockEntity(pen);
+            pen.gather(com.trtr.process.PlantMatter.DUNG.times(owed));
+            return pen;
         }
 
         @Override
@@ -730,35 +749,65 @@ public final class LifeBlocks {
 
         @Override
         public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-            return new VatBlockEntity(pos, state);
+            return new PenBlockEntity(pos, state);
         }
 
         @Override
         protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
-            if (!state.is(old.getBlock()) && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
-                vat.setStart(level.getGameTime());
-            }
+            if (!state.is(old.getBlock())) level.scheduleTick(pos, this, STEP_TICKS);
         }
 
-        /** 每头牲畜每个游戏日一份，封顶 16。 */
-        public static int manure(int animals, long elapsedTicks) {
-            return (int) Math.min(CAP, animals * Math.max(0, elapsedTicks / TICKS_PER_DAY));
+        /** 每十秒点一遍牲口。旧存档里的槽没有排着的刻，靠随机刻接上。 */
+        @Override
+        protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            PenBlockEntity pen = pen(level, pos);
+            if (pen != null) pen.settle();
+            level.scheduleTick(pos, this, STEP_TICKS);
+        }
+
+        @Override
+        protected boolean isRandomlyTicking(BlockState state) {
+            return true;
+        }
+
+        @Override
+        protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            if (!level.getBlockTicks().hasScheduledTick(pos, this)) tick(state, level, pos, random);
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!PenBlockEntity.isFodder(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            PenBlockEntity pen = pen(level, pos);
+            if (pen != null) {
+                int added = stack.getCount() - pen.feed(stack, false).getCount();
+                if (added == 0) return ItemInteractionResult.FAIL;
+                stack.consume(added, player);
+                level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+            }
+            return itemDone(level);
         }
 
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-            if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof VatBlockEntity vat)) {
-                return InteractionResult.SUCCESS;
-            }
-            int animals = level.getEntitiesOfClass(Animal.class, new AABB(pos).inflate(RANGE)).size();
-            int amount = manure(animals, vat.elapsed());
-            if (amount == 0) {
-                say(player, animals == 0 ? "pen_no_animals" : "pen_nothing_yet");
-            } else {
-                KnappingMenu.give(player, new ItemStack(LifeModule.MANURE.get(), amount));
-                vat.setStart(level.getGameTime());
-            }
+            PenBlockEntity pen = pen(level, pos);
+            if (level.isClientSide() || pen == null) return InteractionResult.SUCCESS;
+            pen.settle();
+            ItemStack dung = pen.muck(Integer.MAX_VALUE, false);
+            if (!dung.isEmpty()) KnappingMenu.give(player, dung);
+            else if (level.getEntitiesOfClass(Animal.class, new AABB(pos).inflate(RANGE)).isEmpty()) say(player, "pen_no_animals");
+            else say(player, pen.hasFodder() ? "pen_nothing_yet" : "pen_no_fodder");
             return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+            if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof PenBlockEntity pen) {
+                Containers.dropContents(level, pos, pen.fodder());
+                Block.popResource(level, pos, pen.muck(Integer.MAX_VALUE, false));
+            }
+            super.onRemove(state, level, pos, newState, moved);
         }
     }
 
