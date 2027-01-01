@@ -183,9 +183,9 @@ def overlay_states(name, overlays, base=True):
     write(f'assets/trtr/blockstates/{name}.json', {'multipart': parts})
 
 
-def surface_model(name, a, b, texture, tint=None, glow=False, particle=None, faces=('up',), uv=None):
+def surface_model(name, a, b, texture, tint=None, glow=False, particle=None, faces=('up',), uv=None, cutout=False):
     """A flat sheet (liquid surface, charge, cloth) from a to b, facing up unless told otherwise; tint: tint index
-    for the block colour handler; glow: full brightness."""
+    for the block colour handler; glow: full brightness; cutout: the sheet has holes (they come out black without it)."""
     face = {'texture': '#surface'}
     if tint is not None:
         face['tintindex'] = tint
@@ -200,6 +200,7 @@ def surface_model(name, a, b, texture, tint=None, glow=False, particle=None, fac
     full = texture if ':' in texture else f'trtr:block/{texture}'
     part = particle if particle is None or ':' in particle else f'trtr:block/{particle}'
     write(f'assets/trtr/models/block/{name}.json', {
+        **({'render_type': 'minecraft:cutout'} if cutout else {}),
         'ambientocclusion': False, 'textures': {'surface': full, 'particle': part or full}, 'elements': elements})
 
 

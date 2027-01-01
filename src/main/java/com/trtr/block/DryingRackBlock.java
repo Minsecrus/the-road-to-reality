@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** M0 abstracts hide finishing to scraping and drying. Chemical tanning belongs to later milestones. */
-public class DryingRackBlock extends Block {
+public class DryingRackBlock extends Block implements com.trtr.interaction.WorkSpots.Source {
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
     public static final int DRYING_STEP_TICKS = 300;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -34,7 +34,9 @@ public class DryingRackBlock extends Block {
             Block.box(1, 0, 7, 3, 16, 9), Block.box(13, 0, 7, 15, 16, 9),
             Block.box(0, 1, 6, 16, 3, 9), Block.box(0, 13, 6, 16, 15, 9));
     private static final FacingShapes SHAPE = FacingShapes.of(FRAME);
-    private static final FacingShapes LOADED_SHAPE = FacingShapes.of(Shapes.or(FRAME, Block.box(3, 2, 7, 13, 14, 8)));
+    private static final VoxelShape SHEET = Block.box(3, 2, 7, 13, 14, 8);
+    private static final FacingShapes HIDE = FacingShapes.of(SHEET);
+    private static final FacingShapes LOADED_SHAPE = FacingShapes.of(Shapes.or(FRAME, SHEET));
 
     public DryingRackBlock(Properties properties) {
         super(properties);
@@ -54,6 +56,16 @@ public class DryingRackBlock extends Block {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return (state.getValue(STAGE) == 0 ? SHAPE : LOADED_SHAPE).get(state.getValue(FACING));
+    }
+
+    /** 拿着刮净的皮，空架子上能挂皮的地方亮；晾好了空手来，那张皮亮。 */
+    @Override
+    public VoxelShape workSpot(BlockState state, Level level, BlockPos pos, Player player, @org.jetbrains.annotations.Nullable net.minecraft.world.phys.Vec3 aim) {
+        int stage = state.getValue(STAGE);
+        ItemStack held = player.getMainHandItem();
+        boolean ready = stage == 0 ? held.is(TRTRItems.SCRAPED_HIDE.get()) || player.getOffhandItem().is(TRTRItems.SCRAPED_HIDE.get())
+                : stage == 3 && held.isEmpty();
+        return ready ? HIDE.get(state.getValue(FACING)) : null;
     }
 
     @Override

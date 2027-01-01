@@ -3,10 +3,7 @@ package com.trtr.geology;
 import java.util.List;
 
 import com.trtr.TRTR;
-import com.trtr.TRTRItems;
-import com.trtr.chem.Mixture;
-import com.trtr.component.Compositions;
-import com.trtr.crafting.KnappingMenu;
+import com.trtr.handwork.HandWork;
 import com.trtr.item.HammerItem;
 import com.trtr.item.SieveItem;
 import com.trtr.process.Ores;
@@ -90,10 +87,7 @@ public final class GeologyEvents {
         }
     }
 
-    /**
-     * 石锤 + 另一只手的矿块。潜行：敲样看断口，报矿物名和估计品位，不消耗矿块。
-     * 不潜行：把 M2 石锤不认识的矿块（通用矿块、粗铁、粗金）敲成碎矿。
-     */
+    /** 石锤 + 另一只手的矿块，潜行：敲样看断口，报矿物名和估计品位，不消耗矿块。不潜行是敲碎，归石锤自己。 */
     @SubscribeEvent
     public static void onHammer(PlayerInteractEvent.RightClickItem event) {
         if (!(event.getItemStack().getItem() instanceof HammerItem hammer)) {
@@ -102,9 +96,7 @@ public final class GeologyEvents {
         Player player = event.getEntity();
         InteractionHand otherHand = event.getHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack other = player.getItemInHand(otherHand);
-        boolean assay = player.isShiftKeyDown() && Prospecting.isSample(other);
-        boolean crush = !assay && Prospecting.isNewCrushable(other);
-        if (!assay && !crush) {
+        if (!player.isShiftKeyDown() || !Prospecting.isSample(other)) {
             return;
         }
         event.setCanceled(true);
@@ -112,16 +104,8 @@ public final class GeologyEvents {
         if (event.getLevel().isClientSide() || player.getCooldowns().isOnCooldown(hammer)) {
             return;
         }
-        if (assay) {
-            player.displayClientMessage(assayMessage(other), true);
-            event.getLevel().playSound(null, player.blockPosition(), SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.8F, 1.4F);
-        } else {
-            Mixture composition = Compositions.of(other);
-            other.consume(1, player);
-            KnappingMenu.give(player, Compositions.with(TRTRItems.CRUSHED_ORE.get(), composition));
-            event.getLevel().playSound(null, player.blockPosition(), SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 0.8F, 0.9F);
-            event.getItemStack().hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-        }
+        player.displayClientMessage(assayMessage(other), true);
+        event.getLevel().playSound(null, player.blockPosition(), SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.8F, 1.4F);
         player.getCooldowns().addCooldown(hammer, COOLDOWN);
     }
 
@@ -164,7 +148,8 @@ public final class GeologyEvents {
         }
         Player player = event.getEntity();
         InteractionHand otherHand = event.getHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-        if (player.getItemInHand(otherHand).is(TRTRItems.CRUSHED_ORE.get()) || !isWetGravel(event.getLevel(), event.getPos())) {
+        if (HandWork.WASH.takes(player.getItemInHand(otherHand)) || !isWetGravel(event.getLevel(), event.getPos())
+                || SieveItem.restingPlace(event.getLevel(), player, event.getHand()) != null) {
             return;
         }
         event.setCanceled(true);

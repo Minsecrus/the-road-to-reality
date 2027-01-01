@@ -374,7 +374,7 @@ block_model('clay_pot_steamer', [*round_ring(4, 12, 11, 15, 1, 2, bottom='side')
 overlay_states('clay_pot', [({'contents': '1'}, 'clay_pot_water'), ({'contents': '2'}, 'clay_pot_food'),
                             ({'steamer': 'true'}, 'clay_pot_steamer')])
 surface_model('tanning_pit_liquor', [2, 8, 2], [14, 8, 14], 'look/liquid', tint=0)
-surface_model('tanning_pit_hides', [3, 8.2, 3], [13, 8.2, 13], 'look/hides')
+surface_model('tanning_pit_hides', [3, 8.2, 3], [13, 8.2, 13], 'look/hides', cutout=True)
 overlay_states('tanning_pit', [({'liquor': 'water|lime|bark|alum|chrome'}, 'tanning_pit_liquor'), ({'hides': 'true'}, 'tanning_pit_hides')])
 
 # ---- docs/020 gaps. Outlines, properties and collision are those of com.trtr.life.LifeGaps; textures by paint_gaps_early_textures.py.
