@@ -3,9 +3,10 @@ package com.trtr.civ;
 import com.trtr.TRTR;
 import com.trtr.chem.Element;
 import com.trtr.component.Compositions;
+import com.trtr.haulage.Carried;
 import com.trtr.process.CivLedger;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -51,7 +52,7 @@ public final class CivTriggers {
             return false;
         }
         Milestone best = null;
-        Inventory inventory = player.getInventory();
+        Container inventory = Carried.of(player);
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             Milestone proven = proves(inventory.getItem(slot));
             if (proven != null && (best == null || proven.level() > best.level())) {

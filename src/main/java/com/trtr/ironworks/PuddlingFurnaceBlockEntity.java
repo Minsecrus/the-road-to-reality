@@ -147,7 +147,7 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
 
     @Override
     public boolean accepts(ItemStack stack) {
-        return IronworksModule.isPig(stack) || stack.is(IronworksModule.RABBLE.get());
+        return IronworksModule.isPig(stack) || stack.is(IronworksModule.RABBLE.get()) || stack.is(IronworksModule.SAMPLING_SPOON.get());
     }
 
     @Override
@@ -155,6 +155,11 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
         if (stack.is(IronworksModule.RABBLE.get())) {
             if (!stir()) return false;
             stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
+            return true;
+        }
+        if (stack.is(IronworksModule.SAMPLING_SPOON.get())) {
+            bath = Samples.scoop(player, this, bath, Steelmaking.puddled(bath, progress()).metal(), furnace.temperature() >= Steelmaking.PUDDLE_MIN_K);
+            setChanged();
             return true;
         }
         if (charge(IronworksModule.freeCarbon(com.trtr.component.Compositions.of(stack)))) {
@@ -176,9 +181,16 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
         if (!structureValid()) {
             return structureStatus();
         }
-        return Component.translatable("message.trtr.puddling.status", fireColorText(), (int) furnace.temperature(), fuelCount(),
-                String.format(Locale.ROOT, "%.0f", ingots()), (int) Math.round(progress() * 100),
-                String.format(Locale.ROOT, "%.2f", bath.isEmpty() ? 0 : IronProperties.carbonPercent(Steelmaking.puddled(bath, progress()).metal())));
+        return Component.translatable("message.trtr.puddling.status", fireColorText(), fuelCount(),
+                String.format(Locale.ROOT, "%.0f", ingots()), Component.translatable("sense.trtr.puddle." + look()));
+    }
+
+    /** 搅炼工看的就是这几样：碳烧得旺时液面冒蓝火苗，碳少了铁的熔点升上去，池子发稠，最后收成一团。 */
+    private String look() {
+        if (bath.isEmpty()) return "empty";
+        if (progress() >= 1) return "balled";
+        if (furnace.temperature() < Steelmaking.PUDDLE_MIN_K) return "pasty";
+        return stirred <= 0 ? "waiting" : progress() < 0.3 ? "fluid" : progress() < 0.75 ? "candles" : "thick";
     }
 
     @Override

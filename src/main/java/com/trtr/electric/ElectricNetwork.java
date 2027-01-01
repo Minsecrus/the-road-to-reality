@@ -12,7 +12,6 @@ import com.trtr.network.EnergyBuffer;
 import com.trtr.network.NetworkGraph;
 import com.trtr.network.NetworkType;
 import com.trtr.process.Conductors;
-import com.trtr.process.ElectricSources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -20,14 +19,21 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * 电网（docs/018 电）：相邻的电气方块连成一个网络，每秒按 network.ElectricSettlement 结算一次。
- * 结算之外这里还管三件要看整个网络才能定的事：告诉发电机电网要多少电、过载时烧熔断器还是烧线、电报传信号。
+ * 结算之外这里还管三件要看整个网络才能定的事：告诉发电机各自要发多少电、过载时烧熔断器还是烧线、电报传信号。
  */
 public final class ElectricNetwork {
     public static final NetworkType<ElectricNode, ElectricLink> TYPE = NetworkType.register("electric", ElectricNetwork::settle);
 
-    /** 发电机：结算后被告知电网希望它发多少电（需求 + 线损 + 蓄电池充电）。 */
+    /** 调得动出力的电源：结算后被告知下一秒该由它送多少电。全网要的（需求 + 线损 + 蓄电池充电）按各自拿得出多少分担。 */
     public interface GridAware {
         void gridWants(double watts);
+
+        /** 开口要的话最多拿得出多少，W。带着重负荷的轴、烧不旺的锅炉后面那台报得小，就少分一些。 */
+        double capacityWatts();
+
+        /** 它当用电器的那张网还余得出多少，W（连它此刻取的在内）。变压器的一次侧要知道，才报得出对面的 {@link #capacityWatts}。 */
+        default void gridSpares(double watts) {
+        }
 
         /** 此刻是不是在往这张网送电；变压器的一次侧在取电，不算。 */
         default boolean generating() {
@@ -138,29 +144,27 @@ public final class ElectricNetwork {
         epoch++;
         dynamoFed = false;
         List<GridAware> generators = new ArrayList<>();
+        List<GridAware> passing = new ArrayList<>();
         double chargeWanted = 0;
+        double unasked = 0;
         for (BlockPos key : keys) {
             ElectricNode node = graph.node(key);
             if (node instanceof ElectricNode.Generator generator && generator.shaftWatts() > 0) dynamoFed = true;
-            if (node instanceof GridAware aware && aware.generating()) {
-                generators.add(aware);
-                dynamoFed |= aware.fromMachine();
+            if (node instanceof GridAware aware) {
+                (aware.generating() ? generators : passing).add(aware);
+                if (aware.generating()) dynamoFed |= aware.fromMachine();
+            } else {
+                unasked += node.generationWatts();
             }
             EnergyBuffer battery = node.battery();
             if (battery != null) {
-                chargeWanted += Math.min(ElectricSources.LEAD_ACID_CHARGE_WATTS,
-                        (battery.capacityJoules() - battery.storedJoules()) / ElectricSettlement.BATTERY_EFFICIENCY);
+                chargeWanted += ElectricSettlement.chargeRoom(battery);
             }
         }
         ElectricSettlement.Result result = ElectricSettlement.settle(graph, component, keys);
         lastResult = result;
         dynamoFed = false;
-        // What the generators should aim for next second.
-        if (!generators.isEmpty()) {
-            double lossAtFull = result.ratio() > 0 ? result.lineLoss() / (result.ratio() * result.ratio()) : result.demand() * 0.1;
-            double wanted = (result.demand() + lossAtFull) * 1.05 + chargeWanted;
-            for (GridAware generator : generators) generator.gridWants(wanted / generators.size());
-        }
+        if (!generators.isEmpty() || !passing.isEmpty()) share(result, generators, passing, chargeWanted, unasked);
         boolean clash = result.fault() | Synchronism.check(level, graph, keys);
         // Overload: a fuse acts before any wire burns. Two supplies that do not go together blow every fuse between them.
         List<Protective> fuses = new ArrayList<>();
@@ -179,6 +183,26 @@ public final class ElectricNetwork {
             default -> { }
         }
         relay(telegraphs);
+    }
+
+    /**
+     * 下一秒各台该送多少：全网要的减去太阳电池板、原电池自己会给的，剩下的按各台拿得出多少分。弱的分得少，也就不会先到顶；
+     * 加起来还不够时，每台都按自己的全部去拿。
+     */
+    private static void share(ElectricSettlement.Result result, List<GridAware> generators, List<GridAware> passing, double chargeWanted, double unasked) {
+        double lossAtFull = result.ratio() > 0 ? result.lineLoss() / (result.ratio() * result.ratio()) : result.demand() * 0.1;
+        double wanted = Math.max(0, result.demand() + lossAtFull + chargeWanted - unasked);
+        double capacity = 0;
+        // A single source takes it all; only a net of several, or one that feeds another net, needs to know what each can do.
+        double[] each = new double[generators.size()];
+        if (generators.size() > 1 || !passing.isEmpty()) {
+            for (int k = 0; k < each.length; k++) capacity += each[k] = Math.max(0, generators.get(k).capacityWatts());
+        }
+        for (int k = 0; k < each.length; k++) {
+            generators.get(k).gridWants(capacity <= 0 ? wanted / each.length : wanted * each[k] / capacity);
+        }
+        double spare = Math.max(0, capacity + unasked - result.demand() - lossAtFull);
+        for (GridAware coil : passing) coil.gridSpares(spare);
     }
 
     private static void relay(List<Telegraph> telegraphs) {

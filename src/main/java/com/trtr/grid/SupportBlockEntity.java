@@ -272,12 +272,12 @@ public class SupportBlockEntity extends BlockEntity implements ElectricEndpoint,
         if (support == null) return Component.empty();
         MutableComponent text = Component.empty().append(support.layers() == 0 ? say("no_insulators") : say("holds", support.layers(), number(PowerLines.holds(support.layers(), true))));
         double volts = support.volts();
-        text.append(" · ").append(volts > 0 ? say("carries", number(volts), number(support.amperes())) : say("dead"));
+        text.append(" · ").append(volts > 0 ? say("carries", number(volts)) : say("dead"));
         for (LineSpan span : support.spans()) {
             text.append(" · ").append(say("one_span", number(span.length), Component.translatable("conductor.trtr." + span.conductor.name().toLowerCase(Locale.ROOT)),
                     number(span.resistanceOhm())));
             if (!span.isUp()) text.append(say("down." + span.down().name().toLowerCase(Locale.ROOT)));
-            else if (span.shownHeat > 1) text.append(say("hot", number(span.amperes())));
+            else if (span.shownHeat > 1) text.append(say("hot"));
             else if (span.iceMm >= 1) text.append(say("ice", number(span.iceMm), limit(span)));
         }
         if (volts > 0 && volts > PowerLines.CORONA * PowerLines.holds(support.layers(), true)) text.append(" · ").append(say("corona"));

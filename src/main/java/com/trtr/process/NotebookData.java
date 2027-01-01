@@ -18,7 +18,8 @@ import java.util.TreeMap;
  */
 public final class NotebookData {
     public static final int MAX_CHARGES = 20;
-    public static final int MAX_READINGS = 20;
+    /** 一本写得密的本子大约记得下这么多条；再多就从最早的撕起。 */
+    public static final int MAX_READINGS = 500;
     public static final int MAX_SITES = 256;
     /** 同一种矿点在这个距离内只记一次。 */
     public static final int SITE_MERGE_DISTANCE = 16;
@@ -44,10 +45,44 @@ public final class NotebookData {
         }
     }
 
-    /** 一次仪器读数：仪器 id、语言键、参数。 */
-    public record Reading(String instrument, String key, List<String> args) {
+    /**
+     * 什么时候、在哪里、对着什么：读数、取样、化验单都要写明这三样，不然两条读数没法比。
+     *
+     * @param clock   世界的钟，刻；没记是 −1
+     * @param subject 量的是什么（语言键）；没有写空
+     * @param heat    那座炉子的第几炉；不是炉子为 0
+     */
+    public record Stamp(long clock, String dimension, int x, int y, int z, String subject, int heat) {
+        public static final Stamp NONE = new Stamp(-1, "", 0, 0, 0, "", 0);
+
+        public boolean known() {
+            return clock >= 0;
+        }
+
+        boolean samePlace(Stamp other) {
+            return x == other.x && y == other.y && z == other.z && dimension.equals(other.dimension) && subject.equals(other.subject);
+        }
+
+        /** 第几天，从 1 数。 */
+        public long day() {
+            return clock / 24000 + 1;
+        }
+
+        /** 几点几分：太阳钟，0 刻是清晨六点。 */
+        public String hour() {
+            long minutes = (clock % 24000) * 60 / 1000 + 6 * 60;
+            return String.format(java.util.Locale.ROOT, "%d:%02d", minutes / 60 % 24, minutes % 60);
+        }
+    }
+
+    /** 一次仪器读数：仪器 id、语言键、参数，和在什么时候、什么地方量的。 */
+    public record Reading(String instrument, String key, List<String> args, Stamp stamp) {
         public Reading {
             args = List.copyOf(args);
+        }
+
+        public Reading(String instrument, String key, List<String> args) {
+            this(instrument, key, args, Stamp.NONE);
         }
     }
 
@@ -151,7 +186,11 @@ public final class NotebookData {
         return true;
     }
 
+    /** 同一只表前站着看，数没变就不再抄一遍；隔了一分钟再看的照记：没变也是一条读数。 */
     public void addReading(Reading reading) {
+        Reading last = readings.peekFirst();
+        if (last != null && last.instrument().equals(reading.instrument()) && last.key().equals(reading.key()) && last.args().equals(reading.args())
+                && last.stamp().samePlace(reading.stamp()) && Math.abs(reading.stamp().clock() - last.stamp().clock()) < 1200) return;
         readings.addFirst(reading);
         while (readings.size() > MAX_READINGS) {
             readings.removeLast();

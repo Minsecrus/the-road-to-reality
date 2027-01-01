@@ -45,7 +45,7 @@ Serene Seasons、Curios、Xaero's Minimap / World Map、JourneyMap、KubeJS 怎�
 
 ## 三、防护栏位与 Curios
 
-`ProtectiveSlots.worn(player)` 给出玩家穿着的全部物品；`ProtectiveSlots.wearing(player, 标签)` 判断是否穿着某类防护。默认只有四个盔甲栏；装了 Curios 后加上全部饰品栏。
+`ProtectiveSlots.worn(player)` 给出玩家穿着的全部物品；`ProtectiveSlots.wearing(player, 标签)` 判断是否穿着某类防护。默认只有四个盔甲栏；装了 Curios 后加上全部饰品栏。背包有自己的背部栏，不进饰品栏（[理由](053-inventory.md#按-e-就能用)），两种情形下都由 `worn` 给出一次。
 
 这里只用物品标签认定，不依赖任何物品类：
 

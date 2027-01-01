@@ -85,19 +85,21 @@ public record ChargeLook(Kind kind, int level, int metal, List<Grain> grains) {
         return (int) Math.round(LEVELS * Math.max(0, Math.min(1, share)));
     }
 
-    /** cells 格里各种料各占几格：按体积分；金属和余炭再少也画得出来，零星的杂质（{@link #SEEN_SHARE} 以下）不保证。 */
-    private static List<Grain> grains(Crucible crucible, double beads, int metalTint, int cells, Shape mineral) {
-        if (cells <= 0) return List.of();
-        List<Grain> kinds = new ArrayList<>();
-        List<Double> volumes = new ArrayList<>();
-        if (beads >= TRACE_MOL) {
-            kinds.add(new Grain(Shape.BEAD, metalTint));
-            volumes.add(volume(crucible.metal()) * beads / crucible.metal().totalMoles());
-        }
-        if (crucible.carbon() >= TRACE_MOL) {
-            kinds.add(new Grain(Shape.COAL, 0xffffff));
-            volumes.add(coal(crucible));
-        }
+    /** 锅里没化开的一样料：看上去是什么、什么颜色，占多少体积（cm³）。gangue 是白的脉石（染了色、熏黑了也算）。 */
+    public record Part(Shape shape, int tint, double volume, boolean gangue) {}
+
+    /** 坩埚里除了连成整块的金属，还看得见哪几样料。世界里的方块按格子画它，界面里按块数画它，认料和配色只有这一份。 */
+    public static List<Part> parts(Crucible crucible, double temperatureK) {
+        Mixture metal = crucible.metal();
+        int tint = metal.totalMoles() < TRACE_MOL ? 0 : coarse(ProductForm.tintOfMetal(metal));
+        double beads = tint == 0 || crucible.molten(temperatureK) ? 0 : metal.totalMoles() - crucible.onceMolten();
+        return parts(crucible, beads, tint, Shape.STONE);
+    }
+
+    private static List<Part> parts(Crucible crucible, double beads, int metalTint, Shape mineral) {
+        List<Part> parts = new ArrayList<>();
+        if (beads >= TRACE_MOL) parts.add(new Part(Shape.BEAD, metalTint, volume(crucible.metal()) * beads / crucible.metal().totalMoles(), false));
+        if (crucible.carbon() >= TRACE_MOL) parts.add(new Part(Shape.COAL, 0xffffff, coal(crucible), false));
         Mixture slag = crucible.slag();
         Substance stain = stain(slag);
         double coat = stain == null ? 0 : Math.min(1, 2 * volume(stain, slag.amountOf(stain)) / Math.max(1e-9, volume(slag.filter(substance -> pale(substance.colorTint())))));
@@ -110,10 +112,18 @@ public record ChargeLook(Kind kind, int level, int metal, List<Grain> grains) {
                 if (stain != null) own = ProductForm.blend(own, stain.colorTint(), coat * (sooty ? 0.75 : 0.55));
                 if (sooty) own = ProductForm.blend(own, SOOT, 0.45);
             }
-            kinds.add(new Grain(mineral, coarse(own)));
-            volumes.add(volume(substance, mol));
+            parts.add(new Part(mineral, coarse(own), volume(substance, mol), pale(substance.colorTint())));
         });
-        if (kinds.isEmpty()) return List.of(); // 锅底一点沾着的，每样都少得看不见
+        return parts;
+    }
+
+    /** cells 格里各种料各占几格：按体积分；金属和余炭再少也画得出来，零星的杂质（{@link #SEEN_SHARE} 以下）不保证。 */
+    private static List<Grain> grains(Crucible crucible, double beads, int metalTint, int cells, Shape mineral) {
+        if (cells <= 0) return List.of();
+        List<Part> parts = parts(crucible, beads, metalTint, mineral);
+        if (parts.isEmpty()) return List.of(); // 锅底一点沾着的，每样都少得看不见
+        List<Grain> kinds = parts.stream().map(part -> new Grain(part.shape(), part.tint())).toList();
+        List<Double> volumes = parts.stream().map(Part::volume).toList();
         int[] share = new int[kinds.size()];
         double total = volumes.stream().mapToDouble(Double::doubleValue).sum();
         int left = cells;

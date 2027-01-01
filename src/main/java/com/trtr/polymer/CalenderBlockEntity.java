@@ -3,6 +3,7 @@ package com.trtr.polymer;
 import java.util.Locale;
 
 import com.trtr.fluid.ItemPort;
+import com.trtr.haulage.Carried;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.PolymerRules;
 import net.minecraft.core.BlockPos;
@@ -127,7 +128,7 @@ public class CalenderBlockEntity extends MechanicalBlockEntity implements ItemPo
     @Override
     public void useEmpty(Player player) {
         if (!out.isEmpty()) {
-            player.getInventory().placeItemBackInInventory(extractItem(64, false));
+            Carried.give(player, extractItem(64, false));
             return;
         }
         player.displayClientMessage(status(), true);

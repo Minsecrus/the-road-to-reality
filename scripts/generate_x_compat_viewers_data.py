@@ -333,7 +333,6 @@ for key, zh, en in [
 T.update({
     'config.jade.plugin_trtr.device_status': ('炉窑与机械的状态', 'Furnace and machine status'),
     'config.jade.plugin_trtr.block_state': ('晾皮架与炭堆', 'Drying rack and charcoal heap'),
-    'jade.trtr.temperature': ('温度 %s', 'Temperature %s'),
     'jade.trtr.blast': ('鼓风中', 'Blast on'),
     'jade.trtr.blast_hard': ('猛吹中', 'Blowing hard'),
     'jade.trtr.fire_fuel': ('%s · 燃料 %s', '%s · fuel %s'),

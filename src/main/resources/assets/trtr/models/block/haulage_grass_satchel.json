@@ -1,0 +1,623 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/grass_weave",
+    "grass_weave": "trtr:block/grass_weave",
+    "mech_rope_coil": "trtr:block/mech_rope_coil"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2,
+        6
+      ],
+      "to": [
+        13,
+        11,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            5,
+            13,
+            14
+          ],
+          "texture": "#grass_weave"
+        },
+        "south": {
+          "uv": [
+            3,
+            5,
+            13,
+            14
+          ],
+          "texture": "#grass_weave"
+        },
+        "east": {
+          "uv": [
+            6,
+            5,
+            10,
+            14
+          ],
+          "texture": "#grass_weave"
+        },
+        "west": {
+          "uv": [
+            6,
+            5,
+            10,
+            14
+          ],
+          "texture": "#grass_weave"
+        },
+        "up": {
+          "uv": [
+            3,
+            6,
+            13,
+            10
+          ],
+          "texture": "#grass_weave"
+        },
+        "down": {
+          "uv": [
+            3,
+            6,
+            13,
+            10
+          ],
+          "texture": "#grass_weave"
+        }
+      }
+    },
+    {
+      "from": [
+        2.6,
+        3,
+        6.6
+      ],
+      "to": [
+        3,
+        9,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            7,
+            13.4,
+            13
+          ],
+          "texture": "#grass_weave"
+        },
+        "south": {
+          "uv": [
+            2.6,
+            7,
+            3,
+            13
+          ],
+          "texture": "#grass_weave"
+        },
+        "east": {
+          "uv": [
+            6.6,
+            7,
+            9.4,
+            13
+          ],
+          "texture": "#grass_weave"
+        },
+        "west": {
+          "uv": [
+            6.6,
+            7,
+            9.4,
+            13
+          ],
+          "texture": "#grass_weave"
+        },
+        "up": {
+          "uv": [
+            2.6,
+            6.6,
+            3,
+            9.4
+          ],
+          "texture": "#grass_weave"
+        },
+        "down": {
+          "uv": [
+            2.6,
+            6.6,
+            3,
+            9.4
+          ],
+          "texture": "#grass_weave"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        3,
+        6.6
+      ],
+      "to": [
+        13.4,
+        9,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.6,
+            7,
+            3,
+            13
+          ],
+          "texture": "#grass_weave"
+        },
+        "south": {
+          "uv": [
+            13,
+            7,
+            13.4,
+            13
+          ],
+          "texture": "#grass_weave"
+        },
+        "east": {
+          "uv": [
+            6.6,
+            7,
+            9.4,
+            13
+          ],
+          "texture": "#grass_weave"
+        },
+        "west": {
+          "uv": [
+            6.6,
+            7,
+            9.4,
+            13
+          ],
+          "texture": "#grass_weave"
+        },
+        "up": {
+          "uv": [
+            13,
+            6.6,
+            13.4,
+            9.4
+          ],
+          "texture": "#grass_weave"
+        },
+        "down": {
+          "uv": [
+            13,
+            6.6,
+            13.4,
+            9.4
+          ],
+          "texture": "#grass_weave"
+        }
+      }
+    },
+    {
+      "from": [
+        2.7,
+        11,
+        5.4
+      ],
+      "to": [
+        13.3,
+        11.8,
+        10.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.7,
+            4.2,
+            13.3,
+            5
+          ],
+          "texture": "#grass_weave"
+        },
+        "south": {
+          "uv": [
+            2.7,
+            4.2,
+            13.3,
+            5
+          ],
+          "texture": "#grass_weave"
+        },
+        "east": {
+          "uv": [
+            5.8,
+            4.2,
+            10.6,
+            5
+          ],
+          "texture": "#grass_weave"
+        },
+        "west": {
+          "uv": [
+            5.4,
+            4.2,
+            10.2,
+            5
+          ],
+          "texture": "#grass_weave"
+        },
+        "up": {
+          "uv": [
+            2.7,
+            5.4,
+            13.3,
+            10.2
+          ],
+          "texture": "#grass_weave"
+        },
+        "down": {
+          "uv": [
+            2.7,
+            5.8,
+            13.3,
+            10.6
+          ],
+          "texture": "#grass_weave"
+        }
+      }
+    },
+    {
+      "from": [
+        2.7,
+        5.5,
+        5.2
+      ],
+      "to": [
+        13.3,
+        11,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.7,
+            5,
+            13.3,
+            10.5
+          ],
+          "texture": "#grass_weave"
+        },
+        "south": {
+          "uv": [
+            2.7,
+            5,
+            13.3,
+            10.5
+          ],
+          "texture": "#grass_weave"
+        },
+        "east": {
+          "uv": [
+            10,
+            5,
+            10.8,
+            10.5
+          ],
+          "texture": "#grass_weave"
+        },
+        "west": {
+          "uv": [
+            5.2,
+            5,
+            6,
+            10.5
+          ],
+          "texture": "#grass_weave"
+        },
+        "up": {
+          "uv": [
+            2.7,
+            5.2,
+            13.3,
+            6
+          ],
+          "texture": "#grass_weave"
+        },
+        "down": {
+          "uv": [
+            2.7,
+            10,
+            13.3,
+            10.8
+          ],
+          "texture": "#grass_weave"
+        }
+      }
+    },
+    {
+      "from": [
+        7.3,
+        4.6,
+        4.9
+      ],
+      "to": [
+        8.7,
+        7,
+        5.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.3,
+            9,
+            8.7,
+            11.4
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "south": {
+          "uv": [
+            7.3,
+            9,
+            8.7,
+            11.4
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "east": {
+          "uv": [
+            10.4,
+            9,
+            11.1,
+            11.4
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "west": {
+          "uv": [
+            4.9,
+            9,
+            5.6,
+            11.4
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "up": {
+          "uv": [
+            7.3,
+            4.9,
+            8.7,
+            5.6
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "down": {
+          "uv": [
+            7.3,
+            10.4,
+            8.7,
+            11.1
+          ],
+          "texture": "#mech_rope_coil"
+        }
+      }
+    },
+    {
+      "from": [
+        3.2,
+        11.8,
+        7.6
+      ],
+      "to": [
+        4.2,
+        14.4,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.8,
+            1.6,
+            12.8,
+            4.2
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "south": {
+          "uv": [
+            3.2,
+            1.6,
+            4.2,
+            4.2
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "east": {
+          "uv": [
+            7.4,
+            1.6,
+            8.4,
+            4.2
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "west": {
+          "uv": [
+            7.6,
+            1.6,
+            8.6,
+            4.2
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "up": {
+          "uv": [
+            3.2,
+            7.6,
+            4.2,
+            8.6
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "down": {
+          "uv": [
+            3.2,
+            7.4,
+            4.2,
+            8.4
+          ],
+          "texture": "#mech_rope_coil"
+        }
+      }
+    },
+    {
+      "from": [
+        11.8,
+        11.8,
+        7.6
+      ],
+      "to": [
+        12.8,
+        14.4,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.2,
+            1.6,
+            4.2,
+            4.2
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "south": {
+          "uv": [
+            11.8,
+            1.6,
+            12.8,
+            4.2
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "east": {
+          "uv": [
+            7.4,
+            1.6,
+            8.4,
+            4.2
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "west": {
+          "uv": [
+            7.6,
+            1.6,
+            8.6,
+            4.2
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "up": {
+          "uv": [
+            11.8,
+            7.6,
+            12.8,
+            8.6
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "down": {
+          "uv": [
+            11.8,
+            7.4,
+            12.8,
+            8.4
+          ],
+          "texture": "#mech_rope_coil"
+        }
+      }
+    },
+    {
+      "from": [
+        3.2,
+        14.4,
+        7.6
+      ],
+      "to": [
+        12.8,
+        15.4,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.2,
+            0.6,
+            12.8,
+            1.6
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "south": {
+          "uv": [
+            3.2,
+            0.6,
+            12.8,
+            1.6
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "east": {
+          "uv": [
+            7.4,
+            0.6,
+            8.4,
+            1.6
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "west": {
+          "uv": [
+            7.6,
+            0.6,
+            8.6,
+            1.6
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "up": {
+          "uv": [
+            3.2,
+            7.6,
+            12.8,
+            8.6
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "down": {
+          "uv": [
+            3.2,
+            7.4,
+            12.8,
+            8.4
+          ],
+          "texture": "#mech_rope_coil"
+        }
+      }
+    }
+  ]
+}

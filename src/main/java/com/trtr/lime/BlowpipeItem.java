@@ -2,6 +2,7 @@ package com.trtr.lime;
 
 import com.trtr.chem.Mixture;
 import com.trtr.component.Composition;
+import com.trtr.haulage.Carried;
 import com.trtr.process.GlassRules;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -84,9 +85,7 @@ public class BlowpipeItem extends Item {
         GlassRules.Wall wall = GlassRules.wall(getUseDuration(pipe, entity) - timeLeft);
         ItemStack made = Glassware.blown(shape(pipe), gather.toMixture(), wall);
         pipe.remove(LimeModule.GATHER.get());
-        if (!player.getInventory().add(made)) {
-            player.drop(made, false);
-        }
+        Carried.give(player, made);
         level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.7F, 0.7F);
         player.displayClientMessage(Component.translatable("message.trtr.blown",
                 Component.translatable("glass.trtr.wall." + wall.key())), true);

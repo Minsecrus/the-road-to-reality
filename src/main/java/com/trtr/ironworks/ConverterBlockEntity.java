@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 酸性转炉是硅砖衬，碱性转炉是白云石衬，要先加石灰；看火焰（空手右键）判断终点，停风后空手出钢。
  * 吹完加镜铁回碳脱氧。出的钢是带成分的铁条，渣是炉渣，碱性炉的磷渣是托马斯磷肥。
  */
-public class ConverterBlockEntity extends BlockEntity implements HotMetalReceiver, Device {
+public class ConverterBlockEntity extends BlockEntity implements HotMetalReceiver, Device, com.trtr.measure.Heated {
     public static final double CAPACITY_FE_MOL = Steelmaking.CONVERTER_INGOTS * Steelmaking.INGOT_FE_MOL;
     private static final int BLAST_HOLD_TICKS = 30;
 
@@ -56,6 +56,9 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     public Cell.Lining lining() {
         return getBlockState().is(IronworksModule.BASIC_CONVERTER.get()) ? Cell.Lining.BASIC : Cell.Lining.ACIDIC;
     }
+
+    /** 离凝固点不到这么多度，铁水面上就开始结皮：再加冷料就要凝死了。 */
+    private static final double SKIN_K = 60;
 
     public Mixture bath() {
         return bath;
@@ -320,7 +323,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
 
     @Override
     public boolean wants(ItemStack held) {
-        return held.is(IronworksModule.SPIEGELEISEN.get()) || limeMol(held) > 0
+        return held.is(IronworksModule.SAMPLING_SPOON.get()) || held.is(IronworksModule.SPIEGELEISEN.get()) || limeMol(held) > 0
                 || held.is(IronworksModule.PIG_IRON_ITEM.get()) || IronworksModule.isCoke(held);
     }
 
@@ -328,6 +331,12 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     public void use(Player player, InteractionHand hand, ItemStack held) {
         if (frozen) {
             player.displayClientMessage(status(), true);
+            return;
+        }
+        if (held.is(IronworksModule.SAMPLING_SPOON.get())) {
+            if (!blowing()) bath = Samples.scoop(player, this, bath, hasCharge());
+            else player.displayClientMessage(Component.translatable("message.trtr.sample.blowing"), true);
+            setChanged();
             return;
         }
         if (held.is(IronworksModule.PIG_IRON_ITEM.get())) {
@@ -384,8 +393,9 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
                     String.format(Locale.ROOT, "%.0f", Steelmaking.ironMol(bath) / Steelmaking.INGOT_FE_MOL),
                     String.format(Locale.ROOT, "%.0f", coldIronMol() / Steelmaking.INGOT_FE_MOL),
                     String.format(Locale.ROOT, "%.0f", cokeCarbonMol() / com.trtr.process.Coking.COKE_CARBON_MOL),
-                    hasCharge() ? String.format(Locale.ROOT, "%.0f", temperature()) : "-",
-                    hasCharge() ? String.format(Locale.ROOT, "%.0f", ColdCharge.freezingK(bath)) : "-",
+                    !hasCharge() ? "-" : com.trtr.knowledge.Senses.heat(this, temperature()),
+                    !hasCharge() ? "-" : Component.translatable("message.trtr.converter.bath."
+                            + (temperature() < ColdCharge.freezingK(bath) + SKIN_K ? "skinning" : "fluid")),
                     (int) Math.round(liningLeft() * 100));
         }
         if (!hasCharge()) {
@@ -438,5 +448,11 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         coke = MixtureNbt.read(tag.getCompound("coke")).atTemperature(Heat.AMBIENT_K);
         chillK = tag.getDouble("chill");
         frozen = tag.getBoolean("frozen");
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return temperature();
     }
 }

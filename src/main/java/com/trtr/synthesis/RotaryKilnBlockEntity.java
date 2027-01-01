@@ -8,6 +8,7 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
+import com.trtr.haulage.Carried;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.Bayer;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 回转窑（docs/014 拜耳法最后一步；docs/018：驱动 1 kW）。机械负载，自带燃烧器：投木炭或焦炭当燃料，
  * 投氢氧化铝当料。转着才烧得起来，烧到 1300 K 起每秒 1 mol 氢氧化铝成氧化铝；空手取出氧化铝。
  */
-public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.trtr.fluid.ItemPort.Device {
+public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated {
     public static final double CAPACITY_MOL = 400;
     public static final double MAX_FUEL_KJ = 64 * Bayer.FUEL_PIECE_KJ;
     /** 每 mol 碳的热值：一块木炭 10 mol、3.9 MJ。 */
@@ -155,12 +156,10 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.
         if (player.getMainHandItem().isEmpty() && !product.isEmpty()) {
             ItemStack stack = FluidItems.crystals(product);
             product = Mixture.empty(Heat.AMBIENT_K);
-            if (!player.getInventory().add(stack)) {
-                player.drop(stack, false);
-            }
+            Carried.give(player, stack);
             setChanged();
         }
-        player.displayClientMessage(Component.translatable("message.trtr.rotary_kiln", Math.round(temperature),
+        player.displayClientMessage(Component.translatable("message.trtr.rotary_kiln", com.trtr.knowledge.Senses.heat(this, temperature),
                 Math.round(fuelKJ / 1000), String.format(java.util.Locale.ROOT, "%.1f", charge.amountOf(SynthesisSubstances.GIBBSITE)),
                 String.format(java.util.Locale.ROOT, "%.1f", product.amountOf(SynthesisSubstances.ALUMINA))), true);
     }
@@ -199,5 +198,11 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.
     @Override
     protected boolean showsRunning(double ratio) {
         return shownBurning;
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return temperature;
     }
 }

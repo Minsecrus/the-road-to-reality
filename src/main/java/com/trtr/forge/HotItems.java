@@ -2,11 +2,13 @@ package com.trtr.forge;
 
 import com.trtr.TRTR;
 import com.trtr.component.Compositions;
+import com.trtr.haulage.Carried;
 import com.trtr.life.Protection;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -65,13 +67,15 @@ public final class HotItems {
         Player player = event.getEntity();
         if (player.level().isClientSide() || player.tickCount % SECOND != 0) return;
         Inventory inventory = player.getInventory();
+        Container carried = Carried.of(player); // 前面的格子就是物品栏，后面是背包里的
         boolean burnt = false;
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+            ItemStack stack = carried.getItem(slot);
             if (!stack.has(ForgeComponents.TEMPERATURE.get())) continue;
             if (!Workpieces.tooHotToTouch(Workpieces.temperature(stack, player.level().getGameTime()))) {
                 stack.remove(ForgeComponents.TEMPERATURE.get());
-                gather(inventory, slot);
+                if (slot < inventory.getContainerSize()) gather(inventory, slot);
+                else carried.setChanged();
             } else {
                 burnt |= scalds(player, stack);
             }

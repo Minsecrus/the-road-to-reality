@@ -1,6 +1,5 @@
 package com.trtr.knowledge;
 
-import java.util.OptionalDouble;
 import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
@@ -10,6 +9,7 @@ import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
 import com.trtr.chem.TRTRReactions;
 import com.trtr.crafting.KilnRecipes;
+import com.trtr.measure.Measures;
 import com.trtr.module.Module;
 import com.trtr.process.Crucible;
 import com.trtr.process.Instrument;
@@ -22,7 +22,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -64,6 +63,14 @@ public final class KnowledgeModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> INSTRUMENT_QUALITY =
             TRTRComponents.COMPONENTS.registerComponentType("instrument_quality",
                     builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    /** 仪器自己的零点偏差，单位同读数：第一次用时才定下来，量一次冰水、清水就对准了（{@link Standards}）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> INSTRUMENT_ZERO =
+            TRTRComponents.COMPONENTS.registerComponentType("instrument_zero",
+                    builder -> builder.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
+    /** 这叠料、这块试样是什么时候、从哪里取的。取样勺自己写，别的东西由料签系上；带着它就不和没有的叠在一起。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<NotebookData.Stamp>> SAMPLED =
+            TRTRComponents.COMPONENTS.registerComponentType("sampled",
+                    builder -> builder.persistent(com.trtr.measure.Stamps.CODEC).networkSynchronized(com.trtr.measure.Stamps.STREAM_CODEC));
     /** 仪器装配：天平、比重计、温度计、高温计；质量看用的料。 */
     public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, net.minecraft.world.item.crafting.RecipeSerializer<InstrumentRecipe>> INSTRUMENT_ASSEMBLY =
             com.trtr.TRTRRecipes.SERIALIZERS.register("instrument_assembly",
@@ -76,7 +83,7 @@ public final class KnowledgeModule {
     public static final DeferredItem<Item> ASSAY_REAGENT = TRTRItems.ITEMS.registerItem("assay_reagent", Item::new);
     public static final DeferredItem<Item> ASSAY_SLIP = TRTRItems.ITEMS.register("assay_slip",
             () -> new AssaySlipItem(new Item.Properties().stacksTo(1)));
-    /** 料签：写上产地、炉次和时间，系在一叠料上（{@link Label}）。 */
+    /** 料签：写上产地、炉次和时间，系在一叠料上（{@link #SAMPLED}）。 */
     public static final DeferredItem<Item> SAMPLE_TAG = TRTRItems.ITEMS.register("sample_tag", () -> new SampleTagItem(new Item.Properties()));
     public static final DeferredItem<Item> NOTEBOOK = TRTRItems.ITEMS.register("notebook",
             () -> new NotebookItem(new Item.Properties().stacksTo(1)));
@@ -91,10 +98,6 @@ public final class KnowledgeModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ASSAY =
             TRTRComponents.COMPONENTS.registerComponentType("assay",
                     builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
-    /** 系着的料签。有签的和没签的不叠在一起。 */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Label>> LABEL =
-            TRTRComponents.COMPONENTS.registerComponentType("label",
-                    builder -> builder.persistent(Label.CODEC).networkSynchronized(Label.STREAM_CODEC));
     /** 测温锥记下的最高窑温，K。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PEAK_TEMPERATURE =
             TRTRComponents.COMPONENTS.registerComponentType("peak_temperature",
@@ -134,28 +137,21 @@ public final class KnowledgeModule {
 
         Warnings.bootstrap();
         KilnRecipes.register(PyrometricConeItem.KILN_RULE);
-        StatusDecorators.registerFire(Descriptor::decorateFire);
-
-        // 烧热的岩面；没烧过的和空气一样，读出来就是气温。
-        Probes.registerTemperature((level, pos) -> {
-            double rock = com.trtr.rockbreak.RockBreak.temperatureAt(level, pos);
-            return rock == com.trtr.fluid.Atmosphere.ambientK(level, pos) ? OptionalDouble.empty() : OptionalDouble.of(rock);
+        // 不是设备、也量得出来的东西：河水、冰雪、烧热的岩面（没烧过的和空气一样，读出来就是气温）。
+        Measures.register((level, pos, quantity) -> {
+            boolean water = level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER);
+            return switch (quantity) {
+                case DENSITY -> water ? 1 : Double.NaN;
+                case ACIDITY -> water ? 7 : Double.NaN;
+                case TEMPERATURE -> {
+                    if (Standards.isIce(level.getBlockState(pos))) yield Standards.iceK(level, pos);
+                    if (water) yield com.trtr.fluid.Atmosphere.waterK(level, pos);
+                    double rock = com.trtr.rockbreak.RockBreak.temperatureAt(level, pos);
+                    yield rock == com.trtr.fluid.Atmosphere.ambientK(level, pos) ? Double.NaN : rock;
+                }
+                default -> Double.NaN;
+            };
         });
-        // 和调节器读的是同一个数：炉窑、盛着液的容器、冷藏柜。
-        Probes.registerTemperature((level, pos) -> {
-            double kelvin = com.trtr.control.Measure.TEMPERATURE.read(level, pos);
-            return Double.isNaN(kelvin) ? OptionalDouble.empty() : OptionalDouble.of(kelvin);
-        });
-        Probes.registerDensity((level, pos) -> level.getFluidState(pos).is(Fluids.WATER)
-                || level.getFluidState(pos).is(Fluids.FLOWING_WATER) ? OptionalDouble.of(1.0) : OptionalDouble.empty());
-        Probes.registerAcidity((level, pos) -> level.getFluidState(pos).is(Fluids.WATER)
-                || level.getFluidState(pos).is(Fluids.FLOWING_WATER) ? OptionalDouble.of(7.0) : OptionalDouble.empty());
-
-        // 容器里的溶液：比重计、石蕊、滴定管都读得到。
-        Probes.registerDensity((level, pos) -> level.getBlockEntity(pos) instanceof com.trtr.fluid.VesselBlockEntity vessel
-                && !vessel.solution().isEmpty() ? OptionalDouble.of(vessel.solution().density()) : OptionalDouble.empty());
-        Probes.registerAcidity((level, pos) -> level.getBlockEntity(pos) instanceof com.trtr.fluid.VesselBlockEntity vessel
-                && !vessel.solution().isEmpty() ? OptionalDouble.of(vessel.solution().pH()) : OptionalDouble.empty());
 
         Notebook.registerReactions(TRTRReactions.all());
         Notebook.registerReactions(com.trtr.chem.BronzeReactions.all());

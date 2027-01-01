@@ -14,6 +14,7 @@ import com.trtr.component.Compositions;
 import com.trtr.electric.ElectricModule;
 import com.trtr.fluid.FluidItems;
 import com.trtr.forge.Workpieces;
+import com.trtr.haulage.Carried;
 import com.trtr.knowledge.Milestones;
 import com.trtr.leadsilver.LeadSilverModule;
 import com.trtr.life.LifeModule;
@@ -22,7 +23,7 @@ import com.trtr.synthesis.SynthesisModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -66,7 +67,7 @@ public final class ProgressLinks {
 
     /** 看一遍背包：每件物品能证明的节点都点亮。测试直接调用。 */
     public static void scan(ServerPlayer player) {
-        Inventory inventory = player.getInventory();
+        Container inventory = Carried.of(player);
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (!stack.isEmpty()) {
@@ -145,7 +146,7 @@ public final class ProgressLinks {
 
     /** 背包里有没有淬硬的钢工具或钢工具头（含碳 ≥ 0.3%，淬过火）。 */
     public static boolean carriesHardenedSteel(ServerPlayer player) {
-        Inventory inventory = player.getInventory();
+        Container inventory = Carried.of(player);
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             if (isHardenedSteelTool(inventory.getItem(slot))) return true;
         }

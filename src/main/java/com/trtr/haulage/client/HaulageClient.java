@@ -14,25 +14,31 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** 运输一线的客户端：背篓的按键和背上的样子，车的渲染。 */
+/** 运输一线的客户端：背包的按键、界面和背上的样子，车的渲染。 */
 @EventBusSubscriber(modid = TRTR.MODID, value = Dist.CLIENT)
 public final class HaulageClient {
-    public static final KeyMapping OPEN_BASKET = new KeyMapping("key.trtr.back_basket", GLFW.GLFW_KEY_B, "key.categories.trtr");
+    public static final KeyMapping OPEN_PACK = new KeyMapping("key.trtr.back_basket", GLFW.GLFW_KEY_B, "key.categories.trtr");
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
-        event.register(OPEN_BASKET);
+        event.register(OPEN_PACK);
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        while (OPEN_BASKET.consumeClick()) {
-            if (minecraft.player != null && minecraft.screen == null) PacketDistributor.sendToServer(new HaulagePayloads.OpenBasket());
+        while (OPEN_PACK.consumeClick()) {
+            if (minecraft.player != null && minecraft.screen == null) PacketDistributor.sendToServer(new HaulagePayloads.OpenPack());
         }
+    }
+
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(HaulageModule.PACK_MENU.get(), PackScreen::new);
     }
 
     @SubscribeEvent
@@ -50,7 +56,7 @@ public final class HaulageClient {
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         for (PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
-                renderer.addLayer(new BackBasketLayer(renderer, event.getContext().getItemRenderer()));
+                renderer.addLayer(new PackLayer(renderer, event.getContext().getItemRenderer()));
             }
         }
     }

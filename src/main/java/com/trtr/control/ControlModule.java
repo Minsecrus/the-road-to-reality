@@ -49,22 +49,27 @@ public final class ControlModule {
         modBus.addListener(RegisterPayloadHandlersEvent.class, ControlPayloads::register);
     }
 
-    /** 一步写成一句话：按住的输出、走完的条件。measure 为 null 时读数不带单位（卡上的提示框）。 */
-    public static Component describe(Program.Step step, Measure measure) {
+    /** 一步写成一句话：按住的输出、走完的条件。channel 为 null 时读数不带单位（卡上的提示框）。 */
+    static Component describe(Program.Step step, Channel channel) {
         Component held = step.outputs() == 0 ? Component.translatable("message.trtr.control.outputs_none")
                 : Component.translatable("message.trtr.control.outputs", outputs(step));
         Component test = switch (step.test()) {
-            case WAIT -> Component.translatable("message.trtr.control.test.wait", step.value());
-            case ABOVE -> Component.translatable("message.trtr.control.test.above", reading(step.value(), measure));
-            case BELOW -> Component.translatable("message.trtr.control.test.below", reading(step.value(), measure));
-            case INPUT -> Component.translatable("message.trtr.control.test.input", step.value());
+            case WAIT -> Component.translatable("message.trtr.control.test.wait", plain(step.value()));
+            case ABOVE -> Component.translatable("message.trtr.control.test.above", reading(step.value(), channel));
+            case BELOW -> Component.translatable("message.trtr.control.test.below", reading(step.value(), channel));
+            case INPUT -> Component.translatable("message.trtr.control.test.input", plain(step.value()));
             case ALWAYS -> Component.translatable("message.trtr.control.test.always");
         };
         return Component.translatable("message.trtr.control.step", held, test, step.next() + 1);
     }
 
-    private static Component reading(int value, Measure measure) {
-        return measure == null ? Component.literal(String.valueOf(value)) : measure.show(value);
+    private static Component reading(double value, Channel channel) {
+        return channel == null ? Component.literal(plain(value)) : channel.show(value);
+    }
+
+    /** 整数不写小数点。 */
+    public static String plain(double value) {
+        return value == Math.rint(value) ? String.valueOf(Math.round(value)) : String.valueOf(Math.round(value * 1000) / 1000.0);
     }
 
     private static String outputs(Program.Step step) {

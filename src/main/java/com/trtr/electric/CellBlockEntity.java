@@ -57,7 +57,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 额定电流潜行空手右键调节，整组一起改。
  */
 public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode.CellGroup, com.trtr.fluid.LiquidPort.Gate,
-        com.trtr.fluid.ItemPort.Device {
+        com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated {
     public enum Kind {
         /** 一块是 20 只小槽串联（6 V），18 块吃满母线。 */
         COPPER_REFINING(Process.COPPER_REFINING, 20),
@@ -693,11 +693,15 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         if (!kind.molten() && vessel() == null) return Component.translatable("message.trtr.cell_no_vessel");
         SeriesCellGroup cells = groupCells();
         int ideal = (int) Math.floor(ElectricSettlement.BUS_VOLTS / blockVolts() + 1e-9);
-        var text = Component.translatable("message.trtr.cell_status", groupSize(), ideal, number(cells.stackVolts()),
-                number(cellAmperes), number(ratedAmperes()));
+        // 电流大不大看极板上冒泡、出料快不快；带着电流表的人读得到数。
+        double load = cellAmperes / Math.max(1e-9, ratedAmperes());
+        var text = Component.translatable("message.trtr.cell_status", groupSize(), ideal,
+                Component.translatable("sense.trtr.cell." + (load <= 0 ? "still" : load < 0.3 ? "slow" : load < 0.85 ? "steady" : "full")));
+        Component current = com.trtr.knowledge.Senses.current(this, cellAmperes, cells.stackVolts());
+        if (!current.getString().isEmpty()) text.append(" · ").append(current);
         if (cells.cells() > 0 && !cells.runs()) text.append(" · ").append(Component.translatable("message.trtr.cell_too_many"));
         if (!ready()) text.append(" · ").append(Component.translatable("message.trtr.cell_not_ready"));
-        if (kind.molten()) text.append(" · ").append(Component.translatable("message.trtr.cell_pot", number(temperature),
+        if (kind.molten()) text.append(" · ").append(Component.translatable("message.trtr.cell_pot", com.trtr.knowledge.Senses.heat(this, temperature),
                 number(bath.totalMoles())));
         if (!deposit.isEmpty()) text.append(" · ").append(Component.translatable("message.trtr.cell_deposit", number(deposit.totalMoles())));
         return text;
@@ -754,5 +758,11 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         plated = tag.getDouble("plated");
         rating = Math.max(0, Math.min(RATINGS.length - 1, tag.getInt("rating")));
         workpiece = tag.contains("workpiece") ? ItemStack.parseOptional(registries, tag.getCompound("workpiece")) : ItemStack.EMPTY;
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return kind().molten() ? temperature : Double.NaN;
     }
 }

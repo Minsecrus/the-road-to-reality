@@ -2,11 +2,13 @@ package com.trtr.electric;
 
 import java.util.List;
 
+import com.trtr.haulage.Carried;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -76,18 +78,19 @@ public class HandLampItem extends Item {
     }
 
     private static void swap(Player player, ItemStack lamp) {
+        Container carried = Carried.of(player);
         int best = -1;
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+            ItemStack stack = carried.getItem(slot);
             if (stack.is(ElectricModule.DRY_CELL.get())
-                    && (best < 0 || stack.getDamageValue() < player.getInventory().getItem(best).getDamageValue())) best = slot;
+                    && (best < 0 || stack.getDamageValue() < carried.getItem(best).getDamageValue())) best = slot;
         }
         if (best < 0) {
             player.displayClientMessage(Component.translatable("message.trtr.hand_lamp.no_cell"), true);
             return;
         }
         ItemStack old = lamp.getOrDefault(ElectricModule.LOADED.get(), false) ? cellOf(lamp) : ItemStack.EMPTY;
-        ItemStack fresh = player.getInventory().removeItem(best, 1);
+        ItemStack fresh = carried.removeItem(best, 1);
         lamp.setDamageValue(fresh.getDamageValue());
         lamp.set(ElectricModule.LOADED.get(), true);
         if (!old.isEmpty()) com.trtr.crafting.KnappingMenu.give(player, old);

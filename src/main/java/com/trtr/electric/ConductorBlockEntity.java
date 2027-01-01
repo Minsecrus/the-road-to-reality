@@ -241,31 +241,61 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
                     setChanged();
                 }
                 player.displayClientMessage(Component.translatable("message.trtr.current_relay",
-                        number(RELAY_STEPS[relayStep]), number(amperes())), true);
+                        number(RELAY_STEPS[relayStep])).append(" · ").append(Component.translatable(tripped ? "message.trtr.current_relay.over" : "message.trtr.current_relay.under")), true);
             }
             case CONTACTOR -> player.displayClientMessage(Component.translatable(
                     open ? "message.trtr.switch_open" : "message.trtr.switch_closed"), true);
             case FUSE -> player.displayClientMessage(open ? Component.translatable("message.trtr.fuse_blown")
-                    : Component.translatable("message.trtr.fuse_ok", number(amperes()), number(Conductors.FUSE_AMPERES)), true);
-            case AMMETER -> player.displayClientMessage(Component.translatable("message.trtr.ammeter", number(amperes())), true);
-            case VOLTMETER -> player.displayClientMessage(voltage(), true);
-            default -> player.displayClientMessage(Component.translatable("message.trtr.wire_status", number(relative),
-                    number(amperes()), number(ElectricSettlement.lineLoss(amperes(), resistanceOhm()))).append(" · ").append(status()), true);
+                    : Component.translatable("message.trtr.fuse_ok", number(Conductors.FUSE_AMPERES)).append(" · ").append(wire()), true);
+            case AMMETER -> {
+                String amperes = face(com.trtr.measure.Quantity.CURRENT, amperes(), amperes());
+                player.displayClientMessage(Component.translatable("message.trtr.ammeter", amperes), true);
+                note(player, "message.trtr.ammeter", amperes);
+            }
+            case VOLTMETER -> {
+                player.displayClientMessage(voltage(), true);
+                note(player, "message.trtr.voltmeter", face(com.trtr.measure.Quantity.VOLTAGE, volts(), lineVolts()));
+            }
+            default -> player.displayClientMessage(wire(), true);
         }
+    }
+
+    /** 看了表就记一笔。 */
+    private void note(Player player, String key, String reading) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+            com.trtr.knowledge.Notebook.reading(server, com.trtr.measure.Stamps.at(level, worldPosition), kind().name().toLowerCase(java.util.Locale.ROOT), key, reading);
+        }
+    }
+
+    /** 一段线：摸着凉还是烫，带着电表的人还读得到电流、电压。没电的时候才敢摸，烫不烫平常看漆色和热气。 */
+    private Component wire() {
+        double load = amperes() / switch (kind()) {
+            case BUSBAR -> Conductors.BUSBAR_AMPACITY;
+            default -> Conductors.WIRE_AMPACITY;
+        };
+        var text = Component.translatable("sense.trtr.wire." + (heat > 0 ? "smoking" : load < 0.3 ? "cool" : load < 0.8 ? "warm" : "hot"));
+        Component current = com.trtr.knowledge.Senses.current(this, amperes(), volts());
+        if (!current.getString().isEmpty()) text.append(" · ").append(current);
+        return text.append(" · ").append(status());
+    }
+
+    /** 表盘上的读数：配电盘上的表按量程分格，不是无限细。 */
+    private String face(com.trtr.measure.Quantity quantity, double truth, double rated) {
+        return com.trtr.knowledge.Senses.dial(this, quantity, truth, rated).getString().replaceAll(" .*", "");
     }
 
     /** 电压表：直流只有电压；交流还看得到频率和功率因数。 */
     private Component voltage() {
         ElectricSettlement.Result result = lastResult();
         if (result.fault()) return Component.translatable("message.trtr.supply_clash");
-        if (!result.supply().alternating()) return Component.translatable("message.trtr.voltmeter", number(volts()));
-        return Component.translatable("message.trtr.voltmeter_ac", number(volts()),
+        if (!result.supply().alternating()) return Component.translatable("message.trtr.voltmeter", face(com.trtr.measure.Quantity.VOLTAGE, volts(), lineVolts()));
+        return Component.translatable("message.trtr.voltmeter_ac", face(com.trtr.measure.Quantity.VOLTAGE, volts(), lineVolts()),
                 String.format(java.util.Locale.ROOT, "%.2f", result.supply().hertz()), number(result.powerFactor()));
     }
 
     /** 母线电压：供电不足时按比例下垂。 */
     public double volts() {
-        return energised() ? lineVolts() * (lastResult().demand() > 0 ? ratio() : 1) : 0;
+        return measuredVolts();
     }
 
     private double lineVolts() {

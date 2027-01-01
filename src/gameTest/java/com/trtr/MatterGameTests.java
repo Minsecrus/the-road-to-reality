@@ -20,9 +20,9 @@ import com.trtr.ironworks.IronworksModule;
 import com.trtr.knowledge.AssayBenchBlock;
 import com.trtr.knowledge.AssayReport;
 import com.trtr.knowledge.KnowledgeModule;
-import com.trtr.knowledge.Label;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.MachineTools;
+import com.trtr.process.NotebookData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -165,20 +165,20 @@ public final class MatterGameTests {
         player.setItemInHand(InteractionHand.OFF_HAND, lot);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false);
         player.getMainHandItem().onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
-        Label label = player.getOffhandItem().get(KnowledgeModule.LABEL.get());
-        helper.assertTrue(label != null && label.pos().equals(at) && label.heat() == 1 && label.source().equals(TRTRBlocks.CRUCIBLE_FURNACE.get().getDescriptionId()),
+        NotebookData.Stamp label = player.getOffhandItem().get(KnowledgeModule.SAMPLED.get());
+        helper.assertTrue(label != null && label.x() == at.getX() && label.y() == at.getY() && label.z() == at.getZ() && label.heat() == 1 && label.subject().equals(TRTRBlocks.CRUCIBLE_FURNACE.get().getDescriptionId()),
                 "The tag says which furnace and which heat: " + label);
         helper.assertTrue(!ItemStack.isSameItemSameComponents(player.getOffhandItem(), rest), "and the lot no longer mixes with the rest");
 
         player.getInventory().add(new ItemStack(KnowledgeModule.ASSAY_REAGENT.get()));
         BlockPos bench = new BlockPos(4, 2, 2);
         helper.setBlock(bench, KnowledgeModule.ASSAY_BENCH.get());
-        helper.assertTrue(AssayBenchBlock.assay(player, player.getOffhandItem(), helper.absolutePos(bench)) == AssayBenchBlock.Result.ASSAYED, "Assayed");
+        helper.assertTrue(AssayBenchBlock.assay(player, player.getOffhandItem()) == AssayBenchBlock.Result.ASSAYED, "Assayed");
         ItemStack slip = player.getInventory().items.stream().filter(stack -> stack.is(KnowledgeModule.ASSAY_SLIP.get())).findFirst().orElse(ItemStack.EMPTY);
         AssayReport report = slip.get(KnowledgeModule.ASSAY_REPORT.get());
-        helper.assertTrue(report != null && report.batch().filter(label::equals).isPresent() && report.assayed().isPresent(), "The slip points back at the lot: " + report);
+        helper.assertTrue(report != null && report.stamp().equals(label), "The slip points back at the lot: " + report);
 
-        player.getOffhandItem().remove(KnowledgeModule.LABEL.get());
+        player.getOffhandItem().remove(KnowledgeModule.SAMPLED.get());
         player.getOffhandItem().remove(KnowledgeModule.ASSAY.get());
         helper.assertTrue(ItemStack.isSameItemSameComponents(player.getOffhandItem(), rest), "Untied, it is copper like any other");
         helper.succeed();

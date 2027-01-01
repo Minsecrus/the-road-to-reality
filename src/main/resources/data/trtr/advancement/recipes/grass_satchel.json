@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "trtr:potsherd"
+            "items": "trtr:plant_fiber"
           }
         ]
       }
@@ -19,7 +19,7 @@
   ],
   "rewards": {
     "recipes": [
-      "trtr:tempered_clay_from_sherds"
+      "trtr:grass_satchel"
     ]
   }
 }
