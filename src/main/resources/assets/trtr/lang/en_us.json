@@ -6963,5 +6963,11 @@
   "upkeep.trtr.fault_turning": "%s: %s, and it cannot be stopped: its shaft wants a clutch with a lever beside it",
   "message.trtr.fitter_cannot_stop": "%s cannot stop the machine: put a clutch on its shaft with a lever beside it",
   "message.trtr.fitter_cannot_start": "%s has mended it, but the engine will not start: look to its fuel and water",
-  "message.trtr.steam_engine.shut": "the stop valve is shut; sneak-use empty-handed to open it"
+  "message.trtr.steam_engine.shut": "the stop valve is shut; sneak-use empty-handed to open it",
+  "showcase.trtr.rig.transfer_yard": "Transfer yard",
+  "showcase.trtr.rig.transfer_yard.hint": "A derrick on a water wheel takes the ore out of the wagon into the barrels and on to the ox cart\nThe two boards say what waits for what; sneak-use one empty-handed to turn it from loading to unloading",
+  "showcase.trtr.rig.single_line": "Single line",
+  "showcase.trtr.rig.single_line.hint": "The train stands before the arm: somebody left a wagon on the single line\nPush it out or take it away, the arm drops and the engine goes through by itself to the platform",
+  "showcase.trtr.rig.repair_shop": "Repair shop",
+  "showcase.trtr.rig.repair_shop.hint": "The bearing of the saw knocks\nThe fitter throws out the clutch, changes the shell, trues and greases it and throws it in again; his spares are in the barrel\nAn empty hand on the board reads what ails what"
 }

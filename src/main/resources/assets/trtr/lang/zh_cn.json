@@ -6963,5 +6963,11 @@
   "upkeep.trtr.fault_turning": "%s：%s，停不下来：轴上要一只离合器，旁边立拉杆",
   "message.trtr.fitter_cannot_stop": "%s 停不下要修的机器：给它的轴上装一只离合器，旁边立一根拉杆",
   "message.trtr.fitter_cannot_start": "%s 修好了，可是发动机盘不着：看看油和水",
-  "message.trtr.steam_engine.shut": "停汽阀关着，潜行空手右键打开"
+  "message.trtr.steam_engine.shut": "停汽阀关着，潜行空手右键打开",
+  "showcase.trtr.rig.transfer_yard": "换装站",
+  "showcase.trtr.rig.transfer_yard.hint": "矿车里的铁矿由水轮带的桅杆吊卸到桶里，再装上牛车\n两块牌子写着在等什么、堵在哪里；潜行空手右键换装车和卸车",
+  "showcase.trtr.rig.single_line": "单线与路签",
+  "showcase.trtr.rig.single_line.hint": "列车停在落下的臂板前：有人把一辆矿车丢在区间里\n把它推出去或拆掉，臂板垂下，机车自己开过去，停在那头的站台",
+  "showcase.trtr.rig.repair_shop": "维修班",
+  "showcase.trtr.rig.repair_shop.hint": "锯的轴瓦旷了，咯噔响\n维修工扳开离合器，换瓦、敲正、上油，再合上；备件在桶里\n空手右键检修牌看哪里有毛病"
 }

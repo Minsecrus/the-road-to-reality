@@ -53,6 +53,8 @@ public class SettlerEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> TINT = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TRADER = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> PROFESSION = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.STRING);
+    /** 手里拿着什么，只给人看：真东西在 {@link #inventory} 里。 */
+    private static final EntityDataAccessor<ItemStack> HELD = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final int[] TINTS = {0xc9a27a, 0x9a7b5c, 0x7f8f6a, 0x8a6f9a, 0x6f8fa8, 0xb07a5a, 0xa8a07a, 0x8c8c8c};
     public static final int TRADER_TINT = 0xb8433a;
     public static final int INVENTORY_SIZE = 9;
@@ -142,6 +144,22 @@ public class SettlerEntity extends PathfinderMob {
         builder.define(TINT, TINTS[0]);
         builder.define(TRADER, false);
         builder.define(PROFESSION, "");
+        builder.define(HELD, ItemStack.EMPTY);
+    }
+
+    /** 手里的东西画多久：下一步活还没接上就放下。 */
+    private static final int HELD_TICKS = 100;
+    private int heldUntil;
+
+    /** 让人看见他手里拿着 stack，最多这么久。 */
+    public void hold(ItemStack stack, int ticks) {
+        if (!ItemStack.matches(entityData.get(HELD), stack)) entityData.set(HELD, stack.copyWithCount(Math.min(1, stack.getCount())));
+        heldUntil = tickCount + ticks;
+    }
+
+    @Override
+    public ItemStack getItemBySlot(net.minecraft.world.entity.EquipmentSlot slot) {
+        return slot == net.minecraft.world.entity.EquipmentSlot.MAINHAND && level().isClientSide() ? entityData.get(HELD) : super.getItemBySlot(slot);
     }
 
     @Override
@@ -765,6 +783,7 @@ public class SettlerEntity extends PathfinderMob {
             hazardSecond(air);
             HotHands.second(this, air);
         }
+        if (tickCount > heldUntil && !entityData.get(HELD).isEmpty()) entityData.set(HELD, ItemStack.EMPTY);
         if (tickCount % 10 == 0 && level() instanceof ServerLevel road) {
             updateRoadSpeed(road);
         }
@@ -1112,7 +1131,11 @@ public class SettlerEntity extends PathfinderMob {
         public void start() {
             wait = SettlerRules.actionTicks(task.playerTicks(), settler.satisfaction, settler.workDays, settler.paid);
             reach.start(task.target());
+            if (settler.profession() != null) settler.hold(settler.profession().inHand(settler), wait + LONGEST_HOLD);
         }
+
+        /** 走过去的这一路上也拿着。 */
+        private static final int LONGEST_HOLD = 600;
 
         @Override
         public boolean requiresUpdateEveryTick() {
@@ -1140,6 +1163,7 @@ public class SettlerEntity extends PathfinderMob {
                 task.action().run();
                 settler.markWorked();
                 if (task.action() != STAND_BY) settler.swing(InteractionHand.MAIN_HAND);
+                settler.heldUntil = settler.tickCount + HELD_TICKS;
                 task = null;
             }
         }

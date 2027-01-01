@@ -395,6 +395,10 @@ public final class ClientCheck {
             planTurning(steps);
             return;
         }
+        if (YARDS) {
+            planYards(steps);
+            return;
+        }
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
     }
 
@@ -746,6 +750,7 @@ public final class ClientCheck {
             for (int i = 0; i < com.trtr.arms.ArmsModule.SUITS.size(); i++) minecraft.level.removeEntity(FIRST_MODEL - i, Entity.RemovalReason.DISCARDED);
         }));
         planTurning(plan);
+        planYards(plan);
         plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
 
         // 田里看得出的毛病（docs/020“看得见”）：真的耕地上种着熟麦子，每样毛病一块、好的一块；一头壮牛、一头瘦牛。俯拍一张。
@@ -1133,6 +1138,93 @@ public final class ClientCheck {
         note("shafts", "shot " + shot, String.format(java.util.Locale.ROOT, "wheel %.3f rad/s at %.1f deg, pulley %.3f rad/s at %.1f deg, ratio %.3f", speed[0],
                 Math.toDegrees(lastTurn[0]), speed[1], Math.toDegrees(lastTurn[1]), speed[1] / speed[0]));
         if (Math.abs(speed[1] / speed[0] / TURNING_RATIO - 1) > 0.02) problem("shafts", "the gearbox", "drawn " + speed[1] / speed[0] + " times as fast, not " + TURNING_RATIO);
+    }
+
+    // ---- 货场、单线、撞车、检修牌（docs/018）：run_client_check.ps1 -Yards 只拍这一组；平常的全套里也有。
+
+    private static final boolean YARDS = "yards".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
+
+    private static ServerLevel server() {
+        return Minecraft.getInstance().getSingleplayerServer().overworld();
+    }
+
+    /** 世界走着拍：吊臂、列车都要时间才到位。 */
+    private static void planYards(List<Step> plan) {
+        BlockPos[] at = new BlockPos[1];
+        plan.add(onServer("a yard that is blocked", server -> {
+            server.tickRateManager().setFrozen(false);
+            clearStage(server.overworld());
+            at[0] = new BlockPos(6, floorY + 1, 6);
+            YardScenes.yard(server.overworld(), at[0], 9, true, false);
+            camera(server, at[0].getX() + 2, at[0].getY() + 1.3, at[0].getZ() + 3.6, 180, 10);
+        }));
+        plan.add(act("no labels", () -> HOLD.show("the wagon cannot be unloaded, the stands are full; what is on them waits for a wagon", List.of())));
+        plan.add(waitTicks(50));
+        plan.addAll(shot("yard_boards.png", "scene", "yard", array("two yard boards with their writing: red, blocked; yellow, goods waiting")));
+
+        // ---- the derrick: one lift out of the wagon, then one on to the cart; the boom half way round, and there
+        plan.add(onServer("a yard with a derrick", server -> {
+            clearStage(server.overworld());
+            YardScenes.yard(server.overworld(), at[0], 8, false, true);
+            camera(server, at[0].getX() + 1, at[0].getY() + 4.2, at[0].getZ() + 7.5, 180, 24);
+        }));
+        plan.add(act("no labels", () -> HOLD.show("", List.of())));
+        plan.add(waitTicks(20));
+        for (int lift = 1; lift <= 2; lift++) {
+            int number = lift;
+            plan.add(onServer("lift " + lift, server -> {
+                String wrong = YardScenes.lift(server.overworld());
+                if (wrong != null) problem("scene", "the derrick, lift " + number, wrong);
+            }));
+            plan.add(waitTicks(14));
+            plan.addAll(shot("derrick_" + lift + "_swinging.png", "scene", "yard", array("the boom on its way, lift " + lift)));
+            plan.add(waitTicks(70));
+            plan.addAll(shot("derrick_" + lift + "_there.png", "scene", "yard", array(lift == 1 ? "the boom over the wagon" : "the boom over the ox cart")));
+        }
+
+        plan.add(onServer("a stevedore", server -> {
+            clearStage(server.overworld());
+            YardScenes.yard(server.overworld(), at[0], 27, false, false);
+            YardScenes.stevedore(server.overworld());
+            camera(server, at[0].getX() + 1.5, at[0].getY() + 2.6, at[0].getZ() + 4.2, 165, 22);
+        }));
+        plan.add(waitTicks(120));
+        plan.addAll(shot("stevedore.png", "scene", "yard", array("a stevedore at the wagon, the board says it is being worked")));
+        plan.add(onServer("send him away", server -> YardScenes.disband(server.overworld())));
+
+        plan.add(onServer("a repair board", server -> {
+            clearStage(server.overworld());
+            YardScenes.repairs(server.overworld(), at[0].above());
+            camera(server, at[0].getX() + 0.5, at[0].getY() + 1.6, at[0].getZ() + 2.6, 180, 3);
+        }));
+        plan.add(waitTicks(40));
+        plan.addAll(shot("repair_board.png", "scene", "upkeep", array("the slate: a saw that knocks, a shaft that squeals for oil")));
+
+        // ---- the single line: held at the arm, and through
+        BlockPos[] line = new BlockPos[1];
+        plan.add(onServer("a train held at the arm", server -> {
+            clearStage(server.overworld());
+            line[0] = new BlockPos(-4, floorY + 1, 6);
+            YardScenes.singleLine(server.overworld(), line[0]);
+            camera(server, line[0].getX() + 8.5, line[0].getY() + 2.6, line[0].getZ() + 6.5, 180, 16);
+        }));
+        plan.add(waitTicks(120));
+        plan.add(act("what the post says", () -> note("rail", "the west post", YardScenes.said(server(), line[0].offset(8, 0, 1)).stream().map(Component::getString).toList().toString())));
+        plan.addAll(shot("token_post_held.png", "scene", "haulage", array("the arm level, a train waiting before it, a wagon left on the line beyond")));
+        plan.add(onServer("the line is cleared", server -> YardScenes.clearLine(server.overworld())));
+        plan.add(await("the train to pass the post", () -> YardScenes.along(server(), line[0]) > 9.5, 20 * 40));
+        plan.addAll(shot("token_post_passing.png", "scene", "haulage", array("the train passing the post, the staff gone from its hook")));
+
+        plan.add(onServer("a train about to run into standing wagons", server -> {
+            clearStage(server.overworld());
+            YardScenes.collision(server.overworld(), line[0]);
+            camera(server, line[0].getX() + 20.5, line[0].getY() + 3.6, line[0].getZ() + 7.5, 180, 22);
+        }));
+        plan.add(await("the collision", () -> YardScenes.along(server(), line[0]) > 12 && YardScenes.stopped(server()), 20 * 60));
+        plan.add(waitTicks(8));
+        plan.addAll(shot("derailed.png", "scene", "haulage", array("wagons thrown off the rails on either side, the engine stopped dead")));
+        plan.add(onServer("clear the yard away", server -> clearStage(server.overworld())));
+        plan.add(act("no labels", () -> HOLD.show("", List.of())));
     }
 
     // ---- 模组的界面

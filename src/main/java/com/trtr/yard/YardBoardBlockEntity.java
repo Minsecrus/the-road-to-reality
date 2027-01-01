@@ -214,6 +214,34 @@ public class YardBoardBlockEntity extends BlockEntity implements Notice {
         return kg;
     }
 
+    /** 下一趟：搬的是什么，多重，从哪儿到哪儿。 */
+    record Load(ItemStack sample, double kg, BlockPos from, BlockPos to) {}
+
+    /** 一个人下一趟搬的，最多 limit 千克；没得搬返回 null。 */
+    @Nullable
+    Load next(double limit) {
+        double kg = move(limit, true);
+        if (kg <= 0 || !(level instanceof ServerLevel server)) return null;
+        Store.Free first = null;
+        for (Store.Free free : loading() ? stock(server) : aboard(server)) {
+            if (free.stack().isEmpty() || put(targets(server), free.stack().copyWithCount(1), true).getCount() > 0) continue;
+            first = free;
+            break;
+        }
+        if (first == null) return null;
+        BlockPos vehicle = workplace(), stand = loading() ? first.pos() : standNear(server, first.stack());
+        return new Load(first.stack().copyWithCount(1), kg, loading() ? stand : vehicle, loading() ? vehicle : stand);
+    }
+
+    /** 收得下 stack 的最近一只货位。 */
+    private BlockPos standNear(ServerLevel server, ItemStack stack) {
+        return BlockPos.betweenClosedStream(worldPosition.offset(-Store.RADIUS, -Store.HEIGHT, -Store.RADIUS), worldPosition.offset(Store.RADIUS, Store.HEIGHT, Store.RADIUS))
+                .map(BlockPos::immutable).sorted(java.util.Comparator.comparingDouble(pos -> pos.distSqr(worldPosition)))
+                .filter(pos -> server.isLoaded(pos) && server.getBlockEntity(pos) instanceof BlockEntity entity && Store.storage(server, pos, entity) instanceof IItemHandler shelf
+                        && put(List.of(shelf), stack.copyWithCount(1), true).isEmpty())
+                .findFirst().orElse(worldPosition);
+    }
+
     /** 下一件活在哪儿：车船跟前，没有就是牌子底下。 */
     BlockPos workplace() {
         if (!(level instanceof ServerLevel server)) return worldPosition;

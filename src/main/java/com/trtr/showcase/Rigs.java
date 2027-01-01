@@ -33,6 +33,7 @@ public final class Rigs {
         ColdRigs.register();
         ControlRigs.register();
         LandRigs.register();
+        YardRigs.register();
     }
 
     static void add(Hall hall, String name, int width, int deep, Rig.Recipe recipe) {
