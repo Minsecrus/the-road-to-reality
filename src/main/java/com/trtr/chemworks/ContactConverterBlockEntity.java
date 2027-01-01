@@ -101,7 +101,7 @@ public class ContactConverterBlockEntity extends BlockEntity
             return;
         }
         double source = DeviceBlock.heatBelowK(level, worldPosition);
-        temperature = Heat.step(temperature, Double.isNaN(source) ? Heat.AMBIENT_K : source);
+        temperature = Heat.step(temperature, Double.isNaN(source) ? Atmosphere.ambientK(level, worldPosition) : source);
         SynthesisModule.sinter(catalyst, temperature, sinterK());
         double converted = AcidRules.contactStep(so2, temperature, activity());
         if (converted > 1e-9 && level instanceof ServerLevel server) {

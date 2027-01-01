@@ -42,6 +42,7 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
     private double lastDuty;
     private double movedJoules;
     private Circuit.Trace trace = new Circuit.Trace(Circuit.Fault.NO_CONDENSER, null, null, List.of());
+    private double condenserMildK = Refrigeration.AIR_COOLED_K;
     private double condenserK = Refrigeration.AIR_COOLED_K;
     private long condenserChecked = Long.MIN_VALUE;
 
@@ -103,16 +104,26 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
         return gas.plus(substance, -taken);
     }
 
-    /** 冷凝温度：贴着水 30 ℃，露天靠空气 45 ℃，封在不通风的屋里热排不出去，60 ℃。 */
+    /**
+     * 冷凝温度随当地的水温、气温走（{@link Refrigeration#condensingK}）：贴着水最低，水一天里不冷不热，取昼夜平均；
+     * 露天靠空气，封在不通风的屋里热排不出去，更高。
+     */
     private double condenserTemperature(BlockPos condenser) {
         if (!(level instanceof ServerLevel server)) {
             return Refrigeration.AIR_COOLED_K;
         }
         // 比较写成"到时间了没有"，不写成减法：没查过时的哨兵值一减就溢出，那样它永远不会再查。
-        if (level.getGameTime() < condenserChecked + SEAL_CHECK_TICKS) {
-            return condenserK;
+        if (level.getGameTime() >= condenserChecked + SEAL_CHECK_TICKS) {
+            condenserChecked = level.getGameTime();
+            condenserMildK = surroundings(server, condenser);
         }
-        condenserChecked = level.getGameTime();
+        condenserK = Refrigeration.condensingK(condenserMildK, condenserMildK == Refrigeration.WATER_COOLED_K
+                ? Math.max(273, Atmosphere.meanK(level, condenser)) : Atmosphere.naturalK(level, condenser));
+        return condenserK;
+    }
+
+    /** 冷凝器靠什么散热：水、流动的空气、还是闷在屋里。 */
+    private double surroundings(ServerLevel server, BlockPos condenser) {
         BlockPos vent = null;
         for (Direction side : Direction.values()) {
             BlockPos next = condenser.relative(side);
@@ -120,13 +131,11 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
                 continue;
             }
             if (level.getFluidState(next).is(FluidTags.WATER)) {
-                condenserK = Refrigeration.WATER_COOLED_K;
-                return condenserK;
+                return Refrigeration.WATER_COOLED_K;
             }
             if (vent == null && Atmosphere.passable(server, next)) vent = next;
         }
-        condenserK = vent == null || Atmosphere.isEnclosed(server, vent) ? Refrigeration.SEALED_K : Refrigeration.AIR_COOLED_K;
-        return condenserK;
+        return vent == null || Atmosphere.isEnclosed(server, vent) ? Refrigeration.SEALED_K : Refrigeration.AIR_COOLED_K;
     }
 
     private List<EvaporatorBlockEntity> coils() {

@@ -86,6 +86,7 @@ public enum Measure implements StringRepresentable {
                 if (entity instanceof VesselBlockEntity vessel) {
                     return vessel.solution().isEmpty() ? Double.NaN : vessel.solution().temperatureK();
                 }
+                if (entity instanceof com.trtr.cold.RefrigeratorBlockEntity cabinet) return cabinet.insideK();
             }
             case PRESSURE -> {
                 if (entity instanceof GasHolderBlockEntity holder) {

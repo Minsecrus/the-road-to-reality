@@ -308,7 +308,7 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
 
     private void second(ServerLevel level) {
         boolean turning = motor.running();
-        Mixture gas = motor.step(workJoules / motor.model.watts, Heat.AMBIENT_K);
+        Mixture gas = motor.step(workJoules / motor.model.watts, Atmosphere.ambientK(level(), blockPosition()));
         boolean loaded = workJoules > motor.model.watts * 0.1;
         workJoules = 0;
         if (!turning) return;

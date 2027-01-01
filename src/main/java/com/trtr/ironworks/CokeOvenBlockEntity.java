@@ -174,7 +174,7 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
 
     @Override
     public double temperature() {
-        return coking ? Coking.COKING_K : Heat.AMBIENT_K;
+        return coking ? Coking.COKING_K : Atmosphere.ambientK(level, worldPosition);
     }
 
     @Override

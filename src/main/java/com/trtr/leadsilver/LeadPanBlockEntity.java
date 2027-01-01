@@ -11,6 +11,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.ChronicLoad;
 import com.trtr.process.LeadSmelting;
@@ -58,7 +59,7 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
         return temperature;
     }
 
-    /** 锅底的火：篝火与明火 950 K；架在窑、炉上取它们的炉温。 */
+    /** 锅底的火：篝火与明火 950 K；架在窑、炉上取它们的炉温；没有火就是当地气温。 */
     public double heatSourceK() {
         if (level == null) return Heat.AMBIENT_K;
         BlockPos below = worldPosition.below();
@@ -68,7 +69,7 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
         }
         BlockEntity entity = level.getBlockEntity(below);
         if (entity instanceof FurnaceBlockEntity furnace) return furnace.temperature();
-        return state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT) ? CAMPFIRE_K : Heat.AMBIENT_K;
+        return state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT) ? CAMPFIRE_K : Atmosphere.ambientK(level, worldPosition);
     }
 
     /** 能投进锅里的东西：木炭，或带铅、锡、银成分的物品。 */

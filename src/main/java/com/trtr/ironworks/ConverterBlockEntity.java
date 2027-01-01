@@ -8,6 +8,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.knowledge.Milestones;
 import com.trtr.life.LifeModule;
 import com.trtr.multiblock.Cell;
@@ -81,7 +82,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     }
 
     public double temperature() {
-        return hasCharge() ? Steelmaking.blowTemperature(charged, bath) - chillK : Heat.AMBIENT_K;
+        return hasCharge() ? Steelmaking.blowTemperature(charged, bath) - chillK : Atmosphere.ambientK(level, worldPosition);
     }
 
     /** 鼓风机对着它有没有活干：有铁水，或者有冷料和化它的焦炭；凝死的炉子吹不动。 */
@@ -264,7 +265,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         Mixture steel = whole.scaled(1 - skull);
         Mixture slag = Steelmaking.slag(bath);
         int bars = 0;
-        for (ItemStack stack : IronworksModule.steelBars(steel, 1500, level.getGameTime())) {
+        for (ItemStack stack : IronworksModule.steelBars(steel, 1500, level.getGameTime(), Atmosphere.ambientK(level, worldPosition))) {
             bars += stack.getCount();
             Containers.dropItemStack(level, out.getX() + 0.5, out.getY() + 0.2, out.getZ() + 0.5, stack);
         }

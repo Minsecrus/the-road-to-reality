@@ -1098,7 +1098,7 @@
   "tooltip.trtr.knowledge.balance": "Carried or within four blocks, compositions read as percentages",
   "tooltip.trtr.knowledge.hydrometer": "Use on a liquid to read its density",
   "tooltip.trtr.knowledge.litmus_paper": "Use on a liquid to see whether it is acid or alkali. Each strip is used once",
-  "tooltip.trtr.knowledge.mercury_thermometer": "Use on a device to read its temperature; it only reads between 240 and 630 K",
+  "tooltip.trtr.knowledge.mercury_thermometer": "Use on a device to read its temperature, or in the open to read the air. It only reads between 240 and 630 K",
   "tooltip.trtr.knowledge.pyrometer": "Carried, furnace status shows the temperature (±5 K); or use it on a furnace",
   "tooltip.trtr.knowledge.pyrometric_cone": "Fire it in a kiln with the ware; afterwards it tells the hottest the kiln got",
   "tooltip.trtr.knowledge.assay_slip": "Assay of %s",
@@ -5887,7 +5887,7 @@
   "block.trtr.ice_plant": "Ice Plant",
   "block.trtr.insulating_panel": "Insulating Panel",
   "tooltip.trtr.ammonia_compressor": "A 10 kW load on the shaft (a motor on the shaft serves as well). Join compressor, condenser, expansion valve and evaporator into a closed loop of refrigerant line, then charge it with ammonia, sulfur dioxide or carbon dioxide through a gas pipe. The cold it makes follows from the work put in and the lift asked of it. Sneak-right-click it empty-handed to pump down, sending the charge back along the gas path into a holder; break a charged loop and the whole charge blows out",
-  "tooltip.trtr.refrigerant_condenser": "The hot end: 30 °C against water, 45 °C in open air, 60 °C sealed in a room with no draught. The cooler it runs, the more cold the same work buys; carbon dioxide has a critical point at 31 °C and will not liquefy above it",
+  "tooltip.trtr.refrigerant_condenser": "The hot end. In 20 °C weather it runs at 30 °C against water, 45 °C in open air, 60 °C sealed in a room with no draught, and it follows the weather up and down. The cooler it runs, the more cold the same work buys; carbon dioxide has a critical point at 31 °C and will not liquefy above it",
   "tooltip.trtr.expansion_valve": "Right-click empty-handed to change the setting: chill 268 K, ice brine 263 K, freeze 245 K. The colder the setting, the less cold the same work buys",
   "tooltip.trtr.evaporator_coil": "The cold end. Against an ice plant it freezes ice; against a refrigerator it chills the cabinet; against a vessel, a carbonating tower or a bleach chamber it works as a brine jacket; standing alone in a sealed room, it makes that room a cold store",
   "tooltip.trtr.refrigerant_line": "The iron tubing of the cycle. Ammonia eats copper, so an ammonia plant is piped in iron",
@@ -5921,7 +5921,7 @@
   "compat.trtr.category.refrigeration": "Refrigeration",
   "emi.category.trtr.refrigeration": "Refrigeration",
   "compat.trtr.cond.cold_cycle": "Compressor to condenser to expansion valve to evaporator and back, joined by refrigerant line into a closed loop; the compressor is a %s kW load on the shaft and the loop holds %s mol",
-  "compat.trtr.cond.cold_condenser": "Condensing temperature: %s K against water, %s K in open air, %s K sealed in",
+  "compat.trtr.cond.cold_condenser": "Condensing temperature in 293 K weather: %s K against water, %s K in open air, %s K sealed in; it follows the local air",
   "compat.trtr.cond.cold_charge": "Charge it with %s through a gas pipe, %s mol in all; the gas must be %s%% of that one kind",
   "compat.trtr.cond.cold_efficiency": "Reaches %s%% of the Carnot coefficient; above its critical point of %s K the vapour will not liquefy at all",
   "compat.trtr.cond.cold_setting": "Setting %s: evaporating at %s K, COP %s water-cooled, %s kJ a second at full power",
@@ -6021,5 +6021,6 @@
   "showcase.trtr.rig.site_store": "Site store",
   "showcase.trtr.rig.site_store.hint": "This ground lies outside the settlement\nThe barrel and the chest round the storage flag are a site store: the charcoal burner takes wood and earth from the barrel, burns a heap in a little over two minutes and hands the charcoal in here\nThe carter keeps to the route flag by the chest and carries the charcoal home, where the other flag stands by the store\nPut something else into the chest and he takes that home too\nAn empty hand on the storage flag tells whose it is",
   "showcase.trtr.rig.line_alarm": "Line alarm",
-  "showcase.trtr.rig.line_alarm.hint": "The telegraph on the right holds its key down, the one on the left hears it all the time, and the redstone torch stays out\nOpen the knife switch with an empty hand, as if the line had broken: the torch lights and the bell rings once\nClose it and the torch goes out by itself\nLetting go of the key on the right does the same\nA water wheel and a dynamo keep the battery full"
+  "showcase.trtr.rig.line_alarm.hint": "The telegraph on the right holds its key down, the one on the left hears it all the time, and the redstone torch stays out\nOpen the knife switch with an empty hand, as if the line had broken: the torch lights and the bell rings once\nClose it and the torch goes out by itself\nLetting go of the key on the right does the same\nA water wheel and a dynamo keep the battery full",
+  "message.trtr.knowledge.thermometer_air": "The air here: %s K"
 }

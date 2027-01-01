@@ -17,16 +17,22 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * 锻造用的数据组件（docs/023）。值都是不可变记录，写入前取整，保证同一路线出来的物品可以堆叠。
  */
 public final class ForgeComponents {
-    /** 热工件温度：起始温度与写入时的游戏刻，读取时按冷却律算出当前值（惰性求值）。 */
-    public record Temperature(float startK, long startTick) {
+    /**
+     * 热工件温度：起始温度、写入时的游戏刻和那里的气温，读取时按冷却律算出当前值（惰性求值）。
+     * 气温记成整度；以前的存档没有这一项，按 293 K。
+     */
+    public record Temperature(float startK, long startTick, float ambientK) {
         public static final Codec<Temperature> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.FLOAT.fieldOf("kelvin").forGetter(Temperature::startK),
-                Codec.LONG.fieldOf("tick").forGetter(Temperature::startTick)).apply(instance, Temperature::new));
+                Codec.LONG.fieldOf("tick").forGetter(Temperature::startTick),
+                Codec.FLOAT.optionalFieldOf("ambient", (float) com.trtr.chem.Heat.AMBIENT_K).forGetter(Temperature::ambientK))
+                .apply(instance, Temperature::new));
         public static final StreamCodec<ByteBuf, Temperature> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.FLOAT, Temperature::startK, ByteBufCodecs.VAR_LONG, Temperature::startTick, Temperature::new);
+                ByteBufCodecs.FLOAT, Temperature::startK, ByteBufCodecs.VAR_LONG, Temperature::startTick,
+                ByteBufCodecs.FLOAT, Temperature::ambientK, Temperature::new);
 
         public double at(long gameTime) {
-            return com.trtr.process.ForgeHeat.cooled(startK, gameTime - startTick);
+            return com.trtr.process.ForgeHeat.cooled(startK, ambientK, gameTime - startTick);
         }
     }
 

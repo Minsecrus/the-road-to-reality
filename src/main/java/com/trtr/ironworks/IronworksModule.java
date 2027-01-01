@@ -412,9 +412,9 @@ public final class IronworksModule {
 
     /**
      * 把一炉钢分成钢锭：锻造模块的铁条，每根 10 mol 铁，带成分、均匀的含碳分布和夹渣量；热的。
-     * 不足一根的余料丢弃。
+     * 不足一根的余料丢弃。ambientK 是它们凉下来时周围的气温。
      */
-    public static List<ItemStack> steelBars(Mixture steel, double temperatureK, long gameTime) {
+    public static List<ItemStack> steelBars(Mixture steel, double temperatureK, long gameTime, double ambientK) {
         List<ItemStack> bars = new ArrayList<>();
         double iron = IronProperties.ironMol(steel);
         int count = (int) Math.floor(iron / Steelmaking.INGOT_FE_MOL + 1e-9);
@@ -429,7 +429,7 @@ public final class IronworksModule {
             Workpieces.setComposition(stack, each);
             Workpieces.setCarbon(stack, Profile.uniform(carbon));
             Workpieces.setSlag(stack, slag);
-            Workpieces.setTemperature(stack, temperatureK, gameTime);
+            Workpieces.setTemperature(stack, temperatureK, gameTime, ambientK);
             bars.add(stack);
         }
         return bars;

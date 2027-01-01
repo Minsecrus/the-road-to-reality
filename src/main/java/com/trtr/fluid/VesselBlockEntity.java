@@ -335,6 +335,8 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         }
         double volume = incoming.volumeMb();
         Solution part = volume <= free ? incoming : incoming.portion(free);
+        // 桶里、泵来的水和凉透了的溶液不记温度（标称常温）：它们和这里的空气一样。
+        if (part.temperatureK() == Heat.AMBIENT_K) part = part.atTemperature(Atmosphere.liquorK(level, worldPosition));
         Solutions.Mixed mixed = Solutions.mix(solution, part, FluidReactions.AQUEOUS);
         solution = mixed.solution();
         cropTaken = false;
@@ -473,15 +475,15 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             solution = dissolved.solution();
             sediment = dissolved.solids();
         }
-        if (!sediment.isEmpty() && !metastable) {
-            // 凝固的油受热化回液里（萘、沥青在甑里重新化开；chem.Oils：液态的油是溶质）。
-            Mixture molten = sediment.filter(substance -> com.trtr.chem.Oils.isOil(substance)
-                    && substance.phaseAt(solution.temperatureK()) == Substance.Phase.LIQUID);
+        if (!metastable) {
+            // 凝固的油受热化回液里（萘、沥青在甑里重新化开；chem.Oils：液态的油是溶质）。沉底的、浮在液里的都化。
+            java.util.function.Predicate<Substance> melts = substance -> com.trtr.chem.Oils.isOil(substance)
+                    && substance.phaseAt(solution.temperatureK()) == Substance.Phase.LIQUID;
+            Mixture molten = sediment.filter(melts).plusAll(solution.suspended().filter(melts));
             if (!molten.isEmpty()) {
-                solution = solution.withSolutes(solution.solutes().plusAll(molten));
-                for (var entry : molten.asMap().entrySet()) {
-                    sediment = sediment.plus(entry.getKey(), -entry.getValue());
-                }
+                sediment = sediment.filter(melts.negate());
+                solution = solution.withSuspended(solution.suspended().filter(melts.negate()))
+                        .withSolutes(solution.solutes().plusAll(molten));
             }
         }
         if (!solution.suspended().isEmpty()) {
@@ -502,7 +504,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         double source = heatSourceK();
         boolean heated = !Double.isNaN(source);
         if (solution.isEmpty()) {
-            solution = solution.atTemperature(Heat.AMBIENT_K);
+            solution = solution.atTemperature(Atmosphere.liquorK(level, worldPosition));
             return;
         }
         if (role == VesselKind.Role.STILL && heated) {
@@ -515,7 +517,8 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             }
             return;
         }
-        double next = Heat.step(solution.temperatureK(), heated ? source : Atmosphere.ambientK(level, worldPosition));
+        double next = Heat.step(solution.temperatureK(), heated ? source
+                : solution.waterMb() > 0 ? Atmosphere.liquorK(level, worldPosition) : Atmosphere.ambientK(level, worldPosition));
         if (solution.waterMb() > 0) {
             next = Math.min(next, Solutions.BOILING_K);
         }
@@ -547,10 +550,12 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             return;
         }
         if (role == VesselKind.Role.CRYSTALLISER) {
-            if (cropTaken || solution.temperatureK() > POND_COLD_K) {
+            // 池子凉透了才收：比周围高不过几度。天热的地方凉不到常温，析出的也就少些。
+            double around = Atmosphere.ambientK(level, worldPosition);
+            if (cropTaken || solution.temperatureK() > Math.max(POND_COLD_K, around + POND_COLD_K - Heat.AMBIENT_K)) {
                 return;
             }
-            Solutions.Separation crop = Solutions.crystallise(solution, Math.min(Heat.AMBIENT_K, solution.temperatureK()));
+            Solutions.Separation crop = Solutions.crystallise(solution, Math.min(Math.max(Heat.AMBIENT_K, around), solution.temperatureK()));
             if (!crop.solids().isEmpty()) {
                 solution = crop.solution();
                 sediment = sediment.plusAll(crop.solids());

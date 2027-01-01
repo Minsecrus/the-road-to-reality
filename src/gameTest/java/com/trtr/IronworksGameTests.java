@@ -568,8 +568,8 @@ public class IronworksGameTests {
         helper.assertTrue(mill.rolls() == 2 && player.getMainHandItem().isEmpty(), "Two rolls fitted");
         Mixture steel = Steelmaking.steel(IronProperties.withCarbonPercent(Mixture.of(1800, TRTRSubstances.IRON, 60), 0.2));
         long now = helper.getLevel().getGameTime();
-        ItemStack cold = IronworksModule.steelBars(steel, 293, now).getFirst();
-        ItemStack hot = IronworksModule.steelBars(steel, 1400, now).getFirst();
+        ItemStack cold = IronworksModule.steelBars(steel, 293, now, 293).getFirst();
+        ItemStack hot = IronworksModule.steelBars(steel, 1400, now, 293).getFirst();
         helper.assertTrue(hot.getCount() == 6, "Six bars of steel");
         mill.setProduct(Rolling.Product.RAIL);
         helper.assertTrue(mill.insert(cold.copy()) == 6 && mill.refusal() == Rolling.Refusal.TOO_COLD && mill.demandWatts() == 0, "Cold steel will not roll");
@@ -616,7 +616,7 @@ public class IronworksGameTests {
         // out of water: the engine stops (and the fire is drawn before worse happens)
         var state = boiler.boiler();
         state.restore(0.5, state.steamJoules(), state.fuelJoules(), state.fireWatts(), state.scale(), state.hardWater(), true, true, 0);
-        mill.insert(IronworksModule.steelBars(steel, 1400, now).getFirst());
+        mill.insert(IronworksModule.steelBars(steel, 1400, now, 293).getFirst());
         boolean stopped = false;
         for (int second = 0; second < 60 && !stopped; second++) {
             boiler.stepSecond();

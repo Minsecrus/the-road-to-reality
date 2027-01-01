@@ -1098,7 +1098,7 @@
   "tooltip.trtr.knowledge.balance": "带在身上或放在四格之内，成分显示为百分数",
   "tooltip.trtr.knowledge.hydrometer": "对着液体右键，读出比重",
   "tooltip.trtr.knowledge.litmus_paper": "对着液体右键，看它是酸是碱。用一张少一张",
-  "tooltip.trtr.knowledge.mercury_thermometer": "对着设备右键读温度，只在 240～630 K 之间有读数",
+  "tooltip.trtr.knowledge.mercury_thermometer": "对着设备右键读它的温度，对着空处右键读这里的气温。只在 240～630 K 之间有读数",
   "tooltip.trtr.knowledge.pyrometer": "带在身上，炉况直接显示炉温（±5 K）；也可以对着炉子右键",
   "tooltip.trtr.knowledge.pyrometric_cone": "放进陶窑一起烧，事后看它记下的最高窑温",
   "tooltip.trtr.knowledge.assay_slip": "%s 的化验结果",
@@ -5887,7 +5887,7 @@
   "block.trtr.ice_plant": "制冰机",
   "block.trtr.insulating_panel": "保温板",
   "tooltip.trtr.ammonia_compressor": "接轴的 10 kW 负载（电动机带轴也一样）。用制冷管接成压缩机 → 冷凝器 → 膨胀阀 → 蒸发器 → 压缩机的闭合回路，再从气管灌进氨、二氧化硫或二氧化碳。出多少冷由投进去的功和要抬的温差算。潜行空手右键抽空，冷媒沿气路送回储气柜；回路装着冷媒却被拆开，整装冷媒喷出来",
-  "tooltip.trtr.refrigerant_condenser": "回路的热端：贴着水 30 ℃，露天靠空气 45 ℃，封在不通风的屋里 60 ℃。热端越凉，同样的功出的冷越多；二氧化碳的临界温度只有 31 ℃，热端一过就压不成液体",
+  "tooltip.trtr.refrigerant_condenser": "回路的热端。20 ℃ 的天气里贴着水 30 ℃，露天靠空气 45 ℃，封在不通风的屋里 60 ℃，天热跟着升。热端越凉，同样的功出的冷越多；二氧化碳的临界温度只有 31 ℃，热端一过就压不成液体",
   "tooltip.trtr.expansion_valve": "空手右键换挡：冷藏 268 K、制冰盐水 263 K、冷冻 245 K。调得越冷，同样的功出的冷越少",
   "tooltip.trtr.evaporator_coil": "回路的冷端。贴着制冰机就冻冰；贴着冷藏柜就冷柜子；贴着容器、碳化塔、漂白粉室当盐水夹套用；什么都不贴、自己站在一间围起来的屋子里，这间屋子就是冷库",
   "tooltip.trtr.refrigerant_line": "回路里走冷媒的铁管。氨蚀铜，所以氨机的管子一律是铁的",
@@ -5921,7 +5921,7 @@
   "compat.trtr.category.refrigeration": "制冷",
   "emi.category.trtr.refrigeration": "制冷",
   "compat.trtr.cond.cold_cycle": "压缩机 → 冷凝器 → 膨胀阀 → 蒸发器 → 压缩机，用制冷管接成闭合回路；压缩机是 %s kW 的机械负载，回路装 %s mol 冷媒",
-  "compat.trtr.cond.cold_condenser": "冷凝温度：贴着水 %s K，露天 %s K，封在屋里 %s K",
+  "compat.trtr.cond.cold_condenser": "293 K 的天气里的冷凝温度：贴着水 %s K，露天 %s K，封在屋里 %s K；随当地气温升降",
   "compat.trtr.cond.cold_charge": "用气管灌 %s，装满 %s mol；气里这一种要占到 %s%% 才收",
   "compat.trtr.cond.cold_efficiency": "实际制冷系数是卡诺的 %s%%；临界温度 %s K，冷凝端比它热就压不成液体",
   "compat.trtr.cond.cold_setting": "%s 挡：蒸发 %s K，水冷时制冷系数 %s，满功率每秒搬走 %s kJ",
@@ -6021,5 +6021,6 @@
   "showcase.trtr.rig.site_store": "工地仓库",
   "showcase.trtr.rig.site_store.hint": "这里在聚落范围外面\n仓库旗周围的桶和箱子就是工地仓库：烧炭工从桶里拿木柴和土，两分多钟烧一堆，炭就近交进箱子\n车夫守着箱子旁的路线旗，把炭背回聚落，另一面旗插在那边的仓库旁\n往箱子里放点别的，他也背回去\n空手右键仓库旗，看它归谁",
   "showcase.trtr.rig.line_alarm": "断线报警",
-  "showcase.trtr.rig.line_alarm.hint": "右边的电报机一直按着电键，左边这台一直收得到，红石火把就灭着\n空手拉开闸刀，像线断了一样：火把亮，钟响一声\n合上，火把自己灭\n松开右边的电键也一样\n水轮带着直流发电机，电池不会用完"
+  "showcase.trtr.rig.line_alarm.hint": "右边的电报机一直按着电键，左边这台一直收得到，红石火把就灭着\n空手拉开闸刀，像线断了一样：火把亮，钟响一声\n合上，火把自己灭\n松开右边的电键也一样\n水轮带着直流发电机，电池不会用完",
+  "message.trtr.knowledge.thermometer_air": "这里的气温 %s K"
 }
