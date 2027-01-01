@@ -109,6 +109,16 @@ public class FinalEarlyGameTests {
         kiln.insert(new ItemStack(Items.CLAY_BALL, KilnBlockEntity.SLOTS * KilnBlockEntity.SLOT_LIMIT - 1));
         overKiln.setItem(0, new ItemStack(Items.CLAY_BALL, 12));
         int clay = KilnBlockEntity.SLOTS * KilnBlockEntity.SLOT_LIMIT + 11;
+        // Ore alone never fills the pot: room is kept for its charcoal, and what is dug out cold goes back in piece by piece.
+        ItemStack ore = Compositions.with(TRTRItems.ORE_CONCENTRATE.get(),
+                com.trtr.process.OreDressing.wash(com.trtr.process.Ores.malachite(com.trtr.process.Ores.Grade.MEDIUM)));
+        while (furnace.charge(ore)) { }
+        helper.assertTrue(furnace.charcoalWantedFor(ore) > 0 && furnace.wouldCharge(new ItemStack(Items.CHARCOAL)),
+                "Full of ore, it still takes charcoal and says so");
+        ItemStack dug = furnace.skim();
+        helper.assertTrue(furnace.crucible().isEmpty() && dug.getCount() > 1 && furnace.charge(dug.copyWithCount(1)),
+                "Dug out unmelted in pieces that go back in: " + dug.getCount());
+        furnace.crucible().dump();
         while (furnace.wouldCharge(new ItemStack(Items.COPPER_INGOT))) furnace.charge(new ItemStack(Items.COPPER_INGOT));
         furnace.crucible().setContents(furnace.crucible().contents().scaled(0.9));
         double copper = furnace.crucible().contents().amountOf(TRTRSubstances.COPPER) + 5 * Compositions.INGOT_MOL;

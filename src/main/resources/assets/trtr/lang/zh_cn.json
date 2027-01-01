@@ -71,6 +71,7 @@
   "message.trtr.not_enough_metal": "铜液不够浇这一件",
   "message.trtr.nothing_to_skim": "没有渣可扒",
   "message.trtr.crucible_full": "坩埚装满了",
+  "message.trtr.crucible_needs_charcoal": "剩下的地方要留给木炭：这锅矿还缺 %s 块，从顶面加",
   "message.trtr.fuel_goes_in_side": "木柴从侧面的炉膛加",
   "message.trtr.charge_goes_on_top": "炉料从顶面的炉口装",
   "message.trtr.bellows_no_furnace": "出风口前面没有坩埚炉",

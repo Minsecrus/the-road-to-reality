@@ -71,6 +71,7 @@
   "message.trtr.not_enough_metal": "Not enough melt for this mold",
   "message.trtr.nothing_to_skim": "Nothing to skim",
   "message.trtr.crucible_full": "The crucible is full",
+  "message.trtr.crucible_needs_charcoal": "The room left is for charcoal: this charge still wants %s pieces, added from the top",
   "message.trtr.fuel_goes_in_side": "Firewood goes in the firebox on the side",
   "message.trtr.charge_goes_on_top": "Charge goes in through the mouth on top",
   "message.trtr.bellows_no_furnace": "There is no crucible furnace in front of the nozzle",

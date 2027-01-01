@@ -74,4 +74,46 @@ class CrucibleTest {
         assertEquals(MaterialProperties.weightPercent(ingot, Element.FE),
                 MaterialProperties.weightPercent(crucible.metal(), Element.FE), 1e-6);
     }
+
+    /** 只装矿、装到装不下，再烧黑：还原用的木炭照样进得去，炼得出铜。 */
+    @Test
+    void aPotFilledWithOreStillTakesItsCharcoal() {
+        for (Mixture ore : new Mixture[] {concentrate(), Ores.malachite(Ores.Grade.MEDIUM), Ores.malachite(Ores.Grade.RICH)}) {
+            Crucible crucible = new Crucible();
+            while (crucible.add(ore)) { }
+            crucible.step(HOT, false); // malachite turns to twice its moles of oxide
+            assertFalse(crucible.add(ore), "the room left is for charcoal, not for more ore");
+            double copper = Atoms.of(crucible.contents()).get(Element.CU);
+            int pieces = 0;
+            while (crucible.metal().amountOf(TRTRSubstances.COPPER) < copper - 1e-6) {
+                assertTrue(crucible.add(charcoal(1)), "charcoal piece " + (pieces + 1) + " refused at " + crucible.contents().totalMoles() + " mol");
+                crucible.step(HOT, false);
+                pieces++;
+            }
+            assertTrue(crucible.molten(HOT) && crucible.pourable() > 10);
+        }
+    }
+
+    /** 没化开就铲出来：每一块都装得回空坩埚，配上炭又炼得出铜。从前整锅一块的也装得回去。 */
+    @Test
+    void whatIsDugOutGoesBackIn() {
+        Crucible crucible = new Crucible();
+        while (crucible.add(concentrate())) { }
+        crucible.step(HOT, false);
+        Mixture all = crucible.dump();
+        int lumps = Crucible.lumps(all);
+        for (Mixture piece : new Mixture[] {all.scaled(1.0 / lumps), all.scaled(2)}) {
+            Crucible again = new Crucible();
+            assertTrue(again.add(piece));
+            while (Crucible.reductantRoom(again.contents()) > 0) assertTrue(again.add(charcoal(1)));
+            again.step(HOT, false);
+            assertEquals(Atoms.of(piece).get(Element.CU), again.metal().amountOf(TRTRSubstances.COPPER), 1e-6);
+        }
+    }
+
+    /** wiki 写的一炉：十份中品位精矿加五块木炭。 */
+    @Test
+    void theBatchInTheGuideFits() {
+        charged(concentrate(), 10, 5);
+    }
 }

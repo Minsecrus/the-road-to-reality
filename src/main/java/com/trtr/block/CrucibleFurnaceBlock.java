@@ -186,7 +186,12 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
             }
             ItemStack one = stack.copyWithCount(1);
             if (!furnace.charge(one)) {
-                say(player, "crucible_full");
+                int charcoal = furnace.charcoalWantedFor(one);
+                if (charcoal > 0) {
+                    player.displayClientMessage(Component.translatable("message.trtr.crucible_needs_charcoal", charcoal), true);
+                } else {
+                    say(player, "crucible_full");
+                }
                 return ItemInteractionResult.CONSUME;
             }
             stack.consume(1, player);

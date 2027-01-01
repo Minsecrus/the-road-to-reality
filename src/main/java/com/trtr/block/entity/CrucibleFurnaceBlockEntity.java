@@ -76,7 +76,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         heats = 0;
         hot = temperature() > HOT_K;
         setChanged();
-        return rest.isEmpty() ? ItemStack.EMPTY : Compositions.with(TRTRItems.SLAG.get(), rest);
+        return lumps(rest);
     }
 
     public CrucibleFurnaceBlockEntity(BlockPos pos, BlockState state) {
@@ -133,12 +133,19 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         return mixture;
     }
 
-    /** 装入一件；装不下返回 false。 */
+    /** 装不下这一件，只因为剩下的地方要留给木炭：还缺几块。别的原因返回 0。 */
+    public int charcoalWantedFor(ItemStack stack) {
+        Mixture charge = chargeOf(stack);
+        if (crucible.fits(charge) || !crucible.fitsAlone(charge)) return 0;
+        return (int) Math.round(Crucible.reductantRoom(crucible.contents()) / com.trtr.process.CharcoalHeap.CHARCOAL_PIECE_MOL);
+    }
+
     /** 此刻装不装得下这一件（漏斗先问再给）。 */
     public boolean wouldCharge(ItemStack stack) {
         return crucible.fits(chargeOf(stack));
     }
 
+    /** 装入一件；装不下返回 false。 */
     public boolean charge(ItemStack stack) {
         boolean added = !cracked() && crucible.add(chargeOf(stack));
         if (added) setChanged();
@@ -165,11 +172,18 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         return Compositions.with(shape.head() == null ? TRTRItems.CRUDE_COPPER.get() : shape.head(), poured);
     }
 
+    /** 从坩埚里弄出来的料，成分一样的几块叠成一摞，每块都装得回坩埚。 */
+    private static ItemStack lumps(Mixture removed) {
+        if (removed.isEmpty()) return ItemStack.EMPTY;
+        int pieces = Crucible.lumps(removed);
+        return Compositions.with(TRTRItems.SLAG.get(), removed.scaled(1.0 / pieces)).copyWithCount(pieces);
+    }
+
     /** 扒渣；没熔化时等于清空坩埚。没有东西可扒返回空。 */
     public ItemStack skim() {
         Mixture removed = crucible.molten(temperature()) ? crucible.skim() : crucible.dump();
         setChanged();
-        return removed.isEmpty() ? ItemStack.EMPTY : Compositions.with(TRTRItems.SLAG.get(), removed);
+        return lumps(removed);
     }
 
     /**
@@ -214,10 +228,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
     }
 
     public void dropContents() {
-        Mixture rest = crucible.dump();
-        if (!rest.isEmpty()) {
-            drop(Compositions.with(TRTRItems.SLAG.get(), rest));
-        }
+        drop(lumps(crucible.dump()));
         dropFuel();
     }
 

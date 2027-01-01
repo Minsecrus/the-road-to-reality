@@ -19,6 +19,10 @@ public final class Crucible {
     public static final double CAPACITY_MOL = 160;
     public static final double AIR_PER_STEP_MOL = 0.15;
     public static final double ENTRAINMENT = 0.1;
+    /** 铲出来的料一块最多这么多 mol：半锅，配上还原要的木炭也装得回去。 */
+    public static final double LUMP_MOL = CAPACITY_MOL / 2;
+    /** 试算还原要多少炭的温度：铜、锡、铅、镍的氧化物都还原得了。 */
+    private static final double REDUCING_K = 1350;
 
     private static volatile ReactionRegistry REACTIONS = TRTRReactions.crucibleRegistry();
     private static final Set<Substance> METAL_PHASE = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -73,12 +77,42 @@ public final class Crucible {
         return contents().isEmpty();
     }
 
+    /**
+     * 装不装得下。矿要给还原它的木炭留出位置，不然装满以后木炭进不去，整锅就废了。
+     * 料还缺炭的时候木炭总进得去：孔雀石烧黑后一份变两份，按数算已经超了，其实是缩了。
+     * 空坩埚总装得下一件：从前铲出来的整锅料是一整块，比一锅的数还多。
+     */
     public boolean fits(Mixture charge) {
+        if (isEmpty()) return true;
+        if (charge.amountOf(TRTRSubstances.CARBON) >= charge.totalMoles() - 1e-9 && reductantRoom(contents()) > 0) return true;
+        return fitsAlone(charge) && contents().totalMoles() + charge.totalMoles() + reductantRoom(contents().plusAll(charge)) <= CAPACITY_MOL + 1e-9;
+    }
+
+    /** 不算留给木炭的位置，装不装得下。装不下和"要先加炭"是两回事，得分开告诉玩家。 */
+    public boolean fitsAlone(Mixture charge) {
         return furnace.fits(charge, FurnaceParams.crucibleFurnace());
     }
 
     public boolean add(Mixture charge) {
-        return furnace.charge(charge, FurnaceParams.crucibleFurnace());
+        if (!fits(charge)) return false;
+        furnace.setContents(contents().plusAll(charge));
+        return true;
+    }
+
+    /** 这些料里的金属全还原出来还缺的木炭，按整块算，mol。铁不算：炼铜不要它还原。 */
+    public static double reductantRoom(Mixture charge) {
+        double held = charge.amountOf(TRTRSubstances.CARBON);
+        double plenty = held + 10 * charge.totalMoles();
+        Mixture hot = charge.filter(substance -> substance != TRTRSubstances.HEMATITE).atTemperature(REDUCING_K)
+                .plus(TRTRSubstances.CARBON, plenty - held);
+        double wanted = plenty - REACTIONS.settle(hot).amountOf(TRTRSubstances.CARBON) - held;
+        double piece = CharcoalHeap.CHARCOAL_PIECE_MOL;
+        return wanted <= 1e-6 ? 0 : Math.ceil(wanted / piece - 1e-6) * piece;
+    }
+
+    /** 铲出来的料分成几块。 */
+    public static int lumps(Mixture removed) {
+        return Math.max(1, (int) Math.ceil(removed.totalMoles() / LUMP_MOL - 1e-9));
     }
 
     /** 在给定温度下待一秒（炉子自己走步时由模型做同一件事）：开盖则进空气；反应求解到稳态；排走气体。 */
