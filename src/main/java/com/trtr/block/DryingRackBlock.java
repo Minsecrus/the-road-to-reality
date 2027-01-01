@@ -1,6 +1,7 @@
 package com.trtr.block;
 
 import com.trtr.TRTRItems;
+import com.trtr.haulage.Carried;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -78,9 +79,7 @@ public class DryingRackBlock extends Block implements com.trtr.interaction.WorkS
         if (stage == 3) {
             if (!level.isClientSide()) {
                 level.setBlock(pos, state.setValue(STAGE, 0), 3);
-                if (!player.getInventory().add(new ItemStack(Items.LEATHER))) {
-                    player.drop(new ItemStack(Items.LEATHER), false);
-                }
+                Carried.give(player, new ItemStack(Items.LEATHER));
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }

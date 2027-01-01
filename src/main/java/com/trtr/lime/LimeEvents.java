@@ -9,6 +9,7 @@ import com.trtr.TRTRItems;
 import com.trtr.block.BellowsBlock;
 import com.trtr.chem.Mixture;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.GlassRules;
 import com.trtr.process.LimeRules;
@@ -18,6 +19,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -80,18 +82,19 @@ public final class LimeEvents {
 
     /** roll 小于炸裂概率时，背包里第一件未退火的制品炸掉一件；wet 时水玻璃制品溶掉一件。返回是否有损失。 */
     public static boolean checkGlass(Player player, double roll, boolean wet) {
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
+        Container carried = Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+            ItemStack stack = carried.getItem(slot);
             if (stack.isEmpty()) continue;
             if (Glassware.unannealed(stack) && roll < GlassRules.SHATTER_CHANCE) {
-                stack.shrink(1);
+                carried.removeItem(slot, 1);
                 player.level().playSound(null, player.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.8F, 1.0F);
                 player.displayClientMessage(Component.translatable("message.trtr.glass_shattered"), true);
                 return true;
             }
             Mixture glass = wet ? Glassware.glassOf(stack) : null;
             if (glass != null && GlassRules.type(glass).waterSoluble()) {
-                stack.shrink(1);
+                carried.removeItem(slot, 1);
                 player.displayClientMessage(Component.translatable("message.trtr.glass_dissolved"), true);
                 return true;
             }

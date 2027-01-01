@@ -1,5 +1,6 @@
 package com.trtr.lime;
 
+import com.trtr.haulage.Carried;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -36,9 +37,7 @@ public class QuicklimeItem extends Item {
         }
         stack.shrink(1);
         ItemStack slaked = new ItemStack(LimeModule.SLAKED_LIME.get());
-        if (!player.getInventory().add(slaked)) {
-            player.drop(slaked, false);
-        }
+        Carried.give(player, slaked);
         Scald.at(level, player.blockPosition());
         player.displayClientMessage(Component.translatable("message.trtr.quicklime_wet"), true);
     }

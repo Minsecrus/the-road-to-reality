@@ -610,7 +610,7 @@ shaped('spear_thrower', ['S ', 'SB'], {'S': STICK, 'B': 'minecraft:bone'})
 shaped('rough_stone_axe', ['CR', ' S'], {'C': 'loose_stone', 'R': 'rope', 'S': STICK})
 shaped('quern', ['CC', 'CC'], {'C': 'loose_stone'})
 shaped('bark_box', ['BB', 'BR'], {'B': 'bark', 'R': 'rope'})
-shaped('wicker_basket', ['WW', 'WW'], {'W': 'withe'})
+shaped('wicker_basket', ['WW', 'WW'], {'W': '#trtr:withes'})
 shapeless('water_skin', ['minecraft:leather', 'sinew', 'bone_needle'])
 shapeless('boiling_pit', ['scraped_hide', 'loose_stone', 'loose_stone'])
 shaped('lean_to', ['GG', 'SS'], {'G': 'grass_bundle', 'S': STICK}, count=2)
@@ -691,7 +691,7 @@ def cooked(name, source, output, seconds=30):
 shaped('flail', ['S', 'R', 'S'], {'S': STICK, 'R': 'rope'})
 shaped('threshing_floor', ['GG', 'DD'], {'G': 'grass_bundle', 'D': 'minecraft:dirt'})
 shapeless('bone_fish_hook', ['bone_needle', 'rope'])
-shaped('fish_weir', ['SWS', 'SWS'], {'S': STICK, 'W': 'withe'})
+shaped('fish_weir', ['SWS', 'SWS'], {'S': STICK, 'W': '#trtr:withes'})
 shaped('irrigation_channel', ['D D', 'DDD'], {'D': 'minecraft:dirt'}, count=4)
 shapeless('lined_irrigation_channel', ['irrigation_channel', 'tabby'])
 shapeless('lined_irrigation_channel_piped', ['irrigation_channel', 'ceramic_pipe'], output='lined_irrigation_channel')
@@ -741,7 +741,7 @@ for tool, (_, _, durability) in SINEW_TOOLS.items():
     with_components(tool + '_glued', {'minecraft:max_damage': round(durability * 1.3)})
 
 GAP_UNLOCKS = {
-    'flail': 'rope', 'threshing_floor': 'grass_bundle', 'bone_fish_hook': 'bone_needle', 'fish_weir': 'withe',
+    'flail': 'rope', 'threshing_floor': 'grass_bundle', 'bone_fish_hook': 'bone_needle', 'fish_weir': '#trtr:withes',
     'irrigation_channel': 'wooden_plough', 'lined_irrigation_channel': 'irrigation_channel',
     'lined_irrigation_channel_piped': 'irrigation_channel', 'felt': 'spindle', 'canvas': 'hemp_fiber',
     'asbestos_cloth': 'asbestos_fibre', 'spinning_wheel': 'spindle', 'butter': 'wooden_milk_bucket',
@@ -757,7 +757,7 @@ for recipe, ingredient in GAP_UNLOCKS.items():
 
 UNLOCKS = {
     'pitch_glue': 'resin', 'flint_spear': 'spear_point', 'spear_thrower': 'minecraft:bone',
-    'rough_stone_axe': 'loose_stone', 'quern': 'loose_stone', 'bark_box': 'bark', 'wicker_basket': 'withe',
+    'rough_stone_axe': 'loose_stone', 'quern': 'loose_stone', 'bark_box': 'bark', 'wicker_basket': '#trtr:withes',
     'water_skin': 'bone_needle', 'boiling_pit': 'scraped_hide', 'lean_to': 'grass_bundle', 'grass_bed': 'grass_bundle',
     'ember_jar': 'bark', 'salted_meat': 'salt', 'raw_clay_pot': 'tempered_clay', 'raw_steamer': 'tempered_clay',
     'meat_rack': 'rope', 'brick_oven': 'minecraft:brick', 'wooden_plough': 'rope', 'flint_sickle': 'flint_blade',
@@ -1011,7 +1011,7 @@ for recipe, ingredient in FINAL_UNLOCKS.items():
     unlock(recipe, ingredient)
 tag('item', 'shovels', ['trtr:bone_shovel'], 'minecraft')
 write('data/neoforge/data_maps/item/compostables.json', {'replace': False, 'values': {
-    'trtr:wild_root': {'chance': 0.65}, 'trtr:withe': {'chance': 0.3}, 'trtr:bark': {'chance': 0.3},
+    'trtr:wild_root': {'chance': 0.65}, 'trtr:withe': {'chance': 0.3}, 'trtr:pliant_twig': {'chance': 0.3}, 'trtr:bark': {'chance': 0.3},
     'trtr:grass_bundle': {'chance': 0.5}, 'trtr:threshed_grain': {'chance': 0.65}, 'trtr:manure': {'chance': 0.85}}})
 # A loose armful of firewood (LifeFinal.FirewoodPileBlock): one to four billets lying crosswise on the ground. Lit, the
 # ends glow and embers show between them. Painted textures of the firewood stack; nothing new to paint.

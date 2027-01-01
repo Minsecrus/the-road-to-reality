@@ -49,7 +49,7 @@ public final class Mastery {
     public static void scan(ServerLevel level, net.minecraft.world.entity.player.Player player) {
         for (Profession profession : Professions.all()) {
             if (has(level, player.getUUID(), profession.id())) continue;
-            var inventory = player.getInventory();
+            var inventory = com.trtr.haulage.Carried.of(player);
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 net.minecraft.world.item.ItemStack stack = inventory.getItem(slot);
                 if (!stack.isEmpty() && profession.proof(stack)) {

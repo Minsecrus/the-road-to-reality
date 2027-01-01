@@ -7,6 +7,7 @@ import java.util.WeakHashMap;
 
 import com.trtr.TRTR;
 import com.trtr.fluid.Atmosphere;
+import com.trtr.haulage.PackContainer;
 import com.trtr.process.Freshness;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.Store;
@@ -17,6 +18,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -137,11 +139,16 @@ public final class Larder {
     }
 
     private static void visit(ServerLevel level, Entity entity) {
-        Shelves shelves = entity instanceof Player player ? Shelves.of(player.getInventory())
+        Shelves shelves = entity instanceof Player player ? Shelves.of(carried(player))
                 : entity instanceof SettlerEntity settler ? Shelves.of(settler.inventory())
                 : entity instanceof Container container ? Shelves.of(container)
                 : entity.getCapability(Capabilities.ItemHandler.ENTITY) instanceof IItemHandlerModifiable handler ? Shelves.of(handler) : null;
         if (shelves != null) age(level, entity.getPersistentData(), shelves, null, entity.blockPosition(), false);
+    }
+
+    /** 身上的和背在背后的，一起算。揣着的背包是物品栏里的一件，里面的由 {@link #repack} 算，所以不用 {@code haulage.Carried}，免得算两遍。 */
+    private static Container carried(Player player) {
+        return new CompoundContainer(player.getInventory(), PackContainer.of(player));
     }
 
     /** 还在火上的熟食：炉子没熄就一直是刚出炉的，隔夜也接得着往同一格里出。 */
@@ -252,7 +259,7 @@ public final class Larder {
 
         ItemStack get(int slot);
 
-        /** 改过这一格的东西。原版的箱子改了就算；物品能力要求放回去一次。 */
+        /** 改过这一格的东西：箱子、背包要说一声，物品能力要求放回去一次。 */
         default void touched(int slot, ItemStack stack) {}
 
         static Shelves of(NonNullList<ItemStack> items) {
@@ -279,6 +286,11 @@ public final class Larder {
                 @Override
                 public ItemStack get(int slot) {
                     return container.getItem(slot);
+                }
+
+                @Override
+                public void touched(int slot, ItemStack stack) {
+                    container.setChanged();
                 }
             };
         }
