@@ -235,6 +235,7 @@ public class LateChemGameTests {
                 ingots.size() + " ingots carry " + castPlatinum + " of " + minedPlatinum + " mol platinum");
         // Copper without a trace still casts the plain, stackable ingot.
         furnace.crucible().dump();
+        helper.getLevel().setBlock(helper.absolutePos(furnacePos), helper.getBlockState(furnacePos).setValue(CrucibleFurnaceBlock.OPEN, false), 3); // no air on it: the iron stays in
         for (int i = 0; i < 3; i++) furnace.charge(new ItemStack(Items.COPPER_INGOT));
         for (int second = 0; second < 60 && !furnace.canCast(TRTRItems.CastShape.INGOT); second++) {
             if (second % 4 == 0) furnace.pump();

@@ -41,7 +41,19 @@ public final class Portions {
 
     /** 整锅里成分取到档上的那部分：主料全在，杂质的零头不算。从它里面按比例取多少份都是一个成分。 */
     public static Mixture graded(Mixture pool) {
-        return graded(pool, main(pool));
+        Substance main = main(pool);
+        if (main == null) return pool;
+        double total = pool.totalMoles();
+        Mixture shares = Mixture.empty(pool.temperatureK());
+        double minor = 0;
+        for (Map.Entry<Substance, Double> entry : pool.asMap().entrySet()) {
+            if (entry.getKey() == main) continue;
+            double share = grade(entry.getValue() / total);
+            shares = shares.plus(entry.getKey(), share);
+            minor += share;
+        }
+        // 杂质都取少了一点，主料就嫌多：以主料为准，别的按档配上，配得出来的总量不超过锅里有的。
+        return shares.plus(main, 1 - minor).scaled(pool.amountOf(main) / (1 - minor));
     }
 
     /** 同上，含量按占 base 的比例算（一锭生铁、一根钢条都是 10 mol 铁，碳、硅、锰另外跟着）。 */

@@ -77,7 +77,7 @@
 
 ## 物品上的溶液
 
-组件 `trtr:fluid`（`FluidModule.FLUID`，值类型 `FluidContent`）：水 mB、溶质表、悬浮物表、温度。不可变，水量取整到 0.01 mB、物质的量到 0.001 mol。取整由 `process.ContainerRounding` 做：各项四舍五入后体积若比原来多，多的从水里扣掉，所以物品里记的体积不超过舀起来的（否则满桶浆液倒进同样大的空容器会剩 0.01 mB）；倒剩下的是不是空容器，按取整之后的内容判断。
+组件 `trtr:fluid`（`FluidModule.FLUID`，值类型 `FluidContent`）：水 mB、溶质表、悬浮物表、温度。不可变，水量取整到 0.01 mB，物质的量和别的物品记得一样细。取整由 `process.ContainerRounding` 做：各项四舍五入后体积若比原来多，多的从水里扣掉，所以物品里记的体积不超过舀起来的（否则满桶浆液倒进同样大的空容器会剩下一点）；倒剩下的是不是空容器，按取整之后的内容判断。
 
 `FluidItems.capacity(stack) / content(stack) / setContent(stack, 溶液)` 统一读写手里的容器。陶罐是青铜模块的物品：清水仍写在它自己的 `trtr:jar_water` 里（泼水、淬冷照常工作），别的液体写 `trtr:fluid`。`FluidItems.crystals(Mixture)` 生成一件带成分的 `trtr:crystals`，名字取其中最多的那种物质。
 

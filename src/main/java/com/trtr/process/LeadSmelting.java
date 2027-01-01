@@ -129,10 +129,10 @@ public final class LeadSmelting {
         return total;
     }
 
-    /** 银占铅银之和的摩尔百分数：粗铅的"含银"。 */
+    /** 一百份重的铅里有几份重的银：粗铅的“含银”。 */
     public static double silverPerHundredLead(Mixture metal) {
-        double lead = metal.amountOf(LEAD);
-        return lead <= 0 ? 0 : 100 * metal.amountOf(SILVER) / lead;
+        double lead = metal.amountOf(LEAD) * LEAD.molarMass();
+        return lead <= 0 ? 0 : 100 * metal.amountOf(SILVER) * SILVER.molarMass() / lead;
     }
 
     static double percent(Mixture metal, Element element) {

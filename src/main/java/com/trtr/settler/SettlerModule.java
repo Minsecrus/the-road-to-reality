@@ -6,9 +6,7 @@ import com.trtr.TRTR;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
-import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
-import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.module.Module;
@@ -217,9 +215,9 @@ public final class SettlerModule {
         KilnRecipes.registerFiredListener(Mastery::onFired);
     }
 
-    /** 没有成分组件的币按纯铜算。 */
+    /** 没有成分组件的币和没有记录的铜锭一样。 */
     private static Mixture defaultComposition(ItemStack stack) {
-        return stack.is(COIN.get()) ? Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, Coinage.COIN_MOL) : null;
+        return stack.is(COIN.get()) ? com.trtr.component.Compositions.plainCopper(Coinage.COIN_MOL) : null;
     }
 
     /** 币范生坯和别的范一样，到陶器温度就烧成。 */

@@ -272,6 +272,7 @@ public class IronworksGameTests {
         double inConverter = IronProperties.ironMol(converter.bath());
         helper.assertTrue(inConverter > 0 && furnace.hearthIronMol() < 0.1, "The rest runs into the converter, but for the odds and ends of the grading: " + inConverter);
         helper.assertTrue(Math.abs(inConverter + 50 + furnace.hearthIronMol() - made) < 1e-6, "Tapped iron is all accounted for");
+        double tapped = inConverter + 50;
         use(helper, player, ItemStack.EMPTY, first);
         helper.assertTrue(count(player, com.trtr.bloomery.BloomeryModule.PIG_IRON.get()) == 0, "Too hot to lift yet");
 
@@ -299,7 +300,7 @@ public class IronworksGameTests {
                 && monoxide > 5 && monoxide < 15, "The gas main fills the holder with top gas, about a quarter CO: " + monoxide);
         helper.assertTrue(furnace.lastResult().siliconPercent() > result.siliconPercent() + 0.3
                 && furnace.lastResult().recovery() > result.recovery(), "Hot blast on a cold-blast burden: a hotter hearth, more silicon");
-        helper.assertTrue(Math.abs(ironInSystem(furnace) + made - charged) < 1e-6, "Still no iron made or lost");
+        helper.assertTrue(Math.abs(ironInSystem(furnace) + tapped - charged) < 1e-6, "Still no iron made or lost");
 
         // slag
         double slag = furnace.hearthSlag().totalMoles();
@@ -445,7 +446,7 @@ public class IronworksGameTests {
         }
         net.minecraft.world.level.block.entity.ChestBlockEntity pigs = helper.getBlockEntity(bed.east(2));
         int cast = pigs.countItem(com.trtr.bloomery.BloomeryModule.PIG_IRON.get());
-        helper.assertTrue(cast == (int) Math.floor((iron - 10) / 10 + 1e-6) && furnace.hearthIronMol() < 1e-6 && gun.demandWatts() == 0,
+        helper.assertTrue(cast == (int) Math.floor((iron - 10) / 10 + 1e-6) && furnace.hearthIronMol() < 0.1 && gun.demandWatts() == 0,
                 "One pig stays in the bed, the rest are in the chest, the hole is plugged: " + cast + " of " + iron / 10);
 
         furnace.blowOut();

@@ -35,7 +35,7 @@ public final class CivModule {
     public static final TagKey<Item> FIRED_POTTERY = itemTag("civ/fired_pottery");
     /** 铜工具与铜工具头：拿到任何一件即达成"铜器"。 */
     public static final TagKey<Item> COPPER_TOOLS = itemTag("civ/copper_tools");
-    /** 可能是青铜的铸件：成分里 Sn ≥ 5%（原子百分比）即达成"青铜"。 */
+    /** 可能是青铜的铸件：成分里 Sn ≥ 5%（按重量）即达成"青铜"。 */
     public static final TagKey<Item> BRONZE_CASTINGS = itemTag("civ/bronze_castings");
 
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<RelicLootModifier>> RELIC_LOOT =

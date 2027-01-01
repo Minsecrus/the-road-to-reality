@@ -551,9 +551,12 @@ final class ProgressionSmoke {
         double copperLeft = furnace.crucible().metal().amountOf(TRTRSubstances.COPPER);
         check(use(CRUCIBLE, of(BronzeModule.TIN_CONCENTRATE.get()), Direction.UP).isEmpty(), "Placer tin is charged");
         for (int i = 0; i < 2; i++) use(CRUCIBLE, charcoal(), Direction.UP);
-        for (int i = 0; i < 7; i++) check(use(CRUCIBLE, copperIngots.removeLast(), Direction.UP).isEmpty(), "A cast copper ingot goes back into the crucible");
-        check(near(furnace.crucible().contents().amountOf(TRTRSubstances.COPPER), copperLeft + 70, 1e-6)
-                && near(furnace.crucible().contents().amountOf(BronzeSubstances.CASSITERITE), 5, 1e-6), "Seventy mol of copper and five of cassiterite");
+        for (int i = 0; i < 7; i++) {
+            copperLeft += Compositions.of(copperIngots.getLast()).amountOf(TRTRSubstances.COPPER);
+            check(use(CRUCIBLE, copperIngots.removeLast(), Direction.UP).isEmpty(), "A cast copper ingot goes back into the crucible");
+        }
+        check(near(furnace.crucible().contents().amountOf(TRTRSubstances.COPPER), copperLeft, 1e-4)
+                && near(furnace.crucible().contents().amountOf(BronzeSubstances.CASSITERITE), 5, 1e-6), "The copper of seven ingots and five mol of cassiterite");
         use(CRUCIBLE, ItemStack.EMPTY, Direction.UP);
         for (int second = 0; second < 240 && (furnace.crucible().contents().contains(BronzeSubstances.CASSITERITE)
                 || !furnace.crucible().molten(furnace.temperature())); second += 4) blow(furnace, 4);
