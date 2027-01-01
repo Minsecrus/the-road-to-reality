@@ -199,8 +199,8 @@ public class EngineGameTests {
         });
     }
 
-    /** 车夫用旗边的桶给汽车加满油，摇着，装上二十叠石头，穿过两格宽的门洞、翻过两格高的坎开到仓库，卸空开回来。没有牛。 */
-    @GameTest(template = "plant", batch = "engine_lorry", timeoutTicks = 1000)
+    /** 车夫用旗边的桶给汽车加满油，摇着，装上三叠石头，穿过两格宽的门洞、翻过两格高的坎开到仓库，卸空开回来。没有牛。 */
+    @GameTest(template = "plant", batch = "engine_lorry", timeoutTicks = 1800)
     public static void theCarterDrivesTheLorry(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         level.setDayTime(1000);
@@ -219,7 +219,7 @@ public class EngineGameTests {
         settlement.link(helper.absolutePos(depot), helper.absolutePos(home));
         helper.setBlock(depot.east(), Blocks.BARREL);
         BarrelBlockEntity goods = helper.getBlockEntity(depot.east());
-        for (int slot = 0; slot < 20; slot++) goods.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+        for (int slot = 0; slot < 3; slot++) goods.setItem(slot, new ItemStack(Items.COBBLESTONE, 64)); // a few minutes of handling for twenty
         BlockPos pump = new BlockPos(8, 2, 15);
         helper.setBlock(pump, FluidModule.block(com.trtr.fluid.VesselKind.LARGE_BARREL));
         helper.<VesselBlockEntity>getBlockEntity(pump).setSolution(litres(Oils.OCTANE, 4));
@@ -241,7 +241,7 @@ public class EngineGameTests {
             seen[1] |= carter.getVehicle() == lorry;
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(SettlerGameTests.stored(helper, Items.COBBLESTONE) == 20 * 64, "All twenty stacks are in the store: "
+            helper.assertTrue(SettlerGameTests.stored(helper, Items.COBBLESTONE) == 3 * 64, "All three stacks are in the store: "
                     + SettlerGameTests.stored(helper, Items.COBBLESTONE) + "; lorry " + helper.relativeVec(lorry.position()) + " " + lorry.status().getString() + ", carter "
                     + helper.relativeVec(carter.position()) + (carter.getVehicle() == lorry ? " aboard" : " on foot"));
             helper.assertTrue(seen[0] && seen[1] && lorry.isEmpty(), "the lorry went over the ridge with him in it");

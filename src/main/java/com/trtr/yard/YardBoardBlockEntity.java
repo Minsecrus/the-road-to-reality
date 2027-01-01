@@ -199,8 +199,9 @@ public class YardBoardBlockEntity extends BlockEntity implements Notice {
             if (!simulate) {
                 ItemStack taken = free.chest().extractItem(free.slot(), count, false);
                 ItemStack rest = put(to, taken, false);
-                if (!rest.isEmpty()) ItemHandlerHelper.insertItem(free.chest(), rest, false);
                 count = taken.getCount() - rest.getCount();
+                ItemStack left = rest.isEmpty() ? rest : ItemHandlerHelper.insertItem(free.chest(), rest, false);
+                if (!left.isEmpty()) Block.popResource(server, worldPosition, left); // neither place would have it: it lies at the board
             }
             kg += count * each;
             if (kg >= limit) break;
