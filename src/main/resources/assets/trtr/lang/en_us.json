@@ -6064,5 +6064,6 @@
   "label.trtr.assayed": "Assayed %s",
   "describe.trtr.unidentified": "and something nobody can identify",
   "message.trtr.machine_tool.needs_steel": "This is wrought iron, full of threads of slag: it needs steel that has been molten",
-  "message.trtr.machine_tool.white_iron": "White iron, too hard for the cutter: it takes a grey casting"
+  "message.trtr.machine_tool.white_iron": "White iron, too hard for the cutter: it takes a grey casting",
+  "message.trtr.rolling_mill.blocked": "take the last lot away first"
 }

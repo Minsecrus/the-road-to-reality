@@ -567,7 +567,6 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
             deposit = deposit.minus(sheet);
         } else if (kind() != Kind.COPPER_REFINING && deposit.totalMoles() >= DEPOSIT_PORT_MOL) {
             out = ElectricModule.metal(deposit);
-            if (kind().molten()) com.trtr.forge.Workpieces.hot(out, temperature, level, worldPosition);
             deposit = Mixture.empty(Heat.AMBIENT_K);
         } else if (slime.totalMoles() >= DEPOSIT_PORT_MOL) {
             out = Compositions.with(ElectricModule.ANODE_SLIME.get(), slime);

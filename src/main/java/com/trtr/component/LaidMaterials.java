@@ -28,8 +28,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * 砌进去的料拆下来还是那块料：铜块、钢梁、铸铁管、铁砧这些没有方块实体的方块，带着成分放下时记在区块上，
- * 挖起来原样写回掉落物。没有成分的不记，所以只花真正带着料的那几块的地方。
+ * 砌进去的料拆下来还是那块料：铜块、钢梁、铸铁管这些没有方块实体的方块，带着成分放下时记在区块上，挖起来原样写回掉落物；
+ * 有方块实体的（铁砧）原版已经替它存着放下时的组件，这里只管写回去。没有成分的不记，所以只花真正带着料的那几块的地方。
  */
 @Module
 @EventBusSubscriber(modid = TRTR.MODID)
@@ -82,9 +82,12 @@ public final class LaidMaterials {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onDrops(BlockDropsEvent event) {
         Laid laid = take(event.getLevel(), event.getPos());
-        if (laid == null) return;
+        Composition composition = laid != null ? laid.composition()
+                : event.getBlockEntity() != null ? event.getBlockEntity().components().get(TRTRComponents.COMPOSITION.get()) : null;
+        if (composition == null) return;
+        Item item = laid != null ? laid.item() : event.getState().getBlock().asItem();
         for (var drop : event.getDrops()) {
-            if (drop.getItem().is(laid.item())) drop.getItem().set(TRTRComponents.COMPOSITION.get(), laid.composition());
+            if (drop.getItem().is(item) && !drop.getItem().has(TRTRComponents.COMPOSITION.get())) drop.getItem().set(TRTRComponents.COMPOSITION.get(), composition);
         }
     }
 

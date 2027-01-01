@@ -51,6 +51,7 @@ lang({
     'label.trtr.none': ('样品没系料签，不知道是哪一批', 'The sample bore no tag: nobody can say which lot it was'),
     'label.trtr.assayed': ('化验：%s', 'Assayed %s'),
     'describe.trtr.unidentified': ('还有认不出的东西', 'and something nobody can identify'),
+    'message.trtr.rolling_mill.blocked': ('先取走上一批', 'take the last lot away first'),
     'message.trtr.machine_tool.needs_steel': ('这是熟铁，里面一丝一丝的渣，受不住：换熔炼过的钢料', 'This is wrought iron, full of threads of slag: it needs steel that has been molten'),
     'message.trtr.machine_tool.white_iron': ('白口铁，刀啃不动：换灰口铁的铸件', 'White iron, too hard for the cutter: it takes a grey casting'),
 })

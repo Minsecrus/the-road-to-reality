@@ -5,13 +5,13 @@ package com.trtr.chem;
  * 铜为主的金属液仍交给 {@link CopperAlloy}，黄铜的锌项就在它的公式里。
  */
 public final class LeadAlloys {
-    public static final double LEAD_MELT_K = 600;
-    public static final double TIN_MELT_K = 505;
+    public static final double LEAD_MELT_K = LeadSilverSubstances.LEAD.meltK();
+    public static final double TIN_MELT_K = CopperAlloy.TIN_MELT_K;
     public static final double EUTECTIC_K = 456;
     public static final double EUTECTIC_TIN_PERCENT = 62;
-    public static final double SILVER_MELT_K = 1235;
-    public static final double GOLD_MELT_K = 1337;
-    public static final double ZINC_MELT_K = 693;
+    public static final double SILVER_MELT_K = LeadSilverSubstances.SILVER.meltK();
+    public static final double GOLD_MELT_K = ElectricSubstances.GOLD.meltK();
+    public static final double ZINC_MELT_K = LeadSilverSubstances.ZINC.meltK();
     /** 铅锭要求的纯度；带银（≥ 0.01%）的仍算粗铅，免得银被当成纯铅丢掉。 */
     public static final double LEAD_GRADE_PERCENT = 98.0;
     public static final double SILVER_TRACE_PERCENT = 0.01;

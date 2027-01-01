@@ -81,8 +81,9 @@ class CrucibleTest {
             poured = poured.plusAll(ingot);
         }
         assertTrue(ingots >= 4 && alike >= ingots - 1, alike + " of " + ingots + " alike");
-        double iron = before.weightPercent(Element.FE);
-        assertTrue(first.weightPercent(Element.FE) <= iron + 1e-9 && first.weightPercent(Element.FE) > 0.75 * iron, "the grade is near what is in the pot");
+        assertEquals(before.weightPercent(Element.FE), first.weightPercent(Element.FE), 0.01, "what was put in on purpose is poured as it is");
+        double tin = before.weightPercent(Element.SN);
+        assertTrue(first.weightPercent(Element.SN) <= 1.01 * tin && first.weightPercent(Element.SN) > 0.75 * tin, "a trace is poured at the grade next below it");
         Mixture all = poured.plusAll(crucible.contents());
         for (Element element : new Element[] {Element.CU, Element.FE, Element.SN}) {
             assertEquals(Atoms.of(before).get(element), Atoms.of(all).get(element), 1e-9, element.symbol());

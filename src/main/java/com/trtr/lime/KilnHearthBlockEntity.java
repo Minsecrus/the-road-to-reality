@@ -92,7 +92,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         ItemStack bottom = column.removeFirst();
         if (bottom.is(net.minecraft.world.item.Items.CHARCOAL)) {
             stonesSinceCharcoal = 0;
-            furnace.addFuel(FurnaceFuel.CHARCOAL, params());
+            if (!furnace.addFuel(FurnaceFuel.CHARCOAL, params())) addDrawn(bottom); // 炉膛满了，没烧的炭跟着石灰一起下来
             return;
         }
         ItemStack lime = LimeRules.layeredWell(stonesSinceCharcoal) ? result(bottom, temperature) : null;

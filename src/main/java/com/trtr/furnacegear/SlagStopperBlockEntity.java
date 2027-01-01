@@ -105,6 +105,7 @@ public class SlagStopperBlockEntity extends MechanicalBlockEntity implements Com
                 if (slag.isEmpty()) {
                     enter(Phase.CLOSING);
                 } else {
+                    if (Outlet.container(level, worldPosition.below()) != null) slag.remove(com.trtr.forge.ForgeComponents.TEMPERATURE.get()); // 在箱子里闷凉，才归得成一摞
                     Outlet.give(level, worldPosition.below(), worldPosition.relative(facing().getOpposite()), slag);
                     sound(SoundEvents.LAVA_POP, 0.7F);
                     if (level instanceof ServerLevel server) {

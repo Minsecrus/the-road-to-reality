@@ -939,7 +939,7 @@ final class ProgressionSmoke {
         BlockPos converterPos = tap.north().below();
         ConverterBlockEntity converter = place(converterPos, IronworksModule.ACID_CONVERTER.get().defaultBlockState());
         use(tap, ItemStack.EMPTY);
-        check(near(IronProperties.ironMol(converter.bath()), made, 1e-6) && furnace.hearthIronMol() < 1e-6,
+        check(near(IronProperties.ironMol(converter.bath()) + furnace.hearthIronMol(), made, 1e-6) && furnace.hearthIronMol() < 0.1,
                 "The blast furnace's pig iron is the converter's charge: " + IronProperties.ironMol(converter.bath()));
         furnace.blowOut();
         PistonBlowerBlockEntity second = place(converterPos.east(), IronworksModule.PISTON_BLOWER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.WEST));

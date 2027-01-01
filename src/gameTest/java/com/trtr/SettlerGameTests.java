@@ -212,7 +212,8 @@ public class SettlerGameTests {
         long day = Settlements.day(level);
         for (int i = 0; i < 3; i++) Settlements.newDay(level, settlement, ++day);
         helper.assertTrue(stored(helper, Items.BREAD) == 0 && settler.hungryDays() == 1, "Two loaves are two days' rations");
-        helper.assertTrue(stored(helper, SettlerModule.COIN.get()) == 1, "Three days' wages of one, out of two coins worth one and a half");
+        int spent = (int) Math.ceil(3 / com.trtr.settler.Coins.value(new ItemStack(SettlerModule.COIN.get()), 5) - 1e-9);
+        helper.assertTrue(spent > 0 && stored(helper, SettlerModule.COIN.get()) == 3 - spent, "Three days' wages of one, by what is in the coins: " + spent);
         Settlements.newDay(level, settlement, ++day);
         helper.assertTrue(settler.isAlive() && settlement.population() == 1, "Two hungry days are borne");
         Settlements.newDay(level, settlement, ++day);

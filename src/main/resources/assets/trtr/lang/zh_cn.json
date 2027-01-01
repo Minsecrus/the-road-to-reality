@@ -6064,5 +6064,6 @@
   "label.trtr.assayed": "化验：%s",
   "describe.trtr.unidentified": "还有认不出的东西",
   "message.trtr.machine_tool.needs_steel": "这是熟铁，里面一丝一丝的渣，受不住：换熔炼过的钢料",
-  "message.trtr.machine_tool.white_iron": "白口铁，刀啃不动：换灰口铁的铸件"
+  "message.trtr.machine_tool.white_iron": "白口铁，刀啃不动：换灰口铁的铸件",
+  "message.trtr.rolling_mill.blocked": "先取走上一批"
 }

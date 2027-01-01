@@ -75,7 +75,7 @@ public class LadleBlockEntity extends SynthesisBlockEntity {
         return added.filter(IronProperties::isSlag);
     }
 
-    /** 浇锭：整锭 10 mol，合金和杂质取到档上；零头并成一块小锭；钢包清空，锭还是红的。 */
+    /** 浇锭：整锭 10 mol，零头并成一块小锭；钢包清空，锭还是红的。 */
     public java.util.List<ItemStack> cast() {
         java.util.List<ItemStack> ingots = new java.util.ArrayList<>();
         double total = melt.totalMoles();
@@ -85,9 +85,7 @@ public class LadleBlockEntity extends SynthesisBlockEntity {
         double kelvin = Math.min(temperature, AlloySteel.liquidusK(melt));
         int whole = (int) Math.floor(total / INGOT_MOL + 1e-9);
         boolean even = whole > 0 && total - whole * INGOT_MOL < 0.1; // 差一点点就是整数：摊匀
-        Mixture graded = com.trtr.chem.Portions.graded(melt);
-        if (!even) whole = (int) Math.floor(graded.totalMoles() / INGOT_MOL + 1e-9);
-        Mixture each = whole <= 0 ? melt.scaled(0) : even ? melt.scaled(1.0 / whole) : graded.scaled(INGOT_MOL / graded.totalMoles());
+        Mixture each = whole <= 0 ? melt.scaled(0) : melt.scaled(even ? 1.0 / whole : INGOT_MOL / total);
         for (int left = whole; left > 0; left -= 64) ingots.add(ingot(each, kelvin).copyWithCount(Math.min(64, left)));
         Mixture rest = melt.minus(each.scaled(whole));
         if (!even && rest.totalMoles() > 1e-3) ingots.add(ingot(rest, kelvin));

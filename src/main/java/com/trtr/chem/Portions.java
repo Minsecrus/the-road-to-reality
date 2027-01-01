@@ -6,7 +6,7 @@ import java.util.Map;
  * 从一大份料里取一份：取走多少，原处就少多少，一点不差。
  *
  * <p>每炉金属的杂质都差千分之几，照原样浇出来，两炉的锭永远叠不到一起（docs/012）。这里不抹掉杂质，而是按标准的档去取：
- * 不到 1% 的取到 R10 优先数（ISO 3，相邻两档差四分之一），1% 以上的每 0.25% 一档，都取不超过锅里有的那一档。
+ * 不到 1% 的是杂质，取到 R10 优先数（ISO 3，相邻两档差四分之一）里不超过锅里有的那一档；够 1% 的是有意配的合金，照原样取。
  * 零头留在锅里，跟着下一炉走，所以长久下来既不多也不少。锭上记的就是它真有的：化验、拉线、回炉都是这个数。
  *
  * <p>一个实例管一只锅接连地浇（{@link #pour}）：头一件定下成分，只要锅没加过料、没再炼过，后面的都照它，一锅浇出来叠成一摞。
@@ -17,8 +17,8 @@ public final class Portions {
     private static final double QUANTA_PER_MOL = 1e6;
 
     private static final double[] PREFERRED = {1, 1.25, 1.6, 2, 2.5, 3.15, 4, 5, 6.3, 8};
-    /** 含量到了这么多就按等差的档取，档距见下。 */
-    private static final double LINEAR_FROM = 0.01, LINEAR_STEP = 0.0025;
+    /** 含量（摩尔比）到了这么多就不算杂质。 */
+    private static final double ALLOYING = 0.01;
     /** 再少就留在锅里不取。 */
     private static final double LEAST = 1e-7;
 
@@ -27,44 +27,52 @@ public final class Portions {
         return Math.round(mol * QUANTA_PER_MOL) / QUANTA_PER_MOL;
     }
 
+    /** 差这么一点就到上一档的也算到了，配不满的让主料少取一点。 */
+    private static final double NEARLY = 1.01;
+
     /** 不超过这个含量（摩尔比）的最高一档。 */
     static double grade(double share) {
         if (share < LEAST) return 0;
-        if (share >= LINEAR_FROM) return Math.floor(share / LINEAR_STEP + 1e-6) * LINEAR_STEP;
-        double decade = Math.pow(10, Math.floor(Math.log10(share) + 1e-9));
+        if (share >= ALLOYING * (1 - 1e-9)) return share;
+        double least = share * NEARLY;
+        double decade = Math.pow(10, Math.floor(Math.log10(least)));
         double best = PREFERRED[0];
         for (double number : PREFERRED) {
-            if (number * decade <= share * (1 + 1e-6)) best = number;
+            if (number * decade <= least) best = number;
         }
         return best * decade;
     }
 
-    /** 整锅里成分取到档上的那部分：主料全在，杂质的零头不算。从它里面按比例取多少份都是一个成分。 */
+    /** 整锅里成分取到档上的那部分，取到锅里有一样见底为止。从它里面按比例取多少份都是一个成分。 */
     public static Mixture graded(Mixture pool) {
         Substance main = main(pool);
         if (main == null) return pool;
         double total = pool.totalMoles();
         Mixture shares = Mixture.empty(pool.temperatureK());
-        double minor = 0;
         for (Map.Entry<Substance, Double> entry : pool.asMap().entrySet()) {
-            if (entry.getKey() == main) continue;
-            double share = grade(entry.getValue() / total);
-            shares = shares.plus(entry.getKey(), share);
-            minor += share;
+            if (entry.getKey() != main) shares = shares.plus(entry.getKey(), grade(entry.getValue() / total));
         }
-        // 杂质都取少了一点，主料就嫌多：以主料为准，别的按档配上，配得出来的总量不超过锅里有的。
-        return shares.plus(main, 1 - minor).scaled(pool.amountOf(main) / (1 - minor));
+        return filled(pool, shares.plus(main, 1 - shares.totalMoles()));
     }
 
     /** 同上，含量按占 base 的比例算（一锭生铁、一根钢条都是 10 mol 铁，碳、硅、锰另外跟着）。 */
     public static Mixture graded(Mixture pool, Substance base) {
-        double held = base == null ? 0 : pool.amountOf(base);
+        double held = pool.amountOf(base);
         if (held <= 0) return pool;
-        Mixture out = Mixture.of(pool.temperatureK(), base, held);
+        Mixture shares = Mixture.of(pool.temperatureK(), base, 1);
         for (Map.Entry<Substance, Double> entry : pool.asMap().entrySet()) {
-            if (entry.getKey() != base) out = out.plus(entry.getKey(), grade(entry.getValue() / held) * held);
+            if (entry.getKey() != base) shares = shares.plus(entry.getKey(), grade(entry.getValue() / held));
         }
-        return out;
+        return filled(pool, shares);
+    }
+
+    /** 照这个配比，锅里的料最多配得出多少。 */
+    private static Mixture filled(Mixture pool, Mixture shares) {
+        double most = Double.MAX_VALUE;
+        for (Map.Entry<Substance, Double> entry : shares.asMap().entrySet()) {
+            most = Math.min(most, pool.amountOf(entry.getKey()) / entry.getValue());
+        }
+        return shares.scaled(most);
     }
 
     /** 最多的那种物质；空的返回 null。 */

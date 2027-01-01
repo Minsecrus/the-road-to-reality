@@ -80,8 +80,31 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
     }
 
     private boolean canWork() {
-        return level != null && refusal() == Rolling.Refusal.NONE
-                && (output.isEmpty() || output.is(itemOf(product, input)) && output.getCount() + product.count() <= output.getMaxStackSize());
+        return level != null && refusal() == Rolling.Refusal.NONE && !blocked();
+    }
+
+    /** 出料口还占着：满了，或者是成分不同的另一批，混在一起就说不清了。 */
+    private boolean blocked() {
+        return !output.isEmpty() && (output.getCount() + product.count() > output.getMaxStackSize() || !sameMetal(output, rolled()));
+    }
+
+    /** 同一种东西、同一个成分，只是冷热不同。 */
+    private static boolean sameMetal(ItemStack there, ItemStack made) {
+        ItemStack warm = there.copy();
+        ItemStack fresh = made.copy();
+        warm.remove(com.trtr.forge.ForgeComponents.TEMPERATURE.get());
+        fresh.remove(com.trtr.forge.ForgeComponents.TEMPERATURE.get());
+        return ItemStack.isSameItemSameComponents(warm, fresh);
+    }
+
+    /** 眼下这几根坯料轧一道出什么，带着它们全部的金属。 */
+    private ItemStack rolled() {
+        ItemStack piece = input.copyWithCount(1);
+        Workpieces.setComposition(piece, Compositions.of(input).scaled(product.bars()));
+        Item made = itemOf(product, input);
+        // 大梁是方块，只记成分：砌进去由区块记着，拆下来还是这根（component.LaidMaterials）
+        return product == Product.GIRDER ? Compositions.with(made, Compositions.of(piece)).copyWithCount(product.count())
+                : Workpieces.convert(piece, made, product.count());
     }
 
     @Override
@@ -95,14 +118,8 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         double[] step = MechanicalPower.advance(progress, ratio, Rolling.SECONDS);
         progress = step[0];
         for (int i = 0; i < (int) step[1] && canWork(); i++) {
-            ItemStack bars = input.split(product.bars());
-            // the product carries the metal of all the bars that went into it
-            ItemStack piece = bars.copyWithCount(1);
-            Workpieces.setComposition(piece, Compositions.of(bars).scaled(product.bars()));
-            // a girder is a block: once laid it is just iron or steel, so it carries no composition
-            Item made = itemOf(product, bars);
-            ItemStack rolled = product == Product.GIRDER ? new ItemStack(made, product.count())
-                    : Workpieces.convert(piece, made, product.count());
+            ItemStack rolled = rolled();
+            input.shrink(product.bars());
             if (output.isEmpty()) output = rolled; else output.grow(rolled.getCount());
             if (level instanceof ServerLevel server) {
                 Milestones.awardNear(server, worldPosition, 16, "steam/rolling");
@@ -173,7 +190,8 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         Rolling.Refusal refusal = input.isEmpty() ? Rolling.Refusal.NONE : refusal();
         return Component.translatable("message.trtr.rolling_mill.status",
                 Component.translatable("rolling.trtr." + product.key()), rolls, input.getCount(), output.getCount(),
-                Component.translatable("message.trtr.rolling_mill." + refusal.name().toLowerCase(java.util.Locale.ROOT)));
+                Component.translatable("message.trtr.rolling_mill." + (refusal == Rolling.Refusal.NONE && !input.isEmpty() && blocked() ? "blocked"
+                        : refusal.name().toLowerCase(java.util.Locale.ROOT))));
     }
 
     @Override

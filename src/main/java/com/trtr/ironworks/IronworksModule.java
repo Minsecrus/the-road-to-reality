@@ -451,17 +451,16 @@ public final class IronworksModule {
     }
 
     /**
-     * 把一炉钢分成钢锭：锻造模块的铁条，每根 10 mol 铁，带成分、均匀的含碳分布和夹渣量；热的。合金和杂质取到档上，
-     * 好和别的炉次叠在一起；不足一根的余料连同零头是最后一块碎铁。ambientK 是它们凉下来时周围的气温。
+     * 把一炉钢分成钢锭：锻造模块的铁条，每根 10 mol 铁，带成分、均匀的含碳分布和夹渣量；热的。
+     * 碳和合金差一点就是另一种钢，所以照原样平分，不取档；不足一根的余料是最后一块碎铁。ambientK 是它们凉下来时周围的气温。
      */
     public static List<ItemStack> steelBars(Mixture steel, double temperatureK, long gameTime, double ambientK) {
         List<ItemStack> bars = new ArrayList<>();
         double iron = IronProperties.ironMol(steel);
         int count = (int) Math.floor(iron / Steelmaking.INGOT_FE_MOL + 1e-9);
         steel = steel.atTemperature(Heat.AMBIENT_K).withoutGases();
-        Mixture graded = com.trtr.chem.Portions.graded(steel, TRTRSubstances.IRON);
         boolean even = count > 0 && iron - count * Steelmaking.INGOT_FE_MOL < 0.1; // 差一点点就是整数：摊匀，不留一粒屑
-        Mixture each = count <= 0 ? steel.scaled(0) : even ? steel.scaled(1.0 / count) : graded.scaled(Steelmaking.INGOT_FE_MOL / IronProperties.ironMol(graded));
+        Mixture each = count <= 0 ? steel.scaled(0) : steel.scaled(even ? 1.0 / count : Steelmaking.INGOT_FE_MOL / iron);
         for (ItemStack end : even ? List.<ItemStack>of() : skulls(steel.minus(each.scaled(count)))) {
             Workpieces.setTemperature(end, temperatureK, gameTime, ambientK);
             bars.add(end);

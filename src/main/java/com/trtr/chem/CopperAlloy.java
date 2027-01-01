@@ -5,7 +5,7 @@ package com.trtr.chem;
  * 青铜不是一种登记的材料：同一套公式，锡够 5% 就按青铜材料族取基础耐久和速度；纯铜、带铁的坏铜也走这里。
  */
 public final class CopperAlloy {
-    public static final double COPPER_MELT_K = 1358;
+    public static final double COPPER_MELT_K = TRTRSubstances.COPPER.meltK();
     public static final double BASE_HARDNESS = 3.0;
     public static final double COPPER_BASE_SPEED = 5.0;
     public static final double COPPER_FAMILY_HARDNESS = 4.0;
@@ -20,7 +20,7 @@ public final class CopperAlloy {
     /** 锡达到这个含量就算青铜。 */
     public static final double BRONZE_MIN_TIN = 5.0;
     public static final double MIN_TOUGHNESS = 0.15;
-    public static final double TIN_MELT_K = 505;
+    public static final double TIN_MELT_K = TRTRSubstances.TIN.meltK();
     public static final double TIN_HARDENING_PEAK = 25.0;
     public static final double PURE_TIN_HARDNESS = 1.5;
 
