@@ -4,7 +4,9 @@ from trtr_gen import lang
 K = 'scene.trtr.crucible.'
 lang({K + key: words for key, words in {
     'bellows': ('皮风箱', 'Bellows'),
-    'bellows.note': ('压一次鼓 5 秒风，按住就连着压', 'One press blows for 5 seconds; hold to keep pumping'),
+    'bellows.hand': ('压一次鼓 5 秒风，按住就连着压', 'One press blows for 5 seconds; hold to keep pumping'),
+    'bellows.treadle': ('站上踏板能一直踩。没人踩的时候，按住也能压', 'Stand on the treadle to keep it going. While nobody does, hold to press it by hand'),
+    'bellows.shaft': ('凸轮轴带着它，轴转起来自己会压', 'A camshaft works it: it presses itself while the shaft turns'),
     'lid': ('炉盖', 'Lid'),
     'lid.open': ('敞着会先烧掉料里的炭，再烧铜', 'Left off, the air burns the charcoal in the pot, then the copper'),
     'lid.shut': ('合着盖子炼，揭开才看得见料', 'Smelt with it on; take it off to see the charge'),

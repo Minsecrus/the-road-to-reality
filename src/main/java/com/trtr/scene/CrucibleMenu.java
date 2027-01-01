@@ -3,6 +3,7 @@ package com.trtr.scene;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
 import com.trtr.TRTRMenus;
+import com.trtr.block.Bellows;
 import com.trtr.block.BellowsBlock;
 import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.FirewoodStackBlock;
@@ -17,9 +18,9 @@ import com.trtr.process.Crucible;
 import com.trtr.process.CrucibleTrial;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
+import com.trtr.process.MechanicalPower;
 import com.trtr.settler.ChargeSheets;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -29,7 +30,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -37,10 +37,8 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShovelItem;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 坩埚炉界面的服务端一半（docs/056 第三步）。每个动作都落到 {@link CrucibleFurnaceBlockEntity} 上世界里右键走的同一个方法，
@@ -89,14 +87,16 @@ public final class CrucibleMenu extends SceneMenu {
         return player.level().getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace ? furnace : null;
     }
 
-    /** 出风口对着这座炉子的皮风箱在哪里，没有返回 null。 */
-    private BlockPos bellows() {
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockPos at = pos.relative(side);
-            BlockState state = player.level().getBlockState(at);
-            if (state.getBlock() instanceof BellowsBlock && state.getValue(BellowsBlock.FACING) == side.getOpposite()) return at;
-        }
-        return null;
+    /** 风嘴对着这座炉子的那只风箱此刻的样子，没有返回 null。两端都直接看世界里的方块。 */
+    @Nullable
+    public BlockState bellows() {
+        BlockPos at = Bellows.against(player.level(), pos);
+        return at == null ? null : player.level().getBlockState(at);
+    }
+
+    /** 这只风箱此刻能不能用手压：轴带的不行，皮囊还没鼓回来（别人正踩着、正压着）也不行。 */
+    public static boolean pressable(@Nullable BlockState bellows) {
+        return bellows != null && bellows.getBlock() instanceof BellowsBlock && bellows.getValue(Bellows.BAG) == Bellows.Bag.FULL;
     }
 
     @Override
@@ -105,7 +105,6 @@ public final class CrucibleMenu extends SceneMenu {
         if (furnace == null) return state();
         CompoundTag tag = furnace.saveWithoutMetadata(player.level().registryAccess());
         tag.putBoolean("open", furnace.lidOpen());
-        tag.putBoolean("bellows", bellows() != null);
         // Worded here because it depends on the instruments the viewer carries.
         tag.putString("fire", Component.Serializer.toJson(furnace.fireColorText(), player.level().registryAccess()));
         tag.putInt("refusals", refusals);
@@ -131,10 +130,6 @@ public final class CrucibleMenu extends SceneMenu {
 
     public boolean lidOpen() {
         return state().getBoolean("open");
-    }
-
-    public boolean hasBellows() {
-        return state().getBoolean("bellows");
     }
 
     public Component fireText() {
@@ -266,12 +261,10 @@ public final class CrucibleMenu extends SceneMenu {
     }
 
     private void pump(ServerPlayer who) {
-        BlockPos at = bellows();
-        if (at == null || !who.serverLevel().mayInteract(who, at)) return;
-        BlockState state = who.serverLevel().getBlockState(at);
-        ChargeSheets.notePump(who.serverLevel(), at, state, who);
-        // The same press as a right click on the bellows in the world.
-        state.useWithoutItem(who.serverLevel(), who, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+        BlockPos at = Bellows.against(who.serverLevel(), pos);
+        if (at != null && who.serverLevel().mayInteract(who, at) && pressable(who.serverLevel().getBlockState(at))) {
+            Bellows.stroke(who.serverLevel(), at, who, MechanicalPower.BELLOWS_HAND_EXHAUSTION);
+        }
     }
 
     private void light(ServerPlayer who, CrucibleFurnaceBlockEntity furnace) {

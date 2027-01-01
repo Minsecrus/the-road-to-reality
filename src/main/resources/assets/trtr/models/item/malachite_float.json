@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/malachite_chunk"
+    "layer0": "trtr:item/state/malachite_chunk_medium"
   }
 }

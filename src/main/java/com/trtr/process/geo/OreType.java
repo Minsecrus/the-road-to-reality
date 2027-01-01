@@ -122,10 +122,15 @@ public enum OreType {
 
     /** 一块矿石掉落的矿块成分。不分品位的组合忽略 grade。 */
     public Mixture composition(Ores.Grade grade) {
+        return sample(graded ? grade : Ores.Grade.MEDIUM);
+    }
+
+    /** 这种矿贫、中、富各该是什么样，不分品位的也给：看一块矿算哪一档时拿来比（{@link com.trtr.process.OreLooks}）。 */
+    public Mixture sample(Ores.Grade grade) {
         if (this == MALACHITE) {
             return Ores.malachite(grade); // 与 M2 的既有数值保持同一来源
         }
-        int index = graded ? grade.ordinal() : Ores.Grade.MEDIUM.ordinal();
+        int index = grade.ordinal();
         Mixture mixture = Mixture.empty(Heat.AMBIENT_K);
         for (Component component : components) {
             double factor = switch (component.role()) {

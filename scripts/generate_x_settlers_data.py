@@ -307,7 +307,7 @@ TRTR_RAW.update({
     'spent_torch': 0.01, 'litmus_paper': 0.3, 'assay_slip': 0.1, 'flame_test_wire': 0.5,
     # mill work built at the woodworking bench, instruments, and a few wares with no grid recipe
     'gearbox': 3.0, 'camshaft': 2.0, 'clutch': 2.0, 'pulley': 1.0, 'flywheel': 4.0, 'animal_whim': 5.0, 'undershot_wheel': 5.0,
-    'overshot_wheel': 6.0, 'windmill': 8.0, 'powered_bellows': 4.0, 'trip_hammer': 6.0, 'stamp_mill': 6.0, 'millstone': 5.0,
+    'overshot_wheel': 6.0, 'windmill': 8.0, 'powered_bellows': 4.0, 'bellows_beam': 1.0, 'trip_hammer': 6.0, 'stamp_mill': 6.0, 'millstone': 5.0,
     'saw': 5.0, 'chain_pump': 5.0, 'winch': 5.0, 'barrel': 1.5, 'brine_pot': 0.5, 'steamer': 0.6, 'oil_lamp': 0.5,
     'balance': 3.0, 'hydrometer': 2.0, 'mercury_thermometer': 8.0, 'pyrometer': 6.0, 'burette': 2.0, 'spectroscope': 10.0, 'microscope': 8.0, 'cementation_crucible': 1.0,
     'superphosphate': 0.5, 'thomas_phosphate': 0.3, 'cast_concrete': 0.6, 'reinforced_concrete': 1.5, 'platinum_gauze': 300.0,

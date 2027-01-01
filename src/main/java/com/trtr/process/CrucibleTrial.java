@@ -18,7 +18,8 @@ public final class CrucibleTrial {
     /** 料全部还原看的温度：鼓风烧木炭到得了，铜、锡、铅的氧化物都还原得了。 */
     private static final double REDUCED_K = 1400;
     /**
-     * 眼睛分辨成色的细度。贫、中、富三档矿看得出来，相邻两档含铜差四成；一档里偏哪边也还看得出，所以一格是四成的一半（比例上取平方根）。
+     * 眼睛分辨成色的细度。矿块分得出贫、中、富三档，相邻两档含铜差四成；锅里的料是按量画的，比一块矿看得细一倍，
+     * 所以一格是四成的一半（比例上取平方根）。
      */
     private static final double EYE = Math.sqrt(Ores.malachite(Ores.Grade.RICH).amountOf(TRTRSubstances.MALACHITE)
             / Ores.malachite(Ores.Grade.MEDIUM).amountOf(TRTRSubstances.MALACHITE));

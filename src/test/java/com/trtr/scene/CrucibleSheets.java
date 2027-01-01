@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import com.trtr.scene.CrucibleScene.Blower;
 import com.trtr.scene.CrucibleScene.Die;
 import com.trtr.scene.CrucibleScene.Hearth;
 import com.trtr.scene.CrucibleScene.Kind;
@@ -39,7 +40,7 @@ final class CrucibleSheets {
 
     private static void sheet(Map<String, Consumer<SceneCanvas>> sheets, String name, double kelvin, Pot pot, Hearth hearth, double squeeze, boolean press,
             double reach, Die... dies) {
-        sheets.put("crucible_" + name, c -> CrucibleScene.paint(c, 1.3, new View(kelvin, pot, hearth, squeeze >= 0, Math.max(0, squeeze), press, reach, 1358, List.of(dies))));
+        sheets.put("crucible_" + name, c -> CrucibleScene.paint(c, 1.3, new View(kelvin, pot, hearth, squeeze < 0 ? Blower.NONE : Blower.HAND, Math.max(0, squeeze), press, reach, 1358, List.of(dies))));
     }
 
     static void register(Map<String, Consumer<SceneCanvas>> sheets) {
@@ -55,13 +56,13 @@ final class CrucibleSheets {
         sheet(sheets, "half_cake", 1250, pot(List.of(GANGUE, GREEN, BLACK), .6, 30, 30, 15, false, Pal.COPPER, 1), hearth(true, false, 8, 0), 0, false, 1299,
                 mold("pickaxe"), mold("shovel"), mold("hoe"));
         Pot shut = new Pot(false, false, 4, .5, List.of(), 0, 0, 0, false, Pal.COPPER, false, 0, false);
-        sheets.put("crucible_shut", c -> CrucibleScene.paint(c, 1.3, new View(1420, shut, new Hearth(true, true, 4, 3, 0, false, 1.2, 0), true, .5, false, 1545, 1358,
+        sheets.put("crucible_shut", c -> CrucibleScene.paint(c, 1.3, new View(1420, shut, new Hearth(true, true, 4, 3, 0, false, 1.2, 0), Blower.SHAFT, .5, false, 1545, 1358,
                 List.of(mold("knife"), mold("bell"), mold("plate")))));
         sheet(sheets, "tin", 720, pot(List.of(), .3, 2, 45, 45, true, TIN, 0), new Hearth(true, false, 0, 3, 1, true, .4, 0), 0, false, 1150,
                 cast("ingot", TIN, 1, true, true), cast("knife", LEAD, 0, false, true), cast("bell", BRONZE, 0, false, false));
         sheet(sheets, "matte", 1380, pot(List.of(GANGUE), .5, 40, 30, 0, false, MATTE, 0), hearth(true, false, 2, 0), 0, false, 1299, sword, axe, ingot);
         Pot brim = new Pot(true, true, 0, 1, List.of(GANGUE, new Stuff(Kind.ORE, CrucibleScene.four(0x3b2f2a), 50), COAL), 120, 0, 0, false, Pal.COPPER, true, 0, false);
-        sheets.put("crucible_brim", c -> CrucibleScene.paint(c, 1.3, new View(293, brim, hearth(false, false, 4, 0), true, 0, false, 1299, 1358, List.of(sword, axe, ingot))));
+        sheets.put("crucible_brim", c -> CrucibleScene.paint(c, 1.3, new View(293, brim, hearth(false, false, 4, 0), Blower.TREADLE, 0, false, 1299, 1358, List.of(sword, axe, ingot))));
     }
 
     private CrucibleSheets() {}

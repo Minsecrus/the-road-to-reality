@@ -241,10 +241,10 @@ def blistered(img: Image.Image) -> Image.Image:
     return out
 
 
-def holding(tongs: Image.Image, spot: tuple[int, int], hot: bool) -> Image.Image:
-    """Tongs with a short bar in the jaws."""
+def holding(tongs: Image.Image, spot: tuple[int, int]) -> Image.Image:
+    """Tongs with a short bar in the jaws. What a hot one looks like depends on its heat: paint_state_textures.py."""
     img = tongs.copy()
-    tones = [HOT['W'], FIRE['y'], FIRE['o'], FIRE['R']] if hot else [IRON[k] for k in 'hlmd']
+    tones = [IRON[k] for k in 'hlmd']
     for y, line in enumerate(('.kkkkk', 'k0011k', 'k1122k', '.kkkkk')):
         for x, ch in enumerate(line):
             at = (spot[0] + x, spot[1] + y)
@@ -267,8 +267,7 @@ def steel_items() -> dict[str, Image.Image]:
     steel['steel_bar'] = ground_edge(restyled(iron['wrought_iron_bar'], STEEL_WARE, STEEL_TOOL))
     steel['blister_steel_bar'] = blistered(restyled(iron['wrought_iron_bar'], STEEL_WARE, STEEL_TOOL))
     for name, spot in (('wooden_tongs', (10, 0)), ('iron_tongs', (10, 0))):
-        steel[f'{name}_cold'] = holding(iron[name], spot, hot=False)
-        steel[f'{name}_hot'] = holding(iron[name], spot, hot=True)
+        steel[f'{name}_cold'] = holding(iron[name], spot)
     return steel
 
 

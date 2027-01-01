@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Set;
 
 import com.trtr.TRTRItems;
+import com.trtr.block.Bellows;
+import com.trtr.block.BellowsBlock;
 import com.trtr.block.FirewoodStackBlock;
 import com.trtr.block.entity.CastingDies;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
@@ -38,13 +40,16 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /** 坩埚炉界面的客户端一半（docs/056 炉前看什么、点火前能算）。照着菜单读回来的那座炉子画，试算也在它上面跑。 */
 public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
     private static final String KEY = "scene.trtr.crucible.";
-    /** 压一下风箱的动作、铜液流进范、添炭后的火光、被弹开时木炭的虚影各亮多久，毫秒。 */
-    private static final long STROKE = 600, STREAM = 900, FLARE = 700, ASKED = 900, FLASH = 1400;
+    /** 铜液流进范、添炭后的火光、被弹开时木炭的虚影、浇不满的那只范各亮多久，毫秒。 */
+    private static final long STREAM = 900, FLARE = 700, ASKED = 900, FLASH = 1400;
+    /** 按下去到看见皮囊动起来之间，不重复发。 */
+    private static final long ECHO = 250;
     /** 试算最多隔这么久重跑一次。 */
     private static final long REPLAN = 350;
     /** 一份寻常的精矿：连它都装不进，就算装满了。 */
@@ -57,10 +62,11 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
 
     private CrucibleTrial.Plan plan;
     private CrucibleTrial.Yield yield = new CrucibleTrial.Yield(0, 0);
-    private int planned = -1, seen = -1, blast, fuel, refusals;
+    private int planned = -1, seen = -1, fuel, refusals;
     private final int[] setting = new int[CastingDies.COUNT];
     private final long[] pouredAt = new long[CastingDies.COUNT];
-    private long plannedAt, strokeAt, flareAt, askedAt, flashedAt;
+    private long plannedAt, pumpedAt, bagAt, flareAt, askedAt, flashedAt;
+    private Bellows.Bag bag = Bellows.Bag.FULL;
     private int flashed = -1;
     private boolean pumping;
 
@@ -79,9 +85,7 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
             boolean first = seen < 0;
             seen = menu.version();
             FurnaceModel model = furnace().furnace();
-            if (!first && model.blastSeconds() > blast && now - strokeAt > STROKE) strokeAt = now; // somebody else worked the bellows
             if (!first && model.fuelCount() > fuel) flareAt = now;
-            blast = model.blastSeconds();
             fuel = model.fuelCount();
             for (int i = 0; i < setting.length; i++) {
                 int left = furnace().dies().get(i).setting();
@@ -131,9 +135,31 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
                 model.litCount(FurnaceFuel.FIREWOOD) / (double) SmallFurnaceBlockEntity.FIREWOOD_PER_ASH, Math.max(0, 1 - (now - flareAt) / (double) FLARE));
         List<Die> dies = new ArrayList<>();
         for (int i = 0; i < CastingDies.COUNT; i++) dies.add(die(i, now));
-        double squeeze = Math.clamp((now - strokeAt) / (double) STROKE, 0, 1);
-        return new CrucibleScene.View(kelvin, pot, hearth, menu.hasBellows(), squeeze >= 1 ? 0 : squeeze, wantsBlast(),
+        BlockState bellows = menu.bellows();
+        return new CrucibleScene.View(kelvin, pot, hearth, blower(bellows), sunk(bellows, now), wantsBlast() && blower(bellows) != CrucibleScene.Blower.SHAFT,
                 model.blastSeconds() > 0 ? plan.blownK() : plan.stillK(), plan.needK(), dies);
+    }
+
+    private static CrucibleScene.Blower blower(@Nullable BlockState bellows) {
+        return bellows == null ? CrucibleScene.Blower.NONE : !(bellows.getBlock() instanceof BellowsBlock) ? CrucibleScene.Blower.SHAFT
+                : bellows.getValue(BellowsBlock.TREADLE) ? CrucibleScene.Blower.TREADLE : CrucibleScene.Blower.HAND;
+    }
+
+    /** 皮囊瘪了几成：跟着世界里那只风箱的方块状态走，谁在压都一样；每一步之间按它停留的时长补间。 */
+    private double sunk(@Nullable BlockState bellows, long now) {
+        if (bellows == null) return 0;
+        Bellows.Bag at = bellows.getValue(Bellows.BAG);
+        if (at != bag) {
+            bag = at;
+            bagAt = now;
+        }
+        double through = Math.clamp((now - bagAt) / (50.0 * Math.max(1, ((Bellows) bellows.getBlock()).beat(bellows, at))), 0, 1);
+        return switch (at) {
+            case FULL -> 0;
+            case SINKING -> through;
+            case FLAT -> 1;
+            case FILLING -> 1 - through;
+        };
     }
 
     /** 火已经烧到光烧炭的头了，还够不着：该压风箱了。 */
@@ -206,7 +232,10 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         CrucibleFurnaceBlockEntity furnace = furnace();
         boolean open = menu.lidOpen();
         List<Part> parts = new ArrayList<>();
-        if (menu.hasBellows()) parts.add(new Part(CrucibleMenu.BELLOWS, 12, 30, 112, 108, title("bellows")).noting(text("bellows.note")));
+        CrucibleScene.Blower blower = blower(menu.bellows());
+        if (blower != CrucibleScene.Blower.NONE) {
+            parts.add(new Part(CrucibleMenu.BELLOWS, 12, 30, 112, 108, title("bellows")).noting(text("bellows." + blower.name().toLowerCase(java.util.Locale.ROOT))));
+        }
         parts.add(new Part(CrucibleMenu.LID, 128, 0, 100, open ? 34 : 76, title("lid")).noting(text(open ? "lid.open" : "lid.shut"))
                 .taking(stack -> !open && !furnace.cracked() && (CrucibleFurnaceBlockEntity.chargeable(stack) || stack.getItem() instanceof ShovelItem)));
         if (open) parts.add(new Part(CrucibleMenu.POT, 124, 35, 108, 50, title("pot")).noting(potNote()).taking(this::goesIn));
@@ -360,8 +389,8 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
 
     private void pump() {
         long now = Util.getMillis();
-        if (now - strokeAt < STROKE) return;
-        strokeAt = now;
+        if (now - pumpedAt < ECHO || !CrucibleMenu.pressable(menu.bellows())) return;
+        pumpedAt = now;
         send(CrucibleMenu.BELLOWS, 0, 0);
         if (!furnace().isLit()) { // the blast has no fire to feed
             bump(CrucibleMenu.COALS);

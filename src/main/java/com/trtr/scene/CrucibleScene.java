@@ -42,8 +42,11 @@ public final class CrucibleScene {
         public static final Die EMPTY = new Die("", false, false, 0, null, 0, false, false, 0, 0, false);
     }
 
-    /** squeeze 是风箱压到第几成，没压是 0；press 是该鼓风了。reach 是照现在的备料烧得到的炉温，need 是这锅料要的。 */
-    public record View(double kelvin, Pot pot, Hearth hearth, boolean bellows, double squeeze, boolean press, double reach, double need, List<Die> dies) {}
+    /** 炉边那只风箱怎么压：没有、手压、站上踏板踩、凸轮轴带。 */
+    public enum Blower { NONE, HAND, TREADLE, SHAFT }
+
+    /** sunk 是皮囊瘪了几成；press 是该压一下了。reach 是照现在的备料烧得到的炉温，need 是这锅料要的。 */
+    public record View(double kelvin, Pot pot, Hearth hearth, Blower blower, double sunk, boolean press, double reach, double need, List<Die> dies) {}
 
     /** 第几只范的框。 */
     public static int dieX() {
@@ -58,7 +61,7 @@ public final class CrucibleScene {
 
     public static void paint(SceneCanvas c, double t, View view) {
         body(c);
-        if (view.bellows) bellows(c, t, view.squeeze, view.press && view.squeeze <= 0);
+        if (view.blower != Blower.NONE) bellows(c, t, view.blower, view.sunk, view.press && view.sunk <= 0);
         hearth(c, t, view.hearth);
         pot(c, t, view.pot, view.hearth.lit, view.kelvin);
         fireScale(c, t, SCALE_X, SCALE_TOP, SCALE_BOTTOM, view.kelvin, view.reach, view.need);
@@ -94,10 +97,16 @@ public final class CrucibleScene {
         c.rect(144, 135, 68, 3, 0x90351c);
     }
 
-    private static void bellows(SceneCanvas c, double t, double squeeze, boolean press) {
+    private static void bellows(SceneCanvas c, double t, Blower blower, double sunk, boolean press) {
         c.push();
         c.translate(9, -4);
-        long top = 60 + Math.round(34 * Math.sin(Math.PI * Math.clamp(squeeze, 0, 1)));
+        long top = 60 + Math.round(34 * Math.clamp(sunk, 0, 1));
+        if (blower == Blower.SHAFT) { // 摇梁的拉杆连着转盘，皮囊瘪到底时销子正好转到最低
+            double turn = Math.PI * (sunk - .5);
+            wheel(c, 26, 24, 13, TIMBER, turn, 6);
+            c.line(26 + 11 * Math.cos(turn), 24 + 11 * Math.sin(turn), 15, top - 11, 0x172029, 4);
+            c.line(26 + 11 * Math.cos(turn), 24 + 11 * Math.sin(turn), 15, top - 11, 0x93a5a5, 2);
+        }
         c.rect(11, 133, 77, 6, 0x3f251c);
         c.rect(11, 133, 77, 2, 0xab6430);
         for (int x : new int[] {19, 76}) {
@@ -147,6 +156,12 @@ public final class CrucibleScene {
         c.rect(81, 106, 8, 4, 0xd99d54);
         c.rect(82, 114, 5, 5, 0x3a2728);
         c.rect(83, 114, 3, 3, 0xd09a5c);
+        if (blower == Blower.TREADLE) { // 踏板横搁在上板的尾端
+            c.poly(0x341d1a, 0, top - 18, 30, top - 8, 32, top - 3, 2, top - 13);
+            c.poly(0xcd8040, 1, top - 18, 30, top - 8, 31, top - 5, 2, top - 15);
+            c.line(2, top - 18, 29, top - 9, 0xf3ba74);
+            for (int i = 0; i < 4; i++) c.line(6 + i * 6, top - 16 + i * 2, 7 + i * 6, top - 13 + i * 2, 0x663622);
+        }
         if (press) { // 光烧炭够不着：把压下去的手柄描出来
             c.faded(.55 + .4 * Math.sin(t * 4), () -> {
                 c.dots(2, 84, 86, 112, HINT, 2);

@@ -1,7 +1,28 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/tint/crushed_ore",
-    "layer1": "trtr:item/tint/crushed_ore_outline"
-  }
+    "layer0": "trtr:item/state/crushed_ore_medium",
+    "layer1": "trtr:item/state/crushed_ore_medium_specks",
+    "layer2": "trtr:item/state/crushed_ore_medium_outline"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:grade": 0
+      },
+      "model": "trtr:item/state/crushed_ore_poor"
+    },
+    {
+      "predicate": {
+        "trtr:grade": 0.5
+      },
+      "model": "trtr:item/state/crushed_ore_medium"
+    },
+    {
+      "predicate": {
+        "trtr:grade": 1
+      },
+      "model": "trtr:item/state/crushed_ore_rich"
+    }
+  ]
 }

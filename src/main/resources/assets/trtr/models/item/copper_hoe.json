@@ -6,9 +6,35 @@
   "overrides": [
     {
       "predicate": {
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/copper_hoe_worn"
+    },
+    {
+      "predicate": {
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/copper_hoe_chipped"
+    },
+    {
+      "predicate": {
         "trtr:alloy": 0.25
       },
       "model": "trtr:item/arsenical_hoe"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.25,
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/arsenical_hoe_worn"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.25,
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/arsenical_hoe_chipped"
     },
     {
       "predicate": {
@@ -18,9 +44,37 @@
     },
     {
       "predicate": {
+        "trtr:alloy": 0.5,
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/bronze_hoe_worn"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.5,
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/bronze_hoe_chipped"
+    },
+    {
+      "predicate": {
         "trtr:alloy": 0.75
       },
       "model": "trtr:item/white_bronze_hoe"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.75,
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/white_bronze_hoe_worn"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.75,
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/white_bronze_hoe_chipped"
     }
   ]
 }

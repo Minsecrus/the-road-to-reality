@@ -37,6 +37,11 @@ public final class Crucible {
         METAL_PHASE.add(substance);
     }
 
+    /** 倒得出来的那一相：金属和锍。 */
+    public static boolean isMetalPhase(Substance substance) {
+        return METAL_PHASE.contains(substance);
+    }
+
     /** 扩展点：模块替换坩埚的反应表（优先级即顺序）。通常是在 TRTRReactions.crucibleRegistry() 基础上插入。 */
     public static void setReactions(ReactionRegistry registry) {
         REACTIONS = registry;

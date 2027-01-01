@@ -201,6 +201,11 @@ public enum ProductForm {
         return brightest >= DARKEST ? color : brightest == 0 ? DARKEST * 0x010101 : scaled(color, (double) DARKEST / brightest);
     }
 
+    /** 小颗粒、小斑块：贴图的中间调按这个提亮，染出来正好是物质本来的颜色，不被灰度压暗。 */
+    static int bright(int color) {
+        return scaled(visible(color), 1.25);
+    }
+
     private static int scaled(int color, double factor) {
         int out = 0;
         for (int shift = 16; shift >= 0; shift -= 8) out |= Math.min(255, (int) Math.round((color >> shift & 255) * factor)) << shift;

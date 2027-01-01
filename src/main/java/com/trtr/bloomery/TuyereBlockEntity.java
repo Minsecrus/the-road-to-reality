@@ -8,8 +8,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 风口（docs/013 竖炉）：把风箱的风交给炉子。皮风箱认 {@link BlastTarget}，水力风箱认 {@link BlastReceiver}，
- * 两个接口的 pump() 是同一个意思。每个风口各记各的风量，同时送风的风口数决定风口温度。
+ * 风口（docs/013 竖炉）：把风箱的风交给炉子。风箱认 {@link BlastTarget}，活塞鼓风机认 {@link BlastReceiver}，
+ * 两边是同一个意思。每个风口各记各的风量，同时送风的风口数决定风口温度。
  */
 public class TuyereBlockEntity extends BlockEntity implements BlastTarget, BlastReceiver {
     public TuyereBlockEntity(BlockPos pos, BlockState state) {
@@ -22,16 +22,13 @@ public class TuyereBlockEntity extends BlockEntity implements BlastTarget, Blast
 
     @Override
     public boolean blast() {
-        pump();
-        return true;
+        BloomeryBlockEntity furnace = furnace();
+        return furnace != null && furnace.blast(worldPosition);
     }
 
     @Override
     public void pump() {
-        BloomeryBlockEntity furnace = furnace();
-        if (furnace != null) {
-            furnace.blast(worldPosition);
-        }
+        blast();
     }
 
     @Override

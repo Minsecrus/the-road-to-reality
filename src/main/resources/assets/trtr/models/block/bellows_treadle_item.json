@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/bellows_board",
+    "trim": "trtr:block/fire/trim",
+    "bellows_board": "trtr:block/bellows_board"
+  },
+  "elements": [
+    {"from": [0.5, 7, 6], "to": [15.5, 8, 10], "faces": {"north": {"texture": "#trim", "uv": [8, 4, 12, 5]}, "south": {"texture": "#trim", "uv": [8, 4, 12, 5]}, "east": {"texture": "#trim", "uv": [8, 4, 12, 5]}, "west": {"texture": "#trim", "uv": [8, 4, 12, 5]}, "up": {"texture": "#bellows_board"}, "down": {"texture": "#bellows_board"}}},
+    {"from": [2, 6, 2], "to": [3, 7, 14], "faces": {"north": {"texture": "#trim", "uv": [12, 4, 13, 5]}, "south": {"texture": "#trim", "uv": [12, 4, 13, 5]}, "east": {"texture": "#trim", "uv": [12, 4, 16, 5]}, "west": {"texture": "#trim", "uv": [12, 4, 16, 5]}, "up": {"texture": "#trim", "uv": [12, 4, 13, 8]}, "down": {"texture": "#trim", "uv": [12, 4, 13, 8]}}},
+    {"from": [1.7, 5.8, 7.2], "to": [3.3, 8.3, 8.8], "faces": {"north": {"texture": "#trim", "uv": [12, 12, 13.6, 14.5]}, "south": {"texture": "#trim", "uv": [12, 12, 13.6, 14.5]}, "east": {"texture": "#trim", "uv": [12, 12, 13.6, 14.5]}, "west": {"texture": "#trim", "uv": [12, 12, 13.6, 14.5]}, "up": {"texture": "#trim", "uv": [12, 12, 13.6, 13.6]}, "down": {"texture": "#trim", "uv": [12, 12, 13.6, 13.6]}}},
+    {"from": [13, 6, 2], "to": [14, 7, 14], "faces": {"north": {"texture": "#trim", "uv": [12, 4, 13, 5]}, "south": {"texture": "#trim", "uv": [12, 4, 13, 5]}, "east": {"texture": "#trim", "uv": [12, 4, 16, 5]}, "west": {"texture": "#trim", "uv": [12, 4, 16, 5]}, "up": {"texture": "#trim", "uv": [12, 4, 13, 8]}, "down": {"texture": "#trim", "uv": [12, 4, 13, 8]}}},
+    {"from": [12.7, 5.8, 7.2], "to": [14.3, 8.3, 8.8], "faces": {"north": {"texture": "#trim", "uv": [12, 12, 13.6, 14.5]}, "south": {"texture": "#trim", "uv": [12, 12, 13.6, 14.5]}, "east": {"texture": "#trim", "uv": [12, 12, 13.6, 14.5]}, "west": {"texture": "#trim", "uv": [12, 12, 13.6, 14.5]}, "up": {"texture": "#trim", "uv": [12, 12, 13.6, 13.6]}, "down": {"texture": "#trim", "uv": [12, 12, 13.6, 13.6]}}}
+  ]
+}

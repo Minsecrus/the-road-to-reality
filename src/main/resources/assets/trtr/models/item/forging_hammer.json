@@ -6,9 +6,35 @@
   "overrides": [
     {
       "predicate": {
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/forging_hammer_worn"
+    },
+    {
+      "predicate": {
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/forging_hammer_chipped"
+    },
+    {
+      "predicate": {
         "trtr:steel": 0.5
       },
       "model": "trtr:item/steel_forging_hammer"
+    },
+    {
+      "predicate": {
+        "trtr:steel": 0.5,
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/steel_forging_hammer_worn"
+    },
+    {
+      "predicate": {
+        "trtr:steel": 0.5,
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/steel_forging_hammer_chipped"
     }
   ]
 }

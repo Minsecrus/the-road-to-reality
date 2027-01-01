@@ -3,17 +3,22 @@ package com.trtr.client;
 import java.util.function.ToIntFunction;
 
 import com.trtr.TRTR;
+import com.trtr.TRTRItems;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.electric.ConductorBlockEntity;
 import com.trtr.electric.ElectricModule;
 import com.trtr.fluid.FluidModule;
+import com.trtr.forge.ForgeModule;
+import com.trtr.geology.GeologyModule;
+import com.trtr.integration.ItemLooks;
 import com.trtr.process.ProductForm;
 import com.trtr.synthesis.SynthesisModule;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,6 +42,13 @@ public final class ProductClient {
                     (stack, level, entity, seed) -> ProductForm.ofLoose(Compositions.of(stack)).index());
             ItemProperties.register(com.trtr.settler.SettlerModule.COIN.get(), ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "coin_metal"),
                     (stack, level, entity, seed) -> com.trtr.settler.CoinItem.metal(stack) / 10F);
+            for (Item ore : new Item[] {TRTRItems.MALACHITE_CHUNK.get(), TRTRItems.CRUSHED_ORE.get(), TRTRItems.ORE_CONCENTRATE.get(), GeologyModule.ORE_CHUNK.get()}) {
+                ItemProperties.register(ore, id("grade"), (stack, level, entity, seed) -> ItemLooks.grade(stack));
+            }
+            ItemProperties.register(TRTRItems.SLAG.get(), id("slag"), (stack, level, entity, seed) -> ItemLooks.slag(stack));
+            ItemProperties.register(ForgeModule.CARBURISING_BOX.get(), id("leaked"), (stack, level, entity, seed) -> ItemLooks.leaked(stack));
+            // 磨损给所有物品登记：用不用由模型说了算，没写这一项的物品不会来问。
+            ItemProperties.registerGeneric(id("wear"), (stack, level, entity, seed) -> ItemLooks.wear(stack));
         });
     }
 
@@ -46,9 +58,11 @@ public final class ProductClient {
         event.register(tinted(ProductForm::tintOfLoose), FluidModule.CRYSTALS.get());
         event.register(tinted(ProductForm::tintOfSteel), SynthesisModule.ALLOY_STEEL_INGOT.get());
         event.register(tinted(ProductClient::conductor), ElectricModule.OVERHEAD_WIRE.get(), ElectricModule.BUSBAR.get());
-        // 原来各只有一张固定图的通用物品：碎矿、精矿、炉渣、粗铜……按成分或活性染第 0 层。
+        // 原来各只有一张固定图的通用物品：粗铜、生铁、玻璃料……按成分或活性染第 0 层。
         com.trtr.integration.ProductTints.all().forEach((item, tint) ->
                 event.register((stack, layer) -> layer == 0 ? 0xFF000000 | tint.applyAsInt(stack) : -1, item.get()));
+        // 碎矿、精矿、炉渣不止一种东西混在一起，每层各有颜色；后登记的盖过上面整件一个颜色的那条。
+        ItemLooks.layers().forEach((item, tint) -> event.register((stack, layer) -> 0xFF000000 | tint.of(stack, layer), item.get()));
     }
 
     /** 导线和母线是拿什么金属拉的就是什么颜色。 */
@@ -68,6 +82,10 @@ public final class ProductClient {
 
     private static int conductor(Mixture metal) {
         return metal.isEmpty() ? TRTRSubstances.COPPER.colorTint() : ProductForm.tintOfMetal(metal);
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(TRTR.MODID, path);
     }
 
     private ProductClient() {}

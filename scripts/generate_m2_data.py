@@ -16,6 +16,7 @@ shaped('stone_hammer', ['S ', 'RK'], {'S': 'loose_stone', 'R': 'rope', 'K': 'min
 shaped('sieve', ['FF', 'KK'], {'F': 'plant_fiber', 'K': 'minecraft:stick'})
 shaped('crucible_furnace', ['BB', 'CB'], {'B': 'minecraft:brick', 'C': 'crucible'})
 shaped('bellows', ['LP', 'LK'], {'L': 'minecraft:leather', 'P': '#minecraft:planks', 'K': 'minecraft:stick'})
+shaped('bellows_treadle', ['KR', 'PP'], {'K': 'minecraft:stick', 'R': 'rope', 'P': '#minecraft:planks'})
 for tool in TOOLS:
     shaped(f'copper_{tool}', ['H ', 'RK'], {'H': f'copper_{tool}_head', 'R': 'rope', 'K': 'minecraft:stick'},
            kind='trtr:tool_assembly')
@@ -23,12 +24,13 @@ for tool in TOOLS:
 for recipe, ingredient in {'tempered_clay': 'minecraft:clay_ball', 'raw_crucible': 'tempered_clay',
                            'mold_blank': 'tempered_clay', 'kiln': 'tempered_clay', 'firewood_stack': 'firewood',
                            'stone_hammer': 'loose_stone', 'sieve': 'plant_fiber',
-                           'crucible_furnace': 'crucible', 'bellows': 'minecraft:leather'}.items():
+                           'crucible_furnace': 'crucible', 'bellows': 'minecraft:leather',
+                           'bellows_treadle': 'bellows'}.items():
     unlock(recipe, ingredient)
 
 # ---- item models
-for name in ['firewood', 'tempered_clay', 'raw_crucible', 'crucible', 'mold_blank', 'malachite_chunk', 'crushed_ore',
-             'ore_concentrate', 'slag', 'crude_copper', 'sieve']:
+# malachite_chunk, crushed_ore, ore_concentrate and slag show what is in them: generate_x_zz_looks_data.py
+for name in ['firewood', 'tempered_clay', 'raw_crucible', 'crucible', 'mold_blank', 'crude_copper', 'sieve']:
     item_model(name)
 item_model('stone_hammer', parent='minecraft:item/handheld')
 for shape in SHAPES:
@@ -138,25 +140,69 @@ for lit in [False, True]:
 facing_states('crucible_furnace', names)
 block_item_model('crucible_furnace')
 
-# Bellows: hinged at the nozzle end, half blown up. The leather rises in steps under the tilted upper board.
-bellows = Model('bellows_board')
+# Bellows: hinged at the nozzle end. The leather rises in steps under the upper board, which goes down with it at a
+# stroke (com.trtr.block.Bellows.Bag). Against a furnace the nozzle is luted into the wall with clay; otherwise its
+# mouth stands open short of the block's edge, and the gap is there to be seen.
 BOARD = 'bellows_board'
-bellows.box(2, 1, 3, 14, 2, 16, BOARD).box(4, 1, 2, 12, 2, 3, BOARD)
-for x in (3, 11):
-    for z in (4, 13):
-        bellows.box(x, 0, z, x + 2, 1, z + 2, 'trim:oak')
-for i, top in enumerate([4, 4.8, 5.6, 6.5, 7.3, 8.1]):
-    inset = 4 - i * 0.25
-    bellows.box(inset, 2, 3 + i * 2, 16 - inset, top, 5 + i * 2, 'fire/bellows_folds', hide='dn' if i else 'd')
-hinge = ('x', -22.5, (8, 4, 3))
-bellows.box(2, 4, 3, 14, 5, 16.5, BOARD, rot=hinge).box(4, 4, 2, 12, 5, 3, BOARD, rot=hinge)
-bellows.box(7, 5, 14, 9, 6, 17, 'trim:oak', rot=hinge)
-bellows.box(5, 1.5, 1.5, 11, 4.5, 3.5, 'trim:oak')
-bellows.box(6.5, 2, 0.5, 9.5, 4, 1.5, 'bellows_nozzle', n=('bellows_nozzle', [3, 9, 9, 15]))
-bellows.box(7, 2.25, 0, 9, 3.75, 0.5, 'trim:black')
-bellows.write('bellows')
-facing_states('bellows', {'': 'bellows'})
+BAGS = {'full': [4, 4.8, 5.6, 6.5, 7.3, 8.1], 'half': [4, 4, 5, 5, 6, 6], 'flat': [4] * 6}
+BAG_LOOK = {'full': 'full', 'sinking': 'half', 'flat': 'flat', 'filling': 'half'}  # Bag -> the shape it is drawn in
+
+
+def bellows(bag, joined, treadle):
+    model = Model(BOARD)
+    model.box(2, 1, 3, 14, 2, 16, BOARD).box(4, 1, 2.5, 12, 2, 3, BOARD)
+    for x in (3, 11):
+        for z in (4, 13):
+            model.box(x, 0, z, x + 2, 1, z + 2, 'trim:oak')
+    for i, top in enumerate(BAGS[bag]):
+        inset = {'full': 4 - i * 0.25, 'half': 3.4 - i * 0.15, 'flat': 2.6}[bag]  # squeezed leather bulges
+        model.box(inset, 2, 3 + i * 2, 16 - inset, top, 5 + i * 2, 'fire/bellows_folds', hide='dn' if i else 'd')
+    hinge = ('x', -22.5, (8, 4, 3)) if bag == 'full' else None
+    if bag == 'half':
+        for z0, z1, y in ((3, 7, 4), (7, 11, 5), (11, 16.5, 6)):
+            model.box(2, y, z0, 14, y + 1, z1, BOARD)
+        model.box(4, 4, 2.5, 12, 5, 3, BOARD)
+    else:
+        model.box(2, 4, 3, 14, 5, 16.5, BOARD, rot=hinge).box(4, 4, 2.5, 12, 5, 3, BOARD, rot=hinge)
+    if treadle:  # a foot board across the lid, held up by two springy laths lashed to its ends
+        foot, lath = {'full': (5, 3), 'half': (6, 4), 'flat': (5, 3)}[bag]
+        spring = ('x', -22.5, (8, 3.5, 2.5)) if hinge else None
+        model.box(0.5, foot, 7, 15.5, foot + 1, 11, 'trim:oak', rot=hinge, u=(BOARD, [0.5, 7, 15.5, 11]))
+        for x in (0.7, 14.3):
+            model.box(x, lath, 2.5, x + 1, lath + 0.8, 12, 'trim:dark_oak', rot=spring)
+            model.box(x - 0.15, foot - 0.8, 8.4, x + 1.15, foot + 1.2, 9.6, 'trim:rope', rot=hinge)
+    else:
+        back = 7 if bag == 'half' else 5
+        model.box(7, back, 14, 9, back + 1, 17, 'trim:oak', rot=hinge)
+    model.box(5, 1.5, 2, 11, 4.5, 4, 'trim:oak')
+    if joined:
+        model.box(6.5, 2, 1, 9.5, 4, 2, 'bellows_nozzle')
+        model.box(5.5, 1, 0, 10.5, 5, 0.6, 'fire/clay_pipe').box(6, 1.5, 0.6, 10, 4.5, 1.2, 'fire/clay_pipe')
+    else:
+        model.box(6.5, 2, 1.5, 9.5, 4, 2, 'bellows_nozzle', n=('bellows_nozzle', [3, 9, 9, 15]))
+        model.box(7, 2.25, 1.4, 9, 3.75, 1.5, 'trim:black')
+    return model
+
+
+states = {}
+for bag in BAGS:
+    for joined in [False, True]:
+        for treadle in [False, True]:
+            name = 'bellows' + ('_treadle' if treadle else '') + ('' if bag == 'full' else '_' + bag) + ('_joined' if joined else '')
+            bellows(bag, joined, treadle).write(name)
+            for state, look in BAG_LOOK.items():
+                if look == bag:
+                    states[f'bag={state},joined={str(joined).lower()},treadle={str(treadle).lower()}'] = name
+facing_states('bellows', states)
 block_item_model('bellows')
+
+# The treadle on its own: foot board, laths and cord, as they go on over the lid.
+treadle = Model(BOARD)
+treadle.box(0.5, 7, 6, 15.5, 8, 10, 'trim:oak', u=(BOARD, [0.5, 6, 15.5, 10]), d=(BOARD, [0.5, 6, 15.5, 10]))
+for x in (2, 13):
+    treadle.box(x, 6, 2, x + 1, 7, 14, 'trim:dark_oak').box(x - 0.3, 5.8, 7.2, x + 1.3, 8.3, 8.8, 'trim:rope')
+treadle.write('bellows_treadle_item')
+block_item_model('bellows_treadle', 'bellows_treadle_item')
 
 for grade in ['poor', 'medium', 'rich']:
     write(f'assets/trtr/models/block/malachite_ore_{grade}.json', {
@@ -171,14 +217,15 @@ write('assets/trtr/models/block/malachite_float.json', {
     'textures': {'particle': 'trtr:block/malachite_float', 'stone': 'trtr:block/malachite_float'},
     'elements': [box(start, end, '#stone', cull=['down']) for start, end in stones]})
 write('assets/trtr/blockstates/malachite_float.json', {'variants': {'': {'model': 'trtr:block/malachite_float'}}})
-item_model('malachite_float', 'trtr:item/malachite_chunk')
+item_model('malachite_float', 'trtr:item/state/malachite_chunk_medium')  # picked up, it is a chunk of middling ore
 
 # ---- loot (malachite blocks drop from code: their chunk carries the grade's composition)
 block_loot('firewood_stack', [pool('firewood', [state_is('firewood_stack', lit=False)], count=4)])
 block_loot('charcoal_heap', [pool('minecraft:charcoal', [state_is('charcoal_heap', count=count)], count=count)
                              for count in [1, 2, 3]])
-for name in ['kiln', 'crucible_furnace', 'bellows']:
+for name in ['kiln', 'crucible_furnace']:
     drops_self(name)
+block_loot('bellows', [pool('bellows'), pool('bellows_treadle', [state_is('bellows', treadle=True)])])
 
 # ---- tags
 tag('block', 'mineable/pickaxe', ['trtr:malachite_ore', 'trtr:kiln', 'trtr:crucible_furnace'], 'minecraft')
@@ -229,7 +276,8 @@ t = {
  'message.trtr.crucible_needs_charcoal': ('剩下的地方要留给木炭：这锅矿还缺 %s 块，从顶面加', 'The room left is for charcoal: this charge still wants %s pieces, added from the top'),
  'message.trtr.fuel_goes_in_side': ('木柴从侧面的炉膛加', 'Firewood goes in the firebox on the side'),
  'message.trtr.charge_goes_on_top': ('炉料从顶面的炉口装', 'Charge goes in through the mouth on top'),
- 'message.trtr.bellows_no_furnace': ('出风口前面没有坩埚炉', 'There is no crucible furnace in front of the nozzle'),
+ 'message.trtr.bellows_no_furnace': ('风嘴没接着炉子，风从缝里跑了。空手潜行右键转风箱', 'The nozzle is not in a furnace and the air escapes. Sneak and use with an empty hand to turn the bellows'),
+ 'message.trtr.bellows_unlit': ('炉子没点着', 'The fire is not lit'),
  'message.trtr.sieve_needs_water': ('要对着水淘洗', 'Aim at water to wash ore'),
  'message.trtr.forge_progress': ('冷锻 %s/%s', 'Cold-worked %s/%s'),
  'message.trtr.forge_cracked': ('锻过头，开裂了。回炉重铸吧。', 'Overworked: it cracked. Back to the crucible.'),
@@ -243,7 +291,9 @@ t = {
  'tooltip.trtr.raw_crucible': ('要烧到橙红色以上：木柴加三节砖烟囱，或用木炭', 'Needs an orange-red kiln: firewood with a three-block brick chimney, or charcoal'),
  'tooltip.trtr.kiln': ('右键装坯、加燃料，火把点火，空手取出。上方的砖块是烟囱。', 'Use to load ware and fuel, light with a torch, empty hand to unload. Bricks stacked above act as a chimney.'),
  'tooltip.trtr.crucible_furnace': ('空手点侧面凑近操作。侧面加燃料和点火；顶面开盖、装料、扒渣（锹）、浇铸（陶范）', 'Use the side with an empty hand to work it up close. Side: fuel and ignition. Top: lid, charge, skim (shovel), cast (mold)'),
- 'tooltip.trtr.bellows': ('出风口对着坩埚炉放置，右键鼓风', 'Place with the nozzle against a crucible furnace; use to pump'),
+ 'tooltip.trtr.bellows': ('拿着对准炉子侧面，轮廓显出来就能接上。右键压一下', 'Aim at the side of a furnace: an outline shows where the nozzle will fit. Use to press'),
+ 'item.trtr.bellows_treadle': ('风箱踏板', 'Bellows Treadle'),
+ 'tooltip.trtr.bellows_treadle': ('装在放好的皮风箱上，站上去就一直踩', 'Fit it to a bellows in place, then stand on it to keep treading'),
  'tooltip.trtr.stone_hammer': ('另一只手拿矿块：碎矿。拿铜工具头：冷锻。', 'Other hand holding ore: crush. Holding a copper tool head: cold-work.'),
  'tooltip.trtr.sieve': ('另一只手拿碎矿，对着水右键淘洗', 'Hold crushed ore in the other hand and use on water'),
  'tooltip.trtr.ore_chunk': ('用石锤敲碎后才能入炉', 'Crush with a stone hammer before smelting'),
@@ -284,8 +334,7 @@ lang(t)
 # ---- coloured by composition: one grey sprite tinted by what the stack holds, instead of one fixed picture.
 from trtr_gen import tinted_item_model  # noqa: E402
 
-for name in ['crushed_ore', 'ore_concentrate', 'slag', 'crude_copper']:
-    tinted_item_model(name)
+tinted_item_model('crude_copper')
 
 # One usage line each (shown by integration.UsageTooltips): block.CharcoalHeapBlock and its loot table, KilnRecipes,
 # leadsilver.BrassPackRecipe, RockHardness.H_MALACHITE.

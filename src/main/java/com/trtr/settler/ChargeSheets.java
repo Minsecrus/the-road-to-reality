@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import com.trtr.TRTR;
 import com.trtr.TRTRItems;
-import com.trtr.block.BellowsBlock;
+import com.trtr.block.Bellows;
 import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.process.ChargeSheetRules;
@@ -396,16 +396,26 @@ public final class ChargeSheets {
         }
     }
 
-    /** 记录中的玩家对炉子或风箱的操作。在方块处理之前触发，所以只拍下炉况，稍后比对。 */
+    /** 记录中的玩家压了一下风箱：手压、脚踏都算，在风送进炉子之前记下。 */
+    @SubscribeEvent
+    public static void onStroke(Bellows.StrokeEvent event) {
+        ServerLevel level = event.level();
+        BlockPos target = blownInto(level, event.pos().relative(event.blows()));
+        Recording recording = recordings(level).get(target);
+        if (recording != null && recording.player.equals(event.player().getUUID())
+                && (!recording.device.isEmpty() || level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity)) {
+            resolve(level, target, recording);
+            recording.ops.add(new Op(recording.second, Kind.PUMP, "", fromFront(level, target, event.blows()).getSerializedName(), false, 0));
+            SettlementData.get(level).setDirty();
+        }
+    }
+
+    /** 记录中的玩家对炉子的操作。在方块处理之前触发，所以只拍下炉况，稍后比对。 */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onUseFurnace(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || recordings(level).isEmpty()) return;
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof BellowsBlock) {
-            notePump(level, pos, state, event.getEntity());
-            return;
-        }
         Recording recording = recordings(level).get(pos);
         if (recording == null || !recording.player.equals(event.getEntity().getUUID())) {
             return;
@@ -427,19 +437,6 @@ public final class ChargeSheets {
                 furnace.crucible().contents().totalMoles(), furnace.isLit(), furnace.lidOpen());
     }
 
-    /** 这个玩家压了一下风箱：它吹的那台设备正由他录着，就记一笔。 */
-    public static void notePump(ServerLevel level, BlockPos pos, BlockState state, Player player) {
-        Direction blows = state.getValue(BellowsBlock.FACING);
-        BlockPos target = blownInto(level, pos.relative(blows));
-        Recording recording = recordings(level).get(target);
-        if (recording != null && recording.player.equals(player.getUUID())
-                && (!recording.device.isEmpty() || level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity)) {
-            resolve(level, target, recording);
-            recording.ops.add(new Op(recording.second, Kind.PUMP, "", fromFront(level, target, blows).getSerializedName(), false, 0));
-            SettlementData.get(level).setDirty();
-        }
-    }
-
     /** 风箱离设备至多几格：块炼炉的风箱隔着炉缸和风口，在出渣口对面。 */
     private static final int BELLOWS_REACH = 3;
 
@@ -454,19 +451,19 @@ public final class ChargeSheets {
         return Direction.from2DDataValue(Math.floorMod(blows.get2DDataValue() - front.get2DDataValue() + Direction.NORTH.get2DDataValue(), 4));
     }
 
-    /** 给这台设备鼓风的风箱里，单子上记的那一只对着的风嘴；那一边没有风箱就用随便哪只，一只也没有返回 null。 */
+    /** 给这台设备鼓风的风箱里，单子上记的那一只；那一边没有风箱就用随便哪只，一只也没有返回 null。 */
     @Nullable
-    static com.trtr.forge.BlastTarget nozzle(ServerLevel level, BlockPos device, String side) {
-        com.trtr.forge.BlastTarget any = null;
+    static BlockPos bellows(ServerLevel level, BlockPos device, String side) {
+        BlockPos any = null;
         for (BlockPos pos : BlockPos.betweenClosed(device.offset(-BELLOWS_REACH, 0, -BELLOWS_REACH),
                 device.offset(BELLOWS_REACH, 0, BELLOWS_REACH))) {
             BlockState state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof BellowsBlock)) continue;
-            Direction blows = state.getValue(BellowsBlock.FACING);
+            if (!(state.getBlock() instanceof Bellows)) continue;
+            Direction blows = state.getValue(Bellows.FACING);
             BlockPos at = pos.relative(blows);
             if (!(level.getBlockEntity(at) instanceof com.trtr.forge.BlastTarget target) || !device.equals(target.blownInto(at))) continue;
-            if (fromFront(level, device, blows).getSerializedName().equals(side)) return target;
-            if (any == null) any = target;
+            if (fromFront(level, device, blows).getSerializedName().equals(side)) return pos.immutable();
+            if (any == null) any = pos.immutable();
         }
         return any;
     }
