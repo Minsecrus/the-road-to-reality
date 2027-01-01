@@ -152,11 +152,16 @@ public abstract class ControllerBlockEntity extends ElectricBlockEntity implemen
         return null;
     }
 
+    /** 背后接着线的时候，背后那只端子在圈里当什么。收信号的表供着电等对面来掐电流。 */
+    protected SignalLines.Terminal input(boolean powered) {
+        return SignalLines.Terminal.receiver(powered);
+    }
+
     private void wire(boolean powered) {
         if (!(level instanceof ServerLevel server)) return;
         SignalLines lines = SignalLines.get(server);
         Direction back = facing().getOpposite();
-        if (wired()) lines.set(worldPosition, back, SignalLines.Terminal.receiver(powered));
+        if (wired()) lines.set(worldPosition, back, input(powered));
         else lines.detach(worldPosition, back);
         SignalLines.Terminal out = sends(powered);
         if (out != null) lines.set(worldPosition, Direction.UP, out);

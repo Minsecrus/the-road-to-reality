@@ -28,6 +28,14 @@ final class PanelSheets {
         List<ProgramScene.Row> batch = List.of(new ProgramScene.Row(0, 0, 1), new ProgramScene.Row(3, 1, 2), new ProgramScene.Row(3, 0, 3), new ProgramScene.Row(2, 2, 4),
                 new ProgramScene.Row(4, 3, 5), new ProgramScene.Row(0, 4, 0));
         sheets.put("program", c -> ProgramScene.paint(c, new ProgramScene.View(batch, 3, 2, true, true, true, true), 2.4));
+        sheets.put("wall_meter", c -> MeterScene.paint(c, new MeterScene.View(.82, .15, .76, 0, 150, 2, true), 0));
+        sheets.put("wall_meter_dead", c -> MeterScene.paint(c, new MeterScene.View(Double.NaN, 0, 1, 273, 1873, 0, false), 0));
+        byte[] steady = wave(300, 72, 3, 0, 0, 0), falls = wave(300, 72, 3, 0, 0, 0), off = new byte[300];
+        for (int k = 190; k < 300; k++) falls[k] = (byte) Math.max(0, 72 - 6 * (k - 190));
+        List<TimelineScene.Lane> lanes = List.of(new TimelineScene.Lane(off, new double[] {180, 299}, true, 1), new TimelineScene.Lane(off, new double[] {181.2, 240, 260, 299}, true, 2),
+                new TimelineScene.Lane(falls, new double[] {194, 299}, false, 3), new TimelineScene.Lane(steady, new double[0], false, 0), new TimelineScene.Lane(off, new double[0], true, 0));
+        sheets.put("timeline", c -> TimelineScene.paint(c, new TimelineScene.View(lanes, 180, 0, true, true, true, 212), 0));
+        sheets.put("timeline_quiet", c -> TimelineScene.paint(c, new TimelineScene.View(java.util.Collections.nCopies(14, new TimelineScene.Lane(steady, new double[0], false, 0)), -1, 3, false, false, true, -1), 0));
         sheets.put("program_empty", c -> ProgramScene.paint(c, new ProgramScene.View(null, 0, 0, false, false, false, false), 2.4));
     }
 

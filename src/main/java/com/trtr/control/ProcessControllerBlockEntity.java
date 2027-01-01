@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>调不好就守不住：比例带太宽，输出不够,守在设定值下面一截（静差）；太窄就来回扑；积分时间太短会越荡越大。
  * 积分还会饱和——够不着设定值的时候积分一直攒，等够得着了就冲过头。这些都没有替玩家藏起来，面板上看得见。
  */
-public class ProcessControllerBlockEntity extends ControllerBlockEntity {
+public class ProcessControllerBlockEntity extends ControllerBlockEntity implements Watched {
     /** 一台电子式调节器耗的功率，W：几只电子管加一只继电器。 */
     public static final double WATTS = 25;
     /** 趋势图记这么多秒。 */
@@ -161,6 +161,16 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
     }
 
     /** 记录纸上测得的那条线，从最早到最新，满刻度的百分数；没读到的那几秒是 {@link #BLANK}。 */
+    @Override
+    public Component plate() {
+        return getBlockState().getBlock().getName().append(" · ").append(channel.label());
+    }
+
+    @Override
+    public byte shows() {
+        return StripChart.percent(reading, channel.dial());
+    }
+
     public byte[] trend() {
         return paper.pen();
     }

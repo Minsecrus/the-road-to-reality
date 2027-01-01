@@ -682,6 +682,7 @@ translations.update({
     'message.trtr.stoker_pressure': ('%s 撤了火：没有安全阀，压力太高', '%s has drawn the fire: no safety valve, and the pressure is too high'),
     'message.trtr.stoker_no_valve': ('%s 不点火：锅炉没有安全阀，也没有压力表', '%s will not light it: the boiler has neither a safety valve nor a pressure gauge'),
     'message.trtr.stoker_scale': ('%s 撤了火：水垢太厚，要稀盐酸来洗', '%s has drawn the fire: the scale is too thick and needs dilute hydrochloric acid'),
+    'message.trtr.electrician_burnt_out': ('%s：这里有台机器绕组烧坏了，换上熔丝也是再断，要先重绕', '%s: a machine here has a burnt winding; a new fuse would only blow again until it is rewound'),
     'message.trtr.electrician_no_fuse': ('%s：熔断器烧断了，仓库里没有熔丝', '%s: a fuse has blown and there is no fuse link in the store'),
 })
 lang(translations)

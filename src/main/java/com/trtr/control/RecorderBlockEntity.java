@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>画完的纸撕得下来（{@link Chart}）。柜顶把读数再变成 4～20 mA 送出去，远处来的数就这样接进调节器。
  */
-public class RecorderBlockEntity extends ControllerBlockEntity implements SignalLines.Listener, ControllerBlockEntity.Scaled {
+public class RecorderBlockEntity extends ControllerBlockEntity implements SignalLines.Listener, ControllerBlockEntity.Scaled, Watched {
     public static final double WATTS = 8;
     /** 一卷纸露在外面的那一截有多少点。 */
     public static final int LENGTH = 240;
@@ -64,6 +64,16 @@ public class RecorderBlockEntity extends ControllerBlockEntity implements Signal
     @Override
     public Channel scale() {
         return channel;
+    }
+
+    @Override
+    public Component plate() {
+        return getBlockState().getBlock().getName().append(" · ").append(channel.label());
+    }
+
+    @Override
+    public byte shows() {
+        return StripChart.percent(reading, channel.dial());
     }
 
     public double reading() {

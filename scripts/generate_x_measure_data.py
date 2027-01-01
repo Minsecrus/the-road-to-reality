@@ -17,7 +17,8 @@ lang({
     'quantity.trtr.turbidity': ('浑浊度', 'Turbidity'), 'quantity.trtr.humidity': ('湿度', 'Humidity'),
     'quantity.trtr.radiation': ('剂量率', 'Dose rate'),
     'quantity.trtr.nitrogen': ('氮', 'Nitrogen'), 'quantity.trtr.phosphorus': ('磷', 'Phosphorus'), 'quantity.trtr.potassium': ('钾', 'Potassium'),
-    'quantity.trtr.salinity': ('盐分', 'Salinity'),
+    'quantity.trtr.salinity': ('盐分', 'Salinity'), 'quantity.trtr.leakage': ('漏电电流', 'Earth leakage'),
+    'stamp.trtr.clock': ('第 %s 天 %s', 'Day %s, %s'),
     'stamp.trtr.when': ('第 %s 天 %s（%s, %s, %s）', 'Day %s, %s (%s, %s, %s)'),
 
     # below a dull red heat: what the hand and a drop of water tell

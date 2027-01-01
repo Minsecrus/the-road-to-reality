@@ -48,5 +48,11 @@ public final class Stamps {
         return stamp.heat() <= 0 ? text : text.append(" ").append(Component.translatable("stamp.trtr.heat", stamp.heat()));
     }
 
+    /** “第 3 天 14:05”：世界的钟走到 clock 时。 */
+    public static MutableComponent clock(long clock) {
+        Stamp stamp = new Stamp(clock, "", 0, 0, 0, "", 0);
+        return Component.translatable("stamp.trtr.clock", stamp.day(), stamp.hour());
+    }
+
     private Stamps() {}
 }

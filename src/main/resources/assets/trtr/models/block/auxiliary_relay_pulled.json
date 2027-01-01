@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/control/relay_case",
+    "boiler_plate": "trtr:block/fire/boiler_plate",
+    "relay_case": "trtr:block/control/relay_case",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [2, 0, 2], "to": [14, 1.5, 14], "faces": {"north": {"texture": "#boiler_plate"}, "south": {"texture": "#boiler_plate"}, "east": {"texture": "#boiler_plate"}, "west": {"texture": "#boiler_plate"}, "up": {"texture": "#boiler_plate"}, "down": {"texture": "#boiler_plate", "cullface": "down"}}},
+    {"from": [3, 1.5, 3], "to": [13, 10.5, 13], "faces": {"north": {"texture": "#relay_case", "uv": [0, 0, 16, 16]}, "south": {"texture": "#relay_case", "uv": [0, 0, 16, 16]}, "east": {"texture": "#relay_case", "uv": [0, 0, 16, 16]}, "west": {"texture": "#relay_case", "uv": [0, 0, 16, 16]}, "up": {"texture": "#trim", "uv": [0, 8, 4, 12]}, "down": {"texture": "#relay_case"}}},
+    {"from": [5, 10.5, 7], "to": [6.5, 12, 9], "faces": {"north": {"texture": "#trim", "uv": [12, 0, 13.5, 1.5]}, "south": {"texture": "#trim", "uv": [12, 0, 13.5, 1.5]}, "east": {"texture": "#trim", "uv": [12, 0, 14, 1.5]}, "west": {"texture": "#trim", "uv": [12, 0, 14, 1.5]}, "up": {"texture": "#trim", "uv": [12, 0, 13.5, 2]}}},
+    {"from": [5, 2, 13], "to": [6.5, 4, 14], "faces": {"south": {"texture": "#trim", "uv": [12, 0, 13.5, 2]}, "east": {"texture": "#trim", "uv": [12, 0, 13, 2]}, "west": {"texture": "#trim", "uv": [12, 0, 13, 2]}, "up": {"texture": "#trim", "uv": [12, 0, 13.5, 1]}, "down": {"texture": "#trim", "uv": [12, 0, 13.5, 1]}}},
+    {"from": [9.5, 10.5, 7], "to": [11, 12, 9], "faces": {"north": {"texture": "#trim", "uv": [12, 0, 13.5, 1.5]}, "south": {"texture": "#trim", "uv": [12, 0, 13.5, 1.5]}, "east": {"texture": "#trim", "uv": [12, 0, 14, 1.5]}, "west": {"texture": "#trim", "uv": [12, 0, 14, 1.5]}, "up": {"texture": "#trim", "uv": [12, 0, 13.5, 2]}}},
+    {"from": [9.5, 2, 13], "to": [11, 4, 14], "faces": {"south": {"texture": "#trim", "uv": [12, 0, 13.5, 2]}, "east": {"texture": "#trim", "uv": [12, 0, 13, 2]}, "west": {"texture": "#trim", "uv": [12, 0, 13, 2]}, "up": {"texture": "#trim", "uv": [12, 0, 13.5, 1]}, "down": {"texture": "#trim", "uv": [12, 0, 13.5, 1]}}},
+    {"from": [7, 2, 2], "to": [9, 4, 3], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#trim", "uv": [4, 8, 6, 10]}, "east": {"texture": "#trim", "uv": [4, 8, 5, 10]}, "west": {"texture": "#trim", "uv": [4, 8, 5, 10]}, "up": {"texture": "#trim", "uv": [4, 8, 6, 9]}, "down": {"texture": "#trim", "uv": [4, 8, 6, 9]}}}
+  ]
+}

@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 public interface Panel {
     /** 柜面上的动作。 */
     int SWITCH = 1, SETPOINT = 2, BAND = 3, RESET = 4, CYCLE = 5, ACTION = 6, MEASURE = 7, STEP_ADD = 8, STEP_REMOVE = 9, STEP_TEST = 10, STEP_VALUE = 11,
-            STEP_OUTPUT = 12, STEP_NEXT = 13, REWIND = 14, RANGE = 15, TEAR = 16, FEED = 17, PACE = 18, EJECT = 19;
+            STEP_OUTPUT = 12, STEP_NEXT = 13, REWIND = 14, RANGE = 15, TEAR = 16, FEED = 17, PACE = 18, EJECT = 19, LOW = 20, HIGH = 21, SEEN = 22;
     /** index 是它：value 是转到、拖到的位置，刻度的千分之几；不是它：value 是拨了几下。 */
     int TO = 1;
 

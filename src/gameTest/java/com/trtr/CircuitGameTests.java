@@ -68,15 +68,26 @@ public class CircuitGameTests {
         return machine;
     }
 
+    @SuppressWarnings("unchecked")
+    private static <T> T place(GameTestHelper helper, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        helper.getLevel().setBlockAndUpdate(helper.absolutePos(pos), state);
+        return (T) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+    }
+
+    /** The yard may be laid down turned round: a side of it as the world has it. */
+    private static net.minecraft.core.Direction facing(GameTestHelper helper, net.minecraft.core.Direction side) {
+        return helper.getTestRotation().rotate(side);
+    }
+
     private static com.trtr.circuit.solve.Aerial aerial(GameTestHelper helper, BlockPos pos) {
         return com.trtr.circuit.Aerials.measure(helper.getLevel(), helper.absolutePos(pos));
     }
 
-    @GameTest(template = "yard", timeoutTicks = 600, skyAccess = true)
+    @GameTest(template = "yard", timeoutTicks = 2400, skyAccess = true)
     public static void wordsCrossTheAir(GameTestHelper helper) {
         ItemStack key = new ItemStack(CircuitModule.MORSE_KEY.get());
         BlockPos sparkAt = new BlockPos(1, 2, 1), valveAt = new BlockPos(1, 2, 5), rivalAt = new BlockPos(1, 2, 9);
-        BlockPos crystalAt = new BlockPos(16, 2, 13), valveSetAt = new BlockPos(16, 2, 17), cohererAt = new BlockPos(16, 2, 21);
+        BlockPos crystalAt = new BlockPos(16, 2, 13), valveSetAt = new BlockPos(16, 2, 17), cohererAt = new BlockPos(16, 2, 21), closeAt = new BlockPos(1, 2, 3);
 
         TransmitterBlockEntity spark = machine(helper, sparkAt, CircuitModule.SPARK_TRANSMITTER.get(), key);
         spark.setBoard(stack(Examples.loadedSpark(40)));
@@ -136,6 +147,26 @@ public class CircuitGameTests {
                 .thenExecute(() -> helper.assertTrue(sender.send("QRV") == null, "The valve set takes one too"))
                 .thenWaitUntil(() -> helper.assertTrue(set.log().stream().anyMatch(line -> line.endsWith("QRV")), "QRV in the valve set's book: " + set.log()))
                 .thenExecute(() -> helper.assertTrue(Civilization.level(helper.getLevel()) >= Milestone.ELECTRONICS.level(), "A valve has done its work"))
+                // A reading goes the same way: an impulse sender holds the key down, the coherer's relay marks the far recorder's paper.
+                // A coil on a dry cell carries only a few paces into a coherer.
+                .thenExecute(() -> {
+                    ReceiverBlockEntity close = machine(helper, closeAt, CircuitModule.CRYSTAL_RECEIVER.get(), coherer.copy());
+                    close.setBoard(stack(Examples.tuned(Examples.cohererSet(40), 1, buzz.hertz(), 0, aerial(helper, closeAt), coherer)));
+                    close.receiver();
+                    com.trtr.fluid.VesselBlockEntity tank = place(helper, sparkAt.east(2), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.LARGE_BARREL).defaultBlockState());
+                    tank.fill(com.trtr.chem.Solution.water(0.6 * tank.freeMb()));
+                    com.trtr.control.ImpulseBlockEntity meter = place(helper, sparkAt.east(), com.trtr.control.ControlModule.IMPULSE_SENDER.get().defaultBlockState()
+                            .setValue(com.trtr.control.MountedBlock.FACING, facing(helper, net.minecraft.core.Direction.EAST)));
+                    meter.dial(com.trtr.measure.Quantity.LEVEL, 0);
+                    com.trtr.control.RecorderBlockEntity pen = place(helper, closeAt.west(), com.trtr.control.ControlModule.CHART_RECORDER.get().defaultBlockState()
+                            .setValue(com.trtr.control.ControlBlock.FACING, facing(helper, net.minecraft.core.Direction.WEST)));
+                    pen.settings(com.trtr.measure.Quantity.LEVEL, 0, com.trtr.control.RecorderBlockEntity.Feed.DURATION, 1);
+                })
+                .thenWaitUntil(() -> {
+                    com.trtr.control.RecorderBlockEntity pen = helper.getBlockEntity(closeAt.west());
+                    if (helper.getTick() % 20 == 0) pen.settled(new com.trtr.network.ElectricSettlement.Result(4000, 8, 0, 0, 1), 1, 1);
+                    helper.assertTrue(Math.abs(pen.reading() - 60) < 1.5, "The level in the tank, read off across the air: " + pen.reading() + ", " + helper.<ReceiverBlockEntity>getBlockEntity(closeAt).reception(spark));
+                })
                 .thenSucceed();
     }
 

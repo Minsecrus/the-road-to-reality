@@ -99,6 +99,11 @@ abstract class PanelScreen extends SceneScreen<ControlMenu> {
         return grip;
     }
 
+    /** 松手。 */
+    final void let() {
+        holding = false;
+    }
+
     final void move(int what, double turn, boolean last) {
         gripped = what;
         grip = Math.clamp(turn, 0, 1);

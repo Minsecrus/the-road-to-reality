@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /** 自动控制的客户端一侧：各种仪表的柜面、摊开的记录纸。只在客户端加载。 */
@@ -18,6 +19,17 @@ public final class ControlClient {
         event.register(ControlModule.SEQUENCER_MENU.get(), ProgramScreen::new);
         event.register(ControlModule.RECORDER_MENU.get(), RecorderScreen::new);
         event.register(ControlModule.HEAD_MENU.get(), HeadScreen::new);
+        event.register(ControlModule.WALL_METER_MENU.get(), MeterScreen::new);
+        event.register(ControlModule.EVENTS_MENU.get(), EventsScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ControlModule.WALL_METER_ENTITY.get(), WallRenderer::new);
+        event.registerBlockEntityRenderer(ControlModule.WALL_LAMP_ENTITY.get(), WallRenderer::new);
+        event.registerBlockEntityRenderer(ControlModule.WALL_BUTTON_ENTITY.get(), WallRenderer::new);
+        event.registerBlockEntityRenderer(ControlModule.WALL_SETTER_ENTITY.get(), WallRenderer::new);
+        event.registerBlockEntityRenderer(ControlModule.EVENT_RECORDER_ENTITY.get(), WallRenderer::new);
     }
 
     /** 摊开一张撕下来的记录纸；other 是另一只手里那张，没有就是 null。 */

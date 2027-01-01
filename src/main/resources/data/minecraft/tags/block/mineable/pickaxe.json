@@ -324,6 +324,15 @@
     "trtr:fluoroscope",
     "trtr:tungsten_lamp",
     "trtr:gas_filled_lamp",
-    "trtr:fluorescent_lamp"
+    "trtr:fluorescent_lamp",
+    "trtr:wall_meter",
+    "trtr:signal_lamp",
+    "trtr:wall_button",
+    "trtr:hand_station",
+    "trtr:event_recorder",
+    "trtr:mimic_panel",
+    "trtr:auxiliary_relay",
+    "trtr:leakage_relay",
+    "trtr:earth_electrode"
   ]
 }

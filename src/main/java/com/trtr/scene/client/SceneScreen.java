@@ -240,6 +240,7 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         if (grid.size() != packSize) rebuildWidgets(); // a pack put on or taken off
         parts = parts();
         hovered = partAt(mouseX, mouseY);
+        mouseAt(mouseX - sceneX(), mouseY - topPos);
         super.render(graphics, mouseX, mouseY, partialTick);
         explain(graphics, mouseX, mouseY);
     }
@@ -329,6 +330,10 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
     }
 
     // ---- 鼠标
+
+    /** 每帧一次：鼠标在画面的哪里。要跟着鼠标画点什么的界面用。 */
+    protected void mouseAt(double x, double y) {
+    }
 
     private Part partAt(double mouseX, double mouseY) {
         double x = mouseX - sceneX(), y = mouseY - topPos;
