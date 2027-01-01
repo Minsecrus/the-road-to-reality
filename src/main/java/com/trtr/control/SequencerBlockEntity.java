@@ -45,6 +45,11 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
     }
 
     @Override
+    public net.minecraft.world.inventory.MenuType<ControlMenu> menu() {
+        return ControlModule.SEQUENCER_MENU.get();
+    }
+
+    @Override
     protected double watts() {
         return WATTS;
     }
@@ -170,10 +175,9 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
     @Override
     public CompoundTag panel(HolderLookup.Provider registries) {
         CompoundTag tag = common(registries);
-        tag.putString("screen", "sequencer");
         tag.put("card", card.saveOptional(registries));
         channel.panel(tag);
-        tag.putDouble("reading", reading);
+        Panel.put(tag, "reading", reading);
         tag.putInt("at", at);
         tag.putInt("seconds", seconds);
         tag.putInt("outputs", outputs);
@@ -183,19 +187,19 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
     }
 
     @Override
-    public void act(ServerPlayer player, ControlPayloads.Action action) {
+    public void act(ServerPlayer player, Panel.Action action) {
         Program program = program();
         Program.Step step = program.step(action.index());
         Program changed = switch (action.what()) {
-            case ControlPayloads.STEP_ADD -> program.added();
-            case ControlPayloads.STEP_REMOVE -> program.removed(action.index());
-            case ControlPayloads.STEP_TEST -> step == null ? program : program.with(action.index(), new Program.Step(step.outputs(),
+            case Panel.STEP_ADD -> program.added();
+            case Panel.STEP_REMOVE -> program.removed(action.index());
+            case Panel.STEP_TEST -> step == null ? program : program.with(action.index(), new Program.Step(step.outputs(),
                     ControlRules.Test.values()[Math.floorMod(step.test().ordinal() + action.value(), ControlRules.Test.values().length)],
                     step.value(), step.next()));
-            case ControlPayloads.STEP_VALUE -> step == null ? program : program.with(action.index(),
+            case Panel.STEP_VALUE -> step == null ? program : program.with(action.index(),
                     new Program.Step(step.outputs(), step.test(), dialled(step, action.value()), step.next()));
-            case ControlPayloads.STEP_OUTPUT -> step == null ? program : program.with(action.index(), step.toggle(Math.clamp(action.value(), 0, Program.OUTPUTS - 1)));
-            case ControlPayloads.STEP_NEXT -> step == null ? program : program.with(action.index(), new Program.Step(step.outputs(), step.test(),
+            case Panel.STEP_OUTPUT -> step == null ? program : program.with(action.index(), step.toggle(Math.clamp(action.value(), 0, Program.OUTPUTS - 1)));
+            case Panel.STEP_NEXT -> step == null ? program : program.with(action.index(), new Program.Step(step.outputs(), step.test(),
                     step.value(), Math.floorMod(step.next() + action.value(), Math.max(1, program.steps().size()))));
             default -> null;
         };
@@ -208,17 +212,18 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
             return;
         }
         switch (action.what()) {
-            case ControlPayloads.SWITCH -> switchOn(action.value() > 0);
-            case ControlPayloads.REWIND -> {
+            case Panel.SWITCH -> switchOn(action.value() > 0);
+            case Panel.EJECT -> eject(player);
+            case Panel.REWIND -> {
                 at = 0;
                 seconds = 0;
                 rounds = 0;
             }
-            case ControlPayloads.MEASURE -> {
+            case Panel.MEASURE -> {
                 fit();
                 channel.next(level, measuredPos(), measuredSide());
             }
-            case ControlPayloads.RANGE -> {
+            case Panel.RANGE -> {
                 fit();
                 channel.nextRange();
             }
@@ -261,14 +266,16 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
     /** 蹲下空手右键：把卡抽出来。 */
     @Override
     public void useEmpty(Player player) {
-        if (player.isShiftKeyDown() && !card.isEmpty()) {
-            KnappingMenu.give(player, card);
-            card = ItemStack.EMPTY;
-            hold(0);
-            setChanged();
-            return;
-        }
-        super.useEmpty(player);
+        if (player.isShiftKeyDown() && !card.isEmpty()) eject(player);
+        else super.useEmpty(player);
+    }
+
+    private void eject(Player player) {
+        if (card.isEmpty()) return;
+        KnappingMenu.give(player, card);
+        card = ItemStack.EMPTY;
+        hold(0);
+        setChanged();
     }
 
     @Override

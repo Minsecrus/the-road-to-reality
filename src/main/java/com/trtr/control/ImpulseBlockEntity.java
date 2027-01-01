@@ -1,6 +1,5 @@
 package com.trtr.control;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.trtr.process.Impulses;
@@ -97,17 +96,18 @@ public class ImpulseBlockEntity extends MountedBlockEntity {
     }
 
     @Override
-    public void act(ServerPlayer player, ControlPayloads.Action action) {
-        if (action.what() == ControlPayloads.FEED) setCounting(!counting);
+    public void act(ServerPlayer player, Panel.Action action) {
+        if (action.what() == Panel.FEED) setCounting(action.stop(counting ? 1 : 0, 2) == 1);
         super.act(player, action);
         if (counting && Double.isNaN(Channel.perSecond(channel.quantity()))) setCounting(false);
     }
 
     @Override
-    protected List<ControlPayloads.Knob> knobs() {
-        List<ControlPayloads.Knob> knobs = new ArrayList<>(scaleKnobs());
-        knobs.add(new ControlPayloads.Knob(ControlPayloads.FEED, "impulse", Component.translatable(counting ? "menu.trtr.control.feed.count" : "menu.trtr.control.feed.duration")));
-        return knobs;
+    protected void face(CompoundTag tag) {
+        tag.putString("kind", "impulse");
+        Panel.put(tag, "needle", fraction(channel.dial().rounded(com.trtr.measure.Measures.truth(level, measuredPos(), channel.quantity(), measuredSide()))));
+        tag.putInt("lever", counting ? 1 : 0);
+        tag.putBoolean("closed", closed);
     }
 
     @Override

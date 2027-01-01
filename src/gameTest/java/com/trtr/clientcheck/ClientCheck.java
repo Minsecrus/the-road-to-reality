@@ -1529,7 +1529,7 @@ public final class ClientCheck {
                     controller.settings(com.trtr.measure.Quantity.TEMPERATURE, 1300, 20, 60, 10, false);
                     for (int second = 0; second < 200; second++) controller.settled(
                             new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
-                    com.trtr.control.ControlPayloads.open(player, controller);
+                    com.trtr.control.ControlMenu.open(player, controller);
                 }
                 if (level.getBlockEntity(at) instanceof com.trtr.control.SequencerBlockEntity sequencer) {
                     sequencer.setQuantity(com.trtr.measure.Quantity.TEMPERATURE);
@@ -1540,7 +1540,7 @@ public final class ClientCheck {
                             new com.trtr.control.Program.Step(0b010, com.trtr.process.ControlRules.Test.BELOW, 1000, 0)))
                             .on(new ItemStack(com.trtr.control.ControlModule.PROGRAM_CARD.get())));
                     sequencer.settled(new com.trtr.network.ElectricSettlement.Result(400, 40, 0, 0, 1), 1, 1);
-                    com.trtr.control.ControlPayloads.open(player, sequencer);
+                    com.trtr.control.ControlMenu.open(player, sequencer);
                 }
             }));
             plan.add(waitTicks(40));
@@ -1568,17 +1568,17 @@ public final class ClientCheck {
                         furnace.stepSecond();
                         recorder.settled(new com.trtr.network.ElectricSettlement.Result(400, 8, 0, 0, 1), 1, 1);
                     }
-                    com.trtr.control.ControlPayloads.open(player, recorder);
+                    com.trtr.control.ControlMenu.open(player, recorder);
                 }
                 if (level.getBlockEntity(at) instanceof com.trtr.control.SenderBlockEntity head) {
                     head.dial(com.trtr.measure.Quantity.ENERGY, 3);
                     head.second();
-                    com.trtr.control.ControlPayloads.open(player, head);
+                    com.trtr.control.ControlMenu.open(player, head);
                 }
             }));
             plan.add(waitTicks(40));
             plan.addAll(shot(plate ? "screen_transmitter.png" : "screen_recorder.png", "screen", "control",
-                    array(plate ? "PlainScreen of a transmitter with the longest scale there is" : "RecorderScreen: a furnace heated and let go")));
+                    array(plate ? "HeadScreen of a transmitter with the longest scale there is" : "RecorderScreen: a furnace heated and let go")));
             plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
         }
         plan.add(act("lay one chart over another", () -> com.trtr.control.client.ControlClient.read(strip(1, false), strip(2, true))));

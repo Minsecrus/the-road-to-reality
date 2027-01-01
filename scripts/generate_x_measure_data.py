@@ -101,8 +101,5 @@ lang({
     'message.trtr.knowledge.above_scale': ('比 %s %s 还高，指针顶到头了', 'Above %s %s: the pointer is against the stop'),
     'message.trtr.knowledge.calibrated': ('读到 %s %s，正好是 %s：零点是准的', 'Reads %s %s where it should be %s: the zero is true'),
     'message.trtr.knowledge.calibrating': ('读到 %s %s，该是 %s：零点拨正了', 'Reads %s %s where it should be %s: the zero is set right'),
-    'menu.trtr.control.range': ('量程', 'Range'),
-    'menu.trtr.control.range_hint': ('换一档满刻度。量程越小分得越细，守得越紧；超出量程指针就顶到头',
-                                     'Change the full scale. The smaller the range the finer it reads and the closer it holds; past the end the pointer just stops'),
 })
 print('Measure translations generated.')

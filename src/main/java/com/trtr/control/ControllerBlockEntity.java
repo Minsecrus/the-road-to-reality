@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>朝向和控制柜一样：正面对着人，背面贴着被测的设备，左右两面收信号。没有电就什么也不做，输出全部落下来——
  * 真的调节器也是这样设计的，气动的失气关阀，电动的失电断开。
  */
-public abstract class ControllerBlockEntity extends ElectricBlockEntity implements ControlPayloads.Panelled {
+public abstract class ControllerBlockEntity extends ElectricBlockEntity implements Panel {
     /** 电网塌下去这么多秒才算断电：发电机跟着负载走总慢一拍，不然一开大负载仪表就全忘了。 */
     private static final int CARRIES_OVER = 3;
 
@@ -286,9 +286,14 @@ public abstract class ControllerBlockEntity extends ElectricBlockEntity implemen
     }
 
     @Override
+    public boolean takes(ItemStack stack) {
+        return wants(stack);
+    }
+
+    @Override
     public void useEmpty(Player player) {
         if (player instanceof ServerPlayer server) {
-            ControlPayloads.open(server, this);
+            ControlMenu.open(server, this);
             note(server);
         }
         else player.displayClientMessage(status(), true);
@@ -308,7 +313,7 @@ public abstract class ControllerBlockEntity extends ElectricBlockEntity implemen
         tag.putBoolean("powered", starved < CARRIES_OVER);
         List<Component> lines = new java.util.ArrayList<>();
         report(lines);
-        tag.put("lines", ControlPayloads.texts(lines, registries));
+        tag.put("lines", Panel.texts(lines, registries));
         return tag;
     }
 
