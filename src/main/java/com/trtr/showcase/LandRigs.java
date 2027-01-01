@@ -70,6 +70,8 @@ final class LandRigs {
 
     /** A trunk of five on dirt with a crown of leaves about its top. */
     private static void tree(Rig rig, int x, int z, String log, String leaves) {
+        // A rebuilt hall replaces its blocks without felling them: what the woodland book held for this spot is void.
+        for (int y = 0; y < 5; y++) com.trtr.life.Woodland.forget(rig.stage.level, rig.p(x, y, z));
         rig.set(x, -1, z, "minecraft:dirt");
         for (int y = 0; y < 5; y++) rig.loose(x, y, z, log);
         for (int y = 3; y < 5; y++) {

@@ -318,7 +318,8 @@ public final class Woodland {
         return stand == null ? level.getDayTime() : stand.born();
     }
 
-    static void forget(ServerLevel level, BlockPos pos) {
+    /** 这一格上记着的树和杯子都不作数了（展览重搭、测试重来：方块是直接换掉的，没人砍过它）。 */
+    public static void forget(ServerLevel level, BlockPos pos) {
         put(level, pos, (Stand) null);
         put(level, pos, (Cup) null);
     }
