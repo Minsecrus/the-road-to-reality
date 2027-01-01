@@ -58,12 +58,11 @@ public final class SurvivalInteractions {
         if (state.is(Blocks.GRAVEL) && !silkTouch) {
             int fortune = tool.getEnchantmentLevel(
                     level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE));
-            for (ItemEntity drop : event.getDrops()) {
-                if (drop.getItem().is(Items.GRAVEL) || drop.getItem().is(Items.FLINT)) {
-                    var result = level.random.nextFloat() < 1.0F / Math.max(1, 4 - fortune) ? TRTRItems.FLINT.get()
-                            : level.random.nextFloat() < 0.3F ? TRTRItems.LOOSE_STONE.get() : Items.GRAVEL;
-                    drop.setItem(new ItemStack(result, drop.getItem().getCount()));
-                }
+            // Roll once per block, leaving the original gravel or flint intact.
+            if (level.random.nextFloat() < 1.0F / Math.max(1, 4 - fortune)) {
+                addDrop(event, new ItemStack(TRTRItems.FLINT.get()));
+            } else if (level.random.nextFloat() < 0.3F) {
+                addDrop(event, new ItemStack(TRTRItems.LOOSE_STONE.get()));
             }
             return;
         }
@@ -112,12 +111,12 @@ public final class SurvivalInteractions {
         ItemStack tool = event.getItemStack();
         BlockState state = event.getLevel().getBlockState(event.getPos());
         if (!player.getAbilities().mayBuild || !event.getLevel().mayInteract(player, event.getPos())) return;
-        if (tool.getItem() instanceof AxeItem && isStrippedLog(state)) {
+        if (player.isShiftKeyDown() && tool.getItem() instanceof AxeItem && isStrippedLog(state)) {
             // Splitting: a debarked log becomes four pieces of firewood (docs/012).
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
             if (!(event.getLevel() instanceof ServerLevel level) || player.getCooldowns().isOnCooldown(tool.getItem())) return;
-            level.destroyBlock(event.getPos(), false, player);
+            if (!level.destroyBlock(event.getPos(), false, player)) return;
             Block.popResource(level, event.getPos(), new ItemStack(TRTRItems.FIREWOOD.get(), FIREWOOD_PER_LOG));
             tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
             player.getCooldowns().addCooldown(tool.getItem(), SCRAPE_COOLDOWN);

@@ -623,7 +623,7 @@ for tool, (pattern, key, durability) in SINEW_TOOLS.items():
     with_components(tool + '_sinew', {'minecraft:max_damage': round(durability * 1.2)})
     unlock(tool + '_sinew', 'sinew')
 # The vanilla bow and arrow are replaced: wood + sinew; shaft + flint arrowhead + feather.
-# The vanilla recipes themselves (and bread) are removed by com.trtr.life.LifeRecipes on reload.
+# The vanilla recipes themselves (and bread) are listed in disabled_recipes/progression.json.
 shaped('bow', [' SN', 'S N', ' SN'], {'S': STICK, 'N': 'sinew'}, output='minecraft:bow')
 shaped('arrow', ['A', 'S', 'F'], {'A': 'arrowhead', 'S': STICK, 'F': 'minecraft:feather'}, output='minecraft:arrow', count=2)
 unlock('bow', 'sinew')
@@ -635,7 +635,7 @@ shaped('raw_clay_pot', ['T T', 'TTT'], {'T': 'tempered_clay'})
 shaped('raw_steamer', ['TTT', 'T T'], {'T': 'tempered_clay'})
 shaped('meat_rack', ['SSS', 'R R'], {'S': STICK, 'R': 'rope'})
 shaped('brick_oven', ['BBB', 'B B', 'BBB'], {'B': 'minecraft:brick'})
-# Vanilla bread (three wheat) is removed by LifeRecipes: bread comes out of the brick oven, from flour.
+# Bread comes out of the brick oven, from flour.
 
 # agriculture
 shaped('wooden_plough', ['SS', 'RL'], {'S': STICK, 'R': 'rope', 'L': LOGS})

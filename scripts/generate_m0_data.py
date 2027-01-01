@@ -164,7 +164,7 @@ _more = {
  'tooltip.trtr.rope': ('组装工具、做绳索的材料', 'Binds tools together'),
  'tooltip.trtr.grass_bundle': ('钻木取火的火绒：拿在另一只手', 'Tinder for the fire drill: hold it in the other hand'),
  'tooltip.trtr.crude_stone_pickaxe': ('硬度 5：软岩和孔雀石挖得动；比它硬的石头挖得极慢、崩刃快', 'Hardness 5: cuts soft rock and malachite; harder stone is very slow and chips it'),
- 'tooltip.trtr.flint_axe': ('燧石硬度 6.5，砍树不费事', 'Flint, hardness 6.5'),
+ 'tooltip.trtr.flint_axe': ('燧石硬度 6.5，潜行右键去皮原木可劈出四份木柴', 'Flint, hardness 6.5. Sneak and right-click a stripped log to split it into four pieces of firewood.'),
  'tooltip.trtr.soft_rock': ('徒手也挖得动：掉散石，四次里约有一次掉燧石片', 'Soft enough by hand: drops loose stones, and a flint shard about one time in four'),
  'tooltip.trtr.loose_stone': ('粗石器和石灶的石料；要放在实心方块上', 'Stone for crude tools and hearths; it must rest on a solid block'),
 }

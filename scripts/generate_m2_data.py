@@ -232,7 +232,7 @@ t = {
  'message.trtr.sieve_needs_water': ('要对着水淘洗', 'Aim at water to wash ore'),
  'message.trtr.forge_progress': ('冷锻 %s/%s', 'Cold-worked %s/%s'),
  'message.trtr.forge_cracked': ('锻过头，开裂了。回炉重铸吧。', 'Overworked: it cracked. Back to the crucible.'),
- 'tooltip.trtr.firewood': ('陶窑和坩埚炉的燃料；四份码成柴堆可烧炭', 'Fuel for kiln and furnace; stack four to burn charcoal'),
+ 'tooltip.trtr.firewood': ('持斧潜行右键去皮原木可得四份木柴，能烧窑、炼铜或码成柴堆烧炭', 'Sneak and use an axe on a stripped log for four pieces. Fuel a kiln or furnace, or stack four to burn charcoal.'),
  'tooltip.trtr.firewood_stack': ('用火把点燃，再用土石盖住六面，两分钟后成炭', 'Light with a torch, cover all six sides with earth or stone; charcoal in two minutes'),
  'message.trtr.skim_from_top': ('渣浮在上面，从炉口扒', 'The slag floats: rake it off through the mouth'),
  'tooltip.trtr.tempered_clay': ('掺了砂的陶泥，烧制时不易开裂', 'Clay tempered with sand so it survives firing'),

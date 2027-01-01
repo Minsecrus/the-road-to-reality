@@ -12,8 +12,6 @@
     "trtr:chest_nether",
     "trtr:chest_ancient_city",
     "trtr:chest_trial_chambers",
-    "trtr:chest_end_city",
-    "trtr:banned_loot",
-    "trtr:zombie_crops"
+    "trtr:chest_end_city"
   ]
 }

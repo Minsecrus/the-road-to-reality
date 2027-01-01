@@ -29,6 +29,8 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.SimpleCookingSerializer;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.item.crafting.SmokingRecipe;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -49,7 +51,7 @@ public final class MercuryTaint {
             TRTRComponents.COMPONENTS.registerComponentType("mercury_taint",
                     builder -> builder.persistent(Codec.intRange(1, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    /** 篝火上烤的，汞还在里面。 */
+    /** 三种烹饪都继承原料里的汞，保留原版各自的配方类型。 */
     public static final class Cooking extends CampfireCookingRecipe {
         public Cooking(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int time) {
             super(group, category, ingredient, result, experience, time);
@@ -63,6 +65,38 @@ public final class MercuryTaint {
         @Override
         public RecipeSerializer<?> getSerializer() {
             return COOKING.get();
+        }
+    }
+
+    public static final class Smelting extends SmeltingRecipe {
+        public Smelting(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int time) {
+            super(group, category, ingredient, result, experience, time);
+        }
+
+        @Override
+        public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
+            return taint(super.assemble(input, registries), input.item().getOrDefault(MERCURY.get(), 0));
+        }
+
+        @Override
+        public RecipeSerializer<?> getSerializer() {
+            return SMELTING.get();
+        }
+    }
+
+    public static final class Smoking extends SmokingRecipe {
+        public Smoking(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int time) {
+            super(group, category, ingredient, result, experience, time);
+        }
+
+        @Override
+        public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
+            return taint(super.assemble(input, registries), input.item().getOrDefault(MERCURY.get(), 0));
+        }
+
+        @Override
+        public RecipeSerializer<?> getSerializer() {
+            return SMOKING.get();
         }
     }
 
@@ -109,6 +143,10 @@ public final class MercuryTaint {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Cooking>> COOKING =
             TRTRRecipes.SERIALIZERS.register("tainted_cooking", () -> new SimpleCookingSerializer<>(Cooking::new, 100));
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Smelting>> SMELTING =
+            TRTRRecipes.SERIALIZERS.register("tainted_smelting", () -> new SimpleCookingSerializer<>(Smelting::new, 200));
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Smoking>> SMOKING =
+            TRTRRecipes.SERIALIZERS.register("tainted_smoking", () -> new SimpleCookingSerializer<>(Smoking::new, 100));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Mixing>> MIXING =
             TRTRRecipes.SERIALIZERS.register("tainted_mixing", MixingSerializer::new);
 

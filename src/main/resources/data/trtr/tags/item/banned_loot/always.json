@@ -1,9 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "#trtr:banned_loot/gold",
-    "#trtr:banned_loot/diamond_netherite",
-    "#trtr:banned_loot/tools",
-    "#trtr:banned_loot/industrial"
-  ]
-}

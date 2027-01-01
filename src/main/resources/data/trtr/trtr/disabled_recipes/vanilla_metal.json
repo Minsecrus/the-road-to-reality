@@ -25,7 +25,6 @@
     "minecraft:crossbow",
     "minecraft:anvil",
     "minecraft:fire_charge",
-    "minecraft:tnt_minecart",
-    "minecraft:furnace_minecart"
+    "minecraft:tnt_minecart"
   ]
 }

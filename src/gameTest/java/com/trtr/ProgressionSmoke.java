@@ -350,7 +350,7 @@ final class ProgressionSmoke {
 
     /** One flint knapped to a blade in the knapping menu. */
     private ItemStack knapBlade() {
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FLINT));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TRTRItems.FLINT.get()));
         KnappingMenu menu = new KnappingMenu(1, player.getInventory(), InteractionHand.MAIN_HAND);
         for (int pass = 0; pass < 25 && menu.hasMaterial(); pass++) {
             for (int cell = 0; cell < 25; cell++) {
@@ -360,7 +360,7 @@ final class ProgressionSmoke {
                 }
             }
         }
-        Pacing.gather(Items.FLINT, 1);
+        Pacing.gather(TRTRItems.FLINT.get(), 1);
         menu.removed(player);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         return need(TRTRItems.FLINT_BLADE.get(), "A flint knaps to a blade");
@@ -416,7 +416,9 @@ final class ProgressionSmoke {
         check(click(LOG_POS, knife, Direction.NORTH), "The flint knife peels the log");
         ItemStack sticks = need(Items.STICK, "Peeling gives sticks");
         check(sticks.getCount() == 2, "Two sticks from a log");
-        check(click(LOG_POS, axe, Direction.UP), "The flint axe splits the peeled log");
+        player.setShiftKeyDown(true);
+        check(click(LOG_POS, axe, Direction.UP), "The flint axe splits the peeled log while sneaking");
+        player.setShiftKeyDown(false);
         List<ItemStack> firewood = pickUp(TRTRItems.FIREWOOD.get());
         check(firewood.size() == 1 && firewood.getFirst().getCount() == 4, "Four pieces of firewood: " + firewood);
         ItemStack wood = firewood.getFirst();

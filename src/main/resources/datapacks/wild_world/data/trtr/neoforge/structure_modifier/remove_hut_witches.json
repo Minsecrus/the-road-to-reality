@@ -1,5 +1,0 @@
-{
-  "type": "neoforge:remove_spawns",
-  "structures": "minecraft:swamp_hut",
-  "entity_types": "minecraft:witch"
-}

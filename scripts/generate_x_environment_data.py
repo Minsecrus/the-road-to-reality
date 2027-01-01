@@ -130,9 +130,10 @@ lang({
     'commands.trtr.pollution.off': ('关闭', 'off'),
 })
 
-# Fish out of mercury water stay poisonous when they are cooked (com.trtr.environment.MercuryTaint): the vanilla campfire
-# recipes with a serializer that carries the taint over.
+# Keep vanilla recipe IDs, cooking times and experience while carrying mercury from raw fish to cooked fish.
 for fish in ('cod', 'salmon'):
-    write(f'data/minecraft/recipe/cooked_{fish}_from_campfire_cooking.json', {
-        'type': 'trtr:tainted_cooking', 'category': 'food', 'cookingtime': 600, 'experience': 0.35,
-        'ingredient': {'item': f'minecraft:{fish}'}, 'result': {'id': f'minecraft:cooked_{fish}'}})
+    for suffix, method, ticks in [('_from_campfire_cooking', 'cooking', 600), ('', 'smelting', 200),
+                                  ('_from_smoking', 'smoking', 100)]:
+        write(f'data/minecraft/recipe/cooked_{fish}{suffix}.json', {
+            'type': f'trtr:tainted_{method}', 'category': 'food', 'cookingtime': ticks, 'experience': 0.35,
+            'ingredient': {'item': f'minecraft:{fish}'}, 'result': {'id': f'minecraft:cooked_{fish}'}})

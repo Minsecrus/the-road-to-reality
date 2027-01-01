@@ -172,11 +172,11 @@ public class CompatWorldGameTests {
             Set<ResourceLocation> disabled = DisabledRecipes.current();
             helper.assertTrue(disabled.contains(ResourceLocation.withDefaultNamespace("blast_furnace")), "Startup script disabled a recipe");
             helper.assertTrue(disabled.contains(ResourceLocation.withDefaultNamespace("smoker")), "Server script disabled a recipe");
-            helper.assertTrue(!disabled.contains(ResourceLocation.withDefaultNamespace("furnace_minecart")), "Server script re-enabled a recipe");
+            helper.assertTrue(!disabled.contains(ResourceLocation.withDefaultNamespace("spyglass")), "Server script re-enabled a recipe");
             var recipes = level.getRecipeManager();
             helper.assertTrue(recipes.byKey(ResourceLocation.withDefaultNamespace("blast_furnace")).isEmpty()
                     && recipes.byKey(ResourceLocation.withDefaultNamespace("smoker")).isEmpty()
-                    && recipes.byKey(ResourceLocation.withDefaultNamespace("furnace_minecart")).isPresent(), "and the recipe manager agrees");
+                    && recipes.byKey(ResourceLocation.withDefaultNamespace("spyglass")).isPresent(), "and the recipe manager agrees");
         }
         helper.succeed();
     }

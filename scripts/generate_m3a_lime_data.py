@@ -57,7 +57,7 @@ shapeless('soda_ash_from_barilla', ['barilla'] * 3 + [WATER_PAIL], output='soda_
 shapeless('raw_lime_mortar', ['fresh_lime_putty'] + ['#minecraft:sand'] * 3, count=4)
 # The blowpipe is an iron pipe; the first glass was blown on tubes of fired clay. Copper would carry the heat to the hands.
 shapeless('blowpipe_from_iron_pipe', ['iron_pipe', 'tempered_clay'], output='blowpipe')
-# Glassware that had no use: lenses make the spyglass (the vanilla recipe is removed by LimeRecipes) and the magnifier,
+# Glassware that had no use: lenses make the spyglass (see disabled_recipes/progression.json) and the magnifier,
 # the glass retort heads the fluid module's retort, the lamp chimney is the bulb of the incandescent lamp.
 shaped('spyglass', ['L ', 'CL'], {'L': 'glass_lens', 'C': 'minecraft:copper_ingot'}, output='minecraft:spyglass')
 write('data/trtr/recipe/magnifier.json', {'type': 'trtr:magnifier', 'category': 'misc'})

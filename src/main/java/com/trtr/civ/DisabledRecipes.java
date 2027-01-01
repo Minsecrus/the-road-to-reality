@@ -30,7 +30,7 @@ import org.slf4j.Logger;
  * <pre>{ "replace": false, "values": ["minecraft:iron_pickaxe", ...] }</pre>
  *
  * 同名文件按数据包顺序合并，{@code replace: true} 丢弃更低优先级数据包里的同名文件；不同文件取并集。
- * 在原版配方加载之后、{@code RecipeTakeover} 之后运行，只做删除。
+ * 在原版配方加载之后统一执行，只有清单中列出的配方 ID 会被移除。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class DisabledRecipes {

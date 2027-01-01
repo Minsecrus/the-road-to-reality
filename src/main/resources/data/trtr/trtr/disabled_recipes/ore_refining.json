@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:copper_ingot_from_smelting_raw_copper",
+    "minecraft:copper_ingot_from_smelting_copper_ore",
+    "minecraft:copper_ingot_from_smelting_deepslate_copper_ore",
+    "minecraft:copper_ingot_from_blasting_raw_copper",
+    "minecraft:copper_ingot_from_blasting_copper_ore",
+    "minecraft:copper_ingot_from_blasting_deepslate_copper_ore",
+    "minecraft:iron_ingot_from_smelting_raw_iron",
+    "minecraft:iron_ingot_from_smelting_iron_ore",
+    "minecraft:iron_ingot_from_smelting_deepslate_iron_ore",
+    "minecraft:iron_ingot_from_blasting_raw_iron",
+    "minecraft:iron_ingot_from_blasting_iron_ore",
+    "minecraft:iron_ingot_from_blasting_deepslate_iron_ore",
+    "minecraft:gold_ingot_from_smelting_raw_gold",
+    "minecraft:gold_ingot_from_smelting_gold_ore",
+    "minecraft:gold_ingot_from_smelting_deepslate_gold_ore",
+    "minecraft:gold_ingot_from_blasting_raw_gold",
+    "minecraft:gold_ingot_from_blasting_gold_ore",
+    "minecraft:gold_ingot_from_blasting_deepslate_gold_ore",
+    "minecraft:gold_ingot_from_smelting_nether_gold_ore",
+    "minecraft:gold_ingot_from_blasting_nether_gold_ore"
+  ]
+}

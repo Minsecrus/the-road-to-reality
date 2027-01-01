@@ -30,9 +30,6 @@ public final class RelicLootModifier extends LootModifier {
     @SuppressWarnings("deprecation")
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
-        if (CivModule.vanillaWorld(context.getLevel())) {
-            return loot;
-        }
         var relics = context.getResolver().get(Registries.LOOT_TABLE, table);
         if (relics.isEmpty()) {
             return loot;

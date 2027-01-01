@@ -21,6 +21,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -73,6 +74,50 @@ public class M0GameTests {
         helper.assertBlockPresent(Blocks.IRON_ORE, POS);
         helper.assertTrue(pick.getDamageValue() == 0, "Cancelled mining must not damage tools");
         helper.assertItemEntityNotPresent(Items.RAW_IRON, POS, 3);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void gravelKeepsVanillaDropsAlongsideShards(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        ItemStack silk = new ItemStack(Items.IRON_SHOVEL);
+        silk.enchant(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, silk);
+        helper.setBlock(POS, Blocks.GRAVEL);
+        player.gameMode.destroyBlock(helper.absolutePos(POS));
+        helper.assertItemEntityCountIs(Items.GRAVEL, POS, 2, 1);
+        helper.assertItemEntityNotPresent(TRTRItems.FLINT.get(), POS, 2);
+        helper.assertItemEntityNotPresent(TRTRItems.LOOSE_STONE.get(), POS, 2);
+
+        ItemStack fortune = new ItemStack(Items.IRON_SHOVEL);
+        fortune.enchant(enchantments.getOrThrow(Enchantments.FORTUNE), 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, fortune);
+        helper.setBlock(POS, Blocks.GRAVEL);
+        player.gameMode.destroyBlock(helper.absolutePos(POS));
+        helper.assertItemEntityCountIs(Items.FLINT, POS, 2, 1);
+        helper.assertItemEntityCountIs(TRTRItems.FLINT.get(), POS, 2, 1);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void splittingStrippedLogsRequiresSneaking(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        ItemStack axe = new ItemStack(Items.IRON_AXE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, axe);
+        helper.setBlock(POS, Blocks.STRIPPED_OAK_LOG);
+        var click = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, helper.absolutePos(POS), hit(helper));
+        NeoForge.EVENT_BUS.post(click);
+        helper.assertFalse(click.isCanceled(), "Normal axe use must pass through");
+        helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, POS);
+        helper.assertTrue(axe.getDamageValue() == 0, "Normal click must not wear the axe");
+        helper.assertItemEntityNotPresent(TRTRItems.FIREWOOD.get(), POS, 2);
+
+        player.setShiftKeyDown(true);
+        NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, helper.absolutePos(POS), hit(helper)));
+        helper.assertBlockPresent(Blocks.AIR, POS);
+        helper.assertItemEntityCountIs(TRTRItems.FIREWOOD.get(), POS, 2, 4);
+        helper.assertTrue(axe.getDamageValue() == 1, "Splitting costs one durability");
         helper.succeed();
     }
 

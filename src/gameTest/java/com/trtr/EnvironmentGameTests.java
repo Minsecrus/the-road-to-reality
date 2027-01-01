@@ -12,6 +12,7 @@ import com.trtr.dressing.DressingModule;
 import com.trtr.dressing.Grains;
 import com.trtr.environment.EnvironmentEvents;
 import com.trtr.environment.EnvironmentModule;
+import com.trtr.environment.MercuryTaint;
 import com.trtr.environment.Pollution;
 import com.trtr.environment.PondBlockEntity;
 import com.trtr.fluid.Atmosphere;
@@ -39,6 +40,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -60,6 +64,23 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class EnvironmentGameTests {
     private static final int SPAN = 4;
+
+    @GameTest(template = "empty")
+    public static void cookedFishKeepsMercury(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (var fish : java.util.List.of(Items.COD, Items.SALMON)) {
+            for (var type : java.util.List.of(RecipeType.CAMPFIRE_COOKING, RecipeType.SMELTING, RecipeType.SMOKING)) {
+                for (int taint : new int[]{2, 0}) {
+                    var input = new SingleRecipeInput(MercuryTaint.taint(new ItemStack(fish), taint));
+                    var recipe = level.getRecipeManager().getRecipeFor(type, input, level).orElseThrow().value();
+                    var result = recipe.assemble(input, level.registryAccess());
+                    helper.assertTrue(result.is(fish == Items.COD ? Items.COOKED_COD : Items.COOKED_SALMON)
+                            && result.getOrDefault(MercuryTaint.MERCURY.get(), 0) == taint, type + " must preserve mercury on " + fish);
+                }
+            }
+        }
+        helper.succeed();
+    }
 
     /**
      * A position in the 4x4 corner of the test structure that lies wholly inside one chunk (dx, dz in 0..3).

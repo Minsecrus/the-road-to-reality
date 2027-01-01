@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 
 import com.mojang.authlib.GameProfile;
 import com.trtr.civ.CivModule;
@@ -13,7 +12,7 @@ import com.trtr.civ.Civilization;
 import com.trtr.civ.CivilizationEvent;
 import com.trtr.civ.DisabledRecipes;
 import com.trtr.civ.Milestone;
-import com.trtr.civ.WildWorld;
+import com.trtr.compat.CompatWorldModule;
 import com.trtr.process.CivLedger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -26,23 +25,22 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.vehicle.MinecartChest;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -68,7 +66,7 @@ public class CivGameTests {
         server.getGameRules().getRule(key).set(value, server);
     }
 
-    /** 回到新世界的状态：等级 0、不分队伍、限制生效。 */
+    /** 回到新世界的状态：等级 0、不分队伍。 */
     private static void reset(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         rule(helper, CivModule.civTeamScopeRule(), true);
@@ -77,7 +75,6 @@ public class CivGameTests {
         }
         rule(helper, CivModule.civTeamScopeRule(), false);
         Civilization.set(server, CivLedger.SERVER, 0);
-        rule(helper, CivModule.vanillaStructuresRule(), false);
     }
 
     /** 玩家亲手杀死的怪物的掉落，rolls 个种子。 */
@@ -101,12 +98,8 @@ public class CivGameTests {
         return all;
     }
 
-    private static boolean any(List<ItemStack> loot, Predicate<ItemStack> test) {
-        return loot.stream().anyMatch(test);
-    }
-
     private static boolean has(List<ItemStack> loot, Item item) {
-        return any(loot, stack -> stack.is(item));
+        return loot.stream().anyMatch(stack -> stack.is(item));
     }
 
     @GameTest(template = "empty")
@@ -172,79 +165,60 @@ public class CivGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void monstersYieldNoMetalOrCrops(GameTestHelper helper) {
+    public static void vanillaMobLootAvailableAtLevelZero(GameTestHelper helper) {
         reset(helper);
-        try {
-            ServerLevel level = helper.getLevel();
-            List<ItemStack> zombie = kills(helper, EntityType.ZOMBIE, 4000);
-            helper.assertTrue(has(zombie, Items.ROTTEN_FLESH), "Zombies still drop rotten flesh");
-            for (Item gone : List.of(Items.IRON_INGOT, Items.CARROT, Items.POTATO, Items.BAKED_POTATO)) {
-                helper.assertFalse(has(zombie, gone), "A zombie dropped " + gone);
+        List<ItemStack> zombie = kills(helper, EntityType.ZOMBIE, 4000);
+        for (Item item : List.of(Items.ROTTEN_FLESH, Items.IRON_INGOT, Items.CARROT, Items.POTATO)) {
+            helper.assertTrue(has(zombie, item), "Missing zombie loot: " + item);
+        }
+        helper.assertTrue(has(kills(helper, EntityType.DROWNED, 1000), Items.COPPER_INGOT), "Drowned drop copper");
+        helper.assertTrue(has(kills(helper, EntityType.IRON_GOLEM, 1), Items.IRON_INGOT), "Golems drop iron");
+        helper.assertTrue(has(kills(helper, EntityType.ZOMBIFIED_PIGLIN, 100), Items.GOLD_NUGGET), "Piglins drop gold");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void naturalSpawnsKeepEquipmentDropChances(GameTestHelper helper) {
+        reset(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(POS);
+        for (var type : List.<EntityType<? extends Mob>>of(EntityType.WITCH, EntityType.PILLAGER, EntityType.WANDERING_TRADER,
+                EntityType.TRADER_LLAMA, EntityType.IRON_GOLEM, EntityType.DROWNED)) {
+            Mob mob = type.create(level);
+            mob.setPos(Vec3.atCenterOf(pos));
+            EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null);
+            if (type == EntityType.DROWNED) {
+                mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
+                mob.setDropChance(EquipmentSlot.MAINHAND, 0.5F);
             }
-            List<ItemStack> drowned = kills(helper, EntityType.DROWNED, 1000);
-            helper.assertTrue(has(drowned, Items.ROTTEN_FLESH), "Drowned still drop rotten flesh");
-            helper.assertFalse(has(drowned, Items.COPPER_INGOT), "A drowned dropped copper");
-            helper.assertTrue(has(kills(helper, EntityType.SKELETON, 200), Items.BONE), "Skeletons keep their drops");
-            helper.assertFalse(has(kills(helper, EntityType.IRON_GOLEM, 50), Items.IRON_INGOT), "Golems yield no iron");
-
-            // 身上的装备照样拿着，但不掉落
-            Mob armed = EntityType.DROWNED.create(level);
-            armed.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
-            armed.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-            armed.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.NAUTILUS_SHELL));
-            helper.assertTrue(WildWorld.denyBannedEquipmentDrops(armed, 0) == 2, "Trident and iron helmet lose their drop");
-            helper.assertTrue(armed.getMainHandItem().is(Items.TRIDENT), "The drowned keeps its trident to fight with");
-            helper.assertTrue(WildWorld.denyBannedEquipmentDrops(armed, 4) == 1, "In the iron age only the trident is denied");
-            armed.setPersistenceRequired();
-            helper.assertTrue(WildWorld.denyBannedEquipmentDrops(armed, 0) == 0, "Mobs carrying picked-up items are left alone");
-            Mob archer = EntityType.SKELETON.create(level);
-            archer.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
-            helper.assertTrue(WildWorld.denyBannedEquipmentDrops(archer, 0) == 0, "The skeleton's bow still drops");
-        } finally {
-            reset(helper);
+            try {
+                helper.assertTrue(level.addFreshEntity(mob), "Natural spawn rejected: " + type);
+                if (type == EntityType.DROWNED) {
+                    var saved = mob.saveWithoutId(new CompoundTag());
+                    helper.assertTrue(saved.getList("HandDropChances", net.minecraft.nbt.Tag.TAG_FLOAT).getFloat(0) == 0.5F,
+                            "Drowned trident drop chance changed on spawn");
+                }
+            } finally {
+                mob.discard();
+            }
         }
         helper.succeed();
     }
 
     @GameTest(template = "empty")
-    public static void mineshaftsLoseRailsButKeepChestCarts(GameTestHelper helper) {
-        reset(helper);
-        try {
-            ServerLevel level = helper.getLevel();
-            Vec3 at = Vec3.atCenterOf(helper.absolutePos(POS));
-            MinecartChest relic = new MinecartChest(level, at.x, at.y, at.z);
-            relic.setLootTable(BuiltInLootTables.ABANDONED_MINESHAFT, 1L);
-            helper.assertTrue(level.addFreshEntity(relic), "A mineshaft chest cart enters the world");
-            relic.discard();
-            MinecartChest own = new MinecartChest(level, at.x, at.y, at.z);
-            helper.assertTrue(level.addFreshEntity(own), "A player's own chest cart is untouched");
-            own.discard();
-
-            helper.setBlock(POS.below(), Blocks.STONE);
-            helper.setBlock(POS, Blocks.RAIL);
-            helper.setBlock(POS.above(), Blocks.OAK_FENCE);
-            var chunk = level.getChunkAt(helper.absolutePos(POS));
-            helper.assertFalse(WildWorld.touchesMineshaft(chunk), "The test chunk holds no mineshaft");
-            helper.assertTrue(WildWorld.stripRails(chunk) >= 1, "Rails must be found");
-            helper.assertBlockPresent(Blocks.AIR, POS);
-            helper.assertBlockPresent(Blocks.OAK_FENCE, POS.above());
-            helper.assertBlockPresent(Blocks.STONE, POS.below());
-        } finally {
-            reset(helper);
-        }
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void wildWorldPackEmptiesTheStructureSets(GameTestHelper helper) {
+    public static void wildWorldIsOptional(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
-        helper.assertTrue(server.getPackRepository().getSelectedIds().contains(CivModule.WILD_WORLD_PACK_ID),
-                "The wild-world pack must be enabled by default: " + server.getPackRepository().getSelectedIds());
+        var packs = server.getPackRepository();
+        var wild = packs.getPack(CivModule.WILD_WORLD_PACK_ID);
+        helper.assertTrue(wild != null && !wild.isRequired() && !wild.getPackSource().shouldAddAutomatically(),
+                "Wild world must be available only by choice");
+        // GameTestServer 显式勾选所有可用数据包，普通新世界按上面的默认值选择。
+        boolean selected = packs.getSelectedIds().contains(CivModule.WILD_WORLD_PACK_ID);
         var sets = server.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
-        for (String gone : List.of("villages", "pillager_outposts", "woodland_mansions", "shipwrecks", "buried_treasures",
+        for (String name : List.of("villages", "pillager_outposts", "woodland_mansions", "shipwrecks", "buried_treasures",
                 "ocean_ruins")) {
-            var set = sets.get(ResourceLocation.withDefaultNamespace(gone));
-            helper.assertTrue(set != null && set.structures().isEmpty(), "Structure set still generates: " + gone);
+            var set = sets.get(ResourceLocation.withDefaultNamespace(name));
+            helper.assertTrue(set != null && set.structures().isEmpty() == selected, "Unexpected structure set: " + name);
         }
         for (String kept : List.of("mineshafts", "strongholds", "desert_pyramids", "jungle_temples", "igloos",
                 "ancient_cities", "trial_chambers", "ruined_portals", "nether_complexes", "end_cities", "swamp_huts")) {
@@ -255,32 +229,40 @@ public class CivGameTests {
         helper.assertTrue(rules.getBoolean(CivModule.settlersRule()) && rules.getBoolean(CivModule.pollutionRule())
                 && rules.getBoolean(CivModule.chronicPoisonRule()), "Rules that default to on");
         helper.assertFalse(rules.getBoolean(CivModule.torchBurnoutRule())
-                || rules.getBoolean(CivModule.vanillaStructuresRule()) || rules.getBoolean(CivModule.civTeamScopeRule()),
+                || rules.getBoolean(CivModule.civTeamScopeRule()),
                 "Rules that default to off");
         helper.succeed();
     }
 
     private static void assertRecipesTakenOver(GameTestHelper helper) {
         var manager = helper.getLevel().getRecipeManager();
-        helper.assertTrue(DisabledRecipes.current().size() >= 26, "The disabled-recipe list was not read");
         for (ResourceLocation id : DisabledRecipes.current()) {
             helper.assertTrue(manager.byKey(id).isEmpty(), "Disabled recipe returned: " + id);
         }
         for (String name : List.of("iron_pickaxe", "iron_sword", "golden_helmet", "bucket", "shears", "anvil",
-                "shield", "fire_charge")) {
+                "shield", "fire_charge", "wooden_pickaxe", "stone_axe", "campfire", "tnt", "bread", "bow", "arrow",
+                "copper_ingot_from_smelting_raw_copper", "iron_ingot_from_blasting_deepslate_iron_ore",
+                "gold_ingot_from_smelting_nether_gold_ore")) {
             helper.assertTrue(DisabledRecipes.current().contains(ResourceLocation.withDefaultNamespace(name)),
                     "Not on the list: " + name);
         }
         for (String name : List.of("oak_planks", "stick", "chest", "oak_door", "torch", "enchanting_table", "diamond_pickaxe",
                 "diamond_chestplate", "netherite_pickaxe_smithing", "smithing_table", "flint_and_steel",
-                "bookshelf", "glass_bottle", "white_bed")) {
+                "bookshelf", "glass_bottle", "white_bed", "furnace", "furnace_minecart", "stonecutter", "green_dye",
+                "white_glazed_terracotta", "smooth_stone", "popped_chorus_fruit", "sponge", "dried_kelp_from_smoking",
+                "diamond_from_blasting_diamond_ore", "iron_nugget_from_smelting", "netherite_scrap_from_blasting")) {
             helper.assertTrue(manager.byKey(ResourceLocation.withDefaultNamespace(name)).isPresent(),
                     "Recipe must remain: " + name);
         }
-        for (String name : List.of("wooden_pickaxe", "wooden_axe", "stone_pickaxe", "stone_axe", "campfire", "furnace")) {
-            helper.assertTrue(manager.byKey(ResourceLocation.withDefaultNamespace(name)).isEmpty(), "Overridden recipe returned: " + name);
+        // The KubeJS example intentionally reverses these three defaults.
+        if (!ModList.get().isLoaded(CompatWorldModule.KUBEJS)) {
+            for (String name : List.of("smoker", "blast_furnace")) {
+                helper.assertTrue(manager.byKey(ResourceLocation.withDefaultNamespace(name)).isPresent(),
+                        "Recipe must remain: " + name);
+            }
+            helper.assertTrue(DisabledRecipes.current().contains(ResourceLocation.withDefaultNamespace("spyglass")),
+                    "The lens recipe replaces the amethyst spyglass");
         }
-        helper.assertTrue(manager.getAllRecipesFor(RecipeType.SMELTING).isEmpty(), "Vanilla smelting bypass");
         helper.assertTrue(manager.byKey(ResourceLocation.fromNamespaceAndPath("trtr", "copper_pickaxe")).isPresent(),
                 "The mod's own metal tools must remain craftable");
     }

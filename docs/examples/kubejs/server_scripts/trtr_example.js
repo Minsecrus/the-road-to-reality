@@ -3,8 +3,8 @@
 // recipe edits made here are recomputed each time, so this is the place to iterate on them.
 
 TRTR.disableRecipe('minecraft:smoker')
-// TRTR ships minecraft:furnace_minecart in its disabled list (data/trtr/trtr/disabled_recipes); bring it back:
-TRTR.enableRecipe('minecraft:furnace_minecart')
+// Restore the amethyst spyglass from data/trtr/trtr/disabled_recipes/progression.json.
+TRTR.enableRecipe('minecraft:spyglass')
 
 // Rules registered with TRTR.composition / kiln / rockHardness / toolHardness are permanent for the
 // session and would pile up on every /reload: keep those in startup scripts.

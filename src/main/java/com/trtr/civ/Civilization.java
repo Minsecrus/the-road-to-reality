@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
  * 文明等级的对外接口（docs/021 一、六）。全部方法只能在服务端线程调用。
  *
  * <ul>
- * <li>世界内容（战利品、生物掉落、结构）用 {@link #level(ServerLevel)}：全服最高等级。</li>
+ * <li>世界范围的进度用 {@link #level(ServerLevel)}：全服最高等级。</li>
  * <li>针对某个玩家的内容（移民、行商、职业上限）用 {@link #level(ServerPlayer)}：
  * 规则 {@code trtrCivTeamScope} 开启时是他所在队伍的等级，否则与全服相同。</li>
  * <li>工艺模块在条件达成时调用 {@link #reach}；重复调用没有副作用。</li>

@@ -6,7 +6,7 @@ import java.util.TreeMap;
 
 /**
  * 文明等级的账本（docs/021 一、六）。纯数值规则：每个范围（全服，或一支队伍）一个 0～11 的等级，只升不降，
- * 降级只能由管理员显式设置。世界内容（战利品、生物掉落）始终按全部范围里的最高等级。
+ * 降级只能由管理员显式设置。世界进度始终按全部范围里的最高等级。
  */
 public final class CivLedger {
     public static final int MIN_LEVEL = 0;
@@ -92,10 +92,5 @@ public final class CivLedger {
     /** 一件含锡的铜合金铸件够不够算"青铜"里程碑。 */
     public static boolean countsAsBronze(double tinAtomPercent) {
         return tinAtomPercent >= BRONZE_MIN_TIN_PERCENT - 1e-9;
-    }
-
-    /** 等级 {@code level} 时，"直到 untilLevel 级才解禁"的东西是否仍被禁。 */
-    public static boolean stillBanned(int level, int untilLevel) {
-        return level < untilLevel;
     }
 }

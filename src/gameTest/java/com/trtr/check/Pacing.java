@@ -68,9 +68,9 @@ public final class Pacing {
     private static synchronized void fill() {
         if (filled) return;
         filled = true;
-        // 砾石四分之一的概率出一块燧石（SurvivalInteractions.onPlantDrops）。
-        nature(Items.FLINT, "flint from gravel", 4);
-        nature(TRTRItems.FLINT.get(), "flint from gravel", 4);
+        // 无时运时，沙砾有一成概率掉原版燧石，另有四分之一概率掉燧石片（SurvivalInteractions.onPlantDrops）。
+        nature(Items.FLINT, "flint from gravel", 10);
+        nature(TRTRItems.FLINT.get(), "flint shards from gravel", 4);
         // 纤维草三成四的概率不出纤维（同上，0.75）。
         nature(TRTRItems.PLANT_FIBER.get(), "grass cut for fibre", 1 / 0.75);
         nature(Items.OAK_LOG, "logs felled", 1);
