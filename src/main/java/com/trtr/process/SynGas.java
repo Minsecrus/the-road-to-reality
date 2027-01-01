@@ -22,6 +22,8 @@ public final class SynGas {
     public static final double MAX_BED_K = 1900;
     /** 料床连炉衬的热容 kJ/K、向外散热 kJ/(K·s)。 */
     public static final double BED_KJ_PER_K = 60;
+    /** 煤气穿过上面的生焦、绕过汽套才出炉，它的热有七成留在炉里（烘焦、烧汽），其余带走。 */
+    public static final double GAS_HEAT_KEPT = 0.7;
     public static final double BED_LOSS = 0.05;
     /** 反应焓 kJ/mol：C→CO2、C→CO、S→SO2 放热，水煤气吸热，变换放热。 */
     public static final double H_CO2 = 394;
@@ -43,6 +45,11 @@ public final class SynGas {
     /** 发生炉一步的结果。 */
     public record Producer(double carbonMol, double sulfurMol, double waterMol, double temperatureK, Mixture gas) {}
 
+    /** 出炉的煤气带走多少热，kJ。 */
+    private static double carried(Mixture gas, double temperatureK, double ambientK) {
+        return Combustion.gasJoulesPerK(gas) / 1000 * (1 - GAS_HEAT_KEPT) * Math.max(0, temperatureK - ambientK);
+    }
+
     /** 不鼓风也不通汽：只散热。 */
     public static double idle(double temperatureK, double ambientK) {
         return Math.min(MAX_BED_K, temperatureK - BED_LOSS * (temperatureK - ambientK) / BED_KJ_PER_K);
@@ -55,7 +62,8 @@ public final class SynGas {
         double nitrogen = airMol - oxygen;
         Mixture gas = Mixture.of(Heat.AMBIENT_K, FluidSubstances.NITROGEN, nitrogen);
         if (temperatureK < IGNITION_K || carbonMol <= 0) {
-            return new Producer(carbonMol, sulfurMol, waterMol, idle(temperatureK, ambientK), gas.plus(OXYGEN, oxygen));
+            Mixture through = gas.plus(OXYGEN, oxygen);
+            return new Producer(carbonMol, sulfurMol, waterMol, idle(temperatureK, ambientK) - carried(through, temperatureK, ambientK) / BED_KJ_PER_K, through);
         }
         boolean toMonoxide = temperatureK >= SynthesisReactions.CO_FORMATION.condition().minTempK();
         double carbonPerOxygen = toMonoxide ? 2 : 1;
@@ -65,7 +73,7 @@ public final class SynGas {
         double heat = sulfurBurned * H_SO2 + carbonBurned * (toMonoxide ? H_CO : H_CO2);
         gas = gas.plus(toMonoxide ? CARBON_MONOXIDE : CARBON_DIOXIDE, carbonBurned).plus(SULFUR_DIOXIDE, sulfurBurned)
                 .plus(OXYGEN, oxygenLeft);
-        double next = temperatureK + (heat - BED_LOSS * (temperatureK - ambientK)) / BED_KJ_PER_K;
+        double next = temperatureK + (heat - carried(gas, temperatureK, ambientK) - BED_LOSS * (temperatureK - ambientK)) / BED_KJ_PER_K;
         return new Producer(carbonMol - carbonBurned, sulfurMol - sulfurBurned, waterMol, Math.min(MAX_BED_K, next), gas);
     }
 
@@ -77,7 +85,7 @@ public final class SynGas {
         double made = Math.min(STEAM_MOL, Math.min(carbonMol, waterMol));
         Mixture gas = Mixture.of(Heat.AMBIENT_K, CARBON_MONOXIDE, made).plus(HYDROGEN, made);
         if (made > 1e-9) com.trtr.chem.ReactionLog.record(SynthesisReactions.WATER_GAS);
-        double next = temperatureK - (made * H_WATER_GAS + BED_LOSS * (temperatureK - ambientK)) / BED_KJ_PER_K;
+        double next = temperatureK - (made * H_WATER_GAS + carried(gas, temperatureK, ambientK) + BED_LOSS * (temperatureK - ambientK)) / BED_KJ_PER_K;
         return new Producer(carbonMol - made, sulfurMol, waterMol - made, Math.min(MAX_BED_K, next), gas);
     }
 

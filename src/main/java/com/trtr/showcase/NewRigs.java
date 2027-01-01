@@ -134,7 +134,8 @@ final class NewRigs {
             rig.supply("fuse", 8);
         });
         add(Hall.MINEWORKS, "mine_pumps", 12, 7, rig -> {
-            // Screw pump: one stage of lift out of a sump into a walled launder. Piston pump on the same line shaft.
+            // Screw pump: one stage of lift out of a sump the rock keeps filling. Piston pump on the same line shaft.
+            // Each spills into a ditch that runs off: a walled-in outlet holds one block and stops the pump.
             // (The flat world is four blocks deep, so the sumps are three.)
             rig.wheel(3, 1, 2);
             rig.set(3, 0, 2, "wooden_shaft[axis=z]");
@@ -143,9 +144,10 @@ final class NewRigs {
             rig.set(2, 0, 3, "piston_pump[facing=west]");
             for (int x = 2; x <= 4; x += 2) {
                 for (int y = -3; y <= -1; y++) rig.stage.set(rig.p(x, y, 3), Blocks.AIR.defaultBlockState());
-                rig.water(x, -3, 3);
+                rig.spring(x, -3, 3);
             }
-            for (int[] d : new int[][] {{6, 3}, {5, 2}, {5, 4}, {0, 3}, {1, 2}, {1, 4}}) rig.set(d[0], 0, d[1], "minecraft:stone_bricks");
+            // The ditches start a block away from the shafts, or the water would run straight back down.
+            for (int[] d : new int[][] {{6, 3}, {7, 3}, {8, 3}, {0, 3}, {0, 4}, {0, 5}}) rig.stage.set(rig.p(d[0], -1, d[1]), Blocks.AIR.defaultBlockState());
             rig.supply("minecraft:water_bucket", 1);
             rig.supply("minecraft:bucket", 1);
         });

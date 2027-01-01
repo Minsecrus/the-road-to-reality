@@ -39,6 +39,21 @@ public final class FurnaceTrial {
             return false;
         }
 
+        /** 窑膛的第 tier 层照这样一直烧下去也就 steadyK 度：有没有哪一件放在它那一层永远烧不到。 */
+        default boolean outOfReach(java.util.function.IntToDoubleFunction steadyK) {
+            return false;
+        }
+
+        /** 里头还有没有此刻取出来会裂的东西。 */
+        default boolean hot(FurnaceModel furnace) {
+            return furnace.temperature() > safeK();
+        }
+
+        /** 推到这里为止，有没有哪一件是热过了头才没成的。分得清“太热”和“热得够、火不够久”。 */
+        default boolean overshot() {
+            return false;
+        }
+
         /** 炉子凉到多少度，里头的东西才经得起开门取出；不怕急冷的是无穷大。 */
         default double safeK() {
             return Double.POSITIVE_INFINITY;
@@ -65,7 +80,7 @@ public final class FurnaceTrial {
     }
 
     /** 推到底的结果：成没成、最热到多少、多少秒后成、多少秒后凉到能放心取。 */
-    public record Outcome(boolean fired, double peakK, int firedAfter, int coolAfter) {}
+    public record Outcome(boolean fired, double peakK, int firedAfter, int coolAfter, boolean overshot) {}
 
     public enum State {
         /** 没有要烧的。 */
@@ -78,6 +93,8 @@ public final class FurnaceTrial {
         TOO_COOL,
         /** 热是够热，可是过了头：有的矿只在一段炉温里焙得动，有的焙好了再热就跑掉。 */
         TOO_HOT,
+        /** 热是够热，可是吃热的料太多，这一膛燃料添满了也烧不透：烧着再添，或者压风箱、少装些。 */
+        LONG,
         /** 热是够热，可是闷着，料见不到空气。 */
         NO_AIR,
         /** 这座炉子改到最好也不够热，要换一种炉子。 */
@@ -119,14 +136,16 @@ public final class FurnaceTrial {
         int missing = 0;
         if (fires.test(room)) {
             missing = least(room, fires); // a full hearth is not too much, so neither is anything less: halve the distance
-        } else if (with[room].peakK >= need && !charge.starved(setup.params)) {
+        } else if (with[room].overshot && !charge.starved(setup.params)) {
             for (int extra = 1; extra < room && missing == 0; extra++) { // a small fire may do what a full hearth overshoots
                 if (fires.test(extra)) missing = extra;
                 else if (with[extra].peakK > with[room].peakK - 1) break; // as hot as it gets already: more of it only burns longer
             }
         }
         if (missing > 0) return new Plan(needs, State.SHORT, fuel, missing, with[missing], coolNow);
-        State state = with[room].peakK < need ? State.TOO_COOL : charge.starved(setup.params) ? State.NO_AIR : State.TOO_HOT;
+        double blast = setup.tending == Tending.BLOWN ? FurnaceModel.STROKE_MOL / FurnaceModel.BLAST_PER_PUMP : 0;
+        State state = with[room].peakK < need ? State.TOO_COOL : charge.starved(setup.params) ? State.NO_AIR
+                : charge.outOfReach(tier -> setup.params.targetK(fuel, blast, tier)) ? State.TOO_COOL : with[room].overshot ? State.TOO_HOT : State.LONG;
         if (state == State.TOO_COOL && best != null) {
             FurnaceModel cold = now.copy();
             cold.fuelBed().keySet().stream().toList().forEach(kind -> cold.setFuel(kind, 0));
@@ -163,18 +182,19 @@ public final class FurnaceTrial {
         if (params.draughtMol() <= 0) furnace.extinguish(); // no air at all: nothing burns, and the fire would never end
         else if (light) furnace.ignite();
         double peak = furnace.temperature(), surroundings = params.targetK(null, false);
-        int second = 0, hotUntil = furnace.temperature() > charge.safeK() ? 1 : 0, doneAfter = charge.done(furnace) ? 0 : -1;
-        while ((furnace.isLit() || furnace.temperature() > surroundings + 1 && (doneAfter < 0 || furnace.temperature() > charge.safeK()))
+        int second = 0, hotUntil = charge.hot(furnace) ? 1 : 0, doneAfter = charge.done(furnace) ? 0 : -1;
+        while ((furnace.isLit() || furnace.temperature() > surroundings + 1 && (doneAfter < 0 || charge.hot(furnace)))
                 && !charge.settled(furnace, setup)) {
             setup.tending.second(furnace);
             furnace.step(params, setup.open);
             charge.second(furnace, params);
             second++;
             peak = Math.max(peak, furnace.temperature());
-            if (furnace.temperature() > charge.safeK()) hotUntil = second + 1;
+            if (charge.hot(furnace)) hotUntil = second + 1;
             if (doneAfter < 0 && charge.done(furnace)) doneAfter = second;
         }
-        return new Outcome(doneAfter >= 0 && charge.keeps(furnace), peak, Math.max(0, doneAfter), hotUntil);
+        boolean kept = charge.keeps(furnace);
+        return new Outcome(doneAfter >= 0 && kept, peak, Math.max(0, doneAfter), hotUntil, charge.overshot() || doneAfter >= 0 && !kept);
     }
 
     /** 几个火色去掉重复，从低到高。 */

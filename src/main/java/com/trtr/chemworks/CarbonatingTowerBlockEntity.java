@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class CarbonatingTowerBlockEntity extends BlockEntity
         implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver,
-        com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Filled {
+        com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Filled, com.trtr.heat.Away.Cools {
     public static final double CAPACITY_MB = 2000;
     public static final double CO2_CAP_MOL = 80;
     /** 管道送来的盐水，氨与盐的摩尔比至少这么多才收：没氨化的盐水进了塔只会原样流走。 */
@@ -221,5 +221,22 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
     @Override
     public double measuredCapacityMb() {
         return CAPACITY_MB;
+    }
+
+    // ---- 走远以后（heat.Away）
+
+    @Override
+    public double heldK() {
+        return liquor.temperatureK();
+    }
+
+    @Override
+    public void holdK(double kelvin) {
+        liquor = liquor.atTemperature(kelvin);
+    }
+
+    @Override
+    public double restK() {
+        return liquor.waterMb() > 0 ? com.trtr.fluid.Atmosphere.liquorK(level, worldPosition) : com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
     }
 }

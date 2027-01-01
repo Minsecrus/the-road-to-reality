@@ -136,6 +136,7 @@ public final class WoodcutterJob extends Profession {
     private static void split(SettlerEntity worker) {
         ItemStack log = worker.takeCarried(stack -> stack.is(ItemTags.LOGS));
         if (log.isEmpty()) return;
+        // He splits what was felled and stacked last year, and the log in his hands takes its place in the yard to dry.
         worker.carry(new ItemStack(TRTRItems.FIREWOOD.get(), SurvivalInteractions.FIREWOOD_PER_LOG));
         worker.carry(new ItemStack(Items.STICK, STICKS_PER_LOG));
     }

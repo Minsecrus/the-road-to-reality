@@ -8,8 +8,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.BiConsumer;
 import java.util.function.DoublePredicate;
-import java.util.function.ToIntFunction;
-import java.util.function.UnaryOperator;
+import java.util.function.IntUnaryOperator;
 
 /**
  * 一件件放进炉里、够热以后保温一阵就变的东西：陶窑的坯、砌筑大窑的砖和石灰岩、退火炉的玻璃。
@@ -30,6 +29,16 @@ public final class WareFiring<W> {
 
         int soakSeconds(W ware);
 
+        /** before 这一整叠变成 after 要吸多少热，J：石灰岩分解、坯脱水吸热，硫化矿焙烧放热（负的）。 */
+        default double heat(W before, W after) {
+            return 0;
+        }
+
+        /** 这一整叠要吃多少热，当一份料记；不归窑管冷热的是 null。东西烧变了样，窑里的份量也跟着变，试算才和真烧的一样。 */
+        default com.trtr.chem.Mixture load(W ware) {
+            return null;
+        }
+
         /** 烧到头了，可以取走。 */
         boolean finished(W ware, boolean smothered);
 
@@ -41,14 +50,41 @@ public final class WareFiring<W> {
         }
     }
 
-    /** 一秒的保温：够热的那几格各记一秒，记满就变。空格给 null，或者 fired 不认的东西。 */
-    public static <W> void soak(List<W> load, int[] soaked, UnaryOperator<W> fired, ToIntFunction<W> seconds, BiConsumer<W, W> changed) {
+    /** 实烧和试算各有一份答法：这一件在这么热的时候变成什么，要吸多少热，要多少秒。 */
+    private interface Answers<W> {
+        W fired(W ware, double kelvin);
+
+        double heat(W before, W after);
+
+        int seconds(W ware);
+    }
+
+    /**
+     * 一秒的保温：够热的那几格各记一秒，记满就变。空格给 null，或者 fired 不认的东西。
+     *
+     * <p>变的时候要吸热的，这一秒该吸的那一份从它那一层窑膛里取；窑给不出那么多，进度就走得慢，窑温停在它刚够变的那一点上。
+     * 放热的把热还给窑。半路凉下去，进度留着：分解掉的石头不会自己长回来。
+     */
+    private static <W> void soak(List<W> load, double[] soaked, FurnaceModel furnace, IntUnaryOperator tiers, Answers<W> answers, BiConsumer<W, W> changed) {
         for (int slot = 0; slot < load.size(); slot++) {
             W ware = load.get(slot);
-            W result = ware == null ? null : fired.apply(ware);
-            if (result == null) {
+            if (ware == null) {
                 soaked[slot] = 0;
-            } else if (++soaked[slot] >= seconds.applyAsInt(ware)) {
+                continue;
+            }
+            int tier = tiers.applyAsInt(slot);
+            W result = answers.fired(ware, furnace.temperature(tier));
+            if (result == null) continue;
+            int seconds = answers.seconds(ware);
+            double wanted = answers.heat(ware, result) / seconds, share = 1;
+            if (wanted > 0) {
+                share = spared(ware, result, furnace, tier, wanted, answers);
+                furnace.draw(tier, wanted * share, 0);
+            } else if (wanted < 0) {
+                furnace.give(tier, -wanted);
+            }
+            soaked[slot] += share;
+            if (soaked[slot] >= seconds - 1e-9) {
                 changed.accept(ware, result);
                 load.set(slot, result);
                 soaked[slot] = 0;
@@ -56,13 +92,51 @@ public final class WareFiring<W> {
         }
     }
 
-    /** 同上，在这样一座炉子里：闷着烧的只有点着的时候才算。 */
-    public static <W> void soak(List<W> load, int[] soaked, double temperatureK, boolean smothered, Wares<W> wares, BiConsumer<W, W> changed) {
-        soak(load, soaked, ware -> wares.fired(ware, temperatureK, smothered), wares::soakSeconds, changed);
+    /** 这一秒要的热里，窑拿得出几成而不至于凉到这东西变不动。 */
+    private static <W> double spared(W ware, W result, FurnaceModel furnace, int tier, double wanted, Answers<W> answers) {
+        if (answers.fired(ware, furnace.kelvinAfter(tier, wanted)) != null) return 1;
+        double enough = 0, tooMuch = 1;
+        for (int i = 0; i < 8; i++) {
+            double middle = (enough + tooMuch) / 2;
+            if (answers.fired(ware, furnace.kelvinAfter(tier, wanted * middle)) != null) enough = middle; else tooMuch = middle;
+        }
+        return enough;
+    }
+
+    /** 实烧的一秒：第 slot 格在窑膛的 tiers(slot) 层。 */
+    public static <W> void soak(List<W> load, double[] soaked, FurnaceModel furnace, IntUnaryOperator tiers, boolean smothered, Wares<W> wares, BiConsumer<W, W> changed) {
+        soak(load, soaked, furnace, tiers, new Answers<W>() {
+            @Override
+            public W fired(W ware, double kelvin) {
+                return wares.fired(ware, kelvin, smothered);
+            }
+
+            @Override
+            public double heat(W before, W after) {
+                return wares.heat(before, after);
+            }
+
+            @Override
+            public int seconds(W ware) {
+                return wares.soakSeconds(ware);
+            }
+        }, changed);
+    }
+
+    /** 存盘的写法：毫秒。 */
+    public static int[] milliseconds(double[] soaked) {
+        return Arrays.stream(soaked).mapToInt(seconds -> (int) Math.round(seconds * 1000)).toArray();
+    }
+
+    /** 读回来；seconds 是以前按整秒存的那一份。 */
+    public static void recall(double[] soaked, int[] milliseconds, int[] seconds) {
+        for (int slot = 0; slot < soaked.length; slot++) {
+            soaked[slot] = slot < milliseconds.length ? milliseconds[slot] / 1000.0 : slot < seconds.length ? seconds[slot] : 0;
+        }
     }
 
     /** 一格里添了几件冷的：保温的进度按件数摊薄，返回摊薄以后的秒数。 */
-    public static int diluted(int soaked, int present, int added) {
+    public static double diluted(double soaked, int present, int added) {
         return soaked * present / (present + added);
     }
 
@@ -84,7 +158,12 @@ public final class WareFiring<W> {
     }
 
     /** 一炉东西，从此刻接着烧。wares 里空格是 null；soaked 是每格已经保温的秒数；params 说这样烧闷不闷。 */
-    public Load load(List<W> wares, int[] soaked, FurnaceParams params) {
+    public Load load(List<W> wares, double[] soaked, FurnaceParams params) {
+        return load(wares, soaked, slot -> 0, params);
+    }
+
+    /** 同上，第 slot 格在窑膛的 tiers(slot) 层。 */
+    public Load load(List<W> wares, double[] soaked, IntUnaryOperator tiers, FurnaceParams params) {
         if (known.size() > 256) {
             known.clear();
             byIdentity.clear();
@@ -95,7 +174,7 @@ public final class WareFiring<W> {
             start.add(ware == null ? null : known(ware));
             goals.add(ware == null ? null : goal(ware, params.smothered()));
         }
-        return new Load(start, goals, params.smothered(), new ArrayList<>(start), soaked.clone());
+        return new Load(start, goals, params.smothered(), new ArrayList<>(start), soaked.clone(), tiers);
     }
 
     /** 装着的一炉，给 {@link FurnaceTrial} 推算用。 */
@@ -103,9 +182,12 @@ public final class WareFiring<W> {
         private final List<Known> start, now;
         private final List<Goal> goals;
         private final boolean smothered;
-        private final int[] soaked;
+        private final double[] soaked;
+        private final IntUnaryOperator tiers;
+        private boolean overshot, changed;
 
-        private Load(List<Known> start, List<Goal> goals, boolean smothered, List<Known> now, int[] soaked) {
+        private Load(List<Known> start, List<Goal> goals, boolean smothered, List<Known> now, double[] soaked, IntUnaryOperator tiers) {
+            this.tiers = tiers;
             this.start = start;
             this.goals = goals;
             this.smothered = smothered;
@@ -124,13 +206,70 @@ public final class WareFiring<W> {
 
         @Override
         public Load copy() {
-            return new Load(start, goals, smothered, new ArrayList<>(now), soaked.clone());
+            return new Load(start, goals, smothered, new ArrayList<>(now), soaked.clone(), tiers);
         }
 
         @Override
         public void second(FurnaceModel furnace, FurnaceParams params) {
             boolean shut = furnace.isLit() && params.smothered();
-            soak(now, soaked, ware -> ware.fired(furnace.temperature(), shut), ware -> rules.soakSeconds(ware.ware), (before, after) -> {});
+            soak(now, soaked, furnace, tiers, new Answers<Known>() {
+                @Override
+                public Known fired(Known ware, double kelvin) {
+                    return ware.fired(kelvin, shut);
+                }
+
+                @Override
+                public double heat(Known before, Known after) {
+                    return before.heatTo(after);
+                }
+
+                @Override
+                public int seconds(Known ware) {
+                    return rules.soakSeconds(ware.ware);
+                }
+            }, (before, after) -> changed = true);
+            if (changed) weigh(furnace);
+            for (int slot = 0; slot < now.size() && !overshot; slot++) {
+                Goal goal = goals.get(slot);
+                double kelvin = furnace.temperature(tiers.applyAsInt(slot));
+                overshot = goal != null && kelvin > goal.needK + 1 && !now.get(slot).finished(smothered && !goal.airless) && now.get(slot).fired(kelvin, shut) == null;
+            }
+        }
+
+        private void weigh(FurnaceModel furnace) {
+            changed = false;
+            for (int tier = 0; tier < furnace.tiers(); tier++) {
+                com.trtr.chem.Mixture all = com.trtr.chem.Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+                for (int slot = 0; slot < now.size(); slot++) {
+                    if (now.get(slot) == null || tiers.applyAsInt(slot) != tier) continue;
+                    com.trtr.chem.Mixture each = now.get(slot).load();
+                    if (each == null) return;
+                    all = all.plusAll(each);
+                }
+                furnace.recallWare(tier, all, furnace.temperature(tier));
+            }
+        }
+
+        @Override
+        public boolean overshot() {
+            return overshot;
+        }
+
+        @Override
+        public boolean outOfReach(java.util.function.IntToDoubleFunction steadyK) {
+            for (int slot = 0; slot < goals.size(); slot++) {
+                Goal goal = goals.get(slot);
+                if (goal != null && steadyK.applyAsDouble(tiers.applyAsInt(slot)) < goal.needK) return true;
+            }
+            return false;
+        }
+
+        @Override
+        public boolean hot(FurnaceModel furnace) {
+            for (int slot = 0; slot < now.size(); slot++) {
+                if (now.get(slot) != null && furnace.temperature(tiers.applyAsInt(slot)) > rules.shockK(now.get(slot).ware)) return true;
+            }
+            return false;
         }
 
         @Override
@@ -223,9 +362,20 @@ public final class WareFiring<W> {
         final W ware;
         private final TreeMap<Double, Known> open = new TreeMap<>(), shut = new TreeMap<>();
         private final Boolean[] finished = new Boolean[2];
+        private final Map<Known, Double> heats = new IdentityHashMap<>();
 
         Known(W ware) {
             this.ware = ware;
+        }
+
+        private com.trtr.chem.Mixture load;
+
+        com.trtr.chem.Mixture load() {
+            return load == null ? load = rules.load(ware) : load;
+        }
+
+        double heatTo(Known after) {
+            return heats.computeIfAbsent(after, other -> rules.heat(ware, other.ware));
         }
 
         boolean finished(boolean smothered) {

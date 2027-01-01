@@ -2,7 +2,6 @@ package com.trtr.lime;
 
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.ToIntFunction;
 
 import com.trtr.process.WareFiring;
 import net.minecraft.core.HolderLookup;
@@ -14,12 +13,12 @@ import net.minecraft.world.item.ItemStack;
 /** 窑里的格位：每格一叠物品和它的保温计时。陶窑式的装入、取出、保温转变。 */
 final class WareSlots {
     private final NonNullList<ItemStack> items;
-    private final int[] soak;
+    private final double[] soak;
     private final int limit;
 
     WareSlots(int slots, int limit) {
         this.items = NonNullList.withSize(slots, ItemStack.EMPTY);
-        this.soak = new int[slots];
+        this.soak = new double[slots];
         this.limit = limit;
     }
 
@@ -41,11 +40,20 @@ final class WareSlots {
         return com.trtr.component.HeatLoad.of(items);
     }
 
+    /** 同上，只算窑膛第 tier 层的那几格。 */
+    public com.trtr.chem.Mixture heatLoad(int tier, java.util.function.IntUnaryOperator tiers) {
+        com.trtr.chem.Mixture all = com.trtr.chem.Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+        for (int slot = 0; slot < items.size(); slot++) {
+            if (!items.get(slot).isEmpty() && tiers.applyAsInt(slot) == tier) all = all.plusAll(com.trtr.component.HeatLoad.of(items.get(slot)));
+        }
+        return all;
+    }
+
     /** 交给试算的一炉：空格是 null，抄出来的，动不着真的。 */
-    WareFiring<ItemStack>.Load trial(WareFiring<ItemStack> firing, com.trtr.process.FurnaceParams params) {
+    WareFiring<ItemStack>.Load trial(WareFiring<ItemStack> firing, java.util.function.IntUnaryOperator tiers, com.trtr.process.FurnaceParams params) {
         java.util.List<ItemStack> wares = new java.util.ArrayList<>();
         for (ItemStack stack : items) wares.add(stack.isEmpty() ? null : stack.copy());
-        return firing.load(wares, soak, params);
+        return firing.load(wares, soak, tiers, params);
     }
 
     int count() {
@@ -101,15 +109,10 @@ final class WareSlots {
         return taken;
     }
 
-    /** 一秒：result 给出此刻会变成什么（null 表示不变），连续满 seconds 秒后转变。 */
-    void step(Function<ItemStack, ItemStack> result, ToIntFunction<ItemStack> seconds) {
-        step(result, seconds, (before, after) -> {});
-    }
-
-    /** 同上；fired 在一格物品转变的那一刻收到（转变前, 转变后）。 */
-    void step(Function<ItemStack, ItemStack> result, ToIntFunction<ItemStack> seconds,
+    /** 一秒：照 wares 的规则在这座炉子里保温，第 slot 格在窑膛的 tiers(slot) 层；fired 在一格物品转变的那一刻收到（转变前, 转变后）。 */
+    void step(com.trtr.process.FurnaceModel furnace, java.util.function.IntUnaryOperator tiers, boolean smothered, WareFiring.Wares<ItemStack> wares,
             java.util.function.BiConsumer<ItemStack, ItemStack> fired) {
-        WareFiring.soak(items, soak, stack -> stack.isEmpty() ? null : result.apply(stack), seconds, fired);
+        WareFiring.soak(items, soak, furnace, tiers, smothered, wares, fired);
     }
 
     /** 把每一格换成 change 给出的物品（null 表示不动）；返回动了几格。计时不清零。 */
@@ -147,15 +150,12 @@ final class WareSlots {
 
     void save(CompoundTag tag, HolderLookup.Provider registries) {
         ContainerHelper.saveAllItems(tag, items, registries);
-        tag.putIntArray("soak", soak);
+        tag.putIntArray("soak_ms", WareFiring.milliseconds(soak));
     }
 
     void load(CompoundTag tag, HolderLookup.Provider registries) {
         items.clear();
         ContainerHelper.loadAllItems(tag, items, registries);
-        int[] saved = tag.getIntArray("soak");
-        for (int slot = 0; slot < soak.length; slot++) {
-            soak[slot] = slot < saved.length ? saved[slot] : 0;
-        }
+        WareFiring.recall(soak, tag.getIntArray("soak_ms"), tag.getIntArray("soak"));
     }
 }

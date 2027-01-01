@@ -44,6 +44,8 @@ public final class FurnaceParams {
     public static final double DRY_DRAUGHT_FACTOR = 0.5;
     /** 砌筑的炉子，炉排一格见方堆得下一整叠燃料：烧透一窑石灰岩要几十份，不能逼人守着一份份添。 */
     public static final int MASONRY_FUEL_PER_CELL = 64;
+    /** 窑膛里火膛以上的每一层，一格见方的壁每热 1 K 另散多少瓦：四面砖墙传出去的。 */
+    public static final double TIER_LOSS_W_PER_K = 6;
     /** 炉衬贴着火的那一层有多少砖，mol（七公斤上下），吃光就塌。超温 40 K 可以撑 5 分钟；吃多快见 {@link Wear#brick}。 */
     public static final double LINING_CAPACITY = 120;
     /** 渣开始侵蚀炉衬的温度。 */
@@ -75,11 +77,11 @@ public final class FurnaceParams {
     }
 
     /**
-     * 陶窑（docs/012）：砌几节烟囱算几节，不鼓风，充足空气，炉体不损耗。
+     * 陶窑（docs/012）：砌几节烟囱算几节，不鼓风，充足空气，炉体不损耗。上下两层架子，下层挨着火。
      * 窑里装的是一件件物品，转变由 {@link KilnRules} 按件算，所以模型这里没有反应表。
      */
     public static FurnaceParams potteryKiln(int chimney) {
-        return builder().stack(chimney).air(EXCESS_AIR_MOL, EXCESS_AIR_MOL).build();
+        return builder().stack(chimney).tiers(2).air(EXCESS_AIR_MOL, EXCESS_AIR_MOL).build();
     }
 
     /** 坩埚炉（docs/012）：无烟囱，可鼓风，开盖每步进 0.15 mol O2，容量 160 mol。 */
@@ -123,13 +125,21 @@ public final class FurnaceParams {
     /** 同上，鼓风每秒送进 blastMol 的空气。 */
     public double targetK(FurnaceFuel fuel, double blastMol) {
         if (fuel == null) return b.ambientK;
-        if (b.powered) return Math.max(b.ambientK, b.maxTargetK);
         double blast = b.blastAllowed ? blastMol : 0, air = draughtMol() + blast;
         if (air <= 0) return b.ambientK;
         double slipped = blast * (1 - fuel.blastShare()), pieces = (air - slipped) / fuel.airMol();
         double gas = pieces * fuel.gasJoulesPerK() + slipped * Combustion.AIR_J_PER_K;
         double heat = pieces * burntJoules(fuel) + air * Combustion.AIR_J_PER_K * (airK() - b.ambientK);
         return Math.min(b.maxTargetK, b.ambientK + heat / (gas + b.lossWattsPerK));
+    }
+
+    /** 同上，火膛往上第 tier 层（0 是火膛那一层）。 */
+    public double targetK(FurnaceFuel fuel, double blastMol, int tier) {
+        double hearth = targetK(fuel, blastMol);
+        if (tier <= 0 || fuel == null) return hearth;
+        double blast = b.blastAllowed ? blastMol : 0, slipped = blast * (1 - fuel.blastShare());
+        double gas = (draughtMol() + blast - slipped) / fuel.airMol() * fuel.gasJoulesPerK() + slipped * Combustion.AIR_J_PER_K;
+        return b.ambientK + (hearth - b.ambientK) * Math.pow(gas / (gas + tierLossWattsPerK()), Math.min(tier, b.tiers - 1));
     }
 
     /** 看着火的炉子（{@link Builder#maxTarget}）到了温度，自然抽风只留这么大一份，正好顶住散热；没到、没人看着的是 1。 */
@@ -168,12 +178,16 @@ public final class FurnaceParams {
 
     public double damper() { return b.damper; }
     public int stackCells() { return b.stackCells; }
+    /** 窑膛分几层，火膛那一层算一层。 */
+    public int tiers() { return b.tiers; }
+    /** 每一层的炉体，J/K。 */
+    public double tierBodyJoulesPerK() { return b.bodyJoulesPerK / b.tiers; }
+    /** 火膛以上的每一层每热 1 K 散多少瓦。 */
+    public double tierLossWattsPerK() { return TIER_LOSS_W_PER_K * Math.max(1, b.grate); }
     public double lossWattsPerK() { return b.lossWattsPerK; }
     public double bodyJoulesPerK() { return b.bodyJoulesPerK; }
     public boolean blastAllowed() { return b.blastAllowed; }
     public double maxTargetK() { return b.maxTargetK; }
-    /** 电炉：炉温由电按设定值管着，不烧东西。 */
-    public boolean powered() { return b.powered; }
     public double ratingK() { return b.ratingK; }
     public Cell.Lining lining() { return b.lining; }
     public double liningCapacity() { return b.liningCapacity; }
@@ -190,13 +204,13 @@ public final class FurnaceParams {
         private double damper = 1;
         private double grate = 1;
         private int stackCells;
+        private int tiers = 1;
         private double tightness = 1.0;
         private double lossWattsPerK = HEARTH_LOSS_W_PER_K;
         private double bodyJoulesPerK = HEARTH_BODY_J_PER_K;
         private double airK = Double.NaN;
         private boolean blastAllowed;
         private double maxTargetK = Double.POSITIVE_INFINITY;
-        private boolean powered;
         private double ratingK = Double.POSITIVE_INFINITY;
         private Cell.Lining lining = Cell.Lining.NEUTRAL;
         private double liningCapacity = LINING_CAPACITY;
@@ -236,6 +250,12 @@ public final class FurnaceParams {
             return this;
         }
 
+        /** 装东西的窑膛分几层：烟气逐层往上走，越高越凉。只有一只锅、一堆料的炉子是一层。 */
+        public Builder tiers(int count) {
+            this.tiers = Math.max(1, count);
+            return this;
+        }
+
         /** 烟道严不严实：漏进冷风，抽力就打折。 */
         public Builder tightness(double share) {
             this.tightness = share;
@@ -269,12 +289,6 @@ public final class FurnaceParams {
         public Builder maxTarget(double kelvin) {
             this.maxTargetK = kelvin;
             return this;
-        }
-
-        /** 电炉：炉温由电推向 kelvin。 */
-        public Builder powered(double kelvin) {
-            this.powered = true;
-            return maxTarget(kelvin);
         }
 
         public Builder lining(double ratingK, Cell.Lining lining) {

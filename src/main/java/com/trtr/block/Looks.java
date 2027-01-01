@@ -55,7 +55,7 @@ public final class Looks {
 
         /** 两样都有，看见的是多的那样。 */
         public static Fuel in(FurnaceModel furnace) {
-            int wood = furnace.fuelCount(FurnaceFuel.FIREWOOD);
+            int wood = furnace.fuelCount(FurnaceFuel.FIREWOOD) + furnace.fuelCount(FurnaceFuel.GREEN_FIREWOOD);
             int other = furnace.fuelCount() - wood;
             return wood + other == 0 ? NONE : wood > other ? WOOD : CHARCOAL;
         }

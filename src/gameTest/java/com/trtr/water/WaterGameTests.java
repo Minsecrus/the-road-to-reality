@@ -83,7 +83,7 @@ public class WaterGameTests {
         BlockPos pumpPos = new BlockPos(2, 5, 2);
         helper.setBlock(new BlockPos(2, 4, 2), Blocks.AIR);
         ChainPumpBlockEntity pump = place(helper, pumpPos, PowerModule.CHAIN_PUMP.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
-        helper.assertTrue(pump.head() == 3 && pump.demandWatts() == 200, "Three blocks down to the water: " + pump.head());
+        helper.assertTrue(pump.head() == 3 && pump.demandWatts() > 50 && pump.demandWatts() < 100, "Three blocks down to the water, a man can wind that: " + pump.demandWatts());
         int before = sources(helper, pitFrom, pitTo);
         helper.assertTrue(before == 18, "The pit is full");
         ServerLevel level = helper.getLevel();
@@ -179,11 +179,15 @@ public class WaterGameTests {
         double first = Waters.reserve(level, water, flow, water), second = Waters.reserve(level, water, flow, water.east());
         helper.assertTrue(Math.abs(first - 0.25 * flow) < 1 && second < 1, "One user takes the rest, the next gets nothing: " + first + ", " + second);
         data.ledger.use(water.asLong(), here.toLong(), 0, now);
+        // A field settles its water once a day: it may have the whole day's stream, and the day after runs that much lower.
+        double day = Waters.drawOver(level, water, 20 * flow, 1200, water.above()).waterMb();
+        helper.assertTrue(Math.abs(day - 20 * flow) < 1 && Math.abs(Waters.flow(level, water) - (0.25 - 20 / 1200.0) * flow) < 1, "A day's irrigation: " + day);
+        data.ledger.use(water.above().asLong() ^ 1L << 62, here.toLong(), 0, now);
 
         data.ledger.put(cells.getFirst().toLong(), Solution.of(0, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SULFURIC_ACID, 50), Heat.AMBIENT_K),
                 0, 5e6, false, now);
         double warm = read(level, water, Quantity.TEMPERATURE), sour = read(level, water, Quantity.ACIDITY);
-        helper.assertTrue(Math.abs(read(level, water, Quantity.FLOW) - 25) < 0.1, "A gauge in the stream reads the litres left: " + read(level, water, Quantity.FLOW));
+        helper.assertTrue(Math.abs(read(level, water, Quantity.FLOW) - WaterScale.litresPerSecond(0.25 * flow)) < 0.01, "A gauge in the stream reads the litres left: " + read(level, water, Quantity.FLOW));
         Solution pail = Waters.scoop(level, water, 1000);
         helper.assertTrue(Math.abs(pail.pH() - sour) < 0.01 && Math.abs(pail.temperatureK() - warm) < 0.01, "River and pail read alike: " + sour + ", " + warm);
         double acid = pail.solutes().amountOf(FluidSubstances.SULFURIC_ACID);
@@ -239,7 +243,7 @@ public class WaterGameTests {
         helper.assertTrue(Math.abs(watts[0] - WaterScale.turbineWatts(WaterScale.turbineIntakeMb(5), 5)) < 1 && watts[0] > 30_000, "Flow times fall: " + watts[0]);
         helper.assertTrue(Math.abs(sets[0].flow() + sets[1].flow() - flow) < 1 && watts[1] < 0.5 * watts[0], "The second gets what is left: " + watts[1]);
         for (int i = 0; i < 2; i++) sets[i].settled(PowerSettlement.Result.turning(1, watts[i]));
-        helper.assertTrue(Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.FLOW) - 805) < 2
+        helper.assertTrue(Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.FLOW) - WaterScale.litresPerSecond(WaterScale.turbineIntakeMb(5))) < 0.2
                 && Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.PRESSURE) - 49) < 1, "Its own dials say so: litres a second, kilopascals");
         WaterData data = WaterData.get(level);
         long now = level.getGameTime();
@@ -264,6 +268,86 @@ public class WaterGameTests {
         helper.assertTrue(sources(helper, trough, trough.east(2)) == 2, "Two blocks have come back meanwhile: " + sources(helper, trough, trough.east(2)));
         Waters.openSpring(level, spring, 0);
         fill(helper, trough, trough.east(2), Blocks.AIR);
+        helper.succeed();
+    }
+
+    /**
+     * A wall across a small river with a weir in its top. Behind it the water climbs block by block while the bed below runs low;
+     * then it spills and the river is whole again, three blocks of head for whoever wants it and a pool to draw on. A hole in the
+     * wall lets it down to the hole, the board drawn lets it all go, and without the weir nothing of it is left.
+     */
+    @GameTest(template = "plant", batch = "water_dam")
+    public static void aWeirRaisesTheRiverBehindIt(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(15, 4, 8), Blocks.STONE);
+        fill(helper, new BlockPos(1, 1, 3), new BlockPos(14, 4, 5), Blocks.AIR);
+        fill(helper, new BlockPos(10, 1, 3), new BlockPos(10, 4, 5), Blocks.STONE_BRICKS);
+        BlockPos upFrom = new BlockPos(1, 1, 3), upTo = new BlockPos(9, 1, 5), downFrom = new BlockPos(11, 1, 3), downTo = new BlockPos(14, 1, 5);
+        fill(helper, upFrom, upTo, Blocks.WATER);
+        fill(helper, downFrom, downTo, Blocks.WATER);
+        ChunkPos origin = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
+        List<ChunkPos> cells = new ArrayList<>();
+        for (int i = 0; i < 4; i++) cells.add(new ChunkPos(origin.x - 900 + i, origin.z - 900));
+        double flow = WaterScale.mbPerSecond(0.1);
+        BoundingBox up = BoundingBox.fromCorners(helper.absolutePos(upFrom), helper.absolutePos(upTo));
+        BoundingBox down = BoundingBox.fromCorners(helper.absolutePos(downFrom), helper.absolutePos(downTo));
+        Waters.layRiver(level, up, cells.get(1), cells, flow, 0);
+        Waters.layRiver(level, down, cells.get(2), cells, flow, 0);
+        BlockPos gate = new BlockPos(10, 4, 4), behind = helper.absolutePos(new BlockPos(8, 1, 4)), below = helper.absolutePos(new BlockPos(12, 1, 4));
+        BlockPos poolFrom = new BlockPos(1, 2, 3), poolTo = new BlockPos(9, 4, 5);
+        helper.setBlock(gate, WaterModule.WEIR.get().defaultBlockState().setValue(WeirBlock.FACING, Direction.EAST));
+        WaterData data = WaterData.get(level);
+        Dams.Dam dam = data.dams.at(helper.absolutePos(gate));
+        for (int second = 0; second < 5; second++) data.dams.step(level, data, dam, 1);
+        helper.assertTrue(dam.trouble == Dams.Trouble.NONE && dam.room.size() == 81, "Three layers of twenty-seven: " + dam.trouble + ", " + (dam.room == null ? -1 : dam.room.size()));
+        helper.assertTrue(sources(helper, poolFrom, poolTo) == (int) (5 * flow / 1000) && Waters.flow(level, below) < 1,
+                "Five seconds of river stand behind it, none of it below: " + sources(helper, poolFrom, poolTo) + ", " + Waters.flow(level, below));
+        for (int second = 0; second < 10; second++) data.dams.step(level, data, dam, 1);
+        helper.assertTrue(sources(helper, poolFrom, poolTo) == 81 && helper.getBlockState(gate).getValue(WeirBlock.WATERLOGGED)
+                && Math.abs(Waters.flow(level, below) - flow) < 1, "Full, it runs over and the river goes on");
+        helper.assertTrue(Math.abs(Waters.surface(level, behind) - Waters.surface(level, below) - 3) < 1e-6, "Three blocks of fall");
+        helper.assertTrue(Waters.speed(level, behind) == 0 && Waters.living(level, behind.above(2)), "Still water, but the river's");
+        double drawn = Waters.draw(level, behind.above(2), 4 * flow, behind).waterMb();
+        helper.assertTrue(Math.abs(drawn - 4 * flow) < 1 && Math.abs(dam.volume - (81_000 - 4 * flow)) < 1, "For once it gives four times what the river brings: " + drawn);
+
+        WaterData read = WaterData.load(level, data.save(new CompoundTag(), level.registryAccess()));
+        Dams.Dam again = read.dams.at(helper.absolutePos(gate));
+        helper.assertTrue(again.volume == dam.volume && again.held.size() == dam.held.size() && read.dams.holding(behind.above()) != null, "A save knows it");
+
+        helper.setBlock(new BlockPos(10, 3, 3), Blocks.AIR);
+        data.dams.disturbed(helper.absolutePos(new BlockPos(10, 3, 3)));
+        for (int second = 0; second < 10; second++) data.dams.step(level, data, dam, 1);
+        helper.assertTrue(dam.trouble == Dams.Trouble.LEAKS && sources(helper, poolFrom, poolTo) == 27 && Waters.flow(level, below) > 0.99 * flow,
+                "A hole two blocks up: down to it, and no further: " + dam.trouble + ", " + sources(helper, poolFrom, poolTo));
+        helper.setBlock(new BlockPos(10, 3, 3), Blocks.STONE_BRICKS);
+        data.dams.disturbed(helper.absolutePos(new BlockPos(10, 3, 3)));
+        for (int second = 0; second < 12; second++) data.dams.step(level, data, dam, 1);
+        helper.assertTrue(dam.full(), "Mended, it fills again");
+
+        // A second notch, a block lower: the pool stands no higher than that, and it is still one pool.
+        BlockPos notch = new BlockPos(10, 3, 5);
+        helper.setBlock(notch, WaterModule.WEIR.get().defaultBlockState().setValue(WeirBlock.FACING, Direction.EAST));
+        data.dams.disturbed(helper.absolutePos(notch));
+        Dams.Dam twin = data.dams.at(helper.absolutePos(notch));
+        for (int i = 0; i < 4; i++) for (Dams.Dam each : List.of(dam, twin)) data.dams.step(level, data, each, 1);
+        helper.assertTrue(twin.main == dam && sources(helper, poolFrom, poolTo) == 54 && Waters.flow(level, below) > 0.99 * flow,
+                "Two weirs, one pool, as high as the lower of them: " + sources(helper, poolFrom, poolTo));
+        helper.setBlock(notch, Blocks.STONE_BRICKS);
+        data.dams.disturbed(helper.absolutePos(notch));
+        for (int i = 0; i < 8; i++) for (Dams.Dam each : List.of(dam, twin)) data.dams.step(level, data, each, 1);
+        helper.assertTrue(dam.full() && !data.dams.dams.contains(twin), "Walled up again, it rises to the first");
+
+        helper.setBlock(gate, helper.getBlockState(gate).setValue(WeirBlock.OPEN, true));
+        data.dams.step(level, data, dam, 1);
+        helper.assertTrue(Waters.flow(level, below) > 3 * flow, "The board drawn, a flood below: " + Waters.flow(level, below));
+        for (int second = 0; second < 10; second++) data.dams.step(level, data, dam, 1);
+        helper.assertTrue(dam.high() < 1 && Waters.flow(level, below) < 1.3 * flow, "and it has run down: " + dam.high());
+        helper.setBlock(gate, Blocks.AIR);
+        for (int second = 0; second < 3; second++) data.dams.step(level, data, dam, 1);
+        helper.assertTrue(!data.dams.dams.contains(dam) && sources(helper, poolFrom, poolTo) == 0 && sources(helper, upFrom, upTo) == 27, "No weir, no pool; the river bed is as it was: "
+                + sources(helper, poolFrom, poolTo) + ", " + sources(helper, upFrom, upTo));
+        Waters.unlayRiver(level, up);
+        Waters.unlayRiver(level, down);
         helper.succeed();
     }
 

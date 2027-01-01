@@ -143,7 +143,8 @@ final class WorksRigs {
 
     private static void electricFurnaces() {
         add(Hall.ELECTRIC, "arc_and_carborundum", 11, 7, rig -> {
-            // Twelve blocks of head (75 kW) for an arc furnace at 2100 K (36 kW) and a carborundum furnace (20 kW).
+            // Twelve blocks of head (75 kW) for an arc furnace and a carborundum furnace, each of which would take 60 kW while
+            // it heats its charge: they share what there is.
             rig.turbine(2, 1, 12);
             rig.set(2, 0, 2, "iron_shaft[axis=z]");
             rig.set(2, 0, 3, "dynamo");

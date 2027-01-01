@@ -245,7 +245,7 @@ class FurnaceModelTest {
         for (boolean sealed : new boolean[] {false, true}) {
             FurnaceParams params = FurnaceParams.builder().reactions(lime).sealed(sealed).build();
             FurnaceModel model = new FurnaceModel();
-            for (int i = 0; i < 3; i++) model.addFuel(FurnaceFuel.CHARCOAL, params);
+            for (int i = 0; i < 12; i++) model.addFuel(FurnaceFuel.CHARCOAL, params);
             model.ignite();
             model.charge(stone, params);
             double vented = 0;
@@ -276,5 +276,22 @@ class FurnaceModelTest {
         assertEquals(15, model.take(100).totalMoles(), EPS);
         assertTrue(model.contents().isEmpty());
         assertTrue(model.take(1).isEmpty());
+    }
+
+    /** 燃料的热值和反应的热是同一本账：碳、氢、一氧化碳、甲烷烧掉放的热，和它们的生成焓对得上；查不到的物质不冒充有热。 */
+    @Test
+    void fuelsAndReactionsReadTheSameHeats() {
+        for (Substance fuel : new Substance[] {TRTRSubstances.CARBON, TRTRSubstances.HYDROGEN, TRTRSubstances.CARBON_MONOXIDE, com.trtr.chem.IronworksChemistry.METHANE,
+                TRTRSubstances.CELLULOSE}) {
+            Mixture before = Mixture.of(Heat.AMBIENT_K, fuel, 1).plus(TRTRSubstances.OXYGEN, 10), burnt = Mixture.empty(Heat.AMBIENT_K);
+            var atoms = fuel.formula().atoms();
+            double carbon = atoms.getOrDefault(com.trtr.chem.Element.C, 0), water = atoms.getOrDefault(com.trtr.chem.Element.H, 0) / 2.0;
+            burnt = burnt.plus(TRTRSubstances.CARBON_DIOXIDE, carbon).plus(TRTRSubstances.WATER, water)
+                    .plus(TRTRSubstances.OXYGEN, 10 - carbon - water / 2 + atoms.getOrDefault(com.trtr.chem.Element.O, 0) / 2.0);
+            double burns = Combustion.joules(Mixture.of(Heat.AMBIENT_K, fuel, 1));
+            assertEquals(burns, -com.trtr.chem.Enthalpies.absorbed(before, burnt), 0.01 * burns, fuel.id());
+        }
+        assertTrue(TRTRReactions.LIME_CALCINATION.absorbsJoules() > 170e3 && com.trtr.chem.LateChemReactions.CARBORUNDUM.absorbsJoules() > 600e3, "Lime and carborundum take heat in");
+        assertEquals(0, com.trtr.chem.LeadSilverReactions.BRASS_ALLOYING.absorbsJoules(), 1e-9);
     }
 }

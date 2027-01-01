@@ -26,10 +26,17 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** M0 abstracts hide finishing to scraping and drying. Chemical tanning belongs to later milestones. */
+/**
+ * M0 abstracts hide finishing to scraping and drying. Chemical tanning belongs to later milestones.
+ * An armful of green firewood dries on it too, four sticks at a time, in the wind or by the warmth of a kiln.
+ */
 public class DryingRackBlock extends Block implements com.trtr.interaction.WorkSpots.Source {
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
     public static final int DRYING_STEP_TICKS = 300;
+    /** 架上晾的是一抱木柴，不是皮。 */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty WOOD =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("wood");
+    public static final int ARMFUL = 4;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape FRAME = Shapes.or(
             Block.box(1, 0, 7, 3, 16, 9), Block.box(13, 0, 7, 15, 16, 9),
@@ -41,12 +48,12 @@ public class DryingRackBlock extends Block implements com.trtr.interaction.WorkS
 
     public DryingRackBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(STAGE, 0));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(STAGE, 0).setValue(WOOD, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, STAGE);
+        builder.add(FACING, STAGE, WOOD);
     }
 
     @Override
@@ -64,9 +71,17 @@ public class DryingRackBlock extends Block implements com.trtr.interaction.WorkS
     public VoxelShape workSpot(BlockState state, Level level, BlockPos pos, Player player, @org.jetbrains.annotations.Nullable net.minecraft.world.phys.Vec3 aim) {
         int stage = state.getValue(STAGE);
         ItemStack held = player.getMainHandItem();
-        boolean ready = stage == 0 ? held.is(TRTRItems.SCRAPED_HIDE.get()) || player.getOffhandItem().is(TRTRItems.SCRAPED_HIDE.get())
+        boolean ready = stage == 0 ? armful(held) || held.is(TRTRItems.SCRAPED_HIDE.get()) || player.getOffhandItem().is(TRTRItems.SCRAPED_HIDE.get())
                 : stage == 3 && held.isEmpty();
         return ready ? HIDE.get(state.getValue(FACING)) : null;
+    }
+
+    private static boolean armful(ItemStack stack) {
+        return stack.is(com.trtr.heat.HeatModule.GREEN_FIREWOOD.get()) && stack.getCount() >= ARMFUL;
+    }
+
+    private static int stepTicks(BlockState state) {
+        return state.getValue(WOOD) ? com.trtr.process.WoodDrying.RACK_TICKS / 2 : DRYING_STEP_TICKS;
     }
 
     @Override
@@ -78,8 +93,17 @@ public class DryingRackBlock extends Block implements com.trtr.interaction.WorkS
         int stage = state.getValue(STAGE);
         if (stage == 3) {
             if (!level.isClientSide()) {
-                level.setBlock(pos, state.setValue(STAGE, 0), 3);
-                Carried.give(player, new ItemStack(Items.LEATHER));
+                level.setBlock(pos, state.setValue(STAGE, 0).setValue(WOOD, false), 3);
+                Carried.give(player, state.getValue(WOOD) ? new ItemStack(TRTRItems.FIREWOOD.get(), ARMFUL) : new ItemStack(Items.LEATHER));
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        if (stage == 0 && armful(stack)) {
+            if (!level.isClientSide()) {
+                stack.consume(ARMFUL, player);
+                level.setBlock(pos, state.setValue(STAGE, 1).setValue(WOOD, true), 3);
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.WOOD_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.0F);
+                level.scheduleTick(pos, this, step(level, pos, com.trtr.process.WoodDrying.RACK_TICKS / 2));
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
@@ -112,7 +136,7 @@ public class DryingRackBlock extends Block implements com.trtr.interaction.WorkS
                 level.setBlock(pos, state.setValue(STAGE, stage), 3);
             }
             if (stage < 3) {
-                level.scheduleTick(pos, this, wet ? DRYING_STEP_TICKS : step(level, pos, DRYING_STEP_TICKS));
+                level.scheduleTick(pos, this, wet ? DRYING_STEP_TICKS : step(level, pos, stepTicks(state)));
             }
         }
     }
@@ -122,8 +146,9 @@ public class DryingRackBlock extends Block implements com.trtr.interaction.WorkS
         return level.isRainingAt(pos.above()) || !level.getFluidState(pos).isEmpty();
     }
 
-    /** 平原平均的天气里要 ticks 刻的一步，照这里此刻的冷热、干湿要多少刻。再潮也隔半天看一次，天气会变。 */
+    /** 平原平均的天气里要 ticks 刻的一步，照这里此刻的冷热、干湿要多少刻。再潮也隔半天看一次，天气会变；挨着热窑就快得多。 */
     public static int step(Level level, BlockPos pos, int ticks) {
-        return (int) Math.min(12000, Math.ceil(ticks / Math.max(1e-3, com.trtr.fluid.Atmosphere.dryingPower(level, pos))));
+        double power = com.trtr.fluid.Atmosphere.dryingPower(level, pos) + com.trtr.heat.Warmth.dryingBeside(level, pos);
+        return (int) Math.min(12000, Math.ceil(ticks / Math.max(1e-3, power)));
     }
 }

@@ -162,7 +162,7 @@ public final class CrucibleTrial {
 
     private static boolean onlyFirewood(FurnaceModel now) {
         return now.burning() != FurnaceFuel.CHARCOAL && now.fuelCount(FurnaceFuel.CHARCOAL) == 0
-                && (now.burning() == FurnaceFuel.FIREWOOD || now.fuelCount(FurnaceFuel.FIREWOOD) > 0);
+                && (now.burning() != null && now.burning().wood() || now.fuelCount(FurnaceFuel.FIREWOOD) + now.fuelCount(FurnaceFuel.GREEN_FIREWOOD) > 0);
     }
 
     private static FurnaceTrial.Setup shut(FurnaceParams params, boolean blown) {
