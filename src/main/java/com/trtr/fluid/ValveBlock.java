@@ -35,6 +35,14 @@ public class ValveBlock extends ConnectedBlock {
         registerDefaultState(defaultBlockState().setValue(OPEN, false));
     }
 
+    /** 开着几成，0 关死，1 全开。 */
+    static double opening(Level level, BlockPos pos, BlockState state) {
+        return state.getValue(OPEN) ? 1 : 0;
+    }
+
+    /** 这一秒从阀里过了这么多。 */
+    static void passed(Level level, BlockPos pos, double milliBuckets) {}
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);

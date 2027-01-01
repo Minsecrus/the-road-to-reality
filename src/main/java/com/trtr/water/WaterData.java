@@ -34,6 +34,10 @@ final class WaterData extends SavedData {
         double stored;
         /** 泉水、地下水每秒补进来多少，mB。 */
         double inflow;
+        /** 其中泉眼的那一份，mB/秒；别的来自地下水。 */
+        double springs;
+        /** 水面每比地下水面低一米，每秒渗进来多少，mB。 */
+        double yield;
         /** 满着的池子里这几秒流来、还没流走的水，mB。 */
         double spill;
         /** 被取走、该由来水补回去的格数。 */
@@ -42,6 +46,11 @@ final class WaterData extends SavedData {
         BlockPos anchor = BlockPos.ZERO;
         long at;
         final Long2ObjectOpenHashMap<Claim> claims = new Long2ObjectOpenHashMap<>();
+
+        /** 来水里地下水占几成。 */
+        double seeping() {
+            return inflow <= 0 ? 0 : Math.max(0, 1 - springs / inflow);
+        }
 
         boolean idle() {
             return debt < 1e-6 && stored < 1e-6 && missing == 0;
@@ -68,6 +77,7 @@ final class WaterData extends SavedData {
 
     final Rivers rivers;
     final WaterLedger ledger;
+    final Groundwater ground;
     /** 每一潭死水里溶着什么，按 {@link Pond#key} 记。 */
     final WaterLedger pools = new WaterLedger(APART);
     final Long2ObjectOpenHashMap<Pond> ponds = new Long2ObjectOpenHashMap<>();
@@ -81,6 +91,7 @@ final class WaterData extends SavedData {
     private WaterData(ServerLevel level) {
         rivers = new Rivers(level);
         ledger = new WaterLedger(rivers);
+        ground = new Groundwater(level, rivers);
     }
 
     static WaterData get(ServerLevel level) {
@@ -103,6 +114,8 @@ final class WaterData extends SavedData {
             pond.debt = entry.getDouble("debt");
             pond.stored = entry.getDouble("stored");
             pond.inflow = entry.getDouble("inflow");
+            pond.springs = entry.contains("springs") ? entry.getDouble("springs") : pond.inflow;
+            pond.yield = entry.getDouble("yield");
             pond.missing = entry.getInt("missing");
             pond.anchor = BlockPos.of(entry.getLong("anchor"));
             pond.at = entry.getLong("at");
@@ -110,6 +123,8 @@ final class WaterData extends SavedData {
         }
         long[] outlets = tag.getLongArray("poured");
         for (int i = 0; i < outlets.length; i++) data.poured.put(outlets[i], tag.getDouble("poured" + i));
+        long[] lowered = tag.getLongArray("lowered");
+        for (int i = 0; i < lowered.length; i++) data.ground.aquifer.restore(lowered[i], tag.getDouble("lowered" + i));
         long[] springs = tag.getLongArray("springs");
         for (int i = 0; i < springs.length; i++) data.springs.put(springs[i], tag.getDouble("spring" + i));
         return data;
@@ -138,6 +153,8 @@ final class WaterData extends SavedData {
             entry.putDouble("debt", pond.debt);
             entry.putDouble("stored", pond.stored);
             entry.putDouble("inflow", pond.inflow);
+            entry.putDouble("springs", pond.springs);
+            entry.putDouble("yield", pond.yield);
             entry.putInt("missing", pond.missing);
             entry.putLong("anchor", pond.anchor.asLong());
             entry.putLong("at", pond.at);
@@ -147,6 +164,9 @@ final class WaterData extends SavedData {
         long[] outlets = poured.keySet().toLongArray();
         tag.putLongArray("poured", outlets);
         for (int i = 0; i < outlets.length; i++) tag.putDouble("poured" + i, poured.get(outlets[i]));
+        var cones = java.util.List.copyOf(ground.aquifer.saved().entrySet());
+        tag.putLongArray("lowered", cones.stream().mapToLong(java.util.Map.Entry::getKey).toArray());
+        for (int i = 0; i < cones.size(); i++) tag.putDouble("lowered" + i, cones.get(i).getValue());
         long[] sources = springs.keySet().toLongArray();
         tag.putLongArray("springs", sources);
         for (int i = 0; i < sources.length; i++) tag.putDouble("spring" + i, springs.get(sources[i]));

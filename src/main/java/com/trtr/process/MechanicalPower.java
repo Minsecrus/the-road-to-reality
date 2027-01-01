@@ -26,8 +26,9 @@ public final class MechanicalPower {
     /** 水力锯一根原木出 6 块板，手工 4 块。 */
     public static final int SAW_PLANKS = 6;
     public static final int HAND_PLANKS = 4;
-    public static final double PUMP_WATTS_PER_STAGE = 200;
-    public static final int PUMP_STAGE_BLOCKS = 8;
+    /** 老式活塞泵、链泵：轴上的功有六成进到水里；填料、活塞环和链条的摩擦另算，空转也有。 */
+    public static final double PUMP_EFFICIENCY = 0.6;
+    public static final double PUMP_FRICTION_WATTS = 20;
     public static final int PUMP_MB_PER_SECOND = 100;
     public static final double HOIST_SECONDS = 2;
     /** 吊斗和那一截没配重的绳，kg；绳轮和导轨吃掉三成。一件一公斤多的货提十米，约 300 W。 */
@@ -90,9 +91,9 @@ public final class MechanicalPower {
         return WINDMILL_MAX_WATTS * heightFactor(y) * weather.wind() * clampedOpen * (0.6 + 0.4 * clampedGust);
     }
 
-    /** 链泵：每 8 格扬程 200 W（不足 8 格按 8 格）。 */
-    public static double pump(int headBlocks) {
-        return headBlocks <= 0 ? 0 : PUMP_WATTS_PER_STAGE * stages(headBlocks, PUMP_STAGE_BLOCKS);
+    /** 一台泵每秒把 {@link #PUMP_MB_PER_SECOND} 提 headBlocks 格要的功率：8 格约 200 W，越高越费，矮的人手也摇得动。 */
+    public static double pump(double headBlocks) {
+        return headBlocks <= 0 ? 0 : PUMP_FRICTION_WATTS + WaterScale.watts(PUMP_MB_PER_SECOND, headBlocks) / PUMP_EFFICIENCY;
     }
 
     /** 提升机：把 kg 重的一件提上 heightBlocks 格，按重量乘高度算功。 */
@@ -103,10 +104,6 @@ public final class MechanicalPower {
     /** 不知道提的是什么时，按一件普通的货算。 */
     public static double hoist(int heightBlocks) {
         return hoist(heightBlocks, 1.16);
-    }
-
-    private static int stages(int blocks, int perStage) {
-        return (blocks + perStage - 1) / perStage;
     }
 
     /**

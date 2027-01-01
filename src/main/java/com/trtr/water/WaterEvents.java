@@ -31,6 +31,7 @@ public final class WaterEvents {
             showCurrent(level, player);
         }
         Waters.grow(data);
+        data.ground.step(data, level.getGameTime());
         Standing.refill(level, data);
         if (level.getGameTime() % 1200 == 0) {
             data.ledger.tidy(level.getGameTime());

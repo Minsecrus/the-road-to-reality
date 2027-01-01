@@ -83,7 +83,7 @@ public class WaterGameTests {
         BlockPos pumpPos = new BlockPos(2, 5, 2);
         helper.setBlock(new BlockPos(2, 4, 2), Blocks.AIR);
         ChainPumpBlockEntity pump = place(helper, pumpPos, PowerModule.CHAIN_PUMP.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
-        helper.assertTrue(pump.head() == 3 && pump.demandWatts() == 200, "Three blocks down to the water: " + pump.head());
+        helper.assertTrue(pump.head() == 3 && pump.demandWatts() > 50 && pump.demandWatts() < 100, "Three blocks down to the water, a man can wind that: " + pump.demandWatts());
         int before = sources(helper, pitFrom, pitTo);
         helper.assertTrue(before == 18, "The pit is full");
         ServerLevel level = helper.getLevel();

@@ -7,6 +7,8 @@ lang({
         '开启后，只有河、海和通着它们的渠会自己续水；池塘、水槽和矿坑里的水取一格少一格。关闭后两格水源照原版生出第三格。',
         'When on, only rivers, the sea and ditches open to them refill; ponds, troughs and flooded pits hold what they hold. '
         'When off, two sources make a third as in vanilla.'),
+    'message.trtr.pump_outlet_full': ('出水口满了，提上来的水没处去：挖条沟让它流走', 'The outlet is full and the water has nowhere to go: dig a ditch to lead it off'),
+    'message.trtr.pump_frozen': ('井里的水冻住了', 'The water below is frozen'),
     'message.trtr.wheel_dry': ('没有水推它', 'No water drives it'),
     'message.trtr.wheel_frozen': ('冻住了', 'Frozen fast'),
     'message.trtr.wheel_drowned': ('轮底的水没处去：往低处挖一条尾水渠', 'The water under it has nowhere to go: dig a tail race'),

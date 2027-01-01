@@ -202,6 +202,11 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         return solution.volumeMb();
     }
 
+    public double headY() {
+        return worldPosition.getY() + Math.min(1, solution.volumeMb() / capacityMb());
+    }
+
+    @Override
     public double freeMb() {
         return integrity <= 0 ? 0 : Math.max(0, capacityMb() - solution.volumeMb());
     }

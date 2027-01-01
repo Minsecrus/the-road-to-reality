@@ -234,9 +234,9 @@ public final class MineGearEntities {
 
         @Override
         public void useEmpty(Player player) {
-            int head = head();
-            player.displayClientMessage(head == 0 ? Component.translatable("message.trtr.pump_no_water")
-                    : Component.translatable("message.trtr.pump_status", head, number(watts()), status()), true);
+            Component trouble = ChainPumpBlockEntity.trouble(level, worldPosition, intake(), outlet());
+            player.displayClientMessage(trouble != null ? trouble
+                    : Component.translatable("message.trtr.pump_status", head(), number(watts()), status()), true);
         }
     }
 

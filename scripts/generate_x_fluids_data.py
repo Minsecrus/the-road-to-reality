@@ -295,6 +295,17 @@ block_model('pump', PUMP,
     {'body': 'pump_body', 'flange': 'pump_flange', 'outlet': 'pump_outlet', 'drive': 'pump_drive'}, particle='pump_body')
 variants('pump', {f'facing={facing}': ('pump', turn) for facing, turn in FACING_ANY.items()})
 
+# ---- pipe mouth: the open end of a line (north), a wicker strainer round it, the pipe joined at the back (south)
+WICKER = {'all': [0, 0, 8, 8]}
+block_model('pipe_mouth', [tube(9, 16, 3, 'pipe'), collar(8, 10, 4, 'pipe'),
+               cuboid([3, 3, 1], [4, 13, 9], 'wicker', uv=WICKER), cuboid([12, 3, 1], [13, 13, 9], 'wicker', uv=WICKER),
+               cuboid([4, 3, 1], [12, 4, 9], 'wicker', uv=WICKER), cuboid([4, 12, 1], [12, 13, 9], 'wicker', uv=WICKER),
+               cuboid([4, 4, 8], [12, 12, 9], 'wicker', uv=WICKER),
+               *[cuboid([x, 4, 1.5], [x + 1, 12, 2.5], 'wicker', uv={'all': [0, 0, 1, 8]}) for x in (5.5, 9.5)],
+               *[cuboid([4, y, 1.5], [12, y + 1, 2.5], 'wicker', uv={'all': [0, 0, 8, 1]}) for y in (5.5, 9.5)]],
+            {'pipe': 'ceramic_pipe', 'wicker': 'wicker_basket'}, particle='ceramic_pipe')
+variants('pipe_mouth', {f'facing={facing}': ('pipe_mouth', turn) for facing, turn in FACING_ANY.items()})
+
 # ---- chimney, flue, gas holder
 vessel('chimney', ring(2, 2, 14, 14, 0, 16, 3, bottom='top'), side='chimney')
 block_model('flue', [cuboid([0, 0, 0], [16, 14, 16], {'north': 'front', 'side': 'side', 'end': 'side'}),
@@ -385,7 +396,7 @@ for name in ['float_switch', 'hydrometer_switch', 'pressure_switch']:
 # ---- tools, items, loot
 TOOLS = {AXE: ['wooden_bucket', 'large_barrel', 'leaching_tank', 'filter_rack', 'settling_tank', 'wooden_trough', 'float_switch'],
          PICKAXE: ['earthen_jar', 'glazed_jar', 'stoneware_vat', 'lead_tank', 'iron_tank', 'stainless_tank', 'evaporating_pan', 'crystallising_pond',
-                   'retort', 'condenser', 'absorption_tower', 'ceramic_pipe', 'lead_pipe', 'cast_iron_pipe', 'pump', 'valve',
+                   'retort', 'condenser', 'absorption_tower', 'ceramic_pipe', 'lead_pipe', 'cast_iron_pipe', 'pump', 'pipe_mouth', 'valve',
                    'redstone_valve', 'chimney', 'flue', 'gas_pipe', 'gas_holder', 'hydrometer_switch', 'pressure_switch']}
 PORTABLE = ['glazed_jar', 'wooden_bucket']
 SHOWN = {'glazed_jar': display(1.5, 2.5), 'wooden_bucket': display(1.25, 1), 'evaporating_pan': display(1.05, 3),
@@ -439,7 +450,8 @@ tag('block', 'gas_outlets', [{'id': f'trtr:{name}', 'required': False} for name 
 # Devices of other modules that take or give liquid through pipes (fluid.LiquidPort): pipes, troughs and valves reach out to them.
 tag('block', 'liquid_ports', [{'id': f'trtr:{name}', 'required': False} for name in [
     'lead_chamber', 'carbonating_tower', 'gas_scrubber', 'stoneware_scrubber', 'lead_scrubber', 'bayer_digester', 'lead_retort',
-    'shift_converter', 'gas_producer', 'copper_boiler', 'iron_boiler', 'steel_boiler']])
+    'shift_converter', 'gas_producer', 'copper_boiler', 'iron_boiler', 'steel_boiler', 'pipe_mouth']])
+tag('item', 'liquid_pipes', ['trtr:ceramic_pipe', 'trtr:lead_pipe', 'trtr:cast_iron_pipe', 'trtr:pvc_pipe', 'trtr:hdpe_pipe'])
 
 # ---- recipes (crafting table)
 LEAD = '#c:ingots/lead'
@@ -467,6 +479,7 @@ shaped('valve', ['S', 'I', 'B'], {'S': 'minecraft:stick', 'I': 'minecraft:iron_i
 shapeless('redstone_valve', ['valve', 'minecraft:redstone'])
 shaped('chimney', ['B B', 'B B'], {'B': 'minecraft:brick'}, count=2)
 shaped('flue', ['BBB', '   ', 'BBB'], {'B': 'minecraft:brick'}, count=2)
+shaped('pipe_mouth', [' P ', 'SSS'], {'P': '#trtr:liquid_pipes', 'S': 'minecraft:stick'})
 shaped('gas_pipe', ['I I'], {'I': 'minecraft:iron_ingot'}, count=4)
 shaped('gas_holder', ['III', 'I I', 'P P'], {'I': 'minecraft:iron_ingot', 'P': '#minecraft:planks'})
 shaped('float_switch', ['S', 'P', 'R'], {'S': 'minecraft:stick', 'P': '#minecraft:planks', 'R': 'minecraft:redstone'})
@@ -500,7 +513,7 @@ t = {
  'block.trtr.retort': ('甑', 'Retort'), 'block.trtr.condenser': ('冷凝器', 'Condenser'),
  'block.trtr.absorption_tower': ('填料塔', 'Packed Tower'), 'block.trtr.wooden_trough': ('木槽', 'Wooden Trough'),
  'block.trtr.ceramic_pipe': ('陶管', 'Ceramic Pipe'), 'block.trtr.lead_pipe': ('铅管', 'Lead Pipe'),
- 'block.trtr.cast_iron_pipe': ('铸铁管', 'Cast Iron Pipe'), 'block.trtr.pump': ('泵', 'Pump'),
+ 'block.trtr.cast_iron_pipe': ('铸铁管', 'Cast Iron Pipe'), 'block.trtr.pump': ('泵', 'Pump'), 'block.trtr.pipe_mouth': ('管口', 'Pipe Mouth'),
  'block.trtr.valve': ('阀门', 'Valve'), 'block.trtr.redstone_valve': ('红石阀门', 'Redstone Valve'),
  'block.trtr.chimney': ('烟囱', 'Chimney'), 'block.trtr.flue': ('烟道', 'Flue'),
  'block.trtr.gas_pipe': ('气管', 'Gas Pipe'), 'block.trtr.gas_holder': ('储气柜', 'Gas Holder'),
@@ -566,21 +579,33 @@ t.update({
  'tooltip.trtr.absorption_tower': ('竖着叠高，越高吸得越全：气管接上任一节，气从底节往上走；吸收液倒进顶节往下淋，没吸收的气从顶上放出',
                                    'Stack it tall, the taller the better it absorbs: pipe gas into any section and it rises from the bottom; '
                                    'pour the liquor in at the top to trickle down, what is not taken up leaves at the top'),
- 'tooltip.trtr.wooden_trough': ('50 mB/秒，只能往低处自流；装酸会烂掉',
-                                '50 mB/s, downhill only; acid rots it'),
- 'tooltip.trtr.ceramic_pipe': ('100 mB/秒，耐酸碱；氢氟酸和熔盐会让它破掉。承 10 格水头，再高就爆',
-                               '100 mB/s, stands acid and lye; hydrofluoric acid or molten salt breaks it. Holds 10 blocks of head and bursts above that'),
- 'tooltip.trtr.lead_pipe': ('100 mB/秒，送稀硫酸；浓硫酸和硝酸会让它破掉。承 20 格水头，再高就爆',
-                            '100 mB/s for dilute sulfuric acid; strong sulfuric or nitric acid breaks it. Holds 20 blocks of head and bursts above that'),
- 'tooltip.trtr.cast_iron_pipe': ('300 mB/秒，送水、浓硫酸、碱；稀酸会让它破掉。承 50 格水头',
-                                 '300 mB/s for water, strong sulfuric acid and lye; dilute acids break it. Holds 50 blocks of head'),
+ 'tooltip.trtr.wooden_trough': ('敞着口，只能往低处自流；装酸会烂掉',
+                                'Open on top: downhill only. Acid rots it'),
+ 'tooltip.trtr.ceramic_pipe': ('耐酸碱；氢氟酸和熔盐会让它破掉',
+                               'Stands acid and lye; hydrofluoric acid or molten salt breaks it'),
+ 'tooltip.trtr.lead_pipe': ('送稀硫酸；浓硫酸和硝酸会让它破掉',
+                            'For dilute sulfuric acid; strong sulfuric or nitric acid breaks it'),
+ 'tooltip.trtr.cast_iron_pipe': ('最粗，送水、浓硫酸、碱；稀酸会让它破掉',
+                                 'The widest: water, strong sulfuric acid and lye; dilute acids break it'),
+ 'tooltip.trtr.pipe.flow': ('每 10 格落 1 格，过 %s mB/秒；每 100 格落 1 格，过 %s', 'Falling 1 in 10 it carries %s mB/s; 1 in 100, %s'),
+ 'tooltip.trtr.pipe.loss': ('泵送 %s mB/秒，每 100 格损失 %s 格扬程', 'Pumping %s mB/s costs %s blocks of head per 100 blocks'),
+ 'tooltip.trtr.pipe.bend': ('一个弯头顶 %s 格直管', 'A bend is worth %s blocks of straight pipe'),
+ 'tooltip.trtr.pipe.holds': ('承 %s 格水头，再高就爆', 'Holds %s blocks of head and bursts above that'),
+ 'tooltip.trtr.pipe_mouth': ('管路敞着的一头。浸在水里就从那里取水：另一头低，水自己流；高，中间接泵来吸。别处来的水也从这里放出去',
+                             'The open end of a line. In water it takes water in: to a lower place it runs by itself, to a higher one put a pump between. '
+                             'What comes the other way runs out here'),
+ 'sense.trtr.pump.still': ('泵停着', 'The pump stands still'),
+ 'sense.trtr.pump.nothing': ('空转，吸进来的是空气', 'It turns over on air'),
+ 'sense.trtr.pump.pumping': ('一下一下，出水匀', 'A steady stroke, the water comes even'),
+ 'sense.trtr.pump.cavitating': ('咔咔响，像在嚼石子，出水比转得该有的少：离水面太高了，把泵挪低', 'It rattles as if chewing gravel and gives less than its stroke: too high above the water, set it lower'),
+ 'sense.trtr.pump.no_suction': ('拉得动却吸不上水：离水面太高了，把泵挪低', 'It pulls and no water comes: too high above the water, set it lower'),
  'message.trtr.wet_chlorine': ('湿的氯气把%s蚀穿了', 'Damp chlorine has eaten through the %s'),
  'message.trtr.pipe_burst': ('%s爆了：它承 %s 格水头，这里有 %s 格', '%s burst: it holds %s blocks of head, and there were %s'),
  'tooltip.trtr.valve': ('右键开关；关着时管路在这里断开', 'Use to open or shut; shut, it breaks the line'),
  'tooltip.trtr.redstone_valve': ('有红石信号才开', 'Opens only on a redstone signal'),
- 'tooltip.trtr.pump': ('背面进、正面出，每秒 100 mB，能往高处送；要接轴，每 8 格扬程 200 W，红石带不动。背面贴着水源就抽水',
-                       'In at the back, out at the front, 100 mB/s, uphill too; drive it by shaft, 200 W per 8 blocks of lift, '
-                       'redstone will not turn it. With water at the back it draws the water up'),
+ 'tooltip.trtr.pump': ('背面进、正面出，转多快出多少水；要接轴，送得越高、管子越细越长就越沉。离水面六格以内放得稳，高了吸不上来',
+                       'In at the back, out at the front, as much as it is turned; driven by a shaft, the heavier the higher it lifts and the '
+                       'narrower and longer the pipe. Keep it within six blocks of the water, higher it will not draw'),
  'tooltip.trtr.chimney': ('竖着叠在炉窑上：陶窑每节 +40 K（最多三节）；烟从顶上放出，每节淡一成半',
                           'Stack it on a furnace: a kiln gains 40 K a block (three at most); the smoke leaves at the top, 15% thinner a block'),
  'tooltip.trtr.flue': ('串进烟路：烟气每过一格截下 25% 的烟尘和升华物；空手右键清扫，收回成晶体',
