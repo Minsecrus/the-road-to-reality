@@ -207,6 +207,11 @@ public class PowerGameTests {
         PoweredBellowsBlockEntity second = bellows(helper, new BlockPos(4, 2, 2), Direction.EAST);
         CompoundTag saved = gears.saveWithoutMetadata(helper.getLevel().registryAccess());
         helper.assertTrue(near(saved.getDouble("shaft_speed"), gears.speed()), "How fast a shaft turns is saved with it");
+        com.trtr.power.FlywheelBlockEntity flywheel = place(helper, new BlockPos(6, 1, 6), shaft(PowerModule.FLYWHEEL.get(), Direction.Axis.Z));
+        CompoundTag old = new CompoundTag();
+        old.putDouble("stored", 12_000);
+        flywheel.loadWithComponents(old, helper.getLevel().registryAccess());
+        helper.assertTrue(near(flywheel.joules(), 12_000), "A flywheel from before shafts had a speed keeps its twelve kilojoules: " + flywheel.joules());
         PowerSettlement.Result heavy = settle(helper, crankPos, 20);
         helper.assertTrue(second.networkComponent() == first.networkComponent() && heavy.speed() < turning.speed(), "A second pair makes it harder: " + heavy);
         helper.succeed();

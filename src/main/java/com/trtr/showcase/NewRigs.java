@@ -153,7 +153,7 @@ final class NewRigs {
             // Percussion drill on top of a pile of strata (sneak with an empty hand reads the core). Brine well over rock
             // salt, fed with water from a barrel, its brine running into a vat. Frasch well over native sulfur
             // beside its boiler and air receiver. The flat world is four blocks deep: the beds lie right under the floor.
-            rig.wheel(2, 4, 1, 1);
+            rig.wheel(2, 4, 1, 2);
             rig.posts(2, 2, 4);
             rig.set(2, 4, 2, "wooden_shaft[axis=z]");
             rig.set(2, 4, 3, "gearbox");

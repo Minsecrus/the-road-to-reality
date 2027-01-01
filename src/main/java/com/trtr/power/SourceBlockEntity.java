@@ -40,7 +40,8 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
      * <li>牲口：起步能拉出平时两倍的劲，走得再快也快不出几成。</li>
      * <li>下击轮：水推桨叶，轮缘追上水流就没劲了，走到水流一半快时功率最大。</li>
      * <li>上击轮：靠水的重量。转得越慢每只斗里的水越满，所以慢下来功率也不掉，直到斗满为止；快了水被甩出来。</li>
-     * <li>风车：和下击轮一个道理，帆尖追上风就空转。</li>
+     * <li>风车：和下击轮一个道理，帆尖追上风就空转。功率是风速的立方，合适的转速跟着风速走，所以风小的时候主要是转得慢，
+     * 劲只掉到风速的平方。</li>
      * </ul>
      */
     public enum Kind {
@@ -55,8 +56,9 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         }
 
         private TorqueCurve curve(double watts) {
-            double torque = watts / Shafting.MILL;
-            TorqueCurve prime = TorqueCurve.prime(torque, Shafting.MILL, stall, runaway);
+            double best = Shafting.MILL * (this == WINDMILL ? Math.cbrt(watts / MechanicalPower.WINDMILL_MAX_WATTS) : 1);
+            double torque = watts / best;
+            TorqueCurve prime = TorqueCurve.prime(torque, best, stall, runaway);
             if (this != OVERSHOT) return prime;
             return speed -> speed >= Shafting.MILL ? prime.at(speed) : Math.min(stall * torque, watts / speed);
         }

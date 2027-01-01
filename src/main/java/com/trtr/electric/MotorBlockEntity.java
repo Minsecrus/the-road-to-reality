@@ -91,10 +91,12 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
 
     @Override
     protected void work(double ratio) {
-        // At this speed the windings would take this much; the grid answers next second.
-        double s = ratio();
-        wantedElectric = Math.min(ElectricSources.MOTOR_SHAFT_WATTS / ElectricSettlement.MOTOR_EFFICIENCY,
-                ElectricSources.MOTOR_SHAFT_WATTS * pull(s) * Math.max(s, CRAWL) / efficiency());
+        // The torque the windings would give at this speed, or as much as brings the shaft up to speed within the second if that is less: a
+        // light shaft is there before the second is over and draws only its load from then on. The grid answers next second.
+        double rated = ratedSpeed(), s = ratio();
+        double wanted = lastResult().against() + lastResult().inertia() * Math.max(0, (1 + SLIP - s) * rated);
+        double torque = Math.min(ElectricSources.MOTOR_SHAFT_WATTS / rated * pull(s), wanted);
+        wantedElectric = Math.min(ElectricSources.MOTOR_SHAFT_WATTS / ElectricSettlement.MOTOR_EFFICIENCY, torque * Math.max(s, CRAWL) * rated / efficiency());
     }
 
     @Override

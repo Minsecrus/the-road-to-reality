@@ -54,7 +54,7 @@ public class GridGameTests {
             double asked = machine.demandWatts();
             machine.settled(PowerSettlement.Result.turning(1, asked));
         }
-        motor.settled(PowerSettlement.Result.turning(1 + 0.05 * (1 - 5000 / com.trtr.process.ElectricSources.MOTOR_SHAFT_WATTS)));
+        motor.settled(PowerSettlement.Result.turning(1 + 0.05 * (1 - 5000 / com.trtr.process.ElectricSources.MOTOR_SHAFT_WATTS), 5000));
         ElectricNetwork.settle(helper.getLevel(), helper.absolutePos(at(2, 4)));
         ElectricNetwork.settle(helper.getLevel(), helper.absolutePos(at(6, 4)));
     }

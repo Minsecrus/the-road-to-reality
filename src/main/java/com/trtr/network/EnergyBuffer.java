@@ -1,6 +1,6 @@
 package com.trtr.network;
 
-/** 网络里的储能件：飞轮（机械）、蓄电池组（电）。单位焦耳。 */
+/** 电网里的储能件：蓄电池组。单位焦耳。机械网络的动能存在转动件自己的转速里，见 {@link PowerNode#speed}。 */
 public interface EnergyBuffer {
     double storedJoules();
 

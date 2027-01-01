@@ -81,7 +81,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
 
     /** 上一秒在轴上做的功，W。 */
     public double output() {
-        return motor.running() ? lastResult().watts() : 0;
+        return motor.running() ? Math.max(0, lastResult().watts()) : 0;
     }
 
     @Override

@@ -81,7 +81,7 @@ public class AlternatingCurrentGameTests {
 
     /** 电动机轴上挂着这么多负载：满载正好是额定转速，空载快 5%。 */
     private static void load(MechanicalBlockEntity motor, double watts) {
-        motor.settled(PowerSettlement.Result.turning(1 + 0.05 * (1 - watts / com.trtr.process.ElectricSources.MOTOR_SHAFT_WATTS)));
+        motor.settled(PowerSettlement.Result.turning(1 + 0.05 * (1 - watts / com.trtr.process.ElectricSources.MOTOR_SHAFT_WATTS), watts));
     }
 
     @GameTest(template = "empty")

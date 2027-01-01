@@ -72,7 +72,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
 
     /** 上一秒在轴上做的功，W。 */
     public double output() {
-        return stopped.equals("running") ? lastResult().watts() : 0;
+        return stopped.equals("running") ? Math.max(0, lastResult().watts()) : 0;
     }
 
     /** 不转的原因（语言键后缀）；在转时为 running。 */

@@ -45,14 +45,15 @@ public final class PowerSettlement {
      * @param lossWatts    变成热的
      * @param beltWatts    皮带送进来的（负的是送出去的）
      * @param storedJoules 秒末轴上存着的动能
+     * @param inertia      转动惯量，折到基准转速
      * @param push         停着时顶得出的扭矩，连皮带能给的
      * @param hold         停着时要多大扭矩才动得起来
      * @param parts        这根轴上有几个部件
      * @param jammed       齿轮别死了：一圈轴两条路算出来的转速对不上
      */
     public record Line(double sourceWatts, double loadWatts, double lossWatts, double beltWatts, double storedJoules,
-            double push, double hold, int parts, boolean jammed) {
-        public static final Line REST = new Line(0, 0, 0, 0, 0, 0, 0, 1, false);
+            double inertia, double push, double hold, int parts, boolean jammed) {
+        public static final Line REST = new Line(0, 0, 0, 0, 0, 0, 0, 0, 1, false);
 
         /** 经过这根轴的功率，W：自己的动力源做的，加上皮带送进来的。 */
         public double throughWatts() {
@@ -81,7 +82,7 @@ public final class PowerSettlement {
         /** 同上，轴上还给它（或它给轴上）watts 瓦。 */
         public static Result turning(double ratio, double watts) {
             double speed = ratio * Shafting.LINE;
-            return new Result(new Line(watts, watts, 0, 0, 0, 1, 0, 2, false), 1, speed, ratio, watts / speed);
+            return new Result(new Line(watts, watts, 0, 0, 0, 0, 1, 0, 2, false), 1, speed, ratio, watts / speed);
         }
 
         /** 它给出或吃掉的功率，W。 */
@@ -97,6 +98,16 @@ public final class PowerSettlement {
         /** 停着时要多大扭矩才动得起来，折到这根轴上。 */
         public double hold() {
             return line.hold / gear;
+        }
+
+        /** 整根轴的转动惯量，折到这个节点的转速上。 */
+        public double inertia() {
+            return line.inertia / (gear * gear);
+        }
+
+        /** 这一秒别人拖着这根轴的扭矩（机器、摩擦、带走的皮带），折到这个节点上；停着时是起步要顶过的。 */
+        public double against() {
+            return speed > 0 ? (line.loadWatts + line.lossWatts + Math.max(0, -line.beltWatts)) / speed : hold();
         }
 
         /** 有力在顶，就是转不动。 */
@@ -246,7 +257,8 @@ public final class PowerSettlement {
         for (int shaft = 0; shaft < shafts; shaft++) {
             // What meshing and stopping took out of the turning masses is heat too.
             heat[shaft] += Math.max(0, given[shaft] + carried[shaft] - taken[shaft] - heat[shaft] - (after[shaft] - before[shaft]));
-            lines[shaft] = new Line(given[shaft], taken[shaft], heat[shaft], carried[shaft], after[shaft], push[shaft], hold[shaft],
+            lines[shaft] = new Line(given[shaft], taken[shaft], heat[shaft], carried[shaft], after[shaft],
+                    layout.jammed[shaft] ? 0 : inertia[shaft], push[shaft], hold[shaft],
                     (int) parts[shaft], layout.jammed[shaft]);
         }
 
