@@ -96,7 +96,7 @@ public final class MilkPails {
 
         @Override
         public boolean test(ItemStack stack) {
-            return isMilk(stack);
+            return isMilk(stack) && !Perishables.spoiledNow(stack);
         }
 
         @Override

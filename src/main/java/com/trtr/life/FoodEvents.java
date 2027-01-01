@@ -28,8 +28,8 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * 食物的新鲜度与饮食多样性（docs/020 第二节）。新鲜度只在物品上记制作日：
- * 掉在地上、进了背包时补记，吃的时候和看提示的时候才算有没有坏。
+ * 食物的新鲜度与饮食多样性（docs/020 第二节）。新鲜度只在物品上记制作日：掉在地上、进了背包时当场记上，
+ * 别处由 {@link Larder} 记；吃的时候和看的时候才算有没有坏。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class FoodEvents {
@@ -117,9 +117,11 @@ public final class FoodEvents {
         if (kind != null && Perishables.enabled(player.level())) {
             long made = Perishables.madeDay(stack);
             long today = Perishables.today(player.level());
+            // 还能放几天按手里这地方的气温说：同一块肉，雪地里放得久，丛林里放不住。
+            double pace = Freshness.rate(com.trtr.fluid.Atmosphere.meanK(player.level(), player.blockPosition()));
             lines.add(Freshness.spoiled(kind, made, today)
                     ? Component.translatable("tooltip.trtr.spoiled").withStyle(ChatFormatting.RED)
-                    : Component.translatable("tooltip.trtr.fresh_days", Freshness.daysLeft(kind, made, today))
+                    : Component.translatable("tooltip.trtr.fresh_days", Math.round(Freshness.daysLeft(kind, made, today) / pace))
                             .withStyle(ChatFormatting.GRAY));
         }
         if (stack.getItem() instanceof LifeItems.WaterVesselItem vessel) {
@@ -133,15 +135,16 @@ public final class FoodEvents {
             lines.add(Component.translatable("tooltip.trtr.grind_progress",
                     LifeItems.RoughStoneAxeItem.progress(stack) * 100 / StoneAge.GRIND_TICKS).withStyle(ChatFormatting.GRAY));
         }
-        var fertilizer = Soils.fertilizerOf(stack);
-        if (fertilizer != null && Soils.enabled(player.level())) {
-            lines.add(Component.translatable("tooltip.trtr.fertilizer", signed(fertilizer.n), signed(fertilizer.p),
-                    signed(fertilizer.k), String.format(java.util.Locale.ROOT, "%+.1f", fertilizer.ph)).withStyle(ChatFormatting.GRAY));
+        if (Soils.isFertilizer(stack) && Soils.enabled(player.level())) {
+            var dose = PlantFood.dose(stack);
+            int plots = (2 * Soils.CAST + 1) * (2 * Soils.CAST + 1);
+            lines.add(Component.translatable("tooltip.trtr.fertilizer", mol(dose.nutrients().n()), mol(dose.nutrients().p()),
+                    mol(dose.nutrients().k()), plots, String.format(java.util.Locale.ROOT, "%+.2f", dose.phShift() / plots)).withStyle(ChatFormatting.GRAY));
         }
     }
 
-    private static String signed(double value) {
-        return String.format(java.util.Locale.ROOT, "%+d", Math.round(value));
+    private static String mol(double value) {
+        return String.format(java.util.Locale.ROOT, value >= 0.1 || value <= 0 ? "%.1f" : "%.2f", value);
     }
 
     private FoodEvents() {}

@@ -6,7 +6,7 @@ import java.util.Set;
  * 污染与环境的规则（docs/018「污染与环境」、015「环境后果」、ADR-014）。纯数值，不依赖 Minecraft。
  * 每个区块四个量：酸性气体、粉尘与金属烟、废水、固体废物。前三个由排放累积、按游戏日指数衰减；
  * 固体废物就是区块里废渣方块的个数，搬走就没有。另记两个附属量：粉尘里的铅和砷（慢性中毒用）、
- * 流进水里的肥分（藻华）。单位：气体和粉尘是 mol；废水是"废水当量"（见 {@link #wasteUnits}）；肥分是土壤肥力点。
+ * 流进水里的肥分（藻华）。单位：气体和粉尘是 mol；废水是"废水当量"（见 {@link #wasteUnits}）；肥分是折成氮的 mol（{@link Nutrients#algae}）。
  * 后果都按"起点～满值"之间线性的严重度 0～1 折算，量降回起点以下后果就消失。
  */
 public final class PollutionRules {
@@ -65,8 +65,12 @@ public final class PollutionRules {
     public static final double DUST_FULL = 50;
     public static final double WATER_ONSET = 5;
     public static final double WATER_FULL = 50;
-    public static final double ALGAE_ONSET = 50;
-    public static final double ALGAE_FULL = 300;
+    /**
+     * 一个区块的水面 256 m²，平均五米深，合 1280 m³。湖水总氮平常 0.35 mg/L，到 0.65 算富营养，过 1.2 就成了绿汤
+     * （Nürnberg 1996 的分级），所以多出来的氮从 25 mol 起长藻，110 mol 满档。
+     */
+    public static final double ALGAE_ONSET = 25;
+    public static final double ALGAE_FULL = 110;
     /** 水里的汞，mol：一只满电流的汞槽半个月到起点，一条母线的 26 只一天就到、八九天到满值。 */
     public static final double MERCURY_ONSET = 0.2;
     public static final double MERCURY_FULL = 3;

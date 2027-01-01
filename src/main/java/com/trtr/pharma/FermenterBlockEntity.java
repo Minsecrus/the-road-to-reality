@@ -96,13 +96,14 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
 
     // ---- 冷源
 
-    /** 两格内有冷库方块（标签 trtr:machines/cold_store）。 */
+    /** 站在冷库里，或者两格内有冷源：冰、装着冰的冰窖、冷着的冷藏柜、正在出冷的盘管。停了机的、冰化完了的不算。 */
     public boolean coldStore() {
         if (level == null) return false;
+        if (com.trtr.cold.ColdRooms.coldStore(level, worldPosition)) return true;
         int range = MedicineRules.COLD_RANGE;
         for (BlockPos pos : BlockPos.betweenClosed(worldPosition.offset(-range, -range, -range),
                 worldPosition.offset(range, range, range))) {
-            if (level.isLoaded(pos) && level.getBlockState(pos).is(PharmaModule.COLD_STORE)) return true;
+            if (level.isLoaded(pos) && com.trtr.cold.ColdRooms.coldSource(level, pos)) return true;
         }
         return false;
     }

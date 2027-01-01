@@ -131,11 +131,10 @@ public class FinalEarlyGameTests {
         beef.set(LifeModule.MADE_DAY.get(), today - 10);
         box.setItem(0, beef);
         box.setItem(1, new ItemStack(Items.ICE, 16));
-        LifeGaps.IceBoxBlock.settle(helper.getLevel(), box, helper.getLevel().random);
+        com.trtr.life.Larder.visit(helper.getLevel(), box);
         helper.assertTrue(box.getItem(0).get(LifeModule.MADE_DAY.get()) == today - 10, "Nothing passes before the first look");
-        long tenDaysAgo = helper.getLevel().getDayTime() - 10L * com.trtr.process.Freshness.TICKS_PER_DAY;
-        box.getPersistentData().putLong("trtrIceSettled", tenDaysAgo);
-        LifeGaps.IceBoxBlock.settle(helper.getLevel(), box, helper.getLevel().random);
+        com.trtr.life.Larder.backdate(box, 10L * com.trtr.process.Freshness.TICKS_PER_DAY);
+        com.trtr.life.Larder.visit(helper.getLevel(), box);
         helper.assertTrue(box.getItem(0).get(LifeModule.MADE_DAY.get()) == today - 1 && box.getItem(1).getCount() == 6,
                 "Ten days on ice age the beef by one and melt ten blocks: " + box.getItem(0).get(LifeModule.MADE_DAY.get()) + ", " + box.getItem(1));
 

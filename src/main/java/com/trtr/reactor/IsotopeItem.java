@@ -56,7 +56,7 @@ public class IsotopeItem extends Item {
             }
             SoilRules.Soil soil = Soils.get(level, pos.below());
             SoilRules.Needs needs = CropNeeds.of(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
-            double[] have = {soil.n(), soil.p(), soil.k()}, want = {needs.needN(), needs.needP(), needs.needK()};
+            double[] have = {100 * soil.fullN(), 100 * soil.fullP(), 100 * soil.fullK()}, want = {100 * needs.needN(), 100 * needs.needP(), 100 * needs.needK()};
             int worst = -1;
             for (int i = 0; i < 3; i++) if (have[i] < want[i] && (worst < 0 || have[i] / want[i] < have[worst] / want[worst])) worst = i;
             context.getItemInHand().consume(1, context.getPlayer());

@@ -365,7 +365,9 @@ shapeless('black_powder', ['saltpeter'] * 6 + ['sulfur', 'charcoal_powder'], cou
 shapeless('fuse', ['minecraft:string', 'black_powder'], count=2)
 shapeless('nitre_fertilizer', ['saltpeter'])
 shapeless('potash_fertilizer', ['potash'])
-shapeless('potash_fertilizer_from_sylvite', ['sylvite_ore'], output='potash_fertilizer', count=2)
+# A block of sylvite holds 12 mol KCl (process.geo.OreType): six measures of two, the salt beside it is left behind.
+write('data/trtr/recipe/potash_fertilizer_from_sylvite.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [{'item': 'trtr:sylvite_ore'}],
+    'result': {'id': 'trtr:potash_fertilizer', 'count': 6, 'components': {'trtr:composition': {'sylvite': 2.0}}}})
 # 晶体整理与化验试剂：分支逻辑在代码里（CrystalsRecipe、AssayReagentRecipe）
 write('data/trtr/recipe/chem_crystals.json', {'type': 'trtr:chem_crystals', 'category': 'misc'})
 for name in ['vanadium_charge_mixing', 'vanadium_catalyst_mixing']:

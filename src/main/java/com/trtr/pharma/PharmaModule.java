@@ -64,13 +64,6 @@ public final class PharmaModule {
             TRTRBlockEntities.TYPES.register("fermenter", () -> BlockEntityType.Builder
                     .of(FermenterBlockEntity::new, FERMENTER.get()).build(null));
 
-    /**
-     * 冷源：发酵罐认的冷库。制冷那一摊（氨压缩、冷库、冰）另有人在做，所以这个标签里先只有冰：
-     * 堆一间冰窖就够用。他的冷库方块加进来就自动接上（docs/050）。
-     */
-    public static final TagKey<Block> COLD_STORE = TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "machines/cold_store"));
-
     /** 发酵罐认的淀粉料：现在是面粉。别的模块往这个标签里加自己的料就能用。 */
     public static final TagKey<Item> FEED = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "fermenter_feed"));

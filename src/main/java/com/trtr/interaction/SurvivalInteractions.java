@@ -24,7 +24,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -70,10 +69,6 @@ public final class SurvivalInteractions {
         if (state.is(BlockTags.LEAVES) && level.random.nextFloat() < 0.3F) addDrop(event, new ItemStack(Items.STICK));
         if (FIBER_PLANTS.contains(state.getBlock()) && level.random.nextFloat() < 0.75F) {
             addDrop(event, new ItemStack(TRTRItems.PLANT_FIBER.get()));
-        }
-        // Reuse vanilla farming as the renewable fiber crop.
-        if (state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) == 7) {
-            addDrop(event, new ItemStack(TRTRItems.PLANT_FIBER.get(), 2));
         }
     }
 

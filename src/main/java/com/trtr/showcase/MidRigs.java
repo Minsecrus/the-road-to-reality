@@ -262,12 +262,9 @@ final class MidRigs {
             for (int ditch = 0; ditch < 3; ditch++) {
                 for (int x = 1; x <= 8; x++) rig.water(x, -1, 3 + 3 * ditch);
             }
-            long day = rig.stage.level.getDayTime() / 24000L;
             SoilRules.Soil[] soils = {
-                    new SoilRules.Soil(90, 60, 60, 6.5, 1, false, SoilRules.NOT_FALLOW),
-                    new SoilRules.Soil(5, 5, 5, 6.5, 1, false, SoilRules.NOT_FALLOW),
-                    new SoilRules.Soil(60, 60, 60, 4.5, 1, false, SoilRules.NOT_FALLOW),
-                    new SoilRules.Soil(40, 40, 40, 6.8, 1, false, day - 2L * SoilRules.SEASON_DAYS)};
+                    SoilRules.Soil.filled(90, 60, 60, 6.5), SoilRules.Soil.filled(5, 5, 5, 6.5),
+                    SoilRules.Soil.filled(60, 60, 60, 4.5), SoilRules.Soil.filled(40, 40, 40, 6.8)};
             for (int plot = 0; plot < soils.length; plot++) {
                 rig.loose(10, -1, 1 + 2 * plot, "minecraft:farmland[moisture=7]");
                 Soils.set(rig.stage.level, rig.p(10, -1, 1 + 2 * plot), soils[plot]);

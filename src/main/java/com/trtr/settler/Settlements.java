@@ -200,7 +200,7 @@ public final class Settlements {
             // 脏了的地方也一样：烟尘、酸雨每天放倒一部分人，不是所有人一起倒下。
             if (polluted && !sick && (index + day) % SettlerRules.FOUL_AIR_SHARE == 0) resident.fallIll();
             if (sick) ill++;
-            boolean fed = settlement.eatRation(level);
+            boolean fed = settlement.eatRation(level, day);
             if (!fed) hungry++;
             boolean door = out || index < survey.homes();
             boolean housed = out || index++ < bedCount;
@@ -257,7 +257,7 @@ public final class Settlements {
             boolean housed = Watches.bunkedOut(settlement, settler) || settler.housed();
             long last = settler.neverSettled() ? settlement.lastDay() : settler.settledDay();
             for (long at = Math.max(last, day - SettlerRules.MAX_CATCH_UP_DAYS) + 1; at <= day; at++) {
-                boolean fed = settlement.eatRation(level);
+                boolean fed = settlement.eatRation(level, at);
                 boolean salt = civ < SettlerRules.SALT_MIN_LEVEL || takeSalt(level, settlement);
                 boolean paid = civ < SettlerRules.WAGE_MIN_LEVEL || Coins.payWage(level, settlement, civ);
                 // Out here nobody asks about the market or the lamps at home; what he eats, wears and breathes counts as ever.

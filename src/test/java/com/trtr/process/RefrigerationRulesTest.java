@@ -64,14 +64,14 @@ class RefrigerationRulesTest {
     @Test
     void theSpoilageScaleRunsFromTheIceCellarToTheFreezer() {
         assertEquals(1, Refrigeration.spoilageFactor(Heat.AMBIENT_K), 1e-9, "the ambient is the unit");
-        assertEquals(1, Refrigeration.spoilageFactor(330), 1e-9, "hotter than the ambient does not keep food longer");
+        assertTrue(Refrigeration.spoilageFactor(300) < 1, "hotter than the ambient does not keep food longer");
         // The ice cellar has always kept food ten times as long; that is this scale's value at 272 K.
         assertEquals(10, Math.round(Refrigeration.spoilageFactor(Refrigeration.ICE_CELLAR_K)));
         assertTrue(Refrigeration.spoilageFactor(277) > 5 && Refrigeration.spoilageFactor(277) < 7,
                 "a chilled store at +4 °C: " + Refrigeration.spoilageFactor(277));
         // Below −18 °C microbial growth stops, so the scale stops with it.
-        assertEquals(Refrigeration.spoilageFactor(Refrigeration.FROZEN_K), Refrigeration.spoilageFactor(200), 1e-9);
-        assertTrue(Refrigeration.spoilageFactor(Refrigeration.FROZEN_K) > 40, "frozen meat keeps months, not days");
+        assertEquals(Refrigeration.spoilageFactor(255), Refrigeration.spoilageFactor(200), 1e-9);
+        assertTrue(Refrigeration.spoilageFactor(255) > 40, "frozen meat keeps months, not days");
     }
 
     @Test

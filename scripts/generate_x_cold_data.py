@@ -42,7 +42,7 @@ VESSELS = ['crystallising_pond', 'evaporating_pan', 'lead_evaporating_pan', 'sto
 tag('block', 'cold/jacketed', [f'trtr:{name}' for name in VESSELS] + ['trtr:carbonating_tower', 'trtr:bleach_chamber'])
 # The machine other modules look for when they want a cold, clean place (the medicine works' fermenter).
 # What another module looks for when it wants somewhere cold: the coil itself, beside the ice of a cellar (药品模块写的同一个标签)
-tag('block', 'machines/cold_store', ['trtr:evaporator_coil'])
+tag('block', 'machines/cold_store', ['trtr:evaporator_coil', 'trtr:refrigerator'])
 tag('block', 'liquid_ports', ['trtr:ice_plant'])
 tag('block', 'settler/storage', ['trtr:refrigerator'])
 

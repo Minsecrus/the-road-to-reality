@@ -442,6 +442,24 @@ public final class Atmosphere {
         return here == naturalK(level, pos) ? meanK(level, pos) : here;
     }
 
+    /**
+     * 这个地方此刻的相对湿度 0～1：群系的干湿、昼夜、雨、地窖和矿道的返潮；冷库里的空气凉下来，同样的水汽就饱和了。
+     * 晾晒、腐坏、作物、冷却塔都问它。
+     */
+    public static double humidity(Level level, BlockPos pos) {
+        return level == null ? com.trtr.process.AirTemperature.meanHumidity(0.4) : NaturalAir.humidity(level, pos, ambientK(level, pos));
+    }
+
+    /** 湿东西晾在这里干得多快，平原平均的天气是 1；淋着雨、泡着水的由晾的东西自己看。 */
+    public static double dryingPower(Level level, BlockPos pos) {
+        return com.trtr.process.AirTemperature.drying(ambientK(level, pos), humidity(level, pos));
+    }
+
+    /** 这里的水靠蒸发最多凉到几度，K。冷却塔、喷淋的底线。 */
+    public static double wetBulbK(Level level, BlockPos pos) {
+        return com.trtr.process.AirTemperature.wetBulbK(ambientK(level, pos), humidity(level, pos));
+    }
+
     /** 当地的河水、井水：终日是昼夜平均的气温，冰面下不低于冰点。冷却水和刚打来的清水都是它。 */
     public static double waterK(Level level, BlockPos pos) {
         return Math.max(FREEZING_K, meanK(level, pos));

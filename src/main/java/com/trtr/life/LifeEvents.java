@@ -316,7 +316,7 @@ public final class LifeEvents {
     }
 
     static Component soilReport(com.trtr.process.SoilRules.Soil soil) {
-        return Component.translatable("message.trtr.soil", Math.round(soil.n()), Math.round(soil.p()), Math.round(soil.k()),
+        return Component.translatable("message.trtr.soil", Math.round(100 * soil.fullN()), Math.round(100 * soil.fullP()), Math.round(100 * soil.fullK()),
                 String.format(java.util.Locale.ROOT, "%.1f", soil.ph()));
     }
 

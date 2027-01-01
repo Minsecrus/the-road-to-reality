@@ -10,7 +10,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Container;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -47,6 +46,8 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
     private double pendingJoules;
     private double lastJoules;
     private long fedAt = Long.MIN_VALUE;
+    /** 上一步是哪一刻。隔了很久就是区块停过。 */
+    private long stepped = Long.MIN_VALUE;
     /** 库温；还没成库时是 NaN，成库那一刻从当地气温起步。 */
     private double roomK = Double.NaN;
 
@@ -96,7 +97,7 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
 
     /** pos 在这台盘管管着的那间库里。 */
     public boolean holds(BlockPos pos) {
-        return serves() == Serves.ROOM && room != null && room.cells().contains(pos);
+        return serves() == Serves.ROOM && room != null && room.holds(level, pos);
     }
 
     private Serves lookAround() {
@@ -188,6 +189,10 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
         double joules = pendingJoules;
         pendingJoules = 0;
         lastJoules = joules;
+        long now = server.getGameTime();
+        double away = stepped == Long.MIN_VALUE || now - stepped <= DRY_TICKS ? 0 : (now - stepped) / 20.0;
+        boolean running = stepped != Long.MIN_VALUE && fedAt != Long.MIN_VALUE && stepped <= fedAt + DRY_TICKS;
+        stepped = now;
         boolean fed = fed();
         if (!fed) {
             coldK = Double.NaN;
@@ -210,13 +215,13 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
                 }
                 double outside = here.outsideK(level);
                 if (Double.isNaN(roomK)) roomK = outside;
+                // 区块停过一阵：走的时候机器还在出冷，库温就还是那样；早停了机，就按漏进来的热回暖这么久。
+                if (away > 0 && !running) {
+                    roomK = Refrigeration.warmedK(roomK, outside, here.insulatedFaces(), here.plainFaces(),
+                            here.size() * Refrigeration.ROOM_HEAT_CAPACITY, away);
+                }
                 double leak = Refrigeration.leakWatts(here.insulatedFaces(), here.plainFaces(), roomK, outside);
                 roomK = Refrigeration.roomStep(roomK, joules, leak, here.size(), coldK + Refrigeration.APPROACH_K);
-                double factor = Refrigeration.spoilageFactor(roomK);
-                for (BlockPos pos : here.containers()) {
-                    var holder = server.getBlockEntity(pos);
-                    if (holder instanceof Container box) ColdStorage.chill(server, holder, box, factor, 1);
-                }
             }
             default -> {
                 if (!fed) roomK = Double.NaN;
@@ -249,6 +254,8 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
         super.saveAdditional(tag, registries);
         if (!Double.isNaN(roomK)) tag.putDouble("room", roomK);
         if (!Double.isNaN(coldK)) tag.putDouble("cold", coldK);
+        if (fedAt != Long.MIN_VALUE) tag.putLong("fed_at", fedAt);
+        if (stepped != Long.MIN_VALUE) tag.putLong("stepped", stepped);
     }
 
     @Override
@@ -256,5 +263,7 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
         super.loadAdditional(tag, registries);
         roomK = tag.contains("room") ? tag.getDouble("room") : Double.NaN;
         coldK = tag.contains("cold") ? tag.getDouble("cold") : Double.NaN;
+        fedAt = tag.contains("fed_at") ? tag.getLong("fed_at") : Long.MIN_VALUE;
+        stepped = tag.contains("stepped") ? tag.getLong("stepped") : Long.MIN_VALUE;
     }
 }

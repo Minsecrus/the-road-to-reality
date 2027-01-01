@@ -18,7 +18,6 @@ import com.trtr.module.Module;
 import com.trtr.process.Freshness;
 import com.trtr.process.KilnRules;
 import com.trtr.process.ProtectionRules.Gear;
-import com.trtr.process.SoilRules.Fertilizer;
 import com.trtr.process.StoneAge;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -136,7 +135,7 @@ public final class LifeModule {
             new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> RAW_STEAMER = I.registerItem("raw_steamer", Item::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> STEAMER = I.registerItem("steamer", Item::new, new Item.Properties().stacksTo(16));
-    /** 草木灰：K +20、pH +0.3。烤炉每烤一炉出一份；别的炉窑模块也可以产出它。 */
+    /** 草木灰：补钾，略带碱性。烤炉每烤一炉出一份；别的炉窑模块也可以产出它。 */
     public static final DeferredItem<Item> WOOD_ASH = com.trtr.lime.LimeModule.WOOD_ASH;
 
     public static final DeferredBlock<LifeBlocks.MeatRackBlock> MEAT_RACK = B.register("meat_rack",
@@ -171,7 +170,7 @@ public final class LifeModule {
 
     public static final DeferredItem<Item> MANURE = item("manure");
     public static final DeferredItem<Item> RIVER_MUD = item("river_mud");
-    /** 农用石灰（石灰石粉、熟石灰都算）：pH +1.0。石灰窑模块可以把自己的石灰用 Soils.registerFertilizer 登记成同样效果。 */
+    /** 农用石灰：磨细的方解石。 */
     public static final DeferredItem<Item> AGRICULTURAL_LIME = item("agricultural_lime");
     public static final DeferredItem<Item> GYPSUM_POWDER = item("gypsum_powder");
     /** 后期肥料：本模块只登记物品和施肥效果，产出归化工模块。 */
@@ -259,6 +258,10 @@ public final class LifeModule {
             TRTRBlockEntities.TYPES.register("life_vat", () -> BlockEntityType.Builder
                     .of(LifeBlockEntities.VatBlockEntity::new, CLAY_POT.get(), TANNING_PIT.get(), MANURE_PEN.get(), MEAT_RACK.get()).build(null));
 
+    /** 粪槽自己的账；旧存档里的粪槽还是 life_vat，读进来以后换（{@link LifeBlocks.PenBlock#pen}）。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PenBlockEntity>> PEN =
+            TRTRBlockEntities.TYPES.register("manure_pen", () -> BlockEntityType.Builder.of(PenBlockEntity::new, MANURE_PEN.get()).build(null));
+
     // —— 数据组件 ——
     /** 食物制作日（docs/023 trtr:made_day）。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> MADE_DAY =
@@ -341,17 +344,42 @@ public final class LifeModule {
 
         Perishables.bootstrap();
 
-        Soils.registerFertilizer(() -> MANURE.get(), Fertilizer.MANURE);
-        Soils.registerFertilizer(() -> WOOD_ASH.get(), Fertilizer.WOOD_ASH);
-        Soils.registerFertilizer(() -> Items.BONE_MEAL, Fertilizer.BONE_MEAL);
-        Soils.registerFertilizer(() -> RIVER_MUD.get(), Fertilizer.RIVER_MUD);
-        Soils.registerFertilizer(() -> AGRICULTURAL_LIME.get(), Fertilizer.LIME);
-        Soils.registerFertilizer(() -> GYPSUM_POWDER.get(), Fertilizer.GYPSUM);
-        Soils.registerFertilizer(() -> SUPERPHOSPHATE.get(), Fertilizer.SUPERPHOSPHATE);
-        Soils.registerFertilizer(() -> AMMONIUM_SULFATE.get(), Fertilizer.AMMONIUM_SULFATE);
-        Soils.registerFertilizer(() -> POTASH_FERTILIZER.get(), Fertilizer.POTASH);
-        Soils.registerFertilizer(() -> NITRE_FERTILIZER.get(), Fertilizer.NITRE);
-        Soils.registerFertilizer(() -> THOMAS_PHOSPHATE.get(), Fertilizer.THOMAS_PHOSPHATE);
+        PlantFood.init();
+        for (Supplier<? extends Item> item : List.<Supplier<? extends Item>>of(MANURE, WOOD_ASH, () -> Items.BONE_MEAL, RIVER_MUD, AGRICULTURAL_LIME,
+                GYPSUM_POWDER, SUPERPHOSPHATE, AMMONIUM_SULFATE, POTASH_FERTILIZER, NITRE_FERTILIZER, THOMAS_PHOSPHATE)) {
+            Soils.registerFertilizer(item);
+        }
+        com.trtr.component.Compositions.registerDefault(LifeModule::fertilizerComposition);
+        modBus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, PEN.get(), (pen, side) -> new com.trtr.fluid.ItemPort(pen)));
+    }
+
+    /** 一根骨头里的磷酸钙，mol，和骨灰同一个数（{@code leadsilver}）。 */
+    private static final double BONE_PHOSPHATE = 1;
+    /** 一件石膏粉：一方石膏石（14 mol）磨成十件。 */
+    private static final double GYPSUM_MOL = 1.4;
+    /** 一桶石灰浆：一份石灰膏（18 mol 熟石灰）兑水调四桶。 */
+    private static final double LIMEWASH_MOL = 4.5;
+    /** 一件石灰石粉：方解石方块按一方石灰石算，磨成两件。 */
+    private static final double CALCITE_PARTS = 2;
+
+    /** 肥料里有什么。撒在地里、化在水里、在化验台上都是它。 */
+    private static com.trtr.chem.Mixture fertilizerComposition(ItemStack stack) {
+        double t = com.trtr.chem.Heat.AMBIENT_K;
+        // 一份：CrystalsRecipe 一件 1 mol，石膏是一起析出来的。
+        if (stack.is(SUPERPHOSPHATE.get())) return com.trtr.chem.Mixture.of(t, com.trtr.chem.ChemWorksSubstances.MONOCALCIUM_PHOSPHATE, 1)
+                .plus(com.trtr.chem.FluidSubstances.ANHYDRITE, 2);
+        if (stack.is(THOMAS_PHOSPHATE.get())) return com.trtr.chem.Mixture.of(t, com.trtr.chem.LeadSilverSubstances.TRICALCIUM_PHOSPHATE,
+                com.trtr.process.Steelmaking.PHOSPHATE_PER_FERTILIZER);
+        // 水磨一根骨头出四件骨粉，手敲的三件，少的那份崩掉了。骨头里的氮在胶原里，烂得慢，不算。
+        if (stack.is(Items.BONE_MEAL)) return com.trtr.chem.Mixture.of(t, com.trtr.chem.LeadSilverSubstances.TRICALCIUM_PHOSPHATE, BONE_PHOSPHATE / 4);
+        if (stack.is(NITRE_FERTILIZER.get())) return com.trtr.chem.Mixture.of(t, com.trtr.chem.FluidSubstances.POTASSIUM_NITRATE,
+                com.trtr.process.NitreRules.SALTPETER_MOL);
+        if (stack.is(POTASH_FERTILIZER.get())) return com.trtr.process.LimeRules.potash();
+        if (stack.is(AGRICULTURAL_LIME.get())) return com.trtr.process.LimeRules.limestone().scaled(1 / CALCITE_PARTS);
+        if (stack.is(com.trtr.lime.LimeModule.LIMEWASH.get())) return com.trtr.chem.Mixture.of(t, com.trtr.chem.TRTRSubstances.CALCIUM_HYDROXIDE, LIMEWASH_MOL);
+        if (stack.is(GYPSUM_POWDER.get())) return com.trtr.chem.Mixture.of(t, com.trtr.chem.FluidSubstances.GYPSUM, GYPSUM_MOL);
+        return null;
     }
 
     /** 刮削类工具：刮削器、手斧。刮皮、削骨针；原有的刮刀（TRTRItems.isKnife）照旧。 */
