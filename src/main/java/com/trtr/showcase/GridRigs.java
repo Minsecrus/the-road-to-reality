@@ -83,7 +83,7 @@ final class GridRigs {
             rig.turbine(1, 7, 4);
             for (int z = 5; z <= 6; z++) rig.set(1, 0, z, "iron_shaft[axis=z]");
             rig.set(1, 0, 4, "alternator[facing=south]");
-            rig.wire(2, 0, 4, "fuse_box");
+            rig.wire(2, 0, 4, "busbar"); // sixty amperes and more at 110 V: a fuse belongs where the works begin
             transformer(rig, 3, 4, LOW, HIGH);
             rig.wire(4, 1, 4, "ammeter");
             rig.wire(4, 2, 4, "voltmeter");
@@ -94,15 +94,18 @@ final class GridRigs {
             transformer(rig, 14, 4, HIGH, LOW);
             rig.wire(16, 0, 4, "ammeter");
             rig.wire(17, 0, 4, "voltmeter");
-            for (int x = 18; x <= 26; x++) rig.wire(x, 0, 4, "overhead_wire");
-            rig.set(18, 0, 3, "incandescent_lamp");
+            rig.wire(18, 0, 4, "fuse_box");
+            for (int x = 19; x <= 26; x++) rig.wire(x, 0, 4, "overhead_wire");
+            rig.set(19, 0, 3, "incandescent_lamp");
             rig.set(24, 0, 3, "incandescent_lamp");
 
             // The works: motor, capacitors (two clicks: 4 kvar), and the line shaft at the height of the mills.
             rig.set(20, 0, 5, "induction_motor[facing=south]");
             rig.set(21, 0, 5, "capacitor_bank");
             for (int click = 0; click < 2; click++) rig.sneakUse(21, 0, 5, ItemStack.EMPTY, UP);
-            rig.set(20, 1, 5, "gearbox");
+            // Mills and fan are built for thirty turns a minute, the motor makes a hundred and fifty: five to one down. Coupled
+            // straight on, the fan asks for the cube of five times its power and the fuse goes before the shaft is up to speed.
+            rig.set(20, 1, 5, "gearbox[axis=z,ratio=5]");
             rig.set(20, 1, 6, "gearbox");
             for (int x = 21; x <= 24; x++) rig.set(x, 1, 6, x % 2 == 0 ? "gearbox" : "iron_shaft[axis=x]");
             rig.set(25, 1, 6, "mine_fan[facing=east]");

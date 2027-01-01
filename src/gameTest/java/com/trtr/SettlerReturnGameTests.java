@@ -93,7 +93,8 @@ public class SettlerReturnGameTests {
         ChargeSheet written = sheet.get(SettlerModule.SHEET.get());
         helper.assertTrue(written != null && written.seconds() == 8 && written.ops().size() == 3 && written.ops().getLast().second() == 3,
                 "One sheet from both halves: " + written);
-        for (int second = 0; second < 900 && (burner.isLit() || !burner.charge().isEmpty()); second++) burner.stepSecond();
+        // Burnt out and cold again: sulfur thrown on a hot hearth would take fire by itself.
+        for (int second = 0; second < 900 && (burner.isLit() || !burner.charge().isEmpty() || burner.temperature() > 400); second++) burner.stepSecond();
 
         SettlerEntity chemist = settler(helper, settlement);
         helper.assertTrue(assign(helper, owner, chemist, pos) == null, "A chemist");

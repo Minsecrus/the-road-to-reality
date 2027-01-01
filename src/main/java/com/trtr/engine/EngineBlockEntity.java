@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 调速和蒸汽机一样（{@link EngineGoverning}）：装了离心调速器油门跟着负荷走，没装就是手定的油门。
  * 废气只从头顶走，要接烟囱、烟道；水、油从管子来，煤气从气管来（{@link Gas}）。
  */
-public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPort, com.trtr.measure.Heated {
+public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPort, com.trtr.measure.Heated, com.trtr.control.Throttled {
     private final Motor motor;
     /** 每个冲程吸进的油气就那么多，慢转也挤不出多大劲：带不动重载起步，要先空转起来再合上离合。 */
     private static final double STALL_TORQUE = 1.15;
@@ -222,6 +222,24 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         return motor.running();
     }
 
+    // ---- 油门，执行机构拨得动
+
+    @Override
+    public double opening() {
+        return throttle;
+    }
+
+    @Override
+    public void setOpening(double opening) {
+        throttle = Math.clamp(opening, 0, 1);
+        setChanged();
+    }
+
+    @Override
+    public boolean free() {
+        return !governor;
+    }
+
     // ---- 液口：水、燃料、润滑油
 
     @Override
@@ -316,7 +334,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         super.loadAdditional(tag, registries);
         MotorTag.read(motor, tag.getCompound("motor"));
         governor = tag.getBoolean("governor");
-        throttle = tag.contains("throttle") ? Math.max(0.25, Math.min(1, tag.getDouble("throttle"))) : 1;
+        throttle = tag.contains("throttle") ? Math.clamp(tag.getDouble("throttle"), 0, 1) : 1;
         trip.restore(tag.getInt("racing"), false);
         firing = tag.getInt("firing");
         powered = tag.getBoolean("powered");

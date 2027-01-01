@@ -129,6 +129,36 @@ class ElectricSettlementTest {
     }
 
     /** A machine with a shaft: takes what it lacks for the coming second, and never more than the shaft gives. */
+    /** 一台大负载挂在两块电池上：电池给得出多少就多少，满的那块多出，账两边对得上。 */
+    @Test
+    void aBatteryGivesNoMoreThanItsPlatesAllow() {
+        double full = com.trtr.process.ElectricSources.leadAcidDischargeWatts(1), low = com.trtr.process.ElectricSources.leadAcidDischargeWatts(0.1);
+        assertTrue(low > 0 && low < 0.5 * full, "a nearly flat cell is weaker: " + low + " of " + full);
+        double[] held = {com.trtr.process.ElectricSources.LEAD_ACID_JOULES, 0.1 * com.trtr.process.ElectricSources.LEAD_ACID_JOULES};
+        NetworkGraph<Integer, ElectricNode, String> graph = new NetworkGraph<>();
+        for (int k = 0; k < 2; k++) {
+            int at = k;
+            EnergyBuffer cell = new EnergyBuffer() {
+                @Override public double storedJoules() { return held[at]; }
+                @Override public double capacityJoules() { return com.trtr.process.ElectricSources.LEAD_ACID_JOULES; }
+                @Override public void setStoredJoules(double joules) { held[at] = joules; }
+                @Override public double dischargeWatts() { return com.trtr.process.ElectricSources.leadAcidDischargeWatts(held[at] / capacityJoules()); }
+            };
+            graph.add(k, new ElectricNode() {
+                @Override public EnergyBuffer battery() { return cell; }
+            }, java.util.Map.of());
+        }
+        double[] served = new double[1];
+        graph.add(2, new ElectricNode() {
+            @Override public double demandWatts() { return 4 * full; }
+            @Override public void settled(ElectricSettlement.Result result, double ratio, double amperes) { served[0] = 4 * full * ratio; }
+        }, java.util.Map.of(0, "wire", 1, "wire"));
+        double before = held[0] + held[1];
+        ElectricSettlement.Result result = ElectricSettlement.settle(graph, graph.component(2));
+        assertEquals(full + low, served[0] + result.lineLoss(), 1e-6);
+        assertEquals(served[0] + result.lineLoss(), before - held[0] - held[1], 1e-6);
+    }
+
     private static final class Machine implements ElectricNode {
         final double shaft;
         final Unspent rotor = new Unspent();

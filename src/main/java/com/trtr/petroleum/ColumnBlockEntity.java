@@ -36,6 +36,8 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
     private Solution pot = Solution.EMPTY;
     /** 塔板上冷凝下来的馏分（水以 mol 计）。 */
     private Mixture holdup = Mixture.empty(Heat.AMBIENT_K);
+    /** 上一秒再沸器底下的火有多热；没有火是 NaN。塔身各层的温度由它定。 */
+    private double fireK = Double.NaN;
 
     public ColumnBlockEntity(BlockPos pos, BlockState state) {
         super(PetroleumModule.COLUMN_ENTITY.get(), pos, state);
@@ -76,6 +78,7 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
             return;
         }
         com.trtr.process.Flame flame = Fires.under(level, worldPosition);
+        fireK = flame == null ? Double.NaN : flame.kelvin();
         if (flame == null) {
             pot = pot.atTemperature(Heat.step(pot.temperatureK(), Atmosphere.ambientK(level, worldPosition)));
             setChanged();
@@ -257,9 +260,18 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
         holdup = MixtureNbt.read(tag.getCompound("holdup"));
     }
 
-    /** 测点：温度。 */
+    /** 测点：再沸器量釜液，塔板量这一层的温度：越往上越凉，哪种馏分落在哪一层看它。 */
     @Override
     public double measuredK() {
-        return pot.isEmpty() ? Double.NaN : pot.temperatureK();
+        if (isReboiler()) return pot.isEmpty() ? Double.NaN : pot.temperatureK();
+        if (level == null) return Double.NaN;
+        BlockPos below = worldPosition;
+        for (int index = 1; index <= FractionatingTower.MAX_TRAYS; index++) {
+            below = below.below();
+            if (!(level.getBlockEntity(below) instanceof ColumnBlockEntity column)) return Double.NaN;
+            if (!column.isReboiler()) continue;
+            return Double.isNaN(column.fireK) ? Atmosphere.ambientK(level, worldPosition) : FractionatingTower.trayK(column.fireK, column.trays(), index);
+        }
+        return Double.NaN;
     }
 }

@@ -19,6 +19,7 @@ import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.multiblock.MasonryScan;
 import com.trtr.multiblock.MasonryTags;
 import com.trtr.multiblock.MultiblockCoreBlockEntity;
+import com.trtr.process.FurnaceFuel;
 import com.trtr.process.GlassRules;
 import com.trtr.process.LimeRules;
 import net.minecraft.core.BlockPos;
@@ -175,7 +176,10 @@ public class LimeGameTests {
         helper.succeed();
     }
 
-    /** 漏斗架在窑口上：窑照样成立、照样敞口，漏斗里的石灰岩和木炭一层层下去，一件不少。 */
+    /**
+     * 漏斗架在窑口上：窑照样成立、照样敞口，石灰岩和木炭一件不少地下去。火种只放三块炭，没人管也烧得下去；
+     * 漏斗空了火灭了，窑口又被人扔满了石头，再来一漏斗炭、一支火把，照样救得回来。
+     */
     @GameTest(template = "empty")
     public static void aHopperOnTheMouthChargesTheShaft(GameTestHelper helper) {
         KilnHearthBlockEntity kiln = build(helper, LimeModule.KILN_HEARTH.get(), Blocks.BRICKS.defaultBlockState());
@@ -188,7 +192,34 @@ public class LimeGameTests {
         helper.assertTrue(kiln.scan().valid() && kiln.scan().openTop(), "Still an open shaft: " + kiln.scan().failure());
         run(kiln, 30, false);
         int left = hopper.getItem(0).getCount() + hopper.getItem(1).getCount();
-        helper.assertTrue(left < 16 && kiln.column().size() == 16 - left && hopper.getItem(1).getCount() < 4, "Laid in layers: " + kiln.column() + ", left " + left);
+        helper.assertTrue(left < 16 && kiln.column().size() + kiln.fuelCount() == 16 - left && hopper.getItem(1).getCount() < 4,
+                "Laid in layers: " + kiln.column() + " over " + kiln.fuelCount() + ", left " + left);
+
+        for (int i = 0; i < 2; i++) kiln.addFuel(FurnaceFuel.CHARCOAL);
+        helper.assertTrue(kiln.ignite(), "It lights");
+        int lime = 0;
+        for (int minute = 0; minute < 40; minute++) {
+            hopper.setItem(0, new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 64));
+            hopper.setItem(1, new ItemStack(Items.CHARCOAL, 64));
+            run(kiln, 60, false);
+            for (ItemStack out = kiln.extractItem(64, false); !out.isEmpty(); out = kiln.extractItem(64, false)) {
+                helper.assertTrue(out.is(LimeModule.QUICKLIME.get()), "Nothing half-burnt comes out: " + out);
+                lime += out.getCount();
+            }
+            helper.assertTrue(kiln.isLit(), "Nobody tends it and it burns on: out after " + minute + " min, " + kiln.temperature() + " K, " + kiln.column());
+        }
+        helper.assertTrue(lime > 30, "Forty minutes of lime: " + lime);
+
+        hopper.clearContent();
+        run(kiln, 3600, false);
+        helper.assertTrue(!kiln.isLit() && kiln.fuelCount() == 0, "No more charcoal, no more fire");
+        while (kiln.chargeColumn(new ItemStack(LimeModule.LIMESTONE_ITEM.get()))) {}
+        hopper.setItem(0, new ItemStack(Items.CHARCOAL, 64));
+        run(kiln, 30, false);
+        helper.assertTrue(kiln.fuelCount() > 0 && kiln.ignite(), "Charcoal finds its way down a shaft full of stone: " + kiln.fuelCount());
+        while (!kiln.extractItem(64, false).isEmpty()) {}
+        for (int minute = 0; minute < 25 && kiln.extractItem(64, true).isEmpty(); minute++) run(kiln, 60, false);
+        helper.assertTrue(kiln.isLit() && kiln.extractItem(64, true).is(LimeModule.QUICKLIME.get()), "Lit again it makes lime again: " + kiln.temperature() + " K");
         helper.succeed();
     }
 

@@ -147,9 +147,14 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements co
                 : Component.translatable("message.trtr.piston_blower.status", com.trtr.knowledge.Senses.heat(this, lastBlastK), status()), true);
     }
 
-    /** 测点：温度。 */
+    /** 测点：出风口的风温；别的面上是它吸进去的空气。两头差多少，就是热风炉给了多少。 */
     @Override
     public double measuredK() {
         return lastBlastK;
+    }
+
+    @Override
+    public double measuredK(Direction side) {
+        return side == null || side == getBlockState().getValue(MachineBlock.FACING) ? lastBlastK : com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
     }
 }

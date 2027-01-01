@@ -25,6 +25,13 @@ public final class AcidRules {
     /** 黄铁矿带的砷：每 mol FeS2 随炉气跑出的 As2O3（docs/014：炉气带砷和粉尘）。 */
     public static final double ARSENIC_PER_PYRITE = 0.02;
 
+    /** 硫烧成二氧化硫放的热，J/mol（NIST 生成焓 −296.8 kJ/mol）。 */
+    public static final double SULFUR_JOULES = 296.8e3;
+    /** 黄铁矿焙烧放的热，J/mol FeS2（4FeS2 + 11O2 → 2Fe2O3 + 8SO2，各物质的生成焓相减）。 */
+    public static final double PYRITE_JOULES = 830e3;
+    /** 炉气里二氧化硫占一成上下（硫酸厂的常例），所以烧 1 mol 硫要进 10 mol 空气；黄铁矿的铁也要氧，要 21 mol。 */
+    public static final double SULFUR_AIR_MOL = 10, PYRITE_AIR_MOL = 21;
+
     /** 一秒的炉气与残渣。 */
     public record Burn(Mixture residue, Mixture gas) {}
 

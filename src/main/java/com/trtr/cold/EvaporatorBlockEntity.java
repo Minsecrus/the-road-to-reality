@@ -272,4 +272,11 @@ public class EvaporatorBlockEntity extends ColdBlockEntity implements com.trtr.m
     public double measuredK() {
         return Double.isNaN(roomK()) ? coldK : roomK();
     }
+
+    /** 进出冷媒的两头摸着的是管子，别的面上是库里的空气。 */
+    @Override
+    public double measuredK(net.minecraft.core.Direction side) {
+        boolean pipe = side != null && side.getAxis() == getBlockState().getValue(ColdBlock.FACING).getAxis();
+        return pipe && fed() ? coldK : measuredK();
+    }
 }

@@ -14,7 +14,8 @@ public enum Hall {
     GEOLOGY("geology"), IRONWORKS("ironworks", "ordnance"), CHEMWORKS("chemworks", "latechem", "cold"), ELECTRIC("electric"),
     SYNTHESIS("synthesis", "raremetals"),
     /** Alternating current: its machines are registered by the electric module, see {@link #GRID_BLOCKS}. */
-    GRID("grid"), ORGANIC("organic"), PETROLEUM("petroleum", "polymer", "engine"), ELECTRONICS("circuit", "vacuum", "semiconductor", "control"),
+    GRID("grid"), ORGANIC("organic"), PETROLEUM("petroleum", "polymer", "engine"), ELECTRONICS("circuit", "vacuum", "semiconductor"),
+    AUTOMATION("control", "signal"),
     NUCLEAR("radiation", "reactor"),
     ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge"), KNOWLEDGE("knowledge", "arms"),
     /** Whatever belongs to a module no hall claims: content added after this layout was written. */
@@ -53,7 +54,7 @@ public enum Hall {
             case LIME, FORGE, BLOOMERY, LEADSILVER -> Era.KILN_AND_IRON;
             case POWER, DRESSING, MINEWORKS, FLUID -> Era.POWER_AND_MINE;
             case IRONWORKS, CHEMWORKS, ELECTRIC, SYNTHESIS, GRID, ORGANIC -> Era.INDUSTRY;
-            case PETROLEUM, ELECTRONICS, NUCLEAR -> Era.MODERN;
+            case PETROLEUM, ELECTRONICS, AUTOMATION, NUCLEAR -> Era.MODERN;
             case LIFE, GEOLOGY, ENVIRONMENT, SETTLER, KNOWLEDGE, ANNEX -> Era.LAND_AND_PEOPLE;
         };
     }
