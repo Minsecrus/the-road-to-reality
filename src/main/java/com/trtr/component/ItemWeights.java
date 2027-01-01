@@ -93,7 +93,7 @@ public final class ItemWeights {
         named(0.3, "flour", "barley", "millet", "rice", "rapeseed", "sesame", "threshed_grain", "sugar_beet", "refractory_brick", "silica_brick", "dolomite_brick",
                 "magnesia_brick", "fireclay_ball", "chamotte", "tanned_leather", "tawed_leather", "canvas", "asbestos_cloth", "alum");
         named(0.2, "cloth", "raw_fat", "tallow", "plant_oil", "horn", "bark", "resin", "pitch_glue", "wood_tar", "leather_apron", "leather_gloves", "gourd", "stone_bead");
-        named(0.05, "flint_shard", "flint_blade", "spear_point", "arrowhead", "flax_fiber", "hemp_fiber", "cotton_fiber", "asbestos_fibre", "thread", "withe", "sinew",
+        named(0.05, "pliant_twig", "flint_shard", "flint_blade", "spear_point", "arrowhead", "flax_fiber", "hemp_fiber", "cotton_fiber", "asbestos_fibre", "thread", "withe", "sinew",
                 "charcoal_powder", "ochre", "bone_needle", "bone_awl", "flax_seeds", "hemp_seeds", "gourd_seeds", "cotton_seeds", "glass_tube", "glass_lens", "paraffin_wax");
         // 陶器：几团黏土的份量，小罐半公斤，水缸两公斤。
         named(0.5, "clay_pot", "ingot_mold", "pickaxe_mold", "axe_mold", "shovel_mold", "hoe_mold", "knife_mold", "sword_mold", "plate_mold", "coin_mold", "ceramic_pipe",
@@ -103,6 +103,9 @@ public final class ItemWeights {
         // 轧出来、车出来的钢件：一锭 0.56 kg。
         named(1.1, "angle_iron", "cut_gear", "bearing");
         named(2.8, "steel_rail", "i_beam", "steel_shaft", "bored_cylinder");
+        // 木工台上下的料：一块木板 0.32 kg。
+        named(0.3, "wheel_spoke", "wheel_paddle", "barrel_stave", "wooden_milk_bucket");
+        named(1, "wooden_gear", "wooden_shaft", "bellows_beam", "gypsum_powder", "superphosphate", "thomas_phosphate", "guano");
 
         TAGGED.put(ItemTags.LOGS, LOG_KG);
         TAGGED.put(ItemTags.PLANKS, LOG_KG / 4);
