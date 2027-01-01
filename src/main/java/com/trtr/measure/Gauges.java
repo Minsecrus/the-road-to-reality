@@ -37,6 +37,10 @@ public final class Gauges {
             case ACIDITY -> dials(14);
             case TURBIDITY -> dials(100, 1000, 10_000);
             case RADIATION -> dials(10, 1000, 100_000);
+            // 土样浸提后比色、滴定：重复化验差百分之二三，少的时候差一个最小分度。
+            case NITROGEN -> List.of(new Gauge(0, 20, 0.05, 0.05, 0));
+            case PHOSPHORUS -> List.of(new Gauge(0, 5, 0.005, 0.004, 0));
+            case POTASSIUM -> List.of(new Gauge(0, 20, 0.02, 0.03, 0));
         };
     }
 
@@ -70,6 +74,7 @@ public final class Gauges {
             case TEMPERATURE -> 4;
             case LEVEL, PRESSURE, FLOW, MASS, DENSITY, ACIDITY, TURBIDITY, HUMIDITY -> 2;
             case SPEED, TORQUE, POWER, ENERGY, VOLTAGE, CURRENT, FREQUENCY, RADIATION -> 1;
+            case NITROGEN, PHOSPHORUS, POTASSIUM -> 0; // read in the laboratory, not by a probe
         };
     }
 

@@ -96,7 +96,7 @@ public final class MilkPails {
 
         @Override
         public boolean test(ItemStack stack) {
-            return isMilk(stack);
+            return isMilk(stack) && !Perishables.spoiledNow(stack);
         }
 
         @Override
@@ -104,9 +104,10 @@ public final class MilkPails {
             return Stream.of(new ItemStack(LifeGaps.WOODEN_MILK_BUCKET.get()), new ItemStack(Items.MILK_BUCKET));
         }
 
+        /** 酸没酸看的是物品上的日子，不只是哪种物品。 */
         @Override
         public boolean isSimple() {
-            return true;
+            return false;
         }
 
         @Override

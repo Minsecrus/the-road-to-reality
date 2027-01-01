@@ -705,7 +705,7 @@ public class SettlerWalkGameTests {
         helper.setBlock(at(11, 3).below(), Blocks.FARMLAND);
         helper.setBlock(at(11, 3), Blocks.WHEAT);
         var soil = com.trtr.life.Soils.get(level, plot);
-        com.trtr.life.Soils.set(level, plot, new com.trtr.process.SoilRules.Soil(10, 60, 60, soil.ph(), soil.leach(), soil.burned(), soil.fallowSince()));
+        com.trtr.life.Soils.set(level, plot, com.trtr.process.SoilRules.Soil.filled(10, 60, 60, soil.ph()));
         BlockPos glass = at(21, 12).below();
         helper.setBlock(glass, LimeModule.GLASS_FURNACE.get());
         shaft(helper, glass, LimeModule.MORTARED_REFRACTORY_BRICKS.get().defaultBlockState().setValue(MasonryTags.CURED, true));
@@ -767,8 +767,8 @@ public class SettlerWalkGameTests {
             helper.assertTrue(lathe.screwPrecision() == 1 && stored(helper, settlement, stack -> stack.is(IronworksModule.LEAD_SCREW.get())) == 2
                     && Profession.reported(machinist).equals("message.trtr.machinist_no_stock"),
                     "The screw he took out and the one he cut, and then he says he wants iron: " + now);
-            helper.assertTrue(com.trtr.life.Soils.get(level, plot).n() >= 50 && stored(helper, settlement, stack -> stack.is(Items.BONE_MEAL)) == 4
-                    && stored(helper, settlement, stack -> stack.is(LifeModule.MANURE.get())) == 2, "Four loads of dung, no bone meal: " + now);
+            helper.assertTrue(com.trtr.life.Soils.get(level, plot).fullN() >= 0.5 && stored(helper, settlement, stack -> stack.is(Items.BONE_MEAL)) == 4
+                    && stored(helper, settlement, stack -> stack.is(LifeModule.MANURE.get())) == 5, "One load of dung, no bone meal: " + now);
             helper.assertTrue(furnace.glass().isEmpty() && stored(helper, settlement, stack -> stack.is(LimeModule.GLASS_FLASK.get()) && !Glassware.unannealed(stack)) == 6,
                     "Six gathers, six flasks: " + furnace.glass().totalMoles() + " mol, " + furnace.temperature() + " K; " + now);
             helper.assertTrue(refilled[1], "The pot was filled again before the fire went out");

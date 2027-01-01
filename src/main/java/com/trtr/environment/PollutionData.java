@@ -42,7 +42,9 @@ public final class PollutionData {
         public PollutionData read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider provider) {
             PollutionData data = new PollutionData();
             data.load = new Load(tag.getDouble("acid_gas"), tag.getDouble("dust"), tag.getDouble("wastewater"),
-                    tag.getDouble("solid_waste"), tag.getDouble("lead"), tag.getDouble("arsenic"), tag.getDouble("nutrients"),
+                    tag.getDouble("solid_waste"), tag.getDouble("lead"), tag.getDouble("arsenic"),
+                    // 旧存档的肥分是 0～100 的肥力点，按一点氮折成 mol
+                    tag.contains("nutrients") ? tag.getDouble("nutrients") / 100 * com.trtr.process.SoilRules.HOLDS.n() : tag.getDouble("nutrients_mol"),
                     tag.getDouble("mercury"));
             data.stamp = tag.contains("stamp") ? tag.getLong("stamp") : NEVER;
             return data;
@@ -61,7 +63,7 @@ public final class PollutionData {
             tag.putDouble("solid_waste", data.load.solidWaste());
             tag.putDouble("lead", data.load.lead());
             tag.putDouble("arsenic", data.load.arsenic());
-            tag.putDouble("nutrients", data.load.nutrients());
+            tag.putDouble("nutrients_mol", data.load.nutrients());
             tag.putDouble("mercury", data.load.mercury());
             if (data.stamp != NEVER) {
                 tag.putLong("stamp", data.stamp);

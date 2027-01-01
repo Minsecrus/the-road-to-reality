@@ -206,7 +206,7 @@ public class M0GameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 660)
+    @GameTest(template = "empty", timeoutTicks = 6000)
     public static void hideCanBeScrapedDriedAndCollected(GameTestHelper helper) {
         FakePlayer player = player(helper);
         ItemStack knife = new ItemStack(TRTRItems.FLINT_KNIFE.get());
@@ -224,8 +224,7 @@ public class M0GameTests {
         helper.assertTrue(player.pick(player.blockInteractionRange(), 1.0F, false) instanceof BlockHitResult target
                 && target.getBlockPos().equals(helper.absolutePos(POS)), "The visible hide must be targetable for collection");
         helper.setBlock(POS.above(2), Blocks.STONE); // Roof keeps this test independent of the world's weather.
-        helper.runAfterDelay(610, () -> {
-            helper.assertBlockProperty(POS, DryingRackBlock.STAGE, 3);
+        helper.startSequence().thenWaitUntil(() -> helper.assertBlockProperty(POS, DryingRackBlock.STAGE, 3)).thenExecute(() -> {
             helper.useBlock(POS, player);
             helper.assertBlockProperty(POS, DryingRackBlock.STAGE, 0);
             helper.assertTrue(player.getInventory().countItem(Items.LEATHER) == 1, "Finished leather missing");

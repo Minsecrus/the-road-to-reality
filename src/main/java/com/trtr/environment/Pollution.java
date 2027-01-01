@@ -208,6 +208,7 @@ public final class Pollution {
         double units = wasteUnits(solution);
         addWastewater(level, pos, units);
         addMercury(level, pos, mercuryIn(solution.solutes()) + mercuryIn(solution.suspended()));
+        addNutrients(level, pos, com.trtr.process.Nutrients.of(solution.solutes()).algae());
         return units;
     }
 
@@ -242,7 +243,7 @@ public final class Pollution {
         }
     }
 
-    /** 加肥分（化肥溢出）：同废水一样顺水走，多了就是藻华。 */
+    /** 加肥分，折成氮的 mol（{@link com.trtr.process.Nutrients#algae}）：同废水一样顺水走，多了就是藻华。 */
     public static void addNutrients(ServerLevel level, BlockPos pos, double amount) {
         if (enabled(level) && amount > 0) {
             downstream(level, pos, amount, Load::plusNutrients);

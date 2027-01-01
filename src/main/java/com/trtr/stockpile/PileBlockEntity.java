@@ -304,9 +304,20 @@ public class PileBlockEntity extends BlockEntity implements IItemHandler {
         ItemStack lost = lots.get(soluble).item;
         if (lost.is(EnvironmentModule.FOULS_WATER) && Pollution.enabled(server)) {
             Pollution.addWastewater(server, worldPosition, EnvironmentEvents.tailingsUnits(lost));
+        } else {
+            wash(server, lost);
         }
         remove(soluble, 1);
         changed();
+    }
+
+    /** 雨化开的这一件没有消失：溶得动的进了水，肥料、灰、盐都算。 */
+    private void wash(ServerLevel server, ItemStack lost) {
+        var dissolved = Compositions.of(lost).filter(substance -> com.trtr.chem.Solubility.isSoluble(substance));
+        if (!dissolved.isEmpty()) {
+            com.trtr.water.Waters.discharge(server, worldPosition, com.trtr.chem.Solution.of(1000, dissolved,
+                    com.trtr.fluid.Atmosphere.meanK(server, worldPosition)));
+        }
     }
 
     private int topmost(Predicate<ItemStack> filter) {

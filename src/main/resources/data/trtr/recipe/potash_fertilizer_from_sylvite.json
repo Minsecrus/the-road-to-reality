@@ -8,6 +8,11 @@
   ],
   "result": {
     "id": "trtr:potash_fertilizer",
-    "count": 2
+    "count": 6,
+    "components": {
+      "trtr:composition": {
+        "sylvite": 2.0
+      }
+    }
   }
 }

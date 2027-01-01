@@ -107,10 +107,9 @@ public final class EnvironmentModule {
         EnvironmentSubstances.init();
         MercuryTaint.init();
 
-        // 来源：到了露天的气体；蚀穿的容器漏出来的液体；化肥溢出
+        // 来源：到了露天的气体；蚀穿的容器漏出来的液体。地里冲下来的肥由 Soils 交给 Waters.discharge
         Atmosphere.registerOpenAirListener(Pollution::emit);
         VesselBlockEntity.registerLeakListener((level, pos, leaked) -> Pollution.spill(level, pos, leaked));
-        Soils.registerOverflowListener((level, farmland, n, p, k) -> Runoff.leave(level, farmland, n + p + k));
 
         // 淘砂搅起的泥、溜槽直接排进河里的尾矿；尾矿池收溜槽的尾矿，澄清水回用给相邻的湿法设备（docs/019 尾矿）
         com.trtr.dressing.Emissions.setWaterSink((level, pos, units) -> {

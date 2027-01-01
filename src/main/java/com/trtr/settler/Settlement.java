@@ -420,24 +420,37 @@ public final class Settlement {
     /** 一连算许多天，公共仓库的箱子只找一遍：关上以前 {@link #store} 给的都是这一个。 */
     OpenStore openStore(ServerLevel level) {
         open = store(level);
+        open.settleFood();
         return () -> open = null;
     }
 
     /** 公共仓库的余粮，按人·日。 */
     public double rationDays(ServerLevel level) {
-        return SettlerRules.rationDays(foodBuffer + store(level).stacks().mapToInt(stack -> Store.nutrition(stack) * stack.getCount()).sum());
+        long today = Settlements.day(level);
+        return SettlerRules.rationDays(foodBuffer + store(level).stacks().filter(stack -> edible(level, stack, today))
+                .mapToInt(stack -> Store.nutrition(stack) * stack.getCount()).sum());
     }
 
     /** 公共仓库里有几种食物。 */
     int foodKinds(ServerLevel level) {
-        return (int) store(level).stacks().filter(stack -> Store.nutrition(stack) > 0).map(ItemStack::getItem).distinct().count();
+        long today = Settlements.day(level);
+        return (int) store(level).stacks().filter(stack -> edible(level, stack, today)).map(ItemStack::getItem).distinct().count();
     }
 
-    /** 吃掉一份口粮：一件一件取食物，凑够 {@link SettlerRules#RATION_NUTRITION} 点，多出的留给下一份。 */
-    boolean eatRation(ServerLevel level) {
+    /** 到 day 那天还吃得的食物。坏了的没人吃，也不算余粮。 */
+    private static boolean edible(ServerLevel level, ItemStack stack, long day) {
+        return Store.nutrition(stack) > 0 && !(com.trtr.life.Perishables.enabled(level) && com.trtr.life.Perishables.spoiledOn(stack, day));
+    }
+
+    /**
+     * 吃掉 day 那天的一份口粮：一件一件取食物，凑够 {@link SettlerRules#RATION_NUTRITION} 点，多出的留给下一份。
+     * 先吃快坏的，坏了的不吃。
+     */
+    boolean eatRation(ServerLevel level, long day) {
         setDirty();
         while (foodBuffer < SettlerRules.RATION_NUTRITION) {
-            List<ItemStack> food = store(level).take(stack -> Store.nutrition(stack) > 0, 1);
+            List<ItemStack> food = store(level).takeFirst(stack -> edible(level, stack, day),
+                    Comparator.comparingLong(stack -> com.trtr.life.Perishables.daysLeft(stack, day)));
             if (food.isEmpty()) return false;
             foodBuffer += Store.nutrition(food.getFirst());
         }
