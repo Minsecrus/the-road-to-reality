@@ -727,7 +727,7 @@ public class SettlerWalkGameTests {
         SettlerEntity[] all = {glassmaker, machinist, farmer, smith, hire(helper, owner, settlement, Professions.ORE_DRESSER, table),
                 hire(helper, owner, settlement, Professions.ORE_DRESSER, sluice)};
         boolean[] refilled = {false, false};
-        var turning = new com.trtr.network.PowerSettlement.Result(1000, 400, 400, 0, 1);
+        var turning = com.trtr.network.PowerSettlement.Result.turning(1);
         helper.onEachTick(() -> {
             for (int second = 0; second < 10; second++) oven.stepSecond();
             if (level.getGameTime() % 20 == 0) {

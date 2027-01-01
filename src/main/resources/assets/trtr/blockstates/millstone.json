@@ -5,7 +5,7 @@
       "y": 180
     },
     "facing=north,running=true": {
-      "model": "trtr:block/millstone_running",
+      "model": "trtr:block/millstone_frame",
       "y": 180
     },
     "facing=east,running=false": {
@@ -13,21 +13,21 @@
       "y": 270
     },
     "facing=east,running=true": {
-      "model": "trtr:block/millstone_running",
+      "model": "trtr:block/millstone_frame",
       "y": 270
     },
     "facing=south,running=false": {
       "model": "trtr:block/millstone"
     },
     "facing=south,running=true": {
-      "model": "trtr:block/millstone_running"
+      "model": "trtr:block/millstone_frame"
     },
     "facing=west,running=false": {
       "model": "trtr:block/millstone",
       "y": 90
     },
     "facing=west,running=true": {
-      "model": "trtr:block/millstone_running",
+      "model": "trtr:block/millstone_frame",
       "y": 90
     }
   }

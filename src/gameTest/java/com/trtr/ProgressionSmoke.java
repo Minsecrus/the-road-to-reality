@@ -837,7 +837,7 @@ final class ProgressionSmoke {
 
     // ---- stage 5: coal to coke, with the tar that will bind the anode
 
-    private static final PowerSettlement.Result FULL_POWER = new PowerSettlement.Result(10_000, 3_000, 3_000, 0, 1);
+    private static final PowerSettlement.Result FULL_POWER = PowerSettlement.Result.turning(1);
 
     private void coke() {
         BlockPos core = new BlockPos(3, 2, 3);
@@ -971,7 +971,7 @@ final class ProgressionSmoke {
     // ---- stage 7: the converter's bars on the machine tools, with the forge's steel chisel as the cutter
 
     private void run(MachineToolBlockEntity tool) {
-        PowerSettlement.Result power = new PowerSettlement.Result(1000, 800, 800, 0, 1);
+        PowerSettlement.Result power = PowerSettlement.Result.turning(1);
         for (int second = 0; second < (int) MachineTools.SECONDS; second++) tool.settled(power);
     }
 
@@ -1029,20 +1029,21 @@ final class ProgressionSmoke {
         check(dynamoItem.is(ElectricModule.DYNAMO.asItem()), "The ground bearing, copper wire and a copper ingot make the dynamo");
         wires.shrink(3);
 
-        // An overshot wheel four high under eight springs, a shaft, the dynamo; three of the same wires to the cell.
+        // An overshot wheel four high under eight springs, a five-to-one pair of gears, the dynamo; three of the same wires to the cell.
         BlockPos base = new BlockPos(1, 1, 1);
-        BlockPos dynamoPos = new BlockPos(1, 1, 3);
+        BlockPos dynamoPos = new BlockPos(2, 1, 2);
         for (int i = 0; i < 4; i++) place(base.above(i), PowerModule.OVERSHOT_WHEEL.get().defaultBlockState().setValue(WheelBlock.AXIS, Direction.Axis.Z));
         List<BlockPos> water = new ArrayList<>();
         for (int i = 0; i < 8; i++) {
             water.add(base.above(4).east(i));
             helper.setBlock(water.getLast(), Blocks.WATER);
         }
-        place(new BlockPos(1, 1, 2), PowerModule.WOODEN_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
+        place(new BlockPos(1, 1, 2), PowerModule.GEARBOX.get().defaultBlockState().setValue(com.trtr.power.GearboxBlock.AXIS, Direction.Axis.Z)
+                .setValue(com.trtr.power.GearboxBlock.RATIO, 5));
         DynamoBlockEntity dynamo = place(dynamoPos, ElectricModule.DYNAMO.get().defaultBlockState());
         dynamo.setWinding(dynamoItem.get(ElectricModule.WINDING.get()));
         check(dynamo.efficiency() > 0.3 && dynamo.efficiency() < 0.4, "Wound with crucible copper it wastes two thirds: " + dynamo.efficiency());
-        for (BlockPos pos : List.of(new BlockPos(1, 2, 3), new BlockPos(2, 2, 3), new BlockPos(3, 2, 3))) {
+        for (BlockPos pos : List.of(new BlockPos(2, 2, 2), new BlockPos(2, 2, 3), new BlockPos(3, 2, 3))) {
             ConductorBlockEntity wire = place(pos, ElectricModule.OVERHEAD_WIRE.get().defaultBlockState());
             wire.setComposition(Composition.of(Compositions.of(wires)));
         }
@@ -1069,11 +1070,11 @@ final class ProgressionSmoke {
         Civilization.set(server, CivLedger.SERVER, 0);
         ElectricSettlement.Result result = null;
         PowerSettlement.Result spin = null;
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 40; i++) {
             spin = MechanicalNetwork.settle(level, helper.absolutePos(dynamoPos));
             result = ElectricNetwork.settle(level, helper.absolutePos(cellPos));
         }
-        check(spin != null && near(spin.supply(), 1600, 1e-6) && dynamo.shaftWatts() > 1000, "The wheel turns the dynamo: " + dynamo.shaftWatts() + " W");
+        check(spin != null && spin.line().sourceWatts() > 1200 && dynamo.shaftWatts() > 1000, "The wheel turns the dynamo: " + dynamo.shaftWatts() + " W");
         check(result != null && result.generation() > 400 && cell.cellAmperes() > 0 && cell.deposit().amountOf(TRTRSubstances.COPPER) > 0,
                 "The dynamo's current plates copper in the cell: " + cell.cellAmperes() + " A, " + cell.deposit());
         check(Civilization.level(server) == Milestone.ELECTROLYSIS.level(), "A dynamo-fed cell making product reaches the electrolysis milestone");
@@ -1187,7 +1188,7 @@ final class ProgressionSmoke {
         }
         check(near(rotary.charge().amountOf(SynthesisSubstances.GIBBSITE), precipitated, 0.01), "All of it is in the kiln");
         // Fallback (block entity method): the kiln's shaft power is fed as its settlement.
-        PowerSettlement.Result turning = new PowerSettlement.Result(1000, 1000, 1000, 0, 1.0);
+        PowerSettlement.Result turning = PowerSettlement.Result.turning(1);
         for (int i = 0; i < 600 && rotary.charge().contains(SynthesisSubstances.GIBBSITE); i++) {
             if (rotary.fuelKJ() < Bayer.KILN_FUEL_KW) check(use(rotaryPos, charcoal(), Direction.UP).isEmpty(), "The rotary kiln burns the heap's charcoal");
             rotary.settled(turning);

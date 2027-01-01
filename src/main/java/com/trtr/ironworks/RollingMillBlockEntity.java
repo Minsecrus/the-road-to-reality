@@ -84,9 +84,10 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
                 && (output.isEmpty() || output.is(itemOf(product, input)) && output.getCount() + product.count() <= output.getMaxStackSize());
     }
 
+    /** 一道轧下去的金属越多越费劲：轧梁要轧板的两三倍。 */
     @Override
     public double demandWatts() {
-        return canWork() ? Rolling.WATTS : 0;
+        return canWork() ? Rolling.WATTS * product.bars() : 0;
     }
 
     @Override

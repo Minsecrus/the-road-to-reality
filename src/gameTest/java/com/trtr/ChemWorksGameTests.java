@@ -131,7 +131,7 @@ public class ChemWorksGameTests {
         helper.assertTrue(kiln.temperature() < 1700 && kiln.getStackInSlot(CementKilnBlockEntity.OUTPUT).isEmpty(),
                 "Nothing comes out before the kiln is hot enough, " + kiln.temperature() + " K");
         settle(helper, 80);
-        helper.assertTrue(kiln.ratio() == 1.0 && kiln.temperature() > 1700, "Charcoal and a full-speed drum pass 1700 K, got " + kiln.temperature());
+        helper.assertTrue(kiln.ratio() >= 1 && kiln.temperature() > 1700, "Charcoal and a full-speed drum pass 1700 K, got " + kiln.temperature());
         ItemStack clinker = kiln.getStackInSlot(CementKilnBlockEntity.OUTPUT).copy();
         helper.assertTrue(clinker.getCount() == 4 && kiln.getStackInSlot(CementKilnBlockEntity.MEAL).isEmpty(),
                 "Four meal make four clinker, got " + clinker);

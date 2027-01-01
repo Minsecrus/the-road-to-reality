@@ -311,6 +311,7 @@ BY_HAND = {
     'burette': '{glass_tube}、{glass_flask}和{soda_ash}在合成格里拼装', 'spectroscope': '望远镜、{glass_lens}和{brass_ingot}在合成格里拼装',
     'microscope': '{magnifier}、{glass_lens}和{brass_ingot}在合成格里拼装',
     'mercury_thermometer': '合成格里用零件拼装，零件越精，读数越准', 'pyrometer': '合成格里用零件拼装，零件越精，读数越准',
+    'dynamometer': '{wooden_gear}、钟和一锭铁在合成格里拼装，换成黄铜更准',
     'assay_reagent': '硝酸和{glazed_jar}合成', 'assay_slip': '{assay_bench}上化验一份矿',
     'lead_ingot': '{lead_pan}或{crucible_furnace}炼方铅矿，浇锭', 'crude_lead': '{lead_pan}炼含银的方铅矿', 'solder': '铅和锡同炉熔化，浇锭',
     'liquation_cake': '含银粗铜和铅同炉熔化，浇锭', 'silver_button': '{crude_lead}放在{cupellation_hearth}的灰皿上吹，铅吹尽后留下', 'silver_ingot': '银扣进{crucible_furnace}浇锭',
@@ -480,7 +481,7 @@ FOOD = re.compile(r'(meat|stew|porridge|bun|bread|cheese|butter|flour|seeds|rice
                   r'superphosphate|ammonium|agricultural|thomas|river_mud|milk|cotton|saltwort|clay_pot|steamer|meat_rack|salt_lick|farm)')
 TOOL = re.compile(r'(_axe$|_pickaxe$|_shovel$|_hoe$|_knife$|_saw$|_file$|_sickle$|_hammer$|_spear|_tongs$|_chisel|_plough$|hammer$|chisel|needle|spindle$|sieve|pan$|drill$|'
                   r'punch|flail|thrower|scraper|digging_stick|hook|tongs|wedge|plug_and|plane$|bow|blowpipe|fire_drill|spyglass|magnifier|lodestone|cone|bar_kit|balance|'
-                  r'hydrometer$|burette|spectroscope|microscope|thermometer|pyrometer|barometer|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
+                  r'hydrometer$|burette|spectroscope|microscope|thermometer|pyrometer|barometer|dynamometer$|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
 ARMS = re.compile(r'(_sword$|_spear$|_crossbow$|_shield$|_helmet$|^quilted_|^bronze_(cuirass|greaves|boots)$|^mail_|^plate_(cuirass|leggings|boots|vest)$|^aramid_(leggings|boots)$|nylon_vest$)')
 MACHINE = re.compile(r'(furnace|kiln|hearth|oven|mill|engine|boiler|turbine|dynamo|motor|wheel|windmill|whim|crank|shaft|gearbox|belt|clutch|flywheel|camshaft|bellows|blower|'
                      r'crusher|jig$|table$|buddle|sluice|separator|flotation|cell$|bath$|pile$|battery|relay|contactor|switch|fuse|meter$|telegraph|wire$|busbar|converter|tower|'

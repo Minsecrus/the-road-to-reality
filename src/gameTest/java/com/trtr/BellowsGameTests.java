@@ -164,13 +164,13 @@ public class BellowsGameTests {
                     stoke.run();
                 })
                 .thenExecute(() -> helper.assertTrue(molten.getAsBoolean(), "Two cranks melt it, at " + furnace.temperature()))
-                // One crank alone turns at half speed and the blast comes and goes. A second bellows between its strokes fills the gaps.
+                // One crank alone has not the strength for the beam: it stands. A second bellows, pressed by hand, keeps the fire going.
                 .thenExecuteFor(40 * 20, () -> {
                     if (helper.getTick() % 10 == 0) click(helper, smith, CAMSHAFT.north(), Direction.UP, ItemStack.EMPTY);
                     listen.run();
                 })
                 .thenExecute(() -> {
-                    helper.assertTrue(gaps[0] > 200, "One crank leaves the fire without wind, for " + gaps[0] + " ticks of 800");
+                    helper.assertTrue(gaps[0] > 200, "One crank stands and leaves the fire without wind, for " + gaps[0] + " ticks of 800");
                     gaps[0] = 0;
                     mate.setYRot(0);
                     spend(helper, mate, FURNACE, Direction.EAST, TRTRItems.BELLOWS);
@@ -180,10 +180,10 @@ public class BellowsGameTests {
                 })
                 .thenExecuteFor(40 * 20, () -> {
                     if (helper.getTick() % 10 == 0) click(helper, smith, CAMSHAFT.north(), Direction.UP, ItemStack.EMPTY);
-                    if (helper.getTick() % 200 == 0) click(helper, mate, FURNACE.east(), Direction.UP, ItemStack.EMPTY);
+                    if (helper.getTick() % 80 == 0) click(helper, mate, FURNACE.east(), Direction.UP, ItemStack.EMPTY);
                     listen.run();
                 })
-                .thenExecute(() -> helper.assertTrue(gaps[0] < 200, "Two bellows blow nearly without a break: " + gaps[0] + " ticks of 800"))
+                .thenExecute(() -> helper.assertTrue(gaps[0] < 200, "Bellows pressed by hand blow nearly without a break: " + gaps[0] + " ticks of 800"))
                 .thenSucceed();
     }
 }

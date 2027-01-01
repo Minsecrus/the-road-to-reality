@@ -50,6 +50,7 @@ public final class KnowledgeModule {
             () -> new InstrumentItem(Instrument.LITMUS_PAPER, new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> MERCURY_THERMOMETER = instrument(Instrument.MERCURY_THERMOMETER);
     public static final DeferredItem<Item> PYROMETER = instrument(Instrument.PYROMETER);
+    public static final DeferredItem<Item> DYNAMOMETER = instrument(Instrument.DYNAMOMETER);
     public static final DeferredItem<Item> BURETTE = instrument(Instrument.BURETTE);
     public static final DeferredItem<Item> SPECTROSCOPE = instrument(Instrument.SPECTROSCOPE);
     public static final DeferredItem<Item> MICROSCOPE = instrument(Instrument.MICROSCOPE);

@@ -49,6 +49,7 @@ icon: trtr:notebook
 | <Item id="trtr:mercury_thermometer" /> | 对着炉窑、容器、冷藏柜、河水、冰、烧热的岩面右键；对着空处或普通方块右键 | 那件东西的温度；这里的气温。只在 240～630 K 有读数 |
 | <Item id="trtr:pyrometer" /> | 对着炉子右键；带在身上，炉况里也有读数 | 炉温，5 K 一格，到 2000 K |
 | <Item id="trtr:ammeter" />、<Item id="trtr:voltmeter" /> | 带在身上，再空手右键电机、导线、电解槽 | 那里的电流、电压；两只都带着还有功率 |
+| <Item id="trtr:dynamometer" /> | 对着轴、齿轮箱、机器右键；带在身上，空手右键轴时后面也有数 | 转速、扭矩，乘出来的功率 |
 | <Item id="trtr:barometer" /> | 右键 | 汞柱降了要下雨，升了要放晴 |
 | <Item id="trtr:magnifier" /> | 另一只手拿矿物，右键 | 细看它的组成 |
 

@@ -1,10 +1,148 @@
 {
   "variants": {
-    "running=false": {
+    "axis=y,ratio=1,running=false": {
       "model": "trtr:block/gearbox"
     },
-    "running=true": {
-      "model": "trtr:block/gearbox_running"
+    "axis=y,ratio=1,running=true": {
+      "model": "trtr:block/gearbox_frame"
+    },
+    "axis=x,ratio=1,running=false": {
+      "model": "trtr:block/gearbox",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,ratio=1,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,ratio=1,running=false": {
+      "model": "trtr:block/gearbox",
+      "x": 90
+    },
+    "axis=z,ratio=1,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90
+    },
+    "axis=y,ratio=2,running=false": {
+      "model": "trtr:block/gearbox_2"
+    },
+    "axis=y,ratio=2,running=true": {
+      "model": "trtr:block/gearbox_frame"
+    },
+    "axis=x,ratio=2,running=false": {
+      "model": "trtr:block/gearbox_2",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,ratio=2,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,ratio=2,running=false": {
+      "model": "trtr:block/gearbox_2",
+      "x": 90
+    },
+    "axis=z,ratio=2,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90
+    },
+    "axis=y,ratio=3,running=false": {
+      "model": "trtr:block/gearbox_3"
+    },
+    "axis=y,ratio=3,running=true": {
+      "model": "trtr:block/gearbox_frame"
+    },
+    "axis=x,ratio=3,running=false": {
+      "model": "trtr:block/gearbox_3",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,ratio=3,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,ratio=3,running=false": {
+      "model": "trtr:block/gearbox_3",
+      "x": 90
+    },
+    "axis=z,ratio=3,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90
+    },
+    "axis=y,ratio=4,running=false": {
+      "model": "trtr:block/gearbox_4"
+    },
+    "axis=y,ratio=4,running=true": {
+      "model": "trtr:block/gearbox_frame"
+    },
+    "axis=x,ratio=4,running=false": {
+      "model": "trtr:block/gearbox_4",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,ratio=4,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,ratio=4,running=false": {
+      "model": "trtr:block/gearbox_4",
+      "x": 90
+    },
+    "axis=z,ratio=4,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90
+    },
+    "axis=y,ratio=5,running=false": {
+      "model": "trtr:block/gearbox_5"
+    },
+    "axis=y,ratio=5,running=true": {
+      "model": "trtr:block/gearbox_frame"
+    },
+    "axis=x,ratio=5,running=false": {
+      "model": "trtr:block/gearbox_5",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,ratio=5,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,ratio=5,running=false": {
+      "model": "trtr:block/gearbox_5",
+      "x": 90
+    },
+    "axis=z,ratio=5,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90
+    },
+    "axis=y,ratio=6,running=false": {
+      "model": "trtr:block/gearbox_6"
+    },
+    "axis=y,ratio=6,running=true": {
+      "model": "trtr:block/gearbox_frame"
+    },
+    "axis=x,ratio=6,running=false": {
+      "model": "trtr:block/gearbox_6",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,ratio=6,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,ratio=6,running=false": {
+      "model": "trtr:block/gearbox_6",
+      "x": 90
+    },
+    "axis=z,ratio=6,running=true": {
+      "model": "trtr:block/gearbox_frame",
+      "x": 90
     }
   }
 }

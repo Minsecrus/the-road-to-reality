@@ -39,7 +39,7 @@ ICI 做高压聚乙烯用的本来就是合成氨工业的压缩机和厚壁釜�
 - 绝缘电缆：`ConductorBlockEntity` 开了一个带类型的构造器给派生类；电缆电阻、载流全同裸线，只把 `shock` 清空。烧穿时 PVC 皮按 `pvc_decomposition` 放氯化氢——`GasRules.Hazard` 添了 HCl 和氯乙烯两行。
 - 橡胶手套：`ProtectionRules` 添 `Hazard.SHOCK` 与 `Gear.RUBBER_GLOVES`，裸线在 1000 V（Class 0 绝缘手套的使用电压）以下查它。
 - 轮胎：`Tyres.register`。实心胎 8 m/s（一战实心胎限速 25 km/h），充气帘布胎 25 m/s（1930 年代干线车速）；寿命为玩法选的数，炭黑把胎命翻几倍这个比例是真的。生胎在热压模里定型硫化（压模开了 `registerMoulding` 扩展点），和真实的硫化模一致。
-- 传动带：皮带轮认物品标签 `trtr:drive_belts`，摘下来还是挂上去的那条。不给橡胶带编效率优势——平带的传动效率皮与胶相差无几，橡胶带赢在价钱和不怕潮，这体现在配方（帆布加胶）而不是数值上。
+- 传动带：皮带轮认物品标签 `trtr:drive_belts`，摘下来还是挂上去的那条。不给橡胶带编效率优势——平带的传动效率皮与胶相差无几。差别在拉力：帆布、尼龙芯的层越结实，同样宽的带拉得动越多，才打滑得越晚。
 - 罐、管、衬里：`MaterialCompatibility` 添 POLYETHYLENE、PVC、PTFE 三行（耐蚀手册通值：PE 怕氧化性酸、PVC 是氯碱厂的管子、PTFE 什么都不怕），上限温度是软化点。`VesselKind` 添塑料桶、聚乙烯储罐、衬氟钢罐三件；PVC 管承压按 PN4 折 4 格水头。
 - 大棚膜：透光方块进 `sereneseasons:greenhouse_glass` 标签，装了季节模组它就是真大棚；不装时只是便宜的透光顶。
 - 炭黑槽：槽法收率真实不到 5%，游戏取 20%（注明），烧掉的气按锅炉的记法出烟并记入污染。

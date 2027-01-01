@@ -149,9 +149,11 @@ public final class BronzeModule {
 | 新的电路元件 | 物品带 `circuit.Part` 组件，电工台、机器、图纸都认；屏极散热按 `Parts.ratedWatts` |
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
 | 锅炉能烧的新气体（油田气、烯烃、油雾） | `IronworksFuels.registerGasFuel(物质, J/mol)`：碳硫按化学式变 CO₂、SO₂ |
-| 给传动件注润滑油（损耗减半一段时间） | `MechanicalBlockEntity.oil(到哪一刻)` / `oiled()`（石油模块的油壶在用） |
+| 接轴的机器、动力源；额定转速、阻力矩、惯量 | 继承 `power.MechanicalBlockEntity`，怎么写见 [026](026-network-api.md#机械结算)；常数在 `process.Shafting` |
+| 新皮带拉得动多少 | `PulleyBlockEntity.registerBelt(物品 id, N)`，物品另加标签 `trtr:drive_belts` |
+| 给传动件注润滑油（摩擦减半一段时间） | `MechanicalBlockEntity.oil(到哪一刻)` / `oiled()`（石油模块的油壶在用） |
 | 甑上算精馏柱节的方块 | `VesselBlockEntity.registerColumn(谓词)`；分离度见 `process.Fractionation`，连续塔另见 `process.FractionatingTower` |
-| 新轮胎；转速会漂的动力源（带着的交流发电机频率跟着它） | `engine.Tyres.register(物品, Tyre)`；方块实体实现 `power.Paced` |
+| 新轮胎 | `engine.Tyres.register(物品, Tyre)` |
 | 能当机油的物品；液体油按沸点和热值自动认作汽油、柴油、机油 | 物品标签 `trtr:engine_lubricants`；`process.EngineRules.isFuel / isLubricant / unsuited` |
 | 头顶排气、侧面进气的设备放废气 | `Atmosphere.releaseUp(level, pos, 气体)` |
 | 另一种机车 | 继承 `haulage.Locomotive` |
@@ -183,7 +185,7 @@ public final class BronzeModule {
 - **外观取自设备的实际状态。** 方块实现 `block.Looks.Source`，方块实体在 `setChanged()` 里调用 `Looks.refresh(this)`。液位、冷热、部件装卸和启停等能分档辨认的状态，只在换档时更新方块并通知客户端。精确读数留给仪器。
 - **不用原版的 `lit` 表示“在运转”**：下面的方块带 `lit` 会被上面的设备当成火。
 - **看得出的差别先分档进方块状态，几样东西任意混着的才用方块实体渲染器。** 每样分几档，与朝向、火色一乘就是几千种状态。坩埚里的矿、渣、炭、金属比例连续，金属又各有颜色，陶窑四格各装各的，这两处由服务端算出粗略的图样，变了才发一次。
-- **按玩家要判断的事选画法。** 只需区分启停时，沿用运动模糊或行程残影贴图。要看轴的转向、皮带打滑或风箱行程时，让相应部件随工况运动。客户端按需补间，避免每刻同步整台设备的数据。
+- **按玩家要判断的事选画法。** 只需区分启停时，沿用运动模糊或行程残影贴图。要看轴的快慢、皮带打滑或风箱行程时，让相应部件随工况运动（转动件用 `turning_states` 和 `power.client.ShaftClient`）。客户端按需补间，避免每刻同步整台设备的数据。
 - **持续状态在特效结束后仍要看得见。** 例如火星散尽后还能从柴堆断面辨认炭化程度。见[物体如何表现状态](022-knowledge-and-instruments.md#物体如何表现状态)和[状态反馈的手动验收](032-client-verification.md#状态反馈的手动验收)。
 - **成分决定颜色**的物品，一张灰度的物体加一层不染色的描边，颜色取主要物质。金属块和散料再由成分决定是锭、块、罐还是晶体（`process.ProductForm`）。
 - 旧存档里没有的属性按默认值读入，下一次 `setChanged` 补上，所以新增属性的默认值要取“空、无、停”。

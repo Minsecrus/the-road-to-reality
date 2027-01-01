@@ -9,7 +9,7 @@
 | `NetworkGraph<K, N, E>` | 否 | 图：节点按键存放，连接带类型，增量维护连通分量 |
 | `NetworkGraph.Component<K>` | 否 | 一个连通分量 = 一个网络；带编号和随拓扑作废的缓存 |
 | `NetworkPaths<K>` | 否 | 从一组源出发的最小代价路径（Dijkstra） |
-| `PowerNode`、`PowerLink`、`EnergyBuffer`、`PowerSettlement` | 否 | 机械网络的节点接口与每秒结算 |
+| `PowerNode`、`PowerLink`、`TorqueCurve`、`PowerSettlement` | 否 | 机械网络的节点接口与每秒结算 |
 | `ElectricNode`、`SeriesCellGroup`、`ElectricSettlement` | 否 | 电网的节点接口与每秒结算 |
 | `NetworkType<N, E>` | 是 | 一种网络在游戏里的接线：每个世界一张图，每秒结算 |
 | `NetworkNodeBlockEntity<N, E>` | 是 | 节点方块实体基类：加载时加入，移除或卸载时退出 |
@@ -64,21 +64,33 @@ protected Map<BlockPos, E> networkLinks();      // 此刻连着哪些位置
 
 ## 机械结算
 
-`PowerSettlement.settle(graph, component)`，节点实现 `PowerNode`，连接实现 `PowerLink`。
+`PowerSettlement.settle(graph, component, faces)`，节点实现 `PowerNode`，连接实现 `PowerLink`。`belt()` 为假的连接把两头咬死，一组咬死的节点是一根轴（`ShaftLayout`）；皮带连着两根轴。`faces` 给出节点朝某个邻居的那一面比自己的轴快几倍，游戏里是 `MechanicalBlockEntity.faceRatio(side)`。
 
 ```
-供给 = Σ supplyWatts()（+ 飞轮放出的）
-需求 = Σ demandWatts() ÷ 该负载到最近动力源的传动效率
-供给 ≥ 需求：ratio = 1，富余的存进 EnergyBuffer
-否则：ratio = 供给 ÷ 需求；太低就停转，ratio = 0
-没有负载：源空转，ratio = 1（供给为零则为 0）
+每根轴：惯量 × 转速的变化 = Σ drive − Σ resistance ÷ 齿轮效率 − Σ drag ± 皮带拉力     （力按秒末的转速取）
+皮带：  拉力 = 最大拉力 × 带速差 ÷ 弹性滑动，封顶在最大拉力，过了就是打滑
+每秒：  动力源做的功 = 机器吃的功 + 热 + 轴上动能的增减
 ```
 
-传动效率 = 路径上每个节点和每条连接的 `(1 − loss())` 连乘，取效率最高的路径。损耗常数是 `PowerSettlement.*_LOSS`。路径只在拓扑或"正在出力的源的集合"改变时重算。
+转速是节点自己的状态：`speed()` 读，`spin()` 写，存档。轴断开时各自带着转速走，接上时按动量合成一份，所以拼拼拆拆不会多出能量。转动惯量不许随工况变。
 
-`supplyWatts()`、`demandWatts()` 每次结算各调用一次，可以在里面读世界（水轮查水、风车查天气）。没有活干时需求报 0：空转不占功率，别的机器才分得到。结算后每个节点的 `settled(Result)` 被调用一次，`Result` 含 `supply`、`ratedDemand`、`grossDemand`、`bufferWatts`、`ratio`。端点在 `settled` 里按 `ratio` 干一秒的活；按周期出活的机器用 `MechanicalPower.advance(进度, ratio, 周期秒)`。
+**写一台机器**：继承 `MechanicalBlockEntity`，给出
+- `demandWatts()`：手上这点活按额定转速干要多少功率，没活干报 0。活重了就多报：切得快、轧得厚、提得重。
+- `ratedSpeed()`：缺省是天轴 `Shafting.LINE`；水轮、人畜直接带的慢机器覆写成 `Shafting.MILL`。
+- `work(ratio)`：干一秒的活，`ratio` 是转速比额定转速，可以大于 1，封顶 `Shafting.USEFUL_OVERSPEED`。按周期出活的用 `MechanicalPower.advance(进度, ratio, 周期秒)`。
+- 阻力随转速变的（风扇、发电机）再覆写 `resistance()`，曲线见 `TorqueCurve`。
 
-飞轮等储能件实现 `EnergyBuffer` 并从 `PowerNode.buffer()` 返回。一步是一秒，焦耳与瓦一比一折算。飞轮不会为一个反正要停转的网络放能。
+**写一个动力源**：覆写 `drive()` 返回这一秒的扭矩曲线，没力可出返回 null；越快必须越小。在 `work` 里按 `lastResult().watts()` 扣燃料、水、汽，用掉的就是真正做的功。转子重的覆写 `inertia()`。
+
+`drive()`、`resistance()` 每次结算各问一次，可以在里面读世界。齿轮效率（`loss()`）取从最近动力源走来损失最小的那条路，只在拓扑或出力的源换了时重算。
+
+`Result` 是一个节点的结果：自己的 `speed`、`ratio`、`torque`、`watts()`，和它那根轴的账 `line`（动力源做的功、最多给得出多少、机器吃的、变成热的、皮带送来的、存着的动能、顶得出和要多大扭矩才起步、齿轮别死没有）。`stalled()` 是有力在顶却转不动。
+
+皮带两头的 `beltRadius()`、`beltPull()` 定传动比和拉力，`beltRan(丢速, 热, 打滑)` 每秒告诉它跑得怎样。新皮带用 `PulleyBlockEntity.registerBelt(物品 id, 拉力)` 登记。
+
+每个机械部件都实现 `measure.Turning`：轴速、扭矩、功率；齿轮箱各面转得不一样快，按面报。状态行走 `knowledge.Senses.turning / straining`，先说看得见的快慢，带着测功仪才有数。水轮机另有 `gate()`，导叶开了几成，就是水头、流量给得出的用掉了几成。
+
+**画面**：`turnsInView()` 为真的部件，转速变了才由 `ShaftMotion` 发给客户端，`power.client.ShaftClient` 按转速画；方块状态 `running=true` 的模型只留不动的架子（生成脚本的 `turning_states`）。
 
 ## 电气结算
 
@@ -108,13 +120,13 @@ P供 − 线损 ≥ P需：ratio = 1，富余的给蓄电池充电，充电有�
 
 `SeriesCellGroup(单槽电压, 槽数, 额定电流)`：`idealCount(单槽电压)` 是正好吃满母线的槽数；槽组电压不超过母线才通电（`runs()`）；通电时从母线取 母线电压 × 额定电流，其中 `usefulFraction()` 用在电解上，其余 `wastedWatts()` 耗在电阻上；电网吃紧时每槽电流 `cellAmperes(ratio)`，产量与它成正比。
 
-发电机同时是机械网络的负载（`PowerNode.demandWatts()`）和电网的 `Generator`：只取电网用得上的轴功率，否则一只水轮会被空转的发电机拖停。同一根轴上有几台发电机时，轴上别的负载剩下的由它们分，谁也不把全部余量当成自己的。
+发电机同时是轴上的负载和电网的 `Generator`：只取电网用得上的轴功率，慢到临界转速就不发电，所以不会把轴拖停。它拿得出多少（`capacityWatts()`）看轴上的动力源此刻还余多少，同一根轴上有几台发电机时由它们分，谁也不把全部余量当成自己的。电动机按自己的转速向电网要电，下一秒用得到的电换成扭矩。
 
 `ElectricEndpoint.connects(side)` 说哪一面接线。两台交流发电机进了同一张网，由 `electric.Synchronism` 管同步：节点实现 `Synchronism.Machine`，差着拍子合到一起的被甩出去。变压器线圈把两张网的功率和无功互相转达，晚一秒。
 
 ## 性能
 
-- 结算 O(节点数)：遍历一次取供需，再遍历一次写回。传动件的默认方法直接返回 0。
-- 路径（Dijkstra）结果缓存在分量上，只在拓扑或源集合变化时重算。
+- 结算 O(节点数)：遍历一次问力和阻力，再遍历一次写回。机械网络另要解出各轴的转速，只有皮带多时才看得见：几百条皮带连成一张网也就几十毫秒。
+- 分轴和路径（Dijkstra）的结果缓存在分量上，只在拓扑或源集合变化时重算。
 - 增删节点的代价限于受影响的分量，最坏 O(分量大小)。
 - 图只在服务端线程访问，不加锁。

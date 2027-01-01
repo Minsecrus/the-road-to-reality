@@ -57,6 +57,12 @@ public class VacuumPumpBlockEntity extends MechanicalBlockEntity implements Item
         super(ElectricModule.VACUUM_PUMP_ENTITY.get(), pos, state);
     }
 
+    /** 一圈圈提汞柱，手摇的。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         return waiting > 0 && done < CAPACITY ? WATTS : 0;

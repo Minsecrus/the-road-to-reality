@@ -8,7 +8,9 @@ import com.trtr.network.ElectricSettlement;
 import com.trtr.network.ElectricSupply;
 import com.trtr.network.NetworkType;
 import com.trtr.network.PowerSettlement;
+import com.trtr.network.TorqueCurve;
 import com.trtr.process.ElectricSources;
+import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -21,14 +23,14 @@ import net.minecraft.world.level.block.state.BlockState;
  * 直流发电机（docs/014 M4c 电源）：机械网络上的负载，电网上的电源，电功率 = 轴功率 × 效率
  * （电解铜绕组 85%，见 {@link com.trtr.process.MachineLosses}）。
  *
- * 它只取电网用得上的那么多轴功率（需求 + 线损 + 蓄电池充电），并且不超过轴上此刻给得出的，
- * 所以一只水轮带不动满负荷的电解车间时不会把整条轴拖停，只是电网按比例降电流。
+ * 它只取电网用得上的那么多轴功率（需求 + 线损 + 蓄电池充电）。磁场靠自己发的电撑着，转得慢了就撑不住：
+ * 一只水轮带不动满负荷的电解车间时，轴慢下来两三成，磁场弱了，发电机自己就卸掉一部分负荷，不会把轴拖停。
  *
  * 没人用的电从来没有发出来过：线上用得少，转子就少受力，轴上少取功。一秒里收下没送完的留在转子里（{@link Unspent}），下一秒先用。
  */
 public class DynamoBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint, com.trtr.measure.Wired {
-    /** 轴上的余量留一点，免得刚好压在供需相等的线上。 */
-    private static final double MARGIN = 0.97;
+    /** 转到额定转速的这个比例以下，自己撑不起磁场，不发电（自励发电机的临界转速，大多在额定的六到八成）。 */
+    public static final double BUILDS_UP = 0.7;
     /** 空载也转着、有电压：转子里留着这一点，J。 */
     private static final double IDLE_JOULES = 100;
 
@@ -83,8 +85,6 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     private double shaftWatts;
     private double sending, sent;
     private double wanted;
-    private double availableShaft = Double.POSITIVE_INFINITY;
-    private double asked;
 
     public DynamoBlockEntity(BlockPos pos, BlockState state) {
         this(ElectricModule.DYNAMO_ENTITY.get(), pos, state);
@@ -121,8 +121,23 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
     @Override
     public double demandWatts() {
-        asked = uncoupled() ? 0 : Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, Math.min(rotor.lacking(wanted, IDLE_JOULES) / efficiency(), availableShaft)));
-        return asked;
+        return uncoupled() ? 0 : Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, rotor.lacking(wanted, IDLE_JOULES) / efficiency()));
+    }
+
+    /** 额定转速以上，调压器压着磁场，要多少发多少；以下磁场越来越弱，到临界转速全没了。 */
+    @Override
+    public TorqueCurve resistance() {
+        double torque = demandWatts() / ratedSpeed(), rated = ratedSpeed();
+        return torque <= 0 ? null : speed -> {
+            double s = speed / rated;
+            return torque * (s >= 1 ? 1 / s : Math.max(0, (s - BUILDS_UP) / (1 - BUILDS_UP)));
+        };
+    }
+
+    /** 满载的转子转起来很重；这一块从几百瓦用到一百多千瓦，取十分之一秒的额定功。 */
+    @Override
+    public double inertia() {
+        return Shafting.rotor(ElectricSources.DYNAMO_SHAFT_WATTS, ratedSpeed(), 0.1);
     }
 
     /** 被甩出来、还没重新并上的时候不从轴上取力。 */
@@ -132,29 +147,22 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
     @Override
     protected void work(double ratio) {
-        shaftWatts = asked * ratio;
+        shaftWatts = lastResult().watts();
         rotor.take(shaftWatts * efficiency());
-        if (ratio <= 0) rotor.stop(); // the shaft stands still, and the rotor with it
-        PowerSettlement.Result result = lastResult();
-        // Several dynamos on one shaft share what the other loads leave: none of them may count the whole of it as its own.
-        double theirs = 0;
-        int machines = 0;
-        for (DynamoBlockEntity machine : onThisShaft()) {
-            theirs += machine.asked;
-            machines++;
-        }
-        double left = Math.max(0, result.supply() - Math.max(0, result.grossDemand() - theirs)) * MARGIN;
-        availableShaft = left >= theirs ? asked + (left - theirs) / Math.max(1, machines) : asked * left / theirs;
+        if (ratio < BUILDS_UP) rotor.stop(); // too slow to hold its field: what was still in it is heat
     }
 
+    /** 同一根轴上的发电机。 */
     private List<DynamoBlockEntity> onThisShaft() {
         var component = networkComponent();
         if (component == null) return List.of(this);
+        PowerSettlement.Line shaft = lastResult().line();
         List<BlockPos> places = component.cached("trtr:dynamos", () -> component.nodes().stream()
                 .filter(pos -> level.isLoaded(pos) && level.getBlockEntity(pos) instanceof DynamoBlockEntity).toList());
         List<DynamoBlockEntity> machines = new ArrayList<>();
         for (BlockPos pos : places) {
-            if (NetworkType.awake(level, pos) && level.getBlockEntity(pos) instanceof DynamoBlockEntity machine) machines.add(machine);
+            if (NetworkType.awake(level, pos) && level.getBlockEntity(pos) instanceof DynamoBlockEntity machine
+                    && machine.lastResult().line() == shaft) machines.add(machine);
         }
         return machines.isEmpty() ? List.of(this) : machines;
     }
@@ -197,27 +205,38 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     @Override
     public void useEmpty(Player player) {
         port.refresh();
-        player.displayClientMessage(Component.empty().append(labour()).append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)), true);
+        player.displayClientMessage(Component.empty().append(labour()).append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
     }
 
     /** 机器出多大力听得出来：空转嗡嗡响，带重了声音发沉。带着两只电表的人还知道送出多少。 */
     protected Component labour() {
         double most = Math.max(capacityWatts(), sent);
-        String key = ratio() <= 0 ? "still" : sent < 1 ? "idle" : sent < 0.5 * most ? "easy" : sent < 0.95 * most ? "working" : "straining";
+        String key = ratio() <= 0 ? "still" : ratio() < BUILDS_UP ? "dead" : sent < 1 ? "idle" : sent < 0.5 * most ? "easy" : sent < 0.95 * most ? "working" : "straining";
         var text = Component.translatable("sense.trtr.machine." + key);
         Component current = com.trtr.knowledge.Senses.current(this, measuredAmperes(), measuredVolts());
         return current.getString().isEmpty() ? text : text.append(" · ").append(current);
     }
 
+    /** 开口要的话拿得出多少，W：轴上的动力源最多给得出的，减去别的机器和摩擦吃掉的；几台发电机在一根轴上就几台分，谁也不把全部当成自己的。 */
     private double capacityWatts() {
-        return Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, availableShaft) * efficiency();
+        if (ratio() < BUILDS_UP || uncoupled()) return 0;
+        PowerSettlement.Line shaft = lastResult().line();
+        double theirs = 0;
+        int machines = 0;
+        for (DynamoBlockEntity machine : onThisShaft()) {
+            theirs += machine.shaftWatts;
+            machines++;
+        }
+        double left = Math.max(0, shaft.potentialWatts() - shaft.lossWatts() - Math.max(0, shaft.loadWatts() - theirs));
+        double mine = left >= theirs || theirs <= 0 ? shaftWatts + (left - theirs) / machines : shaftWatts * left / theirs;
+        return Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, mine) * efficiency();
     }
 
     // ---- 测点：出线的端子
 
     @Override
     public double measuredVolts() {
-        return ratio() <= 0 ? 0 : ElectricBlockEntity.volts(electric);
+        return ratio() < BUILDS_UP ? 0 : ElectricBlockEntity.volts(electric);
     }
 
     @Override

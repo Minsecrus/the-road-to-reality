@@ -74,7 +74,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class IronworksGameTests {
     private static final BlockPos CORE = new BlockPos(4, 1, 4);
-    private static final PowerSettlement.Result FULL = new PowerSettlement.Result(10_000, 3_000, 3_000, 0, 1);
+    private static final PowerSettlement.Result FULL = PowerSettlement.Result.turning(1);
 
     private static FakePlayer player(GameTestHelper helper) {
         FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "ironworks-test"));
@@ -582,7 +582,7 @@ public class IronworksGameTests {
         use(helper, player, ItemStack.EMPTY, millPos);
         helper.assertTrue(count(player, ForgeModule.WROUGHT_IRON_BAR.get()) == 6, "It comes back out");
         use(helper, player, hot, millPos);
-        helper.assertTrue(mill.input().getCount() == 6 && mill.demandWatts() == Rolling.WATTS, "Hot steel: the mill asks for 3 kW");
+        helper.assertTrue(mill.input().getCount() == 6 && mill.demandWatts() == 2 * Rolling.WATTS, "Hot steel: two bars to a rail take 6 kW");
 
         // the boiler: water, coal, fittings, fire
         use(helper, player, new ItemStack(Items.WATER_BUCKET), boilerPos);
@@ -605,12 +605,14 @@ public class IronworksGameTests {
         helper.assertTrue(engine.output() == 0 && engine.stopped().equals("no_flywheel"), "A Watt engine needs a flywheel: " + engine.stopped());
         place(helper, flywheelPos, PowerModule.FLYWHEEL.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X));
         double fuelBefore = boiler.boiler().fuelJoules();
-        for (int second = 0; second < 12; second++) {
+        double hardest = 0;
+        for (int second = 0; second < 20; second++) {
             boiler.stepSecond();
             MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(enginePos));
+            hardest = Math.max(hardest, engine.output());
         }
-        helper.assertTrue(engine.output() == 10_000 && engine.stopped().equals("running"), "10 kW on the shaft: " + engine.stopped());
-        helper.assertTrue(engine.lastResult().ratio() == 1, "The mill runs at full speed");
+        helper.assertTrue(hardest > 2 * Rolling.WATTS && hardest < 12_000, "The engine gives what the rolls and the flywheel take: " + hardest);
+        helper.assertTrue(engine.stopped().equals("running") && engine.lastResult().ratio() > 1, "With its work done the engine runs light and fast: " + engine.lastResult());
         int rails = mill.output().getCount();
         helper.assertTrue(mill.output().is(IronworksModule.STEEL_RAIL.get()) && rails >= 3, "Rails come out, got " + rails);
         helper.assertTrue(mill.input().isEmpty() && rails == 3, "Two bars a rail: three rails from six bars");

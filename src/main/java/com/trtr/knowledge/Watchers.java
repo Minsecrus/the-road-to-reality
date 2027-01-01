@@ -345,7 +345,7 @@ public final class Watchers {
     private static void waterWheel(ServerLevel level, BlockEntity entity, List<ServerPlayer> near) {
         if (!(entity instanceof SourceBlockEntity source)) return;
         var result = source.lastResult();
-        if (result.ratio() <= 0 || result.supply() <= 0 || result.ratedDemand() <= 0) return;
+        if (result.watts() <= 0 || result.line().loadWatts() <= 0) return;
         if (source.kind() == SourceBlockEntity.Kind.UNDERSHOT || source.kind() == SourceBlockEntity.Kind.OVERSHOT) {
             near.forEach(player -> Milestones.award(player, Milestones.RIVER_POWER));
         }
