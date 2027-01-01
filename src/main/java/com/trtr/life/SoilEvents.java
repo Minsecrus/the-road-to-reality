@@ -279,7 +279,7 @@ public final class SoilEvents {
     /** 这一株此刻长得多快，平原上寻常的品种是 1。 */
     static double pace(ServerLevel level, BlockPos pos, BlockState crop) {
         Strain strain = crop.getBlock() instanceof CropBlock ? Strain.parse(Soils.get(level, pos.below()).strain()) : Strain.COMMON;
-        return SoilRules.warmthFactor(com.trtr.fluid.Atmosphere.dailyK(level, pos), needsOf(crop).of(strain)) * strain.hurries();
+        return SoilRules.warmthFactor(com.trtr.fluid.Atmosphere.dailyK(level, pos), needsOf(crop).of(strain)) * strain.hurries() * Greenhouses.paceFactor(level, pos);
     }
 
     /** 骨粉对耕地上的作物不再催熟，改为给土壤补磷。 */

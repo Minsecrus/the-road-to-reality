@@ -94,6 +94,15 @@ public final class Husbandry {
         return flesh(animal).plus(udder(animal)).plus(held(animal, DUNG, Nutrients.NONE));
     }
 
+    /** 测试、摆拍：这头牲口的膘是几成，从此刻算起。 */
+    public static void setCondition(Animal animal, double condition) {
+        CompoundTag body = body(animal);
+        body.putDouble("condition", condition);
+        body.putLong("at", animal.level().getDayTime());
+        write(animal, body);
+        animal.setData(LifeModule.FLESHINESS.get(), Math.round(condition * 10) / 10F);
+    }
+
     /** 测试：把上次吃草的时刻往前拨。 */
     public static void backdate(Animal animal, long ticks) {
         CompoundTag body = body(animal);

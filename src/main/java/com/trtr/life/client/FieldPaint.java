@@ -76,6 +76,8 @@ public final class FieldPaint {
             case SPARSE -> 0xB5A58A;
             case DROWNED -> 0xA8A070;
             case CHILLED -> 0xA98A9E;
+            case MOULDY -> 0xB4B8AC;
+            case WILTED -> 0xC6C27A;
         };
     }
 

@@ -32,57 +32,85 @@ import net.minecraft.world.phys.shapes.Shapes;
 public final class PolymerBlocks {
 
     /**
-     * 割了口的丛林原木：斜割一刀，胶乳顺着口流进接着的罐里。真实一棵橡胶树隔天割一刀、
-     * 一刀几十毫升；这里割口攒满一分钟，拿着能装液体的容器右键接走。
+     * 割了口的丛林原木，当橡胶树用：拿刀新割一刀，胶乳几个钟头就滴满杯，拿能装液体的容器接走。乳管要两三天才涨回来，
+     * 所以两三天割一刀最合算；天天割一刀比一刀少，割面干了（死皮）就该歇，再割下去树就枯死。凉、潮的清晨流得最多。
+     * 和云杉割脂是同一条规律（{@link com.trtr.process.Tapping}，账在 {@link com.trtr.life.Woodland}）。
      */
     public static final class TappedJungleLogBlock extends Block {
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
         public static final BooleanProperty READY = BooleanProperty.create("ready");
+        /** 割面干了：死皮，割下去不出胶。 */
+        public static final BooleanProperty DRY = BooleanProperty.create("dry");
+        private static final com.trtr.process.Tapping.Kind KIND = com.trtr.process.Tapping.Kind.LATEX;
 
         public TappedJungleLogBlock(Properties properties) {
             super(properties);
-            registerDefaultState(defaultBlockState().setValue(READY, false).setValue(FACING, Direction.NORTH));
+            registerDefaultState(defaultBlockState().setValue(READY, false).setValue(DRY, false).setValue(FACING, Direction.NORTH));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(FACING, READY);
+            builder.add(FACING, READY, DRY);
         }
 
         @Override
         protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
-            if (!state.getValue(READY)) level.scheduleTick(pos, this, PolymerRules.TAP_TICKS);
+            if (level instanceof ServerLevel server && !old.is(this)) {
+                if (com.trtr.life.Woodland.inCup(server, pos, KIND) <= 0) com.trtr.life.Woodland.cut(server, pos, KIND);
+                level.scheduleTick(pos, this, 1);
+            }
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+            if (!state.is(newState.getBlock()) && level instanceof ServerLevel server) com.trtr.life.Woodland.removed(server, pos);
+            super.onRemove(state, level, pos, newState, moved);
         }
 
         @Override
         protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-            if (!state.getValue(READY)) level.setBlock(pos, state.setValue(READY, true), 3);
+            var panel = com.trtr.life.Woodland.look(level, pos, KIND, this, state.getValue(READY));
+            BlockState now = state.setValue(READY, panel.ready()).setValue(DRY, panel.dry());
+            if (now != state) level.setBlock(pos, now, 3);
         }
 
-        /** 一次接到的胶乳：水里悬着橡胶微粒，静置不沉，见酸才凝。 */
+        /** mb 毫升胶乳：水里悬着橡胶微粒，静置不沉，见酸才凝。田间胶乳三成多是橡胶（每 50 mL 0.25 mol 链节）。 */
+        public static Solution latex(double mb) {
+            double rubber = PolymerRules.TAP_RUBBER_MOL * mb / PolymerRules.TAP_MB;
+            return Solution.of(mb - rubber * PolymerSubstances.LATEX_RUBBER.molarMass() / 0.92,
+                    Mixture.of(Heat.AMBIENT_K, PolymerSubstances.LATEX_RUBBER, rubber), Heat.AMBIENT_K);
+        }
+
+        /** 一杯的胶乳（测试、查看器用）。 */
         public static Solution latex() {
-            return Solution.of(PolymerRules.TAP_MB - PolymerRules.TAP_RUBBER_MOL
-                            * PolymerSubstances.LATEX_RUBBER.molarMass() / 0.92,
-                    Mixture.of(Heat.AMBIENT_K, PolymerSubstances.LATEX_RUBBER, PolymerRules.TAP_RUBBER_MOL),
-                    Heat.AMBIENT_K);
+            return latex(PolymerRules.TAP_MB);
         }
 
         @Override
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                 Player player, InteractionHand hand, BlockHitResult hit) {
+            if (com.trtr.life.LifeEvents.isCutter(stack)) {
+                if (level instanceof ServerLevel server && !player.getCooldowns().isOnCooldown(stack.getItem())) {
+                    com.trtr.life.Woodland.cut(server, pos, KIND);
+                    stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
+                    player.getCooldowns().addCooldown(stack.getItem(), 10);
+                    level.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 0.8F, 1.2F);
+                    tick(level.getBlockState(pos), server, pos, server.random);
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide());
+            }
             if (!state.getValue(READY) || FluidItems.capacity(stack) <= 0) {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
-            if (!level.isClientSide()) {
+            if (level instanceof ServerLevel server) {
+                com.trtr.life.Woodland.look(server, pos, KIND, this, true); // a cut from before the ledger keeps its cupful
                 Solution held = FluidItems.content(stack);
-                Solution latex = latex();
-                if (held.volumeMb() + latex.volumeMb() > FluidItems.capacity(stack)) {
-                    return ItemInteractionResult.sidedSuccess(false);
-                }
-                FluidItems.setContent(stack, held.plus(latex));
-                level.setBlock(pos, state.setValue(READY, false), 3);
-                level.scheduleTick(pos, this, PolymerRules.TAP_TICKS);
+                double room = FluidItems.capacity(stack) - held.volumeMb();
+                double taken = com.trtr.life.Woodland.take(server, pos, KIND, Math.max(0, room));
+                if (taken <= 0) return ItemInteractionResult.sidedSuccess(false);
+                FluidItems.setContent(stack, held.plus(latex(taken)));
                 level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 1.1F);
+                tick(level.getBlockState(pos), server, pos, server.random);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }

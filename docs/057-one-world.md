@@ -50,7 +50,7 @@
 | `Mixture.mixedWith / warmed / heatCapacity` | 物质 | 一切有冷热的料 |
 | `component.Weights` | 物质 | 车、船、索道、桥、吊车、搬运 |
 | `water.Waters.draw / discharge` | 水 | 水泵、锅炉、选矿、冷却、灌溉、水桶、排污 |
-| `fluid.Atmosphere.ambientK` 一组，`humidity`、`dryingPower`、`wetBulbK` | 热；湿度由土地与生命补 | 一切会凉、会干、会坏、会长的东西，冷却塔 |
+| `fluid.Atmosphere.ambientK` 一组，`humidity`、`dryingPower`、`wetBulbK` | 热；湿度和玻璃房（`setShelter`）由土地与生命补 | 一切会凉、会干、会坏、会长的东西，冷却塔 |
 | `heat.Fires.under`、`process.Flame` | 热 | 架在火上的一切：锅、甑、塔、反应器 |
 | `FurnaceModel.heat / wantedJoules` | 热 | 电炉、感应炉，和别的往炉子里送热的设备 |
 | `heat.WasteHeat.shed / offer / Taker` | 热 | 冷凝器、水套、乏汽、炉子和烟囱的烟气出热，水箱、湿柴垛、暖气、蓄热池接热 |
@@ -59,6 +59,7 @@
 | `chem.Enthalpies` | 物质；热用来记反应热 | 炉子、反应器，凡是反应吸热放热的地方 |
 | `life.PlantFood.of`、`Soils.add` | 土地与生命 | 一切施到地里、吃进去、拉出来的东西 |
 | `life.Perishables.made`、`Larder` | 土地与生命 | 一切做出食物、装着食物的东西 |
+| `life.Woodland.coppice / cut / take`、`process.Tapping` | 土地与生命 | 砍树的樵夫和机器，割脂、割胶的割口 |
 | `fit.Assembly.parts`、`MechanicalBlockEntity.bearing / cylinderForm` | 成形 | 轴上的机器、动力源、泵、维修和拆解 |
 | `clay.Clays.body / wetness`、`KilnRecipes.result`（坯要多热） | 成形 | 窑、坩埚炉、陶范、渗水的罐子 |
 | `ironworks.Castings.flaw`、`MechanicalBlockEntity.strainCylinder` | 成形 | 一切受力的铸件，探伤 |
