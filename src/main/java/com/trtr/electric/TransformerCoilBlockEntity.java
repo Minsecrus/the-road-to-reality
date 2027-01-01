@@ -4,6 +4,7 @@ import com.trtr.component.Composition;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.network.Carried;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.ElectricSupply;
 import com.trtr.process.Conductors;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 所以两边是两张网，电压比等于圈数比，功率两边一样。直流的磁场不变，传不过去。
  *
  * <p>哪边是一次侧由哪边有电决定。一次侧像用电器一样取电，二次侧像发电机一样送电；和发电机一样，下一秒照对面这一秒的要数取。
+ * 两张网各结算各的，先后差着一拍；已经过了铁芯、对面还没用的那一点记在二次侧（{@link Carried}），下一秒就少取这么多。
  */
 public class TransformerCoilBlockEntity extends ElectricBlockEntity implements ElectricNetwork.GridAware, Synchronism.Machine {
     /** 一段导线绕几圈。 */
@@ -49,8 +51,14 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     /** 这一侧的网要对面送来多少，W；连同它的无功。 */
     private double wanted;
     private double wantedVars;
-    /** 一次侧上一秒收到的，W。 */
+    /** 一次侧上一秒收到的，W；二次侧上一秒送出去的，W。 */
     private double received;
+    /** 这一次结算里要了多少，W。 */
+    private double drawn;
+    private double sending, sent;
+    private final Carried coupled = new Carried();
+    /** 一次侧：这张网还余得出多少给它，W。 */
+    private double spared;
 
     public TransformerCoilBlockEntity(BlockPos pos, BlockState state) {
         this(ElectricModule.TRANSFORMER_ENTITY.get(), pos, state);
@@ -137,16 +145,45 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         return partner == null ? null : partner.passedOn(this);
     }
 
+    /** 铁芯送过来的，到线上还剩几成：整流器在这里扣掉电弧、二极管上的压降。 */
+    protected double passes() {
+        return 1;
+    }
+
     @Override
     public double generationWatts() {
-        TransformerCoilBlockEntity partner = role == Role.SECONDARY ? partner() : null;
-        return partner == null || partner.passedOn(this) == null ? 0 : partner.received * partner.efficiency() * efficiency();
+        return supply() == null ? 0 : Math.min(MAX_WATTS, coupled.joules()) * passes();
+    }
+
+    @Override
+    public void supplied(double watts) {
+        sending = watts;
+        coupled.give(watts / passes());
     }
 
     @Override
     public double demandWatts() {
         TransformerCoilBlockEntity partner = role == Role.PRIMARY ? partner() : null;
-        return partner == null || passedOn(partner) == null ? 0 : Math.min(MAX_WATTS, partner.wanted / (partner.efficiency() * efficiency()));
+        drawn = partner == null || passedOn(partner) == null ? 0
+                : Math.min(MAX_WATTS, partner.coupled.lacking(partner.wanted / partner.passes(), 0) / (partner.efficiency() * efficiency()));
+        return drawn;
+    }
+
+    /** 二次侧上一秒真正送出去的，W。 */
+    public double sentWatts() {
+        return sent;
+    }
+
+    /** 对面那张网余得出多少，过了两只线圈还剩多少。 */
+    @Override
+    public double capacityWatts() {
+        TransformerCoilBlockEntity partner = role == Role.SECONDARY ? partner() : null;
+        return partner == null || supply() == null ? 0 : Math.min(MAX_WATTS, partner.spared) * partner.efficiency() * efficiency() * passes();
+    }
+
+    @Override
+    public void gridSpares(double watts) {
+        spared = role == Role.PRIMARY ? watts + received : 0;
     }
 
     @Override
@@ -162,7 +199,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
 
     @Override
     public boolean fromMachine() {
-        return generationWatts() > 0;
+        return supply() != null && coupled.joules() > 0;
     }
 
     @Override
@@ -182,11 +219,15 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         } else {
             role = others > 0 && takesPrimary() ? Role.PRIMARY : Role.IDLE;
         }
-        received = role == Role.PRIMARY ? demandWatts() * ratio : 0;
+        received = drawn * ratio;
+        drawn = 0;
+        if (received > 0 && partner != null) partner.coupled.take(received * partner.efficiency() * efficiency());
+        sent = sending;
+        sending = 0;
         wantedVars = role == Role.SECONDARY ? result.reactive() * result.ratio() : 0; // a dead line draws none
         if (role != Role.SECONDARY) wanted = 0;
         ElectricSupply out = supply();
-        if (out != null && out.volts() > 2 * ElectricSupply.LOW_VOLTS && generationWatts() > 0) {
+        if (out != null && out.volts() > 2 * ElectricSupply.LOW_VOLTS && sent > 0) {
             com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/high_voltage");
         }
     }
@@ -324,7 +365,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
                 : role == Role.PRIMARY && saturated(mine) ? "saturated" : role == Role.IDLE ? "idle" : null;
         if (state != null) return text.append(" · ").append(Component.translatable("message.trtr.transformer." + state));
         return text.append(" · ").append(Component.translatable(role == Role.PRIMARY ? "message.trtr.transformer.primary" : "message.trtr.transformer.secondary",
-                number(mine.volts()), number(role == Role.PRIMARY ? received : generationWatts())));
+                number(mine.volts()), number(role == Role.PRIMARY ? received : sent)));
     }
 
     @Override
@@ -340,6 +381,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         tag.putInt("wires", wires);
         tag.put("winding", com.trtr.component.MixtureNbt.write(winding.toMixture()));
         tag.putInt("role", role.ordinal());
+        if (coupled.joules() > 0) tag.putDouble("coupled", coupled.joules());
         if (coreLoss != 1) tag.putDouble("core_loss", coreLoss);
     }
 
@@ -367,5 +409,6 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         coreLoss = tag.contains("core_loss") ? tag.getDouble("core_loss") : 1;
         winding = Composition.of(com.trtr.component.MixtureNbt.read(tag.getCompound("winding")));
         role = Role.values()[Math.floorMod(tag.getInt("role"), Role.values().length)];
+        coupled.restore(tag.getDouble("coupled"));
     }
 }

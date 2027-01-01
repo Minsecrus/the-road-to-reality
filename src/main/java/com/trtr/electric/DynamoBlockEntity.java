@@ -1,11 +1,17 @@
 package com.trtr.electric;
 
+import java.util.ArrayList;
+import java.util.List;
+import com.trtr.network.Carried;
 import com.trtr.network.ElectricNode;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.ElectricSupply;
+import com.trtr.network.NetworkType;
 import com.trtr.network.PowerSettlement;
 import com.trtr.process.ElectricSources;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -17,10 +23,14 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * 它只取电网用得上的那么多轴功率（需求 + 线损 + 蓄电池充电），并且不超过轴上此刻给得出的，
  * 所以一只水轮带不动满负荷的电解车间时不会把整条轴拖停，只是电网按比例降电流。
+ *
+ * 没人用的电从来没有发出来过：线上用得少，转子就少受力，轴上少取功。一秒里收下没送完的留在转子里（{@link Carried}），下一秒先用。
  */
 public class DynamoBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint {
     /** 轴上的余量留一点，免得刚好压在供需相等的线上。 */
     private static final double MARGIN = 0.97;
+    /** 空载也转着、有电压：转子里留着这一点，J。 */
+    private static final double IDLE_JOULES = 100;
 
     protected class Node implements ElectricNode.Generator, ElectricNetwork.GridAware {
         @Override
@@ -33,19 +43,33 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
             return shaftWatts;
         }
 
+        /** 一步一秒，转子里有多少焦耳就送得出多少瓦。 */
         @Override
         public double generationWatts() {
-            return shaftWatts * efficiency();
+            return rotor.joules();
+        }
+
+        @Override
+        public void supplied(double watts) {
+            sending = watts;
+            rotor.give(watts);
         }
 
         @Override
         public void gridWants(double watts) {
-            wantedShaft = watts / efficiency();
+            wanted = watts;
+        }
+
+        @Override
+        public double capacityWatts() {
+            return Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, availableShaft) * efficiency();
         }
 
         @Override
         public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
             electric = result;
+            sent = sending;
+            sending = 0;
             if (shaftWatts > 0 && result.demand() > 0) {
                 com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/induction");
             }
@@ -55,8 +79,10 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     private final Node node = createNode();
     private final ElectricPort port = new ElectricPort(this, node);
     private ElectricSettlement.Result electric = new ElectricSettlement.Result(0, 0, 0, 0, 0);
+    private final Carried rotor = new Carried();
     private double shaftWatts;
-    private double wantedShaft;
+    private double sending, sent;
+    private double wanted;
     private double availableShaft = Double.POSITIVE_INFINITY;
     private double asked;
 
@@ -82,6 +108,11 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
         return shaftWatts;
     }
 
+    /** 上一秒真正送上线的电，W。 */
+    public double sentWatts() {
+        return sent;
+    }
+
     public ElectricSettlement.Result electricResult() {
         return electric;
     }
@@ -90,15 +121,37 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
     @Override
     public double demandWatts() {
-        asked = Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, Math.min(wantedShaft, availableShaft)));
+        asked = Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, Math.min(rotor.lacking(wanted, IDLE_JOULES) / efficiency(), availableShaft)));
         return asked;
     }
 
     @Override
     protected void work(double ratio) {
         shaftWatts = asked * ratio;
+        rotor.take(shaftWatts * efficiency());
+        if (ratio <= 0) rotor.stop(); // the shaft stands still, and the rotor with it
         PowerSettlement.Result result = lastResult();
-        availableShaft = Math.max(0, result.supply() - (result.grossDemand() - asked)) * MARGIN;
+        // Several dynamos on one shaft share what the other loads leave: none of them may count the whole of it as its own.
+        double theirs = 0;
+        int machines = 0;
+        for (DynamoBlockEntity machine : onThisShaft()) {
+            theirs += machine.asked;
+            machines++;
+        }
+        double left = Math.max(0, result.supply() - Math.max(0, result.grossDemand() - theirs)) * MARGIN;
+        availableShaft = left >= theirs ? asked + (left - theirs) / Math.max(1, machines) : asked * left / theirs;
+    }
+
+    private List<DynamoBlockEntity> onThisShaft() {
+        var component = networkComponent();
+        if (component == null) return List.of(this);
+        List<BlockPos> places = component.cached("trtr:dynamos", () -> component.nodes().stream()
+                .filter(pos -> level.isLoaded(pos) && level.getBlockEntity(pos) instanceof DynamoBlockEntity).toList());
+        List<DynamoBlockEntity> machines = new ArrayList<>();
+        for (BlockPos pos : places) {
+            if (NetworkType.awake(level, pos) && level.getBlockEntity(pos) instanceof DynamoBlockEntity machine) machines.add(machine);
+        }
+        return machines.isEmpty() ? List.of(this) : machines;
     }
 
     // ---- electric side
@@ -140,6 +193,18 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     public void useEmpty(Player player) {
         port.refresh();
         player.displayClientMessage(Component.translatable("message.trtr.dynamo", watts(shaftWatts),
-                watts(node.generationWatts()), efficiencyPercent()).append(" · ").append(ElectricBlockEntity.gridStatus(electric)), true);
+                watts(sent), efficiencyPercent()).append(" · ").append(ElectricBlockEntity.gridStatus(electric)), true);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (rotor.joules() > 0) tag.putDouble("rotor", rotor.joules());
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        rotor.restore(tag.getDouble("rotor"));
     }
 }

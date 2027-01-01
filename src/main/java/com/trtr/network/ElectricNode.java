@@ -35,9 +35,18 @@ public interface ElectricNode {
         return 0;
     }
 
-    /** 此刻的发电功率，W。 */
+    /** 这一秒最多给得出多少，W。实际送出去的由 {@link #supplied} 告知。 */
     default double generationWatts() {
         return 0;
+    }
+
+    /** 天给多少就出多少的电源（太阳电池板）：没有调节，所以先用它的，缺的那一截才由别的电源补。 */
+    default boolean unregulated() {
+        return false;
+    }
+
+    /** 这一秒真正从它这里送出去多少，W；在 {@link #settled} 之前告诉它。没人用的那一份不算。 */
+    default void supplied(double watts) {
     }
 
     /** 此刻的用电需求，W（在母线电压下）。 */

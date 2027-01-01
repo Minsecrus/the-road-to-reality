@@ -84,6 +84,10 @@ public final class ElectricModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> CORE_LOSS =
             TRTRComponents.COMPONENTS.registerComponentType("core_loss",
                     builder -> builder.persistent(com.mojang.serialization.Codec.DOUBLE).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.DOUBLE));
+    /** 拆下来的电池：电和酸都还在里面。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CellContents>> CELL_CONTENTS =
+            TRTRComponents.COMPONENTS.registerComponentType("cell_contents",
+                    builder -> builder.persistent(CellContents.CODEC).networkSynchronized(CellContents.STREAM_CODEC));
 
     // —— 物品 ——
     /** 电解、熔炼出来的一块金属：是什么、有多少都在成分组件里。 */

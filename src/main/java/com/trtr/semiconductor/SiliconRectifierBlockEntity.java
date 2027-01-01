@@ -49,9 +49,9 @@ public class SiliconRectifierBlockEntity extends TransformerCoilBlockEntity {
     }
 
     @Override
-    public double generationWatts() {
+    protected double passes() {
         ElectricSupply out = supply();
-        return out == null ? 0 : super.generationWatts() * out.volts() / (out.volts() + BRIDGE_DROP);
+        return out == null ? 1 : out.volts() / (out.volts() + BRIDGE_DROP);
     }
 
     @Override
@@ -66,7 +66,7 @@ public class SiliconRectifierBlockEntity extends TransformerCoilBlockEntity {
             }
             setChanged();
         }
-        RunningState.show(this, generationWatts() > 0);
+        RunningState.show(this, sentWatts() > 0);
     }
 
     @Override

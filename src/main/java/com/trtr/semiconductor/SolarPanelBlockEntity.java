@@ -53,6 +53,12 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity {
         return watts;
     }
 
+    /** 太阳给多少就是多少，没有阀门可调；没人要的那一份当热晒在板上。 */
+    @Override
+    public boolean unregulated() {
+        return true;
+    }
+
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
         watts = SUN_WATTS * efficiency() * sun();

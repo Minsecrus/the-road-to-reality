@@ -159,7 +159,7 @@ public class AlternatorBlockEntity extends DynamoBlockEntity {
         super.useEmpty(player);
         if (thrown > 0) player.displayClientMessage(Component.translatable("message.trtr.alternator.thrown"), true);
         else player.displayClientMessage(Component.translatable("message.trtr.alternator", String.format(java.util.Locale.ROOT, "%.2f", hertz()),
-                watts(shaftWatts()), watts(electricNode().generationWatts()), efficiencyPercent()), true);
+                watts(shaftWatts()), watts(sentWatts()), efficiencyPercent()), true);
     }
 
     @Override

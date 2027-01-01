@@ -35,7 +35,7 @@ public class CapacitorBankBlockEntity extends ElectricBlockEntity {
 
     /** 哪一档最合适，kvar：补上以后剩下的无功最少。线上没有交流电就保持原样。 */
     public int bestKvar() {
-        if (!accepts(lastResult().supply()) || lastResult().generation() <= 0) return kvar();
+        if (!accepts(lastResult().supply()) || !energised()) return kvar();
         double load = lastResult().reactive() / 1000 + kvar();
         int best = kvar();
         for (int each : STEPS) if (Math.abs(load - each) < Math.abs(load - best)) best = each;

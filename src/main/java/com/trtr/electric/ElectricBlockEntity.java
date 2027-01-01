@@ -90,14 +90,7 @@ public abstract class ElectricBlockEntity extends NetworkNodeBlockEntity<Electri
 
     /** 网络上此刻有没有电压。 */
     public boolean energised() {
-        return last.generation() > 0 || last.battery() > 0;
-    }
-
-    /** 这份结算里，由"发电 mine 瓦"的那个电源实际送出去的功率。 */
-    protected static double delivered(ElectricSettlement.Result result, double mine) {
-        if (mine <= 0 || result.generation() <= 0) return 0;
-        double used = result.demand() * result.ratio() + result.lineLoss() + Math.max(0, -result.battery());
-        return Math.min(mine, used * mine / result.generation());
+        return last.live();
     }
 
     /** 这件物品右键上来有没有用。客户端也调用，不能改状态。 */

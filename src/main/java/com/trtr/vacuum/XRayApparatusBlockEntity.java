@@ -129,7 +129,7 @@ public class XRayApparatusBlockEntity extends ElectricBlockEntity {
     public Component status() {
         if (tube.isEmpty()) return Component.translatable("message.trtr.xray_apparatus.no_tube");
         if (tube.is(VacuumModule.DUD_VALVE.get())) return Component.translatable("message.trtr.xray_apparatus.melted");
-        if (lastResult().generation() + lastResult().battery() > 0 && !lastResult().supply().alternating()) {
+        if (energised() && !lastResult().supply().alternating()) {
             return Component.translatable("message.trtr.xray_apparatus.needs_ac");
         }
         return Component.translatable("message.trtr.xray_apparatus", XRayRules.KILOVOLTS[kilovolts],
