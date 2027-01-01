@@ -113,12 +113,13 @@ public class SettlerEconomyGameTests {
     /** 同一件货换一辆车还是一样重：没有成分的东西按做它的料算，装着东西的连里面的一起算。 */
     @GameTest(template = "empty")
     public static void everythingHasOneWeight(GameTestHelper helper) {
-        List<String> guessed = new ArrayList<>();
+        List<String> weights = new ArrayList<>(); // for the report: what everything weighs, a question mark where nobody knows
         for (Item item : BuiltInRegistries.ITEM) {
-            if (com.trtr.component.Weights.kgEach(new ItemStack(item)) == com.trtr.component.Weights.UNKNOWN_KG) guessed.add(BuiltInRegistries.ITEM.getKey(item).toString());
+            double each = com.trtr.component.Weights.kgEach(new ItemStack(item));
+            weights.add(BuiltInRegistries.ITEM.getKey(item) + " " + (each == com.trtr.component.Weights.UNKNOWN_KG ? "?" : String.format(java.util.Locale.ROOT, "%.3f", each)));
         }
         try {
-            Files.write(Path.of("trtr-unweighed-items.txt"), guessed);
+            Files.write(Path.of("trtr-weights.txt"), weights);
         } catch (IOException error) {
             throw new IllegalStateException(error);
         }
@@ -216,15 +217,15 @@ public class SettlerEconomyGameTests {
                 && stored(helper, Items.BREAD) == 9 && settlement.balance(stranger.getUUID()) < 2 * leather, "He buys bread with it: " + bread);
         helper.assertTrue(settlement.credit() == credit, "The settlement's account is untouched by a stranger's dealings");
         // The residents buy too, when a jar breaks and not before, and pay with the coins they have been paid in.
-        stock(helper, new ItemStack(BronzeModule.JAR.get(), 16), new ItemStack(BronzeModule.JAR.get(), 16));
+        stock(helper, new ItemStack(BronzeModule.JAR.get(), 16), new ItemStack(BronzeModule.JAR.get(), 16), new ItemStack(LifeModule.CLOTH.get(), 64));
         Facilities.Survey survey = Facilities.survey(level, settlement);
         Growth.household(level, settlement, survey, SettlerRules.MARKET_POPULATION);
         helper.assertTrue(stored(helper, BronzeModule.JAR.get()) == 32, "No jar is broken on the first day, and nobody has any money");
-        settlement.people().put(new ItemStack(SettlerModule.COIN.get(), 16));
+        settlement.people().put(new ItemStack(SettlerModule.COIN.get(), 64));
         for (int day = 0; day < 60; day++) Growth.household(level, settlement, survey, SettlerRules.MARKET_POPULATION);
         int sold = 32 - stored(helper, BronzeModule.JAR.get());
         helper.assertTrue(sold >= 17 && sold <= 20, "Thirty people break some thirty jars a year: " + sold + " in sixty days");
-        helper.assertTrue(stored(helper, SettlerModule.COIN.get()) > 0 && settlement.people().count() + stored(helper, SettlerModule.COIN.get()) == 16,
+        helper.assertTrue(stored(helper, SettlerModule.COIN.get()) > 0 && settlement.people().count() + stored(helper, SettlerModule.COIN.get()) == 64,
                 "The coins are back in the store, not one more or less: " + stored(helper, SettlerModule.COIN.get()));
         helper.assertTrue(settlement.credit() == credit, "and the traders owe nothing for it");
         // The saved data keeps both purses, and the goods a player has put up for sale at the stall.

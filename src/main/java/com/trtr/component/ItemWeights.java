@@ -5,11 +5,13 @@ import com.trtr.bronze.BronzeModule;
 import com.trtr.fluid.FluidContent;
 import com.trtr.fluid.FluidModule;
 import com.trtr.interaction.SurvivalInteractions;
+import com.trtr.process.Economy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -37,7 +39,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * <ol>
  * <li>常用的原料写在下面的表里。</li>
  * <li>吃的按热量：一点饱食五百千卡（五点是一个人一天的两千五百千卡），干粮每克两千五百卡，合每点 0.2 kg。</li>
- * <li>做出来的东西按做它的料算：配方里各样原料的重量加起来，分到每件成品上。木头削掉多少、铁打掉多少不细算。</li>
+ * <li>做出来的东西按做它的料算：合成配方和价值表的工艺路线里，各样原料的重量加起来，分到每件成品上。木头削掉多少、铁打掉多少不细算。</li>
  * <li>装着东西的（背篓、独轮车、捆包、一罐水），里面的也算上。</li>
  * </ol>
  */
@@ -164,8 +166,29 @@ public final class ItemWeights {
         return !ingredient.isEmpty() && !Arrays.stream(ingredient.getItems()).allMatch(stack -> stack.isDamageableItem() || stack.hasCraftingRemainingItem());
     }
 
-    /** 一条配方：做出几件，每一格原料有哪些选择。 */
-    private record Making(Item output, int count, List<List<Item>> inputs) {}
+    /** 一样料：有哪些选择，用几件。 */
+    private record Input(List<Item> options, double count) {}
+
+    /** 一种做法：做出几件，用哪些料。 */
+    private record Making(Item output, double count, List<Input> inputs) {}
+
+    /** 不在合成格里做的（木工台、窑、机床）：价值表里的工艺路线也写着用什么料。 */
+    private static void addRoutes(List<Making> into, Map<Item, Double> known) {
+        for (Economy.Route route : Economy.global().routes()) {
+            Item output = BuiltInRegistries.ITEM.get(ResourceLocation.parse(route.output().startsWith("#") || route.output().startsWith("~") ? "air" : route.output()));
+            if (output == Items.AIR || known.containsKey(output) || route.inputs().isEmpty() || route.id().startsWith("recipe:")) continue;
+            List<Input> inputs = new ArrayList<>();
+            route.inputs().forEach((key, count) -> inputs.add(new Input(options(key), count)));
+            into.add(new Making(output, route.outputCount(), inputs));
+        }
+    }
+
+    private static List<Item> options(String key) {
+        if (key.startsWith("~") || key.startsWith("entity:")) return List.of();
+        if (!key.startsWith("#")) return List.of(BuiltInRegistries.ITEM.get(ResourceLocation.parse(key)));
+        return BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, ResourceLocation.parse(key.substring(1))))
+                .map(tag -> tag.stream().map(Holder::value).toList()).orElse(List.of());
+    }
 
     /**
      * 先有原料的重量，再一轮一轮往下推：一条配方的料都知道了，成品就知道了。同一轮里有几条配方做得出，取最轻的一条，
@@ -175,7 +198,7 @@ public final class ItemWeights {
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) return bodies;
         var all = server.getRecipeManager().getRecipes();
-        Object token = List.of(server.getRecipeManager(), all.size());
+        Object token = List.of(server.getRecipeManager(), all.size(), Economy.global().routes().stream().filter(route -> !route.id().startsWith("recipe:")).count());
         if (token.equals(bodiesFor)) return bodies;
         Map<Item, Double> known = new HashMap<>();
         for (Item item : BuiltInRegistries.ITEM) {
@@ -190,14 +213,15 @@ public final class ItemWeights {
             ItemStack result = recipe.getResultItem(server.registryAccess());
             if (result.isEmpty() || known.containsKey(result.getItem())) continue;
             recipes.add(new Making(result.getItem(), result.getCount(), recipe.getIngredients().stream().filter(ItemWeights::used)
-                    .map(ingredient -> Arrays.stream(ingredient.getItems()).map(ItemStack::getItem).distinct().toList()).toList()));
+                    .map(ingredient -> new Input(Arrays.stream(ingredient.getItems()).map(ItemStack::getItem).distinct().toList(), 1)).toList()));
         }
+        addRoutes(recipes, known);
         for (Map<Item, Double> found = new HashMap<>();; found.clear()) {
             for (Making recipe : recipes) {
                 if (known.containsKey(recipe.output())) continue;
                 double kg = 0;
-                for (List<Item> options : recipe.inputs()) {
-                    kg += options.stream().filter(known::containsKey).mapToDouble(known::get).min().orElse(Double.NaN);
+                for (Input input : recipe.inputs()) {
+                    kg += input.count() * input.options().stream().filter(known::containsKey).mapToDouble(known::get).min().orElse(Double.NaN);
                 }
                 if (kg > 0) found.merge(recipe.output(), kg / recipe.count(), Math::min);
             }
