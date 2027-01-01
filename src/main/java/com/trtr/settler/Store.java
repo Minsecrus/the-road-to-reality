@@ -238,18 +238,21 @@ public final class Store {
 
     /** pos 这只箱子所在的仓库里留着的；不是仓库返回空表。 */
     public static List<StockNotes.Held> held(ServerLevel level, BlockPos pos) {
-        Store store = covering(level, pos);
-        return store == null ? List.of() : store.held();
+        Place place = covering(level, pos);
+        return place == null ? List.of() : place.settlement().store(level, place.flag()).held();
     }
+
+    /** 一处仓库：哪个聚落的，外面的还有哪面旗；家里的旗合起来是一处，flag 是 null。 */
+    private record Place(Settlement settlement, @Nullable BlockPos flag) {}
 
     /** 哪处仓库管着 pos 这只箱子；没有返回 null。 */
     @Nullable
-    private static Store covering(ServerLevel level, BlockPos pos) {
+    private static Place covering(ServerLevel level, BlockPos pos) {
         for (Settlement settlement : SettlementData.get(level).all()) {
             for (BlockPos flag : settlement.storageFlags()) {
                 if (Math.abs(flag.getX() - pos.getX()) <= RADIUS && Math.abs(flag.getZ() - pos.getZ()) <= RADIUS && Math.abs(flag.getY() - pos.getY()) <= HEIGHT
                         && level.isLoaded(flag)) {
-                    return settlement.store(level, flag);
+                    return new Place(settlement, settlement.contains(flag) ? null : flag);
                 }
             }
         }
@@ -263,15 +266,15 @@ public final class Store {
     public static List<Free> around(ServerLevel level, BlockPos center, int reach, int height, UUID taker, Predicate<Settlement> allowed,
             Predicate<BlockEntity> usable, boolean shipped) {
         List<Free> found = new ArrayList<>();
-        Map<List<Object>, Store> stores = new HashMap<>();
-        Map<BlockPos, List<Free>> shelves = new HashMap<>();
+        Map<Place, Store> stores = new HashMap<>();
+        Map<Place, Map<BlockPos, List<Free>>> shelves = new HashMap<>();
         List<BlockPos> cells = BlockPos.betweenClosedStream(center.offset(-reach, -height, -reach), center.offset(reach, height, reach))
                 .map(BlockPos::immutable).sorted(Comparator.comparingDouble(cell -> cell.distSqr(center))).toList();
         for (BlockPos pos : cells) {
             BlockEntity entity = level.isLoaded(pos) ? level.getBlockEntity(pos) : null;
             if (entity == null || !usable.test(entity)) continue;
-            Store store = covering(level, pos);
-            Settlement owner = store != null ? store.settlement : SettlementData.get(level).at(pos);
+            Place place = covering(level, pos);
+            Settlement owner = place != null ? place.settlement() : SettlementData.get(level).at(pos);
             if (owner != null && !allowed.test(owner)) continue;
             if (shipped && entity instanceof ToteBlockEntity tote && tote.sealed()) {
                 found.add(new Free(new WholeTote(level, tote), 0, 1, pos, name(entity)));
@@ -280,7 +283,11 @@ public final class Store {
             IItemHandler items = storage(level, pos, entity);
             if (items == null && level.getBlockState(pos).is(MineWorksModule.WHEELBARROW.get())) items = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
             if (items == null) continue;
-            if (store == null || items.getSlots() > 0 && store.chests.stream().noneMatch(chest -> chest.holder() == entity)) {
+            Store store = place == null ? null : stores.computeIfAbsent(place, each -> {
+                Store whole = owner.store(level, each.flag()).as(taker);
+                return shipped ? whole.spare() : whole;
+            });
+            if (store == null || store.chests.stream().noneMatch(chest -> chest.holder() == entity)) { // a barrow standing there is no part of the store
                 if (entity instanceof ToteBlockEntity tote && tote.owner() != null && !tote.owner().equals(taker)) continue;
                 for (int slot = 0; slot < items.getSlots(); slot++) {
                     int count = items.getStackInSlot(slot).getCount();
@@ -288,11 +295,7 @@ public final class Store {
                 }
                 continue;
             }
-            List<Object> key = java.util.Arrays.asList(store.settlement, store.site());
-            if (stores.putIfAbsent(key, store) == null) {
-                for (Free free : (shipped ? store.as(taker).spare() : store.as(taker)).free()) shelves.computeIfAbsent(free.pos(), at -> new ArrayList<>()).add(free);
-            }
-            found.addAll(shelves.getOrDefault(pos, List.of()));
+            found.addAll(shelves.computeIfAbsent(place, each -> store.free().stream().collect(java.util.stream.Collectors.groupingBy(Free::pos))).getOrDefault(pos, List.of()));
         }
         return found;
     }
