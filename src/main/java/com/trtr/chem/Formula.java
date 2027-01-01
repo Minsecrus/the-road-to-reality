@@ -15,6 +15,9 @@ public final class Formula {
     private final String text;
     private final double molarMass;
 
+    /** 不认识的物质：一个原子也说不出。 */
+    static final Formula UNKNOWN = new Formula("?", Map.of());
+
     private Formula(String text, Map<Element, Integer> atoms) {
         this.text = text;
         this.atoms = Collections.unmodifiableMap(atoms);

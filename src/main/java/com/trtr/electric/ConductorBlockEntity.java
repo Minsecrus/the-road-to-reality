@@ -1,6 +1,7 @@
 package com.trtr.electric;
 
 import com.trtr.TRTRComponents;
+import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Composition;
 import com.trtr.network.ElectricSettlement;
@@ -39,7 +40,7 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
     public static final double[] RELAY_STEPS = {10, 30, 60, 100, 300, 600};
 
     private Composition composition = Composition.EMPTY;
-    private double relative = Conductors.UNKNOWN;
+    private double relative = MaterialProperties.UNKNOWN_RESISTANCE;
     /** 开关拉开，或熔断器烧断。 */
     private boolean open;
     /** 继电器的设定档下标。 */
@@ -76,7 +77,7 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
 
     public void setComposition(Composition composition) {
         this.composition = composition == null ? Composition.EMPTY : composition;
-        this.relative = Conductors.relativeResistance(this.composition.toMixture());
+        this.relative = MaterialProperties.relativeResistance(this.composition.toMixture());
         setChanged();
     }
 
@@ -346,7 +347,7 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         java.util.Map<String, Double> amounts = new java.util.HashMap<>();
         for (String key : metal.getAllKeys()) amounts.put(key, metal.getDouble(key));
         composition = new Composition(amounts);
-        relative = Conductors.relativeResistance(composition.toMixture());
+        relative = MaterialProperties.relativeResistance(composition.toMixture());
         open = tag.getBoolean("open");
         relayStep = Math.min(RELAY_STEPS.length - 1, Math.max(0, tag.getInt("relay_step")));
         tripped = tag.getBoolean("tripped");

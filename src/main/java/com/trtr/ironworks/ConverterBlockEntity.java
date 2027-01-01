@@ -180,19 +180,17 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         }
     }
 
-    /** 凿出凝死的一炉：金属按生铁锭掉在炉前，渣不要了；炉衬伤掉一截。返回锭数。 */
+    /** 凿出凝死的一炉：金属按生铁锭掉在炉前，渣另成几块；炉衬伤掉一截。返回锭数。 */
     public int digOut() {
         if (!frozen || level == null) return 0;
         BlockPos out = worldPosition.relative(getBlockState().getValue(DeviceBlock.FACING));
         Mixture metal = IronProperties.metalPart(bath).plusAll(solid);
-        int ingots = (int) Math.floor(IronProperties.ironMol(metal) / Steelmaking.INGOT_FE_MOL + 1e-9);
-        if (ingots > 0) {
-            Mixture each = CastIron.portion(metal, Steelmaking.INGOT_FE_MOL);
-            for (int left = ingots; left > 0; left -= 64) {
-                Containers.dropItemStack(level, out.getX() + 0.5, out.getY() + 0.2, out.getZ() + 0.5,
-                        IronworksModule.pigIngot(each).copyWithCount(Math.min(64, left)));
-            }
+        int ingots = 0;
+        for (ItemStack pigs : IronworksModule.pigs(metal)) {
+            ingots += pigs.getCount();
+            throwOut(out, pigs);
         }
+        IronworksModule.slagPieces(bath.filter(IronProperties::isSlag), Heat.AMBIENT_K, level, worldPosition).forEach(stack -> throwOut(out, stack));
         bath = Mixture.empty(Steelmaking.CHARGE_K);
         charged = bath;
         solid = Mixture.empty(Heat.AMBIENT_K);
@@ -249,8 +247,16 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         setChanged();
     }
 
-    /** 炉衬吃穿：钢水漏光，转炉报废。 */
+    private void throwOut(BlockPos out, ItemStack stack) {
+        Containers.dropItemStack(level, out.getX() + 0.5, out.getY() + 0.2, out.getZ() + 0.5, stack);
+    }
+
+    /** 炉衬吃穿：钢水漏到地上凝成一摊碎铁，转炉报废。 */
     private void breakOut() {
+        double kelvin = temperature();
+        IronworksModule.skulls(IronProperties.metalPart(bath).plusAll(solid))
+                .forEach(stack -> throwOut(worldPosition, com.trtr.forge.Workpieces.hot(stack, Math.min(kelvin, 1500), level, worldPosition)));
+        IronworksModule.slagPieces(bath.filter(IronProperties::isSlag), kelvin, level, worldPosition).forEach(stack -> throwOut(worldPosition, stack));
         bath = Mixture.empty(Steelmaking.CHARGE_K);
         charged = bath;
         solid = Mixture.empty(Heat.AMBIENT_K);
@@ -269,24 +275,22 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         Mixture slag = Steelmaking.slag(bath);
         int bars = 0;
         for (ItemStack stack : IronworksModule.steelBars(steel, 1500, level.getGameTime(), Atmosphere.ambientK(level, worldPosition))) {
-            bars += stack.getCount();
-            Containers.dropItemStack(level, out.getX() + 0.5, out.getY() + 0.2, out.getZ() + 0.5, stack);
+            if (com.trtr.forge.Workpieces.isBar(stack)) bars += stack.getCount();
+            throwOut(out, stack);
         }
         int phosphate = Steelmaking.thomasPhosphate(slag);
         for (int left = phosphate; left > 0; left -= 64) {
             Containers.dropItemStack(level, out.getX() + 0.5, out.getY() + 0.2, out.getZ() + 0.5,
                     new ItemStack(LifeModule.THOMAS_PHOSPHATE.get(), Math.min(64, left)));
         }
-        Mixture rest = slag.filter(substance -> !substance.id().equals("tricalcium_phosphate"));
-        int pieces = (int) Math.floor(rest.totalMoles() / BlastFurnaceBlockEntity.SLAG_ITEM_MOL + 1e-9);
-        boolean vanadium = Steelmaking.isVanadiumSlag(rest);
-        if (vanadium) pieces = Math.max(1, pieces);
-        ItemStack lump = vanadium
-                ? Compositions.with(com.trtr.chemworks.ChemWorksModule.VANADIUM_SLAG.get(), rest.scaled(1.0 / pieces))
-                : new ItemStack(IronworksModule.BLAST_FURNACE_SLAG.get());
-        for (int left = pieces; left > 0; left -= 64) {
-            Containers.dropItemStack(level, out.getX() + 0.5, out.getY() + 0.2, out.getZ() + 0.5,
-                    lump.copyWithCount(Math.min(64, left)));
+        Mixture rest = slag.plus(com.trtr.chem.IronworksChemistry.TRICALCIUM_PHOSPHATE, -phosphate * Steelmaking.PHOSPHATE_PER_FERTILIZER);
+        double kelvin = temperature();
+        for (ItemStack lump : IronworksModule.slagPieces(rest, kelvin, level, worldPosition)) {
+            if (Steelmaking.isVanadiumSlag(rest)) {
+                lump = com.trtr.forge.Workpieces.hot(Compositions.with(com.trtr.chemworks.ChemWorksModule.VANADIUM_SLAG.get(), Compositions.of(lump))
+                        .copyWithCount(lump.getCount()), kelvin, level, worldPosition);
+            }
+            throwOut(out, lump);
         }
         bath = Mixture.empty(Steelmaking.CHARGE_K);
         charged = bath;
@@ -299,20 +303,13 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         return bars;
     }
 
-    /** 没化完的冷生铁和没烧的焦炭原样倒出来（不足一件的零头丢掉）。 */
+    /** 没化完的冷生铁和没烧的焦炭原样倒出来。 */
     private void dropCold(BlockPos out) {
-        int pigs = (int) Math.floor(coldIronMol() / Steelmaking.INGOT_FE_MOL + 1e-9);
-        if (pigs > 0) {
-            Mixture each = CastIron.portion(solid, Steelmaking.INGOT_FE_MOL);
-            for (int left = pigs; left > 0; left -= 64) {
-                Containers.dropItemStack(level, out.getX() + 0.5, out.getY() + 0.2, out.getZ() + 0.5,
-                        IronworksModule.pigIngot(each).copyWithCount(Math.min(64, left)));
-            }
-        }
-        int lumps = (int) Math.floor(cokeCarbonMol() / com.trtr.process.Coking.COKE_CARBON_MOL + 1e-9);
-        for (int left = lumps; left > 0; left -= 64) {
-            Containers.dropItemStack(level, out.getX() + 0.5, out.getY() + 0.2, out.getZ() + 0.5,
-                    new ItemStack(IronworksModule.COKE.get(), Math.min(64, left)));
+        IronworksModule.pigs(solid).forEach(stack -> throwOut(out, stack));
+        if (cokeCarbonMol() > 1e-3) {
+            int lumps = Math.max(1, (int) Math.floor(cokeCarbonMol() / com.trtr.process.Coking.COKE_CARBON_MOL + 1e-9));
+            ItemStack lump = Compositions.ingot(IronworksModule.COKE.get(), coke.scaled(1.0 / lumps));
+            for (int left = lumps; left > 0; left -= 64) throwOut(out, lump.copyWithCount(Math.min(64, left)));
         }
         solid = Mixture.empty(Heat.AMBIENT_K);
         coke = solid;

@@ -3,6 +3,7 @@ package com.trtr.haulage;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.trtr.forge.HotItems;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,10 +55,16 @@ public final class Carried {
         pack.take(stack, true);
     }
 
-    /** 交给玩家，收不下的掉在脚边。人死了或者断了线，随身已经掉完、存好了，再放进去就没了：也掉在脚边。 */
+    /**
+     * 交给玩家，收不下的掉在脚边。人死了或者断了线，随身已经掉完、存好了，再放进去就没了：也掉在脚边。
+     * 烫手的手里有空火钳就夹走一件，其余搁在地上凉着（{@link HotItems}）。
+     */
     public static void give(Player player, ItemStack stack) {
         boolean gone = !player.isAlive() || player instanceof ServerPlayer server && server.hasDisconnected();
-        if (!gone) stow(player, stack);
+        HotItems.settle(stack, player.level().getGameTime());
+        boolean scalds = !gone && HotItems.scalds(player, stack);
+        if (scalds) HotItems.grip(player, stack);
+        else if (!gone) stow(player, stack);
         if (!stack.isEmpty() && (gone || !player.hasInfiniteMaterials())) player.drop(stack, false);
     }
 

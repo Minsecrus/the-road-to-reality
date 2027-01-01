@@ -102,7 +102,7 @@ public final class Steelmaking {
     }
 
     public static double percent(Mixture bath, Element element) {
-        return CastIron.massPercent(bath, element);
+        return IronProperties.metalWeightPercent(bath, element);
     }
 
     /** 钢水里溶的 FeO 占钢水（金属 + FeO）的质量百分数。 */
@@ -290,22 +290,42 @@ public final class Steelmaking {
         return ironMol(bath) / INGOT_FE_MOL * PUDDLE_SECONDS_PER_INGOT;
     }
 
+    /** 搅炼出来的三样：铁团里的金属、渣、跑掉的气。三样里的铁、硅、锰、磷、硫、碳加起来就是装进去的那些。 */
+    public record Puddled(Mixture metal, Mixture slag, Mixture gases) {}
+
     /**
-     * 搅到 progress（0～1）时取出的铁：硅先烧尽，碳随进度线性降到 0.05%，磷硫部分进渣，铁烧损 10%。
-     * 没搅完就取出的是含碳较高的"搅炼钢"。结果不含渣，由调用方按铁团含渣量配渣。
+     * 搅到 progress（0～1）时炉里是什么：硅、锰先烧尽，碳随进度线性降到 0.05%，磷硫去掉一部分，铁烧损 10%。
+     * 没搅完就取出的是含碳较高的“搅炼钢”。烧掉的硅和铁合成铁橄榄石，多的铁是浮氏体，锰、磷的氧化物也在渣里；
+     * 碳成一氧化碳，硫成二氧化硫，从烟囱走。氧是空气里来的。
      */
-    public static Mixture puddled(Mixture bath, double progress) {
+    public static Puddled puddled(Mixture bath, double progress) {
         double done = Math.max(0, Math.min(1, progress));
-        double iron = ironMol(bath) * (1 - PUDDLE_IRON_LOSS * done);
+        double early = Math.min(1, 4 * done);
+        Mixture metal = IronProperties.metalPart(bath).atTemperature(Heat.AMBIENT_K);
+        Mixture slag = bath.filter(IronProperties::isSlag).atTemperature(Heat.AMBIENT_K);
+
+        double silicon = metal.amountOf(IronworksChemistry.SILICON) * early;
+        double manganese = metal.amountOf(IronworksChemistry.MANGANESE) * early;
+        double vanadium = metal.amountOf(IronworksChemistry.VANADIUM) * early;
+        double phosphorus = metal.amountOf(IronworksChemistry.PHOSPHORUS) * PUDDLE_PHOSPHORUS_REMOVED * done;
+        double sulfide = metal.amountOf(TRTRSubstances.TROILITE) * PUDDLE_SULFUR_REMOVED * done;
+        double burnt = ironMol(metal) * PUDDLE_IRON_LOSS * done;
+        metal = metal.plus(IronworksChemistry.SILICON, -silicon).plus(IronworksChemistry.MANGANESE, -manganese)
+                .plus(IronworksChemistry.VANADIUM, -vanadium).plus(IronworksChemistry.PHOSPHORUS, -phosphorus)
+                .plus(TRTRSubstances.TROILITE, -sulfide).plus(TRTRSubstances.IRON, -burnt);
+
+        double oxidised = burnt + sulfide - vanadium / 2; // the vanadium takes half its own count of iron into the spinel
+        double fayalite = Math.max(0, Math.min(silicon, oxidised / 2));
+        slag = slag.plus(IronworksChemistry.FAYALITE, fayalite).plus(TRTRSubstances.SILICA, silicon - fayalite)
+                .plus(IronworksChemistry.WUSTITE, Math.max(0, oxidised - 2 * fayalite)).plus(IronworksChemistry.MANGANOUS_OXIDE, manganese)
+                .plus(IronworksChemistry.COULSONITE, vanadium / 2).plus(IronworksChemistry.PHOSPHORUS_PENTOXIDE, 2 * phosphorus);
+
+        double before = metal.amountOf(TRTRSubstances.CARBON);
         double carbon = carbonPercent(bath);
-        double target = carbon + (PUDDLED_CARBON_PERCENT - carbon) * done;
-        Mixture metal = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.IRON, iron)
-                .plus(IronworksChemistry.SILICON, bath.amountOf(IronworksChemistry.SILICON) * Math.max(0, 1 - 4 * done))
-                .plus(IronworksChemistry.MANGANESE, bath.amountOf(IronworksChemistry.MANGANESE) * Math.max(0, 1 - 4 * done))
-                .plus(IronworksChemistry.PHOSPHORUS,
-                        bath.amountOf(IronworksChemistry.PHOSPHORUS) * (1 - PUDDLE_PHOSPHORUS_REMOVED * done))
-                .plus(TRTRSubstances.TROILITE, bath.amountOf(TRTRSubstances.TROILITE) * (1 - PUDDLE_SULFUR_REMOVED * done));
-        return IronProperties.withCarbonPercent(metal, Math.min(carbon, target));
+        metal = IronProperties.withCarbonPercent(metal, Math.min(carbon, carbon + (PUDDLED_CARBON_PERCENT - carbon) * done));
+        Mixture gases = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON_MONOXIDE, Math.max(0, before - metal.amountOf(TRTRSubstances.CARBON)))
+                .plus(TRTRSubstances.SULFUR_DIOXIDE, sulfide);
+        return new Puddled(metal, slag, gases);
     }
 
     // ---- crucible steel

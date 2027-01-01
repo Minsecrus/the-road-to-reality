@@ -29,6 +29,12 @@ public final class DressingEvents {
         return Grains.concentrate(Dressing.gravity(feed, Dressing.Gravity.SIEVE).concentrate(), feed.grain());
     }
 
+    /** 同一份淘洗剩在筛子外面的尾矿，和溜槽的尾矿是一种东西：碾细了、换一种选法还能再出一点。太细的泥顺水走了。 */
+    public static ItemStack washedOut(ItemStack material) {
+        Dressing.Feed feed = Grains.feed(material);
+        return Grains.tailings(Dressing.gravity(feed, Dressing.Gravity.SIEVE).tailings(), feed.grain());
+    }
+
     @SubscribeEvent
     public static void tooltips(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();

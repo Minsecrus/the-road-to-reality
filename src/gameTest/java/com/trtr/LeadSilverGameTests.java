@@ -151,7 +151,7 @@ public class LeadSilverGameTests {
         ItemStack crude = find(player, LeadSilverModule.CRUDE_LEAD.get());
         helper.assertTrue(crude.getCount() == 1, "One ingot ladled out, and silver-bearing lead is crude lead");
         near(helper, 10, Compositions.of(crude).totalMoles(), EPS, "An ingot is 10 mol");
-        near(helper, 0.25, LeadSmelting.silverPerHundredLead(Compositions.of(crude)), 0.01, "0.25 mol of silver per 100 of lead");
+        near(helper, 0.13, LeadSmelting.silverPerHundredLead(Compositions.of(crude)), 0.01, "1.3 kg of silver in a tonne of lead");
         use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
         helper.assertTrue(player.getInventory().countItem(LeadSilverModule.CRUDE_LEAD.get()) == 1, "Six moles are not an ingot");
 

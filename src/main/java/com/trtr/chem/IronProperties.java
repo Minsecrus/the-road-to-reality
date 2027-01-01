@@ -298,7 +298,7 @@ public final class IronProperties {
 
     /** 某元素占金属部分全部原子的百分数。 */
     public static double metalWeightPercent(Mixture mixture, Element element) {
-        return MaterialProperties.weightPercent(metalPart(mixture), element);
+        return metalPart(mixture).weightPercent(element);
     }
 
     private IronProperties() {}

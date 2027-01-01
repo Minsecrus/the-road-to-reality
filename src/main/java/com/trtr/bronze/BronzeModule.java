@@ -12,7 +12,6 @@ import com.trtr.chem.BronzeSubstances;
 import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Element;
 import com.trtr.chem.Heat;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Composition;
@@ -78,7 +77,7 @@ public final class BronzeModule {
     public static final double BELL_MAX_TIN = 25;
 
     public static boolean isBellMetal(Mixture metal) {
-        double tin = MaterialProperties.weightPercent(metal, Element.SN);
+        double tin = metal.weightPercent(Element.SN);
         return CopperAlloy.isBronze(metal) && tin >= BELL_MIN_TIN && tin <= BELL_MAX_TIN;
     }
 
@@ -102,7 +101,6 @@ public final class BronzeModule {
         BronzeSubstances.all();
         Crucible.setReactions(BronzeSmelting.crucibleRegistry(Crucible.reactions()));
         Crucible.registerMetalPhase(BronzeSubstances.COPPER_ARSENIDE);
-        Crucible.setLiquidus(CopperAlloy::liquidus);
 
         Compositions.registerDefault(BronzeModule::defaultComposition);
         CrucibleFurnaceBlockEntity.registerChargeable(stack -> stack.is(TIN_CONCENTRATE.get())
@@ -110,10 +108,6 @@ public final class BronzeModule {
         CrucibleFurnaceBlockEntity.registerCastResult(BronzeModule::castResult);
         ToolAssemblyRecipe.registerFinisher(BronzeModule::finish);
 
-        RockHardness.registerTool(tool -> TRTRItems.isCopperTool(tool)
-                ? OptionalDouble.of(CopperAlloy.hardness(Compositions.of(tool), Compositions.workHardening(tool)))
-                : OptionalDouble.empty());
-        RockHardness.registerSpeedFactor(BronzeModule::speedCorrection);
         RockHardness.registerRock(state -> state.is(TENNANTITE_ORE.get())
                 ? OptionalDouble.of(H_TENNANTITE) : OptionalDouble.empty());
 
@@ -147,10 +141,10 @@ public final class BronzeModule {
                     : Compositions.with(DULL_BELL.get(), poured);
         }
         if (shape == TRTRItems.CastShape.INGOT) {
-            if (MaterialProperties.weightPercent(poured, Element.SN) >= BronzeSmelting.TIN_INGOT_GRADE_PERCENT - 1e-9) {
-                return new ItemStack(TIN_INGOT.get());
+            if (poured.weightPercent(Element.SN) >= BronzeSmelting.TIN_INGOT_GRADE_PERCENT - 1e-9) {
+                return Compositions.ingot(TIN_INGOT.get(), poured);
             }
-            return CopperAlloy.isBronze(poured) ? Compositions.with(BRONZE_INGOT.get(), poured) : null;
+            return CopperAlloy.isBronze(poured) ? Compositions.ingot(BRONZE_INGOT.get(), poured) : null;
         }
         if (!CopperAlloy.isBronze(poured)) {
             return null;
@@ -160,32 +154,13 @@ public final class BronzeModule {
         return head;
     }
 
-    /** 组装时按合金重算耐久；青铜成品改名。纯铜的结果与默认相同。 */
+    /** 青铜成品改名。 */
     private static ItemStack finish(ItemStack tool) {
         TRTRItems.CastShape shape = TRTRItems.CastShape.ofTool(tool);
-        if (shape == null || !tool.has(TRTRComponents.COMPOSITION.get())) {
-            return tool;
-        }
-        Mixture metal = Compositions.of(tool);
-        tool.set(DataComponents.MAX_DAMAGE, CopperAlloy.durability(metal, shape.toolFactor()));
-        if (CopperAlloy.isBronze(metal)) {
+        if (shape != null && CopperAlloy.isBronze(Compositions.of(tool))) {
             tool.set(DataComponents.ITEM_NAME, Component.translatable("item.trtr.bronze_" + shape.key()));
         }
         return tool;
-    }
-
-    /**
-     * 采掘钩子已经给铜工具乘了铜的速度系数（铜族基础速度 5.0 写在工具上）。
-     * 这里乘上合金速度与它的比值，使总速度等于 docs/017 的合金速度。
-     */
-    private static double speedCorrection(ItemStack tool) {
-        if (!TRTRItems.isCopperTool(tool)) {
-            return 1.0;
-        }
-        Mixture metal = Compositions.of(tool);
-        int worked = Compositions.workHardening(tool);
-        double copper = CopperAlloy.COPPER_BASE_SPEED * MaterialProperties.copperSpeedFactor(metal, worked);
-        return copper <= 0 ? 1.0 : CopperAlloy.speed(metal, worked) / copper;
     }
 
     /** 陶罐坯烧到土器（≥ 1050 K）成陶罐。 */

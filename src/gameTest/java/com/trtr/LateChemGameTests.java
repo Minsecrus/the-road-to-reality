@@ -3,6 +3,7 @@ package com.trtr;
 import java.util.List;
 
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Element;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidSubstances;
@@ -16,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import com.trtr.block.CrucibleFurnaceBlock;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.electric.CellBlockEntity;
 import com.trtr.electric.ElectricFurnaceBlockEntity;
@@ -175,7 +175,6 @@ public class LateChemGameTests {
             Mixture ore = Compositions.of(chunk);
             helper.assertTrue(near(ore.amountOf(ElectricSubstances.PLATINUM), 0.002, 1e-9) && ore.amountOf(ElectricSubstances.GOLD) >= 0.002
                     && ore.amountOf(ElectricSubstances.SILVER) >= 0.02, "The ore carries its trace: " + ore.asMap());
-            minedPlatinum += ore.amountOf(ElectricSubstances.PLATINUM);
             // Hammer (HammerItem), sieve (SieveItem), kiln (KilnRecipes): the three steps of M2's dressing by hand.
             ItemStack crushed = Compositions.with(TRTRItems.CRUSHED_ORE.get(), ore);
             ItemStack concentrate = Compositions.with(TRTRItems.ORE_CONCENTRATE.get(), OreDressing.wash(Compositions.of(crushed)));
@@ -183,7 +182,8 @@ public class LateChemGameTests {
             ItemStack calcine = KilnRecipes.result(concentrate, 1100);
             helper.assertTrue(calcine != null && !Compositions.of(calcine).contains(TRTRSubstances.CHALCOCITE)
                     && Compositions.of(calcine).amountOf(TRTRSubstances.COPPER_OXIDE) > 5, "Roasted dead: " + Compositions.of(calcine).asMap());
-            helper.assertTrue(near(Compositions.of(calcine).amountOf(ElectricSubstances.PLATINUM), 0.002, 1e-9),
+            minedPlatinum += Compositions.of(calcine).amountOf(ElectricSubstances.PLATINUM);
+            helper.assertTrue(near(Compositions.of(calcine).amountOf(ElectricSubstances.PLATINUM), OreDressing.HEAVY_KEPT * 0.002, 1e-6),
                     "Washing and roasting leave the platinum with the copper: " + Compositions.of(calcine).asMap());
             helper.assertTrue(CrucibleFurnaceBlockEntity.chargeable(calcine) && furnace.charge(calcine), "Calcine is charged");
         }
@@ -205,13 +205,13 @@ public class LateChemGameTests {
                 "Silver, gold and platinum are in the metal, not the slag: " + melt.asMap());
         // Blow the iron out with the lid open until the melt is ingot grade; the noble metals do not burn.
         helper.getLevel().setBlock(helper.absolutePos(furnacePos), helper.getBlockState(furnacePos).setValue(CrucibleFurnaceBlock.OPEN, true), 3);
-        for (int second = 0; second < 600 && !MaterialProperties.isIngotGrade(furnace.crucible().metal()); second++) {
+        for (int second = 0; second < 600 && !CopperAlloy.isIngotGrade(furnace.crucible().metal()); second++) {
             if (second % 4 == 0) furnace.pump();
             if (furnace.fuelCount() < 4) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
             furnace.stepSecond();
         }
         melt = furnace.crucible().metal();
-        helper.assertTrue(MaterialProperties.isIngotGrade(melt) && near(melt.amountOf(ElectricSubstances.PLATINUM), minedPlatinum, 1e-9),
+        helper.assertTrue(CopperAlloy.isIngotGrade(melt) && near(melt.amountOf(ElectricSubstances.PLATINUM), minedPlatinum, 1e-9),
                 "Blown clean, platinum still there: " + melt.asMap());
         List<ItemStack> ingots = new java.util.ArrayList<>();
         for (int i = 0; i < 20; i++) {
@@ -235,13 +235,16 @@ public class LateChemGameTests {
                 ingots.size() + " ingots carry " + castPlatinum + " of " + minedPlatinum + " mol platinum");
         // Copper without a trace still casts the plain, stackable ingot.
         furnace.crucible().dump();
+        helper.getLevel().setBlock(helper.absolutePos(furnacePos), helper.getBlockState(furnacePos).setValue(CrucibleFurnaceBlock.OPEN, false), 3); // no air on it: the iron stays in
         for (int i = 0; i < 3; i++) furnace.charge(new ItemStack(Items.COPPER_INGOT));
         for (int second = 0; second < 60 && !furnace.canCast(TRTRItems.CastShape.INGOT); second++) {
             if (second % 4 == 0) furnace.pump();
             furnace.stepSecond();
         }
-        helper.assertTrue(ItemStack.isSameItemSameComponents(furnace.cast(TRTRItems.CastShape.INGOT), new ItemStack(Items.COPPER_INGOT)),
-                "Plain copper casts a plain ingot");
+        ItemStack recast = furnace.cast(TRTRItems.CastShape.INGOT);
+        helper.assertTrue(recast.has(com.trtr.forge.ForgeComponents.TEMPERATURE.get()), "It comes out of the mould hot");
+        recast.remove(com.trtr.forge.ForgeComponents.TEMPERATURE.get());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(recast, new ItemStack(Items.COPPER_INGOT)), "Plain copper casts a plain ingot, and cold they stack");
 
         // The refining cell: every ingot hangs as the anode; what is nobler than copper falls as slime.
         BlockPos tankPos = new BlockPos(4, 2, 1);

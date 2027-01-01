@@ -12,17 +12,21 @@ icon: trtr:watt_engine
 
 | 机床 | 动力 | 做什么 |
 |---|---|---|
-| <Item id="trtr:treadle_lathe" /> | 空手右键踩踏板，每踩一下顶 2 秒 | 铜锭 → <Item id="trtr:turned_bushing" />；熟铁条 → <Item id="trtr:crude_lead_screw" /> |
+| <Item id="trtr:treadle_lathe" /> | 空手右键踩踏板，每踩一下顶 2 秒 | 铜锭、青铜锭、黄铜锭 → <Item id="trtr:turned_bushing" />；熟铁条 → <Item id="trtr:crude_lead_screw" /> |
 | <Item id="trtr:boring_mill" /> | 600 W | <Item id="trtr:rough_cylinder" /> → <Item id="trtr:bored_cylinder" /> |
-| <Item id="trtr:screw_lathe" /> | 500 W | 先装一根丝杠；熟铁条 → 更好的丝杠，最后是 <Item id="trtr:steel_shaft" /> |
+| <Item id="trtr:screw_lathe" /> | 500 W | 先装一根丝杠；铁条 → 更好的丝杠；最后**钢条** → <Item id="trtr:steel_shaft" /> |
 | <Item id="trtr:planer" /> | 800 W | <Item id="trtr:gear_blank" /> → <Item id="trtr:cut_gear" />；<Item id="trtr:machine_frame" /> → <Item id="trtr:machined_frame" /> |
-| <Item id="trtr:grinder" /> | 500 W | 钢轴 → <Item id="trtr:bearing" />；镗过的气缸 → <Item id="trtr:valve_gear" /> |
+| <Item id="trtr:grinder" /> | 500 W | 钢轴 → <Item id="trtr:bearing" />；**钢板** → <Item id="trtr:valve_gear" /> |
 
 <Recipe id="trtr:treadle_lathe" />
 
 <Recipe id="trtr:boring_mill" />
 
 每台机床拿料右键放进去，8 秒一件，空手右键取出成品。拿一把铁凿头右键可以装成刀具，钢好的刀切得快。丝杠车床是一代代把自己升上去的：装粗丝杠车出丝杠，换上丝杠车出精密丝杠，换上精密丝杠才车得出钢轴。状态行第一项“精度”就是它现在的档次。
+
+轴和阀件要[熔炼过的钢](/guide/steelmaking)：转炉、平炉或坩埚钢炉出的钢条，和拿它轧的板。熟铁里夹着渣，机床不收，会告诉你。
+
+零件和切屑加起来正好是那块毛坯。铁屑是 <Item id="trtr:iron_scrap" />，扔进平炉、转炉或坩埚钢炉；铜屑放回坩埚。
 
 瓦特机只要镗床；高压机、复胀机要刨床和丝杠车床；汽轮机还要磨床。
 

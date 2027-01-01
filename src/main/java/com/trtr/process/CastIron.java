@@ -2,7 +2,6 @@ package com.trtr.process;
 
 import com.trtr.chem.Element;
 import com.trtr.chem.IronProperties;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 
 /**
@@ -56,21 +55,8 @@ public final class CastIron {
         }
     }
 
-    /** 某元素占金属部分的质量百分数。 */
-    public static double massPercent(Mixture mixture, Element element) {
-        Mixture metal = IronProperties.metalPart(mixture);
-        double total = metal.totalMass();
-        if (total <= 0) return 0;
-        double mass = 0;
-        for (var entry : metal.asMap().entrySet()) {
-            Integer atoms = entry.getKey().formula().atoms().get(element);
-            if (atoms != null) mass += atoms * entry.getValue() * element.atomicMass();
-        }
-        return 100 * mass / total;
-    }
-
     public static double siliconPercent(Mixture mixture) {
-        return massPercent(mixture, Element.SI);
+        return IronProperties.metalWeightPercent(mixture, Element.SI);
     }
 
     public static Grade grade(Mixture mixture) {
@@ -86,11 +72,6 @@ public final class CastIron {
     public static Mixture portion(Mixture hotMetal, double ironMol) {
         double iron = IronProperties.ironMol(hotMetal);
         return iron <= 1e-9 ? hotMetal.scaled(0) : hotMetal.scaled(Math.min(1, ironMol / iron));
-    }
-
-    /** 重量百分数，给锻造模块的热脆、冷脆公式用。 */
-    public static double weightPercent(Mixture mixture, Element element) {
-        return MaterialProperties.weightPercent(IronProperties.metalPart(mixture), element);
     }
 
     private CastIron() {}

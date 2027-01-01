@@ -65,7 +65,8 @@ public class ThermitePotBlockEntity extends SynthesisBlockEntity {
         } else if ((welded = WeldedRailBlock.weld(level, worldPosition.below(), IronProperties.ironMol(fired.metal()))) > 0) {
             // The iron froze in the joints.
         } else {
-            drop(Compositions.with(SynthesisModule.THERMITE_REGULUS.get(), fired.metal().atTemperature(Heat.AMBIENT_K)));
+            drop(com.trtr.forge.Workpieces.hot(Compositions.with(SynthesisModule.THERMITE_REGULUS.get(), fired.metal().atTemperature(Heat.AMBIENT_K)),
+                    com.trtr.chem.MaterialProperties.liquidus(fired.metal()), level, worldPosition));
         }
         if (!fired.slag().isEmpty()) {
             drop(FluidItems.crystals(fired.slag().atTemperature(Heat.AMBIENT_K)));

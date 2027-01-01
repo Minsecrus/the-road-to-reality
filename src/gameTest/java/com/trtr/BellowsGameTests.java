@@ -62,7 +62,7 @@ public class BellowsGameTests {
     }
 
     private static boolean has(FakePlayer player, Item item) {
-        return player.getInventory().contains(new ItemStack(item));
+        return player.getInventory().contains(stack -> stack.is(item));
     }
 
     @GameTest(template = "empty", timeoutTicks = 8000)

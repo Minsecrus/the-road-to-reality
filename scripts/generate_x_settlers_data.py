@@ -364,7 +364,7 @@ ROUTES = [
     ('steel_shaft', 1, {'trtr:wrought_iron_bar': 1}, 1.0, {}, 6), ('bored_cylinder', 1, {'trtr:rough_cylinder': 1}, 1.0, {}, 6),
     ('cannon_barrel', 1, {'trtr:cannon_casting': 1}, 2.0, {}, 6),
     ('cut_gear', 1, {'trtr:gear_blank': 1}, 1.0, {}, 6), ('machined_frame', 1, {'trtr:machine_frame': 1}, 1.0, {}, 6),
-    ('bearing', 1, {'trtr:steel_shaft': 1}, 1.0, {}, 6), ('valve_gear', 1, {'trtr:bored_cylinder': 1}, 1.0, {}, 6),
+    ('bearing', 1, {'trtr:steel_shaft': 1}, 1.0, {}, 6), ('valve_gear', 1, {'trtr:iron_plate': 1}, 1.0, {}, 6),
     # the rolling mill and the draw plate
     ('angle_iron', 1, {'trtr:wrought_iron_bar': 1}, 0.2, {}, 5), ('i_beam', 1, {'trtr:wrought_iron_bar': 2}, 0.3, {}, 5),
     ('iron_girder', 1, {'trtr:wrought_iron_bar': 3}, 0.3, {}, 5), ('steel_girder', 1, {'trtr:wrought_iron_bar': 3}, 0.5, {}, 6),

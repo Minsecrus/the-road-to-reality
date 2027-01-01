@@ -50,9 +50,10 @@ public final class NotebookData {
      *
      * @param clock   世界的钟，刻；没记是 −1
      * @param subject 量的是什么（语言键）；没有写空
+     * @param heat    那座炉子的第几炉；不是炉子为 0
      */
-    public record Stamp(long clock, String dimension, int x, int y, int z, String subject) {
-        public static final Stamp NONE = new Stamp(-1, "", 0, 0, 0, "");
+    public record Stamp(long clock, String dimension, int x, int y, int z, String subject, int heat) {
+        public static final Stamp NONE = new Stamp(-1, "", 0, 0, 0, "", 0);
 
         public boolean known() {
             return clock >= 0;

@@ -138,17 +138,19 @@ public final class IndustryProcesses {
 
     private static void machineTools(List<ProcessEntry> entries) {
         entries.add(ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, "treadle_lathe")
-                .in("minecraft:copper_ingot", 1).out("trtr:turned_bushing", 1)
+                .in(new Slot(List.of(StackRef.of("minecraft:copper_ingot", 1), StackRef.of("trtr:bronze_ingot", 1), StackRef.of("trtr:brass_ingot", 1))))
+                .out("trtr:turned_bushing", 1)
                 .cond("machine_seconds", Arg.num(MachineTools.SECONDS)).build());
-        entries.add(ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, "boring_mill")
-                .in("trtr:rough_cylinder", 1).out("trtr:bored_cylinder", 1)
-                .cond("machine_watts", Arg.num(MachineTools.Tool.BORING_MILL.watts())).build());
-        entries.add(ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, "boring_mill_cannon")
-                .in("trtr:cannon_casting", 1).out("trtr:cannon_barrel", 1)
-                .cond("machine_watts", Arg.num(MachineTools.Tool.BORING_MILL.watts())).build());
-        entries.add(ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, "grinder")
-                .in("trtr:steel_shaft", 1).out("trtr:bearing", 1)
-                .cond("machine_watts", Arg.num(MachineTools.Tool.GRINDER.watts())).build());
+        machined(entries, "boring_mill", "trtr:rough_cylinder", "trtr:bored_cylinder", MachineTools.Tool.BORING_MILL);
+        machined(entries, "boring_mill_cannon", "trtr:cannon_casting", "trtr:cannon_barrel", MachineTools.Tool.BORING_MILL);
+        machined(entries, "grinder", "trtr:steel_shaft", "trtr:bearing", MachineTools.Tool.GRINDER);
+        machined(entries, "grinder_valve", "trtr:iron_plate", "trtr:valve_gear", MachineTools.Tool.GRINDER);
+    }
+
+    /** 铁的零件：切下来的屑是碎铁，一起出来。 */
+    private static void machined(List<ProcessEntry> entries, String name, String blank, String part, MachineTools.Tool tool) {
+        entries.add(ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, name).in(blank, 1).out(part, 1).out("trtr:iron_scrap", 1)
+                .cond("machine_watts", Arg.num(tool.watts())).build());
     }
 
     private static void acidWorks(List<ProcessEntry> entries) {

@@ -136,7 +136,7 @@ public class HeavyIndustryGameTests {
         List<ItemStack> skull = dropped(helper, IronworksModule.PIG_IRON_ITEM.get());
         helper.assertTrue(total(skull) >= 98 && total(skull) <= 100, "The skull is dug out as pigs: " + total(skull));
         Mixture pig = Compositions.of(skull.getFirst());
-        helper.assertTrue(Math.abs(IronProperties.ironMol(pig) - 10) < 1e-6 && IronProperties.carbonPercent(pig) > 3, "Still pig iron");
+        helper.assertTrue(IronProperties.ironMol(pig) >= 10 - 1e-6 && IronProperties.ironMol(pig) < 10.2 && IronProperties.carbonPercent(pig) > 3, "Still pig iron, the odd bit spread over them");
         helper.assertTrue(!chilled.frozen() && !chilled.hasCharge() && Math.abs(chilled.liningLeft() - 0.9) < 1e-6,
                 "The vessel is free again, with a tenth of its lining gone: " + chilled.liningLeft());
         clearDrops(helper);

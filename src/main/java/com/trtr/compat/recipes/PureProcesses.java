@@ -13,7 +13,6 @@ import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.FluidReactions;
 import com.trtr.chem.Heat;
 import com.trtr.chem.LimeChemistry;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Reaction;
 import com.trtr.chem.ReactionRegistry;
@@ -164,7 +163,7 @@ public final class PureProcesses {
             }
             int ingots = ingots(crucible);
             if (ingots > 0) {
-                entry.out(MaterialProperties.isIngotGrade(metal) ? "minecraft:copper_ingot" : "trtr:crude_copper", ingots);
+                entry.out(CopperAlloy.isIngotGrade(metal) ? "minecraft:copper_ingot" : "trtr:crude_copper", ingots);
             }
             if (!crucible.slag().isEmpty()) {
                 entry.out(Slot.of(StackRef.of("trtr:slag", 1, crucible.slag())));
@@ -199,7 +198,7 @@ public final class PureProcesses {
     /** 熔化后开盖，空气先烧掉炭、再把铁烧进渣里：一秒一秒地跑，直到铜够锭的成色。到不了返回 -1。 */
     public static int refineSeconds(Crucible crucible, double temperatureK) {
         for (int second = 0; second <= REFINE_LIMIT_SECONDS; second++) {
-            if (MaterialProperties.isIngotGrade(crucible.metal())) {
+            if (CopperAlloy.isIngotGrade(crucible.metal())) {
                 return second;
             }
             crucible.step(temperatureK, true);
@@ -209,7 +208,7 @@ public final class PureProcesses {
 
     private static void refining(List<ProcessEntry> entries, double temperature) {
         Crucible crucible = smelt(copperCharge(EXAMPLE_CONCENTRATES, REFINE_CHARCOAL), temperature);
-        if (MaterialProperties.isIngotGrade(crucible.metal())) {
+        if (CopperAlloy.isIngotGrade(crucible.metal())) {
             return;
         }
         int seconds = refineSeconds(crucible, temperature);

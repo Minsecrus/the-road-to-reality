@@ -2278,7 +2278,27 @@
     "trtr:gay_lussac_tower[facing=east]"
   ],
   "trtr:gearbox": [
-    "trtr:gearbox[running=true]"
+    "trtr:gearbox[axis=x,ratio=1,running=true]",
+    "trtr:gearbox[axis=x,ratio=1,running=false]",
+    "trtr:gearbox[axis=x,ratio=2,running=false]",
+    "trtr:gearbox[axis=x,ratio=3,running=false]",
+    "trtr:gearbox[axis=x,ratio=4,running=false]",
+    "trtr:gearbox[axis=x,ratio=5,running=false]",
+    "trtr:gearbox[axis=x,ratio=6,running=false]",
+    "trtr:gearbox[axis=y,ratio=1,running=true]",
+    "trtr:gearbox[axis=y,ratio=1,running=false]",
+    "trtr:gearbox[axis=y,ratio=2,running=false]",
+    "trtr:gearbox[axis=y,ratio=3,running=false]",
+    "trtr:gearbox[axis=y,ratio=4,running=false]",
+    "trtr:gearbox[axis=y,ratio=5,running=false]",
+    "trtr:gearbox[axis=y,ratio=6,running=false]",
+    "trtr:gearbox[axis=z,ratio=1,running=true]",
+    "trtr:gearbox[axis=z,ratio=1,running=false]",
+    "trtr:gearbox[axis=z,ratio=2,running=false]",
+    "trtr:gearbox[axis=z,ratio=3,running=false]",
+    "trtr:gearbox[axis=z,ratio=4,running=false]",
+    "trtr:gearbox[axis=z,ratio=5,running=false]",
+    "trtr:gearbox[axis=z,ratio=6,running=false]"
   ],
   "trtr:glass_furnace": [
     "trtr:glass_furnace[facing=north,glow=0,lit=true]",
@@ -3447,9 +3467,12 @@
     "trtr:malachite_ore[grade=rich]"
   ],
   "trtr:manure_pen": [
-    "trtr:manure_pen[fill=0]",
-    "trtr:manure_pen[fill=1]",
-    "trtr:manure_pen[fill=2]"
+    "trtr:manure_pen[fill=0,fodder=true]",
+    "trtr:manure_pen[fill=0,fodder=false]",
+    "trtr:manure_pen[fill=1,fodder=true]",
+    "trtr:manure_pen[fill=1,fodder=false]",
+    "trtr:manure_pen[fill=2,fodder=true]",
+    "trtr:manure_pen[fill=2,fodder=false]"
   ],
   "trtr:marble": [
     "trtr:marble"
@@ -4129,7 +4152,30 @@
     "trtr:puddling_furnace[facing=east,glow=0,lit=false]"
   ],
   "trtr:pulley": [
-    "trtr:pulley[axis=x,engaged=true,running=true]"
+    "trtr:pulley[axis=x,engaged=true,flipped=true,running=true,step=0]",
+    "trtr:pulley[axis=x,engaged=true,flipped=true,running=false,step=0]",
+    "trtr:pulley[axis=x,engaged=true,flipped=false,running=true,step=0]",
+    "trtr:pulley[axis=x,engaged=true,flipped=false,running=false,step=0]",
+    "trtr:pulley[axis=x,engaged=false,flipped=true,running=true,step=0]",
+    "trtr:pulley[axis=x,engaged=false,flipped=true,running=false,step=0]",
+    "trtr:pulley[axis=x,engaged=false,flipped=false,running=true,step=0]",
+    "trtr:pulley[axis=x,engaged=false,flipped=false,running=false,step=0]",
+    "trtr:pulley[axis=y,engaged=true,flipped=true,running=true,step=0]",
+    "trtr:pulley[axis=y,engaged=true,flipped=true,running=false,step=0]",
+    "trtr:pulley[axis=y,engaged=true,flipped=false,running=true,step=0]",
+    "trtr:pulley[axis=y,engaged=true,flipped=false,running=false,step=0]",
+    "trtr:pulley[axis=y,engaged=false,flipped=true,running=true,step=0]",
+    "trtr:pulley[axis=y,engaged=false,flipped=true,running=false,step=0]",
+    "trtr:pulley[axis=y,engaged=false,flipped=false,running=true,step=0]",
+    "trtr:pulley[axis=y,engaged=false,flipped=false,running=false,step=0]",
+    "trtr:pulley[axis=z,engaged=true,flipped=true,running=true,step=0]",
+    "trtr:pulley[axis=z,engaged=true,flipped=true,running=false,step=0]",
+    "trtr:pulley[axis=z,engaged=true,flipped=false,running=true,step=0]",
+    "trtr:pulley[axis=z,engaged=true,flipped=false,running=false,step=0]",
+    "trtr:pulley[axis=z,engaged=false,flipped=true,running=true,step=0]",
+    "trtr:pulley[axis=z,engaged=false,flipped=true,running=false,step=0]",
+    "trtr:pulley[axis=z,engaged=false,flipped=false,running=true,step=0]",
+    "trtr:pulley[axis=z,engaged=false,flipped=false,running=false,step=0]"
   ],
   "trtr:pump": [
     "trtr:pump[facing=north,running=true]",

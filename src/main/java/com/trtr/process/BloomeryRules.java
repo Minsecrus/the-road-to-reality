@@ -145,11 +145,6 @@ public final class BloomeryRules {
         return richHematite().totalMass() / CharcoalHeap.CHARCOAL_PIECE_MOL;
     }
 
-    /** 铁碳合金开始全熔的温度（液相线）：纯铁 1811 K，每 1% 碳降 90 K，到共晶 4.3% 为止。 */
-    public static double liquidusK(double carbonPercent) {
-        return TRTRSubstances.IRON.meltK() - 90 * Math.max(0, Math.min(4.3, carbonPercent));
-    }
-
     /** 质量百分数的含碳量对应每 mol 铁多少 mol 碳。 */
     public static double carbonPerIron(double carbonPercent) {
         return (carbonPercent / Element.C.atomicMass()) / ((100 - carbonPercent) / Element.FE.atomicMass());

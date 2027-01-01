@@ -68,7 +68,7 @@ public final class KnowledgeModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> INSTRUMENT_ZERO =
             TRTRComponents.COMPONENTS.registerComponentType("instrument_zero",
                     builder -> builder.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
-    /** 试样是什么时候、从哪里取的。 */
+    /** 这叠料、这块试样是什么时候、从哪里取的。取样勺自己写，别的东西由料签系上；带着它就不和没有的叠在一起。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<NotebookData.Stamp>> SAMPLED =
             TRTRComponents.COMPONENTS.registerComponentType("sampled",
                     builder -> builder.persistent(com.trtr.measure.Stamps.CODEC).networkSynchronized(com.trtr.measure.Stamps.STREAM_CODEC));
@@ -84,6 +84,8 @@ public final class KnowledgeModule {
     public static final DeferredItem<Item> ASSAY_REAGENT = TRTRItems.ITEMS.registerItem("assay_reagent", Item::new);
     public static final DeferredItem<Item> ASSAY_SLIP = TRTRItems.ITEMS.register("assay_slip",
             () -> new AssaySlipItem(new Item.Properties().stacksTo(1)));
+    /** 料签：写上产地、炉次和时间，系在一叠料上（{@link #SAMPLED}）。 */
+    public static final DeferredItem<Item> SAMPLE_TAG = TRTRItems.ITEMS.register("sample_tag", () -> new SampleTagItem(new Item.Properties()));
     public static final DeferredItem<Item> NOTEBOOK = TRTRItems.ITEMS.register("notebook",
             () -> new NotebookItem(new Item.Properties().stacksTo(1)));
 

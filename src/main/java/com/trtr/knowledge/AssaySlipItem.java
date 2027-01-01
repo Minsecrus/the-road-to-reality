@@ -30,7 +30,10 @@ public class AssaySlipItem extends Item {
         }
         lines.add(Component.translatable("tooltip.trtr.knowledge.assay_slip", Component.translatable(report.sample()))
                 .withStyle(ChatFormatting.GRAY));
-        if (report.stamp().known()) lines.add(com.trtr.measure.Stamps.text(report.stamp()).withStyle(ChatFormatting.DARK_GRAY));
         lines.addAll(Descriptor.composition(report.composition(), InfoLevel.ANALYSIS));
+        if (!report.stamp().known()) return;
+        boolean traced = !report.stamp().subject().isEmpty(); // 没标来历的只盖了化验的时间地点，要说清楚，免得当成产地
+        lines.add(Component.translatable(traced ? "tooltip.trtr.knowledge.assay_slip.from" : "tooltip.trtr.knowledge.assay_slip.untraced",
+                com.trtr.measure.Stamps.text(report.stamp())).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

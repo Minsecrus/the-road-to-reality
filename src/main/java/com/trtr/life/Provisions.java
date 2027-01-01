@@ -8,7 +8,6 @@ import com.trtr.TRTRRecipes;
 import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.chem.Element;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.environment.Pollution;
 import com.trtr.module.Module;
@@ -210,7 +209,7 @@ public final class Provisions {
         String refusal = !level.getBlockState(pos).getValue(CrucibleFurnaceBlock.OPEN) ? "lid_closed"
                 : furnace.cracked() ? "crucible_cracked"
                 : !crucible.molten(furnace.temperature()) ? "not_molten"
-                : MaterialProperties.weightPercent(crucible.metal(), Element.SN) < MIN_TIN_PERCENT ? "needs_pure_tin"
+                : crucible.metal().weightPercent(Element.SN) < MIN_TIN_PERCENT ? "needs_pure_tin"
                 : !crucible.canPour(furnace.temperature(), TIN_PER_DIP) ? "not_enough_metal" : null;
         if (refusal != null) {
             player.displayClientMessage(Component.translatable("message.trtr." + refusal), true);

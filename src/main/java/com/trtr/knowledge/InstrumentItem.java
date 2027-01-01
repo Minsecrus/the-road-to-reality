@@ -9,7 +9,6 @@ import java.util.Map;
 
 import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Element;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.component.Compositions;
@@ -336,17 +335,17 @@ public class InstrumentItem extends Item {
 
     /** 各元素的重量百分数，从多到少：天平、吹管、分光镜说的都是重量。 */
     static List<Map.Entry<Element, Double>> elements(Mixture mixture) {
-        Map<Element, Double> atoms = new EnumMap<>(Element.class);
+        Map<Element, Double> grams = new EnumMap<>(Element.class);
         double total = 0;
         for (Map.Entry<Substance, Double> entry : mixture.asMap().entrySet()) {
             for (Map.Entry<Element, Integer> atom : entry.getKey().formula().atoms().entrySet()) {
                 double mass = atom.getValue() * entry.getValue() * atom.getKey().atomicMass();
-                atoms.merge(atom.getKey(), mass, Double::sum);
+                grams.merge(atom.getKey(), mass, Double::sum);
                 total += mass;
             }
         }
         List<Map.Entry<Element, Double>> sorted = new ArrayList<>();
-        for (Map.Entry<Element, Double> entry : atoms.entrySet()) {
+        for (Map.Entry<Element, Double> entry : grams.entrySet()) {
             if (entry.getValue() > 0) {
                 sorted.add(Map.entry(entry.getKey(), 100.0 * entry.getValue() / total));
             }
@@ -369,8 +368,8 @@ public class InstrumentItem extends Item {
             return new Reading(PREFIX + "sample.not_metal", List.of());
         }
         double tin = CopperAlloy.tin(sample);
-        double iron = MaterialProperties.weightPercent(sample, Element.FE);
-        double copper = MaterialProperties.weightPercent(sample, Element.CU);
+        double iron = sample.weightPercent(Element.FE);
+        double copper = sample.weightPercent(Element.CU);
         boolean bronze = tin >= 5;
         String verdict = bronze ? Describing.compareToStandard(copper - 90, tin - 10, iron)
                 : Describing.compareToStandard(copper - 100, tin, iron);
@@ -380,8 +379,8 @@ public class InstrumentItem extends Item {
 
     /** 试金石：金、银的成色，取整到 5%。 */
     public static Reading touchstone(Mixture sample) {
-        double gold = MaterialProperties.weightPercent(sample, Element.AU);
-        double silver = MaterialProperties.weightPercent(sample, Element.AG);
+        double gold = sample.weightPercent(Element.AU);
+        double silver = sample.weightPercent(Element.AG);
         if (gold <= 0 && silver <= 0) {
             return new Reading(PREFIX + "touchstone.none", List.of());
         }

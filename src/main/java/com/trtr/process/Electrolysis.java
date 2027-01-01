@@ -324,7 +324,7 @@ public final class Electrolysis {
     public static boolean moltenReady(Process process, Mixture bath, double temperatureK) {
         if (temperatureK < process.operatingK() || bath.isEmpty()) return false;
         return switch (process) {
-            case DOWNS -> bath.purityOf(CALCIUM_CHLORIDE) >= DOWNS_FLUX_FRACTION - 1e-9 && bath.contains(SODIUM_CHLORIDE);
+            case DOWNS -> bath.amountOf(CALCIUM_CHLORIDE) >= (DOWNS_FLUX_FRACTION - 1e-9) * bath.totalMoles() && bath.contains(SODIUM_CHLORIDE);
             case MAGNESIUM_CELL -> bath.contains(MAGNESIUM_CHLORIDE);
             case HALL_HEROULT -> bath.contains(CRYOLITE);
             default -> false;
