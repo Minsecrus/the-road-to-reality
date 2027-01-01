@@ -276,7 +276,7 @@ final class WorksRigs {
             // takes the better part of an hour to get a full load of stone hot.) The gas is drawn off at the hearth.
             rig.set(9, 2, 5, "kiln_hearth");
             rig.ring(9, 2, 5, 3, rig.s("minecraft:bricks"));
-            rig.hopper(10, 2, 5, "west", rig.stack("limestone", 64), new ItemStack(Items.CHARCOAL, 64), rig.stack("limestone", 64), new ItemStack(Items.CHARCOAL, 64),
+            rig.hopper(10, 2, 5, "west", rig.stack("limestone", 64), new ItemStack(Items.CHARCOAL, 64), new ItemStack(Items.CHARCOAL, 64), new ItemStack(Items.CHARCOAL, 64),
                     new ItemStack(Items.CHARCOAL, 64));
             for (int n = 0; n < 4; n++) rig.use(9, 2, 5, new ItemStack(Items.CHARCOAL), UP);
             rig.use(9, 2, 5, new ItemStack(Items.TORCH), UP);

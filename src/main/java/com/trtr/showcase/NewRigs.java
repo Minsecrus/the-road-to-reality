@@ -415,8 +415,7 @@ final class NewRigs {
             rig.set(2, 0, 1, "minecraft:hopper[facing=west]");
             if (rig.stage.level.getBlockEntity(rig.p(2, 0, 1)) instanceof Container hopper) {
                 hopper.setItem(0, rig.stack("limestone", 64));
-                hopper.setItem(1, new ItemStack(Items.CHARCOAL, 64));
-                hopper.setItem(2, new ItemStack(Items.CHARCOAL, 64));
+                for (int slot = 1; slot < 5; slot++) hopper.setItem(slot, new ItemStack(Items.CHARCOAL, 64));
             }
             rig.use(3, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);

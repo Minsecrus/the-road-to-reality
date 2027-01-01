@@ -123,7 +123,7 @@ final class CraftRigs {
             rig.use(5, 4, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(4, 0, 1, new ItemStack(Items.TORCH), NORTH);
             // Limestone with charcoal between the layers keeps the fire in; the lime leaves by a hopper under the hearth.
-            rig.hopper(5, 0, 1, "west", rig.stack("limestone", 64), new ItemStack(Items.CHARCOAL, 64), rig.stack("limestone", 64),
+            rig.hopper(5, 0, 1, "west", rig.stack("limestone", 64), new ItemStack(Items.CHARCOAL, 64), new ItemStack(Items.CHARCOAL, 64),
                     new ItemStack(Items.CHARCOAL, 64), new ItemStack(Items.CHARCOAL, 64));
             rig.hopper(4, -1, 1, "west");
             rig.set(3, -1, 1, "minecraft:chest");
