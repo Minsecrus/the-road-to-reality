@@ -147,9 +147,9 @@ translations = {
  'message.trtr.fire_lit': ('篝火点燃了！木棍可在火上引燃为火把。', 'Fire lit! Use a stick on the fire to make a torch.'),
  'tooltip.trtr.flint': ('右键打开打制界面，剥片制作燧石刃', 'Use to open knapping and shape a flint blade'),
  'tooltip.trtr.fiber': ('三份合成植物绳；四份合成干草束。成熟小麦也产纤维。', 'Craft 3 into cord or 4 into tinder. Mature wheat also yields fiber.'),
- 'tooltip.trtr.knife': ('右键原木刮木棍；另一只手持兽皮时，右键刮皮', 'Use on an unstripped log for sticks; use with raw hide in the other hand to scrape it'),
+ 'tooltip.trtr.knife': ('右键原木刮木棍；刮净刮皮桩上的兽皮，也可以另一只手持兽皮，右键刮', 'Use on an unstripped log for sticks; scrapes the hide on a scraping beam, or one held in the other hand'),
  'tooltip.trtr.fire_drill': ('另一只手拿干草束，对准未点燃的篝火，按住右键四秒', 'Hold tinder in the other hand; aim at an unlit campfire and hold Use for 4 seconds'),
- 'tooltip.trtr.hide': ('另一只手持燧石刮刀，右键刮制', 'Use a flint knife in the other hand to scrape this hide'),
+ 'tooltip.trtr.hide': ('搭在刮皮桩上用刮刀刮净；也可以另一只手持燧石刮刀，右键刮制', 'Lay it over a scraping beam and scrape it clean, or use a flint knife in the other hand'),
  'tooltip.trtr.drying': ('将刮制皮挂上晾皮架，避雨晾干三十秒后取下', 'Hang scraped hide on a rack; keep it out of rain for 30 seconds, then collect')}
 for index, locale in enumerate(['zh_cn', 'en_us']):
     path = f'assets/trtr/lang/{locale}.json'

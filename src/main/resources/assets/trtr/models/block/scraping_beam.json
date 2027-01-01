@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/fire/pole",
+    "stripped_oak_log_top": "minecraft:block/stripped_oak_log_top",
+    "stripped_oak_log": "minecraft:block/stripped_oak_log",
+    "pole": "trtr:block/fire/pole",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [4.5, 6, 0.2], "to": [11.5, 9, 15.8], "rotation": {"origin": [8, 8, 8], "axis": "x", "angle": -22.5}, "faces": {"north": {"texture": "#stripped_oak_log_top", "uv": [4, 6, 11, 9]}, "south": {"texture": "#stripped_oak_log_top", "uv": [4, 6, 11, 9]}, "east": {"texture": "#stripped_oak_log", "uv": [0, 0, 3, 16], "rotation": 90}, "west": {"texture": "#stripped_oak_log", "uv": [0, 0, 3, 16], "rotation": 90}, "up": {"texture": "#stripped_oak_log", "uv": [4, 0, 11, 16]}, "down": {"texture": "#stripped_oak_log", "uv": [4, 0, 11, 16]}}},
+    {"from": [5.5, 9, 0.2], "to": [10.5, 10, 15.8], "rotation": {"origin": [8, 8, 8], "axis": "x", "angle": -22.5}, "faces": {"north": {"texture": "#stripped_oak_log_top", "uv": [5, 5, 10, 6]}, "south": {"texture": "#stripped_oak_log_top", "uv": [5, 5, 10, 6]}, "east": {"texture": "#stripped_oak_log", "uv": [3, 0, 4, 16], "rotation": 90}, "west": {"texture": "#stripped_oak_log", "uv": [3, 0, 4, 16], "rotation": 90}, "up": {"texture": "#stripped_oak_log", "uv": [5, 0, 10, 16]}}},
+    {"from": [4, 0, 13], "to": [6, 10.5, 15], "faces": {"north": {"texture": "#pole"}, "south": {"texture": "#pole"}, "east": {"texture": "#pole"}, "west": {"texture": "#pole"}, "up": {"texture": "#pole"}, "down": {"texture": "#pole", "cullface": "down"}}},
+    {"from": [10, 0, 13], "to": [12, 10.5, 15], "faces": {"north": {"texture": "#pole"}, "south": {"texture": "#pole"}, "east": {"texture": "#pole"}, "west": {"texture": "#pole"}, "up": {"texture": "#pole"}, "down": {"texture": "#pole", "cullface": "down"}}},
+    {"from": [5, 0, 1], "to": [11, 3.5, 3], "faces": {"north": {"texture": "#pole"}, "south": {"texture": "#pole"}, "east": {"texture": "#pole"}, "west": {"texture": "#pole"}, "up": {"texture": "#trim", "uv": [8, 4, 12, 6]}, "down": {"texture": "#pole", "cullface": "down"}}}
+  ]
+}

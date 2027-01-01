@@ -9,7 +9,7 @@ import java.util.Set;
 
 /** The halls of the exhibition street, in progression order. One slot of the street each. */
 public enum Hall {
-    STONE, FIRE("core"), BRONZE("bronze"), ROCKBREAK("rockbreak"), LIME("lime", "furnacegear"), FORGE("forge"), BLOOMERY("bloomery"),
+    STONE("handwork"), FIRE("core"), BRONZE("bronze"), ROCKBREAK("rockbreak"), LIME("lime", "furnacegear"), FORGE("forge"), BLOOMERY("bloomery"),
     LEADSILVER("leadsilver"), POWER("power"), DRESSING("dressing"), MINEWORKS("mineworks", "haulage", "ropeway", "stockpile"), FLUID("fluid"), LIFE("life", "pharma"),
     GEOLOGY("geology"), IRONWORKS("ironworks", "ordnance"), CHEMWORKS("chemworks", "latechem", "cold"), ELECTRIC("electric"),
     SYNTHESIS("synthesis", "raremetals"),

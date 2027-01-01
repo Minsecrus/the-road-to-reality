@@ -79,9 +79,9 @@ COND = {
     'heap_open': ('有 %s 面敞着：进气多，烧掉的也多', '%s open faces: more air, more wood burnt away'),
     'heap_burnt_out': ('烧成了灰，什么也不剩', 'Burns to ash; nothing is left'),
     # dressing
-    'crush_hammer': ('一手石锤，一手矿块，右键', 'Hammer in one hand, ore chunk in the other; use'),
+    'crush_hammer': ('矿块放在石头上用石锤敲；或一手石锤、一手矿块，右键', 'Lay the ore on a rock and strike it with the hammer; or hammer in one hand, ore in the other, and use'),
     'crush_keeps_composition': ('成分原样带到碎矿上', 'The crushed ore keeps the chunk\'s composition'),
-    'wash_at_water': ('一手筛子，一手碎矿，对着水右键', 'Sieve in one hand, crushed ore in the other; use on water'),
+    'wash_at_water': ('筛子搁进水里，倒进碎矿空手摇；或一手筛子、一手碎矿，对着水右键', 'Set the sieve in water, tip in the ore and shake it empty-handed; or sieve in one hand, ore in the other, and use on water'),
     'wash_by_density': ('重的矿物留下，轻的脉石冲走；一样重的杂质洗不掉', 'Heavy minerals stay, light gangue washes away; equally heavy impurities remain'),
     # ore dressing
     'dress_hand_pick': ('在分拣台上手选：挑掉约 %s%% 的脉石，矿物只损失约 %s%%', 'Hand pick on the sorting table: about %s%% of the gangue goes, only about %s%% of the mineral is lost'),

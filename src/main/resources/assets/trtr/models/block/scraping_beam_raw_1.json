@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/handwork/hide_flesh",
+    "hide_flesh": "trtr:block/handwork/hide_flesh"
+  },
+  "elements": [
+    {"from": [3.9, 10.1, 5.833], "to": [12.1, 10.5, 10.167], "rotation": {"origin": [8, 8, 8], "axis": "x", "angle": -22.5}, "faces": {"east": {"texture": "#hide_flesh"}, "west": {"texture": "#hide_flesh"}, "up": {"texture": "#hide_flesh", "uv": [4, 5.833, 12, 10.167]}, "down": {"texture": "#hide_flesh"}}},
+    {"from": [3.5, 4.6, 5.833], "to": [3.9, 10.5, 10.167], "rotation": {"origin": [8, 8, 8], "axis": "x", "angle": -22.5}, "faces": {"east": {"texture": "#hide_flesh", "uv": [0, 5.833, 6, 10.167], "rotation": 90}, "west": {"texture": "#hide_flesh", "uv": [0, 5.833, 6, 10.167], "rotation": 90}, "up": {"texture": "#hide_flesh"}, "down": {"texture": "#hide_flesh"}}},
+    {"from": [12.1, 4.6, 5.833], "to": [12.5, 10.5, 10.167], "rotation": {"origin": [8, 8, 8], "axis": "x", "angle": -22.5}, "faces": {"east": {"texture": "#hide_flesh", "uv": [0, 5.833, 6, 10.167], "rotation": 90}, "west": {"texture": "#hide_flesh", "uv": [0, 5.833, 6, 10.167], "rotation": 90}, "up": {"texture": "#hide_flesh"}, "down": {"texture": "#hide_flesh"}}}
+  ]
+}
