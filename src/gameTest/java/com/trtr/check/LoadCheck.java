@@ -51,7 +51,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
 /**
- * 量一座厂子要服务器花多少（docs/053）。只在 {@code -Dtrtr.loadCheck=<场景>} 的专用服务器上运行，
+ * 量一座厂子要服务器花多少。只在 {@code -Dtrtr.loadCheck=<场景>} 的专用服务器上运行，
  * 自己搭场景、自己跑、自己写报告（{@code load-report.txt}），跑完就停。玩的时候什么也不做。
  *
  * <p>场景：
@@ -167,6 +167,7 @@ public final class LoadCheck {
             level.setBlockAndUpdate(post.east(2), SettlerModule.STORAGE_FLAG.get().defaultBlockState());
             stock(level, post.east(3), new ItemStack(Items.BREAD, 64), new ItemStack(Items.BREAD, 64),
                     new ItemStack(SettlerModule.COIN.get(), 64), new ItemStack(SettlerModule.COIN.get(), 64));
+            // A settlement of its own: a new settler walks to the middle of his settlement, and off the clock if that is elsewhere.
             Settlement works = Settlements.found(level, post, player.getUUID());
             works.setRadius(2);
             // A rig that keeps working on its own: a battery feeding four lamps, and a wheel turning four machines.

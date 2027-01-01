@@ -181,7 +181,7 @@ final class ProgressionSmoke {
             smoke.wipe();
             smoke.walk();
         } finally {
-            Pacing.write(net.neoforged.fml.loading.FMLPaths.GAMEDIR.get()); // docs/053
+            Pacing.write(net.neoforged.fml.loading.FMLPaths.GAMEDIR.get());
             smoke.wipe();
             // Furnaces without chimneys and coke ovens without gas mains smoke into the open air: the pollution is recorded
             // on the chunks under the test ground and gas may sit in what was an enclosed space. Leave both clean.
@@ -196,7 +196,7 @@ final class ProgressionSmoke {
     }
 
     private void walk() {
-        Pacing.stage("1 flint, fire, charcoal, pottery, copper, bronze"); // docs/053: the early-game ledger
+        Pacing.stage("1 flint, fire, charcoal, pottery, copper, bronze"); // the early-game ledger
         stoneAge();
         wipe();
         Pacing.stage("2 lime, slaking, mortar");
@@ -206,8 +206,8 @@ final class ProgressionSmoke {
         bloomery();
         Pacing.stage("4 forging, carburising, quenching");
         forge();
+        Pacing.close(); // the waits of the later stages are not written down, so their sums would mean nothing
         wipe();
-        Pacing.stage("5 coke");
         coke();
         wipe();
         blastFurnaceAndConverter();
@@ -233,7 +233,7 @@ final class ProgressionSmoke {
 
     /** Use the given stack (or an empty hand) on a face of a block, as a right click does. Returns what is left in the hand. */
     private ItemStack use(BlockPos relative, ItemStack held, Direction face) {
-        Pacing.act(); // docs/053
+        Pacing.act();
         Item was = held.getItem();
         int had = held.getCount();
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
@@ -246,7 +246,7 @@ final class ProgressionSmoke {
         }
         if (!held.isEmpty()) player.getCooldowns().removeCooldown(held.getItem());
         ItemStack left = player.getMainHandItem();
-        Pacing.gather(was, had - (left.is(was) ? left.getCount() : 0)); // docs/053
+        Pacing.gather(was, had - (left.is(was) ? left.getCount() : 0));
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         return left;
     }
@@ -257,7 +257,7 @@ final class ProgressionSmoke {
 
     /** A right click that goes through the event bus first (knife on a log, stick on a campfire, hammer blows while sneaking). */
     private boolean click(BlockPos relative, ItemStack held, Direction face) {
-        Pacing.act(); // docs/053
+        Pacing.act();
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
         var event = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, helper.absolutePos(relative), hit(relative, face));
         NeoForge.EVENT_BUS.post(event);
@@ -306,7 +306,7 @@ final class ProgressionSmoke {
     }
 
     private ItemStack craft(String what, int width, int height, ItemStack... grid) {
-        Pacing.act(); // docs/053: one crafting action, and what nature had to give for it
+        Pacing.act(); // one crafting action, and what nature had to give for it
         List<ItemStack> slots = new ArrayList<>();
         for (ItemStack stack : grid) {
             slots.add(stack == null ? ItemStack.EMPTY : stack.copyWithCount(1));
@@ -328,7 +328,7 @@ final class ProgressionSmoke {
 
     /** Burns the given number of seconds in a pottery kiln, feeding it charcoal from the pile whenever the fire is out. */
     private void fire(BlockPos kilnPos, KilnBlockEntity kiln, int seconds) {
-        Pacing.seconds(seconds); // docs/053
+        Pacing.seconds(seconds);
         for (int second = 0; second < seconds; second++) {
             if (!kiln.isLit()) {
                 for (int i = 0; i < 2; i++) check(use(kilnPos, charcoal()).isEmpty(), "The kiln takes the heap's charcoal as fuel");
@@ -356,7 +356,7 @@ final class ProgressionSmoke {
             for (int cell = 0; cell < 25; cell++) {
                 if ((KnappingPattern.BLADE & (1 << cell)) == 0) {
                     menu.clickMenuButton(player, cell);
-                    Pacing.act(); // docs/053: one blow of the hammerstone
+                    Pacing.act(); // one blow of the hammerstone
                 }
             }
         }
@@ -387,7 +387,7 @@ final class ProgressionSmoke {
         check(got == 3, "Three pieces of charcoal dug out of the heap, got " + got);
         for (Direction side : Direction.values()) helper.setBlock(HEAP.relative(side), Blocks.AIR);
         heapsBurnt++;
-        // docs/053: one log peeled and split into the stack, the heap's own wait, six blocks of earth heaped over it
+        // one log peeled and split into the stack, the heap's own wait, six blocks of earth heaped over it
         // and taken off again, and digging the charcoal out.
         Pacing.gather(Items.OAK_LOG, 1);
         Pacing.seconds(CharcoalHeap.STEPS * CharcoalHeap.STEP_TICKS / 20);
@@ -398,7 +398,7 @@ final class ProgressionSmoke {
     /** One piece of charcoal from the pile; another heap is burnt when it runs out. */
     private ItemStack charcoal() {
         if (charcoalPile.isEmpty()) burnHeap();
-        Pacing.fuel(1); // docs/053
+        Pacing.fuel(1);
         return charcoalPile.poll();
     }
 
@@ -604,7 +604,7 @@ final class ProgressionSmoke {
         check(quicklime.getCount() == 2 && pit.putty() == 10, "Ten pieces of the kiln's quicklime slake in the pit: " + pit.putty());
         // Fallback (block entity method): the putty ages five minutes of game time, which a synchronous test cannot wait for,
         // so it is taken with the pit's own take() at the time it would be ready.
-        Pacing.seconds((int) (LimeRules.AGEING_TICKS / 20)); // docs/053: the putty has to age
+        Pacing.seconds((int) (LimeRules.AGEING_TICKS / 20)); // the putty has to age
         ItemStack putty = pit.take(level.getGameTime() + LimeRules.AGEING_TICKS);
         check(putty.is(LimeModule.LIME_PUTTY.get()) && putty.getCount() == 10, "Aged putty: " + putty);
         ItemStack four = craft("lime mortar", 2, 2, putty, of(Items.SAND), of(Items.SAND), of(Items.SAND));
@@ -634,7 +634,7 @@ final class ProgressionSmoke {
             }
         }
         for (BlockPos pos : masonry) helper.setBlock(pos, Blocks.BRICKS);
-        // docs/053: the walk is given its brick; a player fires four clay balls a brick in the pottery kiln.
+        // the walk is given its brick; a player fires four clay balls a brick in the pottery kiln.
         Pacing.gather(Items.CLAY_BALL, 4 * masonry.size());
         Pacing.act(masonry.size());
         ItemStack doorBricks = brick(3);
@@ -654,14 +654,13 @@ final class ProgressionSmoke {
         }
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         check(!furnace.scan().mortared() && !furnace.operable(), "Wet mortar does not count yet");
-        // docs/053: one action a joint, then the lime has to set. Random ticks only run near a player, so he waits there.
+        // One action a joint, then the whole furnace sets together; he may go and do something else meanwhile.
+        // Fallback: a synchronous test cannot wait ten minutes, so each joint is asked at the time it would be due.
         Pacing.act(masonry.size());
-        Pacing.seconds((int) LimeRules.expectedCureSeconds());
+        Pacing.seconds(LimeRules.MORTAR_CURE_TICKS / 20);
         for (BlockPos pos : masonry) {
-            BlockPos absolute = helper.absolutePos(pos);
-            for (int i = 0; i < 4000 && !helper.getBlockState(pos).getValue(MasonryTags.CURED); i++) {
-                helper.getBlockState(pos).randomTick(level, absolute, level.getRandom());
-            }
+            com.trtr.lime.MortarSetting.settle(level, helper.absolutePos(pos), helper.getBlockState(pos),
+                    level.getGameTime() + LimeRules.MORTAR_CURE_TICKS);
             helper.assertBlockProperty(pos, MasonryTags.CURED, true);
         }
         var scan = furnace.scan();
@@ -695,7 +694,7 @@ final class ProgressionSmoke {
                 + furnace.shaft().layerCount() + " layers");
         int taps = 0;
         for (int second = 0; second < 600 && furnace.shaft().layerCount() > 0; second++) {
-            Pacing.seconds(1); // docs/053
+            Pacing.seconds(1);
             if (second % 5 == 0) {
                 helper.getBlockState(BELLOWS).useWithoutItem(level, player, hit(BELLOWS, Direction.UP));
                 Pacing.act();
@@ -1232,7 +1231,7 @@ final class ProgressionSmoke {
 
     /** Works the leather bellows south of the crucible furnace every few seconds while the furnace runs. */
     private void blow(CrucibleFurnaceBlockEntity furnace, int seconds) {
-        Pacing.seconds(seconds); // docs/053
+        Pacing.seconds(seconds);
         BlockPos bellows = CRUCIBLE.south();
         for (int second = 0; second < seconds; second++) {
             if (second % 4 == 0) {

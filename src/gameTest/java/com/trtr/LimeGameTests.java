@@ -1,5 +1,6 @@
 package com.trtr;
 
+import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
@@ -13,6 +14,7 @@ import com.trtr.lime.Glassware;
 import com.trtr.lime.KilnHearthBlockEntity;
 import com.trtr.lime.LimeEvents;
 import com.trtr.lime.LimeModule;
+import com.trtr.lime.MortarSetting;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.multiblock.MasonryScan;
 import com.trtr.multiblock.MasonryTags;
@@ -119,6 +121,58 @@ public class LimeGameTests {
             if (player.getInventory().getItem(slot).is(item)) return player.getInventory().getItem(slot);
         }
         return ItemStack.EMPTY;
+    }
+
+    /** 砂浆按钟点硬化：没人看着、区块没跑也照样干；泡水就停，水退了从头算；生灰砂浆永远不干。 */
+    @GameTest(template = "empty")
+    public static void mortarSetsByTheClockWhoeverIsLooking(GameTestHelper helper) {
+        var level = helper.getLevel();
+        long now = level.getGameTime();
+        BlockState wet = mortared(false, false);
+        KilnHearthBlockEntity kiln = build(helper, LimeModule.KILN_HEARTH.get(), wet);
+        List<BlockPos> walls = BlockPos.betweenClosedStream(new BlockPos(0, 0, 0), new BlockPos(8, 8, 8)).map(BlockPos::immutable)
+                .filter(pos -> helper.getBlockState(pos).is(LimeModule.MORTARED_BRICKS.get())).toList();
+        // Laid long ago, in a chunk nobody has ticked since: the blocks still look wet, and the furnace already holds.
+        for (BlockPos pos : walls) MortarSetting.lay(level, helper.absolutePos(pos), null, now - LimeRules.MORTAR_CURE_TICKS + 1);
+        kiln.markStructureDirty();
+        helper.assertTrue(kiln.scan().valid() && !kiln.scan().mortared(), "One tick short of ten minutes");
+        for (BlockPos pos : walls) MortarSetting.lay(level, helper.absolutePos(pos), null, now - LimeRules.MORTAR_CURE_TICKS);
+        kiln.markStructureDirty();
+        helper.assertTrue(kiln.scan().mortared(), "Ten minutes: every joint at once");
+        BlockPos joint = walls.getFirst();
+        helper.assertBlockProperty(joint, MasonryTags.CURED, false);
+        helper.getBlockState(joint).randomTick(level, helper.absolutePos(joint), level.getRandom());
+        helper.assertBlockProperty(joint, MasonryTags.CURED, true);
+
+        // The trowel starts the clock; water holds it, and it starts again from nothing when the water is gone.
+        FakePlayer player = player(helper);
+        BlockPos brick = new BlockPos(7, 1, 7);
+        BlockPos at = helper.absolutePos(brick);
+        helper.setBlock(brick, Blocks.BRICKS);
+        ItemStack mortar = new ItemStack(LimeModule.LIME_MORTAR.get(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, mortar);
+        mortar.useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, hit(helper, brick, Direction.UP)));
+        helper.assertTrue(mortar.getCount() == 1 && !helper.getBlockState(brick).getValue(MasonryTags.CURED), "Pointed, and wet");
+        long due = now + LimeRules.MORTAR_CURE_TICKS;
+        helper.setBlock(brick.above(), Blocks.WATER);
+        MortarSetting.settle(level, at, helper.getBlockState(brick), due);
+        helper.assertBlockProperty(brick, MasonryTags.CURED, false);
+        helper.setBlock(brick.above(), Blocks.AIR);
+        MortarSetting.settle(level, at, helper.getBlockState(brick), due - 1);
+        helper.assertBlockProperty(brick, MasonryTags.CURED, false);
+        MortarSetting.settle(level, at, helper.getBlockState(brick), due);
+        helper.assertBlockProperty(brick, MasonryTags.CURED, true);
+
+        // Mortar of unaged putty never sets: its joint bursts and leaves the brick dry-laid.
+        helper.setBlock(brick, Blocks.BRICKS);
+        ItemStack raw = new ItemStack(LimeModule.RAW_LIME_MORTAR.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, raw);
+        raw.useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, hit(helper, brick, Direction.UP)));
+        MortarSetting.settle(level, at, helper.getBlockState(brick), due * 2);
+        helper.assertBlockProperty(brick, MasonryTags.CURED, false);
+        helper.getBlockState(brick).tick(level, at, level.getRandom());
+        helper.assertBlockPresent(Blocks.BRICKS, brick);
+        helper.succeed();
     }
 
     /** 漏斗架在窑口上：窑照样成立、照样敞口，漏斗里的石灰岩和木炭一层层下去，一件不少。 */

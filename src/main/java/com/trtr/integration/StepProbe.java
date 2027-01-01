@@ -3,7 +3,7 @@ package com.trtr.integration;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 给设备步进和网络结算计时的挂钩（docs/053）。平时没有装探针，{@link #enter} 只读一个字段就返回 0，
+ * 给设备步进和网络结算计时的挂钩。平时没有装探针，{@link #enter} 只读一个字段就返回 0，
  * 不取时刻、不分配对象；装上以后每一步的纳秒数交给探针。
  *
  * <p>探针本身在 {@code src/gameTest} 里（{@code com.trtr.check.LoadSampler}），不进发布的 jar：

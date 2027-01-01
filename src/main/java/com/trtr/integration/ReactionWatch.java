@@ -41,7 +41,7 @@ public final class ReactionWatch {
         }
     }
 
-    /** 跑设备的一步；把这一步里发生的反应报给记录器。设备步进的计时也在这里（{@link StepProbe}，docs/053）。 */
+    /** 跑设备的一步；把这一步里发生的反应报给记录器。设备步进的计时也在这里（{@link StepProbe}）。 */
     public static void step(BlockEntity device, Runnable work) {
         long sample = StepProbe.enter();
         try {

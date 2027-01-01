@@ -758,7 +758,7 @@ public final class GameProcesses {
                         .in(Stacks.slot(new ItemStack(mortar)))
                         .out(Stacks.slot(new ItemStack(target)))
                         .cond("mortar_apply")
-                        .cond(hydraulic ? "mortar_hydraulic" : "mortar_cures", Arg.num(LimeRules.expectedCureSeconds()))
+                        .cond(hydraulic ? "mortar_hydraulic" : "mortar_cures", Arg.num(LimeRules.MORTAR_CURE_TICKS / 20.0))
                         .build());
             }
         }

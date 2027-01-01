@@ -22,9 +22,8 @@ public final class LimeRules {
     /** 水硬石灰：黏土占 10～20%（摩尔）。 */
     public static final double HYDRAULIC_MIN_CLAY = 0.10;
     public static final double HYDRAULIC_MAX_CLAY = 0.20;
-    public static final int MORTAR_CURE_ODDS = 9;
-    /** 默认随机刻速度 3 时，一个方块平均每 4096 ÷ 3 刻被抽中一次。 */
-    public static final double RANDOM_TICK_INTERVAL_SECONDS = 4096.0 / 3.0 / 20.0;
+    /** 石灰砂浆从勾缝到硬化：10 分钟。只存到点的时刻，用到时再算（docs/023 惰性求值），整座炉子一起干。 */
+    public static final int MORTAR_CURE_TICKS = 12_000;
 
     // ---- 竖窑分层装料（docs/013："一层石灰岩一层木炭装料，底部出灰"）
     /** 料柱每这么多秒下行一格，最底下那份出窑（石头）或烧掉（木炭）。 */
@@ -127,11 +126,6 @@ public final class LimeRules {
 
     public static long ageingLeftTicks(long slakedAtTick, long nowTick) {
         return Math.max(0, AGEING_TICKS - (nowTick - slakedAtTick));
-    }
-
-    /** 砂浆方块硬化的期望时间（秒）。 */
-    public static double expectedCureSeconds() {
-        return RANDOM_TICK_INTERVAL_SECONDS * MORTAR_CURE_ODDS;
     }
 
     // ---- 耐火材料

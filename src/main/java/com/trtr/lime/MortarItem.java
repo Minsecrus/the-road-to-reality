@@ -1,7 +1,9 @@
 package com.trtr.lime;
 
 import com.trtr.multiblock.MasonryTags;
+import com.trtr.process.LimeRules;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -14,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 砂浆（docs/013 石灰）：对着砌好的砖块右键勾缝，砖块变成砂浆砌筑的砖块。
- * 石灰砂浆要吸收 CO2 慢慢硬化（约 10 分钟），硬化前不算砂浆砌筑；水硬砂浆当场凝结，水下也行。
+ * 石灰砂浆要吸收 CO2 慢慢硬化（{@link LimeRules#MORTAR_CURE_TICKS}），硬化前不算砂浆砌筑；水硬砂浆当场凝结，水下也行。
  */
 public class MortarItem extends Item {
     private final boolean hydraulic;
@@ -50,8 +52,10 @@ public class MortarItem extends Item {
         if (!level.isClientSide()) {
             level.setBlock(pos, target.defaultBlockState().setValue(MasonryTags.CURED, hydraulic), 3);
             if (raw) {
-                level.scheduleTick(pos, target, com.trtr.process.LimeRules.POP_MIN_TICKS + level.getRandom().nextInt(
-                        com.trtr.process.LimeRules.POP_MAX_TICKS - com.trtr.process.LimeRules.POP_MIN_TICKS));
+                MortarSetting.layRaw((ServerLevel) level, pos, LimeRules.POP_MIN_TICKS
+                        + level.getRandom().nextInt(LimeRules.POP_MAX_TICKS - LimeRules.POP_MIN_TICKS));
+            } else if (!hydraulic) {
+                MortarSetting.lay((ServerLevel) level, pos, context.getPlayer(), level.getGameTime());
             }
             level.playSound(null, pos, SoundEvents.MUD_PLACE, SoundSource.BLOCKS, 0.7F, 1.1F);
             if (context.getPlayer() == null || !context.getPlayer().hasInfiniteMaterials()) {

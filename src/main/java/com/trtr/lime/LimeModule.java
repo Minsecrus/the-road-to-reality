@@ -327,6 +327,7 @@ public final class LimeModule {
     }
 
     public static void init(IEventBus modBus) {
+        MortarSetting.ATTACHMENTS.register(modBus);
         // Substances are looked up by id when item components are decoded, so they must exist before any world loads.
         com.trtr.chem.LimeChemistry.all();
         KilnRecipes.register(CHAMOTTE_RULE);

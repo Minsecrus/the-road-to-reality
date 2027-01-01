@@ -91,7 +91,7 @@ public final class NetworkType<N, E> {
         if (due == null) return;
         for (NetworkGraph.Component<BlockPos> component : due) {
             if (component.size() == 0) continue;
-            long sample = com.trtr.integration.StepProbe.enter(); // docs/053: 结算整网一次要多久
+            long sample = com.trtr.integration.StepProbe.enter(); // 结算整网一次要多久
             settler.settle(level, graph, component);
             com.trtr.integration.StepProbe.exit(name, component.size(), sample);
         }

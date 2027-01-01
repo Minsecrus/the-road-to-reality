@@ -80,7 +80,7 @@ public class DeviceBlock extends Block implements EntityBlock {
         }
         return (world, pos, current, entity) -> {
             if (entity instanceof Device device && Math.floorMod(world.getGameTime() + pos.hashCode(), 20) == 0) {
-                long sample = com.trtr.integration.StepProbe.enter(); // docs/053
+                long sample = com.trtr.integration.StepProbe.enter();
                 device.stepSecond();
                 com.trtr.integration.StepProbe.exit(entity, sample);
             }

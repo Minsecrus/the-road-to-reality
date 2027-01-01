@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * 早期流程的账本（docs/053）：从燧石到一把钢工具，每一段要采多少、烧多少、等多少秒、点多少下。
+ * 早期流程的账本：从燧石到一把钢工具，每一段要采多少、烧多少、等多少秒、点多少下。等的秒数按一件件接着做算，能同时等的没有折算。
  * 数字不是抄来的——{@link com.trtr.ProgressionSmoke} 走整条主线时顺手记下来的，它用的是真方块、真规则。
  * 写到 {@code run/m0-gametest/trtr-pacing-ledger.tsv}。
  *
@@ -94,6 +94,11 @@ public final class Pacing {
     public static void stage(String name) {
         fill();
         stage = STAGES.computeIfAbsent(name, Stage::new);
+    }
+
+    /** 钢工具到手，账到此为止：主线往后走的不记。 */
+    public static void close() {
+        stage = new Stage("after");
     }
 
     /** 一次手上的动作：右键、敲一下、合成一次、拉一下风箱。 */

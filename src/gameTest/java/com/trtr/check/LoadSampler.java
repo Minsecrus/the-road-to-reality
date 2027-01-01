@@ -16,8 +16,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * 服务器负载的采样器（docs/053）。只在 {@code -Dtrtr.sampler=true} 时装上，装上以后记三样：
+ * 服务器负载的采样器。只在 {@code -Dtrtr.sampler=true} 时装上，装上以后记三样：
  * 每刻的纳秒数、每台设备每一步的纳秒数（按类汇总）、每个网络每次结算的纳秒数（按网络和分量大小汇总）。
+ * 设备和网络两张表的时间有重叠，不能相加：电解槽的化学就是在电网结算里跑的。
  * 不在发布的 jar 里（{@code src/gameTest}）；主代码那边只有 {@link StepProbe} 一个空挂钩。
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = com.trtr.TRTR.MODID)

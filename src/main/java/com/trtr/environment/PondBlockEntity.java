@@ -41,7 +41,7 @@ public class PondBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, PondBlockEntity entity) {
         if (level.getGameTime() % 20 == 0) {
-            long sample = com.trtr.integration.StepProbe.enter(); // docs/053
+            long sample = com.trtr.integration.StepProbe.enter();
             entity.stepSecond();
             com.trtr.integration.StepProbe.exit(entity, sample);
         }

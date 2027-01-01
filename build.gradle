@@ -86,7 +86,7 @@ neoForge {
             //   -PshowcaseSampler=true (time every tick, device step and network settlement; writes run/showcase/load-report.txt)
             systemProperty 'trtr.sampler', (project.findProperty('showcaseSampler') ?: 'false').toString()
         }
-        // Headless measurement of what a factory costs the server (docs/053): ./gradlew runLoadCheck
+        // Headless measurement of what a factory costs the server: ./gradlew runLoadCheck
         //   -PloadScenario=watch|lines   -PloadMinutes=N (how many game minutes each step is measured for)
         // run/load-check is wiped every time; it never touches the exhibition save.
         loadCheck {
@@ -308,7 +308,7 @@ tasks.matching { it.name == 'runShowcaseHazards' }.configureEach {
     }
 }
 
-// The load check (docs/053) builds its own world from scratch every time, so that one run never inherits
+// The load check builds its own world from scratch every time, so that one run never inherits
 // another's chunks. A real overworld, not the flat one the exhibition uses: chunk upkeep is what is being measured.
 tasks.matching { it.name == 'runLoadCheck' }.configureEach {
     doFirst {
