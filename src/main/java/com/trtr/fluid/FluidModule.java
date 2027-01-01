@@ -80,7 +80,7 @@ public final class FluidModule {
     public static final DeferredBlock<SensorBlock> HYDROMETER_SWITCH = withItem("hydrometer_switch",
             () -> new SensorBlock(properties(Material.GLASS), SensorBlock.Kind.HYDROMETER));
     public static final DeferredBlock<SensorBlock> PRESSURE_SWITCH = withItem("pressure_switch",
-            () -> new SensorBlock(properties(Material.IRON), SensorBlock.Kind.PRESSURE));
+            () -> new PressureSwitchBlock(properties(Material.IRON)));
     /** 测温塞与料位探杆（docs/018 自动化）。 */
     public static final DeferredBlock<SensorBlock> THERMO_PLUG = withItem("thermo_plug",
             () -> new ThermoPlugBlock(properties(Material.GLAZED)));

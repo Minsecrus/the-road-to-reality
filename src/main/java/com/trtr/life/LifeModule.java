@@ -310,6 +310,9 @@ public final class LifeModule {
             GameRules.register("trtrFoodSpoilage", GameRules.Category.MISC, GameRules.BooleanValue.create(true));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_SOIL_FERTILITY =
             GameRules.register("trtrSoilFertility", GameRules.Category.MISC, GameRules.BooleanValue.create(true));
+    /** 空手摸土直接报数（旧版的读法）；平常只看得出土色、干湿和叶色，准数要取样化验。 */
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_SOIL_NUMBERS =
+            GameRules.register("trtrSoilNumbers", GameRules.Category.MISC, GameRules.BooleanValue.create(false));
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
@@ -345,6 +348,7 @@ public final class LifeModule {
         Perishables.bootstrap();
 
         PlantFood.init();
+        SoilSample.init();
         for (Supplier<? extends Item> item : List.<Supplier<? extends Item>>of(MANURE, WOOD_ASH, () -> Items.BONE_MEAL, RIVER_MUD, AGRICULTURAL_LIME,
                 GYPSUM_POWDER, SUPERPHOSPHATE, AMMONIUM_SULFATE, POTASH_FERTILIZER, NITRE_FERTILIZER, THOMAS_PHOSPHATE)) {
             Soils.registerFertilizer(item);

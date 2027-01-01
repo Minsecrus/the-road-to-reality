@@ -292,7 +292,7 @@ BY_HAND = {
     'barley': '打草，三十次约一次；种下收更多', 'bean': '打草，五十次约一次；种下收更多',
     'rice': '在河边、沼泽和丛林打草，偶尔得到；种在水田里收更多', 'millet': '打草偶尔得到；种下收更多', 'rapeseed': '打草偶尔得到；种下收更多',
     'sesame': '打草偶尔得到；种下收更多', 'sugar_beet': '打草偶尔得到；种下收更多',
-    'manure': '给{manure_pen}添上草料，圈里的牲口吃进去多少就攒下多少', 'river_mud': '拿{digging_stick}对着水下的泥底右键', 'thomas_phosphate': '{basic_converter}吹高磷生铁倒出的渣',
+    'soil_sample': '蹲下拿锹对着耕地右键', 'manure': '给{manure_pen}添上草料，圈里的牲口吃进去多少就攒下多少', 'river_mud': '拿{digging_stick}对着水下的泥底右键', 'thomas_phosphate': '{basic_converter}吹高磷生铁倒出的渣',
     'scraped_hide': '{hide}搭在{scraping_beam}上用{flint_knife}刮净，也可以一手拿皮一手拿刀',
     'limed_hide': '刮净的皮在石灰水的{tanning_pit}里泡三天', 'delimed_hide': '{limed_hide}在清水的{tanning_pit}里过一下',
     'tawed_leather': '脱灰皮在加了{alum}和{salt}的{tanning_pit}里泡一天', 'thread': '拿纤维和{spindle}纺，或用{spinning_wheel}', 'cloth': '{hand_loom}上织',

@@ -20,7 +20,8 @@ import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.fluid.VesselKind;
-import com.trtr.knowledge.Probes;
+import com.trtr.measure.Measures;
+import com.trtr.measure.Quantity;
 import com.trtr.life.SoilEvents;
 import com.trtr.life.Soils;
 import com.trtr.process.DressingSubstances;
@@ -91,6 +92,10 @@ public class EnvironmentGameTests {
         int x = (origin.getX() & 15) <= 12 ? 0 : 16 - (origin.getX() & 15);
         int z = (origin.getZ() & 15) <= 12 ? 0 : 16 - (origin.getZ() & 15);
         return new BlockPos(x + dx, y, z + dz);
+    }
+
+    private static double ph(net.minecraft.world.level.Level level, BlockPos pos) {
+        return Measures.truth(level, pos, Quantity.ACIDITY, null);
     }
 
     private static ChunkPos reset(GameTestHelper helper) {
@@ -202,7 +207,7 @@ public class EnvironmentGameTests {
         helper.assertTrue(PollutionRules.foliageStage(downwind) >= 1 && Pollution.rustFactor(level, crop) > 1,
                 "Leaves yellow and bare iron rusts faster there");
         helper.assertTrue(EnvironmentModule.soilPh(level, soil) < Soils.get(level, soil).ph()
-                && Probes.acidity(level, soil).orElse(7) < 6.8, "Litmus on the soil shows the acid rain");
+                && ph(level, soil) < 6.8, "Litmus on the soil shows the acid rain");
         helper.assertFalse(Pollution.smokeless(level, crop), "Not a smokeless city");
 
         // the same works beside the field, 200 mol at a time
@@ -258,14 +263,14 @@ public class EnvironmentGameTests {
         for (Direction side : Direction.Plane.HORIZONTAL) helper.setBlock(rock.above().relative(side), Blocks.GLASS);
         helper.setBlock(rock.above(), Blocks.WATER);
         BlockPos water = helper.absolutePos(rock.above());
-        near(helper, 7, Probes.acidity(level, water).orElse(-1), 1e-9, "Clean water is neutral");
+        near(helper, 7, ph(level, water), 1e-9, "Clean water is neutral");
         Pollution.Survey wet = Pollution.survey(level, home, 6000); // five game days
         helper.assertTrue(wet.wetAcidRock() == dry.wetAcidRock() + 1, "The wet block is found: " + wet + " after " + dry);
         double drained = PollutionRules.drainage(wet.wetAcidRock(), 6000);
         near(helper, drained, total(level, home).wastewater(), 1e-6, "Five days of acid mine water");
         double fouled = Pollution.stored(level, home).wastewater();
-        helper.assertTrue(fouled > PollutionRules.WATER_ONSET && Probes.acidity(level, water).orElse(7) < 7,
-                "Litmus in the water turns: pH " + Probes.acidity(level, water));
+        helper.assertTrue(fouled > PollutionRules.WATER_ONSET && ph(level, water) < 7,
+                "Litmus in the water turns: pH " + ph(level, water));
         helper.assertTrue(Pollution.fishFactor(level, water) < 1 && PollutionRules.waterTint(Pollution.at(level, water)) == 1,
                 "Fewer fish, orange water");
 
@@ -295,7 +300,7 @@ public class EnvironmentGameTests {
         near(helper, 0, Pollution.stored(level, home).wastewater(), 1e-6, "The pond works through the lot");
         near(helper, fouled, pond.treated(), 1e-6, "and has neutralised exactly what was there");
         near(helper, charges * PollutionRules.LIME_UNITS - fouled, pond.lime(), 1e-6, "Lime is spent one for one");
-        near(helper, 7, Probes.acidity(level, water).orElse(-1), 1e-9, "The water is neutral again");
+        near(helper, 7, ph(level, water), 1e-9, "The water is neutral again");
         near(helper, 1, Pollution.fishFactor(level, water), 1e-9, "and the fish come back");
         near(helper, rainFed, SoilEvents.yieldFactor(level, crop), 1e-9, "Irrigation is safe again");
 
@@ -371,7 +376,7 @@ public class EnvironmentGameTests {
             try {
             near(helper, expected, total(level, home).wastewater() + pond.treated() - treatedBefore, 1e-6, "and count as waste water");
             helper.assertTrue(Pollution.stored(level, new ChunkPos(water)).wastewater() > PollutionRules.WATER_ONSET
-                    && Probes.acidity(level, water).orElse(7) < 7, "Four portions are enough to foul this chunk");
+                    && ph(level, water) < 7, "Four portions are enough to foul this chunk");
             // a settling pond clears it slowly, without lime
             ChunkPos pondChunk = new ChunkPos(helper.absolutePos(pondPos));
             double present = Pollution.stored(level, pondChunk).wastewater();

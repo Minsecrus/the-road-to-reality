@@ -315,10 +315,5 @@ public final class LifeEvents {
         level.playSound(null, pos, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 0.8F, 1.0F);
     }
 
-    static Component soilReport(com.trtr.process.SoilRules.Soil soil) {
-        return Component.translatable("message.trtr.soil", Math.round(100 * soil.fullN()), Math.round(100 * soil.fullP()), Math.round(100 * soil.fullK()),
-                String.format(java.util.Locale.ROOT, "%.1f", soil.ph()));
-    }
-
     private LifeEvents() {}
 }

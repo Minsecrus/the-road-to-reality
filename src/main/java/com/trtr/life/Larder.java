@@ -8,6 +8,7 @@ import java.util.WeakHashMap;
 import com.trtr.TRTR;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.haulage.PackContainer;
+import com.trtr.measure.Heated;
 import com.trtr.process.Freshness;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.Store;
@@ -52,12 +53,6 @@ public final class Larder {
     /** 刚加载的区块等冷库、冷藏柜先把自己补上。 */
     private static final int SETTLING_TICKS = 60;
     private static final String TAG = "trtrLarder";
-
-    /** 自己管着里面几度的柜子。 */
-    public interface Cabinet {
-        /** 柜里的温度 K。 */
-        double insideK();
-    }
 
     /** 自己会算这段时间里坏得多快的柜子（冰窖：冰化完了就是外面的气温）。返回平均的快慢，{@link Freshness#rate}。 */
     public interface Cellar {
@@ -159,9 +154,10 @@ public final class Larder {
         }
     }
 
-    /** 这里几度：自己有冷源的柜子问它自己，别处问当地，贴着冷库的算在库里。 */
+    /** 这里几度：自己报得出温度的（冷藏柜、炉子）问它自己，别处问当地，贴着冷库的算在库里。 */
     private static double temperatureK(ServerLevel level, BlockEntity holder, BlockPos pos) {
-        return holder instanceof Cabinet cabinet ? cabinet.insideK() : Atmosphere.dailyK(level, pos);
+        double own = holder instanceof Heated device ? device.measuredK() : Double.NaN;
+        return Double.isNaN(own) ? Atmosphere.dailyK(level, pos) : own;
     }
 
     /** 把上次看过以来的日子算到这些格子上。返回有没有动过东西。 */

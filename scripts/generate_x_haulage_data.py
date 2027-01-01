@@ -167,7 +167,7 @@ lang({
     'entity.trtr.steam_locomotive': ('蒸汽机车', 'Steam Locomotive'),
     'tooltip.trtr.steam_locomotive': ('放在轨道上，加煤、加水、火把点火；坐上按前后开关汽门。潜行空手右键把后面的矿车挂上或摘开',
                                       'Set it on rails; give it coal, water and a torch. Ride it, forward and back work the regulator. Sneak-use empty-handed to couple the carts behind it, or let them go'),
-    'message.trtr.locomotive.status': ('%s · %s atm · 水 %s%% · 煤 %s · 汽门：%s', '%s · %s atm · water %s%% · coal %s · regulator: %s'),
+    'message.trtr.locomotive.status': ('%s · %s · 水 %s%% · 煤 %s · 汽门：%s', '%s · %s · water %s%% · coal %s · regulator: %s'),
     'message.trtr.locomotive.forward': ('前进', 'forward'), 'message.trtr.locomotive.reverse': ('后退', 'back'),
     'message.trtr.locomotive.shut': ('关', 'shut'),
     'message.trtr.locomotive.train': ('挂着 %s 辆车', '%s carts coupled'),

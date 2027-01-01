@@ -493,10 +493,8 @@ lang({
     'reaction.trtr.ppd_reduction': ('二硝基苯铁屑还原', 'Iron reduction of dinitrobenzene'),
     'reaction.trtr.aramid_polycondensation': ('芳纶低温缩聚', 'Low-temperature polycondensation of PPTA'),
     # messages
-    'message.trtr.vulcanising_pan': ('胶 %s mol · 硫 %s%% · 炭黑 %s mol · %s K · 保温 %s 秒',
-                                     'Rubber %s mol · sulfur %s%% · black %s mol · %s K · held %s s'),
-    'message.trtr.autoclave': ('釜内 %s mol，%s atm，%s K · 水 %s mB · 粉 %s mol',
-                               'Charge %s mol at %s atm, %s K · water %s mB · powder %s mol'),
+    'message.trtr.vulcanising_pan': ('胶 %s mol · 硫 %s%% · 炭黑 %s mol · %s · 保温 %s 秒', 'Rubber %s mol · sulfur %s%% · black %s mol · %s · held %s s'),
+    'message.trtr.autoclave': ('釜内 %s mol，%s，%s · 水 %s mB · 粉 %s mol', 'Charge %s mol, %s, %s · water %s mB · powder %s mol'),
     'message.trtr.soot_channel': ('气 %s mol · 槽上的炭 %s mol', 'Gas %s mol · soot on the channels %s mol'),
     'message.trtr.extruder': ('口模：%s · 机筒 %s mol · 线 %s 段', 'Die: %s · barrel %s mol · wire %s lengths'),
     'message.trtr.extruder_die': ('换上口模：%s', 'Die changed: %s'),

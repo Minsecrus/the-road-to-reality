@@ -59,7 +59,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class VacuumGameTests {
     private static final ElectricSettlement.Result AC = new ElectricSettlement.Result(20_000, 1_000, 0, 0, 1,
-            new ElectricSupply(ElectricSupply.LOW_VOLTS, 50), 1, 0, false);
+            new ElectricSupply(ElectricSupply.LOW_VOLTS, 50), 1, 0, false, 20_000);
 
     private static FakePlayer player(GameTestHelper helper) {
         FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "vacuum-test"));

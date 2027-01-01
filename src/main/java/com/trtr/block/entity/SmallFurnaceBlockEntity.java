@@ -7,7 +7,6 @@ import com.trtr.process.FurnaceFuel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -16,7 +15,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * 早期的单方块小炉（陶窑、坩埚炉、锻炉）共有的几样，炉温、燃料和内容物都在通用炉窑模型里：
- * 只烧木柴和木炭；烧木柴攒草木灰；火色文字经过 {@link com.trtr.knowledge.StatusDecorators}；
+ * 只烧木柴和木炭；烧木柴攒草木灰；
  * 迁到通用模型之前写的存档照样读得进来。
  */
 public abstract class SmallFurnaceBlockEntity extends FurnaceBlockEntity {
@@ -48,11 +47,6 @@ public abstract class SmallFurnaceBlockEntity extends FurnaceBlockEntity {
         furnace.takeLit(FurnaceFuel.FIREWOOD, ash * FIREWOOD_PER_ASH);
         setChanged();
         return new ItemStack(com.trtr.lime.LimeModule.WOOD_ASH.get(), ash);
-    }
-
-    @Override
-    public Component fireColorText() {
-        return com.trtr.knowledge.StatusDecorators.fireText(this, temperature(), super.fireColorText());
     }
 
     @Override

@@ -238,7 +238,7 @@ public class RectifyingColumnBlockEntity extends LabBlockEntity implements Liqui
     @Override
     public Component status() {
         var text = Component.translatable("message.trtr.rectifying_column", sections(), Chlorosilanes.REFLUX[reflux], Math.round(Oils.volumeMb(pot)),
-                kelvin(temperature), bottles);
+                furnaceDial(), bottles);
         if (sections() == 0) return text.append(" · ").append(Component.translatable("message.trtr.column_too_short"));
         if (product() != null && heartLeft() <= 1e-6) return text.append(" · ").append(Component.translatable("message.trtr.column_tails"));
         if (product() != null && bottles == 0 && receiver <= 0) return text.append(" · ").append(Component.translatable("message.trtr.column_no_bottle"));

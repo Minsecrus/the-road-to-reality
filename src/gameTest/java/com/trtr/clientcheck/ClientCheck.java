@@ -1526,13 +1526,13 @@ public final class ClientCheck {
                     for (int second = 0; second < 90; second++) furnace.stepSecond();
                 }
                 if (level.getBlockEntity(at) instanceof com.trtr.control.ProcessControllerBlockEntity controller) {
-                    controller.settings(com.trtr.control.Measure.TEMPERATURE, 1300, 20, 60, 10, false);
+                    controller.settings(com.trtr.measure.Quantity.TEMPERATURE, 1300, 20, 60, 10, false);
                     for (int second = 0; second < 200; second++) controller.settled(
                             new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
                     com.trtr.control.ControlPayloads.open(player, controller);
                 }
                 if (level.getBlockEntity(at) instanceof com.trtr.control.SequencerBlockEntity sequencer) {
-                    sequencer.setMeasure(com.trtr.control.Measure.TEMPERATURE);
+                    sequencer.setQuantity(com.trtr.measure.Quantity.TEMPERATURE);
                     sequencer.load(new com.trtr.control.Program(List.of(
                             new com.trtr.control.Program.Step(0, com.trtr.process.ControlRules.Test.WAIT, 8, 1),
                             new com.trtr.control.Program.Step(0b011, com.trtr.process.ControlRules.Test.ABOVE, 1350, 2),

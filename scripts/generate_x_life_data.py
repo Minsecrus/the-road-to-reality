@@ -62,6 +62,7 @@ ITEMS = {
     'hemp_fiber': ('麻纤维', 'Hemp Fibre', 'A hank of coarse grey-tan fibres, thicker than flax_fiber.'),
     'manure': ('粪肥', 'Manure', 'A dark brown lump with bits of straw.'),
     'river_mud': ('河泥', 'River Mud', 'A wet, glossy grey-brown lump of mud.'),
+    'soil_sample': ('土样', 'Soil Sample', 'A small undyed cloth bag tied at the neck, crumbs of dark soil at its foot and a paper label on its side.'),
     'agricultural_lime': ('农用石灰', 'Agricultural Lime', 'A heap of chalk-white powder.'),
     'gypsum_powder': ('石膏粉', 'Gypsum Powder', 'A heap of white powder with a faint pink-grey tint.'),
     'superphosphate': ('过磷酸钙', 'Superphosphate', 'A heap of light grey granules.'),
@@ -792,6 +793,7 @@ tag('item', 'fodder', ['minecraft:hay_block', 'trtr:plant_fiber', 'minecraft:whe
                       'minecraft:wheat_seeds', 'minecraft:beetroot_seeds', 'minecraft:pumpkin_seeds', 'minecraft:melon_seeds', 'trtr:flax_seeds', 'trtr:hemp_seeds',
                       'trtr:bean', 'trtr:rapeseed', 'trtr:sesame', 'minecraft:carrot', 'minecraft:potato', 'minecraft:poisonous_potato', 'minecraft:beetroot', 'trtr:sugar_beet', 'trtr:wild_root',
                       'minecraft:pumpkin', 'minecraft:melon_slice', 'minecraft:melon', 'trtr:gourd'])   # every one of them is weighed in process.PlantMatter
+tag('item', 'settler/not_tradeable', ['trtr:soil_sample'])   # a bag of somebody's field is worth nothing to anyone else
 tag('block', 'machines/cold_store', ['trtr:ice_box'])   # a cold source while it holds ice, see cold.ColdRooms.coldSource
 tag('item', 'cooked_meat', ['minecraft:cooked_beef', 'minecraft:cooked_porkchop', 'minecraft:cooked_mutton', 'minecraft:cooked_chicken',
                             'minecraft:cooked_rabbit', 'minecraft:cooked_cod', 'minecraft:cooked_salmon', 'trtr:fried_meat'])
@@ -858,6 +860,10 @@ t.update({
     'message.trtr.tanning_pit_alum': ('矾液：泡脱灰皮 1 天', 'Alum liquor: soak delimed hides for 1 day'),
     'message.trtr.pit_soaking': ('还要泡 %s 天（蹲下取回）', '%s more day(s) to go (sneak to take them back)'),
     'message.trtr.ate_spoiled': ('这东西已经坏了', 'That had gone off'),
+    'message.trtr.soil_test': ('氮 %s  磷 %s  钾 %s mol/m²  pH %s', 'N %s  P %s  K %s mol/m²  pH %s'),
+    'tooltip.trtr.soil_sample': ('蹲下拿锹对着耕地铲的。拿到化验台上，用一份化验试剂，数就写在袋子上', 'Dug by sneaking with a shovel on farmland. At the assay bench one dose of reagent puts the figures on the bag'),
+    'gamerule.trtrSoilNumbers': ('空手摸土直接报地力的数', 'Feeling the soil gives its fertility in figures'),
+    'gamerule.trtrSoilNumbers.description': ('关闭时空手只看得出土色、干湿和叶色，准数要铲土样到化验台化验。', 'When off, a bare hand tells only the colour of the soil, its moisture and the look of the leaves; figures come from a soil sample at the assay bench.'),
     'message.trtr.soil': ('氮 %s%%  磷 %s%%  钾 %s%%  pH %s', 'N %s%%  P %s%%  K %s%%  pH %s'),
     'message.trtr.already_burned': ('这块地已经烧过一次，再烧没有用', 'This ground was burned before; again does nothing'),
     # tooltips with values

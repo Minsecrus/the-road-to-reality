@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
+import com.trtr.knowledge.KnowledgeModule;
 import com.trtr.life.LifeBlockEntities.VatBlockEntity;
 import com.trtr.life.Larder;
 import com.trtr.life.LifeBlocks;
@@ -16,7 +17,10 @@ import com.trtr.life.Perishables;
 import com.trtr.life.PlantFood;
 import com.trtr.life.Provisions;
 import com.trtr.life.SoilEvents;
+import com.trtr.life.SoilSample;
 import com.trtr.life.Soils;
+import com.trtr.measure.Measures;
+import com.trtr.measure.Quantity;
 import com.trtr.process.Nutrients;
 import com.trtr.process.SoilRules;
 import com.trtr.process.SoilRules.BiomeClass;
@@ -322,6 +326,38 @@ public class LifeGameTests {
         same(helper, before, copy.pool().plus(PlantFood.ofAll(copy.fodder())), "The pen after saving");
         helper.assertTrue(copy.dung() == pen.dung() && copy.dung() > 0, "with its dung");
         cow.discard();
+        helper.succeed();
+    }
+
+    /** 空手只看得出样子：缺钾的叶边焦枯。准数要铲土样、上化验台、用试剂；现场的表量不到，量到的带着化验的误差，和那块地对得上。 */
+    @GameTest(template = "empty")
+    public static void theHandTellsWhatIsWrongAndTheBenchHowMuch(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos plot = helper.absolutePos(POS);
+        helper.setBlock(POS, Blocks.FARMLAND);
+        helper.setBlock(POS.above(), LifeGaps.SUGAR_BEET_CROP.get());
+        Soils.set(level, plot, Soil.filled(90, 90, 20, 7));
+        player.setShiftKeyDown(true);
+        ItemStack spade = new ItemStack(LifeModule.DIGGING_STICK.get());
+        helper.assertTrue(click(helper, player, spade, POS) && count(player, SoilSample.ITEM.get()) == 1 && spade.getDamageValue() == 1, "A bag of soil");
+        player.setShiftKeyDown(false);
+        ItemStack bag = player.getInventory().items.stream().filter(stack -> stack.is(SoilSample.ITEM.get())).findFirst().orElseThrow();
+        helper.assertTrue(SoilSample.untested(bag) && bag.has(KnowledgeModule.SAMPLED.get()) && SoilSample.result(bag) == null, "It says where and when, not how much");
+        helper.assertFalse(Measures.quantities(level, plot, null).contains(Quantity.POTASSIUM), "No probe in the field reads potash");
+
+        // The field goes on without the bag: what was dug is what is analysed.
+        Soils.set(level, plot, Soil.filled(10, 10, 90, 7));
+        BlockPos bench = POS.east(2);
+        helper.setBlock(bench, KnowledgeModule.ASSAY_BENCH.get());
+        use(helper, player, bag, bench);
+        helper.assertTrue(SoilSample.untested(bag), "Nothing without reagent");
+        player.getInventory().add(new ItemStack(KnowledgeModule.ASSAY_REAGENT.get(), 2));
+        use(helper, player, bag, bench);
+        var read = SoilSample.result(bag);
+        helper.assertTrue(read != null && count(player, KnowledgeModule.ASSAY_REAGENT.get()) == 1, "One dose, one answer");
+        helper.assertTrue(Math.abs(read.n() - 0.9 * SoilRules.HOLDS.n()) < 0.4 && Math.abs(read.k() - 0.2 * SoilRules.HOLDS.k()) < 0.25
+                && Math.abs(read.p() - 0.9 * SoilRules.HOLDS.p()) < 0.04 && Math.abs(read.ph() - 7) < 0.5, "What the plot held when it was dug: " + read);
         helper.succeed();
     }
 

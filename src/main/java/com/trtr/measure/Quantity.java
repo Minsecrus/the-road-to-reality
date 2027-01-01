@@ -26,11 +26,30 @@ public enum Quantity {
     /** 浑浊度，按悬浮物算。 */
     TURBIDITY("mg/L"),
     HUMIDITY("%"),
-    RADIATION("µSv/h");
+    RADIATION("µSv/h"),
+    /** 一格地（1 m²，耕层）里庄稼用得上的氮、磷、钾。插一支表量不出来，要取土样化验。 */
+    NITROGEN("mol/m²", true),
+    PHOSPHORUS("mol/m²", true),
+    POTASSIUM("mol/m²", true);
+
+    /** 一个大气压，kPa（国际计量大会 1954 年定的 101325 Pa）。 */
+    public static final double ATM_KPA = 101.325;
 
     public final String unit;
+    /** 只有取样化验才知道；装在现场的表、传感器、调节器不提供这一项。 */
+    public final boolean laboratory;
 
     Quantity(String unit) {
+        this(unit, false);
+    }
+
+    Quantity(String unit, boolean laboratory) {
         this.unit = unit;
+        this.laboratory = laboratory;
+    }
+
+    /** 现场的仪表量得了的全部。 */
+    public static java.util.List<Quantity> onSite() {
+        return java.util.Arrays.stream(values()).filter(quantity -> !quantity.laboratory).toList();
     }
 }

@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 冷藏柜：九格，界面借原版发射器的。柜里的温度每秒向盘管的温度趋近，停机就向外面的气温回去；
  * 里面的食物照柜温变（{@link com.trtr.life.Larder}），和冷库、冰窖、普通箱子同一条规则。
  */
-public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements com.trtr.life.Larder.Cabinet {
+public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements com.trtr.measure.Heated {
     public static final int SLOTS = 9;
     /** 柜子的热容 J/K：比一格库房小（为玩而定，几秒就凉透）。 */
     public static final double HEAT_CAPACITY = 4_000;
@@ -44,7 +44,6 @@ public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements
         super(ColdModule.REFRIGERATOR_ENTITY.get(), pos, state);
     }
 
-    @Override
     public double insideK() {
         return Double.isNaN(insideK) ? Atmosphere.ambientK(level, worldPosition) : insideK;
     }
@@ -77,7 +76,7 @@ public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements
     }
 
     public Component status() {
-        return Component.translatable("message.trtr.refrigerator", Math.round(insideK()),
+        return Component.translatable("message.trtr.refrigerator", com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, insideK(), 200),
                 String.format(Locale.ROOT, "%.1f", Refrigeration.spoilageFactor(insideK())));
     }
 
@@ -108,5 +107,11 @@ public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements
         if (!Double.isNaN(insideK)) tag.putDouble("inside", insideK);
         if (stepped != Long.MIN_VALUE) tag.putLong("stepped", stepped);
         tag.putLong("fed_at", fedAt);
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return insideK();
     }
 }

@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 储气柜里的气体。 */
-public class GasHolderBlockEntity extends BlockEntity {
+public class GasHolderBlockEntity extends BlockEntity implements com.trtr.measure.Measured {
     /** 常压。 */
     public static final double MAX_PRESSURE_ATM = 1.0;
     public static final double DISCHARGE_MOL = 2;
@@ -86,8 +86,7 @@ public class GasHolderBlockEntity extends BlockEntity {
 
     public Component status() {
         MutableComponent text = Component.translatable("message.trtr.gas_holder",
-                String.format(java.util.Locale.ROOT, "%.1f", gas.totalMoles()),
-                String.format(java.util.Locale.ROOT, "%.2f", contents().pressureAtm()));
+                Math.round(10 * Math.min(1, contents().pressureAtm() / MAX_PRESSURE_ATM)));
         gas.asMap().entrySet().stream().sorted((a, b) -> Double.compare(b.getValue(), a.getValue())).limit(3)
                 .forEach(entry -> text.append(" · ").append(VesselBlockEntity.name(entry.getKey())));
         return text;
@@ -103,5 +102,22 @@ public class GasHolderBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         gas = MixtureNbt.read(tag.getCompound("gas"));
+    }
+
+    // ---- 测点
+
+    @Override
+    public java.util.Set<com.trtr.measure.Quantity> quantities(net.minecraft.core.Direction side) {
+        return java.util.Set.of(com.trtr.measure.Quantity.LEVEL, com.trtr.measure.Quantity.PRESSURE);
+    }
+
+    @Override
+    public double measure(com.trtr.measure.Quantity quantity, net.minecraft.core.Direction side) {
+        return switch (quantity) {
+            case LEVEL -> 100 * Math.min(1, contents().pressureAtm() / MAX_PRESSURE_ATM);
+            case PRESSURE -> // 柜子从抽空的算起：装满是一个大气压。
+                    com.trtr.measure.Quantity.ATM_KPA * contents().pressureAtm();
+            default -> Double.NaN;
+        };
     }
 }

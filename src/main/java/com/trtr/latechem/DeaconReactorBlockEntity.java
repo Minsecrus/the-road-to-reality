@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 氧也可以从气路进（电解水的氧、液态空气的氧）；不够的氧自己吸空气补。650～750 K 时按平衡转化成氯和水汽，
  * 出口气（氯、没反应的氯化氢、余氧、氮）沿气路送走：先过水洗塔收回盐酸，再去漂白粉室。
  */
-public class DeaconReactorBlockEntity extends BlockEntity implements FurnaceStation, DeviceBlock.Steppable, GasReceiver {
+public class DeaconReactorBlockEntity extends BlockEntity implements FurnaceStation, DeviceBlock.Steppable, GasReceiver, com.trtr.measure.Heated {
     public static final double GAS_CAP_MOL = 40;
 
     private double temperature = Heat.AMBIENT_K;
@@ -140,7 +140,7 @@ public class DeaconReactorBlockEntity extends BlockEntity implements FurnaceStat
 
     @Override
     public Component status() {
-        return Component.translatable("message.trtr.deacon_reactor.status", Math.round(temperature),
+        return Component.translatable("message.trtr.deacon_reactor.status", com.trtr.knowledge.Senses.heat(this, temperature),
                 String.format(java.util.Locale.ROOT, "%.2f", catalyst), String.format(java.util.Locale.ROOT, "%.1f", hcl),
                 Component.translatable(Deacon.inWindow(temperature) ? "message.trtr.deacon_reactor.in_window"
                         : temperature > Deacon.MAX_K ? "message.trtr.deacon_reactor.too_hot" : "message.trtr.deacon_reactor.too_cold"));
@@ -178,5 +178,11 @@ public class DeaconReactorBlockEntity extends BlockEntity implements FurnaceStat
         hcl = tag.getDouble("hcl");
         oxygen = tag.getDouble("oxygen");
         chlorineMade = tag.getDouble("chlorine");
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return temperature;
     }
 }

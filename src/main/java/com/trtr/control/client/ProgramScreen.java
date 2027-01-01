@@ -1,5 +1,7 @@
 package com.trtr.control.client;
 
+import static com.trtr.control.ControlModule.plain;
+
 import com.trtr.control.ControlPayloads;
 import com.trtr.control.Program;
 import net.minecraft.client.gui.GuiGraphics;
@@ -31,7 +33,7 @@ final class ProgramScreen extends ControlScreen {
     @Override
     String layout() {
         read();
-        StringBuilder key = new StringBuilder().append(data.getBoolean("on")).append(card.isEmpty()).append(';');
+        StringBuilder key = new StringBuilder().append(data.getBoolean("on")).append(card.isEmpty()).append(data.getString("measure")).append(data.getInt("range")).append(';');
         for (Program.Step step : program.steps()) key.append(step.test().key()).append(step.value()).append(',').append(step.next()).append(';');
         return key.toString();
     }
@@ -44,6 +46,9 @@ final class ProgramScreen extends ControlScreen {
                 .bounds(left + 8, top + 22, 80, 16).build());
         addRenderableWidget(Button.builder(Component.translatable("menu.trtr.control.rewind"), press -> send(ControlPayloads.REWIND, 0, 0))
                 .bounds(left + 92, top + 22, 70, 16).build());
+        addRenderableWidget(Button.builder(Component.literal(plain(data.getDouble("low")) + "–" + plain(data.getDouble("high"))), press -> send(ControlPayloads.RANGE, 0, 1))
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("menu.trtr.control.range_hint")))
+                .bounds(left + 272, top + 22, 60, 16).build());
         if (card.isEmpty()) return;
         for (int index = 0; index < program.steps().size(); index++) {
             Program.Step step = program.steps().get(index);
@@ -71,9 +76,9 @@ final class ProgramScreen extends ControlScreen {
 
     private String value(Program.Step step) {
         return switch (step.test()) {
-            case WAIT -> step.value() + " s";
-            case ABOVE, BELOW -> step.value() + " " + data.getString("unit");
-            case INPUT -> "≥ " + step.value();
+            case WAIT -> plain(step.value()) + " s";
+            case ABOVE, BELOW -> plain(step.value()) + " " + data.getString("unit");
+            case INPUT -> "≥ " + plain(step.value());
             case ALWAYS -> "--";
         };
     }
@@ -83,10 +88,10 @@ final class ProgramScreen extends ControlScreen {
         super.renderBackground(g, mouseX, mouseY, partialTick);
         read();
         int at = data.getInt("at");
-        g.drawString(font, Component.translatable("menu.trtr.control.measure." + data.getString("measure")), left + 168, top + 26,
+        g.drawString(font, Component.translatable("quantity.trtr." + data.getString("measure")), left + 168, top + 26,
                 ControlClient.INK, false);
         if (!Double.isNaN(data.getDouble("reading"))) {
-            g.drawString(font, Math.round(data.getDouble("reading")) + " " + data.getString("unit"), left + 232, top + 26, ControlClient.INK, false);
+            g.drawString(font, String.format(java.util.Locale.ROOT, "%." + data.getInt("digits") + "f", data.getDouble("reading")) + " " + data.getString("unit"), left + 232, top + 26, ControlClient.INK, false);
         }
         if (card.isEmpty()) {
             g.drawWordWrap(font, Component.translatable("menu.trtr.control.no_card"), left + 28, top + LIST_Y + 4, WIDTH - 60, ControlClient.INK);

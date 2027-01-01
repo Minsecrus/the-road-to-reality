@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 到 420 K 氢氧化铝溶成铝酸钠，铁和硅留成赤泥悬在液里。放料时闪蒸到 365 K。有红石信号时把料浆放进出口那一面的容器
  * （每秒 100 mB），也可以用手持容器舀。之后的过滤、降温加晶种析出都在普通容器里。
  */
-public class DigesterBlockEntity extends SynthesisBlockEntity implements com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
+public class DigesterBlockEntity extends SynthesisBlockEntity implements com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Filled {
     public static final double CAPACITY_MB = 4000;
     public static final double DISCHARGE_MB = 100;
     /** 放料时闪蒸：出来的料浆略低于沸点，木槽木架受得住。 */
@@ -180,7 +180,7 @@ public class DigesterBlockEntity extends SynthesisBlockEntity implements com.trt
     @Override
     public Component status() {
         MutableComponent text = Component.translatable("message.trtr.digester", Math.round(solution.volumeMb()),
-                Math.round(CAPACITY_MB), Math.round(solution.temperatureK()));
+                Math.round(CAPACITY_MB), com.trtr.knowledge.Senses.heat(this, solution.temperatureK()));
         top(text, solution.solutes());
         if (!solution.suspended().isEmpty()) {
             text.append(" · ").append(Component.translatable("message.trtr.red_mud", number(solution.suspended().totalMoles())));
@@ -203,5 +203,17 @@ public class DigesterBlockEntity extends SynthesisBlockEntity implements com.trt
         super.loadAdditional(tag, registries);
         solution = tag.contains("solution") ? readSolution(tag.getCompound("solution")) : Solution.EMPTY;
         solids = MixtureNbt.read(tag.getCompound("solids"));
+    }
+
+    // ---- 测点：液面、液温、比重、酸碱
+
+    @Override
+    public Solution measuredLiquor() {
+        return solution;
+    }
+
+    @Override
+    public double measuredCapacityMb() {
+        return CAPACITY_MB;
     }
 }

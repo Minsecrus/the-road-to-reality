@@ -40,6 +40,21 @@ public class AssayBenchBlock extends FacingBlock {
         return -1;
     }
 
+    /** 用掉身上的一份试剂；没有返回 false。 */
+    private static boolean spendReagent(ServerPlayer player) {
+        Container carried = Carried.of(player);
+        int slot = reagentSlot(carried);
+        if (slot >= 0 && !player.hasInfiniteMaterials()) carried.removeItem(slot, 1);
+        return slot >= 0;
+    }
+
+    /** 化验一袋土样：数写在袋子上。 */
+    private static void soil(ServerPlayer player, ItemStack bag, BlockPos bench) {
+        boolean spent = spendReagent(player);
+        player.displayClientMessage(spent ? com.trtr.life.SoilSample.test(player, bag) : Component.translatable("message.trtr.knowledge.assay.no_reagent"), true);
+        if (spent) player.level().playSound(null, bench, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.6F, 1.2F);
+    }
+
     /** 化验一叠物品：消耗一份试剂，标记这一叠，化验单进背包。服务端调用。 */
     public static Result assay(ServerPlayer player, ItemStack sample) {
         Mixture mixture = Compositions.of(sample);
@@ -49,20 +64,19 @@ public class AssayBenchBlock extends FacingBlock {
         if (Descriptor.assayed(sample)) {
             return Result.ALREADY_ASSAYED;
         }
-        Container carried = Carried.of(player);
-        int slot = reagentSlot(carried);
-        if (slot < 0) {
+        if (!spendReagent(player)) {
             return Result.NO_REAGENT;
-        }
-        if (!player.hasInfiniteMaterials()) {
-            carried.removeItem(slot, 1);
         }
         sample.set(KnowledgeModule.ASSAY.get(), true);
         Composition composition = Composition.of(mixture);
-        KnappingMenu.give(player, AssaySlipItem.of(new AssayReport(sample.getDescriptionId(), composition)));
+        KnappingMenu.give(player, AssaySlipItem.of(AssayReport.of(sample, composition, player.level(), player.blockPosition())));
         composition.amounts().keySet().forEach(id -> Notebook.learnFormula(player, id));
-        Notebook.reading(player, "assay_bench", "message.trtr.knowledge.assayed", "#" + sample.getDescriptionId());
+        Notebook.reading(player, stamp(player, sample), "assay_bench", "message.trtr.knowledge.assayed", "#" + sample.getDescriptionId());
         return Result.ASSAYED;
+    }
+
+    private static com.trtr.process.NotebookData.Stamp stamp(ServerPlayer player, ItemStack sample) {
+        return AssayReport.stamp(sample, player.level(), player.blockPosition());
     }
 
     /** 分项化验：另一只手拿着那一项的试剂，用掉一份，只报那一种元素。不标记样品，也不出化验单。 */
@@ -72,7 +86,7 @@ public class AssayBenchBlock extends FacingBlock {
         InstrumentItem.Reading reading = LabReadings.itemised(test, sample);
         reagent.consume(1, player);
         player.displayClientMessage(reading.text(), true);
-        Notebook.reading(player, "assay_bench", reading.key(), reading.args().toArray(String[]::new));
+        Notebook.reading(player, stamp(player, sample), "assay_bench", reading.key(), reading.args().toArray(String[]::new));
         return true;
     }
 
@@ -81,6 +95,10 @@ public class AssayBenchBlock extends FacingBlock {
             Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.isEmpty()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (com.trtr.life.SoilSample.untested(stack)) {
+            if (player instanceof ServerPlayer server) soil(server, stack, pos);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         if (player instanceof ServerPlayer server) {
             if (hand == InteractionHand.MAIN_HAND && itemised(server, stack, player.getOffhandItem())) {

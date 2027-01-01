@@ -245,14 +245,20 @@ public final class SoilEvents {
                 server.sendParticles(ParticleTypes.HAPPY_VILLAGER, farmland.getX() + 0.5, farmland.getY() + 1.1,
                         farmland.getZ() + 0.5, 6, 0.3, 0.1, 0.3, 0);
                 server.playSound(null, farmland, SoundEvents.BONE_MEAL_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
-                player.displayClientMessage(LifeEvents.soilReport(Soils.get(level, farmland)), true);
+                player.displayClientMessage(SoilSample.feel(server, farmland), true);
+            }
+        } else if (held.is(net.minecraft.tags.ItemTags.SHOVELS) && player.isShiftKeyDown() && level.getBlockState(farmland).is(Blocks.FARMLAND)) {
+            // 蹲下拿锹铲一袋土样
+            cancel(event);
+            if (level instanceof ServerLevel server) {
+                com.trtr.crafting.KnappingMenu.give(player, SoilSample.dug(server, farmland));
+                held.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(event.getHand()));
+                server.playSound(null, farmland, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
             }
         } else if (held.isEmpty() && player.isShiftKeyDown() && event.getHand() == InteractionHand.MAIN_HAND) {
-            // 蹲下空手摸一把土，看看肥力
+            // 蹲下空手抓一把土，翻翻叶子
             cancel(event);
-            if (!level.isClientSide()) {
-                player.displayClientMessage(LifeEvents.soilReport(Soils.get(level, farmland)), true);
-            }
+            if (level instanceof ServerLevel server) player.displayClientMessage(SoilSample.feel(server, farmland), true);
         }
     }
 

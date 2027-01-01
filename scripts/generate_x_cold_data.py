@@ -112,12 +112,10 @@ lang({
                                       'Double boarding packed with charcoal. Built into the walls of a cold store it leaks an '
                                       'eighth of what a brick wall leaks'),
 
-    'message.trtr.ammonia_compressor': ('%s %s mol · 蒸发 %s K / 冷凝 %s K · 制冷系数 %s · 这一秒 %s kJ',
-                                        '%s %s mol · evaporating %s K / condensing %s K · COP %s · %s kJ this second'),
-    'message.trtr.evaporator_coil': ('盘管：%s · %s K · 这一秒 %s kJ', 'Coil: %s · %s K · %s kJ this second'),
-    'message.trtr.cold_store_status': ('%s · 库温 %s K · 保质期 ×%s · %s 格 · 保温面 %s、砖墙面 %s · 这一秒 %s kJ',
-                                       '%s · store at %s K · keeps ×%s · %s cells · %s insulated faces, %s plain · %s kJ this second'),
-    'message.trtr.refrigerator': ('柜温 %s K · 保质期 ×%s', 'Cabinet at %s K · keeps ×%s'),
+    'message.trtr.ammonia_compressor': ('%s %s mol · 蒸发 %s / 冷凝 %s · 制冷系数 %s · 这一秒 %s kJ', '%s %s mol · evaporating %s / condensing %s · COP %s · %s kJ this second'),
+    'message.trtr.evaporator_coil': ('盘管：%s · %s · 这一秒 %s kJ', 'Coil: %s · %s · %s kJ this second'),
+    'message.trtr.cold_store_status': ('%s · 库温表 %s · 保质期 ×%s · %s 格 · 保温面 %s、砖墙面 %s · 这一秒 %s kJ', '%s · store gauge %s · keeps ×%s · %s cells · %s insulated faces, %s plain · %s kJ this second'),
+    'message.trtr.refrigerator': ('柜温表 %s · 保质期 ×%s', 'Cabinet gauge %s · keeps ×%s'),
     'message.trtr.ice_plant': ('水 %s / %s mB · 这一桶冻了 %s%% · 出口 %s 块 · 共做出 %s 块',
                                'Water %s / %s mB · this can %s%% frozen · %s blocks at the outlet · %s made in all'),
     'message.trtr.expansion_valve': ('膨胀阀：%s（蒸发 %s K）', 'Expansion valve: %s (evaporating at %s K)'),

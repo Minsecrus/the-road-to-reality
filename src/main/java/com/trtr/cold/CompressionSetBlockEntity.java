@@ -273,7 +273,7 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
         double cold = evaporatingK();
         double cop = Refrigeration.cop(refrigerant, cold, condenserK);
         return Component.translatable("message.trtr.ammonia_compressor", charged,
-                        String.format(Locale.ROOT, "%.1f", charge), Math.round(cold), Math.round(condenserK),
+                        String.format(Locale.ROOT, "%.1f", charge), com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, cold, 200), com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, condenserK, 200),
                         String.format(Locale.ROOT, "%.2f", cop), String.format(Locale.ROOT, "%.1f", lastDuty / 1000))
                 .append(" · ").append(super.status());
     }

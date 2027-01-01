@@ -125,7 +125,12 @@ public final class Notebook {
 
     /** 记一条仪器读数。args 里以 # 开头的是语言键，用 | 分开的是并列的几项。 */
     public static void reading(ServerPlayer player, String instrument, String key, String... args) {
-        of(player).addReading(new NotebookData.Reading(instrument, key, List.of(args)));
+        reading(player, com.trtr.measure.Stamps.here(player.level(), player.blockPosition(), ""), instrument, key, args);
+    }
+
+    /** 同上，写明量的是哪一处。 */
+    public static void reading(ServerPlayer player, NotebookData.Stamp stamp, String instrument, String key, String... args) {
+        of(player).addReading(new NotebookData.Reading(instrument, key, List.of(args), stamp));
     }
 
     /** 记下一门做成过的手艺（docs/048）：写在本子上的，抄书人才抄得出。 */
@@ -269,6 +274,9 @@ public final class Notebook {
             entry.putString("instrument", reading.instrument());
             entry.putString("key", reading.key());
             entry.put("args", strings(reading.args()));
+            if (reading.stamp().known()) {
+                entry.put("stamp", com.trtr.measure.Stamps.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, reading.stamp()).getOrThrow());
+            }
             readings.add(entry);
         }
         tag.put("readings", readings);
@@ -327,7 +335,8 @@ public final class Notebook {
         for (int index = 0; index < readings.size(); index++) {
             CompoundTag entry = readings.getCompound(index);
             data.restoreReading(new NotebookData.Reading(entry.getString("instrument"), entry.getString("key"),
-                    strings(entry, "args")));
+                    strings(entry, "args"), com.trtr.measure.Stamps.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, entry.getCompound("stamp"))
+                            .result().orElse(NotebookData.Stamp.NONE)));
         }
         ListTag crafts = tag.getList("crafts", Tag.TAG_COMPOUND);
         for (int index = 0; index < crafts.size(); index++) {
