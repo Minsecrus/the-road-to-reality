@@ -135,8 +135,8 @@ public class AlternatorBlockEntity extends DynamoBlockEntity {
     }
 
     @Override
-    public double demandWatts() {
-        return thrown > 0 ? 0 : super.demandWatts();
+    protected boolean uncoupled() {
+        return thrown > 0;
     }
 
     @Override

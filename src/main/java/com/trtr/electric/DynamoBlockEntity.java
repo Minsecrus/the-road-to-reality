@@ -121,8 +121,13 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
     @Override
     public double demandWatts() {
-        asked = Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, Math.min(rotor.lacking(wanted, IDLE_JOULES) / efficiency(), availableShaft)));
+        asked = uncoupled() ? 0 : Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, Math.min(rotor.lacking(wanted, IDLE_JOULES) / efficiency(), availableShaft)));
         return asked;
+    }
+
+    /** 被甩出来、还没重新并上的时候不从轴上取力。 */
+    protected boolean uncoupled() {
+        return false;
     }
 
     @Override

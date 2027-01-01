@@ -50,7 +50,7 @@ public final class Measures {
     }
 
     private static boolean anyOf(@Nullable BlockEntity entity) {
-        return entity instanceof Measured || entity instanceof Heated || entity instanceof Filled || entity instanceof Wired;
+        return entity instanceof Measured || entity instanceof Heated || entity instanceof Filled || entity instanceof Wired || entity instanceof Turning;
     }
 
     /** 设备自己报的；它的几样接口里谁有读数用谁的。 */
@@ -64,10 +64,20 @@ public final class Measures {
                 case CURRENT -> wired.measuredAmperes();
                 case FREQUENCY -> wired.measuredHertz() > 0 ? wired.measuredHertz() : Double.NaN;
                 case POWER -> wired.measuredWatts();
-                default -> Double.NaN;
+                default -> turning(entity, quantity);
             };
         }
-        return Double.NaN;
+        return turning(entity, quantity);
+    }
+
+    private static double turning(@Nullable BlockEntity entity, Quantity quantity) {
+        if (!(entity instanceof Turning machine)) return Double.NaN;
+        return switch (quantity) {
+            case POWER -> machine.measuredShaftWatts();
+            case SPEED -> machine.measuredRpm();
+            case TORQUE -> machine.measuredTorque();
+            default -> Double.NaN;
+        };
     }
 
     private static final Set<Quantity> LIQUOR = Set.of(Quantity.LEVEL, Quantity.TEMPERATURE, Quantity.DENSITY, Quantity.ACIDITY);

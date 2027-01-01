@@ -26,8 +26,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * 蒸汽机（docs/014 蒸汽、018 动力源）：机械网络的动力源。挨着一口够档次、有汽的锅炉就出额定功率，
  * 每秒按实际负荷从锅炉取 功率 ÷ 效率 的汽。瓦特机及以上要网络里有飞轮；汽轮机只带发电机。
  */
-public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com.trtr.power.Paced {
+public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com.trtr.power.Paced, com.trtr.measure.Turning {
     private double output;
+    /** 上一秒真正送到轴上的，W。 */
+    private double delivered;
     private boolean milestone;
     private String stopped = "no_boiler";
     /** 调速（docs/014 蒸汽）：装了离心调速器汽门跟着负荷走；没装就按手定的开度进汽。规则在 process.EngineGoverning。 */
@@ -73,6 +75,12 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
     /** 上次结算时的输出功率，W。 */
     public double output() {
         return output;
+    }
+
+    /** 测点：轴上真正带走的功率，不是铭牌上的。 */
+    @Override
+    public double measuredShaftWatts() {
+        return delivered;
     }
 
     @Override
@@ -131,6 +139,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
 
     @Override
     protected void work(double ratio) {
+        delivered = 0;
         if (output <= 0) {
             speed.stop();
             return;
@@ -140,6 +149,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         PowerSettlement.Result result = lastResult();
         double load = result.supply() <= 0 ? 0
                 : Math.min(1, (result.grossDemand() * result.ratio() + Math.max(0, result.bufferWatts())) / result.supply());
+        delivered = output * load;
         // this engine's share of the load, as a fraction of its rated power; the hand throttle admits steam regardless of it
         double share = EngineGoverning.powerFraction(governed(), throttle);
         boiler.boiler().draw(engine(), EngineGoverning.steamFraction(governed(), throttle, load * share));
