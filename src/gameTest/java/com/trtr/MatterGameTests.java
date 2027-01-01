@@ -15,7 +15,9 @@ import com.trtr.component.Compositions;
 import com.trtr.component.Weights;
 import com.trtr.electric.ConductorRecipe;
 import com.trtr.forge.ForgeComponents;
+import com.trtr.forge.HotItems;
 import com.trtr.forge.Workpieces;
+import com.trtr.haulage.Carried;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.knowledge.AssayBenchBlock;
 import com.trtr.knowledge.AssayReport;
@@ -181,6 +183,17 @@ public final class MatterGameTests {
         player.getOffhandItem().remove(KnowledgeModule.SAMPLED.get());
         player.getOffhandItem().remove(KnowledgeModule.ASSAY.get());
         helper.assertTrue(ItemStack.isSameItemSameComponents(player.getOffhandItem(), rest), "Untied, it is copper like any other");
+
+        // ---- handed over red hot it lies at his feet; cold, it is one more on the pile
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        player.getInventory().add(rest.copy());
+        Carried.give(player, Workpieces.hot(new ItemStack(Items.COPPER_INGOT), 1300, level, at));
+        helper.assertTrue(player.getInventory().countItem(Items.COPPER_INGOT) == 5, "Nobody pockets a red-hot ingot");
+        ItemStack lain = level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(3)).stream().map(ItemEntity::getItem)
+                .filter(stack -> stack.is(Items.COPPER_INGOT)).findFirst().orElse(ItemStack.EMPTY).copy();
+        helper.assertTrue(HotItems.scalds(player, lain), "It is on the ground: " + lain);
+        Carried.give(player, Workpieces.hot(lain, 300, level, at));
+        helper.assertTrue(player.getInventory().items.stream().anyMatch(stack -> stack.is(Items.COPPER_INGOT) && stack.getCount() == 6), "Cold, it joins the others");
         helper.succeed();
     }
 

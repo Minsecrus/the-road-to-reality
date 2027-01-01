@@ -36,6 +36,13 @@ public final class HotItems {
         return Workpieces.tooHotToTouch(temperature) && !Protection.canHandle(player, temperature);
     }
 
+    /** 凉得能拿了就摘掉温度，好和同样的归到一摞；摘掉了返回 true。 */
+    public static boolean settle(ItemStack stack, long gameTime) {
+        if (!stack.has(ForgeComponents.TEMPERATURE.get()) || Workpieces.tooHotToTouch(Workpieces.temperature(stack, gameTime))) return false;
+        stack.remove(ForgeComponents.TEMPERATURE.get());
+        return true;
+    }
+
     /** 手里有空着的火钳就夹走一件；夹走了返回 true，stack 少一件。 */
     public static boolean grip(Player player, ItemStack stack) {
         for (InteractionHand hand : InteractionHand.values()) {
@@ -72,8 +79,7 @@ public final class HotItems {
         for (int slot = 0; slot < carried.getContainerSize(); slot++) {
             ItemStack stack = carried.getItem(slot);
             if (!stack.has(ForgeComponents.TEMPERATURE.get())) continue;
-            if (!Workpieces.tooHotToTouch(Workpieces.temperature(stack, player.level().getGameTime()))) {
-                stack.remove(ForgeComponents.TEMPERATURE.get());
+            if (settle(stack, player.level().getGameTime())) {
                 if (slot < inventory.getContainerSize()) gather(inventory, slot);
                 else carried.setChanged();
             } else {

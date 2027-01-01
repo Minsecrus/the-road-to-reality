@@ -61,6 +61,7 @@ public final class Carried {
      */
     public static void give(Player player, ItemStack stack) {
         boolean gone = !player.isAlive() || player instanceof ServerPlayer server && server.hasDisconnected();
+        HotItems.settle(stack, player.level().getGameTime());
         boolean scalds = !gone && HotItems.scalds(player, stack);
         if (scalds) HotItems.grip(player, stack);
         else if (!gone) stow(player, stack);
