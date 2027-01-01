@@ -118,6 +118,19 @@ class FurnaceTrialTest {
         assertTrue(plan(hearth(1100, 0, 0), kiln, FurnaceFuel.FIREWOOD, "brick").coolNow() > 0);
         assertEquals(0, plan(hearth(1100, 0, 0), kiln, FurnaceFuel.FIREWOOD, "lime").coolNow());
 
+        // On the snow the same kiln starts colder, takes longer to fire and is sooner cool enough to draw than in the desert; the trial knows.
+        FurnaceTrial.Plan[] placed = new FurnaceTrial.Plan[2];
+        for (int place = 0; place < 2; place++) {
+            double air = place == 0 ? 258 : 313;
+            FurnaceParams here = kiln(0, 1).withAmbient(air);
+            placed[place] = plan(hearth(air, 3, 0), here, FurnaceFuel.FIREWOOD, "clay");
+            FurnaceModel there = hearth(air, 3, 0);
+            assertEquals(placed[place].outcome().firedAfter(), fire(there, here, placed[place].outcome().coolAfter(), "clay"));
+            assertTrue(there.temperature() <= KilnRules.FINE_CLAY_SHOCK_K);
+        }
+        assertTrue(placed[0].outcome().firedAfter() > placed[1].outcome().firedAfter() && placed[0].outcome().coolAfter() < placed[1].outcome().coolAfter(),
+                placed[0].outcome() + " on the snow, " + placed[1].outcome() + " in the desert");
+
         // Firewood alone never makes a crucible without a chimney; charcoal does; a firebrick needs another kiln.
         FurnaceTrial.Plan cool = plan(hearth(293, 0, 0), kiln(0, 1), FurnaceFuel.FIREWOOD, "blank");
         assertEquals(State.TOO_COOL, cool.state());

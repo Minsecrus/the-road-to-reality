@@ -51,7 +51,8 @@ public final class PotterJob extends Profession {
             ItemStack item = kiln.getItem(slot);
             if (item.isEmpty()) continue;
             if (KilnRecipes.finished(item)) {
-                return new Task(station, 10, () -> worker.carry(kiln.takeOut()));
+                // Glowing bricks crack for him as they do for the player: he lets the kiln cool.
+                return kiln.cracksIfTaken(kiln.nextOut()) ? null : new Task(station, 10, () -> worker.carry(kiln.takeOut()));
             }
             raw = true;
         }
