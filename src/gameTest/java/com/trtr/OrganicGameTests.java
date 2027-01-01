@@ -155,7 +155,7 @@ public class OrganicGameTests {
         helper.setBlock(retortPos.east(), FluidModule.CONDENSER.get());
         VesselBlockEntity liquorVat = vessel(helper, retortPos.east().below(), VesselKind.STONEWARE_VAT);
         retort.use(TestPlayers.mock(helper), null, new ItemStack(Blocks.OAK_LOG, WoodRetortBlockEntity.CAPACITY_LOGS));
-        for (int i = 0; i <= WoodRetortBlockEntity.SECONDS; i++) retort.stepSecond();
+        for (int i = 0; i < 600 && retort.charcoal() == 0; i++) retort.stepSecond();
         helper.assertTrue(retort.charcoal() == WoodRetortBlockEntity.CAPACITY_LOGS, "Charcoal stays in the retort");
         double methanol = liquorVat.solution().solutes().amountOf(OrganicSubstances.METHANOL);
         helper.assertTrue(methanol > 3, "Wood spirit condenses with the liquor: " + methanol);

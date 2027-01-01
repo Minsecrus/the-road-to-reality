@@ -30,15 +30,15 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>算火的只有真在烧的东西：炉窑、篝火、明火、点着的原版炉子、岩浆、点着的一抱木柴。蜡烛和红石灯亮着也不算。
  */
 public final class Fires {
-    /** 露天柴火的焰心约 900 K；大半的热跟着烟跑了。 */
+    /** 露天柴火的炭层和焰根六七百摄氏度；大半的热跟着烟跑了。 */
     public static final double CAMPFIRE_K = 900;
-    /** 一堆篝火最多给上面 40 kW，和一座小炉排一个量级；另有一半热没落在锅底上。 */
-    public static final double CAMPFIRE_WATTS = 40_000;
+    /** 一堆篝火一秒烧的柴和一格见方的炉排差不多，120 kW；一半落在锅底上，另一半跟着烟走。 */
+    public static final double CAMPFIRE_WATTS = 60_000;
     private static final double CAMPFIRE_SHARE = 0.5;
     /** 新搭的篝火里的柴：合成用的三根原木（十二份木柴）和一块木炭。 */
     public static final double CAMPFIRE_JOULES = 12 * FurnaceFuel.FIREWOOD.joules() + FurnaceFuel.CHARCOAL.joules();
-    /** 点着的原版炉子：1100 K，八十秒烧一块煤，约 45 kW，其中四分之一烘得到炉顶。 */
-    private static final double FURNACE_K = 1100, FURNACE_WATTS = 11_000;
+    /** 点着的原版炉子：1100 K，八十秒烧一块煤，约 45 kW，三分之二烘得到炉顶。 */
+    private static final double FURNACE_K = 1100, FURNACE_WATTS = 30_000;
     /** 地上的一团明火。 */
     private static final double FLAME_WATTS = 10_000;
     /** 玄武岩浆 1100～1200 ℃；面上结着壳，传上来的热不多。一格约 2.7 t，凝透要放出 2 GJ。 */

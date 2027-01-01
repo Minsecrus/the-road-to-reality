@@ -286,7 +286,9 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("furnace", FurnaceNbt.write(furnace));
+        CompoundTag model = FurnaceNbt.write(furnace);
+        if (!weighed) model.remove("ware"); // not looked at yet since an old save was read
+        tag.put("furnace", model);
     }
 
     @Override

@@ -55,7 +55,9 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class SmithJob extends Profession {
     public static final int ANVIL_RANGE = 3;
-    public static final int FUEL = 8;
+    public static final int FUEL = 12;
+    /** 剩到这么几块就去添，路上还有得烧。 */
+    private static final int LOW_FUEL = 3;
     private static final Predicate<ItemStack> FORGING_HAMMER = stack -> stack.is(ToolKind.HAMMER.tool());
     /** 打铁有锻锤就用锻锤；石锤也打得动，坏得快。 */
     private static final Predicate<ItemStack> HAMMER = FORGING_HAMMER.or(stack -> stack.is(TRTRItems.STONE_HAMMER.get()));
@@ -65,9 +67,9 @@ public final class SmithJob extends Profession {
     private static final double QUENCH_FROM_K = 1200;
     /** 出炉时要比锻造温度的下限热这么多，够打几锤。 */
     private static final double GOOD_HEAT_K = 120;
-    /** 焊合温度只多留这么点：鼓风的炭火也就比它高五十度。 */
+    /** 焊合温度只多留这么点：鼓风的炭火也就比它高几十度。 */
     private static final double GOOD_WELD_K = 20;
-    /** 鼓风只剩这么多秒就再压一下：断了风炉温就掉，烧不到焊合温度；隔三秒压一下又不算猛吹。 */
+    /** 鼓风只剩这么多秒就再压一下：断了风炉温就掉，烧不到焊合温度。压得这么勤，风叠着送，火比一下一下压的白。 */
     private static final int BLAST_LEFT = 2;
     private static final Predicate<ItemStack> TONGS = HotHands.TONGS;
     private static final Predicate<ItemStack> PUNCH = stack -> stack.is(ForgeModule.PUNCH.get());
@@ -304,6 +306,19 @@ public final class SmithJob extends Profession {
             Task charcoal = fetch(worker, level, CHARCOAL, FUEL - hearth.fuelCount());
             if (charcoal != null) return charcoal;
             return worker.carried(keep.negate()) > 0 ? deposit(worker, level, keep) : null;
+        }
+
+        // He feeds the fire while it burns: let it die and the next heat starts from a cold hearth.
+        if (hearth.fuelCount() <= LOW_FUEL) {
+            if (worker.carried(CHARCOAL) > 0) {
+                return new Task(station, 10, () -> {
+                    while (hearth.fuelCount() < FUEL && !worker.takeCarried(CHARCOAL).isEmpty()) {
+                        hearth.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+                    }
+                });
+            }
+            Task charcoal = fetch(worker, level, CHARCOAL, FUEL - hearth.fuelCount());
+            if (charcoal != null) return charcoal;
         }
 
         // ---- a piece in the fire

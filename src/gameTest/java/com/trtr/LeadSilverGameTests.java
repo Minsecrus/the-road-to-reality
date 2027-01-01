@@ -196,7 +196,7 @@ public class LeadSilverGameTests {
         use(helper, player, lead, Direction.UP);
         use(helper, player, lead, Direction.UP);
         near(helper, 20, hearth.metal().amountOf(LEAD), EPS, "Two ingots of crude lead on the cupel");
-        for (int i = 0; i < 4; i++) use(helper, player, new ItemStack(Items.CHARCOAL), Direction.NORTH);
+        for (int i = 0; i < 12; i++) use(helper, player, new ItemStack(Items.CHARCOAL), Direction.NORTH);
         use(helper, player, new ItemStack(Items.TORCH), Direction.NORTH);
         helper.assertTrue(hearth.isLit(), "Lit");
 

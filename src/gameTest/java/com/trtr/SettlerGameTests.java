@@ -359,13 +359,13 @@ public class SettlerGameTests {
         helper.assertTrue(owner.getMainHandItem().isEmpty() && settler.sheet().has(SettlerModule.SHEET.get()), "He takes the sheet");
         helper.assertTrue(!settler.workStep(), "Without materials in the store he waits");
         for (int i = 0; i < CONCENTRATES; i++) stock(helper, concentrate());
-        stock(helper, new ItemStack(Items.CHARCOAL, 6),
+        stock(helper, new ItemStack(Items.CHARCOAL, BATCH_FUEL + 2),
                 new ItemStack(TRTRItems.CastShape.KNIFE.mold()), new ItemStack(TRTRItems.CastShape.INGOT.mold()));
         work(helper, settler);
         helper.assertTrue(SmelterJob.running(settler), "Batch started");
         helper.assertTrue(stored(helper, stack -> !stack.isEmpty()) == 0, "He took exactly the sheet's materials from the store");
         helper.assertBlockProperty(FURNACE, CrucibleFurnaceBlock.LIT, true);
-        helper.assertTrue(furnace.fuelCount() == 4 && Math.abs(furnace.crucible().carbon() - 20) < 1e-9, "Second 0 replayed in order");
+        helper.assertTrue(furnace.fuelCount() == BATCH_FUEL && Math.abs(furnace.crucible().carbon() - 20) < 1e-9, "Second 0 replayed in order");
         for (int i = 0; i < written.seconds(); i++) second(helper, furnace);
         helper.assertTrue(!SmelterJob.running(settler), "Batch finished after the sheet's 168 s");
         ItemStack hisHead = settler.findCarried(stack -> stack.is(TRTRItems.CastShape.KNIFE.head()));

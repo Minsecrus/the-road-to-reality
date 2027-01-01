@@ -135,7 +135,7 @@ public class VacuumGameTests {
         helper.setBlock(fire, Blocks.BLAST_FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT, true));
         use(helper, player, tubeAt, solid(SynthesisSubstances.TUNGSTEN_TRIOXIDE, 5));
         use(helper, player, tubeAt, solid(VacuumChemistry.THORIUM_NITRATE, 0.05));
-        for (int i = 0; i < 120; i++) {
+        for (int i = 0; i < 240; i++) {
             tube.receiveGas(gas(TRTRSubstances.HYDROGEN, 6));
             tube.stepSecond();
         }

@@ -330,7 +330,7 @@ public class LimeGameTests {
 
         ItemStack pipe = new ItemStack(LimeModule.BLOWPIPE.get());
         run(furnace, 200, false);
-        helper.assertTrue(GlassRules.reacted(furnace.glass()) && !furnace.ready(), "Reacted but too cold to work at " + furnace.temperature());
+        helper.assertTrue(!furnace.ready() && furnace.glass().contains(com.trtr.chem.LimeChemistry.POTASSIUM_SILICATE), "The alkali has taken the sand, but it is too cold to work at " + furnace.temperature() + ": " + furnace.glass().asMap());
         use(helper, player, pipe, CORE);
         helper.assertTrue(!BlowpipeItem.hasGather(pipe), "Nothing to gather yet");
         fuel(helper, player, CORE, Items.CHARCOAL, 8);

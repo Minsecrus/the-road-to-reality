@@ -467,7 +467,7 @@ final class ProgressionSmoke {
         helper.setBlock(KILN, TRTRBlocks.KILN.get());
         KilnBlockEntity kiln = helper.getBlockEntity(KILN);
         check(use(KILN, new ItemStack(Items.CLAY_BALL, 16)).isEmpty() && use(KILN, rawCrucible).isEmpty(), "Clay and the crucible blank go into the kiln");
-        fire(KILN, kiln, 180);
+        fire(KILN, kiln, 330);
         while (kiln.temperature() > KilnBlockEntity.FINE_CLAY_SHOCK_K) { kiln.stepSecond(); Pacing.seconds(1); } // fine clay cracks if pulled out glowing
         for (int i = 0; i < 4; i++) unload(KILN);
         bricks = need(Items.BRICK, "Bricks out of the kiln");

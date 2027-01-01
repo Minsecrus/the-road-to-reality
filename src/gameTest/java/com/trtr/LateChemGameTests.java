@@ -454,7 +454,10 @@ public class LateChemGameTests {
         helper.assertTrue(use(helper, player, salt, reactorPos).isEmpty() && near(reactor.catalystMol(), 1.2, 1e-9), "Cupric chloride is charged");
         helper.assertFalse(reactor.accepts(new ItemStack(Items.COPPER_INGOT)) || reactor.accepts(FluidItems.crystals(IntegrationGameTests.mix(FluidSubstances.SODIUM_CHLORIDE, 1))),
                 "Copper or salt is no catalyst");
-        for (int i = 0; i < 400; i++) reactor.stepSecond();
+        for (int i = 0; i < 500; i++) {
+            com.trtr.heat.Fires.feedCampfire(level, helper.absolutePos(reactorPos.below()), com.trtr.process.FurnaceFuel.FIREWOOD);
+            reactor.stepSecond();
+        }
         helper.assertTrue(near(reactor.temperature(), 700, 1) && near(reactor.catalystMol(), 1.2, 1e-9),
                 "Over a campfire the bed sits at 700 K: " + reactor.temperature());
         double chlorineBefore = holder.gas().amountOf(FluidSubstances.CHLORINE);

@@ -142,7 +142,7 @@ public class FinalEarlyGameTests {
         helper.runAfterDelay(100, () -> {
             helper.assertTrue(overKiln.countItem(Items.CLAY_BALL) == 11, "The full kiln takes one and no more: " + overKiln.getItem(0));
             helper.assertTrue(furnaceCopper(furnace, overCrucible) > copper - 1e-3, "Copper: " + furnaceCopper(furnace, overCrucible) + " of " + copper);
-            for (int i = 0; i < 12; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+            for (int i = 0; i < 16; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
             kiln.ignite();
             for (int i = 0; i < 3600 && (kiln.isLit() || kiln.cracksIfTaken(0)); i++) kiln.stepSecond(); // hoppers let glowing bricks be
         });

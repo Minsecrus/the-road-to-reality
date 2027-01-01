@@ -7,8 +7,8 @@ import com.trtr.chem.Mixture;
  * 所以火小了，架在上面的就热得慢。世界里的火由 {@code heat.Fires} 找。
  */
 public interface Flame {
-    /** 一直热着要补的那一点散热，占热容的份额，每秒。 */
-    double HOLDING = 0.004;
+    /** 架在火上的一格设备每热 1 K 散掉多少瓦：外面一两平方米，空气和照出去的合起来每平方米十几瓦。 */
+    double LOSS_W_PER_K = 25;
 
     /** 火有多热，K。 */
     double kelvin();
@@ -23,7 +23,7 @@ public interface Flame {
 
     /** 同上，器皿热容 vessel，里面装着 load：料要化开的话，熔化热也从火里来。 */
     default double warm(Mixture load, double vessel, double kelvin, double wantedK, double aroundK) {
-        double capacity = vessel + load.heatCapacity(), lost = HOLDING * capacity * Math.max(0, kelvin - aroundK);
+        double capacity = vessel + load.heatCapacity(), lost = LOSS_W_PER_K * Math.max(0, kelvin - aroundK);
         double wanted = capacity * (wantedK - kelvin) + load.fusedJoules(wantedK) - load.fusedJoules(kelvin) + lost;
         return load.warmedFrom(kelvin, give(Math.max(0, wanted)) - lost, vessel);
     }

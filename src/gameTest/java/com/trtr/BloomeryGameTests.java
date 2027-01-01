@@ -183,16 +183,16 @@ public class BloomeryGameTests {
         return pieces.copyWithCount(1);
     }
 
-    /** Light two pieces of charcoal and preheat for a minute, all through the tap hole block. */
+    /** Light ten pieces of charcoal and preheat for a few minutes, all through the tap hole block. */
     private static void lightAndPreheat(GameTestHelper helper, FakePlayer player, BloomeryBlockEntity furnace, BlockPos tap) {
-        for (int layer = 1; layer <= 2; layer++) {
+        for (int piece = 0; piece < 10; piece++) {
             use(helper, player, tap, new ItemStack(Items.CHARCOAL));
-            helper.assertTrue(player.getMainHandItem().isEmpty() && furnace.shaft().layerCount() == layer, "Charcoal goes in as burden");
+            helper.assertTrue(player.getMainHandItem().isEmpty() && furnace.shaft().layerCount() > 0, "Charcoal goes in as burden");
         }
         use(helper, player, tap, new ItemStack(Items.TORCH));
         helper.assertBlockProperty(tap, FurnaceCoreBlock.LIT, true);
-        for (int i = 0; i < 60; i++) furnace.stepSecond();
-        helper.assertTrue(furnace.temperature() > 1250, "Preheated: " + furnace.temperature());
+        for (int i = 0; i < 400 && furnace.temperature() < 1250; i++) furnace.stepSecond();
+        helper.assertTrue(furnace.temperature() >= 1250, "Preheated: " + furnace.temperature());
     }
 
     /** Fill the shaft with layers of `fuel` charcoal and `ore` ore, directly on the block entity. */
