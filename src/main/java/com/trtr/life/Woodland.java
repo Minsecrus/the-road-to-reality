@@ -164,24 +164,26 @@ public final class Woodland {
                 || state.getBlock() instanceof com.trtr.polymer.PolymerBlocks.TappedJungleLogBlock;
     }
 
-    /** 四棵一起长成的大树，四根树干各有各的根。 */
+    /** 四棵一起长成的大树，四根树干各有各的根；记录在哪一根上都算这棵树的。 */
     private static final int[][] GIANT = {{0, 0}, {-1, 0}, {0, -1}, {-1, -1}, {1, 0}, {0, 1}, {1, 1}, {1, -1}, {-1, 1}};
 
-    /** 树根在 base 的那棵树的记录；找不到是 null（天然的老树）。 */
-    private static Stand treeAt(ServerLevel level, BlockPos base) {
+    /** 树根在 base 的那棵树记在哪一格；没有记录是 null（天然的老树）。挨着的只有同一根粗干的才算，旁边另一棵树的不算。 */
+    private static BlockPos recorded(ServerLevel level, BlockPos base) {
         for (int[] offset : GIANT) {
-            Stand stand = stand(level, base.offset(offset[0], 0, offset[1]));
-            if (stand != null) return stand;
+            BlockPos at = base.offset(offset[0], 0, offset[1]);
+            if ((at.equals(base) || trunk(level.getBlockState(at))) && stand(level, at) != null) return at;
         }
         return null;
     }
 
+    private static Stand treeAt(ServerLevel level, BlockPos base) {
+        BlockPos at = recorded(level, base);
+        return at == null ? null : stand(level, at);
+    }
+
     private static BlockPos keyOf(ServerLevel level, BlockPos base) {
-        for (int[] offset : GIANT) {
-            BlockPos at = base.offset(offset[0], 0, offset[1]);
-            if (stand(level, at) != null) return at;
-        }
-        return base;
+        BlockPos at = recorded(level, base);
+        return at == null ? base : at;
     }
 
     /** 这棵树几岁了，按土地的钟（一季一岁）；天然林里的老树是 {@link Tapping#OLD_YEARS}。 */
