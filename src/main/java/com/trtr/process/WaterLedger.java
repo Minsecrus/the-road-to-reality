@@ -1,5 +1,12 @@
 package com.trtr.process;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleBiFunction;
 
@@ -8,12 +15,6 @@ import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.Substance;
-import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongArrayList;
-import it.unimi.dsi.fastutil.longs.LongIterator;
-import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 
 /**
  * 河水的账（docs/058）：谁取走多少、放回多少，水里有什么、多热。纯 Java；水系由 {@link Network} 给出。
@@ -70,6 +71,10 @@ public final class WaterLedger {
         public Mixture silt = Mixture.empty(Heat.AMBIENT_K);
         public double passingNutrients;
         public double passingHeat;
+        /** 在这一段随水取走的：下面各段流过的要少这么多，和 passing 一样慢慢流完。 */
+        public Mixture drawn = Mixture.empty(Heat.AMBIENT_K);
+        public Mixture drawnSilt = Mixture.empty(Heat.AMBIENT_K);
+        public double drawnHeat;
         public long stamp;
 
         private void settle(long now) {
@@ -89,10 +94,14 @@ public final class WaterLedger {
                 heat *= Math.exp(-seconds * renewal);
             }
             double left = Math.exp(-seconds / TRANSIT_SECONDS);
-            passing = left < 1e-9 ? Mixture.empty(Heat.AMBIENT_K) : passing.scaled(left);
-            silt = left < 1e-9 ? Mixture.empty(Heat.AMBIENT_K) : silt.scaled(left);
+            if (left < 1e-9) left = 0;
+            passing = passing.scaled(left);
+            silt = silt.scaled(left);
             passingNutrients *= left;
             passingHeat *= left;
+            drawn = drawn.scaled(left);
+            drawnSilt = drawnSilt.scaled(left);
+            drawnHeat *= left;
         }
 
         private static Mixture decay(Mixture mixture, double days) {
@@ -104,7 +113,8 @@ public final class WaterLedger {
         }
 
         private boolean flowing() {
-            return !passing.isEmpty() || !silt.isEmpty() || passingNutrients > 1e-6 || Math.abs(passingHeat) > 1;
+            return !passing.isEmpty() || !silt.isEmpty() || passingNutrients > 1e-6 || Math.abs(passingHeat) > 1
+                    || !drawn.isEmpty() || !drawnSilt.isEmpty() || Math.abs(drawnHeat) > 1;
         }
 
         public boolean blank() {
@@ -119,13 +129,15 @@ public final class WaterLedger {
     public record Reading(Mixture dissolved, Mixture solids, double nutrients, double warmerK) {}
 
     private final Network network;
-    private final Long2ObjectOpenHashMap<Cell> cells = new Long2ObjectOpenHashMap<>();
-    private final Long2ObjectOpenHashMap<Use> uses = new Long2ObjectOpenHashMap<>();
+    private final Map<Long, Cell> cells = new HashMap<>();
+    private final Map<Long, Use> uses = new HashMap<>();
     /** 各段被上游和本段取走的净水量之和。 */
-    private final Long2DoubleOpenHashMap taken = new Long2DoubleOpenHashMap();
-    private final Long2ObjectOpenHashMap<LongLinkedOpenHashSet> paths = new Long2ObjectOpenHashMap<>();
+    private final Map<Long, Double> taken = new HashMap<>();
+    /** 各段在本段被取走的（不算放回的）。 */
+    private final Map<Long, Double> intakes = new HashMap<>();
+    private final Map<Long, Set<Long>> paths = new HashMap<>();
     /** 眼下有东西随水流走的格子。 */
-    private final LongLinkedOpenHashSet loaded = new LongLinkedOpenHashSet();
+    private final Set<Long> loaded = new LinkedHashSet<>();
     private long sweptAt = Long.MIN_VALUE;
 
     public WaterLedger(Network network) {
@@ -139,10 +151,10 @@ public final class WaterLedger {
     // ---- 水系
 
     /** 从 cell（含）一路到海（或已勘察的尽头）。 */
-    public LongLinkedOpenHashSet path(long cell) {
-        LongLinkedOpenHashSet known = paths.get(cell);
+    public Set<Long> path(long cell) {
+        Set<Long> known = paths.get(cell);
         if (known != null) return known;
-        LongLinkedOpenHashSet path = new LongLinkedOpenHashSet();
+        Set<Long> path = new LinkedHashSet<>();
         long at = cell;
         // 两块勘察图的接缝处万一对不上，走回头路就停：那里当作尽头。
         while (at != NOWHERE && path.add(at)) at = network.next(at);
@@ -159,7 +171,8 @@ public final class WaterLedger {
     public void networkGrew() {
         paths.clear();
         taken.clear();
-        for (Use use : uses.values()) spread(use.cell(), use.rate());
+        intakes.clear();
+        for (Use use : uses.values()) spread(use.cell(), 0, use.rate());
     }
 
     private boolean running(long cell) {
@@ -168,22 +181,27 @@ public final class WaterLedger {
 
     // ---- 水量
 
-    private void spread(long cell, double rate) {
-        if (rate == 0) return;
-        for (LongIterator iterator = path(cell).iterator(); iterator.hasNext();) taken.addTo(iterator.nextLong(), rate);
+    /** 一处的取水从 before 变成 after（负数是放水），下面各段跟着改。 */
+    private void spread(long cell, double before, double after) {
+        if (before == after) return;
+        for (long reach : path(cell)) taken.merge(reach, after - before, Double::sum);
+        intakes.merge(cell, Math.max(0, after) - Math.max(0, before), Double::sum);
     }
 
     private void expire(long now) {
         if (now >= sweptAt && now < sweptAt + 20) return;
         sweptAt = now;
-        for (var iterator = uses.long2ObjectEntrySet().fastIterator(); iterator.hasNext();) {
-            Use use = iterator.next().getValue();
+        for (Iterator<Use> iterator = uses.values().iterator(); iterator.hasNext();) {
+            Use use = iterator.next();
             if (now > use.at() + USE_EXPIRES || now < use.at()) {
-                spread(use.cell(), -use.rate());
+                spread(use.cell(), use.rate(), 0);
                 iterator.remove();
             }
         }
-        if (uses.isEmpty()) taken.clear(); // no rounding left behind
+        if (uses.isEmpty()) { // no rounding left behind
+            taken.clear();
+            intakes.clear();
+        }
     }
 
     /** 记下 who 此刻在 cell 每秒取走 rate mB（负数是放回）；同一个 who 再报就是改数，不是再加一份。 */
@@ -191,10 +209,10 @@ public final class WaterLedger {
         expire(now);
         Use before = rate == 0 ? uses.remove(who) : uses.put(who, new Use(cell, rate, now));
         if (before != null && before.cell() == cell) {
-            spread(cell, rate - before.rate());
+            spread(cell, before.rate(), rate);
         } else {
-            if (before != null) spread(before.cell(), -before.rate());
-            spread(cell, rate);
+            if (before != null) spread(before.cell(), before.rate(), 0);
+            spread(cell, 0, rate);
         }
     }
 
@@ -202,7 +220,7 @@ public final class WaterLedger {
     public double flow(long cell, long who, long now) {
         expire(now);
         if (network.ground(cell) == Drainage.Ground.SEA) return SEA_MB;
-        double flow = network.naturalMb(cell) - taken.get(cell);
+        double flow = network.naturalMb(cell) - taken.getOrDefault(cell, 0.0);
         Use mine = who == NOWHERE ? null : uses.get(who);
         if (mine != null && mine.rate() > 0 && upstream(mine.cell(), cell)) flow += mine.rate();
         return Math.max(0, flow);
@@ -233,12 +251,11 @@ public final class WaterLedger {
             here.heat += heat;
             return;
         }
-        LongArrayList reaches = new LongArrayList(SHARES.length);
-        for (LongIterator iterator = path(cell).iterator(); iterator.hasNext() && reaches.size() < SHARES.length;) reaches.add(iterator.nextLong());
+        List<Long> reaches = path(cell).stream().limit(SHARES.length).toList();
         double left = 1;
         boolean afloat = false;
         for (int i = 0; i < reaches.size(); i++) {
-            long reach = reaches.getLong(i);
+            long reach = reaches.get(i);
             double share = i == reaches.size() - 1 ? left : SHARES[i];
             Cell here = cell(reach, now);
             if (running(reach) && !afloat) {
@@ -260,17 +277,43 @@ public final class WaterLedger {
         }
     }
 
-    /** 上游有哪些东西正从 cell 流过。 */
-    private LongArrayList contributors(long cell, long now) {
-        LongArrayList found = new LongArrayList();
-        for (LongIterator iterator = loaded.iterator(); iterator.hasNext();) {
-            long from = iterator.nextLong();
+    /** 每 {@link #TRANSIT_SECONDS} 秒有多少东西从 cell 流过：上游和本段倒进来的，减去上游取走的。 */
+    private static final class Stream {
+        Mixture dissolved = Mixture.empty(Heat.AMBIENT_K);
+        Mixture silt = Mixture.empty(Heat.AMBIENT_K);
+        double nutrients;
+        double heat;
+    }
+
+    /** own：本段自己刚取走的也减掉（治理的池子用：几只池子治的是同一股水）。取水的不减，同一段里谁舀都是一样的水。 */
+    private Stream stream(long cell, boolean own, long now) {
+        Stream stream = new Stream();
+        List<Cell> intakes = new ArrayList<>();
+        for (Iterator<Long> iterator = loaded.iterator(); iterator.hasNext();) {
+            long from = iterator.next();
             Cell source = cells.get(from);
             if (source != null) source.settle(now);
-            if (source == null || !source.flowing()) iterator.remove();
-            else if (upstream(from, cell)) found.add(from);
+            if (source == null || !source.flowing()) {
+                iterator.remove();
+            } else if (upstream(from, cell)) {
+                stream.dissolved = stream.dissolved.plusAll(source.passing);
+                stream.silt = stream.silt.plusAll(source.silt);
+                stream.nutrients += source.passingNutrients;
+                stream.heat += source.passingHeat;
+                if (own || from != cell) intakes.add(source);
+            }
         }
-        return found;
+        for (Cell intake : intakes) {
+            stream.dissolved = less(stream.dissolved, intake.drawn);
+            stream.silt = less(stream.silt, intake.drawnSilt);
+            stream.heat -= intake.drawnHeat;
+        }
+        return stream;
+    }
+
+    private static Mixture less(Mixture from, Mixture what) {
+        for (Map.Entry<Substance, Double> entry : what.asMap().entrySet()) from = from.plus(entry.getKey(), -entry.getValue());
+        return from;
     }
 
     /** cell 的水里有什么。 */
@@ -290,51 +333,39 @@ public final class WaterLedger {
         if (!loaded.isEmpty() && running(cell)) {
             double flow = carrying(cell, now);
             double parts = REFERENCE_MB / flow / TRANSIT_SECONDS;
-            double heat = 0;
-            for (LongIterator iterator = contributors(cell, now).iterator(); iterator.hasNext();) {
-                Cell source = cells.get(iterator.nextLong());
-                dissolved = dissolved.plusAll(source.passing.scaled(parts));
-                solids = solids.plusAll(source.silt.scaled(parts));
-                nutrients += source.passingNutrients * parts;
-                heat += source.passingHeat;
-            }
-            warmer = WaterScale.warming(heat / TRANSIT_SECONDS, flow);
+            Stream stream = stream(cell, false, now);
+            dissolved = dissolved.plusAll(stream.dissolved.scaled(parts));
+            solids = solids.plusAll(stream.silt.scaled(parts));
+            nutrients += stream.nutrients * parts;
+            warmer = WaterScale.warming(stream.heat / TRANSIT_SECONDS, flow);
         }
         return new Reading(dissolved, solids, nutrients, warmer);
     }
 
-    /** 稀释用的流量：河被抽得再干，河床里总还渗着一点水。 */
+    /** 流到这一段的水，还没算本段取走的：里面溶着的按它稀释。河被抽得再干，河床里总还渗着一点水。 */
     private double carrying(long cell, long now) {
-        return Math.max(flow(cell, NOWHERE, now), 0.02 * Math.max(1, network.naturalMb(cell)));
+        return Math.max(flow(cell, NOWHERE, now) + intakes.getOrDefault(cell, 0.0), 0.02 * Math.max(1, network.naturalMb(cell)));
     }
 
     /** 从河里取 milliBuckets：带着此刻流过这一段的成分和温度，取走的从账上扣掉（take 为假时只看不取）。naturalK 是天然水温。 */
     public Solution drawRunning(long cell, double milliBuckets, double naturalK, boolean take, long now) {
-        Solution water = Solution.water(milliBuckets);
-        double warmer = 0;
-        if (!loaded.isEmpty()) {
-            double part = Math.min(1, milliBuckets / carrying(cell, now) / TRANSIT_SECONDS);
-            Mixture dissolved = Mixture.empty(Heat.AMBIENT_K);
-            Mixture silt = dissolved;
-            LongArrayList sources = contributors(cell, now);
-            for (int i = 0; i < sources.size(); i++) {
-                Cell source = cells.get(sources.getLong(i));
-                dissolved = dissolved.plusAll(source.passing.scaled(part));
-                silt = silt.plusAll(source.silt.scaled(part));
-                warmer += source.passingHeat * part;
-            }
-            double trace = TRACE_MOL_PER_BUCKET * milliBuckets / WaterScale.BLOCK_MB;
-            Predicate<Substance> enough = new Above(dissolved, trace);
-            Predicate<Substance> enoughSilt = new Above(silt, trace);
-            for (int i = 0; take && i < sources.size(); i++) {
-                Cell source = cells.get(sources.getLong(i));
-                source.passing = without(source.passing, enough, part);
-                source.silt = without(source.silt, enoughSilt, part);
-                source.passingHeat -= source.passingHeat * part;
-            }
-            water = Solution.of(milliBuckets, dissolved.filter(enough), silt.filter(enoughSilt), Heat.AMBIENT_K);
+        if (loaded.isEmpty()) return Solution.water(milliBuckets).atTemperature(naturalK);
+        double part = Math.min(1, milliBuckets / carrying(cell, now)) / TRANSIT_SECONDS;
+        Stream stream = stream(cell, false, now);
+        double trace = TRACE_MOL_PER_BUCKET * milliBuckets / WaterScale.BLOCK_MB;
+        Mixture dissolved = stream.dissolved.scaled(part);
+        Mixture silt = stream.silt.scaled(part);
+        dissolved = dissolved.filter(new Above(dissolved, trace));
+        silt = silt.filter(new Above(silt, trace));
+        double heat = stream.heat * part;
+        if (take && !(dissolved.isEmpty() && silt.isEmpty() && Math.abs(heat) < 1)) {
+            Cell here = cell(cell, now);
+            here.drawn = here.drawn.plusAll(dissolved);
+            here.drawnSilt = here.drawnSilt.plusAll(silt);
+            here.drawnHeat += heat;
+            loaded.add(cell);
         }
-        return water.atTemperature(naturalK + WaterScale.warming(warmer, milliBuckets));
+        return Solution.of(milliBuckets, dissolved, silt, Heat.AMBIENT_K).atTemperature(naturalK + WaterScale.warming(heat, milliBuckets));
     }
 
     /** 从一潭容积 volumeMb 的死水里取 milliBuckets。底下的沉渣不动。 */
@@ -400,23 +431,39 @@ public final class WaterLedger {
             }
         }
         if (removed < amount - 1e-12 && !loaded.isEmpty() && running(cell)) {
-            LongArrayList sources = contributors(cell, now);
-            double passing = 0;
-            for (int i = 0; i < sources.size(); i++) {
-                Cell source = cells.get(sources.getLong(i));
-                passing += units.applyAsDouble(source.passing.filter(which), source.silt.filter(which)) / TRANSIT_SECONDS;
-            }
+            Stream stream = stream(cell, true, now);
+            Mixture dissolved = stream.dissolved.filter(which).scaled(1 / TRANSIT_SECONDS);
+            Mixture silt = stream.silt.filter(which).scaled(1 / TRANSIT_SECONDS);
+            double passing = units.applyAsDouble(dissolved, silt);
             if (passing > 0) {
                 double part = Math.min(1, (amount - removed) / passing);
-                for (int i = 0; i < sources.size(); i++) {
-                    Cell source = cells.get(sources.getLong(i));
-                    source.passing = without(source.passing, which, part / TRANSIT_SECONDS);
-                    source.silt = without(source.silt, which, part / TRANSIT_SECONDS);
-                }
+                Cell kept = cell(cell, now);
+                kept.drawn = kept.drawn.plusAll(dissolved.scaled(part));
+                kept.drawnSilt = kept.drawnSilt.plusAll(silt.scaled(part));
+                loaded.add(cell);
                 removed += passing * part;
             }
         }
         return removed;
+    }
+
+    /** 一格里的东西全挪到另一格（两潭水连通了，或者记账的地方换了）。 */
+    public void move(long from, long to, long now) {
+        Cell old = cells.remove(from);
+        if (old == null || from == to) return;
+        old.settle(now);
+        Cell here = cell(to, now);
+        here.dissolved = here.dissolved.plusAll(old.dissolved);
+        here.solids = here.solids.plusAll(old.solids);
+        here.nutrients += old.nutrients;
+        here.heat += old.heat;
+        here.depth = old.depth;
+    }
+
+    public boolean empty(long cell, long now) {
+        Cell here = cells.get(cell);
+        if (here != null) here.settle(now);
+        return here == null || here.blank();
     }
 
     /** 忘掉一格里的东西（命令和测试用）。 */
@@ -444,11 +491,11 @@ public final class WaterLedger {
         });
     }
 
-    public Long2ObjectMap<Cell> cells() {
+    public Map<Long, Cell> cells() {
         return cells;
     }
 
-    public Long2ObjectMap<Use> uses() {
+    public Map<Long, Use> uses() {
         return uses;
     }
 
@@ -459,6 +506,6 @@ public final class WaterLedger {
 
     public void restore(long who, Use use) {
         uses.put(who, use);
-        spread(use.cell(), use.rate());
+        spread(use.cell(), 0, use.rate());
     }
 }

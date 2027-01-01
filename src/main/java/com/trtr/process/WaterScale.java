@@ -49,8 +49,8 @@ public final class WaterScale {
     public static final double OVERSHOT_INTAKE = 0.6 * 0.25 * 0.32 * 1.0;
     /** 下击水轮浸在水里的桨面，m²：一格宽，轮子比一格大，吃水两米。 */
     public static final double UNDERSHOT_PADDLE = 2.0;
-    /** 水轮机的单位流量 m³/s：转轮 0.6 m，Q11 取 0.5（混流式 0.3～1.2）。过流量 = 它 × √水头，16 格水头约一百千瓦。 */
-    public static final double TURBINE_UNIT_FLOW = 0.6 * 0.6 * 0.5;
+    /** 水轮机的单位流量 m³/s：转轮 0.6 m，Q11 取 1.0（中低水头的混流式 0.9～1.2）。过流量 = 它 × √水头，4 格水头约 25 kW，16 格约 200 kW。 */
+    public static final double TURBINE_UNIT_FLOW = 0.6 * 0.6 * 1.0;
 
     public static double overshotIntakeMb() {
         return mbPerSecond(OVERSHOT_INTAKE);

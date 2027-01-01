@@ -11,9 +11,7 @@ import com.trtr.process.AirTemperature;
 import com.trtr.process.Drainage;
 import com.trtr.rockbreak.RockBreak;
 import com.trtr.water.WaterData.Pond;
-import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
-import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
@@ -51,10 +49,11 @@ final class Standing {
 
     enum Kind { POND, RIVER, SEA }
 
-    /** 一片水。cell 是记账的那一格；sources 由低到高、由近到远，从末尾取起。 */
+    /** 一片水。活水的 cell 是河账上的那一段；死水的 cell 是来水出自哪一格，pond 是它自己的账。sources 由低到高、由近到远，从末尾取起。 */
     static final class Body {
         final Kind kind;
         final long cell;
+        final Pond pond;
         final BlockPos touched;
         final List<BlockPos> sources;
         /** 水面所在的那一格的 y。 */
@@ -63,9 +62,10 @@ final class Standing {
         final double inflow;
         final long at;
 
-        private Body(Kind kind, long cell, BlockPos touched, List<BlockPos> sources, int columns, double inflow, long at) {
+        private Body(Kind kind, long cell, Pond pond, BlockPos touched, List<BlockPos> sources, int columns, double inflow, long at) {
             this.kind = kind;
             this.cell = cell;
+            this.pond = pond;
             this.touched = touched;
             this.sources = sources;
             this.top = sources.isEmpty() ? touched.getY() : sources.getLast().getY();
@@ -86,18 +86,15 @@ final class Standing {
     enum Where { CLOSED, RUNNING, AWAY }
 
     /**
-     * 放出去的水到哪里：先填 free 里围着的低处（由高到低排，从末尾填起），记在 cell 上；填满了漫出去，
-     * over 说漫到哪：河里、淌走了（都记在 reach 上），或者哪也去不了（四面围死）。
+     * 放出去的水到哪里：先填 free 里围着的低处（由高到低排，从末尾填起）；填满了漫出去，
+     * over 说漫到哪：河里、淌走了（都记在 reach 上），或者哪也去不了（四面围死）。landing 是水落到的那一格。
      */
-    record Basin(Where over, long cell, long reach, List<BlockPos> free, long until) {}
+    record Basin(Where over, BlockPos landing, long reach, List<BlockPos> free, long until) {}
 
     private static final class Cache {
         final Long2ObjectOpenHashMap<Body> bodies = new Long2ObjectOpenHashMap<>();
         final Long2ObjectOpenHashMap<Basin> basins = new Long2ObjectOpenHashMap<>();
         final Long2IntOpenHashMap surfaces = new Long2IntOpenHashMap();
-        /** 死水里谁这一秒要用多少：{@link #claim}。 */
-        final Long2ObjectOpenHashMap<Long2DoubleOpenHashMap> claims = new Long2ObjectOpenHashMap<>();
-        final Long2ObjectOpenHashMap<Long2LongOpenHashMap> claimedAt = new Long2ObjectOpenHashMap<>();
     }
 
     private static final Map<ServerLevel, Cache> CACHES = new WeakHashMap<>();
@@ -168,12 +165,12 @@ final class Standing {
             return known;
         }
         if (cache.bodies.size() > 4096) cache.bodies.values().removeIf(body -> now >= body.at + CACHE_TICKS);
-        Body found = search(level, data, start.immutable(), now);
+        Body found = search(level, data, start.immutable(), known == null ? null : known.pond, now);
         cache.bodies.put(start.asLong(), found);
         return found;
     }
 
-    private static Body search(ServerLevel level, WaterData data, BlockPos start, long now) {
+    private static Body search(ServerLevel level, WaterData data, BlockPos start, Pond before, long now) {
         LongOpenHashSet seen = new LongOpenHashSet();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         List<BlockPos> sources = new ArrayList<>();
@@ -193,7 +190,7 @@ final class Standing {
             if (living == 1 || data.rivers.laidAt(cell)) {
                 Kind kind = living(level, data, cell);
                 if (kind != null) {
-                    return new Body(kind, kind == Kind.SEA ? chunk : data.rivers.reach(chunk), cell, List.of(), 0, 0, now);
+                    return new Body(kind, kind == Kind.SEA ? chunk : data.rivers.reachAt(cell), null, cell, List.of(), 0, 0, now);
                 }
             }
             if (level.getFluidState(cell).isSource()) {
@@ -226,7 +223,41 @@ final class Standing {
                 cell = cellOf(source);
             }
         }
-        return new Body(Kind.POND, cell, start, sources, columns.size(), inflow, now);
+        return new Body(Kind.POND, cell, account(data, start, seen, before, inflow, now), start, sources, columns.size(), inflow, now);
+    }
+
+    /**
+     * 这潭水的账：一潭水只有一本。两处原来分开、后来连通的并成一本；记账的那一格抽干了，就挪到现在取水的地方。
+     * 一潭水分成两潭时，账跟着还在取水的那一潭。
+     */
+    private static Pond account(WaterData data, BlockPos start, LongOpenHashSet seen, Pond before, double inflow, long now) {
+        Pond pond = null;
+        for (Pond known : List.copyOf(data.ponds.values())) {
+            if (known != before && !seen.contains(known.key)) continue;
+            if (pond == null) {
+                pond = known;
+            } else {
+                pond.debt += known.debt;
+                pond.stored += known.stored;
+                pond.missing += known.missing;
+                data.ponds.remove(known.key);
+                data.pools.move(known.key, pond.key, now);
+            }
+        }
+        if (pond == null) {
+            pond = new Pond();
+            pond.key = start.asLong();
+            pond.at = now;
+            pond.inflow = inflow;
+            pond.spill = inflow * SPILL_SECONDS;
+            data.ponds.put(pond.key, pond);
+        } else if (!seen.contains(pond.key)) {
+            data.ponds.remove(pond.key);
+            data.pools.move(pond.key, start.asLong(), now);
+            pond.key = start.asLong();
+            data.ponds.put(pond.key, pond);
+        }
+        return pond;
     }
 
     /** 天然的土和石头：地下水渗得过来。砌的、铺的不算。 */
@@ -266,19 +297,13 @@ final class Standing {
 
     // ---- 从死水里取
 
+    /** 结算这潭死水的来水，返回它的账。 */
     static Pond pond(ServerLevel level, WaterData data, Body body) {
         long now = level.getGameTime();
-        Pond pond = data.ponds.get(body.cell);
-        if (pond == null) {
-            pond = new Pond();
-            pond.at = now;
-            pond.spill = body.inflow * SPILL_SECONDS;
-            data.ponds.put(body.cell, pond);
-        }
-        accrue(pond, now);
-        pond.inflow = body.inflow;
-        data.ledger.renew(body.cell, body.sources.isEmpty() ? 0 : body.inflow / body.volumeMb(), body.depth(), now);
-        return pond;
+        accrue(body.pond, now);
+        body.pond.inflow = body.inflow;
+        data.pools.renew(body.pond.key, body.sources.isEmpty() ? 0 : body.inflow / body.volumeMb(), body.depth(), now);
+        return body.pond;
     }
 
     /** 来水：先还零头，再攒着等补方块（{@link #refill}），池子满着就只留得住几秒的。 */
@@ -288,9 +313,8 @@ final class Standing {
         double repaid = Math.min(water, pond.debt);
         pond.debt -= repaid;
         water -= repaid;
-        double wanted = Math.max(0, pond.missing * 1000.0 - pond.credit);
-        double kept = Math.min(water, wanted);
-        pond.credit += kept;
+        double kept = Math.min(water, Math.max(0, pond.missing * 1000.0 - pond.stored));
+        pond.stored += kept;
         pond.spill = Math.min(pond.inflow * SPILL_SECONDS, pond.spill + water - kept);
     }
 
@@ -300,23 +324,15 @@ final class Standing {
 
     /** who 这一秒要从这潭水里用 wanted，返回给它留下的：别人这一秒先说好的不能再给。 */
     static double claim(ServerLevel level, WaterData data, Body body, double wanted, long who) {
-        Cache cache = cache(level);
         long now = level.getGameTime();
-        Long2DoubleOpenHashMap amounts = cache.claims.computeIfAbsent(body.cell, key -> new Long2DoubleOpenHashMap());
-        Long2LongOpenHashMap times = cache.claimedAt.computeIfAbsent(body.cell, key -> new Long2LongOpenHashMap());
+        Pond pond = pond(level, data, body);
+        pond.claims.values().removeIf(claim -> now < claim.at() || now >= claim.at() + 20);
         double others = 0;
-        for (long other : amounts.keySet().toLongArray()) {
-            long at = times.get(other);
-            if (now < at || now >= at + 20) {
-                amounts.remove(other);
-                times.remove(other);
-            } else if (other != who) {
-                others += amounts.get(other);
-            }
+        for (var claim : pond.claims.long2ObjectEntrySet()) {
+            if (claim.getLongKey() != who) others += claim.getValue().amount();
         }
-        double granted = Math.max(0, Math.min(wanted, available(body, pond(level, data, body)) - others));
-        amounts.put(who, granted);
-        times.put(who, now);
+        double granted = Math.max(0, Math.min(wanted, available(body, pond) - others));
+        pond.claims.put(who, new Pond.Claim(granted, now));
         return granted;
     }
 
@@ -381,7 +397,7 @@ final class Standing {
 
     private static Basin flood(ServerLevel level, WaterData data, BlockPos pos, long now) {
         if (!level.isLoaded(pos) || !passable(level, pos, level.getBlockState(pos))) {
-            return new Basin(Where.CLOSED, cellOf(pos), cellOf(pos), new ArrayList<>(), now + CACHE_TICKS);
+            return new Basin(Where.CLOSED, pos, cellOf(pos), new ArrayList<>(), now + CACHE_TICKS);
         }
         BlockPos.MutableBlockPos fall = pos.mutable();
         while (!level.isOutsideBuildHeight(fall.getY() - 1)) {
@@ -408,7 +424,7 @@ final class Standing {
                     Kind kind = living(level, data, cell);
                     if (kind != null) {
                         over = Where.RUNNING;
-                        reach = kind == Kind.SEA ? cellOf(cell) : data.rivers.reach(cellOf(cell));
+                        reach = kind == Kind.SEA ? cellOf(cell) : data.rivers.reachAt(cell);
                         break;
                     }
                 }
@@ -435,59 +451,52 @@ final class Standing {
             if (over == Where.CLOSED) free.addAll(layer); // water this high stays; one level up it may not
         }
         free.sort(Comparator.<BlockPos>comparingInt(cell -> -cell.getY()).thenComparingDouble(cell -> -cell.distSqr(landing)));
-        return new Basin(over, cellOf(landing), reach, free, now + (over == Where.AWAY && free.isEmpty() ? OPEN_CACHE_TICKS : CACHE_TICKS));
+        return new Basin(over, landing, reach, free, now + (over == Where.AWAY && free.isEmpty() ? OPEN_CACHE_TICKS : CACHE_TICKS));
     }
 
     /** 围着的低处还放得下多少，mB。 */
     static double room(WaterData data, Basin basin) {
-        Pond pond = data.ponds.get(basin.cell);
-        return Math.max(0, basin.free.size() * 1000.0 - (pond == null ? 0 : pond.credit));
+        return Math.max(0, basin.free.size() * 1000.0 - data.poured.get(basin.landing.asLong()));
     }
 
-    /** 放进围着的低处，返回放进去的。 */
+    /** 放进围着的低处，返回放进去的。不够一格的先记着。 */
     static double give(ServerLevel level, WaterData data, Basin basin, double milliBuckets) {
-        Pond pond = data.ponds.computeIfAbsent(basin.cell, key -> {
-            Pond fresh = new Pond();
-            fresh.at = level.getGameTime();
-            return fresh;
-        });
         double given = Math.min(milliBuckets, room(data, basin));
         if (given <= 0) return 0;
-        pond.credit += given;
-        fill(level, pond, basin);
+        long key = basin.landing.asLong();
+        double left = fill(level, basin, data.poured.get(key) + given);
+        if (left > 1e-6) data.poured.put(key, left); else data.poured.remove(key);
         data.setDirty();
         return given;
     }
 
-    private static void fill(ServerLevel level, Pond pond, Basin basin) {
-        while (pond.credit >= 1000 - 1e-6 && !basin.free.isEmpty()) {
+    /** 从最低的地方起，攒够一格就放一格水。返回剩下的零头。 */
+    private static double fill(ServerLevel level, Basin basin, double milliBuckets) {
+        while (milliBuckets >= 1000 - 1e-6 && !basin.free.isEmpty()) {
             BlockPos lowest = basin.free.removeLast();
             if (!level.isLoaded(lowest) || !canFill(level.getBlockState(lowest))) continue;
             level.setBlock(lowest, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
-            pond.credit = Math.max(0, pond.credit - 1000);
-            if (pond.missing > 0) pond.missing--;
+            milliBuckets = Math.max(0, milliBuckets - 1000);
         }
+        return milliBuckets;
     }
 
     /** 每秒一次：有来水的池子把抽走的那几格补回来。人走开的时候欠下的，回来一次补上。 */
     static void refill(ServerLevel level, WaterData data) {
         long now = level.getGameTime();
-        for (var iterator = data.ponds.long2ObjectEntrySet().fastIterator(); iterator.hasNext();) {
-            Pond pond = iterator.next().getValue();
-            if (pond.idle() && now > pond.at + 1200) {
-                iterator.remove();
+        for (Pond pond : List.copyOf(data.ponds.values())) {
+            if (pond.idle() && now > pond.at + 1200 && data.pools.empty(pond.key, now)) {
+                data.ponds.remove(pond.key);
                 continue;
             }
             if (pond.missing == 0 || pond.inflow <= 0 || !level.isLoaded(pond.anchor)) continue;
             accrue(pond, now);
-            if (pond.credit < 1000 - 1e-6) continue;
+            if (pond.stored < 1000 - 1e-6) continue;
             Basin basin = basin(level, data, pond.anchor);
-            if (basin.free.isEmpty()) {
-                pond.missing = 0;
-                pond.credit = Math.min(pond.credit, 999);
-            } else {
-                fill(level, pond, basin);
-            }
+            int before = basin.free.size();
+            pond.stored = fill(level, basin, pond.stored);
+            pond.missing = basin.free.isEmpty() ? 0 : Math.max(0, pond.missing - before + basin.free.size());
+            if (pond.missing == 0) pond.stored = 0; // full to the brim: the rest runs over
             data.setDirty();
         }
     }

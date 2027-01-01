@@ -63,7 +63,7 @@ public class TurbineBlockEntity extends MechanicalBlockEntity {
         double above = Waters.surface(server, intake);
         for (Direction side : Direction.values()) {
             BlockPos beside = worldPosition.relative(side);
-            if (side == Direction.UP || Waters.room(server, beside) <= 1) continue;
+            if (side == Direction.UP || !(side == Direction.DOWN ? Waters.room(server, beside) > 1 : Waters.drains(server, beside))) continue;
             // Running out into the air it leaves at the level of the runner; into water, it has to push against that.
             double below = level.getFluidState(beside).is(FluidTags.WATER) ? Waters.surface(server, beside)
                     : worldPosition.getY() + Waters.datum(server, worldPosition);

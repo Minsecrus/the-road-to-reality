@@ -2,6 +2,7 @@ package com.trtr.water;
 
 import com.trtr.TRTR;
 import com.trtr.compat.api.Climate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
@@ -27,12 +28,36 @@ public final class WaterEvents {
         data.rivers.weather = (BASE_FLOW + STORM_FLOW * data.wetness) * season(level);
         for (ServerPlayer player : level.players()) {
             data.rivers.survey(player.getBlockX() >> 4, player.getBlockZ() >> 4);
+            showCurrent(level, player);
         }
         Waters.grow(data);
         Standing.refill(level, data);
         if (level.getGameTime() % 1200 == 0) {
             data.ledger.tidy(level.getGameTime());
+            data.pools.tidy(level.getGameTime());
             data.setDirty();
+        }
+    }
+
+    private static final int CURRENT_SAMPLES = 4;
+    private static final int CURRENT_RANGE = 12;
+
+    /** 河面上看得出水往哪边流：玩家附近的河面漂过几道水纹，快慢就是流速。 */
+    private static void showCurrent(ServerLevel level, ServerPlayer player) {
+        int y = level.getSeaLevel() - 1;
+        if (Math.abs(player.getBlockY() - y) > 2 * CURRENT_RANGE) return;
+        var random = level.random;
+        for (int i = 0; i < CURRENT_SAMPLES; i++) {
+            BlockPos pos = new BlockPos(player.getBlockX() + random.nextInt(2 * CURRENT_RANGE + 1) - CURRENT_RANGE, y,
+                    player.getBlockZ() + random.nextInt(2 * CURRENT_RANGE + 1) - CURRENT_RANGE);
+            if (!Standing.isWater(level, pos) || !level.getBlockState(pos.above()).isAir()) continue;
+            int[] way = Waters.direction(level, pos);
+            if (way == null) continue;
+            double speed = Waters.speed(level, pos) / 20 / Math.hypot(way[0], way[1]);
+            for (int part = 0; part < 3; part++) {
+                level.sendParticles(player, net.minecraft.core.particles.ParticleTypes.FISHING, false, pos.getX() + 0.5 + way[0] * part * 0.4,
+                        y + 0.95, pos.getZ() + 0.5 + way[1] * part * 0.4, 0, way[0] * speed, 0, way[1] * speed, 1);
+            }
         }
     }
 

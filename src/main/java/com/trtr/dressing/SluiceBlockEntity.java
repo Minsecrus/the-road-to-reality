@@ -149,9 +149,9 @@ public class SluiceBlockEntity extends BlockEntity implements IItemHandler {
             progress = 0;
             return;
         }
-        if (level instanceof ServerLevel server) {
+        if (level instanceof ServerLevel server && headWater(server, run) instanceof BlockPos water) {
             com.trtr.water.Waters.release(server, run.getLast().worldPosition.relative(facing()),
-                    com.trtr.water.Waters.draw(server, headWater(server, run), WATER_MB, worldPosition), worldPosition);
+                    com.trtr.water.Waters.draw(server, water, WATER_MB, worldPosition), worldPosition);
         }
         if (++progress < SECONDS_PER_PORTION) {
             return;

@@ -33,8 +33,8 @@ final class Rivers implements WaterLedger.Network {
         return thread;
     });
 
-    /** 人工划定的一条河（测试、展览馆）：box 里 surfaceY 以下的水算河水。cells 从上游到下游，每段低 drop 米。 */
-    private record Laid(BoundingBox box, List<Long> cells, double flowMb, double drop) {}
+    /** 人工划定的一段河（测试用）：box 里的水是 at 那一格的河水。cells 从上游到下游，每段低 drop 米。同一条河可以划几处。 */
+    private record Laid(BoundingBox box, long at, List<Long> cells, double flowMb, double drop) {}
 
     private final Drainage.Terrain terrain;
     private final boolean instant;
@@ -124,9 +124,9 @@ final class Rivers implements WaterLedger.Network {
 
     // ---- 人工划定的河
 
-    void lay(BoundingBox box, List<Long> cells, double flowMb, double drop) {
+    void lay(BoundingBox box, long at, List<Long> cells, double flowMb, double drop) {
         laid.removeIf(river -> river.box.equals(box));
-        laid.add(new Laid(box, List.copyOf(cells), flowMb, drop));
+        laid.add(new Laid(box, at, List.copyOf(cells), flowMb, drop));
         grew = true;
     }
 
@@ -140,6 +140,14 @@ final class Rivers implements WaterLedger.Network {
             if (river.box.isInside(pos)) return true;
         }
         return false;
+    }
+
+    /** pos 处河水属于哪一段。 */
+    long reachAt(BlockPos pos) {
+        for (Laid river : laid) {
+            if (river.box.isInside(pos)) return river.at;
+        }
+        return reach(ChunkPos.asLong(pos));
     }
 
     int laidSurface(BlockPos pos) {

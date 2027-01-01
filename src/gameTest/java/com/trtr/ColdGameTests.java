@@ -69,6 +69,7 @@ public class ColdGameTests {
             helper.setBlock(pos, panel);
         }
         helper.setBlock(new BlockPos(3, 1, 1), Blocks.WATER);
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(new BlockPos(3, 1, 1)), 400_000);
         facing(helper, new BlockPos(1, 2, 1), ColdModule.AMMONIA_COMPRESSOR);
         facing(helper, new BlockPos(3, 2, 1), ColdModule.REFRIGERANT_CONDENSER);
         helper.setBlock(new BlockPos(5, 2, 1), ColdModule.EXPANSION_VALVE.get().defaultBlockState()

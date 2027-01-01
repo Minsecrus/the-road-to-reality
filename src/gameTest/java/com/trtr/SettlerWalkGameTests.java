@@ -693,6 +693,7 @@ public class SettlerWalkGameTests {
         helper.setBlock(sluice.north(), Blocks.AIR);
         helper.setBlock(sluice, DressingModule.SLUICE.get().defaultBlockState().setValue(com.trtr.dressing.SluiceBlock.FACING, Direction.SOUTH));
         helper.setBlock(sluice.north(2), Blocks.WATER);
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(sluice.north(2)), 400_000);
         // A screw lathe with the better screw in it, and an order that needs the crude one.
         BlockPos lathePos = at(14, 3);
         helper.setBlock(lathePos, IronworksModule.SCREW_LATHE.get());

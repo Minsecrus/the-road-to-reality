@@ -82,6 +82,7 @@ public class WaterwayGameTests {
         helper.setBlock(high, RopewayModule.TOWER.get());
         helper.setBlock(wheel, PowerModule.OVERSHOT_WHEEL.get().defaultBlockState().setValue(WheelBlock.AXIS, Direction.Axis.Z));
         for (int i = 0; i < 8; i++) helper.setBlock(wheel.above().east(i), Blocks.WATER);
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(wheel.above()), 400_000);
         for (BlockPos pos : new BlockPos[] {low, high, wheel}) ((MechanicalBlockEntity) helper.getBlockEntity(pos)).ensureJoined();
 
         FakePlayer player = player(helper, new BlockPos(4, 1, 4));

@@ -1031,6 +1031,7 @@ final class ProgressionSmoke {
             water.add(base.above(4).east(i));
             helper.setBlock(water.getLast(), Blocks.WATER);
         }
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(water.getFirst()), 400_000);
         place(new BlockPos(1, 1, 2), PowerModule.WOODEN_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
         DynamoBlockEntity dynamo = place(dynamoPos, ElectricModule.DYNAMO.get().defaultBlockState());
         dynamo.setWinding(dynamoItem.get(ElectricModule.WINDING.get()));
@@ -1066,7 +1067,7 @@ final class ProgressionSmoke {
             spin = MechanicalNetwork.settle(level, helper.absolutePos(dynamoPos));
             result = ElectricNetwork.settle(level, helper.absolutePos(cellPos));
         }
-        check(spin != null && near(spin.supply(), 1600, 1e-6) && dynamo.shaftWatts() > 1000, "The wheel turns the dynamo: " + dynamo.shaftWatts() + " W");
+        check(spin != null && near(spin.supply(), 1600, 2) && dynamo.shaftWatts() > 1000, "The wheel turns the dynamo: " + dynamo.shaftWatts() + " W");
         check(result != null && result.generation() > 400 && cell.cellAmperes() > 0 && cell.deposit().amountOf(TRTRSubstances.COPPER) > 0,
                 "The dynamo's current plates copper in the cell: " + cell.cellAmperes() + " A, " + cell.deposit());
         check(Civilization.level(server) == Milestone.ELECTROLYSIS.level(), "A dynamo-fed cell making product reaches the electrolysis milestone");

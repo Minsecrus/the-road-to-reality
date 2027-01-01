@@ -159,7 +159,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         if (Waters.room(server, bottom.below()) > 1) return bottom.below();
         Direction.Axis axis = getBlockState().getValue(WheelBlock.AXIS);
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (side.getAxis() != axis && Waters.room(server, bottom.relative(side)) > 1) return bottom.relative(side);
+            if (side.getAxis() != axis && Waters.drains(server, bottom.relative(side))) return bottom.relative(side);
         }
         return null;
     }

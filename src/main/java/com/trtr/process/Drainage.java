@@ -211,7 +211,7 @@ public final class Drainage {
             }
         }
         float[] first = gather(own, next, order, settled, size);
-        // 一条河有两三格宽，并排的几股各走各的。再走一遍：每格河水都往下游邻格里水最多的那一股去，几股就并成一条主流。
+        // 一条河有两三格宽，并排的几股各走各的。再走一遍：每格河水都往下游邻格里周围水最多的那一格去，几股就并成河心一条主流。
         // 只往代价更小的格子走，所以仍然不会打圈。
         for (int i = 0; i < settled; i++) {
             int cell = order[i];
@@ -225,8 +225,16 @@ public final class Drainage {
                 if (nx < 0 || nz < 0 || nx >= size || nz >= size) continue;
                 int neighbour = nz * size + nx;
                 if (cost[neighbour] >= cost[cell] - 0.5F || ground[neighbour] != Ground.RIVER.ordinal()) continue;
-                if (first[neighbour] > most) {
-                    most = first[neighbour];
+                float nearby = first[neighbour] * 0.01F;
+                for (int beside = -1; beside <= 1; beside++) {
+                    for (int along = -1; along <= 1; along++) {
+                        int bx = nx + along;
+                        int bz = nz + beside;
+                        if (bx >= 0 && bz >= 0 && bx < size && bz < size && ground[bz * size + bx] == Ground.RIVER.ordinal()) nearby += first[bz * size + bx];
+                    }
+                }
+                if (nearby > most) {
+                    most = nearby;
                     next[cell] = (byte) direction;
                 }
             }

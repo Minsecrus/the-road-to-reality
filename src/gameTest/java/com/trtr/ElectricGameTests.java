@@ -192,6 +192,7 @@ public class ElectricGameTests {
             helper.setBlock(pos, Blocks.WATER);
             water.add(pos);
         }
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(water.getFirst()), 400_000);
         place(helper, new BlockPos(1, 1, 2), PowerModule.WOODEN_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
         place(helper, DYNAMO, ElectricModule.DYNAMO.get());
         return water;

@@ -55,7 +55,7 @@ public final class Waters {
             double taken = Standing.take(level, data, body, Math.min(milliBuckets, Standing.claim(level, data, body, milliBuckets, who.asLong())));
             if (taken <= 1e-6) return Solution.EMPTY;
             if (body.inflow > 0) data.ledger.use(Standing.pondKey(body.cell), body.cell, Math.min(body.inflow, taken), now);
-            return data.ledger.drawStill(body.cell, taken, volume, body.depth(), naturalK, true, now);
+            return data.pools.drawStill(body.pond.key, taken, volume, body.depth(), naturalK, true, now);
         }
         double taken = Math.min(milliBuckets, data.ledger.flow(body.cell, who.asLong(), now));
         if (taken <= 1e-6) return Solution.EMPTY;
@@ -77,7 +77,7 @@ public final class Waters {
         double naturalK = Atmosphere.waterK(level, pos);
         long now = level.getGameTime();
         if (body.kind == Kind.POND) {
-            return data.ledger.drawStill(body.cell, WaterScale.BLOCK_MB, Math.max(WaterScale.BLOCK_MB, body.volumeMb()), body.depth(), naturalK, false, now);
+            return data.pools.drawStill(body.pond.key, WaterScale.BLOCK_MB, Math.max(WaterScale.BLOCK_MB, body.volumeMb()), body.depth(), naturalK, false, now);
         }
         Solution water = data.ledger.drawRunning(body.cell, WaterScale.BLOCK_MB, naturalK, false, now);
         return body.kind == Kind.SEA ? salted(water) : water;
@@ -160,13 +160,20 @@ public final class Waters {
         data.setDirty();
         double held = basin.free().isEmpty() || water <= 0 ? 0 : Standing.give(level, data, basin, water);
         double part = water <= 0 ? 0 : held / water;
-        if (part > 0) data.ledger.put(basin.cell(), liquid.scaled(part), 0, heat * part, true, now);
+        if (part > 0) still(level, data, basin.landing(), liquid.scaled(part), 0, heat * part, now);
         if (basin.over() == Where.CLOSED) return held;
         if (part < 1) {
             if (water > held) data.ledger.use(~who.asLong(), basin.reach(), held - water, now);
             data.ledger.put(basin.reach(), liquid.scaled(1 - part), 0, heat * (1 - part), false, now);
         }
         return water;
+    }
+
+    /** 东西进了 pos 那潭死水；那里还没有水（刚开始放），先记在这块地上，等有了水再说。 */
+    private static void still(ServerLevel level, WaterData data, BlockPos pos, Solution liquid, double nutrients, double heat, long now) {
+        Body body = Standing.find(level, data, pos);
+        if (body != null && body.kind == Kind.POND) data.pools.put(body.pond.key, liquid, nutrients, heat, true, now);
+        else data.ledger.put(Standing.cellOf(pos), liquid, nutrients, heat, true, now);
     }
 
     /** pos 那里还放得下多少水，mB；放进河里、淌得走的地方是 {@link #UNBOUNDED}。pos 堵着是 0。 */
@@ -176,21 +183,29 @@ public final class Waters {
         return basin.over() == Where.CLOSED ? Standing.room(data, basin) : UNBOUNDED;
     }
 
+    /** 尾水从 pos 走得掉：那里有水接着，或者一路淌得出去。关着门的屋里地面上不算，水轮不该把屋子淹了。 */
+    public static boolean drains(ServerLevel level, BlockPos pos) {
+        double room = room(level, pos);
+        return room == UNBOUNDED || room > 1 && Standing.isWater(level, pos);
+    }
+
     /** 往 pos 那片水里加热（冷凝器、乏汽）。没有水返回 false，热没处去。 */
     public static boolean heat(ServerLevel level, BlockPos pos, double joules) {
         WaterData data = WaterData.get(level);
         Body body = Standing.find(level, data, pos);
         if (body == null) return false;
         long now = level.getGameTime();
-        data.ledger.put(body.cell, Solution.EMPTY, 0, joules, body.kind == Kind.POND, now);
         data.setDirty();
-        if (body.kind == Kind.POND) {
+        if (body.kind != Kind.POND) {
+            data.ledger.put(body.cell, Solution.EMPTY, 0, joules, false, now);
+        } else {
+            data.pools.put(body.pond.key, Solution.EMPTY, 0, joules, true, now);
             double volume = Math.max(WaterScale.BLOCK_MB, body.volumeMb());
-            double over = Atmosphere.waterK(level, pos) + data.ledger.stillWarmer(body.cell, volume, now) - BOILING_K;
+            double over = Atmosphere.waterK(level, pos) + data.pools.stillWarmer(body.pond.key, volume, now) - BOILING_K;
             if (over > 0) {
                 // Too small a pool for that much heat: it boils, and every bucket of steam carries its latent heat away.
                 double boiled = over * volume * WaterScale.HEAT_J_PER_MB_K;
-                data.ledger.put(body.cell, Solution.EMPTY, 0, -boiled, true, now);
+                data.pools.put(body.pond.key, Solution.EMPTY, 0, -boiled, true, now);
                 Standing.take(level, data, body, boiled / WaterScale.LATENT_J_PER_MB);
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 6, 0.3, 0.2, 0.3, 0.02);
             }
@@ -207,7 +222,7 @@ public final class Waters {
         Body body = Standing.find(level, data, pos);
         if (body == null) return natural;
         long now = level.getGameTime();
-        return natural + (body.kind == Kind.POND ? data.ledger.stillWarmer(body.cell, Math.max(1000, body.volumeMb()), now)
+        return natural + (body.kind == Kind.POND ? data.pools.stillWarmer(body.pond.key, Math.max(1000, body.volumeMb()), now)
                 : data.ledger.read(body.cell, now).warmerK());
     }
 
@@ -327,6 +342,11 @@ public final class Waters {
         long reach = data.rivers.reach(cell);
         long now = level.getGameTime();
         WaterLedger.Reading here = data.ledger.read(cell, now);
+        for (long pool : pools(data, chunk)) {
+            WaterLedger.Reading pond = data.pools.read(pool, now);
+            here = new WaterLedger.Reading(here.dissolved().plusAll(pond.dissolved()), here.solids().plusAll(pond.solids()),
+                    here.nutrients() + pond.nutrients(), Math.max(here.warmerK(), pond.warmerK()));
+        }
         if (reach == cell) return here;
         // The bank and the main stream are the same water.
         WaterLedger.Reading stream = data.ledger.read(reach, now);
@@ -334,14 +354,20 @@ public final class Waters {
                 here.nutrients() + stream.nutrients(), here.warmerK() + stream.warmerK());
     }
 
+    /** 这个区块里记过东西的死水。 */
+    private static long[] pools(WaterData data, ChunkPos chunk) {
+        return data.pools.cells().keySet().stream().mapToLong(Long::longValue)
+                .filter(key -> BlockPos.getX(key) >> 4 == chunk.x && BlockPos.getZ(key) >> 4 == chunk.z).toArray();
+    }
+
     /** 倒进来的东西没有水（泥、渣、酸雨、肥分）：溶着的、不溶的分开给。 */
     public static void foul(ServerLevel level, BlockPos pos, Mixture dissolved, Mixture solids, double nutrients) {
         WaterData data = WaterData.get(level);
         long cell = Standing.cellOf(pos);
         Body body = Standing.find(level, data, pos);
-        boolean still = body != null && body.kind == Kind.POND;
-        data.ledger.put(body == null ? cell : body.cell, Solution.of(0, dissolved, solids, Atmosphere.waterK(level, pos)), nutrients, 0, still,
-                level.getGameTime());
+        Solution what = Solution.of(0, dissolved, solids, Atmosphere.waterK(level, pos));
+        if (body != null && body.kind == Kind.POND) data.pools.put(body.pond.key, what, nutrients, 0, true, level.getGameTime());
+        else data.ledger.put(body == null ? cell : body.cell, what, nutrients, 0, false, level.getGameTime());
         data.setDirty();
     }
 
@@ -353,6 +379,9 @@ public final class Waters {
         long reach = data.rivers.reach(cell);
         long now = level.getGameTime();
         double removed = data.ledger.remove(cell, which, units, amount, now);
+        for (long pool : pools(data, chunk)) {
+            if (removed < amount) removed += data.pools.remove(pool, which, units, amount - removed, now);
+        }
         if (reach != cell && removed < amount) removed += data.ledger.remove(reach, which, units, amount - removed, now);
         if (removed > 0) data.setDirty();
         return removed;
@@ -360,12 +389,16 @@ public final class Waters {
 
     /** 忘掉一格里的脏东西；让它多过几天（命令、测试）。 */
     public static void clear(ServerLevel level, ChunkPos chunk) {
-        WaterData.get(level).ledger.clear(chunk.toLong());
-        WaterData.get(level).setDirty();
+        WaterData data = WaterData.get(level);
+        data.ledger.clear(chunk.toLong());
+        for (long pool : pools(data, chunk)) data.pools.clear(pool);
+        data.setDirty();
     }
 
     public static void age(ServerLevel level, ChunkPos chunk, double days) {
-        WaterData.get(level).ledger.age(chunk.toLong(), (long) (days * 24000), level.getGameTime());
+        WaterData data = WaterData.get(level);
+        data.ledger.age(chunk.toLong(), (long) (days * 24000), level.getGameTime());
+        for (long pool : pools(data, chunk)) data.pools.age(pool, (long) (days * 24000), level.getGameTime());
     }
 
     // ---- 布置（测试、展览馆）
@@ -379,15 +412,15 @@ public final class Waters {
     public static void openSpring(ServerLevel level, BlockPos source, double milliBuckets) {
         WaterData data = WaterData.get(level);
         if (milliBuckets > 0) data.springs.put(source.asLong(), milliBuckets); else data.springs.remove(source.asLong());
-        data.ponds.remove(Standing.cellOf(source));
+        data.ponds.remove(source.asLong());
         data.setDirty();
         Standing.recheck(level);
     }
 
-    /** box 里的水当作一段河：从 cells 的第一格流到最后一格，每格低 drop 米，流量 flowMb。不存盘。 */
-    public static void layRiver(ServerLevel level, BoundingBox box, List<ChunkPos> cells, double flowMb, double drop) {
+    /** box 里的水当作一段河，在 at 那一格；河从 cells 的第一格流到最后一格，每格低 drop 米，流量 flowMb。不存盘。 */
+    public static void layRiver(ServerLevel level, BoundingBox box, ChunkPos at, List<ChunkPos> cells, double flowMb, double drop) {
         WaterData data = WaterData.get(level);
-        data.rivers.lay(box, cells.stream().map(ChunkPos::toLong).toList(), flowMb, drop);
+        data.rivers.lay(box, at.toLong(), cells.stream().map(ChunkPos::toLong).toList(), flowMb, drop);
         grow(data);
         Standing.recheck(level);
     }

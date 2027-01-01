@@ -37,7 +37,7 @@ Serene Seasons、Curios、Xaero's Minimap / World Map、JourneyMap、KubeJS 怎�
 
 `Climate.isFreezing(level, pos)`、`Climate.isWinter(level, pos)`、`Climate.windFactor(level, pos)`。
 
-默认实现只看群系冷不冷，没有季节。装了 Serene Seasons，有四季的群系在冬天也算冷，风力随季节变。水轮封冻、含磷铁冷脆、风车、链泵都问这个接缝。链泵另有判据：进水口露天才会冻，井下的水不冻。
+默认实现只看群系冷不冷，没有季节。装了 Serene Seasons，有四季的群系在冬天也算冷，风力随季节变。水轮和水轮机封冻、含磷铁冷脆、风车、泵都问这个接缝。泵的进水口露天才会冻，井下的水不冻。
 
 "有四季"指：主世界类维度（`natural`）、群系不在 `#sereneseasons:blacklisted_biomes` 里、不是 Serene Seasons 的热带群系。热带群系和其他维度完全按默认规则走。终年寒冷的群系一年四季都封冻。
 

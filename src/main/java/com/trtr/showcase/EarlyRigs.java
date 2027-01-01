@@ -468,7 +468,7 @@ final class EarlyRigs {
             rig.set(4, 0, 1, "wooden_shaft[axis=x]");
             rig.set(5, 0, 1, "wooden_shaft[axis=x]");
             rig.set(6, 0, 1, "chain_pump[facing=east]");
-            rig.water(6, -1, 1);
+            rig.spring(6, -1, 1);
             for (int[] d : new int[][] {{8, 0, 1}, {7, 0, 0}, {7, 0, 2}}) rig.set(d[0], d[1], d[2], "minecraft:stone_bricks");
             rig.supply("minecraft:wheat", 64);
             rig.supply("minecraft:hay_block", 8);
@@ -567,7 +567,7 @@ final class EarlyRigs {
             rig.set(5, 0, 2, "minecraft:stone_bricks");
             rig.set(7, 0, 2, "minecraft:stone_bricks");
             for (int z = 3; z <= 5; z++) rig.set(6, 0, z, "ore_sluice[facing=south]");
-            rig.water(6, 0, 1);
+            rig.spring(6, 0, 1);
             rig.stage.level.setBlock(rig.p(6, 0, 2), Blocks.WATER.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 2), 3);
             rig.use(6, 0, 3, crushed(OreType.CHALCOPYRITE, GrainSize.MEDIUM).copyWithCount(4), UP);
             rig.set(1, 0, 4, "magnetic_separator");
