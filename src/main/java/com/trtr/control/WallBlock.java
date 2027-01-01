@@ -89,11 +89,11 @@ public class WallBlock extends ElectricBlock implements SignalPort {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
+        boolean front = hit.getDirection() == state.getValue(FACING);
+        if (!front && !player.getMainHandItem().isEmpty()) return InteractionResult.PASS; // the next panel is being set against this one
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof WallPanelBlockEntity panel) {
             panel.ensureElectricJoined();
-            boolean front = hit.getDirection() == state.getValue(FACING);
             Vec3 at = hit.getLocation().subtract(Vec3.atCenterOf(pos));
             Direction right = state.getValue(FACING).getCounterClockWise();
             panel.press(player, front ? at.x * right.getStepX() + at.z * right.getStepZ() + 0.5 : 0.5, front ? at.y + 0.5 : 0.5);

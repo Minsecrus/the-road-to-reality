@@ -28,7 +28,7 @@ public final class Contacts {
         return told;
     }
 
-    /** 这一面听着的触点合着没有。 */
+    /** 这一面听着的触点合着没有。线那头不是触点，是一只送读数的表，线上有电流也不算数。 */
     public static boolean told(ServerLevel level, BlockPos pos, Direction side) {
         SignalLines lines = SignalLines.get(level);
         if (!meets(level, pos, side)) {
@@ -36,7 +36,7 @@ public final class Contacts {
             return false;
         }
         lines.set(pos, side, SignalLines.Terminal.receiver(true));
-        return lines.milliamps(pos, side) > CurrentLoop.DEAD_MA;
+        return lines.milliamps(pos, side) > CurrentLoop.DEAD_MA && lines.others(pos, side).stream().anyMatch(face -> lines.role(face) == SignalLines.Role.CONTACT);
     }
 
     /** 这一面外头有仪表线，或者别的表的端子。 */

@@ -65,6 +65,7 @@ public final class TimelineScene {
     private static void lane(SceneCanvas c, Lane lane, int y, int length) {
         if (lane.order > 0) c.rect(NAME_X, y + 1, 2, ROW - 1, lane.order == 1 ? 0xd24a36 : 0xd9a84e);
         if (lane.contact) {
+            for (int k = 0; k < length; k++) if (lane.curve[k] > 50) c.rect(x(k, length), y + 3, 1, ROW - 4, 0x7f93c4); // on, and nobody's alarm
             for (int k = 0; k + 1 < lane.on.length; k += 2) {
                 double from = Math.max(0, lane.on[k]), to = Math.max(from, lane.on[k + 1]);
                 c.rect(x(from, length), y + 3, Math.max(1, x(to, length) - x(from, length)), ROW - 4, lane.order == 1 ? 0xd24a36 : 0xc08a2a);

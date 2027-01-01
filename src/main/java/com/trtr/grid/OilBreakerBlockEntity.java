@@ -116,7 +116,7 @@ public class OilBreakerBlockEntity extends ElectricBlockEntity implements Electr
     /** 线那头的按钮、继电器合上了：跳闸线圈吸一下，钩子松开。 */
     @Override
     public void contact(net.minecraft.core.Direction side, boolean closed, long time) {
-        if (closed && side != net.minecraft.core.Direction.UP) trip(Faults.Cause.REMOTE);
+        if (closed && side != net.minecraft.core.Direction.UP && com.trtr.signal.Contacts.told(level, worldPosition)) trip(Faults.Cause.REMOTE);
     }
 
     @Override
