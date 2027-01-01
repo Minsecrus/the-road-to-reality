@@ -12,6 +12,8 @@ import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.handwork.HandWork;
+import com.trtr.item.SieveItem;
 import com.trtr.process.BronzeSmelting;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -99,21 +101,19 @@ public final class BronzeInteractions {
     }
 
     /**
-     * 石锤：另一只手拿砷黝铜矿块则碎矿；拿合金工具头则按合金的冷锻上限锻打。
-     * 返回 null 表示不归本模块管（普通铜头、孔雀石等走石锤自己的逻辑）。
+     * 石锤：另一只手拿合金工具头则按合金的冷锻上限锻打。
+     * 返回 null 表示不归本模块管（普通铜头、碎矿走石锤自己的逻辑）。
      */
     public static InteractionResult hammer(Level level, Player player, InteractionHand hand) {
         ItemStack hammer = player.getItemInHand(hand);
         InteractionHand otherHand = other(hand);
         ItemStack held = player.getItemInHand(otherHand);
-        boolean ore = held.is(BronzeModule.TENNANTITE_CHUNK.get());
-        boolean head = false;
-        Mixture metal = null;
-        if (!ore && TRTRItems.CastShape.ofHead(held) != null) {
-            metal = Compositions.of(held);
-            head = CopperAlloy.workLimit(metal) != MaterialProperties.copperWorkLimit(metal);
+        if (TRTRItems.CastShape.ofHead(held) == null) {
+            return null;
         }
-        if (!ore && !head) {
+        Mixture metal = Compositions.of(held);
+        int limit = CopperAlloy.workLimit(metal);
+        if (limit == MaterialProperties.copperWorkLimit(metal)) {
             return null;
         }
         if (level.isClientSide()) {
@@ -122,24 +122,16 @@ public final class BronzeInteractions {
         if (player.getCooldowns().isOnCooldown(hammer.getItem())) {
             return InteractionResult.CONSUME;
         }
-        if (ore) {
-            Mixture composition = Compositions.of(held);
-            held.consume(1, player);
-            KnappingMenu.give(player, Compositions.with(TRTRItems.CRUSHED_ORE.get(), composition));
-            level.playSound(null, player.blockPosition(), SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 0.8F, 0.9F);
+        int worked = Compositions.workHardening(held);
+        if (worked >= limit) {
+            // Brittle high-tin bronze cracks sooner than copper. The metal goes back to the crucible.
+            player.setItemInHand(otherHand, Compositions.with(TRTRItems.CRUDE_COPPER.get(), metal));
+            level.playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 0.8F);
+            player.displayClientMessage(Component.translatable("message.trtr.forge_cracked"), true);
         } else {
-            int worked = Compositions.workHardening(held);
-            int limit = CopperAlloy.workLimit(metal);
-            if (worked >= limit) {
-                // Brittle high-tin bronze cracks sooner than copper. The metal goes back to the crucible.
-                player.setItemInHand(otherHand, Compositions.with(TRTRItems.CRUDE_COPPER.get(), metal));
-                level.playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 0.8F);
-                player.displayClientMessage(Component.translatable("message.trtr.forge_cracked"), true);
-            } else {
-                held.set(TRTRComponents.WORK_HARDENING.get(), worked + 1);
-                level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.3F, 1.6F);
-                player.displayClientMessage(Component.translatable("message.trtr.forge_progress", worked + 1, limit), true);
-            }
+            held.set(TRTRComponents.WORK_HARDENING.get(), worked + 1);
+            level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.3F, 1.6F);
+            player.displayClientMessage(Component.translatable("message.trtr.forge_progress", worked + 1, limit), true);
         }
         hammer.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         player.getCooldowns().addCooldown(hammer.getItem(), COOLDOWN);
@@ -186,11 +178,11 @@ public final class BronzeInteractions {
     /**
      * 筛子淘砂：另一只手没有碎矿，对着沙砾河床上的水右键。每次耗 1 点耐久。
      * 淘出什么由 {@link #setPlacerSampler} 接上的规则决定（上游有矿床才有重砂）；没接时 4% 出一份砂锡。
-     * 返回 null 表示不归本模块管（洗碎矿、没对着水、河床不是沙砾）。
+     * 返回 null 表示不归本模块管（洗碎矿、把筛子搁进水里、没对着水、河床不是沙砾）。
      */
     public static InteractionResult pan(Level level, Player player, InteractionHand hand) {
         ItemStack sieve = player.getItemInHand(hand);
-        if (player.getItemInHand(other(hand)).is(TRTRItems.CRUSHED_ORE.get())) {
+        if (HandWork.WASH.takes(player.getItemInHand(other(hand))) || SieveItem.restingPlace(level, player, hand) != null) {
             return null;
         }
         BlockHitResult hit = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);

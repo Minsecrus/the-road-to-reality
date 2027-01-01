@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/fire/pole",
+    "pole": "trtr:block/fire/pole",
+    "trim": "trtr:block/fire/trim",
+    "stripped_oak_log": "minecraft:block/stripped_oak_log",
+    "sieve_mesh": "trtr:block/handwork/sieve_mesh",
+    "silt_3": "trtr:block/handwork/silt_3"
+  },
+  "elements": [
+    {"from": [0, 11, 4], "to": [16, 12, 5], "faces": {"north": {"texture": "#pole", "uv": [0, 0, 1, 16], "rotation": 90}, "south": {"texture": "#pole", "uv": [5, 0, 6, 16], "rotation": 90}, "east": {"texture": "#trim", "uv": [12, 4, 13, 5], "cullface": "east"}, "west": {"texture": "#trim", "uv": [12, 4, 13, 5], "cullface": "west"}, "up": {"texture": "#pole", "uv": [0, 0, 1, 16], "rotation": 90}, "down": {"texture": "#pole", "uv": [3, 0, 4, 16], "rotation": 90}}},
+    {"from": [0, 11, 11], "to": [16, 12, 12], "faces": {"north": {"texture": "#pole", "uv": [0, 0, 1, 16], "rotation": 90}, "south": {"texture": "#pole", "uv": [5, 0, 6, 16], "rotation": 90}, "east": {"texture": "#trim", "uv": [12, 4, 13, 5], "cullface": "east"}, "west": {"texture": "#trim", "uv": [12, 4, 13, 5], "cullface": "west"}, "up": {"texture": "#pole", "uv": [0, 0, 1, 16], "rotation": 90}, "down": {"texture": "#pole", "uv": [3, 0, 4, 16], "rotation": 90}}},
+    {"from": [1, 12, 1], "to": [15, 15.5, 2], "faces": {"north": {"texture": "#stripped_oak_log"}, "south": {"texture": "#stripped_oak_log"}, "east": {"texture": "#stripped_oak_log"}, "west": {"texture": "#stripped_oak_log"}, "up": {"texture": "#trim", "uv": [8, 4, 12, 5]}, "down": {"texture": "#trim", "uv": [8, 4, 12, 5]}}},
+    {"from": [1, 12, 14], "to": [15, 15.5, 15], "faces": {"north": {"texture": "#stripped_oak_log"}, "south": {"texture": "#stripped_oak_log"}, "east": {"texture": "#stripped_oak_log"}, "west": {"texture": "#stripped_oak_log"}, "up": {"texture": "#trim", "uv": [8, 4, 12, 5]}, "down": {"texture": "#trim", "uv": [8, 4, 12, 5]}}},
+    {"from": [1, 12, 2], "to": [2, 15.5, 14], "faces": {"east": {"texture": "#stripped_oak_log"}, "west": {"texture": "#stripped_oak_log"}, "up": {"texture": "#trim", "uv": [8, 4, 9, 8]}, "down": {"texture": "#trim", "uv": [8, 4, 9, 8]}}},
+    {"from": [14, 12, 2], "to": [15, 15.5, 14], "faces": {"east": {"texture": "#stripped_oak_log"}, "west": {"texture": "#stripped_oak_log"}, "up": {"texture": "#trim", "uv": [8, 4, 9, 8]}, "down": {"texture": "#trim", "uv": [8, 4, 9, 8]}}},
+    {"from": [2, 13, 2], "to": [14, 13, 14], "faces": {"up": {"texture": "#sieve_mesh"}, "down": {"texture": "#sieve_mesh"}}},
+    {"from": [2, 13.45, 2], "to": [14, 13.45, 14], "faces": {"up": {"texture": "#silt_3"}, "down": {"texture": "#silt_3"}}}
+  ]
+}

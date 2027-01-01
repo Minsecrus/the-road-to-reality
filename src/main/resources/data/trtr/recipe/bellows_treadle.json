@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KR",
+    "PP"
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:stick"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:bellows_treadle",
+    "count": 1
+  }
+}

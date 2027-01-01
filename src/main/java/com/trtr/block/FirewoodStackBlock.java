@@ -3,6 +3,7 @@ package com.trtr.block;
 import com.trtr.TRTRBlocks;
 import com.trtr.block.entity.FirewoodStackBlockEntity;
 import com.trtr.process.CharcoalHeap;
+import com.trtr.process.SensoryCues;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,25 +27,39 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * 柴堆（docs/012）：火把点燃，六面盖住闷烧两分钟成炭。每 15 秒一步；
  * 每个没盖住的面多漏进一份氧气，烧掉等量的炭。
  */
-public class FirewoodStackBlock extends Block implements EntityBlock {
+public class FirewoodStackBlock extends Block implements EntityBlock, Looks.Source {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     /** 木柴横放的方向：两端露出断面。 */
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+    /** 点着以后闷到了哪一段：0 刚烧起来，木纹还在；1 一半成了炭，裂开炭纹；2 全成了炭，上面落了灰。没点着时是 0。 */
+    public static final IntegerProperty CHAR = IntegerProperty.create("char", 0, 2);
 
     public FirewoodStackBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(LIT, false).setValue(CHAR, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AXIS, LIT);
+        builder.add(AXIS, LIT, CHAR);
+    }
+
+    /** 与烟色同一套分段（{@link SensoryCues#heapSmoke}）：白烟、黄烟、青烟。 */
+    @Override
+    public BlockState look(BlockState state, BlockEntity entity) {
+        if (!(entity instanceof FirewoodStackBlockEntity stack) || !state.getValue(LIT)) return state.setValue(CHAR, 0);
+        return state.setValue(CHAR, switch (SensoryCues.heapSmoke(stack.steps(), CharcoalHeap.STEPS)) {
+            case WHITE_LIGHT -> 0;
+            case YELLOW -> 1;
+            default -> 2;
+        });
     }
 
     @Override
@@ -146,7 +161,7 @@ public class FirewoodStackBlock extends Block implements EntityBlock {
             stack.setJar(false);
         }
         level.setBlock(pos, pieces > 0
-                ? TRTRBlocks.CHARCOAL_HEAP.get().defaultBlockState().setValue(CharcoalHeapBlock.COUNT, Math.min(3, pieces))
+                ? TRTRBlocks.CHARCOAL_HEAP.get().defaultBlockState().setValue(CharcoalHeapBlock.COUNT, Math.min(3, pieces)).setValue(Looks.HOT, true)
                 : Blocks.AIR.defaultBlockState(), 3);
         level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 0.8F);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,

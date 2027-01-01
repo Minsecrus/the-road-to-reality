@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trtr:item/state/ore_concentrate_rich",
+    "layer1": "trtr:item/state/ore_concentrate_rich_specks",
+    "layer2": "trtr:item/state/ore_concentrate_rich_outline"
+  }
+}

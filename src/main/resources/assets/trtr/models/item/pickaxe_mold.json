@@ -2,5 +2,19 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/pickaxe_mold"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/pickaxe_mold_crazed"
+    },
+    {
+      "predicate": {
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/pickaxe_mold_cracked"
+    }
+  ]
 }

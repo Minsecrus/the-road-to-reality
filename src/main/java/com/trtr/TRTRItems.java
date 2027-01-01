@@ -280,6 +280,8 @@ public final class TRTRItems {
     public static final DeferredItem<BlockItem> KILN = ITEMS.registerSimpleBlockItem(TRTRBlocks.KILN);
     public static final DeferredItem<BlockItem> CRUCIBLE_FURNACE = ITEMS.registerSimpleBlockItem(TRTRBlocks.CRUCIBLE_FURNACE);
     public static final DeferredItem<BlockItem> BELLOWS = ITEMS.registerSimpleBlockItem(TRTRBlocks.BELLOWS);
+    /** 风箱踏板：对着放好的皮风箱右键装上，人站上去踩。 */
+    public static final DeferredItem<Item> BELLOWS_TREADLE = ITEMS.registerItem("bellows_treadle", Item::new);
     public static final DeferredItem<BlockItem> MALACHITE_ORE = ITEMS.registerSimpleBlockItem(TRTRBlocks.MALACHITE_ORE);
     public static final DeferredItem<BlockItem> MALACHITE_FLOAT = ITEMS.registerSimpleBlockItem(TRTRBlocks.MALACHITE_FLOAT);
 

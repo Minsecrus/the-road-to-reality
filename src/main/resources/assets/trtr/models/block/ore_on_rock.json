@@ -1,0 +1,34 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "trtr:block/handwork/rock_chips",
+    "particle": "trtr:block/handwork/rock_chips"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.15,
+        0
+      ],
+      "to": [
+        16,
+        0.15,
+        16
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#surface"
+        }
+      }
+    }
+  ]
+}

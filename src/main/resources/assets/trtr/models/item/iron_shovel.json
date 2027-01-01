@@ -6,9 +6,35 @@
   "overrides": [
     {
       "predicate": {
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/iron_shovel_worn"
+    },
+    {
+      "predicate": {
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/iron_shovel_chipped"
+    },
+    {
+      "predicate": {
         "trtr:steel": 0.5
       },
       "model": "trtr:item/steel_shovel"
+    },
+    {
+      "predicate": {
+        "trtr:steel": 0.5,
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/steel_shovel_worn"
+    },
+    {
+      "predicate": {
+        "trtr:steel": 0.5,
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/steel_shovel_chipped"
     }
   ]
 }

@@ -1,6 +1,26 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/malachite_chunk"
-  }
+    "layer0": "trtr:item/state/malachite_chunk_medium"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:grade": 0
+      },
+      "model": "trtr:item/state/malachite_chunk_poor"
+    },
+    {
+      "predicate": {
+        "trtr:grade": 0.5
+      },
+      "model": "trtr:item/state/malachite_chunk_medium"
+    },
+    {
+      "predicate": {
+        "trtr:grade": 1
+      },
+      "model": "trtr:item/state/malachite_chunk_rich"
+    }
+  ]
 }

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "silt=0,waterlogged=false": {
+      "model": "trtr:block/resting_sieve_0"
+    },
+    "silt=0,waterlogged=true": {
+      "model": "trtr:block/resting_sieve_0"
+    },
+    "silt=1,waterlogged=false": {
+      "model": "trtr:block/resting_sieve_1"
+    },
+    "silt=1,waterlogged=true": {
+      "model": "trtr:block/resting_sieve_1"
+    },
+    "silt=2,waterlogged=false": {
+      "model": "trtr:block/resting_sieve_2"
+    },
+    "silt=2,waterlogged=true": {
+      "model": "trtr:block/resting_sieve_2"
+    },
+    "silt=3,waterlogged=false": {
+      "model": "trtr:block/resting_sieve_3"
+    },
+    "silt=3,waterlogged=true": {
+      "model": "trtr:block/resting_sieve_3"
+    }
+  }
+}

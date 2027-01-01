@@ -5,6 +5,7 @@ import com.trtr.block.entity.KilnBlockEntity;
 import com.trtr.block.entity.SmallFurnaceBlockEntity;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.process.SensoryCues;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -35,8 +36,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 陶窑（docs/012）：空手打开界面；拿着燃料、火把、坯料右键，或者潜行空手取货，不用开界面。 */
-public class KilnBlock extends Block implements EntityBlock {
+/**
+ * 陶窑（docs/012）：空手打开界面；拿着燃料、火把、坯料右键，或者潜行空手取货，不用开界面。正面下边是添柴的炉膛，上边是看得见坯的窑口。
+ * 窑体多热、炉膛里有没有柴和灰在方块状态里；装着什么坯由 {@code client.FurnaceContents} 照实物画（见 {@link KilnBlockEntity#shown()}）。
+ */
+public class KilnBlock extends Block implements EntityBlock, Looks.Source {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     /** 热砖硬掏出来，几块里裂一块。 */
@@ -47,12 +51,19 @@ public class KilnBlock extends Block implements EntityBlock {
 
     public KilnBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false)
+                .setValue(Looks.HEAT, 0).setValue(Looks.FUEL, Looks.Fuel.NONE).setValue(Looks.ASH, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT, com.trtr.block.FireGlow.GLOW);
+        builder.add(FACING, LIT, Looks.HEAT, Looks.FUEL, Looks.ASH);
+    }
+
+    @Override
+    public BlockState look(BlockState state, BlockEntity entity) {
+        return !(entity instanceof KilnBlockEntity kiln) ? state : state.setValue(Looks.HEAT, SensoryCues.heatStep(kiln.temperature()))
+                .setValue(Looks.FUEL, Looks.Fuel.in(kiln.furnace())).setValue(Looks.ASH, kiln.ash() > 0);
     }
 
     @Override

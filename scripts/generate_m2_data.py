@@ -1,6 +1,7 @@
 """M2 fire and copper (docs/012): recipes, models, loot, tags, worldgen, translations."""
 from model_kit.fire import Model, Solid, facing_states, item_looks, masonry, plain_states
-from trtr_gen import (block_item_model, block_loot, box, drops_self, item_model, lang, pool, shaped, shapeless, state_is,
+from model_kit.states import apply, write_multipart
+from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, box, drops_self, item_model, lang, pool, shaped, shapeless, state_is,
                       tag, unlock, write)
 
 SHAPES = ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']
@@ -16,6 +17,7 @@ shaped('stone_hammer', ['S ', 'RK'], {'S': 'loose_stone', 'R': 'rope', 'K': 'min
 shaped('sieve', ['FF', 'KK'], {'F': 'plant_fiber', 'K': 'minecraft:stick'})
 shaped('crucible_furnace', ['BB', 'CB'], {'B': 'minecraft:brick', 'C': 'crucible'})
 shaped('bellows', ['LP', 'LK'], {'L': 'minecraft:leather', 'P': '#minecraft:planks', 'K': 'minecraft:stick'})
+shaped('bellows_treadle', ['KR', 'PP'], {'K': 'minecraft:stick', 'R': 'rope', 'P': '#minecraft:planks'})
 for tool in TOOLS:
     shaped(f'copper_{tool}', ['H ', 'RK'], {'H': f'copper_{tool}_head', 'R': 'rope', 'K': 'minecraft:stick'},
            kind='trtr:tool_assembly')
@@ -23,12 +25,13 @@ for tool in TOOLS:
 for recipe, ingredient in {'tempered_clay': 'minecraft:clay_ball', 'raw_crucible': 'tempered_clay',
                            'mold_blank': 'tempered_clay', 'kiln': 'tempered_clay', 'firewood_stack': 'firewood',
                            'stone_hammer': 'loose_stone', 'sieve': 'plant_fiber',
-                           'crucible_furnace': 'crucible', 'bellows': 'minecraft:leather'}.items():
+                           'crucible_furnace': 'crucible', 'bellows': 'minecraft:leather',
+                           'bellows_treadle': 'bellows'}.items():
     unlock(recipe, ingredient)
 
 # ---- item models
-for name in ['firewood', 'tempered_clay', 'raw_crucible', 'crucible', 'mold_blank', 'malachite_chunk', 'crushed_ore',
-             'ore_concentrate', 'slag', 'crude_copper', 'sieve']:
+# malachite_chunk, crushed_ore, ore_concentrate and slag show what is in them: generate_x_zz_looks_data.py
+for name in ['firewood', 'tempered_clay', 'raw_crucible', 'crucible', 'mold_blank', 'crude_copper', 'sieve']:
     item_model(name)
 item_model('stone_hammer', parent='minecraft:item/handheld')
 for shape in SHAPES:
@@ -43,13 +46,23 @@ for tool in TOOLS:
 
 # ---- block models and states
 
-def firewood_stack(lit):
-    """Split billets lying north to south; the gaps of the painted ends and sides go into the block."""
-    end = '_lit' if lit else ''
-    look = {'n': f'firewood_stack_end{end}', 's': f'firewood_stack_end{end}', '*': f'firewood_stack_side{end}',
-            'u': f'fire/firewood_top{end}', 'd': f'fire/firewood_top{end}', 'in': 'fire/embers' if lit else 'trim:black',
-            'in_n': f'firewood_stack_end{end}', 'in_s': f'firewood_stack_end{end}', 'in_e': f'firewood_stack_side{end}',
-            'in_w': f'firewood_stack_side{end}', 'in_u': f'fire/firewood_top{end}'}
+# What a block shows of its own state (docs/022, docs/056). Hearth surfaces: scripts/paint_workshop_textures.py.
+# heat (block.Looks.HEAT): 0 cold, 1 hot without glowing, 2-6 dark red to yellow-white.
+HEAT = range(7)
+
+
+def warm(texture, heat):
+    """A surface at a heat step: the cold texture, or its heated twin."""
+    return texture if heat == 0 else f"hearth/{texture.split('/')[-1]}_{heat}"
+
+
+def firewood_stack(stage):
+    """Split billets lying north to south; the gaps of the painted ends and sides go into the block.
+    stage: None unlit; 0 kindled, flames in the gaps; 1 half charred; 2 charred, shrunk apart and covered with ash."""
+    side, end, top = ('firewood_stack_side', 'firewood_stack_end', 'fire/firewood_top') if stage is None else \
+        [f'hearth/firewood_{part}_{stage}' for part in ('side', 'end', 'top')]
+    look = {'n': end, 's': end, '*': side, 'u': top, 'd': top, 'in': 'trim:black' if stage is None else 'fire/embers' if stage < 2 else 'hearth/dead_embers',
+            'in_n': end, 'in_s': end, 'in_e': side, 'in_w': side, 'in_u': top}
     pile = Solid(wood=look).fill(0, 0, 0, 16, 16, 16, 'wood')
     for c0, r0, c1, r1 in [(9, 0, 10, 11), (0, 5, 10, 6), (6, 5, 7, 11), (0, 11, 7, 12), (11, 6, 12, 11), (9, 10, 16, 11)]:
         pile.carve(16 - c1, 16 - r1, 0, 16 - c0, 16 - r0, 1)  # ends, front
@@ -58,38 +71,115 @@ def firewood_stack(lit):
         pile.carve(0, 16 - r1, 1, 1, 16 - r0, 15).carve(15, 16 - r1, 1, 16, 16 - r0, 15)  # between the layers
     for x0, x1 in [(4, 5), (9, 11), (15, 16)]:
         pile.carve(x0, 15, 1, x1, 16, 15)  # between the billets on top
-    return Model(f'firewood_stack_side{end}').add(pile)
+    if stage == 2:  # charcoal is half the size of the wood it came from: the top layer has sunk, pieces have broken off
+        pile.carve(0, 15, 0, 16, 16, 16).carve(0, 13, 0, 4, 16, 6).carve(11, 14, 9, 16, 16, 16).carve(0, 12, 12, 2, 16, 16)
+        pile.carve(5, 14, 0, 9, 16, 3).carve(13, 13, 0, 16, 16, 4)
+        for z in (5, 10):
+            pile.carve(0, 14, z, 16, 15, z + 1)
+    model = Model(side, render='cutout' if stage == 0 else None).add(pile)
+    if stage == 0:
+        for x, z, w, y in [(4.5, 4, 6, 15), (10, 10.5, 7, 15), (13, 4, 4, 14.5)]:
+            model.flame(x, z, w, y, y + w, 'hearth/flames')
+    return model
 
 
-for lit in [False, True]:
-    firewood_stack(lit).write('firewood_stack' + ('_lit' if lit else ''))
+firewood_stack(None).write('firewood_stack')
+for stage in range(3):
+    firewood_stack(stage).write(f'firewood_stack_char_{stage}')
 write('assets/trtr/blockstates/firewood_stack.json', {'variants': {
-    f'axis={axis},lit={str(lit).lower()}': {'model': 'trtr:block/firewood_stack' + ('_lit' if lit else ''), **({'y': 90} if axis == 'x' else {})}
-    for axis in ['x', 'z'] for lit in [False, True]}})
+    f'axis={axis},lit={lit}' + ('' if stage is None else f',char={stage}'): {
+        'model': 'trtr:block/firewood_stack' + ('' if stage is None else f'_char_{stage}'), **({'y': 90} if axis == 'x' else {})}
+    for axis in ['x', 'z'] for lit, stage in [('false', None), ('true', 0), ('true', 1), ('true', 2)]}})
 block_item_model('firewood_stack')
 
 
-def charcoal_heap(height):
-    """A slumped heap: the top steps in towards the middle, with a few loose lumps on the slopes."""
-    heap = Solid(coal={'*': 'charcoal_heap'})
+def charcoal_heap(height, hot):
+    """A slumped heap: the top steps in towards the middle, with a few loose lumps on the slopes.
+    hot: a crust of white ash with embers in the joints. Cold: bare charcoal, the ash fallen to the foot."""
+    coal = 'hearth/charcoal_hot' if hot else 'charcoal_heap'
+    heap = Solid(coal={'*': coal}, ash={'*': 'hearth/ash'})
     for level, inset in enumerate([0] * (height - 3) + [1, 2, 4]):
         heap.fill(inset, level, inset, 16 - inset, level + 1, 16 - inset, 'coal')
     for x, z, w, d in [(1, 2, 3, 3), (11, 1, 4, 3), (12, 10, 3, 4), (2, 11, 4, 4), (6, 0, 3, 2)]:
         heap.fill(x, height - 3, z, x + w, height - 1, z + d, 'coal')
-    return Model('charcoal_heap').add(heap)
+    if not hot:
+        for x, z, w, d in [(0, 0, 4, 1), (7, 0, 6, 1), (0, 5, 1, 7), (15, 2, 1, 5), (15, 11, 1, 5), (3, 15, 8, 1)]:
+            heap.fill(x, 0, z, x + w, 1, z + d, 'ash')
+    return Model(coal).add(heap)
 
 
 for count, height in {1: 6, 2: 11, 3: 16}.items():
-    charcoal_heap(height).write(f'charcoal_heap_{count}')
-plain_states('charcoal_heap', {f'count={count}': f'charcoal_heap_{count}' for count in [1, 2, 3]})
+    charcoal_heap(height, False).write(f'charcoal_heap_{count}')
+    charcoal_heap(height, True).write(f'charcoal_heap_{count}_hot')
+plain_states('charcoal_heap', {f'count={count},hot={hot}': f'charcoal_heap_{count}' + ('_hot' if hot == 'true' else '')
+                               for count in [1, 2, 3] for hot in ['false', 'true']})
 block_item_model('charcoal_heap', 'charcoal_heap_3')
 
 
-def kiln(lit):
-    """Dry stone and clay, drawn in towards the top, with an arched stoke hole and an open flue."""
-    looks = masonry('kiln_front' + ('_lit' if lit else ''), 'kiln_side', 'kiln_top', 'fire/kiln_inside' + ('_hot' if lit else ''),
-                    floor='fire/embers' if lit else None)
-    looks['ember'] = {'in': 'fire/embers', 'glow': True}
+def hearth(block, x0, x1, y0, y1, depth, ash):
+    """What lies in a firebox: the overlays of a small furnace, as (when, model)."""
+    wide, tall = x1 - x0, y1 - y0
+    particle = 'hearth/dead_embers'
+    for burning in (False, True):
+        # Billets, their ends to the mouth.
+        logs = Model(particle)
+        end, side = ('hearth/firewood_end_1', 'hearth/firewood_side_1') if burning else ('firewood_stack_end', 'firewood_stack_side')
+        d = tall * 0.44
+        for i, (at, up, near) in enumerate([(0.02, 0, 0.6), (0.36, 0, 1.0), (0.69, 0, 0.5), (0.2, 1, 1.2), (0.53, 1, 0.8)][:3 if burning else 5]):
+            x, y = x0 + wide * at, y0 + 0.4 + d * 0.95 * up
+            u, v = [(0, 0), (6, 5), (0, 12), (7, 11), (12, 6)][i]
+            logs.box(x, y, near, x + wide * 0.29, y + d, depth, side, hide='s', n=(end, [u, v, u + 4, v + 4]))
+        logs.write(f"{block}_wood{'_lit' if burning else ''}")
+        # Charcoal: loose lumps, highest in the middle.
+        coal = Model(particle)
+        look = 'hearth/charcoal_hot' if burning else 'charcoal_heap'
+        for i, (at, z, w, h) in enumerate([(0.0, 0.8, 0.34, 0.42), (0.3, 0.4, 0.38, 0.5), (0.66, 0.7, 0.34, 0.4), (0.12, 2, 0.36, 0.72), (0.46, 1.7, 0.36, 0.8)]):
+            x = x0 + wide * at
+            u, v = [(0, 0), (7, 4), (0, 10), (6, 10), (11, 0)][i]
+            h *= 0.62 if burning else 1  # the burning ones have sunk: the flames stand over them
+            coal.box(x, y0 + 0.2, z, x + wide * w, y0 + 0.2 + tall * h, min(depth, z + 2.5), look, hide='ds', n=(look, [u, v, u + 5, v + 4]))
+        coal.write(f"{block}_charcoal{'_lit' if burning else ''}")
+    fire = Model(particle, render='cutout')
+    fire.box(x0, y0, 0.3, x1, y0 + 0.5, depth, 'fire/embers', only='un', glow=True)
+    for z, left, right, high in [(depth * 0.9, 0, 1, 1), (depth * 0.55, 0.05, 0.8, 0.9), (depth * 0.3, 0.35, 1, 0.75)]:
+        fire.box(x0 + wide * left, y0 + 0.3, z, x0 + wide * right, y0 + 0.3 + (tall - 0.3) * high, z, 'hearth/flames', only='n', glow=True,
+                 n=('hearth/flames', [0, 0, 16, 16]))
+    fire.write(f'{block}_fire')
+    # A dead fire: grey cinders; what still glows in them does so by itself.
+    for bright in (False, True):
+        embers = Model(particle, render='cutout')
+        embers.box(x0, y0, 0.3, x1, y0 + 0.6, depth, 'hearth/dead_embers', only='un')
+        embers.box(x0 + wide * 0.15, y0, 1, x0 + wide * 0.8, y0 + 1.1, depth, 'hearth/dead_embers', hide='ds')
+        if bright:
+            embers.box(x0, y0, 0.28, x1, y0 + 0.63, depth, 'fire/embers', only='u', glow=True)
+        embers.box(x0 - 0.01, y0, 0.26, x1 + 0.01, y0 + 0.66, depth, 'hearth/ember_specks', only='un', glow=True,
+                   n=('hearth/ember_specks', [1, 1, 15, 4]))
+        embers.box(x0 + wide * 0.15, y0, 0.96, x0 + wide * 0.8, y0 + 1.14, depth, 'hearth/ember_specks', only='un', glow=True,
+                   u=('hearth/ember_specks', [1, 5, 15, 15]), n=('hearth/ember_specks', [2, 6, 12, 8]))
+        embers.write(f"{block}_{'embers' if bright else 'cinders'}")
+    parts = [({'fuel': fuel, 'lit': lit}, f'{block}_{fuel}' + ('_lit' if lit == 'true' else ''))
+             for fuel in ('wood', 'charcoal') for lit in ('false', 'true')]
+    parts += [({'lit': 'true'}, f'{block}_fire'), ({'lit': 'false', 'heat': '1'}, f'{block}_cinders'), ({'lit': 'false', 'heat': '2|3|4|5|6'}, f'{block}_embers')]
+    if ash:  # raked to the mouth, a drift on one side: seen in front of the fuel
+        Model('hearth/ash').box(x0, y0, 0, x1, y0 + 0.5, 1.2, 'hearth/ash', hide='ds').box(x0, y0, 0.1, x0 + wide * 0.42, y0 + tall * 0.42, 2, 'hearth/ash', hide='ds') \
+            .box(x0, y0, 0.3, x0 + wide * 0.24, y0 + tall * 0.66, 1.8, 'hearth/ash', hide='ds').write(f'{block}_ash')
+        parts.append(({'ash': 'true'}, f'{block}_ash'))
+    return parts
+
+
+def furnace_states(name, bodies, parts):
+    """bodies, parts: (when, model facing north)."""
+    write_multipart(name, [(apply(model, y=turn), {'facing': facing, **when}) for facing, turn in FACING_ROTATION.items() for when, model in bodies + parts])
+
+
+def kiln(heat):
+    """Dry stone and clay, drawn in towards the top: a stoke hole below, a mouth above it through which the ware is seen,
+    an open flue. The ware itself is drawn by client.FurnaceContents at the places in process.KilnShelf."""
+    looks = masonry(warm('kiln_front', heat), warm('kiln_side', heat), warm('kiln_top', heat), 'fire/kiln_inside')
+    looks['wall']['flat'] = heat >= 5
+    inside = {'in': warm('fire/kiln_inside', heat), 'glow': heat >= 2}
+    looks['hole'] = inside
+    looks['lining'] = {**looks['wall'], **inside, 'in_n': inside['in'], 'in_u': inside['in'], 'glow': False}
     body = Solid(**looks).fill(0, 0, 0, 16, 16, 16, 'wall')
     for level, inset in [(12, 1), (13, 1), (14, 2), (15, 2)]:
         body.carve(0, level, 0, 16, level + 1, inset).carve(0, level, 16 - inset, 16, level + 1, 16)
@@ -97,66 +187,118 @@ def kiln(lit):
     for x in (0, 15):
         for z in (0, 15):
             body.carve(x, 3, z, x + 1, 16, z + 1)
-    body.mouth({(7, 7): (6, 9), (8, 14): (5, 10)}, 4, 'fire' if lit else 'back', 'lining')
-    body.well({(5, 5): (6, 9), (6, 9): (5, 10), (10, 10): (6, 9)}, 5, 'ember' if lit else 'hole', 'lining')
+    body.mouth({(5, 5): (4, 11), (6, 9): (3, 12)}, 6, 'hole', 'lining')
+    body.mouth({(12, 14): (5, 10)}, 6, 'hole', 'lining')
+    body.well({(5, 5): (6, 9), (6, 9): (5, 10), (10, 10): (6, 9)}, 4, 'hole', 'lining')
     return Model('kiln_side').add(body)
 
 
-for lit in [False, True]:
-    kiln(lit).write('kiln' + ('_lit' if lit else ''))
-facing_states('kiln', {'lit=false': 'kiln', 'lit=true': 'kiln_lit'})
+for heat in HEAT:
+    kiln(heat).write('kiln' + (f'_heat_{heat}' if heat else ''))
+furnace_states('kiln', [({'heat': str(heat)}, 'kiln' + (f'_heat_{heat}' if heat else '')) for heat in HEAT], hearth('kiln', 5, 11, 1, 4, 6, ash=True))
 block_item_model('kiln')
 
 
-def crucible_furnace(lit, is_open):
+def crucible_furnace(heat, is_open):
     """Brick body two pixels short of the full height. On it either the clay lid with its knob, or the open rim of
-    the crucible let into the brickwork, with the melt (or its dark bottom) well below the edge."""
-    top = 'crucible_furnace_top' + ('_open' if is_open else '') + ('_hot' if lit and is_open else '')
-    looks = masonry('crucible_furnace_front' + ('_lit' if lit else ''), 'crucible_furnace_side', top,
-                    'fire/hot_brick' if lit else 'fire/soot_brick', floor='fire/embers' if lit else None)
-    looks['pot'] = {**looks['wall'], 'in': 'fire/crucible_inside', 'in_u': top}
-    looks['melt'] = {'in': top, 'glow': lit}
+    the crucible let into the brickwork. What is in the crucible is drawn by client.FurnaceContents from process.ChargeLook,
+    whose FLOOR is the bottom of the well here."""
+    lid = warm('crucible_furnace_top', heat)
+    top = warm('crucible_furnace_top_open', heat) if is_open else lid
+    pot = warm('fire/crucible_inside', heat)
+    looks = masonry(warm('crucible_furnace_front', heat), warm('crucible_furnace_side', heat), top, 'fire/soot_brick')
+    hot = heat >= 2
+    looks['wall']['flat'] = heat >= 5
+    inside = {'in': warm('fire/soot_brick', heat), 'glow': hot}
+    looks['hole'] = inside
+    looks['lining'] = {**looks['wall'], **inside, 'in_n': inside['in'], 'in_u': inside['in'], 'glow': False}
+    looks['pot'] = {**looks['wall'], 'in': pot, 'in_n': pot, 'in_u': top}
+    looks['bottom'] = {'in': pot, 'glow': hot}
     body = Solid(**looks).fill(0, 0, 0, 16, 14, 16, 'wall')
-    body.front(4, 10, 12, 15, 3, 'fire' if lit else 'back', 'lining')
+    body.front(4, 10, 12, 15, 5, 'hole', 'lining')
     if is_open:
-        body.well({(4, 4): (5, 10), (5, 10): (4, 11), (11, 11): (5, 10)}, 2, 'melt', 'pot', height=14)
+        body.well({(4, 4): (5, 10), (5, 10): (4, 11), (11, 11): (5, 10)}, 5, 'bottom', 'pot', height=14)
     model = Model('crucible_furnace_side').add(body)
     if is_open:
-        model.tube('y', 8, 8, 5.4, 1.5, 13, 15, 'fire/crucible_inside')
+        model.tube('y', 8, 8, 5.4, 1.5, 13, 15, pot)
     else:
-        model.cyl('y', 8, 7.9, 6, 13, 15, 'crucible_furnace_top', ends='b')
-        model.box(6.5, 15, 6.4, 9.5, 16, 9.4, 'crucible_furnace_top', hide='d')
+        model.cyl('y', 8, 7.9, 6, 13, 15, lid, ends='b')
+        model.box(6.5, 15, 6.4, 9.5, 16, 9.4, lid, hide='d')
     return model
 
 
-names = {}
-for lit in [False, True]:
+bodies = []
+for heat in HEAT:
     for is_open in [False, True]:
-        name = 'crucible_furnace' + ('_lit' if lit else '') + ('_open' if is_open else '')
-        crucible_furnace(lit, is_open).write(name)
-        names[f'lit={str(lit).lower()},open={str(is_open).lower()}'] = name
-facing_states('crucible_furnace', names)
+        name = 'crucible_furnace' + ('_open' if is_open else '') + (f'_heat_{heat}' if heat else '')
+        crucible_furnace(heat, is_open).write(name)
+        bodies.append(({'heat': str(heat), 'open': str(is_open).lower()}, name))
+furnace_states('crucible_furnace', bodies, hearth('crucible_furnace', 4, 12, 1, 6, 5, ash=False))
 block_item_model('crucible_furnace')
 
-# Bellows: hinged at the nozzle end, half blown up. The leather rises in steps under the tilted upper board.
-bellows = Model('bellows_board')
+# Bellows: hinged at the nozzle end. The leather rises in steps under the upper board, which goes down with it at a
+# stroke (com.trtr.block.Bellows.Bag). Against a furnace the nozzle is luted into the wall with clay; otherwise its
+# mouth stands open short of the block's edge, and the gap is there to be seen.
 BOARD = 'bellows_board'
-bellows.box(2, 1, 3, 14, 2, 16, BOARD).box(4, 1, 2, 12, 2, 3, BOARD)
-for x in (3, 11):
-    for z in (4, 13):
-        bellows.box(x, 0, z, x + 2, 1, z + 2, 'trim:oak')
-for i, top in enumerate([4, 4.8, 5.6, 6.5, 7.3, 8.1]):
-    inset = 4 - i * 0.25
-    bellows.box(inset, 2, 3 + i * 2, 16 - inset, top, 5 + i * 2, 'fire/bellows_folds', hide='dn' if i else 'd')
-hinge = ('x', -22.5, (8, 4, 3))
-bellows.box(2, 4, 3, 14, 5, 16.5, BOARD, rot=hinge).box(4, 4, 2, 12, 5, 3, BOARD, rot=hinge)
-bellows.box(7, 5, 14, 9, 6, 17, 'trim:oak', rot=hinge)
-bellows.box(5, 1.5, 1.5, 11, 4.5, 3.5, 'trim:oak')
-bellows.box(6.5, 2, 0.5, 9.5, 4, 1.5, 'bellows_nozzle', n=('bellows_nozzle', [3, 9, 9, 15]))
-bellows.box(7, 2.25, 0, 9, 3.75, 0.5, 'trim:black')
-bellows.write('bellows')
-facing_states('bellows', {'': 'bellows'})
+BAGS = {'full': [4, 4.8, 5.6, 6.5, 7.3, 8.1], 'half': [4, 4, 5, 5, 6, 6], 'flat': [4] * 6}
+BAG_LOOK = {'full': 'full', 'sinking': 'half', 'flat': 'flat', 'filling': 'half'}  # Bag -> the shape it is drawn in
+
+
+def bellows(bag, joined, treadle):
+    model = Model(BOARD)
+    model.box(2, 1, 3, 14, 2, 16, BOARD).box(4, 1, 2.5, 12, 2, 3, BOARD)
+    for x in (3, 11):
+        for z in (4, 13):
+            model.box(x, 0, z, x + 2, 1, z + 2, 'trim:oak')
+    for i, top in enumerate(BAGS[bag]):
+        inset = {'full': 4 - i * 0.25, 'half': 3.4 - i * 0.15, 'flat': 2.6}[bag]  # squeezed leather bulges
+        model.box(inset, 2, 3 + i * 2, 16 - inset, top, 5 + i * 2, 'fire/bellows_folds', hide='dn' if i else 'd')
+    hinge = ('x', -22.5, (8, 4, 3)) if bag == 'full' else None
+    if bag == 'half':
+        for z0, z1, y in ((3, 7, 4), (7, 11, 5), (11, 16.5, 6)):
+            model.box(2, y, z0, 14, y + 1, z1, BOARD)
+        model.box(4, 4, 2.5, 12, 5, 3, BOARD)
+    else:
+        model.box(2, 4, 3, 14, 5, 16.5, BOARD, rot=hinge).box(4, 4, 2.5, 12, 5, 3, BOARD, rot=hinge)
+    if treadle:  # a foot board across the lid, held up by two springy laths lashed to its ends
+        foot, lath = {'full': (5, 3), 'half': (6, 4), 'flat': (5, 3)}[bag]
+        spring = ('x', -22.5, (8, 3.5, 2.5)) if hinge else None
+        model.box(0.5, foot, 7, 15.5, foot + 1, 11, 'trim:oak', rot=hinge, u=(BOARD, [0.5, 7, 15.5, 11]))
+        for x in (0.7, 14.3):
+            model.box(x, lath, 2.5, x + 1, lath + 0.8, 12, 'trim:dark_oak', rot=spring)
+            model.box(x - 0.15, foot - 0.8, 8.4, x + 1.15, foot + 1.2, 9.6, 'trim:rope', rot=hinge)
+    else:
+        back = 7 if bag == 'half' else 5
+        model.box(7, back, 14, 9, back + 1, 17, 'trim:oak', rot=hinge)
+    model.box(5, 1.5, 2, 11, 4.5, 4, 'trim:oak')
+    if joined:
+        model.box(6.5, 2, 1, 9.5, 4, 2, 'bellows_nozzle')
+        model.box(5.5, 1, 0, 10.5, 5, 0.6, 'fire/clay_pipe').box(6, 1.5, 0.6, 10, 4.5, 1.2, 'fire/clay_pipe')
+    else:
+        model.box(6.5, 2, 1.5, 9.5, 4, 2, 'bellows_nozzle', n=('bellows_nozzle', [3, 9, 9, 15]))
+        model.box(7, 2.25, 1.4, 9, 3.75, 1.5, 'trim:black')
+    return model
+
+
+states = {}
+for bag in BAGS:
+    for joined in [False, True]:
+        for treadle in [False, True]:
+            name = 'bellows' + ('_treadle' if treadle else '') + ('' if bag == 'full' else '_' + bag) + ('_joined' if joined else '')
+            bellows(bag, joined, treadle).write(name)
+            for state, look in BAG_LOOK.items():
+                if look == bag:
+                    states[f'bag={state},joined={str(joined).lower()},treadle={str(treadle).lower()}'] = name
+facing_states('bellows', states)
 block_item_model('bellows')
+
+# The treadle on its own: foot board, laths and cord, as they go on over the lid.
+treadle = Model(BOARD)
+treadle.box(0.5, 7, 6, 15.5, 8, 10, 'trim:oak', u=(BOARD, [0.5, 6, 15.5, 10]), d=(BOARD, [0.5, 6, 15.5, 10]))
+for x in (2, 13):
+    treadle.box(x, 6, 2, x + 1, 7, 14, 'trim:dark_oak').box(x - 0.3, 5.8, 7.2, x + 1.3, 8.3, 8.8, 'trim:rope')
+treadle.write('bellows_treadle_item')
+block_item_model('bellows_treadle', 'bellows_treadle_item')
 
 for grade in ['poor', 'medium', 'rich']:
     write(f'assets/trtr/models/block/malachite_ore_{grade}.json', {
@@ -171,14 +313,15 @@ write('assets/trtr/models/block/malachite_float.json', {
     'textures': {'particle': 'trtr:block/malachite_float', 'stone': 'trtr:block/malachite_float'},
     'elements': [box(start, end, '#stone', cull=['down']) for start, end in stones]})
 write('assets/trtr/blockstates/malachite_float.json', {'variants': {'': {'model': 'trtr:block/malachite_float'}}})
-item_model('malachite_float', 'trtr:item/malachite_chunk')
+item_model('malachite_float', 'trtr:item/state/malachite_chunk_medium')  # picked up, it is a chunk of middling ore
 
 # ---- loot (malachite blocks drop from code: their chunk carries the grade's composition)
 block_loot('firewood_stack', [pool('firewood', [state_is('firewood_stack', lit=False)], count=4)])
 block_loot('charcoal_heap', [pool('minecraft:charcoal', [state_is('charcoal_heap', count=count)], count=count)
                              for count in [1, 2, 3]])
-for name in ['kiln', 'crucible_furnace', 'bellows']:
+for name in ['kiln', 'crucible_furnace']:
     drops_self(name)
+block_loot('bellows', [pool('bellows'), pool('bellows_treadle', [state_is('bellows', treadle=True)])])
 
 # ---- tags
 tag('block', 'mineable/pickaxe', ['trtr:malachite_ore', 'trtr:kiln', 'trtr:crucible_furnace'], 'minecraft')
@@ -229,7 +372,8 @@ t = {
  'message.trtr.crucible_needs_charcoal': ('剩下的地方要留给木炭：这锅矿还缺 %s 块，从顶面加', 'The room left is for charcoal: this charge still wants %s pieces, added from the top'),
  'message.trtr.fuel_goes_in_side': ('木柴从侧面的炉膛加', 'Firewood goes in the firebox on the side'),
  'message.trtr.charge_goes_on_top': ('炉料从顶面的炉口装', 'Charge goes in through the mouth on top'),
- 'message.trtr.bellows_no_furnace': ('出风口前面没有坩埚炉', 'There is no crucible furnace in front of the nozzle'),
+ 'message.trtr.bellows_no_furnace': ('风嘴没接着炉子，风从缝里跑了。空手潜行右键转风箱', 'The nozzle is not in a furnace and the air escapes. Sneak and use with an empty hand to turn the bellows'),
+ 'message.trtr.bellows_unlit': ('炉子没点着', 'The fire is not lit'),
  'message.trtr.sieve_needs_water': ('要对着水淘洗', 'Aim at water to wash ore'),
  'message.trtr.forge_progress': ('冷锻 %s/%s', 'Cold-worked %s/%s'),
  'message.trtr.forge_cracked': ('锻过头，开裂了。回炉重铸吧。', 'Overworked: it cracked. Back to the crucible.'),
@@ -243,10 +387,12 @@ t = {
  'tooltip.trtr.raw_crucible': ('要烧到橙红色以上：木柴加三节砖烟囱，或用木炭', 'Needs an orange-red kiln: firewood with a three-block brick chimney, or charcoal'),
  'tooltip.trtr.kiln': ('右键装坯、加燃料，火把点火，空手取出。上方的砖块是烟囱。', 'Use to load ware and fuel, light with a torch, empty hand to unload. Bricks stacked above act as a chimney.'),
  'tooltip.trtr.crucible_furnace': ('侧面加燃料和点火；顶面开盖、装料、扒渣（锹）、浇铸（陶范）', 'Side: fuel and ignition. Top: lid, charge, skim (shovel), cast (mold)'),
- 'tooltip.trtr.bellows': ('出风口对着坩埚炉放置，右键鼓风', 'Place with the nozzle against a crucible furnace; use to pump'),
- 'tooltip.trtr.stone_hammer': ('另一只手拿矿块：碎矿。拿铜工具头：冷锻。', 'Other hand holding ore: crush. Holding a copper tool head: cold-work.'),
- 'tooltip.trtr.sieve': ('另一只手拿碎矿，对着水右键淘洗', 'Hold crushed ore in the other hand and use on water'),
- 'tooltip.trtr.ore_chunk': ('用石锤敲碎后才能入炉', 'Crush with a stone hammer before smelting'),
+ 'tooltip.trtr.bellows': ('拿着对准炉子侧面，轮廓显出来就能接上。右键压一下', 'Aim at the side of a furnace: an outline shows where the nozzle will fit. Use to press'),
+ 'item.trtr.bellows_treadle': ('风箱踏板', 'Bellows Treadle'),
+ 'tooltip.trtr.bellows_treadle': ('装在放好的皮风箱上，站上去就一直踩', 'Fit it to a bellows in place, then stand on it to keep treading'),
+ 'tooltip.trtr.stone_hammer': ('敲开放在石头上的矿块，也可以另一只手拿着矿块敲。另一只手拿铜工具头：冷锻。', 'Breaks ore laid on a rock, or held in the other hand. Other hand holding a copper tool head: cold-work.'),
+ 'tooltip.trtr.sieve': ('搁进水里，倒进碎矿，空手摇洗；也可以另一只手拿碎矿，对着水右键', 'Set it down in water, tip in crushed ore and shake it empty-handed; or hold the ore in the other hand and use on water'),
+ 'tooltip.trtr.ore_chunk': ('放在石头上用石锤敲碎，才能入炉', 'Lay it on a rock and crush it with a stone hammer before smelting'),
  'tooltip.trtr.crushed_ore': ('可直接入炉，淘洗后渣更少', 'Smelt as is, or wash it for less slag'),
  'tooltip.trtr.ore_concentrate': ('从坩埚炉顶面装入，配上木炭', 'Charge through the furnace mouth together with charcoal'),
  'tooltip.trtr.slag': ('里面还裹着金属，可以回炉', 'Still holds metal; it can be smelted again'),
@@ -284,8 +430,7 @@ lang(t)
 # ---- coloured by composition: one grey sprite tinted by what the stack holds, instead of one fixed picture.
 from trtr_gen import tinted_item_model  # noqa: E402
 
-for name in ['crushed_ore', 'ore_concentrate', 'slag', 'crude_copper']:
-    tinted_item_model(name)
+tinted_item_model('crude_copper')
 
 # One usage line each (shown by integration.UsageTooltips): block.CharcoalHeapBlock and its loot table, KilnRecipes,
 # leadsilver.BrassPackRecipe, RockHardness.H_MALACHITE.

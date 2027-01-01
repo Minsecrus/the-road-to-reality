@@ -798,6 +798,9 @@
     "trtr:powered_bellows": {
       "0": 4.0
     },
+    "trtr:bellows_beam": {
+      "0": 1.0
+    },
     "trtr:trip_hammer": {
       "0": 6.0
     },

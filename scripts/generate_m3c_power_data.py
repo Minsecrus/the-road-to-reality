@@ -72,6 +72,7 @@ BENCH = {
     'saw': (1, [('minecraft:iron_ingot', 2), (PLANKS, 4), ('wooden_gear', 1)], FITTING),
     'chain_pump': (1, [('minecraft:chain', 3), (PLANKS, 4), ('wooden_gear', 1)], FITTING),
     'winch': (1, [('wooden_shaft', 1), (PLANKS, 4), ('rope', 2)], FITTING),
+    'bellows_beam': (1, [(PLANKS, 2), ('minecraft:stick', 1)], FITTING),
 }
 for order, (name, (count, inputs, tools)) in enumerate(BENCH.items()):
     write(f'data/trtr/trtr/woodworking/{name}.json', {
@@ -314,45 +315,52 @@ states('windmill', {'axis=z': variant('windmill'), 'axis=x': variant('windmill',
 item_from_block('windmill', gui=((20, 205, 0), (0, 0, 0), 0.33), scale=0.45)
 
 # ---- loads
-# Wedge bellows: hinge and nozzle to the north, a rocking beam lifts the open end.
-for suffix in STROKE.values():
-    m = Shape('powered_bellows' + suffix, 'mech_oak_boards')
-    for x in (3, 11):
-        m.box((x, 0, 2), (x + 2, 1.5, 16), Beam(DARK, 'z'))
-    m.box((2.5, 1.5, 3), (13.5, 3, 15), Boards('mech_oak_boards', 'z'))
+# Wedge bellows: hinge and nozzle to the north. The cam tips the rocking beam, its tail presses the open end down.
+# The bag and the seam are drawn as on the leather bellows (scripts/generate_m2_data.py): block.Bellows.
+def rocking_beam(m, pressed=False, rod=(8.5, 12)):
+    for x in (0, 14):
+        m.box((x, 0, 8), (x + 2, 14, 10), Beam(OAK, 'y'))
+    m.box((0, 14, 7.5), (16, 16, 10.5), Beam(OAK, 'x'))
+    m.box((7, 12, 3), (9, 14, 16), Beam(OAK, 'z'), rot=('x', 22.5, (8, 13, 9)) if pressed else None)
+    m.box((7.3, rod[0], 14), (8.7, rod[1], 15.4), Beam(IRON, 'y'))
 
-    def bag(slope):
+
+looks = {}
+for bag, slope in {'full': 0.414, 'half': 0.2, 'flat': 0.07}.items():
+    for joined in (False, True):
+        name = 'powered_bellows' + ('' if bag == 'full' else '_' + bag) + ('_joined' if joined else '')
+        m = Shape(name, 'mech_oak_boards')
+        for x in (3, 11):
+            m.box((x, 0, 2), (x + 2, 1.5, 16), Beam(DARK, 'z'))
+        m.box((2.5, 1.5, 3), (13.5, 3, 15), Boards('mech_oak_boards', 'z'))
         for i in range(6):
             z = 4 + 1.8 * i
             inset = 0.9 if i % 2 else 0.2
             m.box((3 + inset, 3, z), (13 - inset, 3.3 + slope * (z - 2.2), z + 1.8), Boards('mech_bellows_leather', 'y'))
-
-    def lid():
-        m.box((2.5, 3, 3), (13.5, 4.4, 16), Boards('mech_oak_boards', 'z'), rot=('x', -22.5, (8, 3, 3)))
-
-    if suffix:  # squeezed flat, the rocking beam's tail pressed down
-        bag(0.07)
-        m.box((2.5, 4.3, 3), (13.5, 5.7, 16), Boards('mech_oak_boards', 'z'))
-        m.box((7, 12, 3), (9, 14, 16), Beam(OAK, 'z'), rot=('x', 22.5, (8, 13, 9)))
-        m.box((7.3, 5.7, 14), (8.7, 10.2, 15.4), Beam(IRON, 'y'))
-        with m.ghost():
-            lid()
-            m.box((7, 12, 3), (9, 14, 16), Beam(OAK, 'z'))
-        with m.ghost(faint=True):
-            bag(0.414)
-    else:
-        bag(0.414)
-        lid()
-        m.box((7, 12, 3), (9, 14, 16), Beam(OAK, 'z'))
-        m.box((7.3, 8.5, 14), (8.7, 12, 15.4), Beam(IRON, 'y'))
-    m.box((6, 1.4, 2), (10, 4.6, 4), Beam(CAST, 'z'))
-    m.disc('z', (8, 3), 4, -0.5, 2, Shift('mech_cast_round', 0, -5), Beam(CAST, 'z'))
-    for x in (0, 14):
-        m.box((x, 0, 8), (x + 2, 14, 10), Beam(OAK, 'y'))
-    m.box((0, 14, 7.5), (16, 16, 10.5), Beam(OAK, 'x'))
-    m.save()
-stroke_states('powered_bellows')
+        if bag == 'full':
+            m.box((2.5, 3, 3), (13.5, 4.4, 16), Boards('mech_oak_boards', 'z'), rot=('x', -22.5, (8, 3, 3)))
+        elif bag == 'half':
+            for z0, z1, y in ((3, 7, 4.1), (7, 11, 5), (11, 16, 5.9)):
+                m.box((2.5, y, z0), (13.5, y + 1.4, z1), Boards('mech_oak_boards', 'z'))
+        else:
+            m.box((2.5, 4.3, 3), (13.5, 5.7, 16), Boards('mech_oak_boards', 'z'))
+        rocking_beam(m, bag == 'flat', {'full': (8.5, 12), 'half': (7.3, 12), 'flat': (5.7, 10.2)}[bag])
+        m.box((6, 1.4, 2), (10, 4.6, 4), Beam(CAST, 'z'))
+        if joined:
+            m.disc('z', (8, 3), 4, 0.5, 2, Shift('mech_cast_round', 0, -5), Beam(CAST, 'z'))
+            m.box((5.2, 0.6, 0), (10.8, 5.6, 0.7), 'fire/clay_pipe')
+        else:
+            m.disc('z', (8, 3), 4, 1.3, 2, Shift('mech_cast_round', 0, -5), Beam(CAST, 'z'))
+        m.save()
+        for state in {'full': ['full'], 'half': ['sinking', 'filling'], 'flat': ['flat']}[bag]:
+            looks[('bag', state), ('joined', joined)] = name
+facing_states('powered_bellows', looks)
 item_from_block('powered_bellows')
+
+m = Shape('bellows_beam_item', 'mech_oak_boards')
+rocking_beam(m)
+m.save()
+item_from_block('bellows_beam', 'bellows_beam_item')
 
 # Helve hammer: the head hangs over the middle of the block below, the tail runs out over the cams.
 for suffix in STROKE.values():
@@ -583,7 +591,6 @@ t = {
  'message.trtr.belt_no_pulley': ('%s 格内没有同向的空皮带轮', 'No free pulley with the same axis within %s blocks'),
  'message.trtr.belt_engaged': ('皮带张紧', 'Belt tightened'),
  'message.trtr.belt_released': ('皮带松开', 'Belt slackened'),
- 'message.trtr.powered_bellows_no_furnace': ('风嘴前面没有炉子', 'There is no furnace in front of the nozzle'),
  'message.trtr.processor_full': ('放不下了', 'It is full'),
  'message.trtr.pump_no_water': ('正下方没有水面', 'No water straight below'),
  'message.trtr.pump_status': ('扬程 %s 格，需 %s W · %s', 'Head %s blocks, needs %s W · %s'),
@@ -621,8 +628,10 @@ t = {
  'message.trtr.on_running_machine': ('机器转着，别站在上面', 'The machine is running: get off it'),
  'gamerule.trtrMachineHazards': ('热炉膛、铁水和重型机械伤人', 'Hot furnaces, molten iron and heavy machines hurt'),
  'gamerule.trtrMachineHazards.description': ('站进热炉膛、踩上刚出的铁或转着的破碎机、捣矿机、锻锤、锯、轧机会受轻伤；雷雨里不收帆，风车的帆会破。', 'Standing in a hot furnace shaft, on fresh iron or on a running crusher, stamp mill, trip hammer, saw or rolling mill hurts a little; sails left set in a thunderstorm tear.'),
- 'tooltip.trtr.powered_bellows': ('150 W：接在凸轮轴侧面，风嘴对着炉子，等于连续手拉',
-                                  '150 W: beside a camshaft, nozzle against a furnace; as good as pumping without pause'),
+ 'tooltip.trtr.powered_bellows': ('150 W：接在凸轮轴侧面，风嘴对着炉子，等于连续手拉。轴停着时也能用手压',
+                                  '150 W: beside a camshaft, nozzle against a furnace; as good as pumping without pause. With the shaft at rest it can be pressed by hand'),
+ 'item.trtr.bellows_beam': ('风箱摇梁', 'Bellows Beam'),
+ 'tooltip.trtr.bellows_beam': ('装在放好的皮风箱上，旁边接凸轮轴就由轴带着压', 'Fit it to a leather bellows in place, and a camshaft beside it does the pressing'),
  'tooltip.trtr.trip_hammer': ('300 W：接在凸轮轴侧面，每秒一锤；把矿块放在锤下敲碎',
                               '300 W: beside a camshaft, one blow a second; lay ore under the head to crush it'),
  'tooltip.trtr.stamp_mill': ('400 W：接在凸轮轴侧面，4 秒碎一块矿', '400 W: beside a camshaft; crushes one ore chunk every 4 seconds'),
@@ -642,7 +651,7 @@ t = {
 lang(t)
 # ---- running: every part of the mechanical network has a `running` state. What turns as a whole (shafts,
 # wheels, sails) is drawn blurred all over; machines blur only the sheets of their moving parts. Machines whose work
-# is a stroke rather than a turn (hammer, stamps, bellows, crank, whim) build their second model above.
+# is a stroke rather than a turn (hammer, stamps, crank, whim) build their second model above; the bellows show their bag.
 from trtr_gen import running_states  # noqa: E402
 
 for name in ['wooden_shaft', 'iron_shaft', 'camshaft', 'clutch', 'pulley', 'flywheel', 'undershot_wheel', 'overshot_wheel', 'windmill']:

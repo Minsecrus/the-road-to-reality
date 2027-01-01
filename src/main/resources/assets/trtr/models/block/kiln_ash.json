@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/hearth/ash",
+    "ash": "trtr:block/hearth/ash"
+  },
+  "elements": [
+    {"from": [5, 1, 0], "to": [11, 1.5, 1.2], "faces": {"north": {"texture": "#ash", "cullface": "north"}, "east": {"texture": "#ash"}, "west": {"texture": "#ash"}, "up": {"texture": "#ash"}}},
+    {"from": [4.98, 1, 0.1], "to": [7.52, 2.26, 2], "faces": {"north": {"texture": "#ash"}, "east": {"texture": "#ash"}, "west": {"texture": "#ash"}, "up": {"texture": "#ash"}}},
+    {"from": [4.96, 1, 0.3], "to": [6.44, 2.98, 1.8], "faces": {"north": {"texture": "#ash"}, "east": {"texture": "#ash"}, "west": {"texture": "#ash"}, "up": {"texture": "#ash"}}}
+  ]
+}

@@ -4,15 +4,29 @@
       "model": "trtr:block/firewood_stack",
       "y": 90
     },
-    "axis=x,lit=true": {
-      "model": "trtr:block/firewood_stack_lit",
+    "axis=x,lit=true,char=0": {
+      "model": "trtr:block/firewood_stack_char_0",
+      "y": 90
+    },
+    "axis=x,lit=true,char=1": {
+      "model": "trtr:block/firewood_stack_char_1",
+      "y": 90
+    },
+    "axis=x,lit=true,char=2": {
+      "model": "trtr:block/firewood_stack_char_2",
       "y": 90
     },
     "axis=z,lit=false": {
       "model": "trtr:block/firewood_stack"
     },
-    "axis=z,lit=true": {
-      "model": "trtr:block/firewood_stack_lit"
+    "axis=z,lit=true,char=0": {
+      "model": "trtr:block/firewood_stack_char_0"
+    },
+    "axis=z,lit=true,char=1": {
+      "model": "trtr:block/firewood_stack_char_1"
+    },
+    "axis=z,lit=true,char=2": {
+      "model": "trtr:block/firewood_stack_char_2"
     }
   }
 }

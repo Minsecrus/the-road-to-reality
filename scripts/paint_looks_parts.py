@@ -129,25 +129,11 @@ def ghosts(k) -> None:
 
 # Goods whose colour comes from what they are made of: the body in greys only, light (w) to dark (e), its lights near
 # white so that the tint comes out at full strength; k is the outline, x a hole or crack that stays dark whatever the
-# colour, s and g the few details with a colour of their own. The silhouette says what kind of stuff it is.
+# colour, s and g the few details with a colour of their own. The silhouette says what kind of stuff it is. Crushed ore,
+# concentrate and slag are mixtures and have a layer for each part: paint_state_textures.py.
 TINTABLE = {'w': 255, 'h': 236, 'l': 206, 'm': 170, 'd': 134, 'e': 104}
 UNTINTED = {'k': (0, 0, 0, 255), 'x': (34, 30, 32, 255), 's': (232, 238, 248, 255), 'g': (244, 206, 96, 255)}
 PRODUCTS = {
-    # Sharp broken fragments of different sizes, each with a lit facet and a shaded one.
-    'crushed_ore': (
-        '................', '...kk...........', '..kwhk....kk....', '..khhlkk.kwhk...', '.kwhllmdkkhlmk..', '.khhlmmdkkklmdk.',
-        'kwhllmddk..kddk.', 'khlmmddk.kk.kk..', '.kkkkkk.kwhkk...', '..kk...kwhhlmk..', '.kwhk.kwhhlmmdk.', 'kwhlmkkhhllmmddk',
-        'khllmdkkllmmddek', 'kllmddk.kkmddek.', '.kkkkk...kkkkk..', '................'),
-    # A steep heap of fine wet sand: grains, no lumps.
-    'ore_concentrate': (
-        '................', '................', '................', '.......kk.......', '......kwhk......', '.....kwhllk.....',
-        '....kwhlhlmk....', '....khwllmlk....', '...kwhlhlmldk...', '..kwhllhmlmdmk..', '..khwlhlmlmmdk..', '.kwhlhllmlmdmdk.',
-        '.khlhlmlmldmdek.', 'khllmlmldmdmdedk', 'kkkkkkkkkkkkkkkk', '................'),
-    # One irregular glassy lump: a mirror-bright glint, conchoidal ridges, gas bubbles.
-    'slag': (
-        '................', '........kkk.....', '...kkk.khwwk....', '..khwhkhsslmk...', '.khwwllhslllmk..', '.kwllxmlhlmmdkk.',
-        'khhlmmhwhlmdddmk', 'khlmmhwllmmdmhdk', '.klmhllxmmdmhddk', '.kmmllmmmdhhdxek', 'kmhhmmmddhmdddek', 'kdmmhhdhhmdddek.',
-        '.kdxdmmmdddxek..', '..kkdddkdeeek...', '....kkk.kkkk....', '................'),
     # A flat-bottomed cake out of the furnace bottom: blistered top, thick rough edge.
     'crude_copper': (
         '................', '................', '................', '....kkkkkkkk....', '..kkhwwhllhlkk..', '.khwwhlkhllwhlk.',
@@ -187,7 +173,7 @@ PRODUCTS = {
 
 
 def tint_layers(k) -> None:
-    """Items coloured by composition (trtr_gen.tinted_item_model): the ten above are painted as two layers. The platinum
+    """Items coloured by composition (trtr_gen.tinted_item_model): those above are painted as two layers. The platinum
     gauzes keep their sprite, split into a grey body, which the item colour handler tints, and its outline with the
     darkest details, which keeps its own colour."""
     for name, rows in PRODUCTS.items():
