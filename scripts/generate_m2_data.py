@@ -242,7 +242,7 @@ t = {
  'tooltip.trtr.mold': ('对着开盖的坩埚炉右键浇铸', 'Use on an open crucible furnace to cast'),
  'tooltip.trtr.raw_crucible': ('要烧到橙红色以上：木柴加三节砖烟囱，或用木炭', 'Needs an orange-red kiln: firewood with a three-block brick chimney, or charcoal'),
  'tooltip.trtr.kiln': ('右键装坯、加燃料，火把点火，空手取出。上方的砖块是烟囱。', 'Use to load ware and fuel, light with a torch, empty hand to unload. Bricks stacked above act as a chimney.'),
- 'tooltip.trtr.crucible_furnace': ('侧面加燃料和点火；顶面开盖、装料、扒渣（锹）、浇铸（陶范）', 'Side: fuel and ignition. Top: lid, charge, skim (shovel), cast (mold)'),
+ 'tooltip.trtr.crucible_furnace': ('空手点侧面凑近操作。侧面加燃料和点火；顶面开盖、装料、扒渣（锹）、浇铸（陶范）', 'Use the side with an empty hand to work it up close. Side: fuel and ignition. Top: lid, charge, skim (shovel), cast (mold)'),
  'tooltip.trtr.bellows': ('出风口对着坩埚炉放置，右键鼓风', 'Place with the nozzle against a crucible furnace; use to pump'),
  'tooltip.trtr.stone_hammer': ('另一只手拿矿块：碎矿。拿铜工具头：冷锻。', 'Other hand holding ore: crush. Holding a copper tool head: cold-work.'),
  'tooltip.trtr.sieve': ('另一只手拿碎矿，对着水右键淘洗', 'Hold crushed ore in the other hand and use on water'),

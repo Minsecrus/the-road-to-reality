@@ -35,6 +35,7 @@ public final class SceneSheets {
             SceneArt.fireScale(c, 0, 280, 10, 138, 1120, 1190, 1250);
             SceneArt.fireScale(c, 0, 315, 10, 138, 1200, 1320, 1050);
         });
+        CrucibleSheets.register(SHEETS);
     }
 
     public static void main(String[] names) throws IOException {

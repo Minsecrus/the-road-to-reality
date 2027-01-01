@@ -84,6 +84,11 @@ public abstract class SceneMenu extends AbstractContainerMenu {
     /** Shift 点格子：把这一摞尽量送进机器，直接从 stack 里扣，返回送了几件。收不下就返回 0，改在随身、快捷栏和背包之间挪。 */
     protected abstract int feed(ServerPlayer player, ItemStack stack);
 
+    /** 这类东西归机器管：机器此刻收不下，Shift 点它也不改在格子之间挪，免得东西跳走。两端都会问。 */
+    protected boolean claims(ItemStack stack) {
+        return false;
+    }
+
     @Override
     public ItemStack quickMoveStack(Player who, int index) {
         Slot slot = slots.get(index);
@@ -94,6 +99,7 @@ public abstract class SceneMenu extends AbstractContainerMenu {
             slot.set(stack.isEmpty() ? ItemStack.EMPTY : stack);
             return ItemStack.EMPTY; // one helping per click: what is left stays in its slot
         }
+        if (claims(stack)) return ItemStack.EMPTY;
         boolean moved = index < ROWS ? moveItemStackTo(stack, ROWS, CARRIED, false) || moveItemStackTo(stack, CARRIED, slots.size(), false)
                 : index < CARRIED ? moveItemStackTo(stack, 0, ROWS, false) || moveItemStackTo(stack, CARRIED, slots.size(), false)
                         : moveItemStackTo(stack, 0, CARRIED, false);

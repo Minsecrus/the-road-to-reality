@@ -54,6 +54,7 @@ public final class Crucible {
     }
 
     private final FurnaceModel furnace;
+    private double melted;
 
     /** 坩埚炉里的坩埚：内容物就是炉子模型的内容物。 */
     public Crucible(FurnaceModel furnace) {
@@ -75,6 +76,24 @@ public final class Crucible {
 
     public boolean isEmpty() {
         return contents().isEmpty();
+    }
+
+    /**
+     * 熔化过的金属，mol。化着的时候是全部金属相；凝住以后仍是这么大一整块，所以看得出这一锅先前化开过。
+     * 浇掉、扒走、氧化掉多少就少多少，铲空归零。随炉子存档。
+     */
+    public double melted() {
+        return melted;
+    }
+
+    public void setMelted(double mol) {
+        melted = Math.max(0, mol);
+    }
+
+    /** 炉子每走完一步记一次。 */
+    public void trackMelting(double temperatureK) {
+        double metal = metal().totalMoles();
+        melted = molten(temperatureK) ? metal : Math.min(melted, metal);
     }
 
     /**
@@ -175,6 +194,7 @@ public final class Crucible {
 
     /** 清空坩埚，返回全部内容物。 */
     public Mixture dump() {
+        melted = 0;
         return furnace.dump();
     }
 
@@ -184,5 +204,6 @@ public final class Crucible {
             out = out.plus(entry.getKey(), -entry.getValue());
         }
         furnace.setContents(out);
+        melted = Math.min(melted, metal().totalMoles());
     }
 }

@@ -357,8 +357,8 @@ public final class ChargeSheets {
         }
     }
 
-    /** 不经过坩埚炉方块自己的交互做成的操作（铸币）直接记一笔。 */
-    static void note(ServerLevel level, BlockPos pos, Player player, Kind kind, String item) {
+    /** 不经过坩埚炉方块自己的交互做成的操作（铸币、坩埚炉界面里的动作）直接记一笔。 */
+    public static void note(ServerLevel level, BlockPos pos, Player player, Kind kind, String item) {
         Recording recording = recordings(level).get(pos);
         if (recording != null && recording.player.equals(player.getUUID())) {
             resolve(level, pos, recording);
@@ -403,15 +403,7 @@ public final class ChargeSheets {
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof BellowsBlock) {
-            Direction blows = state.getValue(BellowsBlock.FACING);
-            BlockPos target = blownInto(level, pos.relative(blows));
-            Recording recording = recordings(level).get(target);
-            if (recording != null && recording.player.equals(event.getEntity().getUUID())
-                    && (!recording.device.isEmpty() || level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity)) {
-                resolve(level, target, recording);
-                recording.ops.add(new Op(recording.second, Kind.PUMP, "", fromFront(level, target, blows).getSerializedName(), false, 0));
-                SettlementData.get(level).setDirty();
-            }
+            notePump(level, pos, state, event.getEntity());
             return;
         }
         Recording recording = recordings(level).get(pos);
@@ -433,6 +425,19 @@ public final class ChargeSheets {
         resolve(level, pos, recording);
         recording.pending = new Snapshot(recording.second, event.getItemStack().copy(), furnace.fuelCount(),
                 furnace.crucible().contents().totalMoles(), furnace.isLit(), furnace.lidOpen());
+    }
+
+    /** 这个玩家压了一下风箱：它吹的那台设备正由他录着，就记一笔。 */
+    public static void notePump(ServerLevel level, BlockPos pos, BlockState state, Player player) {
+        Direction blows = state.getValue(BellowsBlock.FACING);
+        BlockPos target = blownInto(level, pos.relative(blows));
+        Recording recording = recordings(level).get(target);
+        if (recording != null && recording.player.equals(player.getUUID())
+                && (!recording.device.isEmpty() || level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity)) {
+            resolve(level, target, recording);
+            recording.ops.add(new Op(recording.second, Kind.PUMP, "", fromFront(level, target, blows).getSerializedName(), false, 0));
+            SettlementData.get(level).setDirty();
+        }
     }
 
     /** 风箱离设备至多几格：块炼炉的风箱隔着炉缸和风口，在出渣口对面。 */

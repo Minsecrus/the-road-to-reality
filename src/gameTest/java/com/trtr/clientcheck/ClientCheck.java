@@ -994,6 +994,8 @@ public final class ClientCheck {
         }));
         plan.add(waitTicks(5));
 
+        planCrucible(plan);
+
         // 笔记本：先空的，再记上几样东西，每章一张。
         plan.add(onServer("open the empty notebook", server -> Notebook.open(server.getPlayerList().getPlayers().getFirst())));
         plan.add(await("notebook screen", () -> minecraft.screen instanceof NotebookScreen, 20 * 20));
@@ -1213,6 +1215,67 @@ public final class ClientCheck {
     }
 
     /** 电工台上摆几块搭好的板子各拍一张（攻略里的图就是这几张），再拍做元件的一页、机器面板和示波器。 */
+    /** 坩埚炉界面：同一锅四份碎矿，冷的缺炭、出了铜粒、化开、凝住，各拍一张。后三张指着斧范，看得见能浇到哪里。 */
+    private static void planCrucible(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        BlockPos[] spot = new BlockPos[1];
+        for (String stage : List.of("raw", "beads", "molten", "set")) {
+            plan.add(onServer("crucible: " + stage, server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                var level = player.serverLevel();
+                if (spot[0] == null) spot[0] = player.blockPosition().above(3);
+                BlockPos at = spot[0];
+                var open = com.trtr.block.CrucibleFurnaceBlock.OPEN;
+                if (stage.equals("raw")) {
+                    level.setBlock(at, com.trtr.TRTRBlocks.CRUCIBLE_FURNACE.get().defaultBlockState(), 3);
+                    level.setBlock(at.south(), com.trtr.TRTRBlocks.BELLOWS.get().defaultBlockState()
+                            .setValue(com.trtr.block.BellowsBlock.FACING, net.minecraft.core.Direction.NORTH), 3);
+                }
+                if (!(level.getBlockEntity(at) instanceof com.trtr.block.entity.CrucibleFurnaceBlockEntity furnace)) return;
+                level.setBlock(at, level.getBlockState(at).setValue(open, false), 3);
+                ItemStack charcoal = new ItemStack(net.minecraft.world.item.Items.CHARCOAL);
+                switch (stage) {
+                    case "raw" -> {
+                        for (int i = 0; i < 4; i++) furnace.charge(com.trtr.component.Compositions.with(TRTRItems.CRUSHED_ORE.get(),
+                                com.trtr.process.Ores.malachite(com.trtr.process.Ores.Grade.MEDIUM)));
+                        furnace.dies().place(0, new ItemStack(TRTRItems.CastShape.SWORD.mold()));
+                        furnace.dies().place(1, new ItemStack(TRTRItems.CastShape.AXE.mold()));
+                    }
+                    case "beads" -> {
+                        for (int i = 0; i < 2; i++) furnace.charge(charcoal);
+                        for (int i = 0; i < 4; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+                        furnace.ignite();
+                        for (int second = 0; second < 120; second++) furnace.stepSecond();
+                    }
+                    case "molten" -> {
+                        for (int second = 0; second < 45; second++) {
+                            if (second % 5 == 0) furnace.pump();
+                            furnace.stepSecond();
+                        }
+                        level.setBlock(at, level.getBlockState(at).setValue(open, true), 3);
+                        furnace.castInto(0, level, null, () -> { });
+                    }
+                    default -> {
+                        for (int second = 0; second < 600 && furnace.crucible().molten(furnace.temperature()); second++) furnace.stepSecond();
+                    }
+                }
+                level.setBlock(at, level.getBlockState(at).setValue(open, true), 3);
+                com.trtr.scene.CrucibleMenu.open(player, at);
+            }));
+            plan.add(await("crucible screen", () -> minecraft.screen instanceof com.trtr.scene.client.CrucibleScreen screen && screen.getMenu().version() > 0, 20 * 20));
+            plan.add(act("point at the axe mould", () -> {
+                if (!stage.equals("raw")) pointAt(minecraft.screen.width / 2 + 120, (minecraft.screen.height - 234) / 2 + 74);
+            }));
+            plan.add(waitTicks(20));
+            plan.addAll(shot("screen_crucible_" + stage + ".png", "screen", "core", array("CrucibleScreen, four pieces of crushed ore: " + stage)));
+            plan.add(act("close the crucible", () -> {
+                if (minecraft.player != null) minecraft.player.closeContainer();
+                pointAt(0, 0);
+            }));
+            plan.add(waitTicks(5));
+        }
+    }
+
     private static void planCircuits(List<Step> plan) {
         Minecraft minecraft = Minecraft.getInstance();
         record Shown(String name, java.util.function.Supplier<com.trtr.circuit.Board> board, com.trtr.circuit.Trial.Use use) {}

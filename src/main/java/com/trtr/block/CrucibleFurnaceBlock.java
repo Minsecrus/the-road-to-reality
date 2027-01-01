@@ -40,7 +40,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 坩埚炉（docs/012）。侧面是炉膛：加燃料、点火、看炉况。顶面是炉口：开合盖、装料、扒渣、浇铸。
- * 同一块木炭，从侧面进去是燃料，从顶面进去是还原剂。
+ * 同一块木炭，从侧面进去是燃料，从顶面进去是还原剂。空手点侧面打开界面（{@link com.trtr.scene.CrucibleMenu}）。
  */
 public class CrucibleFurnaceBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -218,8 +218,8 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
                 level.setBlock(pos, state.cycle(OPEN), 3);
                 level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.7F, state.getValue(OPEN) ? 0.8F : 1.1F);
             } else {
-                ItemStack ash = furnace.takeAsh(); // 空手点侧面：看炉况，顺手掏灰
-                if (!ash.isEmpty()) KnappingMenu.give(player, ash);
+                com.trtr.scene.CrucibleMenu.open(player, pos); // 空手点侧面：凑近了看，装料、鼓风、浇铸、掏灰都在里面
+                return InteractionResult.CONSUME;
             }
             player.displayClientMessage(furnace.status(), true);
         }

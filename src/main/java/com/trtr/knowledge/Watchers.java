@@ -185,8 +185,8 @@ public final class Watchers {
         return reactions;
     }
 
-    /** 玩家往坩埚里装了一件料（由交互事件在装料之前调用）。 */
-    static void charging(ServerPlayer player, CrucibleFurnaceBlockEntity furnace, ItemStack stack) {
+    /** 玩家往坩埚里装了一件料（由交互事件和坩埚炉界面在装料之前调用）。 */
+    public static void charging(ServerPlayer player, CrucibleFurnaceBlockEntity furnace, ItemStack stack) {
         Mixture charge = CrucibleFurnaceBlockEntity.chargeOf(stack);
         if (charge.isEmpty() || !furnace.crucible().fits(charge)) return;
         Notebook.sawSubstances(player, charge);

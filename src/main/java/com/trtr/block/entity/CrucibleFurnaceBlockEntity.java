@@ -37,6 +37,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
     }
 
     private final Crucible crucible = new Crucible(furnace);
+    private final CastingDies dies = new CastingDies();
 
     /**
      * docs/017 抗热震：夹砂坩埚受得住 20 次急冷急热。寿命记在炉子里的这只坩埚上（物品不带耐久，照旧能堆叠、能进配方）：
@@ -87,6 +88,26 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         return crucible;
     }
 
+    /** 炉边摆着的三只范。 */
+    public CastingDies dies() {
+        return dies;
+    }
+
+    /**
+     * 往炉边的第几只范里浇。铸件留在范里凝固；范磨掉一次，用到头就碎（broken）。
+     * 炉盖、熔没熔、够不够由调用方先问过，这里只在浇得出来时动手。
+     */
+    public boolean castInto(int index, net.minecraft.server.level.ServerLevel level,
+            @org.jetbrains.annotations.Nullable net.minecraft.world.entity.LivingEntity who, Runnable broken) {
+        CastingDies.Die die = dies.get(index);
+        TRTRItems.CastShape shape = TRTRItems.CastShape.ofMold(die.mold());
+        if (shape == null || !die.casting().isEmpty() || !canCast(shape)) return false;
+        dies.fill(index, cast(shape));
+        die.mold().hurtAndBreak(1, level, who, item -> broken.run());
+        setChanged();
+        return true;
+    }
+
     public boolean lidOpen() {
         return getBlockState().getValue(com.trtr.block.CrucibleFurnaceBlock.OPEN);
     }
@@ -110,6 +131,8 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
     @Override
     protected void process() {
         wearCrucible();
+        crucible.trackMelting(temperature());
+        dies.cool();
     }
 
     /** 这件物品能否从炉口装进坩埚。 */
@@ -229,6 +252,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
 
     public void dropContents() {
         drop(lumps(crucible.dump()));
+        dies.empty(this::drop);
         dropFuel();
     }
 
@@ -237,6 +261,8 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         super.saveAdditional(tag, registries);
         tag.putInt("heats", heats);
         tag.putBoolean("hot", hot);
+        tag.putDouble("melted", crucible.melted());
+        tag.put("dies", dies.save(registries));
     }
 
     @Override
@@ -247,5 +273,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         }
         heats = tag.getInt("heats");
         hot = tag.getBoolean("hot");
+        crucible.setMelted(tag.getDouble("melted"));
+        dies.load(tag.getList("dies", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
     }
 }
