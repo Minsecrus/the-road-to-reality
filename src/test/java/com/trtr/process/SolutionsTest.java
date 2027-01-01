@@ -76,7 +76,7 @@ class SolutionsTest {
         assertEquals(1000 + Solution.WATER_MOLAR_MASS, salt.waterMb(), 1e-6, "one mole of water formed");
         assertEquals(7, salt.pH(), 1e-9);
         assertEquals(57_000, mixed.heatJ(), 1e-6);
-        assertEquals(293 + 57_000 / (salt.massG() * 4.18), salt.temperatureK(), 1e-6);
+        assertEquals(293 + 57_000 / (salt.massG() * Solutions.SPECIFIC_HEAT), salt.temperatureK(), 1e-6);
         assertFalse(mixed.spatter());
         Solutions.Mixed excess = Solutions.mix(Solution.of(500, SODIUM_HYDROXIDE, 1), Solution.of(500, SULFURIC_ACID, 1),
                 FluidReactions.AQUEOUS);

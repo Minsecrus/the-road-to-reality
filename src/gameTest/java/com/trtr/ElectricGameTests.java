@@ -192,6 +192,7 @@ public class ElectricGameTests {
             helper.setBlock(pos, Blocks.WATER);
             water.add(pos);
         }
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(water.getFirst()), 400_000);
         // the wheel turns slowly and a dynamo wants to be quick: a five-to-one pair of gears between them
         place(helper, new BlockPos(1, 1, 2), PowerModule.GEARBOX.get().defaultBlockState().setValue(com.trtr.power.GearboxBlock.AXIS, Direction.Axis.Z)
                 .setValue(com.trtr.power.GearboxBlock.RATIO, 5));

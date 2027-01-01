@@ -2,7 +2,6 @@ package com.trtr.settler;
 
 import java.util.function.Predicate;
 
-import com.trtr.chem.Solution;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
@@ -98,11 +97,14 @@ public final class StokerJob extends Profession {
 
     /** 提一桶水来：身上有、仓库里有、旁边有水。 */
     private static boolean canFeed(SettlerEntity worker, ServerLevel level, BlockPos station) {
-        return available(worker, level, new Need(WATER, 1)) || waterBeside(level, station);
+        return available(worker, level, new Need(WATER, 1)) || waterBeside(level, station) != null;
     }
 
-    private static boolean waterBeside(ServerLevel level, BlockPos station) {
-        return Work.nearest(level, station, WATER_RANGE, 2, station, (pos, state) -> state.getFluidState().is(FluidTags.WATER)) != null;
+    /** 几步之内舀得到的清水；没有返回 null。 */
+    @Nullable
+    private static BlockPos waterBeside(ServerLevel level, BlockPos station) {
+        return Work.nearest(level, station, WATER_RANGE, 2, station, (pos, state) -> state.getFluidState().is(FluidTags.WATER)
+                && com.trtr.water.Waters.has(level, pos) && com.trtr.water.Waters.fresh(level, pos));
     }
 
     /** 这口锅炉此刻为什么不能烧（译文键）；能烧返回 null。 */
@@ -133,11 +135,8 @@ public final class StokerJob extends Profession {
         if (worker.carried(WATER) > 0) return new Task(station, 20, () -> Hands.click(worker, level, station, WATER));
         Task bucket = fetch(worker, level, WATER, 1);
         if (bucket != null) return bucket;
-        BlockPos source = Work.nearest(level, station, WATER_RANGE, 2, station, (pos, state) -> state.getFluidState().is(FluidTags.WATER));
-        return source == null ? null : new Task(station, 40, () -> {
-            Solution drawn = com.trtr.water.Waters.draw(level, source, WaterPails.BUCKET_MB);
-            if (drawn.waterMb() > 1e-6 && BoilerBlockEntity.feedWater(drawn)) entity.addWater(drawn);
-        });
+        BlockPos source = waterBeside(level, station);
+        return source == null ? null : new Task(station, 40, () -> entity.addWater(com.trtr.water.Waters.scoop(level, source, WaterPails.BUCKET_MB)));
     }
 
     @Override

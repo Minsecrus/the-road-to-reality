@@ -56,6 +56,14 @@ public final class WaterPails {
         return pail;
     }
 
+    /** 从井里、河里打上来的一桶：木桶装得下任何水，铁桶只装整桶的清水，别的水它照清水算。 */
+    public static ItemStack filled(ItemStack stack, Solution water) {
+        if (!isWooden(stack)) return new ItemStack(Items.WATER_BUCKET);
+        ItemStack pail = new ItemStack(stack.getItem());
+        FluidItems.setContent(pail, water);
+        return pail;
+    }
+
     public static ItemStack emptyWooden() {
         return new ItemStack(WoodenBucket.item());
     }

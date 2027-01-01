@@ -41,6 +41,8 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
     private boolean feedPump;
     private boolean pumping;
     private final com.trtr.heat.Flue flue = new com.trtr.heat.Flue();
+    /** 挨着的水喂不得锅炉：咸的，或者溶着酸、盐。 */
+    private boolean badWater;
 
     public BoilerBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.BOILER_ENTITY.get(), pos, state);
@@ -81,14 +83,14 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
                 return;
             }
         }
-        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
-            if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
-            Solution drawn = com.trtr.water.Waters.draw(server, worldPosition.relative(side), wanted);
-            if (drawn.waterMb() <= 1e-6) continue;
-            if (!feedWater(drawn)) return; // salt water would prime the boiler: the pump is shut off, and the glass shows it
-            boiler.bleed(addWater(drawn) * com.trtr.process.EngineGoverning.FEED_JOULES_PER_MB);
+        badWater = false;
+        BlockPos water = com.trtr.water.Waters.beside(level, worldPosition);
+        if (water == null || !(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+        if (!feedWater(com.trtr.water.Waters.sample(server, water))) {
+            badWater = true;
             return;
         }
+        boiler.bleed(addWater(com.trtr.water.Waters.draw(server, water, wanted, worldPosition)) * com.trtr.process.EngineGoverning.FEED_JOULES_PER_MB);
     }
 
     private static boolean isSoda(Mixture mixture) {
@@ -268,7 +270,8 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
     public Component status() {
         if (feedPump) {
             return Component.empty().append(plainStatus()).append(" · ").append(Component.translatable(
-                    pumping ? "message.trtr.boiler.feed_on" : "message.trtr.boiler.feed_off"));
+                    pumping && badWater ? "message.trtr.boiler.not_feed_water"
+                            : pumping ? "message.trtr.boiler.feed_on" : "message.trtr.boiler.feed_off"));
         }
         return plainStatus();
     }

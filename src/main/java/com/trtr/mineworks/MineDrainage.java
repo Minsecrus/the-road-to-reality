@@ -35,7 +35,7 @@ public final class MineDrainage {
     private static final int NO_OUTLET = Integer.MAX_VALUE;
 
     /** 一处连通空间的排水情况。 */
-    public record Drain(LongOpenHashSet cells, int outletY, int sumpY, long computedAt) {
+    public record Drain(LongOpenHashSet cells, int outletY, BlockPos outlet, int sumpY, long computedAt) {
         /** 有没有通到露天的出口。 */
         public boolean hasOutlet() {
             return outletY != NO_OUTLET;
@@ -46,7 +46,6 @@ public final class MineDrainage {
     public record Reading(double inflowMbPerMinute, int head, double pumpWatts, boolean drained) {}
 
     private static final class State {
-        double pendingMb;
         long placedAt = Long.MIN_VALUE / 2;
         final Long2ObjectOpenHashMap<Drain> drains = new Long2ObjectOpenHashMap<>();
     }
@@ -140,6 +139,11 @@ public final class MineDrainage {
 
     /** center 周围 {@link #PLAYER_RANGE} 格内的采空区每分钟的渗水量，mB（已限速）；顺手清掉填实了的。 */
     public static double inflowPerMinute(ServerLevel level, BlockPos center) {
+        return inflowPerMinute(level, java.util.List.of(center));
+    }
+
+    /** 几个人在一处时，谁附近的采空区都只算一遍。 */
+    private static double inflowPerMinute(ServerLevel level, java.util.List<BlockPos> centers) {
         MineData data = MineData.get(level);
         if (data.workings().isEmpty()) return 0;
         double total = 0;
@@ -147,7 +151,7 @@ public final class MineDrainage {
         for (LongIterator iterator = data.workings().iterator(); iterator.hasNext();) {
             long key = iterator.nextLong();
             BlockPos pos = BlockPos.of(key);
-            if (!pos.closerThan(center, PLAYER_RANGE) || !level.isLoaded(pos)) continue;
+            if (centers.stream().noneMatch(center -> pos.closerThan(center, PLAYER_RANGE)) || !level.isLoaded(pos)) continue;
             double faces = rockFaces(level, pos);
             if (faces < 0) {
                 if (filled == null) filled = new LongArrayList();
@@ -193,6 +197,7 @@ public final class MineDrainage {
     private static Drain flood(ServerLevel level, BlockPos anchor) {
         LongOpenHashSet cells = new LongOpenHashSet();
         int outlet = NO_OUTLET;
+        BlockPos mouth = null;
         int sump = anchor.getY();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         if (level.isLoaded(anchor) && open(level, anchor, level.getBlockState(anchor))) {
@@ -209,7 +214,10 @@ public final class MineDrainage {
                         || Math.abs(next.getY() - anchor.getY()) > FLOOD_RANGE) continue;
                 if (!open(level, next, level.getBlockState(next))) continue;
                 if (next.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING, next.getX(), next.getZ())) {
-                    outlet = Math.min(outlet, next.getY());
+                    if (next.getY() < outlet) {
+                        outlet = next.getY();
+                        mouth = next;
+                    }
                     continue;
                 }
                 if (cells.size() >= FLOOD_LIMIT) continue;
@@ -217,7 +225,7 @@ public final class MineDrainage {
                 queue.add(next);
             }
         }
-        return new Drain(cells, outlet, sump, level.getGameTime());
+        return new Drain(cells, outlet, mouth, sump, level.getGameTime());
     }
 
     /** 水该落在哪：出口以下、最低、还能放水的一格；都流走了或已经淹满返回 null。 */
@@ -252,16 +260,31 @@ public final class MineDrainage {
 
     /** center 附近渗了 seconds 秒的水；攒够一桶就落到最低处。返回这一步放下的水的位置（没有为 null）。 */
     public static BlockPos seep(ServerLevel level, BlockPos center, double seconds) {
-        State state = state(level);
-        double inflow = inflowPerMinute(level, center);
-        if (inflow <= 0) return null;
-        state.pendingMb = Math.min(MineWater.MAX_INFLOW_MB_PER_MINUTE, state.pendingMb + inflow / 60 * seconds);
-        if (state.pendingMb < MineWater.BUCKET_MB) return null;
-        BlockPos anchor = nearestWorking(level, center);
-        BlockPos placed = anchor == null ? null : placeWater(level, anchor);
-        // drained by an adit or already brim-full: the water is gone either way
-        state.pendingMb = placed == null ? 0 : state.pendingMb - MineWater.BUCKET_MB;
-        state.placedAt = level.getGameTime();
+        return seep(level, java.util.List.of(center), seconds);
+    }
+
+    private static BlockPos seep(ServerLevel level, java.util.List<BlockPos> centers, double seconds) {
+        double inflow = inflowPerMinute(level, centers);
+        BlockPos anchor = null;
+        for (int i = 0; i < centers.size() && anchor == null; i++) anchor = nearestWorking(level, centers.get(i));
+        if (inflow <= 0 || anchor == null) return null;
+        MineData data = MineData.get(level);
+        long mine = net.minecraft.world.level.ChunkPos.asLong(anchor);
+        double pending = Math.min(MineWater.MAX_INFLOW_MB_PER_MINUTE, data.pending().get(mine) + inflow / 60 * seconds);
+        Drain drain = drainOf(level, anchor);
+        BlockPos placed = null;
+        if (drain.hasOutlet() && sump(level, anchor) == null) {
+            // An adit: what seeps in runs out at its mouth and on down to the river.
+            com.trtr.water.Waters.release(level, drain.outlet(), com.trtr.chem.Solution.water(pending)
+                    .atTemperature(com.trtr.fluid.Atmosphere.waterK(level, anchor)), anchor);
+            pending = 0;
+        } else if (pending >= MineWater.BUCKET_MB) {
+            placed = placeWater(level, anchor);
+            pending = placed == null ? 0 : pending - MineWater.BUCKET_MB; // brim-full: no more comes in
+            state(level).placedAt = level.getGameTime();
+        }
+        if (pending > 0) data.pending().put(mine, pending); else data.pending().remove(mine);
+        data.setDirty();
         return placed;
     }
 
@@ -270,8 +293,18 @@ public final class MineDrainage {
         if (!enabled(level) || MineData.get(level).workings().isEmpty()) return;
         State state = state(level);
         if (level.getGameTime() - state.placedAt < PLACE_INTERVAL) return;
+        java.util.List<BlockPos> left = new java.util.ArrayList<>();
         for (ServerPlayer player : level.players()) {
-            if (!player.isSpectator()) seep(level, player.blockPosition(), 1);
+            if (!player.isSpectator()) left.add(player.blockPosition());
+        }
+        while (!left.isEmpty()) {
+            // Miners working side by side share one mine: its rock seeps once, not once for each of them.
+            java.util.List<BlockPos> party = new java.util.ArrayList<>(java.util.List.of(left.removeFirst()));
+            for (int i = 0; i < party.size(); i++) {
+                BlockPos here = party.get(i);
+                left.removeIf(other -> other.closerThan(here, 2 * PLAYER_RANGE) && party.add(other));
+            }
+            seep(level, party, 1);
         }
     }
 
@@ -294,7 +327,7 @@ public final class MineDrainage {
     /** 清掉这个世界里的采空区记录（测试收尾用）。 */
     public static void forget(ServerLevel level, BlockPos pos) {
         if (MineData.get(level).workings().remove(pos.asLong())) MineData.get(level).setDirty();
-        state(level).pendingMb = 0;
+        MineData.get(level).pending().clear();
     }
 
     private MineDrainage() {}

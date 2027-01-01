@@ -793,7 +793,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         return Component.translatable("substance.trtr." + substance.id());
     }
 
-    private static CompoundTag write(Solution solution) {
+    static CompoundTag write(Solution solution) {
         CompoundTag tag = new CompoundTag();
         tag.putDouble("water", solution.waterMb());
         tag.putDouble("temperature", solution.temperatureK());
@@ -802,7 +802,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         return tag;
     }
 
-    private static Solution read(CompoundTag tag) {
+    static Solution read(CompoundTag tag) {
         return Solution.of(tag.getDouble("water"), MixtureNbt.read(tag.getCompound("solutes")),
                 MixtureNbt.read(tag.getCompound("suspended")),
                 tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K);

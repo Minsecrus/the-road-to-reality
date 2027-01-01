@@ -208,6 +208,7 @@ public final class LoadCheck {
             if (i > 0) level.setBlockAndUpdate(lip.below(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(lip, i == 8 ? Blocks.STONE.defaultBlockState() : Blocks.WATER.defaultBlockState());
         }
+        com.trtr.water.Waters.openSpring(level, base.above(2), 400_000);
         // Camshafts, not plain shafts: a machine takes its drive from a cam, so this is one network, not fifty.
         for (int i = 1; i <= count; i++) {
             join(level, base.north(i), PowerModule.CAMSHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));

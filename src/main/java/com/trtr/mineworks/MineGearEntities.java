@@ -14,6 +14,7 @@ import com.trtr.fluid.FluidTransport;
 import com.trtr.fluid.LiquidPort;
 import com.trtr.geology.GeologyModule;
 import com.trtr.ironworks.BoilerBlockEntity;
+import com.trtr.power.ChainPumpBlockEntity;
 import com.trtr.power.MachineBlock;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.MechanicalPower;
@@ -32,7 +33,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -44,7 +44,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -172,10 +171,11 @@ public final class MineGearEntities {
     /**
      * 螺旋泵与活塞泵组（docs/019 排水）。螺旋泵一台只管一级（8 格），每秒 100 mB、200 W，要往上接力就一台台叠；
      * 活塞泵组的泵杆一路接到 128 格深，每秒 200 mB，每 8 格扬程 400 W——深井只有蒸汽机带得动。
-     * 和链泵一样把井下的水源格整格搬到出水口（FACING 一侧）。
+     * 取水和出水同链泵（{@link ChainPumpBlockEntity#lift}）。
      */
     public static final class LiftPumpBlockEntity extends MechanicalBlockEntity {
-        private double collected;
+        /** 上一秒真的提上了水。 */
+        private boolean lifting;
 
         public LiftPumpBlockEntity(BlockPos pos, BlockState state) {
             super(MineGearModule.LIFT_PUMP_ENTITY.get(), pos, state);
@@ -191,17 +191,7 @@ public final class MineGearEntities {
         }
 
         public BlockPos intake() {
-            if (level == null) return null;
-            int reach = piston() ? MineWater.PISTON_MAX_DEPTH : MineWater.SCREW_STAGE_BLOCKS;
-            BlockPos.MutableBlockPos cursor = worldPosition.mutable();
-            for (int depth = 1; depth <= reach; depth++) {
-                cursor.move(0, -1, 0);
-                if (!level.isLoaded(cursor)) return null;
-                FluidState fluid = level.getFluidState(cursor);
-                if (fluid.is(FluidTags.WATER)) return fluid.isSource() ? cursor.immutable() : null;
-                if (!level.getBlockState(cursor).getCollisionShape(level, cursor).isEmpty()) return null;
-            }
-            return null;
+            return ChainPumpBlockEntity.intake(level, worldPosition, piston() ? MineWater.PISTON_MAX_DEPTH : MineWater.SCREW_STAGE_BLOCKS);
         }
 
         public int head() {
@@ -211,13 +201,6 @@ public final class MineGearEntities {
 
         private BlockPos outlet() {
             return worldPosition.relative(getBlockState().getValue(MachineBlock.FACING));
-        }
-
-        private boolean outletFree() {
-            BlockPos outlet = outlet();
-            if (!level.isLoaded(outlet)) return false;
-            BlockState state = level.getBlockState(outlet);
-            return !level.getFluidState(outlet).isSource() && (state.isAir() || state.canBeReplaced());
         }
 
         public double watts() {
@@ -233,22 +216,20 @@ public final class MineGearEntities {
 
         @Override
         public double demandWatts() {
-            return level != null && outletFree() ? watts() : 0;
+            return ChainPumpBlockEntity.canLift(level, worldPosition, intake(), outlet()) ? watts() : 0;
         }
 
         @Override
         protected void work(double ratio) {
-            if (ratio <= 0) return;
-            BlockPos intake = intake();
-            if (intake == null || !outletFree()) return;
-            collected += (piston() ? MineWater.PISTON_MB_PER_SECOND : MechanicalPower.PUMP_MB_PER_SECOND) * ratio;
-            if (collected >= MineWater.BUCKET_MB) {
-                collected -= MineWater.BUCKET_MB;
-                level.setBlock(intake, Blocks.AIR.defaultBlockState(), 3);
-                level.setBlock(outlet(), Blocks.WATER.defaultBlockState(), 3);
-                level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.0F);
-            }
-            setChanged();
+            BlockPos intake = ratio <= 0 ? null : intake();
+            double rated = piston() ? MineWater.PISTON_MB_PER_SECOND : MechanicalPower.PUMP_MB_PER_SECOND;
+            lifting = ChainPumpBlockEntity.canLift(level, worldPosition, intake, outlet())
+                    && ChainPumpBlockEntity.lift((ServerLevel) level, worldPosition, intake, outlet(), rated * ratio) > 0;
+        }
+
+        @Override
+        protected boolean showsRunning(double ratio) {
+            return lifting;
         }
 
         @Override
@@ -256,18 +237,6 @@ public final class MineGearEntities {
             int head = head();
             player.displayClientMessage(head == 0 ? Component.translatable("message.trtr.pump_no_water")
                     : Component.translatable("message.trtr.pump_status", head, number(watts()), status()), true);
-        }
-
-        @Override
-        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-            super.saveAdditional(tag, registries);
-            tag.putDouble("collected", collected);
-        }
-
-        @Override
-        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-            super.loadAdditional(tag, registries);
-            collected = tag.getDouble("collected");
         }
     }
 
