@@ -245,7 +245,6 @@ final class ProgressionSmoke {
             held.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
         }
         if (!held.isEmpty()) player.getCooldowns().removeCooldown(held.getItem());
-        TestPlayers.pickUpHot(player);
         ItemStack left = player.getMainHandItem();
         Pacing.gather(was, had - (left.is(was) ? left.getCount() : 0));
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

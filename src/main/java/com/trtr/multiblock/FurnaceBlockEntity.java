@@ -159,9 +159,17 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         if (!canRun() || !furnace.ignite()) {
             return false;
         }
+        heatNumber++;
         syncLit();
         setChanged();
         return true;
+    }
+
+    private int heatNumber;
+
+    /** 这座炉子点过几次火，也就是现在（或者刚灭的）是第几炉；写料签用。 */
+    public int heatNumber() {
+        return heatNumber;
     }
 
     /** 皮风箱对着炉子压一次（forge.BlastTarget）。 */
@@ -236,6 +244,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putInt("heat_number", heatNumber);
         CompoundTag model = new CompoundTag();
         model.putDouble("temperature", furnace.temperature());
         model.putInt("burn_left", furnace.burnLeft());
@@ -258,6 +267,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        heatNumber = tag.getInt("heat_number");
         CompoundTag model = tag.getCompound("furnace");
         settled = model.contains("temperature") || tag.contains("temperature");
         // An unknown fuel from a newer version is treated as burnt out.

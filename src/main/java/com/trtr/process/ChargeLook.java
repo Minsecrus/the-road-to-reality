@@ -70,7 +70,8 @@ public record ChargeLook(Kind kind, int level, int metal, List<Grain> grains) {
             int cells = Math.max(1, Math.min(CELLS, (int) Math.ceil(all.totalMoles() / MOL_PER_CELL - 1e-9)));
             double spread = CELLS * MOL_PER_CELL;
             double heaped = (all.totalMoles() - spread) / (Crucible.CAPACITY_MOL - spread);
-            return new ChargeLook(Kind.LOOSE, step(heaped), tint, grains(crucible, metal.totalMoles(), tint, cells, Shape.STONE));
+            List<Grain> grains = grains(crucible, metal.totalMoles(), tint, cells, Shape.STONE);
+            return grains.isEmpty() ? EMPTY : new ChargeLook(Kind.LOOSE, step(heaped), tint, grains);
         }
         // 锅底比锅口窄：一小锭也要占到一截高度，液面按金属量的平方根升。
         int level = Math.max(1, step(Math.sqrt(plate / Crucible.CAPACITY_MOL)));
@@ -112,6 +113,7 @@ public record ChargeLook(Kind kind, int level, int metal, List<Grain> grains) {
             kinds.add(new Grain(mineral, coarse(own)));
             volumes.add(volume(substance, mol));
         });
+        if (kinds.isEmpty()) return List.of(); // 锅底一点沾着的，每样都少得看不见
         int[] share = new int[kinds.size()];
         double total = volumes.stream().mapToDouble(Double::doubleValue).sum();
         int left = cells;

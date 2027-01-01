@@ -76,6 +76,8 @@ public final class KnowledgeModule {
     public static final DeferredItem<Item> ASSAY_REAGENT = TRTRItems.ITEMS.registerItem("assay_reagent", Item::new);
     public static final DeferredItem<Item> ASSAY_SLIP = TRTRItems.ITEMS.register("assay_slip",
             () -> new AssaySlipItem(new Item.Properties().stacksTo(1)));
+    /** 料签：写上产地、炉次和时间，系在一叠料上（{@link Label}）。 */
+    public static final DeferredItem<Item> SAMPLE_TAG = TRTRItems.ITEMS.register("sample_tag", () -> new SampleTagItem(new Item.Properties()));
     public static final DeferredItem<Item> NOTEBOOK = TRTRItems.ITEMS.register("notebook",
             () -> new NotebookItem(new Item.Properties().stacksTo(1)));
 
@@ -89,6 +91,10 @@ public final class KnowledgeModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ASSAY =
             TRTRComponents.COMPONENTS.registerComponentType("assay",
                     builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    /** 系着的料签。有签的和没签的不叠在一起。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Label>> LABEL =
+            TRTRComponents.COMPONENTS.registerComponentType("label",
+                    builder -> builder.persistent(Label.CODEC).networkSynchronized(Label.STREAM_CODEC));
     /** 测温锥记下的最高窑温，K。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PEAK_TEMPERATURE =
             TRTRComponents.COMPONENTS.registerComponentType("peak_temperature",

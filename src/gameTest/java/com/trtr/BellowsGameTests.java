@@ -54,7 +54,6 @@ public class BellowsGameTests {
         player.gameMode.useItemOn(player, helper.getLevel(), held, InteractionHand.MAIN_HAND, new BlockHitResult(point, face, at, false));
         ItemStack left = player.getMainHandItem();
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        TestPlayers.pickUpHot(player);
         return left;
     }
 

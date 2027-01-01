@@ -1,0 +1,17 @@
+{
+  "type": "trtr:recast",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:copper_block"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    }
+  ],
+  "result": {
+    "id": "minecraft:waxed_copper_block",
+    "count": 1
+  },
+  "group": "waxed_copper_block"
+}

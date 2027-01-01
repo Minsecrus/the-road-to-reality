@@ -161,18 +161,13 @@ public final class LabReadings {
         }
     }
 
-    /** 分项化验的读数：各元素的质量百分数，三位小数。 */
+    /** 分项化验的读数：各元素的重量百分数，三位小数。 */
     static Reading itemised(Test item, ItemStack sample) {
         Mixture mixture = Compositions.of(sample);
-        double total = mixture.asMap().entrySet().stream().mapToDouble(e -> e.getKey().molarMass() * e.getValue()).sum();
         List<String> args = new ArrayList<>();
         args.add("#" + sample.getDescriptionId());
         for (Element element : item.elements) {
-            double mass = 0;
-            for (Map.Entry<Substance, Double> entry : mixture.asMap().entrySet()) {
-                mass += entry.getKey().formula().atoms().getOrDefault(element, 0) * entry.getValue() * element.atomicMass();
-            }
-            args.add(format("%.3f", total <= 0 ? 0 : 100 * mass / total));
+            args.add(format("%.3f", mixture.weightPercent(element)));
         }
         return new Reading(PREFIX + "itemised." + item.name().toLowerCase(Locale.ROOT), args);
     }

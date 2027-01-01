@@ -47,7 +47,7 @@ public final class Compositions {
         if (stack.is(Items.COPPER_INGOT)) {
             return plainCopper(INGOT_MOL);
         }
-        if (stack.is(Items.COPPER_BLOCK)) {
+        if (stack.is(Items.COPPER_BLOCK) || stack.is(Items.WAXED_COPPER_BLOCK)) {
             return plainCopper(9 * INGOT_MOL);
         }
         if (stack.is(Items.CHARCOAL)) {

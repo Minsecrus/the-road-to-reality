@@ -54,13 +54,5 @@ public final class TestPlayers {
         return player;
     }
 
-    /** 刚出炉、烫手的东西搁在了地上（{@link com.trtr.forge.HotItems}）：当作戴着手套，把他身边的都捡起来，还是那么热。 */
-    public static void pickUpHot(net.minecraft.world.entity.player.Player player) {
-        for (var dropped : player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(4),
-                entity -> entity.isAlive() && entity.getItem().has(com.trtr.forge.ForgeComponents.TEMPERATURE.get()))) {
-            if (player.getInventory().add(dropped.getItem().copy())) dropped.discard();
-        }
-    }
-
     private TestPlayers() {}
 }

@@ -1731,7 +1731,7 @@
       "output": "trtr:valve_gear",
       "count": 1,
       "inputs": {
-        "trtr:bored_cylinder": 1
+        "trtr:iron_plate": 1
       },
       "hours": 1.0,
       "fuel": {},

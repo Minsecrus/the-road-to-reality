@@ -31,5 +31,8 @@ public class AssaySlipItem extends Item {
         lines.add(Component.translatable("tooltip.trtr.knowledge.assay_slip", Component.translatable(report.sample()))
                 .withStyle(ChatFormatting.GRAY));
         lines.addAll(Descriptor.composition(report.composition(), InfoLevel.ANALYSIS));
+        report.batch().ifPresentOrElse(label -> lines.addAll(label.lines()),
+                () -> lines.add(Component.translatable("label.trtr.none").withStyle(ChatFormatting.DARK_GRAY)));
+        report.assayed().ifPresent(label -> lines.add(Component.translatable("label.trtr.assayed", label.lines().getLast()).withStyle(ChatFormatting.GRAY)));
     }
 }

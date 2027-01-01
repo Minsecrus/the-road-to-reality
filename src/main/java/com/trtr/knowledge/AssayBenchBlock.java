@@ -40,7 +40,7 @@ public class AssayBenchBlock extends FacingBlock {
     }
 
     /** 化验一叠物品：消耗一份试剂，标记这一叠，化验单进背包。服务端调用。 */
-    public static Result assay(ServerPlayer player, ItemStack sample) {
+    public static Result assay(ServerPlayer player, ItemStack sample, BlockPos bench) {
         Mixture mixture = Compositions.of(sample);
         if (sample.isEmpty() || mixture.isEmpty()) {
             return Result.NO_SAMPLE;
@@ -57,7 +57,7 @@ public class AssayBenchBlock extends FacingBlock {
         }
         sample.set(KnowledgeModule.ASSAY.get(), true);
         Composition composition = Composition.of(mixture);
-        KnappingMenu.give(player, AssaySlipItem.of(new AssayReport(sample.getDescriptionId(), composition)));
+        KnappingMenu.give(player, AssaySlipItem.of(AssayReport.of(sample, composition, player.level(), bench)));
         composition.amounts().keySet().forEach(id -> Notebook.learnFormula(player, id));
         Notebook.reading(player, "assay_bench", "message.trtr.knowledge.assayed", "#" + sample.getDescriptionId());
         return Result.ASSAYED;
@@ -85,7 +85,7 @@ public class AssayBenchBlock extends FacingBlock {
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.4F, 1.5F);
                 return ItemInteractionResult.CONSUME;
             }
-            Result result = assay(server, stack);
+            Result result = assay(server, stack, pos);
             if (result == Result.ASSAYED) {
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.6F, 1.2F);
                 server.displayClientMessage(Component.translatable("message.trtr.knowledge.assayed", stack.getHoverName()), true);

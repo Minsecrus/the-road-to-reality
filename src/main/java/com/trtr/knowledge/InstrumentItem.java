@@ -245,17 +245,17 @@ public class InstrumentItem extends Item {
 
     /** 各元素的重量百分数，从多到少。 */
     static List<Map.Entry<Element, Double>> elements(Mixture mixture) {
-        Map<Element, Double> atoms = new EnumMap<>(Element.class);
+        Map<Element, Double> grams = new EnumMap<>(Element.class);
         double total = 0;
         for (Map.Entry<Substance, Double> entry : mixture.asMap().entrySet()) {
             for (Map.Entry<Element, Integer> atom : entry.getKey().formula().atoms().entrySet()) {
-                double count = atom.getValue() * entry.getValue();
-                atoms.merge(atom.getKey(), count, Double::sum);
-                total += count;
+                double mass = atom.getValue() * entry.getValue() * atom.getKey().atomicMass();
+                grams.merge(atom.getKey(), mass, Double::sum);
+                total += mass;
             }
         }
         List<Map.Entry<Element, Double>> sorted = new ArrayList<>();
-        for (Map.Entry<Element, Double> entry : atoms.entrySet()) {
+        for (Map.Entry<Element, Double> entry : grams.entrySet()) {
             if (entry.getValue() > 0) {
                 sorted.add(Map.entry(entry.getKey(), 100.0 * entry.getValue() / total));
             }

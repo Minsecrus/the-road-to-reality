@@ -595,7 +595,7 @@ t.update({
  'tooltip.trtr.crystals': ('单独放进合成格，主要成分够纯就整理成成品（硝石、纯碱、明矾……），零头损失',
                            'Alone in the crafting grid it sorts into the finished product (saltpetre, soda, alum...) when pure enough; '
                            'the odd remainder is lost'),
- 'tooltip.trtr.unfired_glazed_jar': ('入陶窑烧到 1250 K 釉才熔，成釉陶罐', 'Fire it to 1250 K for the glaze to melt'),
+ 'tooltip.trtr.unfired_glazed_jar': ('灰釉要 1500 K 才熔，砖砌的大窑才烧得到', 'An ash glaze melts at 1500 K: it takes a brick-built kiln'),
 })
 SUBSTANCES = {
  'sodium_chloride': ('食盐', 'Salt'), 'potassium_nitrate': ('硝石', 'Saltpetre'),

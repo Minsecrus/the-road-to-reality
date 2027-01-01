@@ -94,7 +94,6 @@ public class IronworksGameTests {
         if (result == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
             state.useWithoutItem(helper.getLevel(), player, hit);
         }
-        TestPlayers.pickUpHot(player);
     }
 
     private static int count(FakePlayer player, Item item) {
@@ -271,8 +270,8 @@ public class IronworksGameTests {
             helper.assertTrue(entity.filled() && Math.abs(IronProperties.ironMol(entity.metal()) - 10) < 1e-6, "Each bed takes an ingot");
         }
         double inConverter = IronProperties.ironMol(converter.bath());
-        helper.assertTrue(inConverter > 0 && furnace.hearthIronMol() < 1e-6, "The rest runs into the converter: " + inConverter);
-        helper.assertTrue(Math.abs(inConverter + 50 - made) < 1e-6, "Tapped iron is all accounted for");
+        helper.assertTrue(inConverter > 0 && furnace.hearthIronMol() < 0.1, "The rest runs into the converter, but for the odds and ends of the grading: " + inConverter);
+        helper.assertTrue(Math.abs(inConverter + 50 + furnace.hearthIronMol() - made) < 1e-6, "Tapped iron is all accounted for");
         use(helper, player, ItemStack.EMPTY, first);
         helper.assertTrue(count(player, com.trtr.bloomery.BloomeryModule.PIG_IRON.get()) == 0, "Too hot to lift yet");
 

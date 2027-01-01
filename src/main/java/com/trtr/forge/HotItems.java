@@ -27,9 +27,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class HotItems {
     private static final int SECOND = 20;
 
-    /** 这件东西他现在拿不得。 */
+    /** 这件东西他现在拿不得。工人借假玩家的手干活，烫不烫他们另有规矩（settler.HotHands）。 */
     public static boolean scalds(Player player, ItemStack stack) {
-        if (player.hasInfiniteMaterials() || !stack.has(ForgeComponents.TEMPERATURE.get())) return false;
+        if (player.hasInfiniteMaterials() || player instanceof net.neoforged.neoforge.common.util.FakePlayer || !stack.has(ForgeComponents.TEMPERATURE.get())) return false;
         double temperature = Workpieces.temperature(stack, player.level().getGameTime());
         return Workpieces.tooHotToTouch(temperature) && !Protection.canHandle(player, temperature);
     }

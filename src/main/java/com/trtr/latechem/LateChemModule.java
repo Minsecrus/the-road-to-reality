@@ -153,7 +153,11 @@ public final class LateChemModule {
      */
     private static Mixture defaultComposition(ItemStack stack) {
         if (stack.is(Items.IRON_INGOT)) return Workpieces.wroughtIron(Compositions.INGOT_MOL);
+        if (stack.is(Items.IRON_BLOCK)) return Workpieces.wroughtIron(9 * Compositions.INGOT_MOL);
+        if (stack.is(Items.IRON_NUGGET)) return Workpieces.wroughtIron(Compositions.INGOT_MOL / 9);
         if (stack.is(Items.GOLD_INGOT)) return Mixture.of(Heat.AMBIENT_K, ElectricSubstances.GOLD, Compositions.INGOT_MOL);
+        if (stack.is(Items.GOLD_BLOCK)) return Mixture.of(Heat.AMBIENT_K, ElectricSubstances.GOLD, 9 * Compositions.INGOT_MOL);
+        if (stack.is(Items.GOLD_NUGGET)) return Mixture.of(Heat.AMBIENT_K, ElectricSubstances.GOLD, Compositions.INGOT_MOL / 9);
         // 原版粗铜是中品位的辉铜矿：按地质的成分表算（M2 的数加上贵金属痕量），不然中品位矿掉的粗铜没有痕量。
         // 氨氧化的铂网：磨掉的铂随气流走了，剩下的都在网上，旧网可以投进王水回收。
         if (stack.is(SynthesisModule.PLATINUM_GAUZE.get())) return PlatinumRecovery.gauzeMetal(SynthesisModule.activity(stack));

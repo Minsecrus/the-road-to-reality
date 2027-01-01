@@ -52,7 +52,6 @@ public class FinalEarlyGameTests {
                 == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
             state.useWithoutItem(helper.getLevel(), player, hit);
         }
-        TestPlayers.pickUpHot(player);
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)

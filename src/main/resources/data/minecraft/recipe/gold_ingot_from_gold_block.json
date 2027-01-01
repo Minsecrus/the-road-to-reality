@@ -1,0 +1,14 @@
+{
+  "type": "trtr:recast",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:gold_block"
+    }
+  ],
+  "result": {
+    "id": "minecraft:gold_ingot",
+    "count": 9
+  },
+  "group": "gold_ingot"
+}

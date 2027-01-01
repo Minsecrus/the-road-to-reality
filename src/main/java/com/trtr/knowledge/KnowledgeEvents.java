@@ -57,6 +57,8 @@ public final class KnowledgeEvents {
         if (hint != null) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.knowledge." + hint).withStyle(ChatFormatting.GRAY));
         }
+        Label label = stack.get(KnowledgeModule.LABEL.get());
+        if (label != null) event.getToolTip().addAll(label.lines());
         if (Descriptor.assayed(stack)) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.knowledge.assayed").withStyle(ChatFormatting.DARK_AQUA));
         }
