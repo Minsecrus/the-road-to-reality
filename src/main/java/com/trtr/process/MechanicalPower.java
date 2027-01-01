@@ -2,7 +2,7 @@ package com.trtr.process;
 
 /**
  * 机械动力的数值规则（docs/018 动力源、负载；docs/013 水力）。纯数值，不依赖 Minecraft。
- * 网络结算本身在 com.trtr.network.PowerSettlement。
+ * 这里的功率都是额定转速下的；轴、齿轮、皮带和额定转速在 {@link Shafting}，结算在 com.trtr.network.PowerSettlement。
  */
 public final class MechanicalPower {
     // —— 动力源（W）——
@@ -35,9 +35,10 @@ public final class MechanicalPower {
     public static final double PUMP_WATTS_PER_STAGE = 200;
     public static final int PUMP_STAGE_BLOCKS = 8;
     public static final int PUMP_MB_PER_SECOND = 100;
-    public static final double HOIST_WATTS_PER_STAGE = 300;
-    public static final int HOIST_STAGE_BLOCKS = 10;
     public static final double HOIST_SECONDS = 2;
+    /** 吊斗和那一截没配重的绳，kg；绳轮和导轨吃掉三成。一件一公斤多的货提十米，约 300 W。 */
+    public static final double HOIST_BUCKET_KG = 3;
+    public static final double HOIST_EFFICIENCY = 0.7;
     /** 带式输送机（docs/018）：每 16 格一段 100 W，每秒 1 件。 */
     public static final double CONVEYOR_WATTS_PER_STAGE = 100;
     public static final int CONVEYOR_STAGE_BLOCKS = 16;
@@ -112,9 +113,14 @@ public final class MechanicalPower {
         return headBlocks <= 0 ? 0 : PUMP_WATTS_PER_STAGE * stages(headBlocks, PUMP_STAGE_BLOCKS);
     }
 
-    /** 提升机：每 10 格 300 W。 */
+    /** 提升机：把 kg 重的一件提上 heightBlocks 格，按重量乘高度算功。 */
+    public static double hoist(int heightBlocks, double kg) {
+        return Math.max(0, heightBlocks) * (HOIST_BUCKET_KG + kg) * 9.81 / HOIST_SECONDS / HOIST_EFFICIENCY;
+    }
+
+    /** 不知道提的是什么时，按一件普通的货算。 */
     public static double hoist(int heightBlocks) {
-        return heightBlocks <= 0 ? 0 : HOIST_WATTS_PER_STAGE * stages(heightBlocks, HOIST_STAGE_BLOCKS);
+        return hoist(heightBlocks, 1.16);
     }
 
     private static int stages(int blocks, int perStage) {
@@ -122,7 +128,7 @@ public final class MechanicalPower {
     }
 
     /**
-     * 一台按周期出活的机器在可用比例 ratio 下干一秒：进度加 ratio，满一个周期出一件。
+     * 一台按周期出活的机器以额定转速的 ratio 倍干一秒：进度加 ratio，满一个周期出一件。
      * 返回 {新进度, 完成件数}。
      */
     public static double[] advance(double progress, double ratio, double periodSeconds) {

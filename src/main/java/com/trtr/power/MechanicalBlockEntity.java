@@ -1,15 +1,22 @@
 package com.trtr.power;
 
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import com.trtr.measure.Measured;
+import com.trtr.measure.Quantity;
 import com.trtr.network.NetworkNodeBlockEntity;
 import com.trtr.network.NetworkType;
 import com.trtr.network.PowerNode;
 import com.trtr.network.PowerSettlement;
+import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -18,13 +25,28 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 机械网络里的方块实体：轴、齿轮箱、动力源、负载都从这里派生。
- * 加入、退出网络由基类处理；子类给出损耗、功率、需求，并在 {@link #work} 里干一秒的活。
+ * 机械网络里的方块实体：轴、齿轮箱、动力源、负载都从这里派生。加入、退出网络和转速由基类管。
+ * 机器给出 {@link #demandWatts}（手上这点活按额定转速干要多少功率）和 {@link #ratedSpeed}，在 {@link #work} 里干一秒的活；
+ * 动力源给出 {@link #drive}。轴速、扭矩、功率三个测点人人都有。
  */
 public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<MechanicalBlockEntity, MechLink>
-        implements PowerNode {
+        implements PowerNode, Measured {
+    private static final Set<Quantity> MEASURES = EnumSet.of(Quantity.SPEED, Quantity.TORQUE, Quantity.POWER);
+    /** 转不动的时候，隔这么多秒吱嘎一声。 */
+    private static final int STRAIN_SECONDS = 4;
+    /** 转速变了这么多才告诉客户端、才记着要存盘。 */
+    private static final double SHOWN_CHANGE = 0.01;
+
     private PowerSettlement.Result last = PowerSettlement.Result.IDLE;
-    /** 注过润滑油的轴承到这一刻为止损耗减半（石油模块的油壶；{@link com.trtr.process.PetroleumRules#OILED_LOSS_FACTOR}）。 */
+    /** 自己这根轴此刻的转速，rad/s。动能就在这里。 */
+    private double speed;
+    private double angle;
+    private double savedSpeed;
+    /** 客户端知道的：turnedAt 那一刻转到 shownAngle，从那以后按 shownSpeed 转。 */
+    private double shownSpeed;
+    private double shownAngle;
+    private long turnedAt;
+    /** 注过润滑油的轴承和齿轮到这一刻为止损耗减半（石油模块的油壶；{@link com.trtr.process.PetroleumRules#OILED_LOSS_FACTOR}）。 */
     private long oiledUntil;
 
     protected MechanicalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -74,10 +96,42 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         return false;
     }
 
+    /** 这一面的转速是自己这根轴的几倍。齿轮箱的小齿轮那几面转得快。 */
+    public double faceRatio(Direction side) {
+        return 1;
+    }
+
+    @Override
+    public double speed() {
+        return speed;
+    }
+
+    @Override
+    public double angle() {
+        return angle;
+    }
+
+    @Override
+    public void spin(double speed, double angle) {
+        this.speed = speed;
+        this.angle = angle;
+    }
+
     @Override
     public double loss() {
         double loss = getBlockState().getBlock() instanceof MechBlock block ? block.loss() : 0;
         return oiled() ? loss * com.trtr.process.PetroleumRules.OILED_LOSS_FACTOR : loss;
+    }
+
+    @Override
+    public double drag() {
+        double drag = getBlockState().getBlock() instanceof MechBlock block ? block.drag() : Shafting.MACHINE_DRAG;
+        return oiled() ? drag * com.trtr.process.PetroleumRules.OILED_LOSS_FACTOR : drag;
+    }
+
+    @Override
+    public double inertia() {
+        return getBlockState().getBlock() instanceof MechBlock block ? block.inertia() : Shafting.MACHINE_INERTIA;
     }
 
     /** 油还没干。 */
@@ -88,7 +142,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     /** 注油（石油模块的油壶）：到 untilGameTime 为止损耗减半。 */
     public void oil(long untilGameTime) {
         oiledUntil = untilGameTime;
-        rejoinNetwork(); // 路径效率是按拓扑缓存的：损耗变了要重算
+        rejoinNetwork(); // 齿轮的效率是按拓扑缓存的：损耗变了要重算
         setChanged();
     }
 
@@ -96,37 +150,121 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (oiledUntil > 0) tag.putLong("oiled_until", oiledUntil);
+        if (speed > 0) tag.putDouble("shaft_speed", speed);
     }
 
     @Override
     protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         oiledUntil = tag.getLong("oiled_until");
+        speed = savedSpeed = tag.getDouble("shaft_speed");
+        if (tag.contains("turned_at")) turning((float) speed, (float) tag.getDouble("shaft_angle"), tag.getLong("turned_at"));
     }
 
     @Override
     public final void settled(PowerSettlement.Result result) {
         last = result;
         if (level != null && !isRemoved()) {
-            com.trtr.integration.ReactionWatch.step(this, () -> work(result.ratio()));
-            com.trtr.block.RunningState.show(this, showsRunning(result.ratio()));
+            if (moved(savedSpeed)) {
+                savedSpeed = speed;
+                level.blockEntityChanged(worldPosition); // the turning mass is part of the save
+            }
+            double ratio = Math.min(result.ratio(), Shafting.USEFUL_OVERSPEED);
+            com.trtr.integration.ReactionWatch.step(this, () -> work(ratio));
+            com.trtr.block.RunningState.show(this, showsRunning(ratio));
+            if (result.stalled() && result.torque() > 0) strain();
         }
     }
 
-    /** 外观上算不算在转：默认网络转着就算。 */
+    private boolean moved(double from) {
+        return speed == 0 ? from != 0 : Math.abs(speed - from) > SHOWN_CHANGE * from;
+    }
+
+    /** 顶着劲却转不动：木头和铁吱嘎作响。 */
+    private void strain() {
+        if (level.getGameTime() / 20 % STRAIN_SECONDS != 0) return;
+        level.playSound(null, worldPosition, SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 0.5F, 0.5F);
+    }
+
+    /** 外观上算不算在转：默认轴转着就算。 */
     protected boolean showsRunning(double ratio) {
         return ratio > 0;
     }
 
-    /** 干一秒的活。ratio 是可用比例：0（停转）或 0.3～1。 */
+    /**
+     * 干一秒的活。ratio 是这一秒的转速比额定转速：0 是停着，慢了小于 1，快了大于 1，
+     * 最多到 {@link Shafting#USEFUL_OVERSPEED}，轴再快活也不会更快。
+     */
     protected void work(double ratio) {
+    }
+
+    // ---- 客户端的转动
+
+    /** 客户端要不要看着它一圈圈地转（按转速画，见 power.client.ShaftClient）。 */
+    protected boolean turnsInView() {
+        return false;
+    }
+
+    /** 服务端：转速和客户端知道的差多了就返回要发的新读数，否则 null。 */
+    final ShaftMotion.Turn news() {
+        if (!turnsInView() || !moved(shownSpeed)) return null;
+        turning((float) speed, (float) Math.IEEEremainder(angle - speed, 2 * Math.PI), level.getGameTime());
+        return new ShaftMotion.Turn(worldPosition, (float) shownSpeed, (float) shownAngle);
+    }
+
+    /** 从 at 那一刻的 angle 起，按 speed 转下去。 */
+    final void turning(float speed, float angle, long at) {
+        shownSpeed = speed;
+        shownAngle = angle;
+        turnedAt = at;
+    }
+
+    /** 客户端：此刻转到的角度，rad。 */
+    public final float shownAngle(float partialTick) {
+        return level == null ? 0 : (float) Math.IEEEremainder(shownAngle + shownSpeed * (level.getGameTime() - turnedAt + partialTick) / 20, 2 * Math.PI);
+    }
+
+    /** 客户端：此刻的转速，rad/s。 */
+    public final float shownSpeed() {
+        return (float) shownSpeed;
+    }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        net.minecraft.nbt.CompoundTag tag = super.getUpdateTag(registries);
+        if (turnsInView()) {
+            tag.putDouble("shaft_speed", shownSpeed);
+            tag.putDouble("shaft_angle", shownAngle);
+            tag.putLong("turned_at", turnedAt);
+        }
+        return tag;
+    }
+
+    // ---- 测点
+
+    @Override
+    public Set<Quantity> quantities(Direction side) {
+        return MEASURES;
+    }
+
+    /** 扭矩和功率：动力源、机器报自己的那份；只传动的部件报经过这根轴的。 */
+    @Override
+    public double measure(Quantity quantity, Direction side) {
+        double turns = speed * (side == null ? 1 : faceRatio(side));
+        double watts = last.torque() > 0 ? last.watts() : last.line().throughWatts();
+        return switch (quantity) {
+            case SPEED -> Shafting.toRpm(turns);
+            case POWER -> watts;
+            case TORQUE -> turns > 0 ? watts / turns : last.stalled() ? last.torque() > 0 ? last.torque() : last.push() : 0;
+            default -> Double.NaN;
+        };
     }
 
     public PowerSettlement.Result lastResult() {
         return last;
     }
 
-    /** 上次结算的可用比例。 */
+    /** 上次结算的转速比额定转速；停着是 0。 */
     public double ratio() {
         return last.ratio();
     }
@@ -140,7 +278,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     public void use(Player player, InteractionHand hand, ItemStack held) {
     }
 
-    /** 服务端：空手右键。默认显示所在网络的供需。 */
+    /** 服务端：空手右键。默认显示所在的轴转得怎样。 */
     public void useEmpty(Player player) {
         player.displayClientMessage(status(), true);
     }
@@ -149,9 +287,18 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         if (networkRefused()) {
             return Component.translatable("message.trtr.network_too_large", com.trtr.network.NetworkGraph.MAX_NODES);
         }
-        var component = networkComponent();
-        return Component.translatable("message.trtr.network_status", watts(last.supply()), watts(last.grossDemand()),
-                String.format(Locale.ROOT, "%.0f", last.ratio() * 100), component == null ? 0 : component.size());
+        PowerSettlement.Line line = last.line();
+        if (line.jammed()) return Component.translatable("message.trtr.shaft.jammed");
+        if (speed > 0) {
+            return Component.translatable("message.trtr.shaft.turning", rpm(speed), watts(line.throughWatts()), watts(line.lossWatts()), line.parts());
+        }
+        return last.stalled() ? Component.translatable("message.trtr.shaft.stalled", watts(last.push()), watts(last.hold()), line.parts())
+                : Component.translatable("message.trtr.shaft.idle", line.parts());
+    }
+
+    protected static String rpm(double speed) {
+        double turns = Shafting.toRpm(speed);
+        return String.format(Locale.ROOT, turns < 10 ? "%.1f" : "%.0f", turns);
     }
 
     protected static String watts(double value) {

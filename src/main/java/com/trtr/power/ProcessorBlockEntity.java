@@ -99,6 +99,12 @@ public class ProcessorBlockEntity extends MechanicalBlockEntity implements IItem
         return !result.isEmpty() && fits(result);
     }
 
+    /** 捣杆、磨盘和锯都跟着水轮那样的慢轴走；磨和锯要的快，自己带着一级升速齿轮。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         return canWork() ? kind().watts() : 0;

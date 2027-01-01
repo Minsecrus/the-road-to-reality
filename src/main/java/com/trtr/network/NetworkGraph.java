@@ -39,6 +39,7 @@ public final class NetworkGraph<K, N, E> {
         private Set<K> members = new LinkedHashSet<>();
         private Object cacheKey;
         private Object cacheValue;
+        private final Map<String, Object> kept = new HashMap<>();
 
         private Component(int id) {
             this.id = id;
@@ -67,9 +68,17 @@ public final class NetworkGraph<K, N, E> {
             return (T) cacheValue;
         }
 
+        /** 同样依附于拓扑，按名字各留一条，互不挤掉：分组、有没有某种部件。 */
+        @SuppressWarnings("unchecked")
+        public <T> T kept(String name, Supplier<T> compute) {
+            if (!kept.containsKey(name)) kept.put(name, compute.get());
+            return (T) kept.get(name);
+        }
+
         private void invalidate() {
             cacheKey = null;
             cacheValue = null;
+            kept.clear();
         }
     }
 

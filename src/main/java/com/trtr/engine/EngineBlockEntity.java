@@ -5,14 +5,14 @@ import com.trtr.chem.Solution;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.LiquidPort;
 import com.trtr.ironworks.IronworksModule;
-import com.trtr.network.PowerSettlement;
+import com.trtr.network.TorqueCurve;
 import com.trtr.power.FlywheelBlockEntity;
 import com.trtr.power.MechanicalBlockEntity;
-import com.trtr.power.Paced;
 import com.trtr.process.EngineGoverning;
 import com.trtr.process.EngineRules;
 import com.trtr.process.EngineRules.Cycle;
 import com.trtr.process.EngineRules.Motor;
+import com.trtr.process.Shafting;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,16 +31,22 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 固定式内燃机（docs/040）：机械网络的动力源。空手右键盘车，装了起动机和电瓶就自己转起来，红石信号也能叫它起停；
+ * 固定式内燃机（docs/040）：机械网络的动力源，转速就是它那根轴的转速。空手右键盘车，装了起动机和电瓶就自己转起来，红石信号也能叫它起停；
  * 调速和蒸汽机一样（{@link EngineGoverning}）：装了离心调速器油门跟着负荷走，没装就是手定的油门。
  * 废气只从头顶走，要接烟囱、烟道；水、油从管子来，煤气从气管来（{@link Gas}）。
  */
-public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPort, Paced {
+public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPort {
     private final Motor motor;
-    private final EngineGoverning.Speed speed = new EngineGoverning.Speed();
+    /** 每个冲程吸进的油气就那么多，慢转也挤不出多大劲：带不动重载起步，要先空转起来再合上离合。 */
+    private static final double STALL_TORQUE = 1.15;
+    /** 慢到额定转速的这个比例就憋熄；刚着火的头几秒靠飞轮和半接的离合带着，不算。 */
+    private static final double DIES_BELOW = 0.25;
+    private static final int CATCH_SECONDS = 10;
+
+    private final EngineGoverning.Trip trip = new EngineGoverning.Trip();
+    private int firing;
     private boolean governor;
     private double throttle = 1;
-    private double output;
     private boolean powered;
     private boolean proved;
     private long pulled;
@@ -73,9 +79,14 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         return motor;
     }
 
-    /** 上次结算时轴上给得出的功率，W。 */
+    /** 上一秒在轴上做的功，W。 */
     public double output() {
-        return output;
+        return motor.running() ? lastResult().watts() : 0;
+    }
+
+    @Override
+    public double inertia() {
+        return Shafting.rotor(motor.model.watts, ratedSpeed(), 0.5);
     }
 
     public boolean governed() {
@@ -90,11 +101,6 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
     }
 
     @Override
-    public double pace() {
-        return !motor.running() ? 0 : governor ? 1 : speed.speed();
-    }
-
-    @Override
     public boolean connects(Direction side, MechanicalBlockEntity other) {
         return super.connects(side, other) && !other.isReciprocating();
     }
@@ -102,7 +108,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
     private boolean hasFlywheel() {
         var component = networkComponent();
         if (component == null || level == null) return false;
-        return component.cached("trtr:flywheel", () -> {
+        return component.kept("trtr:flywheel", () -> {
             for (BlockPos pos : component.nodes()) {
                 if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof FlywheelBlockEntity) return true;
             }
@@ -131,11 +137,12 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
             motor.stop("no_flywheel");
             return false;
         }
-        speed.reset();
+        trip.reset();
         return true;
     }
 
     private void started() {
+        firing = 0;
         level.playSound(null, worldPosition, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS, 0.6F, 0.6F);
         com.trtr.block.RunningState.show(this, true);
         setChanged();
@@ -144,7 +151,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
     // ---- 每秒
 
     @Override
-    public double supplyWatts() {
+    public TorqueCurve drive() {
         boolean signal = level.hasNeighborSignal(worldPosition);
         if (signal != powered) {
             powered = signal;
@@ -152,33 +159,32 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
             else if (motor.running() && motor.canStartItself()) motor.stop("switched_off");
         }
         if (motor.running() && motor.model.needsFlywheel && !hasFlywheel()) motor.stop("no_flywheel");
-        output = motor.model.watts * motor.strength() * EngineGoverning.powerFraction(governor, throttle);
-        return output;
+        if (!motor.running()) return null;
+        double rated = ratedSpeed(), torque = motor.model.watts * motor.strength() / rated, open = throttle;
+        boolean governed = governor;
+        return speed -> torque * EngineGoverning.torque(governed, open, speed / rated, STALL_TORQUE);
     }
 
     @Override
     protected void work(double ratio) {
         if (!(level instanceof ServerLevel server)) return;
-        PowerSettlement.Result result = lastResult();
-        double asked = result.supply() <= 0 ? 0 : (result.grossDemand() + Math.max(0, result.bufferWatts())) / result.supply();
-        double given = result.supply() <= 0 ? 0 : Math.min(1, (result.grossDemand() * result.ratio() + Math.max(0, result.bufferWatts())) / result.supply());
-        double share = EngineGoverning.powerFraction(governor, throttle);
         boolean turning = motor.running();
-        double load = EngineGoverning.steamFraction(governor, throttle, given * share) * motor.strength();
+        double strength = motor.strength();
+        double torque = strength <= 0 ? 0 : lastResult().torque() * ratedSpeed() / (motor.model.watts * strength);
+        double load = EngineGoverning.steamFraction(governor, throttle, ratio(), torque) * strength;
         Mixture exhaust = motor.step(load, Atmosphere.ambientK(level, worldPosition));
-        if (!turning) {
-            speed.stop();
-            return;
-        }
+        if (!turning) return;
         Atmosphere.releaseUp(server, worldPosition, exhaust);
         if (!motor.running()) {
             level.playSound(null, worldPosition, motor.stopped().equals("seized") ? SoundEvents.ANVIL_LAND : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.6F);
-        } else if (speed.step(governor, throttle, asked * share)) {
+        } else if (trip.step(ratio())) {
             motor.stop("tripped");
+        } else if (++firing > CATCH_SECONDS && ratio() < DIES_BELOW) {
+            motor.stop("stalled");
         } else {
             run(server);
         }
-        if (motor.running() && ratio > 0 && result.ratedDemand() > 0 && output > 0) prove(server);
+        if (motor.running() && lastResult().line().loadWatts() > 0) prove(server);
         setChanged();
     }
 
@@ -262,8 +268,8 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         if (networkRefused()) return super.status();
         MutableComponent line = Servicing.status(motor);
         if (motor.running()) {
-            line.append(" · ").append(governor ? Component.translatable("message.trtr.engine.governed", watts(output))
-                    : Component.translatable("message.trtr.engine.hand_throttle", watts(output), percent(throttle), percent(speed.speed())));
+            line.append(" · ").append(governor ? Component.translatable("message.trtr.engine.governed", watts(output()), rpm(speed()))
+                    : Component.translatable("message.trtr.engine.hand_throttle", watts(output()), percent(throttle), rpm(speed())));
         }
         return line;
     }
@@ -285,8 +291,8 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         tag.put("motor", MotorTag.write(motor));
         tag.putBoolean("governor", governor);
         tag.putDouble("throttle", throttle);
-        tag.putDouble("speed", speed.speed());
-        tag.putInt("racing", speed.racingSeconds());
+        tag.putInt("racing", trip.racingSeconds());
+        tag.putInt("firing", firing);
         tag.putBoolean("powered", powered);
     }
 
@@ -296,7 +302,8 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         MotorTag.read(motor, tag.getCompound("motor"));
         governor = tag.getBoolean("governor");
         throttle = tag.contains("throttle") ? Math.max(0.25, Math.min(1, tag.getDouble("throttle"))) : 1;
-        speed.restore(tag.getDouble("speed"), tag.getInt("racing"), false);
+        trip.restore(tag.getInt("racing"), false);
+        firing = tag.getInt("firing");
         powered = tag.getBoolean("powered");
     }
 }

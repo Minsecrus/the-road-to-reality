@@ -4,142 +4,278 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.DoubleUnaryOperator;
 import java.util.function.Predicate;
 
+import com.trtr.process.Shafting;
+
 /**
- * 机械网络的每秒结算（docs/018 机械动力 模型）。只算功率，不算转速和扭矩。
+ * 机械网络的每秒结算（docs/018 机械动力）。
  *
  * <pre>
- * 供给 = Σ 动力源功率（+ 飞轮放出的）
- * 需求 = Σ 负载额定功率 ÷ 该负载到最近动力源的传动效率
- * 供给 ≥ 需求：全部负载额定速度，富余的存进飞轮
- * 否则：全部负载速度 = 供给 ÷ 需求；低于 30% 停转
+ * 咬死在一起的部件是一根轴，只有一份转速；齿轮箱两面、皮带两头按齿数和轮径差着倍数。
+ *
+ *   惯量 × 转速的变化 = Σ 动力源的扭矩 − Σ 机器的阻力矩 ÷ 齿轮效率 − Σ 轴承摩擦 ± 皮带的拉力
+ *
+ * 力都按这一秒末的转速取。停着的轴先要顶过起步的阻力，顶不过就不动；顶得过的，越转越快，直到两边相等。
+ * 皮带拉力有上限，过了就打滑：后面的机器拖慢、停住，前面的照转。
  * </pre>
  *
- * 传动效率 = 路径上每个部件和每条连接的 (1 − 损耗) 连乘，取效率最高的那条路径。
+ * 每秒的账：动力源做的功 = 机器吃的功 + 变成热的（摩擦、齿轮、皮带、起步时的碰撞）+ 轴上动能的增减。
  */
 public final class PowerSettlement {
-    /** 低于这个比例整个网络停转。 */
-    public static final double STOP_RATIO = 0.3;
-    public static final double WOODEN_SHAFT_LOSS = 0.01;
-    public static final double IRON_SHAFT_LOSS = 0.003;
-    public static final double GEARBOX_LOSS = 0.03;
-    public static final double BELT_LOSS = 0.05;
-    /** 一条皮带最多跨的格数。 */
-    public static final int BELT_SPAN = 8;
-    /** 飞轮储能，焦耳。 */
-    public static final double FLYWHEEL_JOULES = 20_000;
+    /**
+     * 轴慢到这个转速以下就算停住了，rad/s（对轴上最快的那段算）：半分钟转不到一圈，滑动轴承里的油膜早已断了。
+     */
+    public static final double STANDSTILL = 0.05;
+    /** 皮带刚起步时允许的丢速，m/s；转起来以后是带速的 {@link Shafting#CREEP}。 */
+    private static final double LEAST_CREEP = 0.005;
+
+    /** node 朝 other 的那一面，比 node 自己的轴转得快几倍。 */
+    @FunctionalInterface
+    public interface Faces<K, N> {
+        double ratio(K key, N node, K other);
+    }
 
     /**
-     * @param supply       动力源功率之和，W
-     * @param ratedDemand  负载额定功率之和，W
-     * @param grossDemand  计入传动损耗后要从源头取的功率，W
-     * @param bufferWatts  飞轮本秒放出（正）或吸收（负）的功率，W
-     * @param ratio        可用比例：0，或 0.3～1
+     * 一根轴这一秒的账。扭矩按基准转速算，用 {@link Result} 折到各自的轴上。
+     *
+     * @param sourceWatts  动力源做的功
+     * @param loadWatts    机器吃的功
+     * @param lossWatts    变成热的
+     * @param beltWatts    皮带送进来的（负的是送出去的）
+     * @param storedJoules 秒末轴上存着的动能
+     * @param push         停着时顶得出的扭矩，连皮带能给的
+     * @param hold         停着时要多大扭矩才动得起来
+     * @param parts        这根轴上有几个部件
+     * @param jammed       齿轮别死了：一圈轴两条路算出来的转速对不上
      */
-    public record Result(double supply, double ratedDemand, double grossDemand, double bufferWatts, double ratio) {
-        public static final Result IDLE = new Result(0, 0, 0, 0, 0);
+    public record Line(double sourceWatts, double loadWatts, double lossWatts, double beltWatts, double storedJoules,
+            double push, double hold, int parts, boolean jammed) {
+        public static final Line REST = new Line(0, 0, 0, 0, 0, 0, 0, 1, false);
 
-        /** 本秒耗在传动上的功率，W。 */
-        public double lossWatts() {
-            return (grossDemand - ratedDemand) * ratio;
-        }
-
-        public boolean overloaded() {
-            return ratio < 1 && ratedDemand > 0;
+        /** 经过这根轴的功率，W：自己的动力源做的，加上皮带送进来的。 */
+        public double throughWatts() {
+            return sourceWatts + Math.max(0, beltWatts);
         }
     }
 
-    /** 供需比：够用为 1，不够按比例，低于 30% 为 0。没有负载时源空转，比例取 1。 */
-    public static double ratio(double supply, double demand) {
-        if (supply <= 0) return 0;
-        if (demand <= 0 || supply >= demand) return 1;
-        double ratio = supply / demand;
-        return ratio < STOP_RATIO ? 0 : ratio;
-    }
+    /**
+     * 一个节点这一秒的结果。
+     *
+     * @param line   它在的那根轴
+     * @param gear   它的转速是这根轴基准转速的几倍
+     * @param speed  它自己的转速，rad/s
+     * @param ratio  转速比额定转速
+     * @param torque 它给出或吃掉的扭矩，N·m；停着时是它正在顶的、或要顶过它的那么大。只传动的和没活干的为 0
+     */
+    public record Result(Line line, double gear, double speed, double ratio, double torque) {
+        public static final Result IDLE = new Result(Line.REST, 1, 0, 0, 0);
 
-    /** 一串传动件的总效率。 */
-    public static double efficiency(double... losses) {
-        double efficiency = 1;
-        for (double loss : losses) efficiency *= 1 - loss;
-        return efficiency;
-    }
+        /** 不经网络，直接让一台机器按 ratio 倍的额定转速转一秒（测试用）。 */
+        public static Result turning(double ratio) {
+            return turning(ratio, 0);
+        }
 
-    private record Load<K>(K key, double watts) {}
+        /** 同上，轴上还给它（或它给轴上）watts 瓦。 */
+        public static Result turning(double ratio, double watts) {
+            double speed = ratio * Shafting.LINE;
+            return new Result(new Line(watts, watts, 0, 0, 0, 1, 0, 2, false), 1, speed, ratio, watts / speed);
+        }
+
+        /** 它给出或吃掉的功率，W。 */
+        public double watts() {
+            return torque * speed;
+        }
+
+        /** 停着时顶得出的扭矩，折到这根轴上。 */
+        public double push() {
+            return line.push / gear;
+        }
+
+        /** 停着时要多大扭矩才动得起来，折到这根轴上。 */
+        public double hold() {
+            return line.hold / gear;
+        }
+
+        /** 有力在顶，就是转不动。 */
+        public boolean stalled() {
+            return speed <= 0 && line.push > 0;
+        }
+    }
 
     /** 结算一个网络并把结果写回它的每个节点。 */
-    public static <K, N extends PowerNode, E extends PowerLink> Result settle(NetworkGraph<K, N, E> graph,
-            NetworkGraph.Component<K> component) {
-        return settle(graph, component, key -> true);
+    public static <K, N extends PowerNode, E extends PowerLink> void settle(NetworkGraph<K, N, E> graph,
+            NetworkGraph.Component<K> component, Faces<K, N> faces) {
+        settle(graph, component, faces, key -> true);
     }
 
-    /** @param awake 这个节点能不能干活；不能的只传动，不出力、不耗功，也不知道结果 */
-    public static <K, N extends PowerNode, E extends PowerLink> Result settle(NetworkGraph<K, N, E> graph,
-            NetworkGraph.Component<K> component, Predicate<K> awake) {
-        double supply = 0;
-        double rated = 0;
+    /** @param awake 这个节点能不能干活；不能的只当一段轴跟着转，不出力、不吃功，也不知道结果 */
+    public static <K, N extends PowerNode, E extends PowerLink> void settle(NetworkGraph<K, N, E> graph,
+            NetworkGraph.Component<K> component, Faces<K, N> faces, Predicate<K> awake) {
+        ShaftLayout<K, N> layout = component.kept("trtr:shafts", () -> new ShaftLayout<>(graph, component, faces));
+        int count = layout.nodes.size();
+        boolean[] works = new boolean[count];
+        boolean any = false;
+        for (int i = 0; i < count; i++) any |= works[i] = awake.test(layout.keys.get(i));
+        if (!any) return;
+
+        // What every part does this second. Asking a part may look at the world, so each is asked once.
+        TorqueCurve[] drives = new TorqueCurve[count];
+        TorqueCurve[] loads = new TorqueCurve[count];
         Set<K> sources = new HashSet<>();
-        List<Load<K>> loads = new ArrayList<>();
-        List<EnergyBuffer> buffers = new ArrayList<>();
-        // Endpoints may change the world (and so the graph) while they work: iterate over a copy.
-        List<K> keys = component.nodes().stream().filter(awake).toList();
-        if (keys.isEmpty()) return Result.IDLE;
-        for (K key : keys) {
-            N node = graph.node(key);
-            double provides = node.supplyWatts();
-            if (provides > 0) {
-                supply += provides;
-                sources.add(key);
+        int shafts = layout.shafts;
+        double[] inertia = new double[shafts], momentum = new double[shafts], drag = new double[shafts], parts = new double[shafts];
+        for (int i = 0; i < count; i++) {
+            N node = layout.nodes.get(i);
+            int shaft = layout.shaft[i];
+            double gear = layout.gear[i];
+            inertia[shaft] += node.inertia() * gear * gear;
+            momentum[shaft] += node.inertia() * gear * node.speed();
+            drag[shaft] += node.drag() * gear;
+            parts[shaft]++;
+            if (!works[i]) continue;
+            drives[i] = node.drive();
+            loads[i] = node.resistance();
+            if (drives[i] != null) sources.add(layout.keys.get(i));
+        }
+        double[] efficiency = layout.efficiency(graph, sources);
+
+        // Parts that were turning apart and now mesh share their momentum, as in any collision; the rest is heat.
+        double[] start = new double[shafts], firm = new double[shafts];
+        double[] push = new double[shafts], hold = new double[shafts], before = new double[shafts];
+        for (int shaft = 0; shaft < shafts; shaft++) {
+            start[shaft] = layout.jammed[shaft] ? 0 : momentum[shaft] / inertia[shaft];
+            firm[shaft] = STANDSTILL / layout.fastest[shaft];
+            hold[shaft] = drag[shaft];
+        }
+        List<List<Integer>> members = new ArrayList<>();
+        for (int shaft = 0; shaft < shafts; shaft++) members.add(new ArrayList<>());
+        for (int i = 0; i < count; i++) {
+            N node = layout.nodes.get(i);
+            before[layout.shaft[i]] += 0.5 * node.inertia() * node.speed() * node.speed();
+            if (drives[i] == null && loads[i] == null) continue;
+            members.get(layout.shaft[i]).add(i);
+            if (drives[i] != null) push[layout.shaft[i]] += drives[i].at(0) * layout.gear[i];
+            if (loads[i] != null) hold[layout.shaft[i]] += loads[i].at(0) * layout.gear[i] * node.breakaway() / efficiency[i];
+        }
+
+        DoubleUnaryOperator[] resist = new DoubleUnaryOperator[shafts];
+        for (int shaft = 0; shaft < shafts; shaft++) {
+            if (layout.jammed[shaft]) {
+                inertia[shaft] = 1e12; // nothing moves it: whatever belt is on it slips
+                resist[shaft] = speed -> 0;
+                continue;
             }
-            double wants = node.demandWatts();
-            if (wants > 0) {
-                rated += wants;
-                loads.add(new Load<>(key, wants));
-            }
-            EnergyBuffer buffer = node.buffer();
-            if (buffer != null) {
-                buffers.add(buffer);
-                if (buffer.storedJoules() > 0) sources.add(key);
-            }
+            int[] busy = members.get(shaft).stream().mapToInt(Integer::intValue).toArray();
+            double rubbing = drag[shaft], still = firm[shaft];
+            boolean resting = start[shaft] < still;
+            resist[shaft] = tried -> {
+                // Friction holds a resting shaft with whatever it takes, up to its limit: a steep ramp up to `still` stands for that.
+                double firmness = Math.max(-1, Math.min(1, tried / still)), speed = Math.max(0, tried);
+                double sum = rubbing * firmness;
+                for (int i : busy) {
+                    double gear = layout.gear[i];
+                    if (drives[i] != null) sum -= drives[i].at(gear * speed) * gear;
+                    if (loads[i] != null) {
+                        sum += loads[i].at(gear * speed) * gear / efficiency[i] * firmness * (resting ? layout.nodes.get(i).breakaway() : 1);
+                    }
+                }
+                return sum;
+            };
         }
-        double gross = 0;
-        if (!loads.isEmpty() && !sources.isEmpty()) {
-            // Path efficiencies only change with the topology or the set of running sources.
-            NetworkPaths<K> paths = component.cached(sources, () -> NetworkPaths.from(graph, sources,
-                    node -> -Math.log1p(-node.loss()), link -> -Math.log1p(-link.loss())));
-            for (Load<K> load : loads) {
-                gross += load.watts() / Math.exp(-paths.cost(load.key()));
-            }
-        } else {
-            gross = rated;
+        List<ShaftSolver.Belt> belts = new ArrayList<>();
+        for (ShaftLayout.Belt belt : layout.belts) belts.add(hang(layout, belt, start, efficiency));
+        double[] speed = ShaftSolver.solve(inertia, start, resist, belts);
+        boolean[] holds = new boolean[belts.size()];
+        for (int i = 0; i < holds.length; i++) holds[i] = Math.abs(belts.get(i).slip(speed)) <= belts.get(i).creep();
+        for (int shaft = 0; shaft < shafts; shaft++) {
+            if (layout.jammed[shaft] || speed[shaft] < firm[shaft]) speed[shaft] = 0;
         }
-        double stored = 0;
-        double room = 0;
-        for (EnergyBuffer buffer : buffers) {
-            stored += buffer.storedJoules();
-            room += buffer.capacityJoules() - buffer.storedJoules();
-        }
-        // One step is one second, so joules and watts trade one for one.
-        double buffered = 0;
-        if (supply >= gross) {
-            buffered = -Math.min(room, supply - gross);
-        } else if (ratio(supply + stored, gross) > 0) {
-            buffered = Math.min(stored, gross - supply);
-        }
-        double ratio = loads.isEmpty() ? ratio(supply, 0) : ratio(supply + Math.max(0, buffered), gross);
-        if (buffered != 0) {
-            double total = buffered > 0 ? stored : room;
-            for (EnergyBuffer buffer : buffers) {
-                double share = buffered > 0 ? buffer.storedJoules() : buffer.capacityJoules() - buffer.storedJoules();
-                buffer.setStoredJoules(buffer.storedJoules() - buffered * share / total);
+        // A belt that holds stops both its ends.
+        for (boolean more = true; more; ) {
+            more = false;
+            for (int i = 0; i < holds.length; i++) {
+                int a = belts.get(i).a(), b = belts.get(i).b();
+                if (holds[i] && speed[a] * speed[b] == 0 && speed[a] + speed[b] > 0) {
+                    speed[a] = speed[b] = 0;
+                    more = true;
+                }
             }
         }
-        Result result = new Result(supply, rated, gross, buffered, ratio);
-        for (K key : keys) {
-            N node = graph.node(key);
-            if (node != null) node.settled(result);
+
+        // The books of each shaft, and of each belt.
+        double[] given = new double[shafts], taken = new double[shafts], heat = new double[shafts], carried = new double[shafts];
+        double[] after = new double[shafts];
+        double[] torque = new double[count];
+        for (int shaft = 0; shaft < shafts; shaft++) heat[shaft] = drag[shaft] * speed[shaft];
+        for (int i = 0; i < count; i++) {
+            int shaft = layout.shaft[i];
+            N node = layout.nodes.get(i);
+            double own = speed[shaft] * layout.gear[i];
+            after[shaft] += 0.5 * node.inertia() * own * own;
+            if (drives[i] != null) {
+                torque[i] = drives[i].at(own);
+                given[shaft] += torque[i] * own;
+            }
+            if (loads[i] != null) {
+                double pull = loads[i].at(own) * (start[shaft] < firm[shaft] ? node.breakaway() : 1);
+                double useful = speed[shaft] > 0 ? pull * own : 0;
+                if (drives[i] == null) torque[i] = pull;
+                taken[shaft] += useful;
+                heat[shaft] += useful * (1 / efficiency[i] - 1);
+            }
         }
-        return result;
+        double[] slip = new double[belts.size()], rubbed = new double[belts.size()];
+        for (int i = 0; i < belts.size(); i++) {
+            ShaftSolver.Belt belt = belts.get(i);
+            slip[i] = belt.slip(speed);
+            double force = belt.force(slip[i]);
+            double from = force * belt.radiusA() * speed[belt.a()], to = force * belt.radiusB() * speed[belt.b()];
+            rubbed[i] = from - to;
+            carried[belt.a()] -= from;
+            carried[belt.b()] += to;
+            if (force > 0) heat[belt.a()] += from * (belt.leavingA() - 1);
+            else heat[belt.b()] -= to * (belt.leavingB() - 1);
+            push[belt.b()] += speed[belt.a()] > 0 ? belt.pull() * belt.radiusB() : 0;
+            push[belt.a()] += speed[belt.b()] > 0 ? belt.pull() * belt.radiusA() : 0;
+        }
+        Line[] lines = new Line[shafts];
+        for (int shaft = 0; shaft < shafts; shaft++) {
+            // What meshing and stopping took out of the turning masses is heat too.
+            heat[shaft] += Math.max(0, given[shaft] + carried[shaft] - taken[shaft] - heat[shaft] - (after[shaft] - before[shaft]));
+            lines[shaft] = new Line(given[shaft], taken[shaft], heat[shaft], carried[shaft], after[shaft], push[shaft], hold[shaft],
+                    (int) parts[shaft], layout.jammed[shaft]);
+        }
+
+        // All speeds first: an endpoint may change the world, and so the graph, while it works.
+        double[] angle = new double[shafts];
+        for (int i = count - 1; i >= 0; i--) angle[layout.shaft[i]] = layout.nodes.get(i).angle() / layout.gear[i] + speed[layout.shaft[i]];
+        for (int i = 0; i < count; i++) {
+            layout.nodes.get(i).spin(speed[layout.shaft[i]] * layout.gear[i], angle[layout.shaft[i]] * layout.gear[i]);
+        }
+        for (int i = 0; i < belts.size(); i++) {
+            ShaftLayout.Belt ends = layout.belts.get(i);
+            boolean slipping = Math.abs(slip[i]) > belts.get(i).creep();
+            if (works[ends.from()]) layout.nodes.get(ends.from()).beltRan(slip[i], rubbed[i], slipping);
+            if (works[ends.to()]) layout.nodes.get(ends.to()).beltRan(-slip[i], rubbed[i], slipping);
+        }
+        for (int i = 0; i < count; i++) {
+            N node = layout.nodes.get(i);
+            if (!works[i] || graph.node(layout.keys.get(i)) != node) continue;
+            double own = speed[layout.shaft[i]] * layout.gear[i];
+            node.settled(new Result(lines[layout.shaft[i]], layout.gear[i], own, own / node.ratedSpeed(), torque[i]));
+        }
+    }
+
+    private static <K, N extends PowerNode> ShaftSolver.Belt hang(ShaftLayout<K, N> layout, ShaftLayout.Belt belt, double[] start,
+            double[] efficiency) {
+        int a = belt.from(), b = belt.to();
+        N from = layout.nodes.get(a), to = layout.nodes.get(b);
+        double radiusA = from.beltRadius() * layout.gear[a], radiusB = to.beltRadius() * layout.gear[b];
+        double running = Math.max(radiusA * start[layout.shaft[a]], radiusB * start[layout.shaft[b]]);
+        return new ShaftSolver.Belt(layout.shaft[a], layout.shaft[b], radiusA, radiusB, Math.min(from.beltPull(), to.beltPull()),
+                Math.max(LEAST_CREEP, Shafting.CREEP * running), 1 / efficiency[a], 1 / efficiency[b]);
     }
 
     private PowerSettlement() {}

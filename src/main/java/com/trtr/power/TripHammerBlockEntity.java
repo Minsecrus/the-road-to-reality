@@ -59,6 +59,12 @@ public class TripHammerBlockEntity extends MechanicalBlockEntity {
         return anvil != null ? anvil.wantsBlows() : !oreBeneath().isEmpty();
     }
 
+    /** 凸轮轴一圈拨两下锤尾，一秒一锤正好是每分钟三十转。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         return level != null && hasWork() ? MechanicalPower.TRIP_HAMMER_WATTS : 0;

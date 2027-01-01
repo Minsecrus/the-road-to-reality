@@ -17,7 +17,7 @@ import java.util.Set;
  * 否则：全部用电器按同一比例 r 降电流，r 满足 r·P需 + r²·线损 = P供
  * </pre>
  *
- * 电网没有"低于 30% 停转"一说：电灯只是变暗。
+ * 电不够时谁也不停：电灯变暗，电流按同一比例减小。
  */
 public final class ElectricSettlement {
     public static final double BUS_VOLTS = 110;

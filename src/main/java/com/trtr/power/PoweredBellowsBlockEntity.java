@@ -50,6 +50,12 @@ public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
         return strokes;
     }
 
+    /** 凸轮轴带着摇梁慢慢压。 */
+    @Override
+    public double ratedSpeed() {
+        return com.trtr.process.Shafting.MILL;
+    }
+
     @Override
     public double demandWatts() {
         return blows() ? MechanicalPower.BELLOWS_WATTS : 0;

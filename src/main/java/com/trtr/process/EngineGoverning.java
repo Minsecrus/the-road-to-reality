@@ -8,11 +8,10 @@ import com.trtr.process.SteamRules.Engine;
  *
  * <pre>
  * 没有调速器   汽门开度是手定的（100%、75%、50%、25%）：
- *              轴上能出的功率 = 额定 × 开度；耗汽 = 满负荷耗汽 × 开度，不管带多少负载
- *              转速趋向 2 − 负荷 ÷ 开度（负荷 = 开度时为额定转速；空载时两倍）
- *              负荷比开度大：功率不够，机器按比例慢下来；负荷不到开度的 3/4：超速（>125%）
+ *              停着时顶得出额定扭矩的两倍，越快汽越跟不上，两倍转速时没劲；开度小就按开度打折
+ *              耗汽 = 满负荷耗汽 × 开度，不管带多少负载；负荷不到开度的 3/4，轴就转过 125%
  *              连续超速 60 秒，脱扣停车，要人去复位
- * 离心调速器   汽门跟着负荷走：耗汽 = 满负荷耗汽 × 负荷；转速在 100%（满载）～104%（空载）之间
+ * 离心调速器   汽门跟着轴速走：转到额定转速开始关，快 0.5% 就全关。转速于是稳在额定上，耗汽 = 出的功
  * 大气式       靠喷水旋塞自己走冲程，没有汽门可调，不用调速器
  *
  * 给水泵       装在锅炉上，挨着水（水方块，或装着水的流体容器）。浮子：水位低于 50% 开泵，到 90% 停；
@@ -23,10 +22,10 @@ import com.trtr.process.SteamRules.Engine;
 public final class EngineGoverning {
     public static final double RACING_SPEED = 1.25;
     public static final int RACE_SECONDS = 60;
-    /** 调速器的静差：空载比满载快这么多。 */
-    public static final double DROOP = 0.04;
-    /** 转速每秒向平衡点靠近的比例（飞轮和机器的惯量）。 */
-    public static final double SPEED_RATE = 0.2;
+    /** 调速器的静差：空载比满载快这么多。瓦特的重球摆要差百分之几，十九世纪末加了弹簧的做得到百分之半，发电才用得上。 */
+    public static final double DROOP = 0.005;
+    /** 蒸汽机停着时汽缸里是满压的汽，顶得出额定扭矩的两倍。 */
+    public static final double STEAM_STALL = 2;
     public static final double[] THROTTLES = {1.0, 0.75, 0.5, 0.25};
 
     public static final double FEED_ON_FRACTION = 0.5;
@@ -49,61 +48,46 @@ public final class EngineGoverning {
         return THROTTLES[0];
     }
 
-    /** 轴上能出的功率占额定的比例。 */
-    public static double powerFraction(boolean governed, double throttle) {
-        return governed ? 1 : clamp(throttle);
+    /**
+     * 机器此刻使得出的扭矩，占额定扭矩的比例。
+     *
+     * @param speed 转速比额定转速
+     * @param stall 慢转时最多使得出额定的几倍
+     */
+    public static double torque(boolean governed, double throttle, double speed, double stall) {
+        double full = Math.max(0, Math.min(stall, 2 - speed));
+        return governed ? Math.max(0, Math.min(full, (1 + DROOP - speed) / DROOP)) : clamp(throttle) * full;
     }
 
-    /** 这一秒的耗汽占满负荷耗汽的比例。load 是负荷占额定功率的比例。 */
-    public static double steamFraction(boolean governed, double throttle, double load) {
-        return governed ? clamp(load) : clamp(throttle);
-    }
-
-    /** 平衡转速（额定 = 1）。 */
-    public static double settledSpeed(boolean governed, double throttle, double load) {
-        if (governed) {
-            return 1 + DROOP * (1 - clamp(load));
-        }
-        double open = clamp(throttle);
-        return open <= 0 ? 0 : Math.max(0, Math.min(2, 2 - Math.max(0, load) / open));
+    /**
+     * 这一秒进了多少汽（多少油气），占满负荷的比例。调速器只放够用的；手定的汽门慢转时按冲程进，转起来以后就是门缝里过得去的那么多。
+     *
+     * @param torque 使出的扭矩占额定的比例
+     */
+    public static double steamFraction(boolean governed, double throttle, double speed, double torque) {
+        return governed ? clamp(torque * speed) : clamp(throttle) * (speed < 1 ? (2 - speed) * speed : 1);
     }
 
     private static double clamp(double value) {
         return Math.max(0, Math.min(1, value));
     }
 
-    /** 一台机器的转速。 */
-    public static final class Speed {
-        private double speed;
+    /** 超速保险：轴连着飞车 {@link #RACE_SECONDS} 秒就脱扣，要人去复位。 */
+    public static final class Trip {
         private int racingSeconds;
         private boolean tripped;
 
-        public double speed() { return speed; }
         public int racingSeconds() { return racingSeconds; }
         public boolean tripped() { return tripped; }
-        public boolean racing() { return speed > RACING_SPEED; }
 
-        /** 转一秒。返回这一秒是否脱扣。 */
-        public boolean step(boolean governed, double throttle, double load) {
-            if (tripped) {
-                speed = 0;
-                return false;
-            }
-            speed += (settledSpeed(governed, throttle, load) - speed) * SPEED_RATE;
-            racingSeconds = racing() ? racingSeconds + 1 : 0;
-            if (racingSeconds >= RACE_SECONDS) {
-                tripped = true;
-                speed = 0;
-                racingSeconds = 0;
-                return true;
-            }
-            return false;
-        }
-
-        /** 没汽、没锅炉：停下来。 */
-        public void stop() {
-            speed = 0;
+        /** 过一秒，轴速是额定的 speed 倍。返回这一秒是否脱扣。 */
+        public boolean step(double speed) {
+            if (tripped) return false;
+            racingSeconds = speed > RACING_SPEED ? racingSeconds + 1 : 0;
+            if (racingSeconds < RACE_SECONDS) return false;
+            tripped = true;
             racingSeconds = 0;
+            return true;
         }
 
         public void reset() {
@@ -111,8 +95,7 @@ public final class EngineGoverning {
             racingSeconds = 0;
         }
 
-        public void restore(double speed, int racingSeconds, boolean tripped) {
-            this.speed = speed;
+        public void restore(int racingSeconds, boolean tripped) {
             this.racingSeconds = racingSeconds;
             this.tripped = tripped;
         }

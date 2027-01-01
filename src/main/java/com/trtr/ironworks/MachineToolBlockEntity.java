@@ -101,9 +101,10 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         return !tool().humanPowered() && super.connects(side, other) && !other.isReciprocating();
     }
 
+    /** 刀快几倍，一秒切下的铁屑就多几倍，吃的功率也多几倍。 */
     @Override
     public double demandWatts() {
-        return canWork() ? tool().watts() : 0;
+        return canWork() ? tool().watts() * cuttingSpeed() : 0;
     }
 
     @Override
