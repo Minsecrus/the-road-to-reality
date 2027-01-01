@@ -71,7 +71,7 @@ final class Channel {
     /** 换成设备报的下一样；背后什么也没有时在全部量里转。 */
     void next(Level level, BlockPos pos, Direction side) {
         List<Quantity> offered = Measures.quantities(level, pos, side);
-        if (offered.isEmpty()) offered = List.of(Quantity.values());
+        if (offered.isEmpty()) offered = Quantity.onSite();
         set(offered.get((offered.indexOf(quantity) + 1) % offered.size()));
     }
 

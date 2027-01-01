@@ -45,6 +45,7 @@ public final class Store {
     @Nullable
     private final BlockPos flag;
     private final List<IItemHandler> chests = new ArrayList<>();
+    private final List<BlockEntity> holders = new ArrayList<>();
 
     /** flag 在聚落里，或者是 null：公共仓库。seen 里的容器已经算在别处了。 */
     Store(ServerLevel level, Settlement settlement, @Nullable BlockPos flag, Set<BlockPos> seen) {
@@ -75,7 +76,9 @@ public final class Store {
             IItemHandler handler = entity instanceof Container container ? new InvWrapper(container)
                     : level.getBlockState(pos).is(STORAGE) ? level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null)
                     : null;
-            if (handler != null) chests.add(handler);
+            if (handler == null) continue;
+            chests.add(handler);
+            holders.add(entity);
         }
     }
 
@@ -137,6 +140,17 @@ public final class Store {
             }
         }
         return taken;
+    }
+
+    /** 取一件符合条件的，照 order 排在最前面的那一叠里取。 */
+    List<ItemStack> takeFirst(Predicate<ItemStack> filter, Comparator<ItemStack> order) {
+        ItemStack first = stacks().filter(filter).min(order).map(ItemStack::copy).orElse(ItemStack.EMPTY);
+        return first.isEmpty() ? List.of() : take(stack -> ItemStack.isSameItemSameComponents(stack, first), 1);
+    }
+
+    /** 仓库停过一阵再打开：先把这些天食物的变化算上。 */
+    void settleFood() {
+        for (BlockEntity holder : holders) com.trtr.life.Larder.visit(level, holder);
     }
 
     /** 放进去，返回放不下的部分。 */

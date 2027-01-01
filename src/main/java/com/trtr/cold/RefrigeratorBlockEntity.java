@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 冷藏柜：九格，界面借原版发射器的。柜里的温度每秒向盘管的温度趋近，停机就向外面的气温回去；
- * 保质期倍数由柜温算（{@link Refrigeration#spoilageFactor}），和冷库、冰窖同一条标尺。
+ * 里面的食物照柜温变（{@link com.trtr.life.Larder}），和冷库、冰窖、普通箱子同一条规则。
  */
 public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements com.trtr.measure.Heated {
     public static final int SLOTS = 9;
@@ -35,6 +35,9 @@ public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements
     /** 柜温；新做的柜子是 NaN，第一步从外面的气温起步。 */
     private double insideK = Double.NaN;
     private double lastJoules;
+    private static final int IDLE_TICKS = 40;
+    private long stepped = Long.MIN_VALUE;
+    private long fedAt = -IDLE_TICKS;
     private double coilK = Heat.AMBIENT_K;
 
     public RefrigeratorBlockEntity(BlockPos pos, BlockState state) {
@@ -49,6 +52,7 @@ public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements
     public void addCold(double coldK, double joules) {
         coilK = coldK;
         lastJoules += joules;
+        if (level != null) fedAt = level.getGameTime();
         setChanged();
     }
 
@@ -59,9 +63,14 @@ public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements
         double joules = lastJoules;
         lastJoules = 0;
         insideK = insideK();
+        // 区块停过一阵：走的时候还通着冷就还是那么冷，早断了就按漏进来的热回暖这么久。
+        long now = server.getGameTime();
+        if (stepped != Long.MIN_VALUE && now - stepped > IDLE_TICKS && stepped > fedAt + IDLE_TICKS) {
+            insideK = Refrigeration.warmedK(insideK, Atmosphere.ambientK(level, worldPosition), FACES, 0, HEAT_CAPACITY, (now - stepped) / 20.0);
+        }
+        stepped = now;
         double leak = Refrigeration.leakWatts(FACES, 0, insideK, Atmosphere.ambientK(level, worldPosition));
         insideK = Refrigeration.chilledStep(insideK, joules, leak, HEAT_CAPACITY, coilK);
-        ColdStorage.chill(server, this, this, Refrigeration.spoilageFactor(insideK), 1);
         RunningState.show(this, insideK <= ColdRooms.COLD_STORE_MAX_K);
         setChanged();
     }
@@ -87,6 +96,8 @@ public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements
         items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, items, registries);
         insideK = tag.contains("inside") ? tag.getDouble("inside") : Double.NaN;
+        stepped = tag.contains("stepped") ? tag.getLong("stepped") : Long.MIN_VALUE;
+        fedAt = tag.contains("fed_at") ? tag.getLong("fed_at") : -IDLE_TICKS;
     }
 
     @Override
@@ -94,6 +105,8 @@ public class RefrigeratorBlockEntity extends BaseContainerBlockEntity implements
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, items, registries);
         if (!Double.isNaN(insideK)) tag.putDouble("inside", insideK);
+        if (stepped != Long.MIN_VALUE) tag.putLong("stepped", stepped);
+        tag.putLong("fed_at", fedAt);
     }
 
     /** 测点：温度。 */

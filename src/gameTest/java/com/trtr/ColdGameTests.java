@@ -82,6 +82,16 @@ public class ColdGameTests {
         return helper.getBlockEntity(new BlockPos(1, 2, 1));
     }
 
+    /** The chunk of the coil is saved, stands still for an hour and comes back; the machine had been off for idle ticks before. */
+    private static void away(GameTestHelper helper, EvaporatorBlockEntity coil, int idle) {
+        var registries = helper.getLevel().registryAccess();
+        var tag = coil.saveWithoutMetadata(registries);
+        tag.putLong("stepped", tag.getLong("stepped") - 72_000);
+        tag.putLong("fed_at", tag.getLong("stepped") - idle);
+        coil.loadWithComponents(tag, registries);
+        coil.stepSecond();
+    }
+
     /** 一秒：压缩机报需求、按满功率干活，再让盘管走自己的一步。 */
     static void second(CompressionSetBlockEntity set, EvaporatorBlockEntity... coils) {
         set.demandWatts();
@@ -159,10 +169,19 @@ public class ColdGameTests {
         helper.assertTrue(coil.roomK() < 280, "The store is pulled down: " + coil.roomK() + " K");
         helper.assertTrue(ColdRooms.coldStore(helper.getLevel(), inside), "The room counts as a cold store");
         helper.assertTrue(Refrigeration.spoilageFactor(coil.roomK()) > 4, "Keeping is several times longer");
-        // Long enough in the cold and the beef's day is pushed on: it has aged less than the clock says.
-        for (int i = 0; i < 1400; i++) second(set, coil);
-        helper.assertTrue(Perishables.madeDay(basket.getItem(0)) > today - 2,
+        // Two days in the cold, whether anybody was there or not, age the beef by a fraction of them.
+        var shelf = helper.getLevel().getBlockEntity(helper.absolutePos(new BlockPos(8, 2, 3)));
+        com.trtr.life.Larder.visit(helper.getLevel(), shelf);
+        com.trtr.life.Larder.backdate(shelf, 2 * 24000);
+        com.trtr.life.Larder.visit(helper.getLevel(), shelf);
+        helper.assertTrue(Perishables.madeDay(basket.getItem(0)) == today - 1,
                 "The cold gave the beef a day back: " + Perishables.madeDay(basket.getItem(0)) + " of " + (today - 2));
+        // The world stops for an hour and the store is still as cold as the running machine left it; switched off first, it has warmed.
+        double left = coil.roomK();
+        away(helper, coil, 0);
+        helper.assertTrue(Math.abs(coil.roomK() - left) < 0.5, "Still cold on the way back: " + coil.roomK() + " of " + left);
+        away(helper, coil, 200);
+        helper.assertTrue(coil.roomK() > left + 2 && coil.roomK() < Heat.AMBIENT_K, "An idle store warms while nobody looks: " + coil.roomK() + " from " + left);
 
         // The same machine, laid against a vessel, is a brine jacket: a hot liquor is pulled below the ambient.
         helper.setBlock(new BlockPos(7, 2, 0), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.CRYSTALLISING_POND));

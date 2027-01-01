@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:hay_block",
+    "trtr:plant_fiber",
+    "minecraft:wheat",
+    "trtr:barley",
+    "trtr:millet",
+    "trtr:rice",
+    "trtr:threshed_grain",
+    "minecraft:wheat_seeds",
+    "minecraft:beetroot_seeds",
+    "minecraft:pumpkin_seeds",
+    "minecraft:melon_seeds",
+    "trtr:flax_seeds",
+    "trtr:hemp_seeds",
+    "trtr:bean",
+    "trtr:rapeseed",
+    "trtr:sesame",
+    "minecraft:carrot",
+    "minecraft:potato",
+    "minecraft:poisonous_potato",
+    "minecraft:beetroot",
+    "trtr:sugar_beet",
+    "trtr:wild_root",
+    "minecraft:pumpkin",
+    "minecraft:melon_slice",
+    "minecraft:melon",
+    "trtr:gourd"
+  ]
+}

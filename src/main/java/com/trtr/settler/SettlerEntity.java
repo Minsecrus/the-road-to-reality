@@ -458,7 +458,7 @@ public class SettlerEntity extends PathfinderMob {
 
     /** 早上没吃上、没领到的，仓库里又有了：补上，不用等到明天。 */
     void makeGood(ServerLevel server, Settlement settlement) {
-        if (hungryDays > 0 && settlement.eatRation(server)) hungryDays = 0;
+        if (hungryDays > 0 && settlement.eatRation(server, Settlements.day(server))) hungryDays = 0;
         if (!paid && (!settlement.marketOpen() || Coins.payWage(server, settlement, Settlements.civLevel(server, settlement)))) paid = true;
     }
 

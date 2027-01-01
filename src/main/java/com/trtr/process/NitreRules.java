@@ -10,7 +10,7 @@ import com.trtr.chem.TRTRSubstances;
  * 淋洗出硝酸钙，与草木灰液复分解（nitre_conversion，在 FluidReactions 里），蒸发结晶得硝石。
  */
 public final class NitreRules {
-    /** 一床的料：2 粪 + 1 石灰 + 1 草木灰。 */
+    /** 一床的料：2 粪 + 1 石灰 + 1 草木灰。两件粪的 4 mol 氮（{@link PlantMatter#DUNG_N}）正好成 4 块硝土里的 2 mol 硝酸钙。 */
     public static final int MANURE_ITEMS = 2;
     public static final int LIME_ITEMS = 1;
     public static final int ASH_ITEMS = 1;

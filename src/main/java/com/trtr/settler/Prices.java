@@ -41,7 +41,7 @@ public final class Prices {
 
     /** 一件物品在某个文明等级下的基准价值；没人知道值多少返回 NaN。 */
     public static double base(ItemStack stack, int civLevel) {
-        if (stack.isEmpty()) return Double.NaN;
+        if (stack.isEmpty() || com.trtr.life.Perishables.spoiledNow(stack)) return Double.NaN; // nobody buys food gone bad
         ensureRecipeRoutes();
         Economy economy = Economy.global();
         if (stack.is(SettlerModule.COIN.get())) return Coins.value(stack, civLevel);

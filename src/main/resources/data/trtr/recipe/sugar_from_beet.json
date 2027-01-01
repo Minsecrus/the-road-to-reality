@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:campfire_cooking",
+  "type": "trtr:tainted_cooking",
   "category": "food",
   "ingredient": {
     "item": "trtr:sugar_beet"

@@ -1,8 +1,13 @@
 package com.trtr.process;
 
+import com.trtr.chem.Heat;
+
 /**
- * 食物新鲜度（docs/020 第二节 保存表）。只存"制作日"，用到时再算（023 惰性求值）。
- * 纯规则：游戏日进，是否腐坏、还剩几天出。
+ * 食物新鲜度（docs/020 第二节 保存表）。只存“制作日”，用到时再算（023 惰性求值）。
+ * 纯规则：游戏日、温度进，坏没坏、还剩几天出。
+ *
+ * <p>制作日是折算过的：相当于哪一天做好、此后一直放在 {@link Heat#AMBIENT_K}。放得冷，日子过得慢，制作日就往后挪；
+ * 放得热就往前挪（{@link #rate}）。冷库、冰箱、冰窖、雪地和丛林里的箱子只是温度不同。
  */
 public final class Freshness {
     /** 保存方法及其保质期（游戏日）。 */
@@ -23,7 +28,7 @@ public final class Freshness {
     }
 
     /** 没有制作日记录的食物。 */
-    public static final long UNSTAMPED = -1;
+    public static final long UNSTAMPED = Long.MIN_VALUE;
     public static final int TICKS_PER_DAY = 24000;
 
     public static long day(long dayTimeTicks) {
@@ -44,15 +49,32 @@ public final class Freshness {
         return Math.max(0, kind.shelfLifeDays() - ageDays(madeDay, today));
     }
 
-    /**
-     * 晾架上的一步（风干、烟熏共用）：下雨淋着或泡在水里时不前进。
-     * 阶段 0 空，1、2 晾着，3 晾好。
-     */
-    public static int rackStep(int stage, boolean rainedOn, boolean submerged) {
-        if (stage <= 0 || stage >= 3 || rainedOn || submerged) {
-            return stage;
-        }
-        return stage + 1;
+    // ---- 冷热
+
+    /** 温度每低 10 K 微生物长得慢到几分之一：冷藏区间实测 2～3，取 3。 */
+    private static final double Q10 = 3;
+    /** −18 ℃ 以下微生物不再长，只剩氧化、脱水那些慢账，按这个温度封住。 */
+    private static final double FROZEN_K = 255;
+    /** 40 ℃ 上下长得最快，再热也不更快；到 60 ℃ 就长不动了，所以刚出炉、还在火上的不坏。 */
+    private static final double HOTTEST_K = 313;
+    private static final double HELD_HOT_K = 333;
+
+    /** 这个温度下一天顶常温的几天。 */
+    public static double rate(double temperatureK) {
+        if (temperatureK >= HELD_HOT_K) return 0;
+        return Math.pow(Q10, (Math.max(FROZEN_K, Math.min(HOTTEST_K, temperatureK)) - Heat.AMBIENT_K) / 10);
+    }
+
+    /** 温度从 fromK 匀着变到 toK 的这段时间里的平均快慢。两头一样就是那个温度的。 */
+    public static double meanRate(double fromK, double toK) {
+        double from = rate(fromK);
+        double to = rate(toK);
+        return Math.abs(from - to) < 1e-6 || from <= 0 || to <= 0 ? (from + to) / 2 : (to - from) / Math.log(to / from);
+    }
+
+    /** 经原料的手做出来的东西：料还好，从今天重新算；料已经坏了，做出来也是坏的。 */
+    public static long madeFrom(Kind kind, boolean spoiledInput, long today) {
+        return spoiledInput ? today - kind.shelfLifeDays() - 1 : today;
     }
 
     /** 整个晾制过程下方一直有闷烧的篝火才算烟熏。 */

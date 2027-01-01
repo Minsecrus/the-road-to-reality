@@ -60,8 +60,12 @@ public final class BronzeModule {
 | 打制界面的新形状、撤销用的工具 | `KnappingMenu.registerShape(Shape)`、`KnappingMenu.setUndoTool`（序号 0 永远是刃） |
 | 石磨盘能碾的东西 | `Quern.register(输入, 产物)`（生活模块） |
 | 会腐坏的食物及其保质期类别 | `Perishables.register(物品, Freshness.Kind)`（生活模块） |
-| 肥料与土壤改良剂、肥力溢出的回调 | `Soils.registerFertilizer(物品, SoilRules.Fertilizer)`、`Soils.registerOverflowListener`（生活模块） |
-| 新作物的养分需求 | `CropNeeds.register(方块 id, SoilRules.needs(...))` |
+| 做出会坏的东西 | 成品过一遍 `Perishables.made(成品, 原料)`：记上今天，料坏了成品也坏；数据包配方用 `trtr:tainted_smelting / smoking / cooking / mixing` |
+| 自己管着温度的柜子 | 方块实体实现 `measure.Heated` 就行；自己算这段时间坏得多快的（冰窖）让方块实现 `Larder.Cellar`。别的容器不用登记，`Larder` 隔十秒看一遍，按当地气温算 |
+| 能撒在地里的肥料、改良剂 | `Soils.registerFertilizer(物品)`；撒下去是什么由它的成分定（`PlantFood.dose`），没有化学成分的登记重量和氮磷钾百分数：`PlantMatter.register(物品 id, kg, 干物质, N%, P%, K%)` |
+| 一件东西里有多少氮磷钾；往一格地里添东西 | `PlantFood.of(stack)`，摩尔；`Soils.add(level, pos, dose)` |
+| 新作物的养分需求；新作物和草料有多重、含多少 | `CropNeeds.register(方块 id, SoilRules.needs(...))`；`PlantMatter.register`，牲口吃的再加进物品标签 `trtr:fodder` |
+| 机器、居民自己种、自己收 | 收用 `SoilEvents.settleHarvest`（折产、扣地力、带秸秆），种完调 `SoilEvents.sown` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
 | 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`（`Mixture receiveGas(Mixture)`，返回没收下的）；`Atmosphere.release` 沿气路经过时交给它。全模组只有这一个收气接口 |
 | 接液体管道的设备 | 方块实体实现 `fluid.LiquidPort`（`freeMb / fill` 进液，`outflowMb / peek / drain` 出液），要往外送的在自己的步进里调 `FluidTransport.push(this)`；方块 id 加进生成脚本里的方块标签 `trtr:liquid_ports`（管子朝它伸出一段）。架在容器上的设备要留住下面容器的液体：实现 `LiquidPort.Gate` |
@@ -168,8 +172,9 @@ public final class BronzeModule {
 | 锭子能纺（或冷拉）的新纤维 | `LifeItems.SpindleItem.registerSpun(纤维, 产物)`（聚合物模块的尼龙丝在用） |
 | 织机织的新纱 | `LifeBlocks.BatchBlock.registerWeave(纱, 布)`；一批只装一种，方块状态 `kind` 记着装的是哪种 |
 | 居民过夜时替他治病（医馆拿仓库里的药） | `settler.SettlerEntity.registerNightCare`：养好、记新伤之后结算，返回替他好掉的天数（移民模块） |
-| 自己的设备算冷源；发酵罐收的淀粉料 | 方块标签 `trtr:machines/cold_store`、物品标签 `trtr:fermenter_feed`（药品模块，[050](050-medicine.md)） |
+| 自己的设备算冷源；发酵罐收的淀粉料 | 方块标签 `trtr:machines/cold_store`，问某一格此刻冷不冷用 `ColdRooms.coldSource`；物品标签 `trtr:fermenter_feed`（药品模块，[050](050-medicine.md)） |
 | 这里几度：设备向哪个温度趋近、没记温度的料的初温、仪器的读数 | `Atmosphere.ambientK(level, pos)`，含冷库和盘管（制冷模块用 `setCoolant` 装上，[051](051-refrigeration.md)）；水溶液用 `liquorK`（停在冰点）；按天结算的（化冰、腐坏、作物）用 `dailyK`；冷却水和清水用 `waterK`；不看冷源的自然气温 `naturalK`。没有世界时用 `process.AirTemperature`。`Heat.AMBIENT_K` 只当物料入库的标称温度，意思是“和周围一样” |
+| 这里多潮、东西晾得多快、水靠蒸发最多凉到几度 | `Atmosphere.humidity`（相对湿度 0～1）、`dryingPower`（平原平均的天气是 1）、`wetBulbK`（冷却塔、喷淋的底线）；没有世界时用 `process.AirTemperature` 里的同名公式 |
 | 在任意气温下试算一座炉子 | `FurnaceParams.withAmbient(K)`，再用 `FurnaceModel.startAt(K)` 定初温；`FurnaceBlockEntity.ambientK()` 是它周围此刻的气温 |
 | 热工件在多冷的空气里凉 | `Workpieces.setTemperature(物品, K, 刻, 气温)` |
 | 自己的设备能让蒸发器盘管当夹套冷；自己的材料算保温墙 | 方块标签 `trtr:cold/jacketed`、`trtr:cold/insulation` |

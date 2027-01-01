@@ -167,7 +167,7 @@ public final class Settlements {
         Growth.Household household = Growth.household(level, settlement, survey, present.size());
         boolean waged = settlement.marketOpen();
         Store store = settlement.store(level);
-        boolean meat = meatShare(store) >= SettlerRules.MEAT_SHARE;
+        boolean meat = meatShare(level, store) >= SettlerRules.MEAT_SHARE;
         int foodKinds = settlement.foodKinds(level);
         boolean clothing = store.has(stack -> stack.is(SettlerModule.CLOTHING));
         boolean pottery = store.has(stack -> stack.is(SettlerModule.POTTERY));
@@ -196,7 +196,7 @@ public final class Settlements {
             // 脏了的地方也一样：烟尘、酸雨每天放倒一部分人，不是所有人一起倒下。
             if (polluted && !sick && (index + day) % SettlerRules.FOUL_AIR_SHARE == 0) resident.fallIll();
             if (sick) ill++;
-            boolean fed = settlement.eatRation(level);
+            boolean fed = settlement.eatRation(level, day);
             if (!fed) hungry++;
             boolean door = out || index < survey.homes();
             boolean housed = out || index++ < bedCount;
@@ -254,9 +254,9 @@ public final class Settlements {
             boolean waged = settlement.marketOpen();
             long last = settler.neverSettled() ? settlement.lastDay() : settler.settledDay();
             for (long at = Math.max(last, day - SettlerRules.MAX_CATCH_UP_DAYS) + 1; at <= day; at++) {
-                boolean fed = settlement.eatRation(level);
+                boolean fed = settlement.eatRation(level, at);
                 Store store = settlement.store(level);
-                boolean salt = meatShare(store) >= SettlerRules.MEAT_SHARE || takeSalt(level, settlement);
+                boolean salt = meatShare(level, store) >= SettlerRules.MEAT_SHARE || takeSalt(level, settlement);
                 boolean paid = !waged || Coins.payWage(level, settlement, civ);
                 // Out here nobody asks about the market or the lamps at home; what he eats, wears and breathes counts as ever.
                 // He keeps warm by the fire he works at.
@@ -366,9 +366,14 @@ public final class Settlements {
     }
 
     /** 粮仓里的饱食度有几成来自肉、鱼、奶、蛋；没有吃的是 0。 */
-    private static double meatShare(Store store) {
-        double all = store.stacks().mapToDouble(stack -> Store.nutrition(stack) * stack.getCount()).sum();
-        return all <= 0 ? 0 : store.stacks().filter(stack -> stack.is(MEAT)).mapToDouble(stack -> Store.nutrition(stack) * stack.getCount()).sum() / all;
+    private static double meatShare(ServerLevel level, Store store) {
+        double all = 0, meat = 0;
+        for (ItemStack stack : store.stacks().toList()) {
+            double food = com.trtr.life.Perishables.spoiled(stack, level) ? 0 : Store.nutrition(stack) * stack.getCount();
+            all += food;
+            if (stack.is(MEAT)) meat += food;
+        }
+        return all <= 0 ? 0 : meat / all;
     }
 
     private static final net.minecraft.tags.TagKey<Item> MEAT = Uses.tag("settler/meat");

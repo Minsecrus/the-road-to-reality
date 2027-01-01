@@ -3448,9 +3448,12 @@
     "trtr:malachite_ore[grade=rich]"
   ],
   "trtr:manure_pen": [
-    "trtr:manure_pen[fill=0]",
-    "trtr:manure_pen[fill=1]",
-    "trtr:manure_pen[fill=2]"
+    "trtr:manure_pen[fill=0,fodder=true]",
+    "trtr:manure_pen[fill=0,fodder=false]",
+    "trtr:manure_pen[fill=1,fodder=true]",
+    "trtr:manure_pen[fill=1,fodder=false]",
+    "trtr:manure_pen[fill=2,fodder=true]",
+    "trtr:manure_pen[fill=2,fodder=false]"
   ],
   "trtr:marble": [
     "trtr:marble"

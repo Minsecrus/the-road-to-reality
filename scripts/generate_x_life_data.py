@@ -5,7 +5,7 @@ Recipes, models, loot, tags, translations and the texture request list of the `l
 import json
 from pathlib import Path
 
-from trtr_gen import MILK_PAIL, ROOT, block_loot, drops_self, item_model, lang, overlay_states, pool, shaped, shapeless, state_is, surface_model, \
+from trtr_gen import ident, item, MILK_PAIL, ROOT, block_loot, drops_self, item_model, lang, overlay_states, pool, shaped, shapeless, state_is, surface_model, \
     tag, unlock, write
 from model_kit.fire import Model as Machine, Solid
 from model_kit.world import CUTOUT, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, flame, one_state, plane, ring, \
@@ -62,6 +62,7 @@ ITEMS = {
     'hemp_fiber': ('麻纤维', 'Hemp Fibre', 'A hank of coarse grey-tan fibres, thicker than flax_fiber.'),
     'manure': ('粪肥', 'Manure', 'A dark brown lump with bits of straw.'),
     'river_mud': ('河泥', 'River Mud', 'A wet, glossy grey-brown lump of mud.'),
+    'soil_sample': ('土样', 'Soil Sample', 'A small undyed cloth bag tied at the neck, crumbs of dark soil at its foot and a paper label on its side.'),
     'agricultural_lime': ('农用石灰', 'Agricultural Lime', 'A heap of chalk-white powder.'),
     'gypsum_powder': ('石膏粉', 'Gypsum Powder', 'A heap of white powder with a faint pink-grey tint.'),
     'superphosphate': ('过磷酸钙', 'Superphosphate', 'A heap of light grey granules.'),
@@ -364,7 +365,14 @@ block_model('tallow_candle', [
 
 for name in ['quern', 'bark_box', 'wicker_basket', 'clay_pot', 'tanning_pit', 'tallow_candle']:
     one_state(name)
-variants('manure_pen', {'fill=0': ('manure_pen_0', {}), 'fill=1': ('manure_pen_1', {}), 'fill=2': ('manure_pen', {})})
+# The far end of the trough is the manger: hay in it while there is fodder.
+write('assets/trtr/models/block/manure_pen_fodder.json', {
+    'parent': 'minecraft:block/block', 'textures': {'hay': 'minecraft:block/hay_block_side', 'particle': 'minecraft:block/hay_block_side'},
+    'elements': [{'from': lo, 'to': hi, 'faces': {face: {'texture': '#hay'} for face in ('up', 'north', 'south', 'east', 'west')}}
+                 for lo, hi in (([2, 1, 2], [14, 6, 5]), ([3, 6, 2.5], [9, 7.5, 4.5]))]})
+write('assets/trtr/blockstates/manure_pen.json', {'multipart': [
+    *[{'when': {'fill': str(fill)}, 'apply': {'model': 'trtr:block/manure_pen' + ('' if fill == 2 else f'_{fill}')}} for fill in range(3)],
+    {'when': {'fodder': 'true'}, 'apply': {'model': 'trtr:block/manure_pen_fodder'}}]})
 
 # What the pot and the pit hold. The pit's liquor is tinted by the block colour handler from `liquor`.
 surface_model('clay_pot_water', [5, 10.2, 5], [11, 10.2, 11], 'look/water')
@@ -630,7 +638,17 @@ unlock('bow', 'sinew')
 unlock('arrow', 'arrowhead')
 
 # food
-shapeless('salted_meat', ['#trtr:raw_meat', 'salt'])
+def mixed(name, ingredients, output=None, count=1, namespace='trtr', group=None):
+    """Shapeless food: what ails the ingredients (rot, mercury) stays in the dish. See com.trtr.environment.MercuryTaint."""
+    write(f'data/{namespace}/recipe/{name}.json', {
+        'type': 'trtr:tainted_mixing', 'category': 'misc', **({'group': group} if group else {}), 'ingredients': [item(value) for value in ingredients],
+        'result': {'id': ident(output or name), 'count': count}})
+
+
+mixed('salted_meat', ['#trtr:raw_meat', 'salt'])
+for mushroom in ('brown', 'red'):
+    mixed(f'rabbit_stew_from_{mushroom}_mushroom', ['minecraft:baked_potato', 'minecraft:cooked_rabbit', 'minecraft:bowl', 'minecraft:carrot',
+                                                   f'minecraft:{mushroom}_mushroom'], output='minecraft:rabbit_stew', namespace='minecraft', group='rabbit_stew')
 shaped('raw_clay_pot', ['T T', 'TTT'], {'T': 'tempered_clay'})
 shaped('raw_steamer', ['TTT', 'T T'], {'T': 'tempered_clay'})
 shaped('meat_rack', ['SSS', 'R R'], {'S': STICK, 'R': 'rope'})
@@ -665,7 +683,7 @@ shapeless('raw_oil_lamp', ['tempered_clay', 'plant_fiber'])
 
 # ---- docs/020 gaps
 def cooked(name, source, output, seconds=30):
-    write(f'data/trtr/recipe/{name}.json', {'type': 'minecraft:campfire_cooking', 'category': 'food',
+    write(f'data/trtr/recipe/{name}.json', {'type': 'trtr:tainted_cooking', 'category': 'food',
                                            'ingredient': {'item': source if ':' in source else 'trtr:' + source},
                                            'result': {'id': output if ':' in output else 'trtr:' + output},
                                            'experience': 0.1, 'cookingtime': seconds * 20})
@@ -682,10 +700,10 @@ shaped('felt', ['WW', 'WW'], {'W': '#minecraft:wool'}, count=2)
 shaped('canvas', ['CC', 'HH'], {'C': 'cloth', 'H': 'hemp_fiber'}, count=2)
 shaped('asbestos_cloth', ['AA', 'AA'], {'A': '#trtr:materials/asbestos'})
 shaped('spinning_wheel', ['SK', 'PP'], {'S': 'spindle', 'K': STICK, 'P': PLANKS})
-shapeless('butter', [MILK_PAIL], count=2)
-shapeless('cheese', [MILK_PAIL, 'salt'], count=2)
-# Vanilla cake asks for three milk buckets, which need iron pails; the wooden ones do as well.
-write('data/trtr/recipe/cake_wooden_pails.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['MMM', 'SES', 'WWW'],
+mixed('butter', [MILK_PAIL], count=2)
+mixed('cheese', [MILK_PAIL, 'salt'], count=2)
+# Vanilla cake asks for three milk buckets, which need iron pails; the wooden ones do as well. Sour milk does not.
+write('data/minecraft/recipe/cake.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['MMM', 'SES', 'WWW'],
     'key': {'M': MILK_PAIL, 'S': {'item': 'minecraft:sugar'}, 'E': {'item': 'minecraft:egg'}, 'W': {'item': 'minecraft:wheat'}},
     'result': {'id': 'minecraft:cake', 'count': 1}})
 
@@ -728,7 +746,7 @@ GAP_UNLOCKS = {
     'irrigation_channel': 'wooden_plough', 'lined_irrigation_channel': 'irrigation_channel',
     'lined_irrigation_channel_piped': 'irrigation_channel', 'felt': 'spindle', 'canvas': 'hemp_fiber',
     'asbestos_cloth': 'asbestos_fibre', 'spinning_wheel': 'spindle', 'butter': 'wooden_milk_bucket',
-    'cheese': 'wooden_milk_bucket', 'cake_wooden_pails': 'wooden_milk_bucket', 'potting': 'crock', 'frying': 'cast_iron_pot', 'ice_box': 'felt',
+    'cheese': 'wooden_milk_bucket', 'potting': 'crock', 'frying': 'cast_iron_pot', 'ice_box': 'felt',
     'bedroll': 'minecraft:leather', 'salt_lick': 'salt', 'obsidian_flake': 'minecraft:obsidian',
     'copper_plough': 'wooden_plough', 'iron_plough': 'iron_plate', 'iron_sickle': 'wrought_iron_bar',
     'filter_mask': 'cloth_mask', 'waxed_apron': 'canvas', 'goggles': 'glass_lens', 'rope_from_flax': 'flax_fiber',
@@ -771,6 +789,12 @@ tag('item', 'hoes', ['trtr:iron_sickle'], 'minecraft')
 tag('item', 'tanning_lime', ['trtr:agricultural_lime'])     # the lime generator adds limewash, putty and slaked lime
 tag('item', 'oil_seeds', ['trtr:flax_seeds', 'trtr:rapeseed', 'trtr:sesame'])
 tag('item', 'grain', ['minecraft:wheat', 'trtr:barley', 'trtr:millet', 'trtr:rice'])
+tag('item', 'fodder', ['minecraft:hay_block', 'trtr:plant_fiber', 'minecraft:wheat', 'trtr:barley', 'trtr:millet', 'trtr:rice', 'trtr:threshed_grain',
+                      'minecraft:wheat_seeds', 'minecraft:beetroot_seeds', 'minecraft:pumpkin_seeds', 'minecraft:melon_seeds', 'trtr:flax_seeds', 'trtr:hemp_seeds',
+                      'trtr:bean', 'trtr:rapeseed', 'trtr:sesame', 'minecraft:carrot', 'minecraft:potato', 'minecraft:poisonous_potato', 'minecraft:beetroot', 'trtr:sugar_beet', 'trtr:wild_root',
+                      'minecraft:pumpkin', 'minecraft:melon_slice', 'minecraft:melon', 'trtr:gourd'])   # every one of them is weighed in process.PlantMatter
+tag('item', 'settler/not_tradeable', ['trtr:soil_sample'])   # a bag of somebody's field is worth nothing to anyone else
+tag('block', 'machines/cold_store', ['trtr:ice_box'])   # a cold source while it holds ice, see cold.ColdRooms.coldSource
 tag('item', 'cooked_meat', ['minecraft:cooked_beef', 'minecraft:cooked_porkchop', 'minecraft:cooked_mutton', 'minecraft:cooked_chicken',
                             'minecraft:cooked_rabbit', 'minecraft:cooked_cod', 'minecraft:cooked_salmon', 'trtr:fried_meat'])
 tag('item', 'materials/asbestos', ['trtr:asbestos_fibre'])   # dug from geology's asbestos_vein; traders bring it as well
@@ -823,6 +847,7 @@ t.update({
                                      'It needs water first (only raw fat is rendered dry)'),
     'message.trtr.pen_no_animals': ('附近没有牲畜', 'No livestock nearby'),
     'message.trtr.pen_nothing_yet': ('还没攒下粪肥', 'No manure has built up yet'),
+    'message.trtr.pen_no_fodder': ('槽里没有草料，牲口没东西吃', 'The manger is empty: the animals have nothing to eat'),
     'message.trtr.pit_needs_bark': ('一池树皮液要 %s 块树皮', 'A bath of bark liquor takes %s pieces of bark'),
     'message.trtr.pit_needs_salt': ('明矾要配盐：另一只手拿盐', 'Alum needs salt: hold salt in the other hand'),
     # The tanning pit's own keys: `message.trtr.pit_water` belongs to the lime module's slaking pit.
@@ -835,15 +860,19 @@ t.update({
     'message.trtr.tanning_pit_alum': ('矾液：泡脱灰皮 1 天', 'Alum liquor: soak delimed hides for 1 day'),
     'message.trtr.pit_soaking': ('还要泡 %s 天（蹲下取回）', '%s more day(s) to go (sneak to take them back)'),
     'message.trtr.ate_spoiled': ('这东西已经坏了', 'That had gone off'),
-    'message.trtr.soil': ('氮 %s  磷 %s  钾 %s  pH %s', 'N %s  P %s  K %s  pH %s'),
+    'message.trtr.soil_test': ('氮 %s  磷 %s  钾 %s mol/m²  pH %s', 'N %s  P %s  K %s mol/m²  pH %s'),
+    'tooltip.trtr.soil_sample': ('蹲下拿锹对着耕地铲的。拿到化验台上，用一份化验试剂，数就写在袋子上', 'Dug by sneaking with a shovel on farmland. At the assay bench one dose of reagent puts the figures on the bag'),
+    'gamerule.trtrSoilNumbers': ('空手摸土直接报地力的数', 'Feeling the soil gives its fertility in figures'),
+    'gamerule.trtrSoilNumbers.description': ('关闭时空手只看得出土色、干湿和叶色，准数要铲土样到化验台化验。', 'When off, a bare hand tells only the colour of the soil, its moisture and the look of the leaves; figures come from a soil sample at the assay bench.'),
+    'message.trtr.soil': ('氮 %s%%  磷 %s%%  钾 %s%%  pH %s', 'N %s%%  P %s%%  K %s%%  pH %s'),
     'message.trtr.already_burned': ('这块地已经烧过一次，再烧没有用', 'This ground was burned before; again does nothing'),
     # tooltips with values
     'tooltip.trtr.spoiled': ('已腐坏', 'Spoiled'),
-    'tooltip.trtr.fresh_days': ('还能放 %s 天', 'Keeps %s more day(s)'),
+    'tooltip.trtr.fresh_days': ('照这里的天气还能放 %s 天', 'Keeps %s more day(s) in this weather'),
     'tooltip.trtr.vessel_water': ('水 %s/%s mB', 'Water %s/%s mB'),
     'tooltip.trtr.ember_glowing': ('炭火还红着', 'The embers are still glowing'),
     'tooltip.trtr.grind_progress': ('已磨 %s%%', 'Ground %s%%'),
-    'tooltip.trtr.fertilizer': ('施在耕地上：氮 %s 磷 %s 钾 %s pH %s', 'On farmland: N %s P %s K %s pH %s'),
+    'tooltip.trtr.fertilizer': ('氮 %s  磷 %s  钾 %s mol。一把撒开 %s 块耕地，各 pH %s', 'N %s  P %s  K %s mol. One cast covers %s plots, pH %s each'),
 })
 TOOLTIPS = {
     'sinew': ('代替绳绑工具，耐久多两成；做弓、缝皮', 'Lash tools with it instead of rope for a fifth more durability; bows and sewing'),
@@ -883,11 +912,11 @@ TOOLTIPS = {
     'brick_oven': ('放面粉，添一份柴或炭，烤好后空手取', 'Load flour, add one piece of wood or charcoal, take the bread when done'),
     'flour': ('进砖烤炉烤面包，或上甑蒸', 'Bake it in a brick oven or steam it'),
     'bean': ('豆不耗氮，反而养地：和粮食轮着种', 'Beans put nitrogen back: rotate them with grain'),
-    'manure': ('粪槽里攒的', 'Collected from a manure trough'),
+    'manure': ('粪槽里攒的。牲口吃了什么，里面就有什么', 'Collected from a manure trough. What the animals ate is what is in it'),
     'river_mud': ('挖掘棒从水下挖的', 'Dug from under water with a digging stick'),
     'wooden_plough': ('一次耕一行五格', 'Tills a row of five at once'),
     'flint_sickle': ('收一株成熟作物，周围一圈成熟的一起收', 'Reaping one ripe plant reaps the ripe ones around it'),
-    'manure_pen': ('放在牲畜旁边，隔天来收粪肥', 'Set it among livestock and collect manure every day'),
+    'manure_pen': ('放在牲畜旁边。拿干草、秸秆、谷物右键添料，吃进去多少出多少粪，空手收', 'Set it among livestock. Use hay, straw or grain on it to fill the manger; what they eat comes out as manure, empty hand to collect'),
     'leather_apron': ('穿在腿甲位。火星和溅射伤害减八成', 'Worn in the leggings slot. Sparks and spatter hurt 80% less'),
     'leather_gloves': ('穿在胸甲位。可以拿 600 K 以下的热工件', 'Worn in the chestplate slot. Lets you hold work below 600 K'),
     'thick_boots': ('踩热渣、岩浆块不受伤', 'Hot slag and magma underfoot do no harm'),
@@ -922,12 +951,12 @@ GAP_TOOLTIPS = {
     'asbestos_fibre': ('挖蛇纹岩里的石棉脉得到，行商也带。四份织成石棉布，织的时候戴口罩', 'Dug from asbestos veins in serpentinite; traders bring it too. Four weave into asbestos cloth; wear a mask when you do'),
     'asbestos_cloth': ('耐火；隔膜电解槽的隔膜', 'Fireproof; the diaphragm of a diaphragm cell'),
     'spinning_wheel': ('拿纤维右键：比纺锤多纺出一份', 'Use fibre on it: one more length than the spindle gives'),
-    'wooden_milk_bucket': ('木桶对着成年的牛或山羊右键。能喝，做黄油和奶酪；放三天就酸', 'Use a wooden bucket on a grown cow or goat. Drink it or make butter and cheese; sour after three days'),
+    'wooden_milk_bucket': ('木桶对着成年的牛或山羊右键。能喝，做黄油和奶酪；天热几天就酸，酸了做不成东西', 'Use a wooden bucket on a grown cow or goat. Drink it or make butter and cheese. Warm weather sours it in days, and sour milk makes nothing'),
     'butter': ('一桶奶搅出两块，能放三十天', 'Two from a bucket of milk; keeps thirty days'),
     'cheese': ('一桶奶加一份盐出两块，能放一百二十天', 'Two from a bucket of milk and a measure of salt; keeps a hundred and twenty days'),
     'potted_meat': ('陶缸里一块熟肉封一层油脂，能放两百天；吃完还缸。别用铅釉的缸', 'Cooked meat under a cap of fat in a crock: keeps two hundred days, and the crock comes back. Not in a lead-glazed one'),
     'fried_meat': ('铁锅、生肉、油脂合成；锅不消耗', 'An iron pot, raw meat and fat; the pot is not used up'),
-    'ice_box': ('九格。里面放着冰雪时，生鲜能放十倍久；冰一天化一块', 'Nine slots. With ice or snow inside, fresh food keeps ten times as long; a block melts each day'),
+    'ice_box': ('九格。里面放着冰雪时，食物能放十倍久；冰在平原一天化一块，越热化得越快', 'Nine slots. With ice or snow inside, food keeps ten times as long; on the plains a block melts each day, faster where it is hot'),
     'bedroll': ('能睡，而且设重生点', 'Sleep on it, and it sets your spawn'),
     'salt_lick': ('放在圈里：五格内的牲畜繁殖冷却减半', 'Set it in the pen: livestock within five blocks breed again in half the time'),
     'obsidian_flake': ('比燧石锋利，刮皮削骨快一倍；很脆', 'Sharper than flint: scrapes and whittles twice as fast, and breaks sooner'),
@@ -1057,7 +1086,7 @@ for name, (zh, en, tip_zh, tip_en) in PROVISIONS.items():
         t['tooltip.trtr.' + name] = (tip_zh, tip_en)
 WATER_BOTTLE = {'id': 'minecraft:potion', 'components': {'minecraft:potion_contents': {'potion': 'minecraft:water'}}}
 shapeless('tin_can', ['tinplate', 'tinplate', 'solder'], count=6)
-shapeless('packed_can', ['tin_can', '#trtr:cooked_meat'])
+mixed('packed_can', ['tin_can', '#trtr:cooked_meat'])
 cooked('canned_meat', 'packed_can', 'canned_meat', seconds=30)
 shaped('copper_pot', ['C C', 'CCC'], {'C': 'minecraft:copper_ingot'})
 write('data/trtr/recipe/preserving.json', {'type': 'trtr:preserving', 'category': 'misc'})

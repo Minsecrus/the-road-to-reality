@@ -21,10 +21,10 @@ import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.fluid.VesselKind;
 import com.trtr.life.LifeModule;
+import com.trtr.life.PlantFood;
 import com.trtr.life.Soils;
 import com.trtr.process.AmmoniaLoop;
 import com.trtr.process.MaterialCompatibility;
-import com.trtr.process.SoilRules;
 import com.trtr.process.Solutions;
 import com.trtr.synthesis.AmmoniaBurnerBlockEntity;
 import com.trtr.synthesis.AmmoniaConverterBlockEntity;
@@ -225,7 +225,7 @@ public class SynthesisGameTests {
         Mixture salts = mix(AMMONIUM_NITRATE, nitrate);
         ItemStack packed = SynthesisEvents.pack(FluidItems.crystals(salts));
         helper.assertTrue(packed.is(SynthesisModule.AMMONIUM_NITRATE.get()) && packed.getCount() == 3, "3.6 mol packs into three bags");
-        helper.assertTrue(Soils.fertilizerOf(packed) == SoilRules.Fertilizer.SYNTHETIC_NITROGEN, "The farm takes it as synthetic nitrogen");
+        helper.assertTrue(Soils.isFertilizer(packed) && PlantFood.of(packed).n() == 2, "The farm takes it: two nitrogens a bag");
 
         // ammonium sulfate from ammonia and dilute sulfuric acid in the lead-lined scrubber
         ScrubberBlockEntity saturator = place(helper, new BlockPos(1, 3, 3), SynthesisModule.LEAD_SCRUBBER.get(), Direction.EAST);
@@ -239,7 +239,7 @@ public class SynthesisGameTests {
         helper.assertTrue(clean.is(LifeModule.AMMONIUM_SULFATE.get()) && clean.getCount() == 2, "The crystals pack into the life module's item");
         helper.assertTrue(SynthesisEvents.pack(FluidItems.crystals(mix(AMMONIUM_SULFATE, 2, SODIUM_SULFATE, 1))).isEmpty(),
                 "Crystals a third salt cake are not fertilizer");
-        helper.assertTrue(Soils.fertilizerOf(clean) == SoilRules.Fertilizer.AMMONIUM_SULFATE, "and the soil knows it");
+        helper.assertTrue(Soils.isFertilizer(clean) && PlantFood.of(clean).n() == 2, "and it holds as much nitrogen as the nitrate");
         helper.assertTrue(SynthesisEvents.pack(FluidItems.crystals(mix(SODIUM_CHLORIDE, 5))).isEmpty(), "Salt is not fertilizer");
         helper.succeed();
     }

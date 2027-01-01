@@ -263,7 +263,9 @@ public final class Towns {
 
     /** 这一叠他们收几件、出多少：用得上的才要，够用了、付不起了就停。自己出产的不往回收。 */
     public static TownLedger.Bid bid(ServerLevel level, Town town, ItemStack stack) {
-        if (stack.isEmpty() || town.goods().stream().anyMatch(good -> stackOf(good).is(stack.getItem()))) return TownLedger.Bid.NONE;
+        if (stack.isEmpty() || com.trtr.life.Perishables.spoiled(stack, level) || town.goods().stream().anyMatch(good -> stackOf(good).is(stack.getItem()))) {
+            return TownLedger.Bid.NONE;
+        }
         int civ = civ(level);
         double value = Prices.base(stack, civ), means = means(level, town);
         TownLedger.Market market = market(level, town);
@@ -450,6 +452,9 @@ public final class Towns {
             if (at == null || !level.isLoaded(at)) continue;
             ItemStack sample = stackOf(good);
             Container barrel = level.getBlockEntity(at) instanceof Container container ? container : null;
+            for (int slot = 0; barrel != null && slot < barrel.getContainerSize(); slot++) { // what has gone off is thrown away
+                if (same(barrel.getItem(slot), sample) && com.trtr.life.Perishables.spoiled(barrel.getItem(slot), level)) barrel.setItem(slot, ItemStack.EMPTY);
+            }
             int present = barrel == null ? 0 : count(barrel, sample);
             int missing = town.laidOut.getOrDefault(good, 0) - present;
             if (missing > 0) ledger.sell(good, Math.min(missing, stock(level, town, good)));
@@ -464,10 +469,15 @@ public final class Towns {
         }
     }
 
+    /** 是不是这样出产：看是什么东西、成分一不一样，不看哪天做的。 */
+    private static boolean same(ItemStack stack, ItemStack sample) {
+        return stack.is(sample.getItem()) && java.util.Objects.equals(stack.get(com.trtr.TRTRComponents.COMPOSITION.get()), sample.get(com.trtr.TRTRComponents.COMPOSITION.get()));
+    }
+
     private static int count(Container barrel, ItemStack sample) {
         int count = 0;
         for (int slot = 0; slot < barrel.getContainerSize(); slot++) {
-            if (ItemStack.isSameItemSameComponents(barrel.getItem(slot), sample)) count += barrel.getItem(slot).getCount();
+            if (same(barrel.getItem(slot), sample)) count += barrel.getItem(slot).getCount();
         }
         return count;
     }
@@ -476,11 +486,11 @@ public final class Towns {
     private static void fill(Container barrel, ItemStack sample, int more) {
         for (int slot = 0; slot < barrel.getContainerSize() && more != 0; slot++) {
             ItemStack there = barrel.getItem(slot);
-            boolean same = ItemStack.isSameItemSameComponents(there, sample);
+            boolean same = same(there, sample);
             if (more > 0 && (there.isEmpty() || same)) {
                 int added = Math.min(more, sample.getMaxStackSize() - there.getCount());
                 if (added <= 0) continue;
-                barrel.setItem(slot, sample.copyWithCount(there.getCount() + added));
+                barrel.setItem(slot, (there.isEmpty() ? sample : there).copyWithCount(there.getCount() + added));
                 more -= added;
             } else if (more < 0 && same) {
                 int taken = Math.min(-more, there.getCount());
