@@ -79,6 +79,7 @@ public class PipeBlock extends ConnectedBlock {
     static boolean carriesLiquid(BlockState neighbour, Direction side) {
         Block block = neighbour.getBlock();
         return block instanceof PumpBlock ? neighbour.getValue(PumpBlock.FACING).getAxis() == side.getAxis()
+                : block instanceof InlineDevice.Housing housing ? housing.opens(neighbour, side.getOpposite())
                 : block instanceof PipeBlock || block instanceof ValveBlock || block instanceof VesselBlock
                         || neighbour.is(PORTS);
     }
