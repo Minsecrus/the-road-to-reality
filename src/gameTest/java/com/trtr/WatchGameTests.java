@@ -111,6 +111,9 @@ public class WatchGameTests {
             set(home.east(3), Blocks.CHEST);
             set(home.east(2), SettlerModule.STORAGE_FLAG.get());
             stock(new ItemStack(Items.BREAD, 2), new ItemStack(SettlerModule.COIN.get(), 32));
+            // a market, so that wages are due
+            set(home.east(3).south(2), SettlerModule.MARKET_STALL.get());
+            while (settlement.population() < com.trtr.process.SettlerRules.MARKET_POPULATION - 4) settlement.addResident(java.util.UUID.randomUUID());
 
             floor(works);
             set(works, post);
@@ -480,7 +483,7 @@ public class WatchGameTests {
                 })
                 .thenWaitUntil(() -> {
                     helper.assertTrue(scene.cart.countItem(Items.COBBLESTONE) == 3 * 64, "He loads the cart: " + line.state());
-                    line.setsOut(helper, RoadRules.cartTicks(line.metres(), 0, true, 3.0 / OxCart.SLOTS));
+                    line.setsOut(helper, RoadRules.cartTicks(line.metres(), 0, true, com.trtr.component.Weights.kg(scene.cart)));
                 })
                 .thenExecute(() -> scene.time(day + 1, DUSK + 1000))
                 .thenWaitUntil(() -> helper.assertTrue(line.carter() != null && line.carter().blockPosition().closerThan(line.landing, 5), "The carter is there"))
@@ -570,7 +573,6 @@ public class WatchGameTests {
         rules.getRule(GameRules.RULE_DAYLIGHT).set(false, server);
         long day = Settlements.day(level) + 1;
         level.setDayTime(day * DAY + 1000);
-        SettlerGameTests.civ(helper, 5); // wages are due
         Scene scene = new Scene(helper, SettlerModule.WATCHMAN_CLOCK.get(), 9, 4000);
         scene.goTo(scene.works);
 

@@ -3,6 +3,7 @@ package com.trtr.haulage;
 import java.util.List;
 
 import com.trtr.compat.api.ProtectiveSlots;
+import com.trtr.component.Weights;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -29,7 +30,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * 背篓（docs/018 固体物流）：九格。穿在胸甲栏，装了 Curios 时也能戴在背部栏。背着时捡东西装不下的部分进背篓，
- * 按键（默认 B）打开；拿在手里右键打开，潜行右键背上。身上的背篓不管背着还是带着，每占一格移速 −0.5%，空的不减。
+ * 按键（默认 B）打开；拿在手里右键打开，潜行右键背上。身上的背篓不管背着还是带着，里面的货越重走得越慢，空的不减。
  */
 public final class BackBasketItem extends Item implements Equipable {
     public static final int SLOTS = 9;
@@ -66,14 +67,15 @@ public final class BackBasketItem extends Item implements Equipable {
         return left;
     }
 
-    private static int load(ItemStack basket) {
-        return (int) basket.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyStream().count();
+    /** 一只背篓里的货，千克。 */
+    private static double load(ItemStack basket) {
+        return basket.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyStream().mapToDouble(Weights::kg).sum();
     }
 
-    /** 拖慢玩家的东西：背着的和另外带着的背篓一共占了几格。 */
-    public static int burden(Player player) {
+    /** 拖慢玩家的东西：背着的和另外带着的背篓里一共多少千克。 */
+    public static double burden(Player player) {
         ItemStack worn = worn(player);
-        int count = load(worn);
+        double count = load(worn);
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);

@@ -1,6 +1,5 @@
 package com.trtr.reactor;
 
-import com.trtr.civ.Milestone;
 import com.trtr.radiation.Contamination;
 import com.trtr.radiation.Exposure;
 import com.trtr.radiation.RadiationModule;
@@ -23,7 +22,7 @@ public final class HealthPhysicistJob extends Profession {
     private static final double DIRTY = 0.05;
 
     HealthPhysicistJob() {
-        super("health_physicist", Milestone.ELECTROLYSIS.level());
+        super("health_physicist");
     }
 
     @Override

@@ -37,7 +37,7 @@ public final class HerderJob extends Profession {
     private static final Predicate<ItemStack> PAIL = com.trtr.fluid.WaterPails::empty;
 
     HerderJob() {
-        super("herder", 1);
+        super("herder");
     }
 
     @Override

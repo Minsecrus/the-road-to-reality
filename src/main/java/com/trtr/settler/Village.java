@@ -13,7 +13,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -44,28 +43,28 @@ final class Village {
     /** 屋子的地面和广场的高差最多这么多格。 */
     private static final int MAX_STEP = 6;
 
-    /** 一处水土：墙、墙角、屋顶（stairs 为 null 是平顶）、床的颜色、门，和它养得出来的东西。 */
+    /** 一处水土：墙、墙角、屋顶（stairs 为 null 是平顶）、床的颜色、门、地有多肥（平常的林地是 1），和它养得出来的东西。 */
     private record Style(Block wall, Block corner, Block roof, @org.jetbrains.annotations.Nullable Block stairs, Block bed, Block door,
-            List<String> goods) {}
+            double fertility, List<String> goods) {}
 
     private static final Style PLAINS = new Style(Blocks.OAK_PLANKS, Blocks.OAK_LOG, Blocks.OAK_PLANKS, Blocks.OAK_STAIRS, Blocks.RED_BED,
-            Blocks.OAK_DOOR, List.of("minecraft:wheat", "minecraft:white_wool", "trtr:flax_fiber"));
+            Blocks.OAK_DOOR, 1.5, List.of("minecraft:wheat", "minecraft:white_wool", "trtr:flax_fiber"));
     private static final Style FOREST = new Style(Blocks.OAK_PLANKS, Blocks.STRIPPED_OAK_LOG, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_STAIRS,
-            Blocks.GREEN_BED, Blocks.OAK_DOOR, List.of("minecraft:charcoal", "minecraft:oak_log", "trtr:bark"));
+            Blocks.GREEN_BED, Blocks.OAK_DOOR, 1.1, List.of("minecraft:charcoal", "minecraft:oak_log", "trtr:bark"));
     private static final Style TAIGA = new Style(Blocks.SPRUCE_LOG, Blocks.SPRUCE_LOG, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_STAIRS,
-            Blocks.BLUE_BED, Blocks.SPRUCE_DOOR, List.of("minecraft:spruce_log", "minecraft:leather", "trtr:resin"));
+            Blocks.BLUE_BED, Blocks.SPRUCE_DOOR, 0.8, List.of("minecraft:spruce_log", "minecraft:leather", "trtr:resin"));
     private static final Style MOUNTAIN = new Style(Blocks.COBBLESTONE, Blocks.STONE_BRICKS, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_STAIRS,
-            Blocks.GRAY_BED, Blocks.SPRUCE_DOOR, List.of("minecraft:white_wool", "trtr:squared_stone", "trtr:cheese"));
+            Blocks.GRAY_BED, Blocks.SPRUCE_DOOR, 0.7, List.of("minecraft:white_wool", "trtr:squared_stone", "trtr:cheese"));
     private static final Style DESERT = new Style(Blocks.SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE, null,
-            Blocks.ORANGE_BED, Blocks.ACACIA_DOOR, List.of("trtr:salt", "minecraft:leather", "trtr:alum"));
+            Blocks.ORANGE_BED, Blocks.ACACIA_DOOR, 0.6, List.of("trtr:salt", "minecraft:leather", "trtr:alum"));
     private static final Style SAVANNA = new Style(Blocks.MUD_BRICKS, Blocks.ACACIA_LOG, Blocks.ACACIA_PLANKS, null, Blocks.YELLOW_BED,
-            Blocks.ACACIA_DOOR, List.of("minecraft:leather", "trtr:millet", "minecraft:white_wool"));
+            Blocks.ACACIA_DOOR, 1, List.of("minecraft:leather", "trtr:millet", "minecraft:white_wool"));
     private static final Style SWAMP = new Style(Blocks.MANGROVE_PLANKS, Blocks.MANGROVE_LOG, Blocks.MUD_BRICKS, Blocks.MUD_BRICK_STAIRS,
-            Blocks.BROWN_BED, Blocks.MANGROVE_DOOR, List.of("trtr:peat", "minecraft:clay_ball", "minecraft:sugar_cane"));
+            Blocks.BROWN_BED, Blocks.MANGROVE_DOOR, 0.9, List.of("trtr:peat", "minecraft:clay_ball", "minecraft:sugar_cane"));
     private static final Style JUNGLE = new Style(Blocks.BAMBOO_PLANKS, Blocks.JUNGLE_LOG, Blocks.JUNGLE_PLANKS, Blocks.JUNGLE_STAIRS,
-            Blocks.LIME_BED, Blocks.JUNGLE_DOOR, List.of("minecraft:cocoa_beans", "minecraft:bamboo", "minecraft:sugar_cane"));
+            Blocks.LIME_BED, Blocks.JUNGLE_DOOR, 1.1, List.of("minecraft:cocoa_beans", "minecraft:bamboo", "minecraft:sugar_cane"));
     private static final Style SHORE = new Style(Blocks.OAK_PLANKS, Blocks.STRIPPED_SPRUCE_LOG, Blocks.OAK_PLANKS, Blocks.OAK_STAIRS,
-            Blocks.CYAN_BED, Blocks.OAK_DOOR, List.of("trtr:salt", "minecraft:cod", "minecraft:clay_ball"));
+            Blocks.CYAN_BED, Blocks.OAK_DOOR, 1.2, List.of("trtr:salt", "minecraft:cod", "minecraft:clay_ball"));
 
     private static Style style(ServerLevel level, BlockPos pos) {
         // Read from the generator: the chunk need not be there. At the top of the sky, so that no cave biome is taken for the country.
@@ -85,12 +84,17 @@ final class Village {
         return style(level, pos).goods();
     }
 
+    /** 这里的地有多肥，平常的林地是 1。 */
+    static double fertility(ServerLevel level, BlockPos pos) {
+        return style(level, pos).fertility();
+    }
+
     // ---- 盖村子
 
-    static void build(ServerLevel level, Settlement.Neighbour neighbour) {
-        RandomSource random = RandomSource.create(level.getSeed() ^ neighbour.pos().asLong());
-        Style style = style(level, neighbour.pos());
-        BlockPos plaza = ground(level, neighbour.pos());
+    static void build(ServerLevel level, Town town) {
+        RandomSource random = RandomSource.create(level.getSeed() ^ town.pos().asLong());
+        Style style = style(level, town.pos());
+        BlockPos plaza = ground(level, town.pos());
         level.setBlock(plaza.below(), Blocks.COBBLESTONE.defaultBlockState(), 3);
         level.setBlock(plaza, Blocks.CAMPFIRE.defaultBlockState(), 3);
 
@@ -130,23 +134,18 @@ final class Village {
         BlockPos store = ground(level, plaza.offset(-4, 0, 0));
         clear(level, store, 2);
         level.setBlock(store, SettlerModule.STORAGE_FLAG.get().defaultBlockState(), 3);
-        int shelf = 0;
-        for (String good : neighbour.goods()) {
-            BlockPos chest = store.offset(-1, 0, 2 * shelf++ - 1);
+        for (String good : town.goods()) {
+            BlockPos chest = shelf(store, town.goods().indexOf(good));
             clear(level, chest, 2);
             fill(level, chest.below());
             level.setBlock(chest, Blocks.BARREL.defaultBlockState(), 3);
-            if (level.getBlockEntity(chest) instanceof BaseContainerBlockEntity barrel) {
-                ItemStack stack = Neighbours.stackOf(good);
-                stack.setCount(Math.min(stack.getMaxStackSize(), Neighbours.stock(neighbour, good)));
-                barrel.setItem(0, stack);
-            }
+            town.shelves.put(good, chest); // what is in them comes out of the town's books (Towns.layOut)
         }
         BlockPos stall = ground(level, plaza.offset(-2, 0, -3));
         clear(level, stall, 2);
         level.setBlock(stall, SettlerModule.MARKET_STALL.get().defaultBlockState(), 3);
         well(level, ground(level, plaza.offset(3, 0, 3)));
-        livelihood(level, plaza, neighbour.goods(), taken, random);
+        livelihood(level, plaza, town.goods(), taken, random);
 
         for (int i = 0; i < Math.max(3, built); i++) {
             SettlerEntity villager = SettlerModule.SETTLER.get().create(level);
@@ -156,6 +155,23 @@ final class Village {
             villager.randomiseTint();
             villager.jobData().putLong(HOME, plaza.asLong());
             level.addFreshEntity(villager);
+        }
+    }
+
+    private static BlockPos shelf(BlockPos flag, int index) {
+        return flag.offset(-1, 0, 2 * index - 1);
+    }
+
+    /** 从前盖的村子没记下桶在哪儿：从仓库旗找。 */
+    static void findShelves(ServerLevel level, Town town) {
+        BlockPos plaza = ground(level, town.pos());
+        for (BlockPos pos : BlockPos.betweenClosed(plaza.offset(-6, -MAX_STEP, -2), plaza.offset(-2, MAX_STEP, 2))) {
+            if (!level.getBlockState(pos).is(SettlerModule.STORAGE_FLAG.get())) continue;
+            for (String good : town.goods()) {
+                BlockPos at = shelf(pos, town.goods().indexOf(good)).immutable();
+                if (level.getBlockEntity(at) instanceof BaseContainerBlockEntity) town.shelves.put(good, at);
+            }
+            return;
         }
     }
 
@@ -323,7 +339,7 @@ final class Village {
         }
         net.minecraft.Util.shuffle(corners, random);
         int next = 0;
-        if (next < corners.size() && (goods.contains(Neighbours.FARM_GOOD) || goods.contains("trtr:millet") || goods.contains("trtr:flax_fiber"))) {
+        if (next < corners.size() && (goods.contains(Towns.FARM_GOOD) || goods.contains("trtr:millet") || goods.contains("trtr:flax_fiber"))) {
             field(level, plaza, corners.get(next++), random);
         }
         if (next < corners.size() && (goods.contains("minecraft:white_wool") || goods.contains("minecraft:leather") || goods.contains("trtr:cheese"))) {

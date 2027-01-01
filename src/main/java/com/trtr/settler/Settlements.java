@@ -8,17 +8,13 @@ import com.trtr.TRTR;
 import com.trtr.civ.CivModule;
 import com.trtr.civ.Civilization;
 import com.trtr.process.SettlerRules;
-import com.trtr.process.TradeRules;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -118,7 +114,7 @@ public final class Settlements {
         return beds(level, settlement.center(), settlement.radius()).size() - settlement.population() + Watches.bunkedOut(settlement);
     }
 
-    /** 此刻的吸引力（docs/021 到来）。污染还没有来源，按 0。 */
+    /** 此刻的吸引力（docs/021 到来）。 */
     public static double attraction(ServerLevel level, Settlement settlement) {
         return SettlerRules.attraction(emptyBeds(level, settlement), settlement.rationDays(level),
                 meanSatisfaction(level, settlement), pollutionIndex(level, settlement));
@@ -142,7 +138,7 @@ public final class Settlements {
         settleResidents(level, settlement, Facilities.survey(level, settlement), day, null);
         settlement.setApart(0, 0); // the owner is about, or the place runs without him: nothing to report on his return
         Growth.daily(level, settlement);
-        Neighbours.check(level, settlement);
+        Towns.link(level, settlement);
         settlement.endDay();
     }
 
@@ -167,24 +163,24 @@ public final class Settlements {
         int civ = civLevel(level, settlement);
         int bedCount = survey.beds();
         List<SettlerEntity> present = residents(level, settlement);
-        boolean infirmary = survey.infirmary() && civ >= SettlerRules.INFIRMARY_MIN_LEVEL;
-        boolean market = Growth.market(level, settlement, survey, present.size());
+        boolean infirmary = survey.infirmary();
+        Growth.Household household = Growth.household(level, settlement, survey, present.size());
+        boolean waged = settlement.marketOpen();
         Store store = settlement.store(level);
+        boolean meat = meatShare(store) >= SettlerRules.MEAT_SHARE;
         int foodKinds = settlement.foodKinds(level);
         boolean clothing = store.has(stack -> stack.is(SettlerModule.CLOTHING));
         boolean pottery = store.has(stack -> stack.is(SettlerModule.POTTERY));
         // 污染（docs/021 需求表，−20）：聚落中心所在区块的污染量过了任何一项的起点（环境模块 Pollution.at）。
         boolean polluted = com.trtr.environment.Pollution.enabled(level)
                 && !com.trtr.environment.Pollution.at(level, settlement.center()).clean();
-        boolean choice = market && Growth.missing(level, settlement).size()
-                <= com.trtr.process.HouseholdRules.Want.values().length - com.trtr.process.HouseholdRules.GOOD_CHOICE;
         int index = 0;
         int ill = 0;
         int hungry = 0;
         int settled = 0;
         boolean unsalted = false;
         boolean attended = attended(level, settlement);
-        java.util.Set<String> taught = away == null && civ >= SettlerRules.SCHOOL_MIN_LEVEL && survey.school()
+        java.util.Set<String> taught = away == null && survey.school()
                 ? ScribeBooks.taught(level, settlement) : java.util.Set.of();
         if (away != null) away.wouldLeave = false; // only how things stand on the last day counts
         for (SettlerEntity resident : present) {
@@ -204,18 +200,18 @@ public final class Settlements {
             if (!fed) hungry++;
             boolean door = out || index < survey.homes();
             boolean housed = out || index++ < bedCount;
-            boolean salt = civ < SettlerRules.SALT_MIN_LEVEL || takeSalt(level, settlement);
-            boolean paid = civ < SettlerRules.WAGE_MIN_LEVEL || Coins.payWage(level, settlement, civ);
+            boolean salt = meat || takeSalt(level, settlement);
+            boolean paid = !waged || Coins.payWage(level, settlement, civ);
             SettlerRules.Needs needs = new SettlerRules.Needs(fed, housed, salt, foodKinds, clothing, pottery,
-                    polluted || resident.poisonedToday(), resident.attackedToday(), door, survey.well() && survey.badWell() == null,
-                    survey.safe(), market, choice);
+                    polluted || resident.poisonedToday(), resident.attackedToday(), door, survey.water(),
+                    survey.safe(), household.market(), household.choice(), household.warm());
             if (resident.profession() != null && taught.contains(resident.profession().id())) resident.study();
-            boolean leaving = resident.endDay(civ, needs, settlement.moralePenalty(), paid, infirmary);
+            boolean leaving = resident.endDay(needs, settlement.moralePenalty(), paid, infirmary);
             resident.settled(day, housed);
             if (away != null) {
                 away.wouldLeave |= resident.holdOut();
                 unsalted |= !salt;
-                if (paid && civ >= SettlerRules.WAGE_MIN_LEVEL) away.wages++;
+                if (paid && waged) away.wages++;
             } else if (leaving) {
                 if (attended) leave(level, settlement, resident);
                 else resident.holdOut();
@@ -251,23 +247,25 @@ public final class Settlements {
         int civ = civLevel(level, settlement);
         try (var once = settlement.openStore(level)) {
             if (settler.settledDay() >= day) {
-                settler.makeGood(level, settlement, civ);
+                settler.makeGood(level, settlement);
                 return;
             }
             boolean housed = Watches.bunkedOut(settlement, settler) || settler.housed();
+            boolean waged = settlement.marketOpen();
             long last = settler.neverSettled() ? settlement.lastDay() : settler.settledDay();
             for (long at = Math.max(last, day - SettlerRules.MAX_CATCH_UP_DAYS) + 1; at <= day; at++) {
                 boolean fed = settlement.eatRation(level);
-                boolean salt = civ < SettlerRules.SALT_MIN_LEVEL || takeSalt(level, settlement);
-                boolean paid = civ < SettlerRules.WAGE_MIN_LEVEL || Coins.payWage(level, settlement, civ);
-                // Out here nobody asks about the market or the lamps at home; what he eats, wears and breathes counts as ever.
                 Store store = settlement.store(level);
-                settler.endDay(civ, new SettlerRules.Needs(fed, housed, salt, settlement.foodKinds(level),
+                boolean salt = meatShare(store) >= SettlerRules.MEAT_SHARE || takeSalt(level, settlement);
+                boolean paid = !waged || Coins.payWage(level, settlement, civ);
+                // Out here nobody asks about the market or the lamps at home; what he eats, wears and breathes counts as ever.
+                // He keeps warm by the fire he works at.
+                settler.endDay(new SettlerRules.Needs(fed, housed, salt, settlement.foodKinds(level),
                         store.has(stack -> stack.is(SettlerModule.CLOTHING)), store.has(stack -> stack.is(SettlerModule.POTTERY)),
-                        settler.poisonedToday(), settler.attackedToday(), true, true, false, false, false), settlement.moralePenalty(), paid);
+                        settler.poisonedToday(), settler.attackedToday(), true, true, false, false, false, true), settlement.moralePenalty(), paid);
                 settler.holdOut();
                 settlement.setApart(settlement.rationsApart() + (fed ? 1 : 0),
-                        settlement.wagesApart() + (paid && civ >= SettlerRules.WAGE_MIN_LEVEL ? 1 : 0));
+                        settlement.wagesApart() + (paid && waged ? 1 : 0));
             }
             settler.settled(day, housed);
         }
@@ -314,6 +312,9 @@ public final class Settlements {
     private static boolean traderCalls(ServerLevel level, Settlement settlement, long day) {
         if (!traderDue(level, settlement, day)) return false;
         settlement.setLastTraderDay(day);
+        boolean first = settlement.news().isEmpty();
+        Towns.bringNews(level, settlement); // he comes by way of the town
+        if (first) Towns.tell(level, settlement).forEach(line -> notify(level, settlement, line));
         spawnTrader(level, settlement, edge(level, settlement));
         return true;
     }
@@ -346,7 +347,7 @@ public final class Settlements {
             }
         }
         Growth.daily(level, settlement);
-        Neighbours.check(level, settlement);
+        Towns.link(level, settlement);
         away.trader = traderCalls(level, settlement, day);
         if (anyone || away.arrived > 0) notify(level, settlement, report(missed, days, away));
     }
@@ -363,6 +364,14 @@ public final class Settlements {
         if (away.trader) text.append(Component.translatable("message.trtr.away.trader"));
         return text;
     }
+
+    /** 粮仓里的饱食度有几成来自肉、鱼、奶、蛋；没有吃的是 0。 */
+    private static double meatShare(Store store) {
+        double all = store.stacks().mapToDouble(stack -> Store.nutrition(stack) * stack.getCount()).sum();
+        return all <= 0 ? 0 : store.stacks().filter(stack -> stack.is(MEAT)).mapToDouble(stack -> Store.nutrition(stack) * stack.getCount()).sum() / all;
+    }
+
+    private static final net.minecraft.tags.TagKey<Item> MEAT = Uses.tag("settler/meat");
 
     /** 每 10 人·日一份盐：欠到一份时去仓库取，取不到就算缺盐。 */
     private static boolean takeSalt(ServerLevel level, Settlement settlement) {
@@ -383,12 +392,24 @@ public final class Settlements {
     private static void leave(ServerLevel level, Settlement settlement, SettlerEntity resident) {
         String reason = resident.hungryDays() >= SettlerRules.STARVE_DAYS ? "settler_left_hungry" : "settler_left_unhappy";
         notify(level, settlement, Component.translatable("message.trtr." + reason, resident.getName()));
+        takeShare(level, settlement);
         settlement.removeResident(resident.getUUID());
         net.minecraft.world.Containers.dropContents(level, resident.blockPosition(), resident.inventory());
         if (!resident.sheet().isEmpty()) {
             resident.spawnAtLocation(resident.giveSheet(ItemStack.EMPTY));
         }
         resident.discard();
+    }
+
+    /** 走的人带上自己那一份钱，去了邻镇。 */
+    private static void takeShare(ServerLevel level, Settlement settlement) {
+        if (settlement.neighbour() == null || settlement.population() == 0) return;
+        int civ = civLevel(level, settlement);
+        double share = Coins.savings(settlement, civ) / settlement.population();
+        for (ItemStack coin = settlement.people().draw(share, civ); !coin.isEmpty(); coin = settlement.people().draw(share, civ)) {
+            share -= Coins.value(coin, civ);
+            settlement.neighbour().purse().put(coin);
+        }
     }
 
     static void onDeath(ServerLevel level, SettlerEntity resident) {
@@ -403,7 +424,7 @@ public final class Settlements {
     // ---- 到来
 
     /**
-     * 一次移民判定：规则开着、文明等级 ≥ 1、营火广场完好、有空床位，按吸引力来 0～3 人。
+     * 一次移民判定：规则开着、营火广场完好、有空床位、粮食够吃，按吸引力来 0～3 人。
      *
      * @return 来了几个
      */
@@ -419,11 +440,10 @@ public final class Settlements {
         if (!enabled(level)) {
             return 0;
         }
-        int count = SettlerRules.arrivals(civLevel(level, settlement), isPlaza(level, settlement.center()),
-                emptyBeds(level, settlement), settlement.population(), attraction(level, settlement));
-        // A school (level 5+): newcomers arrive with some practice already.
-        boolean school = count > 0 && civLevel(level, settlement) >= SettlerRules.SCHOOL_MIN_LEVEL
-                && Facilities.recent(level, settlement).school();
+        int count = SettlerRules.arrivals(isPlaza(level, settlement.center()), emptyBeds(level, settlement), settlement.population(),
+                settlement.rationDays(level), attraction(level, settlement));
+        // A school: newcomers arrive with some practice already.
+        boolean school = count > 0 && Facilities.recent(level, settlement).school();
         for (int i = 0; i < count; i++) {
             SettlerEntity settler = spawnSettler(level, settlement, edge(level, settlement));
             if (school) settler.setWorkDays(SettlerRules.SCHOOL_START_DAYS);
@@ -464,33 +484,17 @@ public final class Settlements {
 
     // ---- 行商
 
-    /** 行商到访的条件：规则开着、人口 ≥ 12、距上次到访 ≥ 3 日。 */
+    /** 行商到访的条件：规则开着，有人住，他走完了一圈，而且这里的买卖值得跑一趟（{@link Trading#worthCalling}）。 */
     public static boolean traderDue(ServerLevel level, Settlement settlement, long day) {
-        return enabled(level) && settlement.population() >= SettlerRules.TRADER_MIN_POPULATION
-                && day - settlement.lastTraderDay() >= SettlerRules.TRADER_INTERVAL_DAYS;
+        return enabled(level) && settlement.population() > 0 && day - settlement.lastTraderDay() >= SettlerRules.TRADER_INTERVAL_DAYS
+                && Trading.worthCalling(level, settlement);
     }
 
-    /** 在 pos 生成一位行商，货物按聚落的文明等级。他待到第二天。 */
+    /** 在 pos 生成一位行商，带什么货看 {@link Trading#pack}。他待到第二天。 */
     public static SettlerEntity spawnTrader(ServerLevel level, Settlement settlement, BlockPos pos) {
         SettlerEntity trader = create(level, settlement, pos);
-        List<SettlerEntity.Offer> offers = new ArrayList<>(Livestock.offers(level, civLevel(level, settlement)));
-        for (TradeRules.Good good : TraderGoods.stock(civLevel(level, settlement))) {
-            ResourceLocation id = ResourceLocation.tryParse(good.item());
-            Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
-            if (item == Items.AIR) continue;
-            ItemStack stack = new ItemStack(item, good.count());
-            if (!good.contents().isEmpty()) {
-                com.trtr.chem.Mixture mixture = com.trtr.chem.Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
-                for (var part : good.contents().entrySet()) {
-                    com.trtr.chem.Substance substance = com.trtr.chem.TRTRSubstances.byId(part.getKey());
-                    if (substance != null) mixture = mixture.plus(substance, part.getValue());
-                }
-                if (mixture.isEmpty()) continue; // the substance is not in this game: nothing to sell
-                stack = com.trtr.component.Compositions.with(item, mixture);
-                stack.setCount(good.count());
-            }
-            offers.add(new SettlerEntity.Offer(stack, good.freight()));
-        }
+        List<SettlerEntity.Offer> offers = new ArrayList<>(Livestock.offers(level, settlement));
+        offers.addAll(Trading.pack(level, settlement));
         trader.becomeTrader(offers, day(level) + 1);
         level.addFreshEntity(trader);
         Livestock.bring(level, trader);
@@ -516,8 +520,11 @@ public final class Settlements {
             }
         }
         long day = day(level);
+        for (Town town : List.copyOf(data.towns())) {
+            Towns.settle(level, town, day);
+            Towns.tend(level, town);
+        }
         for (Settlement settlement : List.copyOf(data.all())) {
-            Neighbours.materialiseNearPlayers(level, settlement);
             if (day > settlement.lastDay() && running(level, settlement)) newDay(level, settlement, day);
         }
     }

@@ -2,7 +2,6 @@ package com.trtr.settler;
 
 import java.util.function.Predicate;
 
-import com.trtr.civ.Milestone;
 import com.trtr.forge.ForgeModule;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.ironworks.MachineToolBlockEntity;
@@ -27,7 +26,7 @@ public final class MachinistJob extends Profession {
     private static final int TREADLE_INTERVAL = 30;
 
     MachinistJob() {
-        super("machinist", Milestone.STEAM.level());
+        super("machinist");
     }
 
     /** 踩一脚只转两秒。 */

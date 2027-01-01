@@ -37,7 +37,7 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
     private static final java.util.Set<String> MODULES = java.util.Set.of("chemworks", "synthesis", "fluid");
 
     ChemistJob() {
-        super("chemist", Milestone.SULFURIC_ACID.level());
+        super("chemist");
     }
 
     @Override
@@ -48,7 +48,7 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
 
     @Override
     public boolean mastered(ServerLevel level, Settlement settlement) {
-        return Settlements.civLevel(level, settlement) >= minLevel();
+        return Settlements.civLevel(level, settlement) >= Milestone.SULFURIC_ACID.level();
     }
 
     @Nullable

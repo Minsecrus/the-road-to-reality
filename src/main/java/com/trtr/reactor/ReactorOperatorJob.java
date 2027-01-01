@@ -26,7 +26,7 @@ public final class ReactorOperatorJob extends Profession {
     private static final Predicate<ItemStack> FRESH = Fuel::isFresh;
 
     ReactorOperatorJob() {
-        super("reactor_operator", Milestone.NUCLEAR.level());
+        super("reactor_operator");
     }
 
     @Override
@@ -36,7 +36,7 @@ public final class ReactorOperatorJob extends Profession {
 
     @Override
     public boolean mastered(ServerLevel level, Settlement settlement) {
-        return Settlements.civLevel(level, settlement) >= minLevel();
+        return Settlements.civLevel(level, settlement) >= Milestone.NUCLEAR.level();
     }
 
     @Override

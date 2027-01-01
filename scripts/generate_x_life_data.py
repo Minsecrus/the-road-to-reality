@@ -784,7 +784,7 @@ GAP_VALUES = {'wooden_milk_bucket': 0.5, 'rice': 0.3, 'cotton_seeds': 0.15, 'cot
               'copper_plough': 45.0, 'iron_plough': 15.0, 'iron_sickle': 26.0, 'filter_mask': 1.5, 'waxed_apron': 3.0}
 write('data/trtr/trtr/economy/gaps_life.json', {'values': {f'trtr:{name}': {'0': value} for name, value in GAP_VALUES.items()}})
 write('data/trtr/trtr/trader_goods/gaps_life.json', {'goods': [
-    {'item': 'trtr:asbestos_fibre', 'min_level': 6, 'count': 8, 'freight': 2.0}]})
+    {'item': 'trtr:asbestos_fibre', 'count': 8}]})
 
 # ---------------------------------------------------------------------------------------------------------
 # Translations

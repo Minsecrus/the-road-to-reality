@@ -72,7 +72,7 @@ public final class StokerJob extends Profession {
     }
 
     StokerJob() {
-        super("stoker", Milestone.STEAM.level());
+        super("stoker");
     }
 
     @Override
@@ -87,7 +87,7 @@ public final class StokerJob extends Profession {
 
     @Override
     public boolean mastered(ServerLevel level, Settlement settlement) {
-        return Settlements.civLevel(level, settlement) >= minLevel();
+        return Settlements.civLevel(level, settlement) >= Milestone.STEAM.level();
     }
 
     private static boolean lowFuel(SteamRules.Boiler boiler) {

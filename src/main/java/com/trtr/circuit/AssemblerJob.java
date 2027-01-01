@@ -2,7 +2,6 @@ package com.trtr.circuit;
 
 import java.util.function.Predicate;
 
-import com.trtr.civ.Milestone;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.settler.Hands;
 import com.trtr.settler.Profession;
@@ -22,7 +21,7 @@ public final class AssemblerJob extends Profession {
     private static final int TICKS = 200;
 
     AssemblerJob() {
-        super("assembler", Milestone.ELECTROLYSIS.level());
+        super("assembler");
     }
 
     @Override

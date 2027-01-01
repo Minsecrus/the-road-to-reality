@@ -2,7 +2,6 @@ package com.trtr.semiconductor;
 
 import java.util.function.Predicate;
 
-import com.trtr.civ.Milestone;
 import com.trtr.settler.Profession;
 import com.trtr.settler.SettlerEntity;
 import net.minecraft.core.BlockPos;
@@ -31,7 +30,7 @@ public final class CrystalGrowerJob extends Profession {
     private static final Predicate<ItemStack> SAW = stack -> stack.is(SemiconductorModule.WIRE_SAW.get());
 
     CrystalGrowerJob() {
-        super("crystal_grower", Milestone.ELECTROLYSIS.level());
+        super("crystal_grower");
     }
 
     /** 直径不等人。 */

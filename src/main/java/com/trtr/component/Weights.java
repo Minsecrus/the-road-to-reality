@@ -37,5 +37,12 @@ public final class Weights {
         return kgEach(stack) * stack.getCount();
     }
 
+    /** 一只货舱、一个背包里全部的货，千克。 */
+    public static double kg(net.minecraft.world.Container hold) {
+        double kg = 0;
+        for (int slot = 0; slot < hold.getContainerSize(); slot++) kg += kg(hold.getItem(slot));
+        return kg;
+    }
+
     private Weights() {}
 }

@@ -1,60 +1,173 @@
 package com.trtr.settler;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
+import com.trtr.component.Compositions;
+import com.trtr.component.Weights;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.process.Freight;
+import com.trtr.process.SettlerRules;
 import com.trtr.process.TradeRules;
+import com.trtr.process.Way;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 /**
- * 与行商以物易物（docs/021 行商与商路）。没有界面，账记在聚落名下：
+ * 买卖（docs/021 四）。两家对手：
  *
- * <ul>
- * <li>拿着东西右键行商：整叠卖给他，按本地价格（基准价值 × 稀缺系数）记入余额；币按金属含量，成色不足的折价。</li>
- * <li>空手潜行右键：换看下一种货。</li>
- * <li>空手右键：买一件当前这种货，卖价 = 基准价值 × 运费系数，从余额里扣；余额不够不卖。</li>
- * </ul>
- * 换出去的总值永远不超过换进来的：找零就是留在账上的余额（设计里用盐、布、铜环找零，这些物品还没有）。
+ * <p><b>行商</b>是从世上别处来的人。他的货从远处驮来，卖价 = 基准价值加一点毛利，再加这一件的运费；收的货要运走，出价 = 基准价值减毛利减运费
+ * （{@link TradeRules}、{@link Freight}）。卖给他的折成余额，是他欠聚落的；他付得出的只有带着的货和钱袋里的东西，欠到那么多就不再收。
+ *
+ * <p><b>邻镇</b>（{@link Towns}）是真的一家人：要什么、付得出多少看它自己的账。自己的商队上门（{@link #caravan}）或者玩家亲自去，
+ * 价钱里都没有运费，路上的花费是自己的。
  */
 public final class Trading {
-    /** 卖一叠东西给行商。返回记入余额的价值；他不收（没人知道值多少）返回 NaN，东西不动。 */
-    public static double sell(ServerLevel level, Settlement settlement, ItemStack stack) {
-        if (stack.isEmpty()) return Double.NaN;
-        double unit = stack.is(SettlerModule.COIN.get()) ? Coins.value(stack, Settlements.civLevel(level, settlement))
-                : Prices.local(level, settlement, stack);
-        if (!Double.isFinite(unit) || unit <= 0) {
-            return Double.NaN;
+    // ---- 行商的运费
+
+    /** 从外头到这处聚落这一段路，最省的走法。行商经过邻镇来。 */
+    private static Freight.Caravan lastLeg(Settlement settlement) {
+        Freight.Caravan land = Freight.cheapest(settlement.landWay());
+        if (settlement.waterWay() == null) return land;
+        Freight.Caravan boat = Freight.cheapest(settlement.waterWay());
+        return boat.perKg() < land.perKg() ? boat : land;
+    }
+
+    /** 一件货从 distance 格外运来要花多少。远处那一段没有你修的路，只能驮着走。 */
+    private static double carriage(Settlement settlement, ItemStack stack, double distance) {
+        return Weights.kgEach(stack) * (Freight.cheapest(Way.untrodden(distance)).perKg() + lastLeg(settlement).perKg());
+    }
+
+    /** 值不值得他跑这一趟：你们拿得出来和付得起的，够不够他一路的花费。 */
+    static boolean worthCalling(ServerLevel level, Settlement settlement) {
+        return TradeRules.worthTheTrip(means(level, settlement), lastLeg(settlement).tripCost());
+    }
+
+    /** 聚落拿得出多少东西来换：账上的，加上仓库里他肯收的（口粮不算）。 */
+    private static double means(ServerLevel level, Settlement settlement) {
+        int civ = Settlements.civLevel(level, settlement);
+        double perKg = lastLeg(settlement).perKg();
+        return settlement.credit() + settlement.store(level).stacks().filter(stack -> Store.nutrition(stack) == 0)
+                .mapToDouble(stack -> bidEach(stack, civ, perKg) * stack.getCount()).filter(value -> value > 0).sum();
+    }
+
+    /**
+     * 他这一趟带什么：世上有的货里，先带这里的人一直在用的，再轮着带别的；价钱你们付得起，牲口（修了路就是大车，通了水就是船）驮得动。
+     */
+    static List<SettlerEntity.Offer> pack(ServerLevel level, Settlement settlement) {
+        int civ = Settlements.civLevel(level, settlement);
+        double purse = Math.max(TradeRules.SMALL_WARES, means(level, settlement));
+        List<TradeRules.Good> goods = new ArrayList<>(TradeRules.existing(TraderGoods.all(), civ));
+        if (goods.isEmpty()) return List.of();
+        java.util.Collections.rotate(goods, -(int) Math.floorMod(settlement.lastTraderDay() / SettlerRules.TRADER_INTERVAL_DAYS * 5, (long) goods.size()));
+        goods.sort(java.util.Comparator.comparing(good -> settlement.consumption(good.item()) <= 0));
+        List<SettlerEntity.Offer> offers = new ArrayList<>();
+        double room = lastLeg(settlement).capacityKg();
+        for (TradeRules.Good good : goods) {
+            ItemStack stack = stackOf(good);
+            if (stack.isEmpty()) continue;
+            double kg = Weights.kgEach(stack), carriage = carriage(settlement, stack, good.distance());
+            double price = TradeRules.ask(Prices.base(stack, civ), carriage);
+            if (!(price <= purse)) continue;
+            int count = (int) Math.min(good.count(), Math.floor(room / Math.max(1e-6, kg)));
+            if (count <= 0) continue;
+            stack.setCount(count);
+            room -= count * kg;
+            offers.add(new SettlerEntity.Offer(stack, carriage));
         }
-        double total = unit * stack.getCount();
-        settlement.addCredit(total);
-        stack.setCount(0);
-        return total;
+        return offers;
+    }
+
+    private static ItemStack stackOf(TradeRules.Good good) {
+        ResourceLocation id = ResourceLocation.tryParse(good.item());
+        Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
+        if (item == Items.AIR || good.contents().isEmpty()) return new ItemStack(item);
+        com.trtr.chem.Mixture mixture = com.trtr.chem.Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+        for (var part : good.contents().entrySet()) {
+            com.trtr.chem.Substance substance = com.trtr.chem.TRTRSubstances.byId(part.getKey());
+            if (substance != null) mixture = mixture.plus(substance, part.getValue());
+        }
+        return mixture.isEmpty() ? ItemStack.EMPTY : Compositions.with(item, mixture); // the substance may not be in this game
+    }
+
+    // ---- 和行商做买卖
+
+    /** 他收一件出多少；铸币是钱，按金属值多少就是多少。 */
+    private static double bidEach(ItemStack stack, int civ, double perKg) {
+        if (stack.is(SettlerModule.COIN.get())) return Coins.value(stack, civ);
+        double base = Prices.base(stack, civ);
+        return Double.isFinite(base) ? TradeRules.bid(base, Weights.kgEach(stack) * perKg) : 0;
+    }
+
+    /** 他还付得出多少：货架上的、钱袋里的，减去已经欠着的。 */
+    private static double owing(ServerLevel level, Settlement settlement, SettlerEntity trader) {
+        int civ = Settlements.civLevel(level, settlement);
+        double worth = 0;
+        for (SettlerEntity.Offer offer : trader.offers()) {
+            double price = price(level, settlement, offer);
+            if (Double.isFinite(price)) worth += price * offer.stack().getCount();
+        }
+        for (int slot = 0; slot < trader.till().getContainerSize(); slot++) {
+            ItemStack stack = trader.till().getItem(slot);
+            double base = stack.isEmpty() ? 0 : Prices.base(stack, civ);
+            if (Double.isFinite(base)) worth += base * stack.getCount();
+        }
+        return Math.max(0, worth - settlement.credit());
+    }
+
+    /** 他肯收几件、一共出多少。 */
+    record Bid(int count, double total) {
+        static final Bid NONE = new Bid(0, 0);
+    }
+
+    static Bid bid(ServerLevel level, Settlement settlement, SettlerEntity trader, ItemStack stack) {
+        if (stack.isEmpty() || stack.is(SettlerModule.NOT_TRADEABLE)) return Bid.NONE;
+        double each = bidEach(stack, Settlements.civLevel(level, settlement), lastLeg(settlement).perKg());
+        if (!(each > 0)) return Bid.NONE;
+        int count = stack.is(SettlerModule.COIN.get()) ? stack.getCount() // he can always hand those back
+                : (int) Math.min(stack.getCount(), Math.floor(owing(level, settlement, trader) / each + 1e-9));
+        return count <= 0 ? Bid.NONE : new Bid(count, count * each);
+    }
+
+    /** 卖一叠东西给行商：收下的从这一叠里扣掉。返回记入余额的价值；他不收（没人知道值多少，或者他付不出了）返回 NaN，东西不动。 */
+    public static double sell(ServerLevel level, Settlement settlement, SettlerEntity trader, ItemStack stack) {
+        Bid bid = bid(level, settlement, trader, stack);
+        if (bid.count() == 0) return Double.NaN;
+        int count = bid.count();
+        if (stack.is(SettlerModule.COIN.get())) count -= trader.till().addItem(stack.copyWithCount(count)).getCount(); // as many as his purse holds
+        if (count == 0) return Double.NaN;
+        stack.shrink(count);
+        double value = bid.total() * count / bid.count();
+        settlement.addCredit(value);
+        return value;
     }
 
     /** 行商这种货的单价（含运费）。 */
     public static double price(ServerLevel level, Settlement settlement, SettlerEntity.Offer offer) {
         int civ = Settlements.civLevel(level, settlement);
         var animal = Livestock.typeOf(offer.stack());
-        return TradeRules.sellPrice(animal != null ? Livestock.value(animal, civ) : Prices.base(offer.stack(), civ), freight(level, settlement, offer));
+        return TradeRules.ask(animal != null ? Livestock.value(animal, civ) : Prices.base(offer.stack(), civ), offer.carriage());
     }
 
-    /** 这种货到这个聚落的运费系数：货物表里的系数是没有路时的，道路和码头把它降下来（docs/021"修路、建码头降低运费"）。 */
-    public static double freight(ServerLevel level, Settlement settlement, SettlerEntity.Offer offer) {
-        Facilities.Survey survey = Facilities.recent(level, settlement);
-        return com.trtr.process.RoadRules.freight(offer.freight(), survey.roadQuality(), survey.dock());
-    }
-
-    /** 买一头牲口，钱从这个玩家用的账上扣。钱不够、没有了返回 null。 */
+    /** 买一头牲口，钱从账上扣。钱不够、没有了返回 null。 */
     @org.jetbrains.annotations.Nullable
     public static net.minecraft.world.entity.Mob buyAnimal(ServerLevel level, Settlement settlement, SettlerEntity trader,
             SettlerEntity.Offer offer, Player buyer) {
         double price = price(level, settlement, offer);
-        if (offer.stack().isEmpty() || !TradeRules.canAfford(settlement.balance(buyer.getUUID()), price)) return null;
+        if (offer.stack().isEmpty() || !TradeRules.canAfford(settlement.credit(), price)) return null;
         var animal = Livestock.hand(level, trader, offer, buyer);
-        if (animal != null) settlement.addBalance(buyer.getUUID(), -price);
+        if (animal != null) settlement.addCredit(-price);
         return animal;
     }
 
@@ -70,63 +183,78 @@ public final class Trading {
         return offer.stack().split(1);
     }
 
+    // ---- 商队
+
+    /** 车夫替你买货，肯出到基准价值的这么多倍；再贵就不如等他们多做些。 */
+    private static final double FETCH = 1.5;
+
+    /** 车夫眼下买得着、也不算贵的出产。 */
+    private static boolean worthBuying(ServerLevel level, Town town, String good) {
+        double price = Towns.ask(level, town, good);
+        return price <= FETCH * Prices.base(Towns.stackOf(good), com.trtr.civ.Civilization.level(level));
+    }
+
+    /** 该不该装上车：他们缺的、没见过的配料单；有货可买时还有铸币。 */
+    static boolean worthCarrying(ServerLevel level, Town town, ItemStack stack) {
+        return stack.is(SettlerModule.COIN.get()) ? town.goods().stream().anyMatch(good -> worthBuying(level, town, good)) : Towns.wants(level, town, stack);
+    }
+
     /**
-     * 一趟商队在邻近聚落做的买卖（docs/021 邻近聚落）：inventory（工人身上、牛车或驳船）里的货按基准价值卖掉（没人知道值多少的原样带回），
-     * 没卖过的配料单按技术卖（{@link Neighbours#SHEET_VALUE}，并让对方产量上升、价格下降），
-     * 所得尽量换成对方的出产带回，几样东西轮着各买一件，换不完的零头记在聚落账上。
+     * 一趟商队在邻镇做的买卖（docs/021 邻近聚落）：inventory（工人身上、牛车或驳船）里他们用得上的卖掉，没见过的配料单也卖；
+     * 所得先换成他们的出产，几样轮着各买一件，不够的从车上带的铸币里出；剩下的对方付铸币，找不开的零头记在主人名下。
+     * 不要的、没花掉的原样带回。
      *
-     * @return 带回了多少件
+     * @return 带回了多少件出产
      */
-    public static int caravan(ServerLevel level, Settlement settlement, net.minecraft.world.Container inventory) {
-        Settlement.Neighbour neighbour = settlement.neighbour();
-        if (neighbour == null) return 0;
-        int civ = Settlements.civLevel(level, settlement);
-        double proceeds = 0;
+    public static int caravan(ServerLevel level, Settlement settlement, Container inventory) {
+        Town town = settlement.neighbour();
+        if (town == null) return 0;
+        UUID owner = settlement.owner();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
-            if (stack.isEmpty()) continue;
-            ChargeSheet sheet = stack.get(SettlerModule.SHEET.get());
-            if (sheet != null) {
-                // Technology: a sheet they do not have yet. One they already know is not worth carrying over again.
-                if (neighbour.learn(Neighbours.sheetHash(sheet))) {
-                    proceeds += Neighbours.SHEET_VALUE;
-                    settlement.setDirty();
-                    inventory.setItem(slot, ItemStack.EMPTY);
-                }
-                continue;
-            }
-            double unit = stack.is(SettlerModule.COIN.get()) ? Coins.value(stack, civ) : Prices.base(stack, civ);
-            if (!Double.isFinite(unit) || unit <= 0) continue;
-            proceeds += unit * stack.getCount();
-            inventory.setItem(slot, ItemStack.EMPTY);
+            if (stack.isEmpty() || stack.is(SettlerModule.COIN.get())) continue;
+            if (Towns.sell(level, town, owner, stack) > 0) inventory.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
         }
-        var hold = new net.neoforged.neoforge.items.wrapper.InvWrapper(inventory);
-        java.util.Map<String, Integer> stock = new java.util.LinkedHashMap<>();
-        for (String good : neighbour.goods()) stock.put(good, Neighbours.stock(neighbour, good));
+        InvWrapper hold = new InvWrapper(inventory);
         int bought = 0;
         for (boolean any = true; any;) {
             any = false;
-            for (var good : stock.entrySet()) {
-                double price = Neighbours.price(level, settlement, good.getKey());
-                if (good.getValue() <= 0 || !(price > 0) || !TradeRules.canAfford(proceeds, price)) continue;
-                if (!net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(hold, Neighbours.stackOf(good.getKey()), false).isEmpty()) continue;
-                good.setValue(good.getValue() - 1);
-                proceeds -= price;
+            for (String good : town.goods()) {
+                if (!worthBuying(level, town, good) || !ItemHandlerHelper.insertItemStacked(hold, Towns.stackOf(good), true).isEmpty()) continue;
+                double price = Towns.ask(level, town, good);
+                while (town.owed(owner) + 1e-9 < price && handOver(level, town, owner, inventory)) {}
+                ItemStack goods = Towns.buy(level, town, owner, good);
+                if (goods.isEmpty()) continue;
+                ItemHandlerHelper.insertItemStacked(hold, goods, false);
                 bought++;
                 any = true;
             }
         }
-        settlement.addCredit(Math.max(0, proceeds));
+        for (ItemStack coins : Towns.payOut(level, town, owner)) {
+            ItemStack rest = ItemHandlerHelper.insertItemStacked(hold, coins, false);
+            if (!rest.isEmpty()) Towns.sell(level, town, owner, rest); // no room on the cart: they go on owing it
+        }
+        Towns.bringNews(level, settlement);
         return bought;
     }
+
+    /** 从车上掏一枚铸币给他们。 */
+    private static boolean handOver(ServerLevel level, Town town, UUID who, Container inventory) {
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (inventory.getItem(slot).is(SettlerModule.COIN.get()) && Towns.sell(level, town, who, inventory.removeItem(slot, 1)) > 0) return true;
+        }
+        return false;
+    }
+
+    // ---- 手里拿着东西找行商
 
     static void interact(ServerLevel level, Settlement settlement, SettlerEntity trader, Player player, ItemStack held) {
         if (!held.isEmpty()) {
             Component name = held.getHoverName();
-            int count = held.getCount();
-            double value = sell(level, settlement, held);
+            int before = held.getCount();
+            double value = sell(level, settlement, trader, held);
             say(player, Double.isNaN(value) ? Component.translatable("message.trtr.trader_refuses")
-                    : Component.translatable("message.trtr.trader_bought", name, count, number(value), number(settlement.credit())));
+                    : Component.translatable("message.trtr.trader_bought", name, before - held.getCount(), number(value), number(settlement.credit())));
             return;
         }
         if (player instanceof net.minecraft.server.level.ServerPlayer server && !player.isShiftKeyDown()

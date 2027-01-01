@@ -607,7 +607,7 @@ public final class IronworksModule {
         // Thomas phosphate is a by-product of the basic heat: its cost is breaking up and carting the slag (17 pieces a heat).
         com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/thomas_phosphate",
                 "trtr:thomas_phosphate", 17, none, 4, none, 6));
-        com.trtr.settler.TraderGoods.register("trtr:thomas_phosphate", 6, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
+        com.trtr.settler.TraderGoods.register("trtr:thomas_phosphate", 6, 16);
         // coal: what it costs to win a lump at the face, then the washing and the coking (10 coal a cavity block, 7 coke)
         com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/coal_mining",
                 "minecraft:coal", 1, none, 0.3, none, 4));
@@ -621,11 +621,11 @@ public final class IronworksModule {
                 "trtr:coal_refuse", 1, none, 0.01, none, 6));
         com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/coke",
                 "trtr:coke", 7, java.util.Map.of("minecraft:coal", 10.0), 1, none, 6));
-        com.trtr.settler.TraderGoods.register("trtr:lignite", 4, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
-        com.trtr.settler.TraderGoods.register("trtr:anthracite", 6, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
-        com.trtr.settler.TraderGoods.register("trtr:washed_coal", 6, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
-        com.trtr.settler.TraderGoods.register("trtr:centrifugal_governor", 6, 1, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
-        com.trtr.settler.TraderGoods.register("trtr:boiler_feed_pump", 6, 1, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
+        com.trtr.settler.TraderGoods.register("trtr:lignite", 0, 16);
+        com.trtr.settler.TraderGoods.register("trtr:anthracite", 0, 16);
+        com.trtr.settler.TraderGoods.register("trtr:washed_coal", 6, 16);
+        com.trtr.settler.TraderGoods.register("trtr:centrifugal_governor", 6, 1);
+        com.trtr.settler.TraderGoods.register("trtr:boiler_feed_pump", 6, 1);
     }
 
     /**

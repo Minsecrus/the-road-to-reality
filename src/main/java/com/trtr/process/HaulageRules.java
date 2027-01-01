@@ -9,8 +9,9 @@ public final class HaulageRules {
     public static final double OX_SPEED = 2.2;
     /** 马比牛快。 */
     public static final double HORSE_FACTOR = 1.5;
-    /** 装满时慢这么多。 */
-    public static final double LOAD_SLOWDOWN = 0.2;
+    /** 54 格寻常货物（每件一公斤多）约四吨。装这么重时慢两成，再重再慢，轻的就快。 */
+    public static final double CART_LOAD_KG = 4000;
+    private static final double CART_DRAG = 0.25;
 
     /** 车轮比脚更吃路面：石板路上是野地的两倍多。 */
     public static double roadFactor(RoadRules.Surface surface) {
@@ -22,9 +23,23 @@ public final class HaulageRules {
         };
     }
 
-    /** 车速，格/秒。load 是装了几成，0～1。 */
-    public static double cartSpeed(RoadRules.Surface surface, boolean horse, double load) {
-        return OX_SPEED * (horse ? HORSE_FACTOR : 1) * roadFactor(surface) * (1 - LOAD_SLOWDOWN * Math.max(0, Math.min(1, load)));
+    /** 装着 kg 千克货时的快慢，空车是 1。 */
+    public static double cartPace(double kg) {
+        return 1 / (1 + CART_DRAG * Math.max(0, kg) / CART_LOAD_KG);
+    }
+
+    /** 车速，格/秒；kg 是货重。 */
+    public static double cartSpeed(RoadRules.Surface surface, boolean horse, double kg) {
+        return OX_SPEED * (horse ? HORSE_FACTOR : 1) * roadFactor(surface) * cartPace(kg);
+    }
+
+    /** 背篓里每公斤慢多少：一格寻常货物约 74 kg，慢 0.5%。玩家随身带东西要方便，所以只拖慢一点点。 */
+    public static final double BASKET_SLOWDOWN = 0.005 / 74;
+    /** 独轮车装满寻常货物（18 格，一吨三）时慢三成，路上推得动。 */
+    public static final double BARROW_KG = 3100;
+
+    public static double barrowPace(double kg) {
+        return 1 / (1 + Math.max(0, kg) / BARROW_KG);
     }
 
     /**
@@ -37,10 +52,10 @@ public final class HaulageRules {
     }
 
     // —— 蒸汽机车 ——
-    /** 机车自重、空矿车、装满的矿车，吨。 */
+    /** 机车自重、空矿车、坐在车里的人，吨。货有多重由 component.Weights 算。 */
     public static final double LOCOMOTIVE_TONNES = 4;
     public static final double CART_TONNES = 0.5;
-    public static final double CARGO_TONNES = 2;
+    public static final double RIDER_TONNES = 0.08;
     /** 滚动阻力占重量的比例；坡道按一成的坡算阻力（游戏里的轨道坡是 45 度，照实算谁也上不去）。 */
     public static final double ROLLING = 0.01;
     public static final double GRADE = 0.1;

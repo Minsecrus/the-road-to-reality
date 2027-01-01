@@ -526,11 +526,11 @@ public class SettlerWalkGameTests {
     }
 
     /**
-     * 一个聚落从没人到住满：篝火灭着、床不够都没人来，来了的走到篝火旁；人口停在上限；五个人起补屋顶、种菜园；
+     * 一个聚落从没人到住满：篝火灭着、床不够都没人来，来了的走到篝火旁；有几张床就住几个人；五个人起补屋顶、种菜园；
      * 缺盐、没井不高兴；医馆让伤好得快一倍，烟尘只放倒一部分人，学堂教过的新人带着熟练来。
      */
     @GameTest(template = "yard", batch = "settler_home", skyAccess = true, timeoutTicks = 2400)
-    public static void driftersFillTheVillageUpToItsCapAndKeepHouseThere(GameTestHelper helper) {
+    public static void driftersFillEveryBedAndKeepHouseThere(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         FakePlayer owner = SettlerGameTests.player(helper, "home-owner");
         civ(helper, 1);
@@ -566,10 +566,8 @@ public class SettlerWalkGameTests {
         helper.startSequence().thenWaitUntil(() -> helper.assertTrue(home.size() == 3, "Not at the fire yet: " + where(helper, first.toArray(SettlerEntity[]::new))))
                 .thenExecute(() -> {
             civ(helper, 1);
-            for (int z = 8; z <= 18; z += 2) {
-                lodging(helper, 14, z);
-                lodging(helper, 19, z);
-            }
+            for (int z = 8; z <= 18; z += 2) lodging(helper, 14, z);
+            lodging(helper, 19, 18);
             // The last bed stands in a room three high, with a hole in its ceiling.
             BlockPos bed = at(20, 18);
             BlockPos hole = bed.above(3);
@@ -577,8 +575,8 @@ public class SettlerWalkGameTests {
             helper.setBlock(hole, Blocks.AIR);
             helper.setBlock(bed.above(2), Blocks.AIR);
             pass.accept(4 * SettlerRules.ARRIVAL_INTERVAL_DAYS);
-            helper.assertTrue(settlement.population() == SettlerRules.populationCap(1) && Settlements.emptyBeds(level, settlement) > 0,
-                    "Beds to spare, but no more than the cap: " + settlement.population());
+            helper.assertTrue(settlement.population() == 10 && Settlements.emptyBeds(level, settlement) == 0,
+                    "A man to every bed, whatever the age: " + settlement.population());
             helper.assertBlockPresent(Blocks.OAK_PLANKS, hole);
             List<BlockPos> plots = new ArrayList<>();
             for (BlockPos pos : BlockPos.betweenClosed(at(0, 0), at(25, 25))) {
@@ -591,8 +589,7 @@ public class SettlerWalkGameTests {
 
             List<SettlerEntity> all = Settlements.residents(level, settlement);
             SettlerEntity one = all.getFirst();
-            helper.assertTrue(one.satisfaction() == 60, "Fed and housed: " + one.satisfaction());
-            civ(helper, 2);
+            helper.assertTrue(one.satisfaction() == 40, "Fed and housed, but on bread alone without salt, and no clean water: " + one.satisfaction());
             BlockPos well = at(12, 20);
             SettlerGameTests.well(helper, well);
             BarrelBlockEntity barrel = helper.getBlockEntity(BARREL.south(2));

@@ -37,7 +37,7 @@ public final class OreDresserJob extends Profession {
     private static final int BATCH = 16;
 
     OreDresserJob() {
-        super("ore_dresser", 2);
+        super("ore_dresser");
     }
 
     @Override

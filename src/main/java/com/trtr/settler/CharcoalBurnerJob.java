@@ -26,7 +26,7 @@ public final class CharcoalBurnerJob extends Profession {
     private static final Predicate<ItemStack> DIRT = stack -> stack.is(Items.DIRT);
 
     CharcoalBurnerJob() {
-        super("charcoal_burner", 1);
+        super("charcoal_burner");
     }
 
     @Override

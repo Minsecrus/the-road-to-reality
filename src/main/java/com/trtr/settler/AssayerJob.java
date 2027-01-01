@@ -28,7 +28,7 @@ public final class AssayerJob extends Profession {
             && !Descriptor.assayed(stack) && !stack.is(KnowledgeModule.ASSAY_SLIP.get());
 
     AssayerJob() {
-        super("assayer", 5);
+        super("assayer");
     }
 
     @Override

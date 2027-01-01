@@ -367,9 +367,9 @@ write('data/trtr/trtr/economy/polymer.json', {'values': {
 
 # The wild-rubber trade: before the plantations, every ounce came from tappers selling cured lumps.
 write('data/trtr/trtr/trader_goods/polymer.json', {'goods': [
-    {'item': 'trtr:rubber_coagulum', 'min_level': 6, 'count': 8, 'freight': 2.0,
+    {'item': 'trtr:rubber_coagulum', 'since': 6, 'count': 8,
      'contents': {'natural_rubber': 2.0}},
-    {'item': 'trtr:kok_saghyz_seeds', 'min_level': 6, 'count': 4, 'freight': 1.5}]})
+    {'item': 'trtr:kok_saghyz_seeds', 'since': 6, 'count': 4}]})
 
 # ---------------------------------------------------------------- translations
 lang({

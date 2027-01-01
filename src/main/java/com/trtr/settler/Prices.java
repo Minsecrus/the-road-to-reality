@@ -43,6 +43,12 @@ public final class Prices {
         Economy economy = Economy.global();
         if (stack.is(SettlerModule.COIN.get())) return Coins.value(stack, civLevel);
         if (stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK)) return ScribeBooks.value(stack, civLevel);
+        // 用旧的工具，剩多少寿命就值多少。
+        if (stack.isDamageableItem() && stack.isDamaged()) {
+            ItemStack fresh = stack.copyWithCount(1);
+            fresh.setDamageValue(0);
+            return base(fresh, civLevel) * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage();
+        }
         // 靠成分区分的通用物品（矿块、金属粒、晶体、粉末……）没有自己的价：值多少看里面是什么。
         if (stack.has(com.trtr.TRTRComponents.COMPOSITION.get())
                 && (!economy.hasSeed(Store.id(stack)) || DERIVED.contains(Store.id(stack)))) {
@@ -168,7 +174,17 @@ public final class Prices {
         return Economy.scarcity(settlement.store(level).count(stack.getItem()), settlement.consumption(Store.id(stack)));
     }
 
-    /** 本地价格 = 基准价值 × 稀缺系数。 */
+    /** 往仓库里添 count 件这样的东西，一共值多少：一件一件往上加，越多越便宜。买一件再卖回去正好不赚不亏。 */
+    static double localFor(ServerLevel level, Settlement settlement, ItemStack stack, int count) {
+        double base = base(stack, Settlements.civLevel(level, settlement));
+        if (!Double.isFinite(base) || stack.is(SettlerModule.COIN.get())) return base * count;
+        int stock = settlement.store(level).count(stack.getItem());
+        double daily = settlement.consumption(Store.id(stack)), total = 0;
+        for (int added = 1; added <= count; added++) total += Economy.scarcity(stock + added, daily);
+        return base * total;
+    }
+
+    /** 本地价格 = 基准价值 × 稀缺系数：从仓库里买走一件要多少。 */
     public static double local(ServerLevel level, Settlement settlement, ItemStack stack) {
         return base(stack, Settlements.civLevel(level, settlement)) * scarcity(level, settlement, stack);
     }
@@ -220,7 +236,7 @@ public final class Prices {
                         for (JsonElement element : GsonHelper.getAsJsonArray(root, "goods", new com.google.gson.JsonArray())) {
                             goods.add(good(GsonHelper.convertToJsonObject(element, "good"), "item"));
                         }
-                        // 牲畜：{"entity", "min_level", "count", "freight"}，值多少写在价值表的 entity:<id> 里
+                        // 牲畜：{"entity", "count", "distance"}，值多少写在价值表的 entity:<id> 里
                         for (JsonElement element : GsonHelper.getAsJsonArray(root, "animals", new com.google.gson.JsonArray())) {
                             animals.add(good(GsonHelper.convertToJsonObject(element, "animal"), "entity"));
                         }
@@ -234,8 +250,8 @@ public final class Prices {
     }
 
     private static TradeRules.Good good(JsonObject good, String key) {
-        return new TradeRules.Good(GsonHelper.getAsString(good, key), GsonHelper.getAsInt(good, "min_level", 0),
-                GsonHelper.getAsInt(good, "count", 1), GsonHelper.getAsDouble(good, "freight", TradeRules.DEFAULT_FREIGHT),
+        return new TradeRules.Good(GsonHelper.getAsString(good, key), GsonHelper.getAsInt(good, "since", 0),
+                GsonHelper.getAsInt(good, "count", 1), GsonHelper.getAsDouble(good, "distance", TradeRules.FAR),
                 amounts(GsonHelper.getAsJsonObject(good, "contents", new JsonObject())));
     }
 

@@ -54,6 +54,7 @@ public final class HaulageModule {
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
+        modBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, event -> event.enqueueWork(com.trtr.component.ItemWeights::register));
         modBus.addListener(HaulagePayloads::register);
         // hoppers and every other machine that asks for the vehicle's inventory
         modBus.addListener(RegisterCapabilitiesEvent.class, event -> {

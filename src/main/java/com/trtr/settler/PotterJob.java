@@ -26,7 +26,7 @@ public final class PotterJob extends Profession {
     private static final Predicate<ItemStack> FUEL = stack -> SmallFurnaceBlockEntity.smallFuelOf(stack) != null;
 
     PotterJob() {
-        super("potter", Milestone.FIRED_POTTERY.level());
+        super("potter");
     }
 
     @Override
@@ -36,7 +36,7 @@ public final class PotterJob extends Profession {
 
     @Override
     public boolean mastered(ServerLevel level, Settlement settlement) {
-        return Settlements.civLevel(level, settlement) >= minLevel();
+        return Settlements.civLevel(level, settlement) >= Milestone.FIRED_POTTERY.level();
     }
 
     @Override

@@ -31,7 +31,7 @@ import com.trtr.geology.GeologyWorld;
 import com.trtr.life.LifeModule;
 import com.trtr.process.ChargeSheetRules;
 import com.trtr.process.SettlerRules;
-import com.trtr.process.TradeRules;
+import com.trtr.process.HouseholdRules.Need;
 import com.trtr.process.geo.DepositInstance;
 import com.trtr.settler.ChargeSheet;
 import com.trtr.settler.Coins;
@@ -39,16 +39,19 @@ import com.trtr.settler.Facilities;
 import com.trtr.settler.FlagBlock;
 import com.trtr.settler.Growth;
 import com.trtr.settler.Mastery;
-import com.trtr.settler.Neighbours;
 import com.trtr.settler.Prices;
 import com.trtr.settler.Professions;
 import com.trtr.settler.Settlement;
+import com.trtr.settler.SettlementData;
 import com.trtr.settler.Settlements;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.SettlerModule;
 import com.trtr.settler.StewardJob;
+import com.trtr.settler.Town;
+import com.trtr.settler.Towns;
 import com.trtr.settler.TradeMenu;
 import com.trtr.settler.Trading;
+import com.trtr.settler.Ways;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -107,6 +110,29 @@ public class SettlerEconomyGameTests {
         helper.succeed();
     }
 
+    /** 同一件货换一辆车还是一样重：没有成分的东西按做它的料算，装着东西的连里面的一起算。 */
+    @GameTest(template = "empty")
+    public static void everythingHasOneWeight(GameTestHelper helper) {
+        List<String> guessed = new ArrayList<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (com.trtr.component.Weights.kgEach(new ItemStack(item)) == com.trtr.component.Weights.UNKNOWN_KG) guessed.add(BuiltInRegistries.ITEM.getKey(item).toString());
+        }
+        try {
+            Files.write(Path.of("trtr-unweighed-items.txt"), guessed);
+        } catch (IOException error) {
+            throw new IllegalStateException(error);
+        }
+        java.util.function.ToDoubleFunction<Item> kg = item -> com.trtr.component.Weights.kgEach(new ItemStack(item));
+        helper.assertTrue(kg.applyAsDouble(Items.FEATHER) < kg.applyAsDouble(Items.COPPER_INGOT) / 20, "A feather is not an ingot");
+        helper.assertTrue(Math.abs(kg.applyAsDouble(Items.CHEST) - 8 * kg.applyAsDouble(Items.OAK_PLANKS)) < 1e-9
+                && Math.abs(kg.applyAsDouble(Items.OAK_LOG) - 4 * kg.applyAsDouble(TRTRItems.FIREWOOD.get())) < 1e-9, "A chest is its eight planks, a log its four billets");
+        ItemStack basket = new ItemStack(com.trtr.haulage.HaulageModule.BACK_BASKET.get());
+        double empty = com.trtr.component.Weights.kgEach(basket);
+        com.trtr.haulage.BackBasketItem.insert(basket, new ItemStack(Items.COPPER_INGOT, 64));
+        helper.assertTrue(Math.abs(com.trtr.component.Weights.kgEach(basket) - empty - 64 * kg.applyAsDouble(Items.COPPER_INGOT)) < 1e-6, "A basket weighs what is in it");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void tradingScreenBuysSellsAndMakesChangeAndStrangersUseTheirOwnPurse(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -128,16 +154,22 @@ public class SettlerEconomyGameTests {
         helper.assertTrue(Math.abs(menu.price(salt) - Trading.price(level, settlement, trader.offers().get(salt))) < 0.006, "and its price");
         helper.assertTrue(!menu.clickMenuButton(owner, salt), "Nothing on account, nothing bought");
         ItemStack bedrock = new ItemStack(Items.BEDROCK, 3);
-        helper.assertTrue(Double.isNaN(Trading.sell(level, settlement, bedrock)) && bedrock.getCount() == 3, "What nobody can value stays with the player");
-        double ingot = Prices.local(level, settlement, new ItemStack(Items.COPPER_INGOT));
+        helper.assertTrue(Double.isNaN(Trading.sell(level, settlement, trader, bedrock)) && bedrock.getCount() == 3, "What nobody can value stays with the player");
         menu.getSlot(TradeMenu.OFFERS).set(new ItemStack(Items.COPPER_INGOT));
         menu.broadcastChanges();
-        helper.assertTrue(Math.abs(menu.sellValue() - ingot) < 0.006, "He offers the local price for a copper ingot: " + menu.sellValue());
+        double ingot = menu.sellValue(), worth = Prices.base(new ItemStack(Items.COPPER_INGOT), 2);
+        helper.assertTrue(ingot > 0.7 * worth && ingot < worth, "He offers somewhat less than a copper ingot is worth: " + ingot + " of " + worth);
         helper.assertTrue(menu.clickMenuButton(owner, TradeMenu.SELL) && menu.sellingStack().isEmpty()
-                && Math.abs(settlement.credit() - ingot) < 1e-9 && Math.abs(menu.balance() - ingot) < 0.006, "Sold: on the account");
+                && Math.abs(settlement.credit() - ingot) < 0.006 && Math.abs(menu.balance() - ingot) < 0.006, "Sold: on the account");
+        ingot = settlement.credit();
         double price = Trading.price(level, settlement, trader.offers().get(salt));
         helper.assertTrue(menu.clickMenuButton(owner, salt) && owner.getInventory().countItem(LifeModule.SALT.get()) == 1
                 && Math.abs(settlement.credit() - (ingot - price)) < 1e-9 && menu.offer(salt).getCount() == 15, "A click buys one salt");
+        helper.assertTrue(Trading.sell(level, settlement, trader, new ItemStack(LifeModule.SALT.get())) < price, "Sold back to him it is a loss");
+        // He can only promise what he has with him: the rest of a cartload of copper stays with the seller.
+        ItemStack load = new ItemStack(Items.COPPER_INGOT, 64);
+        helper.assertTrue(Trading.sell(level, settlement, trader, load) > 0 && load.getCount() > 0 && Double.isNaN(Trading.sell(level, settlement, trader, load)),
+                "When he has nothing left to pay with he buys no more: " + load.getCount());
         // Coins go by the metal in them; a debased one is found out.
         ItemStack debased = Compositions.with(SettlerModule.COIN.get(), Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 0.6).plus(TRTRSubstances.IRON, 0.4));
         double copper = Prices.base(new ItemStack(Items.COPPER_INGOT), 2);
@@ -182,19 +214,24 @@ public class SettlerEconomyGameTests {
         helper.assertTrue(market.clickMenuButton(stranger, 0) && stranger.getInventory().countItem(Items.BREAD) == 1
                 && stored(helper, Items.BREAD) == 9 && settlement.balance(stranger.getUUID()) < 2 * leather, "He buys bread with it: " + bread);
         helper.assertTrue(settlement.credit() == credit, "The settlement's account is untouched by a stranger's dealings");
-        // The residents buy too: what leaves the store comes back as credit, each piece at the price of the moment.
-        stock(helper, new ItemStack(BronzeModule.JAR.get(), 4));
-        double jar = Prices.local(level, settlement, new ItemStack(BronzeModule.JAR.get()));
-        helper.assertTrue(Growth.market(level, settlement, Facilities.survey(level, settlement), SettlerRules.MARKET_POPULATION), "Thirty: the market sells");
-        int sold = 4 - stored(helper, BronzeModule.JAR.get());
-        helper.assertTrue(sold > 0 && settlement.credit() > credit && settlement.credit() <= credit + sold * jar + 1e-9, sold + " jars for " + (settlement.credit() - credit));
-        credit = settlement.credit();
+        // The residents buy too, when a jar breaks and not before, and pay with the coins they have been paid in.
+        stock(helper, new ItemStack(BronzeModule.JAR.get(), 8));
+        Facilities.Survey survey = Facilities.survey(level, settlement);
+        Growth.household(level, settlement, survey, SettlerRules.MARKET_POPULATION);
+        helper.assertTrue(stored(helper, BronzeModule.JAR.get()) == 8, "No jar is broken on the first day, and nobody has any money");
+        settlement.people().put(new ItemStack(SettlerModule.COIN.get(), 16));
+        for (int day = 0; day < 20; day++) Growth.household(level, settlement, survey, SettlerRules.MARKET_POPULATION);
+        int sold = 8 - stored(helper, BronzeModule.JAR.get());
+        helper.assertTrue(sold >= 5 && sold <= 7, "Thirty people break some thirty jars a year: " + sold + " in twenty days");
+        helper.assertTrue(stored(helper, SettlerModule.COIN.get()) > 0 && settlement.people().count() + stored(helper, SettlerModule.COIN.get()) == 16,
+                "The coins are back in the store, not one more or less: " + stored(helper, SettlerModule.COIN.get()));
+        helper.assertTrue(settlement.credit() == credit, "and the traders owe nothing for it");
         // The saved data keeps both purses, and the goods a player has put up for sale at the stall.
         ItemStack ore = Compositions.with(Items.RAW_COPPER, Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CHALCOCITE, 2));
         settlement.postOrder(new Settlement.Order(stranger.getUUID(), ore, 1.5));
         var saved = com.trtr.settler.SettlementData.get(level).save(new net.minecraft.nbt.CompoundTag(), level.registryAccess());
         var loaded = com.trtr.settler.SettlementData.load(saved, level.registryAccess()).byId(settlement.id());
-        helper.assertTrue(Math.abs(loaded.balance(stranger.getUUID()) - settlement.balance(stranger.getUUID())) < 1e-9
+        helper.assertTrue(loaded.people().count() == settlement.people().count() && Math.abs(loaded.balance(stranger.getUUID()) - settlement.balance(stranger.getUUID())) < 1e-9
                 && Math.abs(loaded.credit() - credit) < 1e-9, "Purses survive a save");
         helper.assertTrue(loaded.orders().size() == 1 && ItemStack.matches(loaded.orders().getFirst().goods(), ore)
                 && loaded.orders().getFirst().seller().equals(stranger.getUUID()) && loaded.orders().getFirst().each() == 1.5,
@@ -238,49 +275,61 @@ public class SettlerEconomyGameTests {
         // A trader calls: the steward buys the store up to eight of each thing he carries, on the settlement's account.
         SettlerEntity trader = Settlements.spawnTrader(level, settlement, helper.absolutePos(CENTER.above()));
         helper.assertTrue(!steward.workStep(), "No credit, no purchases");
-        settlement.addCredit(100);
+        settlement.addCredit(1000);
         double salt = Trading.price(level, settlement, trader.offers().stream().filter(o -> o.stack().is(LifeModule.SALT.get())).findFirst().orElseThrow());
         work(helper, steward);
         helper.assertTrue(stored(helper, LifeModule.SALT.get()) == StewardJob.RESTOCK_LEVEL, "Eight and no more: " + stored(helper, LifeModule.SALT.get()));
-        helper.assertTrue(settlement.credit() < 100 - 8 * salt + 1e-9 && settlement.credit() > 0, "Paid from the account: " + settlement.credit());
+        helper.assertTrue(settlement.credit() < 1000 - 8 * salt + 1e-9 && settlement.credit() > 0, "Paid from the account: " + settlement.credit());
         trader.discard();
         finish(helper, settlement);
     }
 
+    private static int coins(net.minecraft.world.Container chest) {
+        return chest.countItem(SettlerModule.COIN.get());
+    }
+
+    /**
+     * 邻镇从第一天就在，靠什么过活由地定。主人走通了路，车夫赶过去：他们缺的才要，付得起的才要；换回来的盐是从他们仓里拿的，
+     * 付的铸币是从他们钱袋里掏的，一件一枚都对得上。买够了不再买，过一个月用掉了又要。存档以后都还在。
+     */
     @GameTest(template = "empty")
-    public static void aNeighbourLivesOffItsGroundAndTheCaravanTradesAtValue(GameTestHelper helper) {
+    public static void theNextTownTradesOutOfItsOwnStoreAndPurse(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        civ(helper, 4);
+        civ(helper, 0);
         floor(helper, Blocks.DIRT);
         FakePlayer owner = player(helper, "neighbour-owner");
         Settlement settlement = settlement(helper, owner);
         BlockPos center = helper.absolutePos(CENTER);
 
-        crowd(settlement, SettlerRules.NEIGHBOUR_POPULATION - 1);
-        helper.assertTrue(!Neighbours.check(level, settlement) && settlement.neighbour() == null, "Forty-nine people: no neighbour yet");
-        crowd(settlement, SettlerRules.NEIGHBOUR_POPULATION);
-        helper.assertTrue(Neighbours.check(level, settlement) && !Neighbours.check(level, settlement), "Fifty: a second settlement appears, once");
-        Settlement.Neighbour found = settlement.neighbour();
-        double distance = Math.sqrt(found.pos().distSqr(center));
-        helper.assertTrue(distance >= SettlerRules.NEIGHBOUR_MIN_DISTANCE - 1 && distance <= SettlerRules.NEIGHBOUR_MAX_DISTANCE + 1,
-                "Between 800 and 1500 blocks away: " + distance);
-        helper.assertTrue(found.good().equals(Neighbours.speciality(level, found.pos())) && !Neighbours.goodOf(found).isEmpty(),
-                "Its speciality is what the ground there holds: " + found.good());
-        // The speciality really is read from the deposits: put a tin greisen where the neighbour stands, and it mines tin.
+        settler(helper, settlement);
+        stock(helper, new ItemStack(Items.BREAD, 4));
+        Settlements.newDay(level, settlement, Settlements.day(level) + 1);
+        Town found = settlement.neighbour();
+        double distance = Math.hypot(found.pos().getX() - center.getX(), found.pos().getZ() - center.getZ());
+        helper.assertTrue(distance <= SettlerRules.NEIGHBOUR_MAX_DISTANCE + 1, "One settler in the stone age has a town within reach: " + distance);
+        // What it lives off really is read from the ground: put a tin greisen where a town stands, and it mines tin.
         var field = GeologyWorld.of(level).field();
         var greisen = field.type("trtr:greisen_tin");
-        helper.assertTrue(greisen != null && "trtr:cassiterite_quartz_ore".equals(Neighbours.goodOf(greisen)),
-                "A tin greisen's main ore is cassiterite");
+        helper.assertTrue(greisen != null && "trtr:cassiterite_quartz_ore".equals(Towns.goodOf(greisen)), "A tin greisen's main ore is cassiterite");
         BlockPos village = new BlockPos(found.pos().getX() + 4000, 64, found.pos().getZ() + 4000);
-        String before = Neighbours.speciality(level, village);
         field.addForced(DepositInstance.create(greisen, 1, village.getX(), 64, village.getZ()));
-        helper.assertTrue("trtr:cassiterite_quartz_ore".equals(Neighbours.speciality(level, village)),
-                "A settlement on a tin greisen lives off cassiterite (it was " + before + " before the ore body was there)");
-        helper.assertTrue(Neighbours.goodOf(new Settlement.Neighbour(village, "trtr:cassiterite_quartz_ore")).is(
-                com.trtr.geology.GeologyModule.ORE_CHUNK.get()), "and what it sells is ore of a middling grade, with its composition");
+        helper.assertTrue("trtr:cassiterite_quartz_ore".equals(Towns.speciality(level, village)), "A town on a tin greisen lives off cassiterite");
 
-        // ---- trade by caravan: a carter at an unlinked route flag beside the market stall
-        settlement.setNeighbour(new Settlement.Neighbour(found.pos(), "trtr:salt")); // a salt works, so that the sums are plain
+        // ---- a salt works, so that the sums are plain, and the owner walks there
+        SettlementData data = SettlementData.get(level);
+        Town town = data.addTown(center.offset(-900, 0, -600), List.of("trtr:salt", "trtr:alum", "minecraft:leather"));
+        settlement.setNeighbour(town);
+        double guess = settlement.landWay().length();
+        owner.setPos(center.getX(), center.getY(), center.getZ());
+        for (int step = 0; step <= 40; step++) {
+            Ways.step(level, owner);
+            owner.setPos(center.getX() - 900 * step / 40.0, center.getY(), center.getZ() - 600 * step / 40.0);
+        }
+        Ways.step(level, owner);
+        helper.assertTrue(settlement.landWay().length() < guess && settlement.landWay().length() > 1000 && Mastery.has(level, owner.getUUID(), Professions.CARTER.id()),
+                "He has been there, and knows how long the way is: " + settlement.landWay());
+
+        // ---- the caravan: a carter at an unlinked route flag beside the market stall
         BlockPos flag = new BlockPos(6, 2, 6);
         helper.setBlock(flag, SettlerModule.ROUTE_FLAG.get().defaultBlockState().setValue(FlagBlock.FACING, Direction.NORTH));
         helper.setBlock(flag.east(), SettlerModule.MARKET_STALL.get());
@@ -288,33 +337,41 @@ public class SettlerEconomyGameTests {
         BarrelBlockEntity barrel = (BarrelBlockEntity) helper.getBlockEntity(flag.south());
         ItemStack sheet = new ItemStack(SettlerModule.CHARGE_SHEET.get());
         sheet.set(SettlerModule.SHEET.get(), new ChargeSheet(List.of(new ChargeSheetRules.Op(0, ChargeSheetRules.Kind.CAST, "ingot")), 10));
-        barrel.setItem(0, new ItemStack(Items.COPPER_INGOT, 2));
+        barrel.setItem(0, new ItemStack(Items.COPPER_INGOT, 64));
         barrel.setItem(1, sheet.copy());
-        barrel.setItem(2, new ItemStack(Items.BEDROCK)); // nobody knows what this is worth
-        Mastery.grant(level, owner.getUUID(), Professions.CARTER.id());
+        barrel.setItem(2, new ItemStack(Items.BEDROCK)); // of no use to anybody
+        barrel.setItem(3, new ItemStack(SettlerModule.COIN.get(), 3));
         SettlerEntity carter = settler(helper, settlement);
-        helper.assertTrue(assign(helper, owner, carter, flag) == null && carter.profession() == Professions.CARTER, "A carter for the caravan");
+        helper.assertTrue(assign(helper, owner, carter, flag) == null && carter.profession() == Professions.CARTER, "A carter, with no level to wait for");
 
-        double copper = Prices.base(new ItemStack(Items.COPPER_INGOT), 4);
-        double saltBase = Prices.base(new ItemStack(LifeModule.SALT.get()), 4);
-        double proceeds = 2 * copper + Neighbours.SHEET_VALUE;
-        double price = saltBase * TradeRules.DEFAULT_FREIGHT * Neighbours.TECH_PRICE_STEP; // no road; one sheet sold this trip
-        int expected = (int) Math.min(Neighbours.stock(1), Math.floor(proceeds / price));
+        net.minecraft.world.Container store = SettlerGameTests.chest(helper);
+        int salt = Towns.stock(level, town, "trtr:salt"), purse = town.purse().count();
+        helper.assertTrue(salt > 0 && purse > 0 && Towns.wants(level, town).contains(Need.TOOLS), "They have salt and money, and no good tools");
         work(helper, carter);
-        helper.assertTrue(settlement.neighbour().technology() == 1, "They bought the charge sheet");
-        helper.assertTrue(Math.abs(Neighbours.price(level, settlement) - price) < 1e-9, "Their salt is a tenth cheaper for it: " + Neighbours.price(level, settlement));
-        helper.assertTrue(expected == Neighbours.stock(1) && stored(helper, LifeModule.SALT.get()) == expected,
-                "The return load is their salt, a quarter more of it than before: " + stored(helper, LifeModule.SALT.get()));
-        helper.assertTrue(Math.abs(settlement.credit() - (proceeds - expected * price)) < 1e-6, "The change is kept on account: " + settlement.credit());
-        helper.assertTrue(stored(helper, Items.BEDROCK) == 1 && barrel.isEmpty() && carter.carriedCount() == 0,
-                "What they would not price came home with him");
-        // The same sheet again is no news to them.
-        double credit = settlement.credit();
-        barrel.setItem(0, sheet.copy());
-        work(helper, carter);
-        helper.assertTrue(settlement.neighbour().technology() == 1 && settlement.credit() == credit
-                && stored(helper, SettlerModule.CHARGE_SHEET.get()) == 1, "A sheet they already have is not paid for twice");
+        int brought = stored(helper, LifeModule.SALT.get()), left = stored(helper, Items.COPPER_INGOT);
+        helper.assertTrue(left > 0 && left < 64, "They buy as much metal as they have use and money for, and the rest comes home: " + left);
+        helper.assertTrue(town.technology() == 1 && stored(helper, SettlerModule.CHARGE_SHEET.get()) == 0, "They bought the charge sheet");
+        helper.assertTrue(brought > 0 && Towns.stock(level, town, "trtr:salt") == salt - brought, "The salt he brought is out of their store: " + brought);
+        helper.assertTrue(coins(barrel) + coins(store) + town.purse().count() == purse + 3, "Coins only changed hands");
+        helper.assertTrue(barrel.countItem(Items.BEDROCK) == 1 && carter.carriedCount() == 0, "What nobody wants never left");
 
+        // ---- they have what they need for now; a month on they have worn some of it out, and made more salt
+        barrel.clearContent();
+        barrel.setItem(0, new ItemStack(Items.COPPER_INGOT, 1));
+        while (Towns.sell(level, town, owner.getUUID(), new ItemStack(Items.COPPER_INGOT)) > 0) {}
+        int stock = Towns.stock(level, town, "trtr:salt");
+        helper.assertTrue(!carter.workStep(), "Nothing they want by the flag: he stays at home");
+        Towns.settle(level, town, Settlements.day(level) + 60);
+        helper.assertTrue(Towns.stock(level, town, "trtr:salt") > stock, "They have been at work: " + Towns.stock(level, town, "trtr:salt"));
+        helper.assertTrue(Towns.sell(level, town, owner.getUUID(), new ItemStack(Items.COPPER_INGOT)) > 0, "and want metal again");
+
+        var saved = data.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess());
+        Settlement back = SettlementData.load(saved, level.registryAccess()).byId(settlement.id());
+        Town same = back.neighbour();
+        helper.assertTrue(back.landWay().equals(settlement.landWay()) && same.purse().count() == town.purse().count() && same.technology() == 1
+                && same.owed(owner.getUUID()) == town.owed(owner.getUUID()) && Towns.stock(level, same, "trtr:salt") == Towns.stock(level, town, "trtr:salt"),
+                "The road, the store, the purse and what they owe are all in the save");
+        data.removeTown(town);
         finish(helper, settlement);
     }
 
@@ -343,7 +400,8 @@ public class SettlerEconomyGameTests {
             int top = level.getMaxBuildHeight() - 1;
             FillBiomeCommand.fill(level, center.offset(-8, top - 8, -8), center.offset(8, top, 8),
                     level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(desert ? Biomes.DESERT : Biomes.TAIGA));
-            Neighbours.materialise(level, settlement, new Settlement.Neighbour(center, Neighbours.speciality(level, center)));
+            Town town = SettlementData.get(level).addTown(center, List.of(Towns.speciality(level, center)));
+            Towns.materialise(level, town);
 
             BlockPos fire = null;
             List<BlockPos> doors = new ArrayList<>();
@@ -355,6 +413,18 @@ public class SettlerEconomyGameTests {
                 }
             }
             helper.assertTrue(fire != null && doors.size() >= 3, "A village of the country's own kind at site " + site + ": " + doors);
+            // What stands in its barrels is what its books say: take some away and the books know it.
+            ItemStack good = Towns.stackOf(town.good());
+            BarrelBlockEntity barrel = BlockPos.betweenClosedStream(fire.offset(-8, -8, -4), fire.offset(0, 8, 4)).map(level::getBlockEntity)
+                    .filter(entity -> entity instanceof BarrelBlockEntity shelf && shelf.countItem(good.getItem()) > 0).map(BarrelBlockEntity.class::cast).findFirst().orElseThrow();
+            int stock = Towns.stock(level, town, town.good()), there = barrel.countItem(good.getItem());
+            helper.assertTrue(there == Math.min(stock, 27 * good.getMaxStackSize()), "The barrel shows the store: " + there + " of " + stock);
+            barrel.removeItem(0, 1);
+            Towns.layOut(level, town);
+            helper.assertTrue(Towns.stock(level, town, town.good()) == stock - 1 && barrel.countItem(good.getItem()) == Math.min(stock - 1, 27 * good.getMaxStackSize()),
+                    "One piece taken is one piece less");
+            SettlementData.get(level).removeTown(town);
+
             Set<BlockPos> reached = walk(level, fire);
             for (BlockPos door : doors) helper.assertTrue(reached.contains(door), "Site " + site + ": no way from the door at " + door.subtract(fire) + " to the fire");
         }

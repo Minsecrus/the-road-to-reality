@@ -108,7 +108,7 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
     /** 走过一段路以后的活（犁、收割）。 */
     protected void worked(ServerLevel level) {}
 
-    /** 这一刻的载重，0（空车）～1（满载）：胎的 {@link Tyres.Tyre#heavyWear} 按它折磨损。 */
+    /** 这一刻的载重，0（空车）～1（照设计装满），超载就大于 1：胎的 {@link Tyres.Tyre#heavyWear} 按它折磨损。 */
     protected double ladenFraction() {
         return 0;
     }
@@ -298,7 +298,7 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
         Tyres.Tyre tyre = Tyres.of(tyres());
         if (tyre == null) return;
         // 载重下胎里生热，生热多的胶掉块掉得快（丁苯）；跑不热的（天然）满载也按原样磨
-        travelled += metres * (1 + (tyre.heavyWear() - 1) * Math.clamp(ladenFraction(), 0, 1));
+        travelled += metres * (1 + (tyre.heavyWear() - 1) * Math.max(0, ladenFraction()));
         if (travelled < tyre.lifeMetres()) return;
         entityData.set(TYRES, ItemStack.EMPTY);
         travelled = 0;
@@ -421,10 +421,11 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
 
     // ---------------------------------------------------------------- 货物与存档
 
-    protected int cargoStacks() {
-        int full = 0;
-        for (ItemStack stack : items) if (!stack.isEmpty()) full++;
-        return full;
+    private final com.trtr.haulage.Load load = new com.trtr.haulage.Load(this);
+
+    /** 车上的货，吨。 */
+    protected double cargoTonnes() {
+        return load.kg(tickCount) / 1000;
     }
 
     @Override

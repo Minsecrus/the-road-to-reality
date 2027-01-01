@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:meat",
+    "#minecraft:fishes",
+    "trtr:dried_meat",
+    "trtr:smoked_meat",
+    "trtr:salted_meat",
+    "trtr:fried_meat",
+    "trtr:potted_meat",
+    "trtr:canned_meat",
+    "trtr:cheese",
+    "trtr:butter",
+    "#trtr:raw_meat",
+    "#trtr:cooked_meat"
+  ]
+}

@@ -3,6 +3,7 @@ package com.trtr.settler;
 import java.util.List;
 
 import com.trtr.process.HouseholdRules;
+import com.trtr.process.HouseholdRules.Need;
 import com.trtr.process.SettlerRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -25,9 +26,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <li><b>小菜地</b>：每五口人一畦，开在床位 {@value #GARDEN_RANGE} 格内露天的泥土上：翻成耕地，
  * 种下仓库里的一粒种子。菜地里熟了的作物当天收进仓库，原地用收下的种子补种。菜地不耗谁的工，也就那么几畦——
  * 它不顶替农夫。</li>
- * <li><b>集市</b>（30+，有摊位）：每 10 人·日有一件日用品被居民从仓库买走，它的本地价记回聚落账上——
- * 发出去的工钱就这样流回来。买什么轮着来（{@link HouseholdRules#ROUND}）：好吃的、灯火、衣物、陶器、盐、药、工具；
- * 轮到的没货就买下一类。买得到，当天人人 +5，有四类以上可买再 +5。</li>
+ * <li><b>用度</b>（{@link #household}）：衣服穿破了、罐子打了、灯油点完了、天冷了，才去仓库里取。
+ * 集市开张以后（30+，有摊位）这些东西要花工钱买，发出去的铸币就这样一枚一枚回来。买得到，当天人人 +5，有四类以上可买再 +5。</li>
  * </ul>
  */
 public final class Growth {
@@ -145,66 +145,94 @@ public final class Growth {
         return new int[] {planted, reaped};
     }
 
-    /**
-     * 集市的一天：人口够、有摊位时，按人·日累计应买走的日用品件数，够一件就从仓库取一件，把它的本地价记回账上。
-     * 返回今天集市上是否买得到东西。
-     */
-    public static boolean market(ServerLevel level, Settlement settlement, Facilities.Survey survey, int residents) {
-        if (settlement.population() < SettlerRules.MARKET_POPULATION || !survey.stall()) {
-            return false;
-        }
-        double debt = settlement.marketDebt() + residents * SettlerRules.MARKET_GOODS_PER_PERSON_DAY;
-        boolean supplied = settlement.marketSupplied();
-        while (debt >= 1 - 1e-9) {
-            int turn = HouseholdRules.next(settlement.marketTurn(), want -> !onSale(level, settlement, want).isEmpty());
-            ItemStack probe = turn < 0 ? ItemStack.EMPTY : onSale(level, settlement, HouseholdRules.ROUND.get(turn));
-            if (probe.isEmpty()) {
-                supplied = false;
-                debt = Math.min(debt, 1);
-                break;
-            }
-            double value = Prices.local(level, settlement, probe);
-            settlement.store(level).take(stack -> ItemStack.isSameItemSameComponents(stack, probe), 1);
-            if (Double.isFinite(value)) settlement.addCredit(value);
-            settlement.setMarketTurn(turn + 1);
-            supplied = true;
-            debt -= 1;
-        }
-        settlement.setMarket(debt, supplied);
-        return supplied;
-    }
+    /** 一天的用度算下来：集市上买得到东西没有、货色全不全、天冷的时候有没有柴。 */
+    public record Household(boolean market, boolean choice, boolean warm) {}
 
-    /** 每一类日用品的物品标签，别的模块往里加自己的东西。 */
-    private static net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag(HouseholdRules.Want want) {
-        return switch (want) {
-            case CLOTHING -> SettlerModule.CLOTHING;
-            case POTTERY -> SettlerModule.POTTERY;
-            case SALT -> SettlerModule.SALT;
-            default -> net.minecraft.tags.ItemTags.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                    com.trtr.TRTR.MODID, "settler/market/" + want.key()));
-        };
-    }
+    /** 在家用掉的几项；口粮、盐按人发，药归医馆，工具谁用坏了谁去仓库换。 */
+    private static final List<Need> AT_HOME = List.of(Need.WARMTH, Need.LIGHT, Need.CLOTHING, Need.POTTERY, Need.REPAIR);
 
     /**
-     * 集市上这一类能卖的一件（不取出）；没有返回空。工人要用的留着：工具、药、盐各留几件，余粮不多时食物不卖；
-     * 没人知道值多少的也不卖。
+     * 过一天日子：柴、灯烛、衣服、陶罐、补房子的料，按人用掉多少就从仓库里补多少（{@link HouseholdRules}），用掉才补，够用就不取。
+     * 集市开张以后，这些东西是大家花工钱买的：钱从他们手里回到仓库；没钱、没货就短着。手里有富余才买点好吃的。
      */
-    static ItemStack onSale(ServerLevel level, Settlement settlement, HouseholdRules.Want want) {
-        if (want == HouseholdRules.Want.FOOD
-                && settlement.rationDays(level) < settlement.population() * HouseholdRules.FOOD_KEEP_DAYS) {
-            return ItemStack.EMPTY;
-        }
-        var tag = tag(want);
+    public static Household household(ServerLevel level, Settlement settlement, Facilities.Survey survey, int residents) {
+        boolean open = settlement.population() >= SettlerRules.MARKET_POPULATION && survey.stall();
+        settlement.setMarketOpen(open);
         int civ = Settlements.civLevel(level, settlement);
-        Store store = settlement.store(level);
-        ItemStack found = store.peek(stack -> stack.is(tag) && Double.isFinite(Prices.base(stack, civ)));
-        return found.isEmpty() || want.reserve() > 0 && store.count(stack -> stack.is(tag)) <= want.reserve()
-                ? ItemStack.EMPTY : found.copyWithCount(1);
+        double outdoorK = com.trtr.fluid.Atmosphere.meanK(level, settlement.center());
+        boolean warm = true;
+        for (Need need : AT_HOME) {
+            double today = residents * Uses.perPersonDay(need, outdoorK, civ);
+            double due = settlement.used(need) + today;
+            // A fire has to burn tonight; a coat is replaced when it is worn through.
+            while (need == Need.WARMTH ? due > 1e-9 : due > 0) {
+                Ware ware = cheapest(level, settlement, need, civ);
+                if (ware == null || need != Need.WARMTH && ware.worth() > due || !take(level, settlement, ware.stack(), open, civ)) {
+                    if (need == Need.WARMTH) {
+                        warm = false;
+                        due = 0;
+                    }
+                    break;
+                }
+                due -= ware.worth();
+            }
+            settlement.setUsed(need, Math.min(due, Math.max(today, 30 * today)));
+        }
+        if (!open) return new Household(false, false, warm);
+        treats(level, settlement, residents, civ);
+        int kinds = HouseholdRules.Need.values().length - missing(level, settlement).size();
+        return new Household(kinds > 0, kinds >= HouseholdRules.GOOD_CHOICE, warm);
     }
 
-    /** 居民想买、集市上却没有的几类。 */
-    public static List<HouseholdRules.Want> missing(ServerLevel level, Settlement settlement) {
-        return java.util.Arrays.stream(HouseholdRules.Want.values()).filter(want -> onSale(level, settlement, want).isEmpty()).toList();
+    private record Ware(ItemStack stack, double worth, double rate) {}
+
+    /** 仓库里顶得上这一项的东西里最省钱的一件；没有返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    private static Ware cheapest(ServerLevel level, Settlement settlement, Need need, int civ) {
+        java.util.Map<net.minecraft.world.item.Item, Ware> seen = new java.util.HashMap<>();
+        settlement.store(level).stacks().forEach(stack -> seen.computeIfAbsent(stack.getItem(), item -> {
+            for (var use : Uses.of(stack, civ)) {
+                if (use.need() == need) return new Ware(stack.copyWithCount(1), use.worth(), Prices.base(stack, civ) / use.worth());
+            }
+            return null;
+        }));
+        return seen.values().stream().filter(ware -> Double.isFinite(ware.rate())).min(java.util.Comparator.comparingDouble(Ware::rate)).orElse(null);
+    }
+
+    /** 从仓库里拿一件去用。集市开着就要付钱；付不起返回 false。 */
+    private static boolean take(ServerLevel level, Settlement settlement, ItemStack sample, boolean paid, int civ) {
+        double price = paid ? Prices.local(level, settlement, sample) : 0;
+        if (price > 0 && Double.isFinite(price) && !Coins.spend(level, settlement, price, civ)) return false;
+        return !settlement.store(level).take(stack -> ItemStack.isSameItemSameComponents(stack, sample), 1).isEmpty();
+    }
+
+    /** 手里攒着好几天工钱的，拿多出来的一小份买好吃的。余粮不多时仓库不卖。 */
+    private static void treats(ServerLevel level, Settlement settlement, int residents, int civ) {
+        double spare = Coins.savings(settlement, civ) - residents * HouseholdRules.SAVINGS_DAYS * SettlerRules.DAILY_WAGE;
+        for (double budget = spare * HouseholdRules.TREAT_SHARE; budget > 0;) {
+            ItemStack treat = onSale(level, settlement, Need.FOOD);
+            double price = treat.isEmpty() ? Double.NaN : Prices.local(level, settlement, treat);
+            if (!(price > 0) || price > budget || !take(level, settlement, treat, true, civ)) return;
+            budget -= price;
+        }
+    }
+
+    /** 集市上这一类能卖的一件（不取出）；没有返回空。好吃的要等余粮充足才卖；没人知道值多少的不卖。 */
+    private static ItemStack onSale(ServerLevel level, Settlement settlement, Need need) {
+        int civ = Settlements.civLevel(level, settlement);
+        if (need == Need.FOOD) {
+            return settlement.rationDays(level) < settlement.population() * HouseholdRules.FOOD_KEEP_DAYS ? ItemStack.EMPTY
+                    : settlement.store(level).peek(stack -> stack.is(TREATS) && Double.isFinite(Prices.base(stack, civ))).copyWithCount(1);
+        }
+        Ware ware = cheapest(level, settlement, need, civ);
+        return ware == null ? ItemStack.EMPTY : ware.stack();
+    }
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> TREATS = Uses.tag("settler/market/food");
+
+    /** 居民想买、仓库里却没有的几类。 */
+    public static List<Need> missing(ServerLevel level, Settlement settlement) {
+        return java.util.Arrays.stream(Need.values()).filter(need -> onSale(level, settlement, need).isEmpty()).toList();
     }
 
     private Growth() {}

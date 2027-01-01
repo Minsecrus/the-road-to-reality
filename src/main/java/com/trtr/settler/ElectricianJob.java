@@ -57,7 +57,7 @@ public final class ElectricianJob extends Profession {
     private static final Predicate<ItemStack> ANODE_BLOCK = stack -> stack.is(SynthesisModule.CARBON_ANODE.get());
 
     ElectricianJob() {
-        super("electrician", Milestone.ELECTROLYSIS.level());
+        super("electrician");
     }
 
     @Override
@@ -216,7 +216,7 @@ public final class ElectricianJob extends Profession {
 
     @Override
     public boolean mastered(ServerLevel level, Settlement settlement) {
-        return Settlements.civLevel(level, settlement) >= minLevel();
+        return Settlements.civLevel(level, settlement) >= Milestone.ELECTROLYSIS.level();
     }
 
     private static boolean mostly(ItemStack stack, com.trtr.chem.Substance substance) {
