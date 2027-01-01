@@ -84,10 +84,18 @@ public final class LaidMaterials {
         Laid laid = take(event.getLevel(), event.getPos());
         Composition composition = laid != null ? laid.composition()
                 : event.getBlockEntity() != null ? event.getBlockEntity().components().get(TRTRComponents.COMPOSITION.get()) : null;
-        if (composition == null) return;
+        // A machine comes up with the record of its parts and of what use has made of its bearing (com.trtr.fit).
+        var carried = event.getBlockEntity() == null ? net.minecraft.core.component.DataComponentMap.EMPTY : event.getBlockEntity().collectComponents();
+        var built = carried.get(com.trtr.fit.FitModule.BUILT_OF.get());
+        if (composition == null && built == null) return;
         Item item = laid != null ? laid.item() : event.getState().getBlock().asItem();
         for (var drop : event.getDrops()) {
-            if (drop.getItem().is(item) && !drop.getItem().has(TRTRComponents.COMPOSITION.get())) drop.getItem().set(TRTRComponents.COMPOSITION.get(), composition);
+            if (!drop.getItem().is(item)) continue;
+            if (composition != null && !drop.getItem().has(TRTRComponents.COMPOSITION.get())) drop.getItem().set(TRTRComponents.COMPOSITION.get(), composition);
+            if (built != null) {
+                drop.getItem().set(com.trtr.fit.FitModule.BUILT_OF.get(), built);
+                drop.getItem().set(com.trtr.fit.FitModule.WORN.get(), carried.get(com.trtr.fit.FitModule.WORN.get()));
+            }
         }
     }
 

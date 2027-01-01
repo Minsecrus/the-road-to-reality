@@ -19,6 +19,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -48,6 +49,123 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
 
     protected MechanicalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    // ---- 轴和轴瓦（com.trtr.fit）：松紧由拼机器的零件定，转起来会热、会磨。没记用料的机器没有这一套，当作配好的
+
+    /** 卡死的轴要这么大劲才动得了，N·m：带着它的整根轴都停下来，皮带在轮子上打滑。 */
+    private static final double STUCK_TORQUE = 1e6;
+    /** 磨松了这么多微米才记着要存盘。 */
+    private static final double SAVED_WEAR = 1;
+
+    private com.trtr.process.Fits.Bearing bearing;
+    private double cylinder;
+    private boolean fitted;
+    private double savedGap;
+
+    private void readParts() {
+        if (fitted || level == null) return;
+        fitted = true;
+        java.util.List<ItemStack> parts = com.trtr.fit.Assembly.parts(this);
+        cylinder = com.trtr.fit.Assembly.cylinder(parts);
+        com.trtr.process.Fits.Bearing began = com.trtr.fit.Assembly.fresh(parts, com.trtr.fluid.Atmosphere.ambientK(level, worldPosition));
+        // What use has made of it comes from the save, or with the item; the parts only say how it began.
+        bearing = began == null || bearing == null ? began
+                : new com.trtr.process.Fits.Bearing(bearing.fit(), bearing.journal(), began.hardness(), bearing.kelvin(), bearing.seized());
+        if (bearing != null) savedGap = bearing.fit().gap();
+    }
+
+    /** 这台机器的轴和轴瓦；没有要配的轴，或者没记用料，返回 null。 */
+    public com.trtr.process.Fits.Bearing bearing() {
+        readParts();
+        return bearing;
+    }
+
+    /** 气缸不圆多少微米；没有气缸、没记用料是 0。 */
+    public double cylinderForm() {
+        readParts();
+        return cylinder;
+    }
+
+    /** 换了一副轴瓦。 */
+    public void refit(com.trtr.process.Fits.Bearing fresh) {
+        bearing = fresh;
+        fitted = false;
+        readParts();
+    }
+
+    public Level level() {
+        return level;
+    }
+
+    /** 轴瓦旷到多少微米这台机器就不能转了。 */
+    public double wornOut() {
+        return com.trtr.process.Fits.WORN_OUT;
+    }
+
+    /** 轴转不了：太紧、抱死，或者瓦磨穿了。 */
+    public boolean bearingStuck() {
+        com.trtr.process.Fits.Bearing now = bearing();
+        return now != null && (now.stuck() || now.fit().play() >= wornOut());
+    }
+
+    /** 语言键 sense.trtr.fit.* 的后缀。 */
+    public String bearingFeel() {
+        com.trtr.process.Fits.Bearing now = bearing();
+        return now == null ? "right" : now.seized() ? "seized" : com.trtr.fit.FitModule.feel(now.fit(), wornOut());
+    }
+
+    /** 状态行里说轴承的那一句：好好的就不说；带着千分尺（塞尺也算在里面）的人看得到旷多少。 */
+    protected Component bearingNote() {
+        com.trtr.process.Fits.Bearing now = bearing();
+        if (now == null) return Component.empty();
+        String feel = bearingFeel();
+        Component play = Senses.play(this, now.fit().play());
+        if (now.smoking() && !now.seized()) return Component.literal(" · ").append(Component.translatable("sense.trtr.fit.hot")).append(play);
+        boolean fine = feel.equals("right") || feel.equals("loose");
+        return fine && play.getString().isEmpty() ? Component.empty() : Component.literal(" · ").append(Component.translatable("sense.trtr.fit." + feel)).append(play);
+    }
+
+    /** 轴转了一秒：瓦热了多少，磨了多少。烫了冒烟，旷了咯噔响，抱死了尖叫一声。 */
+    private void rub() {
+        com.trtr.process.Fits.Bearing now = bearing();
+        if (now == null || speed <= 0 && !now.smoking()) return;
+        boolean grabbed = now.second(speed, drag(), oiled(), com.trtr.fluid.Atmosphere.ambientK(level, worldPosition));
+        if (grabbed) level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.7F, 1.8F);
+        if (now.smoking() && level instanceof net.minecraft.server.level.ServerLevel server) {
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5, 3, 0.2, 0.05, 0.2, 0.01);
+        }
+        if (speed > 0 && now.fit().play() > wornOut() / 2 && level.getGameTime() / 20 % 2 == 0) {
+            level.playSound(null, worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 0.6F);
+        }
+        if (grabbed || Math.abs(now.fit().gap() - savedGap) > SAVED_WEAR) {
+            savedGap = now.fit().gap();
+            level.blockEntityChanged(worldPosition);
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        com.trtr.fit.FitModule.Worn worn = input.get(com.trtr.fit.FitModule.WORN.get());
+        bearing = worn == null ? null : new com.trtr.process.Fits.Bearing(new com.trtr.process.Fits.Running(worn.gap(), worn.form()), worn.journal(), 1, com.trtr.chem.Heat.AMBIENT_K, worn.seized());
+        fitted = false;
+    }
+
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        com.trtr.process.Fits.Bearing now = bearing();
+        if (now == null) return;
+        com.trtr.process.Fits.Bearing began = com.trtr.fit.Assembly.fresh(com.trtr.fit.Assembly.parts(this), now.kelvin());
+        if (began == null || now.seized() || !now.fit().equals(began.fit()) || now.journal() != began.journal()) {
+            builder.set(com.trtr.fit.FitModule.WORN.get(), new com.trtr.fit.FitModule.Worn(now.fit().gap(), now.fit().form(), now.journal(), now.seized()));
+        }
+    }
+
+    @Override
+    public void removeComponentsFromTag(net.minecraft.nbt.CompoundTag tag) {
+        tag.remove("bearing");
     }
 
     @Override
@@ -123,6 +241,8 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     @Override
     public double drag() {
         double drag = getBlockState().getBlock() instanceof MechBlock block ? block.drag() : Shafting.MACHINE_DRAG;
+        if (bearingStuck()) return STUCK_TORQUE;
+        if (bearing() != null) drag *= bearing().friction();
         return oiled() ? drag * com.trtr.process.PetroleumRules.OILED_LOSS_FACTOR : drag;
     }
 
@@ -148,6 +268,16 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         super.saveAdditional(tag, registries);
         if (oiledUntil > 0) tag.putLong("oiled_until", oiledUntil);
         if (speed > 0) tag.putDouble("shaft_speed", speed);
+        com.trtr.process.Fits.Bearing now = bearing();
+        if (now != null) {
+            net.minecraft.nbt.CompoundTag fit = new net.minecraft.nbt.CompoundTag();
+            fit.putDouble("gap", now.fit().gap());
+            fit.putDouble("form", now.fit().form());
+            fit.putDouble("journal", now.journal());
+            fit.putDouble("kelvin", now.kelvin());
+            fit.putBoolean("seized", now.seized());
+            tag.put("bearing", fit);
+        }
     }
 
     @Override
@@ -155,6 +285,10 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         super.loadAdditional(tag, registries);
         oiledUntil = tag.getLong("oiled_until");
         speed = savedSpeed = tag.getDouble("shaft_speed");
+        net.minecraft.nbt.CompoundTag fit = tag.getCompound("bearing");
+        bearing = fit.isEmpty() ? null : new com.trtr.process.Fits.Bearing(new com.trtr.process.Fits.Running(fit.getDouble("gap"), fit.getDouble("form")), fit.getDouble("journal"), 1,
+                fit.getDouble("kelvin"), fit.getBoolean("seized"));
+        fitted = false;
         if (tag.contains("turned_at")) turning((float) speed, (float) tag.getDouble("shaft_angle"), tag.getLong("turned_at"));
     }
 
@@ -168,6 +302,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
             }
             double ratio = Math.min(result.ratio(), Shafting.USEFUL_OVERSPEED);
             com.trtr.integration.ReactionWatch.step(this, () -> work(ratio));
+            rub();
             com.trtr.block.RunningState.show(this, showsRunning(ratio));
             if (result.stalled() && result.torque() > 0) strain();
         }
@@ -297,9 +432,10 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         if (line.jammed()) return Component.translatable("message.trtr.shaft.jammed");
         if (speed > 0) {
             Component turns = Senses.turning(this, measuredRpm(), measuredTorque());
-            return hasPace() ? Component.translatable("message.trtr.shaft.machine", turns, pace(), rpm(ratedSpeed()), line.parts())
-                    : Component.translatable("message.trtr.shaft.turning", turns, line.parts());
+            return (hasPace() ? Component.translatable("message.trtr.shaft.machine", turns, pace(), rpm(ratedSpeed()), line.parts())
+                    : Component.translatable("message.trtr.shaft.turning", turns, line.parts())).append(bearingNote());
         }
+        if (bearingStuck()) return Component.translatable("sense.trtr.fit." + bearingFeel()).append(Senses.play(this, bearing().fit().play()));
         return last.stalled() ? Component.translatable("message.trtr.shaft.stalled", Senses.straining(this, last.hold() / last.push(), measuredTorque()), line.parts())
                 : Component.translatable("message.trtr.shaft.idle", line.parts());
     }

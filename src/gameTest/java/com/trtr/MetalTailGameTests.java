@@ -47,13 +47,13 @@ public final class MetalTailGameTests {
         Mixture grey = Steelmaking.pig(200, 3.5, 2.0, 0, 0.1);
         helper.assertTrue(sand.setMold(Casting.CANNON) && sand.accept(grey, 1600, -10_000) == Casting.CANNON.ironMol(), "Ten ingots of iron fill the mould");
         ItemStack casting = sand.takeOut();
-        IronworksModule.Machined bored = IronworksModule.machining(MachineTools.Tool.BORING_MILL, casting, 0);
+        IronworksModule.Machined bored = IronworksModule.machining(MachineTools.Tool.BORING_MILL, casting, null, new com.trtr.process.Size(0, 0));
         ItemStack barrel = bored.part();
         Mixture whole = Compositions.of(casting), chips = bored.chips().stream().map(Compositions::of).reduce(Mixture.empty(293), Mixture::plusAll);
         helper.assertTrue(barrel.is(OrdnanceModule.CANNON_BARREL.get()) && Math.abs(CastIron.siliconPercent(Compositions.of(barrel)) - CastIron.siliconPercent(whole)) < 1e-3
                 && Math.abs(Compositions.of(barrel).totalMass() + chips.totalMass() - whole.totalMass()) < 1e-2, "The barrel keeps its iron, and barrel and borings weigh what the casting did: " + barrel);
         ItemStack white = Compositions.with(OrdnanceModule.CANNON_CASTING.get(), Steelmaking.pig(100, 3.5, 0.5, 0, 0.1));
-        helper.assertTrue(IronworksModule.machined(MachineTools.Tool.BORING_MILL, white, 0).isEmpty(), "White iron cannot be bored");
+        helper.assertTrue(IronworksModule.jobs(MachineTools.Tool.BORING_MILL, white).isEmpty(), "White iron cannot be bored");
 
         BlockPos gun = new BlockPos(1, 2, 4);
         helper.setBlock(gun, OrdnanceModule.GUN_CARRIAGE.get().defaultBlockState().setValue(GunCarriageBlock.FACING, Direction.EAST));

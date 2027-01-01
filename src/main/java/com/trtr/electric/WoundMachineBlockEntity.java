@@ -26,6 +26,12 @@ public abstract class WoundMachineBlockEntity extends MechanicalBlockEntity {
         setChanged();
     }
 
+    /** 转子和定子之间只有大约一毫米的气隙：轴瓦旷过一半多，转子就擦着定子（扫膛）。 */
+    @Override
+    public double wornOut() {
+        return 600;
+    }
+
     /** 轴功率与电功率之间剩下的比例。 */
     public double efficiency() {
         return MachineLosses.efficiency(MachineLosses.windingResistance(winding.toMixture()), coreLoss);
@@ -65,6 +71,7 @@ public abstract class WoundMachineBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
         tag.remove("winding");
         tag.remove("core_loss");
     }
