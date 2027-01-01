@@ -66,7 +66,7 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
     }
 
     public boolean add(Mixture piece) {
-        if (melted() || IronProperties.ironMol(charge) + IronProperties.ironMol(piece) > CAPACITY_FE_MOL + 1e-6) {
+        if (melted() || !com.trtr.steel.Scrap.fits(charge, piece, CAPACITY_FE_MOL)) {
             return false;
         }
         charge = charge.plusAll(piece);
@@ -86,12 +86,18 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
         furnace.takeBurnt(FurnaceFuel.COAL, Integer.MAX_VALUE);
         if (!charge.isEmpty() && !melted() && furnace.temperature() >= Steelmaking.CRUCIBLE_MIN_K) {
             soak++;
+            charge = com.trtr.steel.Scrap.fume(level, worldPosition, charge);
         }
     }
 
     @Override
+    public Component refusal(ItemStack stack) {
+        return com.trtr.steel.Scrap.refusal(stack);
+    }
+
+    @Override
     public boolean accepts(ItemStack stack) {
-        return IronworksModule.ironCharge(stack) != null || stack.is(IronworksModule.SAMPLING_SPOON.get());
+        return com.trtr.steel.Scrap.charge(stack) != null || stack.is(IronworksModule.SAMPLING_SPOON.get());
     }
 
     @Override
@@ -101,7 +107,7 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
             setChanged();
             return true;
         }
-        Mixture piece = IronworksModule.ironCharge(stack);
+        Mixture piece = com.trtr.steel.Scrap.charge(stack);
         if (piece != null && add(piece)) {
             stack.consume(1, player);
             return true;

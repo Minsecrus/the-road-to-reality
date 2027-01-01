@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * 天然磁石（docs/019 磁选：手选，小量）：另一只手拿含磁性矿物的矿料右键，一次吸一份。
- * 磁性的那份成精矿，剩下的还是原来的物品，两份都回到背包。比电磁选机差：磁性矿物只吸得住 80%。
+ * 拿着金属就碰一碰，看它吸不吸（steel.Scrap）。磁性的那份成精矿，剩下的还是原来的物品，两份都回到背包。比电磁选机差：磁性矿物只吸得住 80%。
  */
 public class LodestoneItem extends Item {
     public static final int COOLDOWN = 20;
@@ -39,6 +39,7 @@ public class LodestoneItem extends Item {
         ItemStack lodestone = player.getItemInHand(hand);
         ItemStack ore = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         ItemStack[] products = separate(ore);
+        if (products == null && com.trtr.steel.Scrap.touch(level, player, ore)) return InteractionResultHolder.sidedSuccess(lodestone, level.isClientSide());
         if (products == null) {
             return InteractionResultHolder.pass(lodestone);
         }

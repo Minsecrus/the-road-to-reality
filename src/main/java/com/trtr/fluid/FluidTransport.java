@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -596,11 +597,13 @@ public final class FluidTransport {
             for (int k = 0; k < run.cells.size(); k++) {
                 Cell cell = work.cells.get(run.cells.get(k));
                 if (!run.pumps.isEmpty() && cell.pos.equals(work.cells.get(run.pumps.getLast()).pos)) beyond = true;
-                if (!(level.getBlockState(cell.pos).getBlock() instanceof PipeBlock pipe)) continue;
-                walls.putIfAbsent(pipe.material(), cell);
+                Block block = level.getBlockState(cell.pos).getBlock();
+                if (!(block instanceof PipeBlock) && !(block instanceof ValveBlock)) continue;
+                if (block instanceof PipeBlock pipe) walls.putIfAbsent(pipe.material(), cell);
+                int holds = maxHead(level, cell.pos, block);
                 double head = (beyond ? run.pumps.isEmpty() ? along(net, parts[i], k, run.cells.size()) : lifted : sourceHead) - cell.z;
-                if (head > pipe.maxHead() && head - pipe.maxHead() > over) {
-                    over = head - pipe.maxHead();
+                if (head > holds && head - holds > over) {
+                    over = head - holds;
                     worst = cell;
                     worstHead = head;
                 }
@@ -677,13 +680,18 @@ public final class FluidTransport {
         if (level instanceof ServerLevel server && !lost.isEmpty()) com.trtr.environment.Pollution.spill(server, pos, lost);
     }
 
+    private static int maxHead(Level level, BlockPos pos, Block block) {
+        return block instanceof PipeBlock pipe ? pipe.maxHead() : ValveBlock.maxHead(level, pos);
+    }
+
     private static void burst(Level level, BlockPos pos, double head) {
-        PipeBlock pipe = (PipeBlock) level.getBlockState(pos).getBlock();
+        Block broken = level.getBlockState(pos).getBlock();
+        int held = maxHead(level, pos, broken);
         level.destroyBlock(pos, false);
         level.playSound(null, pos, net.minecraft.sounds.SoundEvents.GENERIC_SPLASH, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.7F);
         if (level instanceof ServerLevel server) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 40, 0.4, 0.4, 0.4, 0.2);
-            tellNearby(server, pos, net.minecraft.network.chat.Component.translatable("message.trtr.pipe_burst", pipe.getName(), pipe.maxHead(), (int) Math.ceil(head)));
+            tellNearby(server, pos, net.minecraft.network.chat.Component.translatable("message.trtr.pipe_burst", broken.getName(), held, (int) Math.ceil(head)));
         }
     }
 

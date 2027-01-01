@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    "B B",
+    " P "
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:refractory_brick"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:hot_tops",
+    "count": 1
+  }
+}

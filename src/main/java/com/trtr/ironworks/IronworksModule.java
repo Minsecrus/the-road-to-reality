@@ -472,6 +472,11 @@ public final class IronworksModule {
      * 碳和合金差一点就是另一种钢，所以照原样平分，不取档；不足一根的余料是最后一块碎铁。ambientK 是它们凉下来时周围的气温。
      */
     public static List<ItemStack> steelBars(Mixture steel, double temperatureK, long gameTime, double ambientK) {
+        return steelBars(steel, temperatureK, gameTime, ambientK, false);
+    }
+
+    /** 同上；hotTop 锭模上加了保温帽。 */
+    public static List<ItemStack> steelBars(Mixture steel, double temperatureK, long gameTime, double ambientK, boolean hotTop) {
         List<ItemStack> bars = new ArrayList<>();
         double iron = IronProperties.ironMol(steel);
         int count = (int) Math.floor(iron / Steelmaking.INGOT_FE_MOL + 1e-9);
@@ -485,7 +490,7 @@ public final class IronworksModule {
         if (count <= 0) {
             return bars;
         }
-        int heads = com.trtr.process.SteelCasting.heads(each, count);
+        int heads = com.trtr.process.SteelCasting.heads(each, count, hotTop);
         for (int left = count - heads; left > 0; left -= 64) bars.add(steelBar(each, com.trtr.process.SteelCasting.body(each), Math.min(64, left), temperatureK, gameTime, ambientK));
         for (int left = heads; left > 0; left -= 64) bars.add(steelBar(each, com.trtr.process.SteelCasting.head(), Math.min(64, left), temperatureK, gameTime, ambientK));
         return bars;

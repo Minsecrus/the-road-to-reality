@@ -17,7 +17,8 @@
               "function": "minecraft:copy_components",
               "source": "block_entity",
               "include": [
-                "trtr:fluid"
+                "trtr:fluid",
+                "trtr:clay_body"
               ]
             }
           ]
