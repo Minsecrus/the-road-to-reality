@@ -536,7 +536,8 @@ final class ProgressionSmoke {
         }
         check(anodeCopper.getFirst().is(TRTRItems.CRUDE_COPPER.get()), "Over-reduced melt casts crude copper: " + anodeCopper);
         // With the lid open the air takes the iron out; then the same melt casts clean ingots.
-        for (int second = 0; second < 200 && !CopperAlloy.isIngotGrade(furnace.crucible().metal()); second += 4) blow(furnace, 4);
+        // Down to a hundredth of iron: ingot grade still holds two, and wound with that a dynamo would hardly give a spark.
+        for (int second = 0; second < 200 && furnace.crucible().metal().weightPercent(Element.FE) > 1; second++) blow(furnace, 1);
         check(CopperAlloy.isIngotGrade(furnace.crucible().metal()), "Blown clean: " + furnace.crucible().metal().asMap());
         for (int i = 0; i < 9; i++) {
             ItemStack mould = ingotMoulds.get(i < 5 ? 0 : 1);
@@ -1037,7 +1038,7 @@ final class ProgressionSmoke {
         place(new BlockPos(1, 1, 2), PowerModule.WOODEN_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
         DynamoBlockEntity dynamo = place(dynamoPos, ElectricModule.DYNAMO.get().defaultBlockState());
         dynamo.setWinding(dynamoItem.get(ElectricModule.WINDING.get()));
-        check(dynamo.efficiency() > 0.3 && dynamo.efficiency() < 0.4, "Wound with crucible copper it wastes two thirds: " + dynamo.efficiency());
+        check(dynamo.efficiency() > 0.3 && dynamo.efficiency() < 0.6, "Wound with crucible copper it wastes half and more: " + dynamo.efficiency());
         for (BlockPos pos : List.of(new BlockPos(1, 2, 3), new BlockPos(2, 2, 3), new BlockPos(3, 2, 3))) {
             ConductorBlockEntity wire = place(pos, ElectricModule.OVERHEAD_WIRE.get().defaultBlockState());
             wire.setComposition(Composition.of(Compositions.of(wires)));
