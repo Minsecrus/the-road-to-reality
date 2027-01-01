@@ -1166,7 +1166,6 @@ def build_items() -> dict[str, Image.Image]:
     for shape, cavity in CAVITIES.items():
         items[f"{shape}_mold"] = paint_mold(FIRED_CLAY, cavity)
     items |= {
-        "malachite_chunk": paint(MALACHITE, MALACHITE_CHUNK),
         "stone_hammer": paint(HAMMER, STONE_HAMMER),
         "sieve": paint(SIEVE, SIEVE_MAP),
         "copper_pickaxe_head": paint(COPPER, COPPER_PICKAXE_HEAD),

@@ -6021,5 +6021,6 @@
   "showcase.trtr.rig.site_store": "Site store",
   "showcase.trtr.rig.site_store.hint": "This ground lies outside the settlement\nThe barrel and the chest round the storage flag are a site store: the charcoal burner takes wood and earth from the barrel, burns a heap in a little over two minutes and hands the charcoal in here\nThe carter keeps to the route flag by the chest and carries the charcoal home, where the other flag stands by the store\nPut something else into the chest and he takes that home too\nAn empty hand on the storage flag tells whose it is",
   "showcase.trtr.rig.line_alarm": "Line alarm",
-  "showcase.trtr.rig.line_alarm.hint": "The telegraph on the right holds its key down, the one on the left hears it all the time, and the redstone torch stays out\nOpen the knife switch with an empty hand, as if the line had broken: the torch lights and the bell rings once\nClose it and the torch goes out by itself\nLetting go of the key on the right does the same\nA water wheel and a dynamo keep the battery full"
+  "showcase.trtr.rig.line_alarm.hint": "The telegraph on the right holds its key down, the one on the left hears it all the time, and the redstone torch stays out\nOpen the knife switch with an empty hand, as if the line had broken: the torch lights and the bell rings once\nClose it and the torch goes out by itself\nLetting go of the key on the right does the same\nA water wheel and a dynamo keep the battery full",
+  "key.trtr.inspect": "Hold to Inspect (machine screens)"
 }

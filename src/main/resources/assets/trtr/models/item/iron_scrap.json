@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/iron_scrap"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:glow": 1
+      },
+      "model": "trtr:item/state/iron_scrap_glow"
+    }
+  ]
 }

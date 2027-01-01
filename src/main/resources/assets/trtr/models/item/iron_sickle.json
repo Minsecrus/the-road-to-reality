@@ -2,5 +2,19 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "trtr:item/iron_sickle"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/iron_sickle_worn"
+    },
+    {
+      "predicate": {
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/iron_sickle_chipped"
+    }
+  ]
 }

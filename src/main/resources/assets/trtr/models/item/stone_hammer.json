@@ -2,5 +2,19 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "trtr:item/stone_hammer"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/stone_hammer_worn"
+    },
+    {
+      "predicate": {
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/stone_hammer_chipped"
+    }
+  ]
 }

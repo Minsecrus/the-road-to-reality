@@ -95,6 +95,8 @@ public final class BronzeModule {
 | 按邻居画连接臂的方块，旧存档读入后要补算连接 | 方块实现 `block.Reconnecting`，在 `tick` 里调 `Reconnecting.repair` |
 | 模型不是实心立方体、碰撞箱却是整块 | 覆写 `getShadeBrightness` 返回 `block.OpenModel.SHADE`，否则周围有整块方块的暗影；客户端自检会报（[032](032-client-verification.md)） |
 | 通用物品按成分染色 | 在 `integration.ProductTints` 加一行，生成脚本里用 `tinted_item_model(名)` |
+| 物品按状态换贴图，或一张图里几种东西各染各的 | 取值和各层颜色在 `integration.ItemLooks`，登记在 `client.ProductClient`；贴图在 `scripts/paint_state_textures.py`，模型在 `scripts/generate_x_zz_looks_data.py`（最后跑，往别的脚本写好的模型上加 `overrides`）。会磨损的工具、会裂的范、会烧红的锻件只要在 `scripts/state_shapes.py` 里添上名字和崩口的位置 |
+| 热东西发什么颜色的光 | `process.Incandescence.colour(K)`，火色分档与 `Heat.FireColor` 一致 |
 | 看一遍存着气体的密闭空间（格子、气体），按里面的东西做事（爆鸣） | `Atmosphere.forEachPocket(level, visitor)`；取走气体用 `Atmosphere.take` |
 | 动仓库里的东西 | 工人用他走得到的那几处：`Profession` 的 `fetch`、`deposit`、`equip`、`available`，要自己挑就 `worker.stores()` 加 `visit`；整个聚落的账（口粮、工钱、集市、价格）才用 `settlement.store(level)` |
 | 问一个区块此刻有没有人值班（当作有玩家在旁边） | `settler.Watches.watched(level, 区块)` |

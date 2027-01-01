@@ -9,6 +9,12 @@
         "trtr:steel": 0.5
       },
       "model": "trtr:item/steel_pipe"
+    },
+    {
+      "predicate": {
+        "trtr:glow": 1
+      },
+      "model": "trtr:item/state/iron_pipe_glow"
     }
   ]
 }

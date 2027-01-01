@@ -576,7 +576,11 @@ def item_picture(item: str) -> Image.Image | None:
         layer = Image.open(io.BytesIO(raw)).convert('RGBA')
         layer = layer.crop((0, 0, layer.width, layer.width))
         tint = TINTS.get(item)
-        if tint and index == 0:
+        if tint and isinstance(tint[0], tuple):  # one for each layer: gangue, mineral
+            tint = tint[index] if index < len(tint) else None
+        elif index:
+            tint = None
+        if tint:
             r, g, b, a = layer.split()
             layer = Image.merge('RGBA', [band.point(lambda v, k=k: v * k // 255) for band, k in zip((r, g, b), tint)] + [a])
         base = layer if base is None else Image.alpha_composite(base, layer.resize(base.size, Image.NEAREST))
@@ -599,8 +603,8 @@ def soft_outline(picture: Image.Image) -> Image.Image:
 
 
 TINTS = {  # grey sprites that the game colours by their contents: the usual contents
-    'trtr:crystals': (240, 240, 235), 'trtr:metal_button': (205, 200, 195), 'trtr:crushed_ore': (150, 140, 120), 'trtr:ore_concentrate': (110, 120, 105),
-    'trtr:slag': (90, 85, 85), 'trtr:crude_copper': (200, 125, 80), 'trtr:roasted_iron_ore': (150, 70, 55), 'trtr:pig_iron': (120, 120, 125),
+    'trtr:crystals': (240, 240, 235), 'trtr:metal_button': (205, 200, 195), 'trtr:crushed_ore': ((227, 218, 206), (59, 198, 138)), 'trtr:ore_concentrate': ((206, 174, 161), (59, 198, 138)),
+    'trtr:slag': (124, 122, 122), 'trtr:crude_copper': (200, 125, 80), 'trtr:roasted_iron_ore': (150, 70, 55), 'trtr:pig_iron': (120, 120, 125),
     'trtr:glass_batch': (216, 210, 184), 'trtr:liquation_cake': (175, 130, 110), 'trtr:anode_slime': (90, 85, 90), 'trtr:cement_clinker': (125, 120, 112),
     'trtr:platinum_gauze': (210, 208, 200), 'trtr:platinum_net': (210, 208, 200), 'minecraft:potion': (56, 93, 198)}
 

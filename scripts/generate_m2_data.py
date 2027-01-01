@@ -27,8 +27,8 @@ for recipe, ingredient in {'tempered_clay': 'minecraft:clay_ball', 'raw_crucible
     unlock(recipe, ingredient)
 
 # ---- item models
-for name in ['firewood', 'tempered_clay', 'raw_crucible', 'crucible', 'mold_blank', 'malachite_chunk', 'crushed_ore',
-             'ore_concentrate', 'slag', 'crude_copper', 'sieve']:
+# malachite_chunk, crushed_ore, ore_concentrate and slag show what is in them: generate_x_zz_looks_data.py
+for name in ['firewood', 'tempered_clay', 'raw_crucible', 'crucible', 'mold_blank', 'crude_copper', 'sieve']:
     item_model(name)
 item_model('stone_hammer', parent='minecraft:item/handheld')
 for shape in SHAPES:
@@ -171,7 +171,7 @@ write('assets/trtr/models/block/malachite_float.json', {
     'textures': {'particle': 'trtr:block/malachite_float', 'stone': 'trtr:block/malachite_float'},
     'elements': [box(start, end, '#stone', cull=['down']) for start, end in stones]})
 write('assets/trtr/blockstates/malachite_float.json', {'variants': {'': {'model': 'trtr:block/malachite_float'}}})
-item_model('malachite_float', 'trtr:item/malachite_chunk')
+item_model('malachite_float', 'trtr:item/state/malachite_chunk_medium')  # picked up, it is a chunk of middling ore
 
 # ---- loot (malachite blocks drop from code: their chunk carries the grade's composition)
 block_loot('firewood_stack', [pool('firewood', [state_is('firewood_stack', lit=False)], count=4)])
@@ -284,8 +284,7 @@ lang(t)
 # ---- coloured by composition: one grey sprite tinted by what the stack holds, instead of one fixed picture.
 from trtr_gen import tinted_item_model  # noqa: E402
 
-for name in ['crushed_ore', 'ore_concentrate', 'slag', 'crude_copper']:
-    tinted_item_model(name)
+tinted_item_model('crude_copper')
 
 # One usage line each (shown by integration.UsageTooltips): block.CharcoalHeapBlock and its loot table, KilnRecipes,
 # leadsilver.BrassPackRecipe, RockHardness.H_MALACHITE.
