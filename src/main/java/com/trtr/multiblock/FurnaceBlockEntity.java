@@ -97,16 +97,8 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         if (furnace.temperature() == Heat.AMBIENT_K) furnace.startAt(ambientK());
     }
 
-    /** 当前参数，不含当地气温和风门（那两项由 {@link #paramsNow} 填）。固定设备返回常量；自由砌筑设备由扫描结果导出。 */
+    /** 当前参数，不含当地气温和风门（那两项由 {@link #stepParams} 填）。固定设备返回常量；自由砌筑设备由扫描结果导出。 */
     public abstract FurnaceParams params();
-
-    /** 此刻真正照着烧的参数：{@link #params()} 加上当地气温和风门。每秒的步进和试算（{@link com.trtr.process.FurnaceTrial}）都问这里。 */
-    public FurnaceParams paramsNow() {
-        settle();
-        double air = air();
-        FurnaceParams here = params().withAmbient(ambientK());
-        return air == 1 ? here : here.toBuilder().damper(air).build();
-    }
 
     /** 风门放进来的风量：没装是 1，装了几扇以关得最小的为准。 */
     public double air() {
@@ -206,12 +198,20 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return true;
     }
 
+    /** 这一秒真正用的参数，当地气温和风门都算进去了。试算（{@link com.trtr.process.FurnaceTrial}）也问它，所以和真烧的是同一份。 */
+    public FurnaceParams stepParams() {
+        settle();
+        double air = air();
+        FurnaceParams here = params().withAmbient(ambientK());
+        return air == 1 ? here : here.toBuilder().damper(air).build();
+    }
+
     /** 一步 = 一秒。测试直接调用它，不必等真实时间。 */
     public void stepSecond() {
         if (!canRun() && furnace.isLit()) {
             furnace.extinguish();
         }
-        furnace.step(paramsNow(), isOpen());
+        furnace.step(stepParams(), isOpen());
         process();
         syncLit();
         setChanged();

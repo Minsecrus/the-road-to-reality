@@ -153,6 +153,15 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         return taken;
     }
 
+    /** 没点着的时候，从火膛里拿回一份柴，先拿多的那种。点着了就不伸手了。 */
+    public ItemStack takeFuel() {
+        FurnaceFuel most = isLit() ? null : furnace.fuelBed().entrySet().stream().max(java.util.Map.Entry.comparingByValue()).map(java.util.Map.Entry::getKey).orElse(null);
+        if (most == null) return ItemStack.EMPTY;
+        furnace.setFuel(most, furnace.fuelCount(most) - 1);
+        setChanged();
+        return new ItemStack(itemOf(most));
+    }
+
     public ItemStack getItem(int slot) {
         return items.get(slot);
     }
@@ -170,7 +179,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
 
     /** 照此刻这样烧下去会怎样，缺燃料时按 fuel 补（docs/054 第 17 条）。添柴的人和陶工都问这里。 */
     public Trial trial(FurnaceFuel fuel) {
-        return trial(FIRING, furnace, paramsNow(), items, soak, fuel);
+        return trial(FIRING, furnace, stepParams(), items, soak, fuel);
     }
 
     /** 同一个问题，窑的样子由人给出：界面在客户端拿发过来的状态问。 */

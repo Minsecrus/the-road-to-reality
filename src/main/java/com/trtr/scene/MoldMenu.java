@@ -204,6 +204,6 @@ public final class MoldMenu extends SceneMenu {
 
     @Override
     public boolean stillValid(Player who) {
-        return who == player && who.isAlive() && samePack(who);
+        return who == player && who.isAlive();
     }
 }

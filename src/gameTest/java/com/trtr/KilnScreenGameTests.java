@@ -115,6 +115,11 @@ public class KilnScreenGameTests {
         click(player, TRTRItems.FIREWOOD.get(), ClickType.QUICK_MOVE);
         helper.assertTrue(kiln.fuelCount() == plan.missing() && kiln.trial(FurnaceFuel.FIREWOOD).plan().state() == FurnaceTrial.State.READY,
                 kiln.fuelCount() + " pieces in, " + plan.missing() + " asked for");
+        touch(player, KilnMenu.FIRE, 1, 0);
+        helper.assertTrue(kiln.fuelCount() == plan.missing() - 1 && player.getInventory().countItem(TRTRItems.FIREWOOD.get()) == 31 - plan.missing(),
+                "An empty-handed right click takes one back out of a cold hearth");
+        click(player, TRTRItems.FIREWOOD.get(), ClickType.QUICK_MOVE);
+        helper.assertTrue(kiln.fuelCount() == plan.missing(), "And the one that is short goes in again");
         touch(player, KilnMenu.FIRE, 0, 0);
         helper.assertTrue(kiln.isLit(), "The torch in the pack lights it");
 

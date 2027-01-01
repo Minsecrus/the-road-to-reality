@@ -40,8 +40,8 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
     public static final KilnState COLD = new KilnState(new FurnaceModel(), Heat.AMBIENT_K, 0, 1, KilnScene.NO_DAMPER,
             List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), new int[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
 
-    public static KilnState of(KilnBlockEntity kiln, Player viewer, int armed, int shards) {
-        FurnaceParams here = kiln.paramsNow();
+    public static KilnState of(KilnBlockEntity kiln, Player viewer, double ambient, int armed, int shards) {
+        FurnaceParams here = kiln.stepParams();
         List<ItemStack> load = new ArrayList<>();
         int[] soaked = new int[KilnBlockEntity.SLOTS];
         for (int slot = 0; slot < KilnBlockEntity.SLOTS; slot++) {
@@ -51,7 +51,7 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
         BlockPos plate = kiln.narrowestDamper();
         Describing.FireReading reading = Describing.fire(kiln.temperature(), Descriptor.instruments(viewer));
         boolean read = reading.kind() != Describing.FireKind.COLOUR;
-        return new KilnState(kiln.furnace().copy(), here.ambientK(), here.stackCells(), here.air(false),
+        return new KilnState(kiln.furnace().copy(), ambient, here.stackCells(), here.air(false),
                 plate == null ? KilnScene.NO_DAMPER : kiln.getLevel().getBlockState(plate).getValue(DamperBlock.SETTING),
                 load, soaked, armed, shards, read ? reading.lowK() : 0, read ? reading.highK() : 0);
     }

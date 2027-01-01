@@ -110,7 +110,7 @@ FurnaceParams.masonry(scan)              // 自由砌筑：返回 Builder，几�
 
 `process.FurnaceTrial` 给所有用 `FurnaceModel` 的炉子：把此刻的炉子抄一份（`FurnaceModel.copy`），照实际的步进推到火灭炉凉，答出成不成、还缺几份燃料、多久成、多久后凉到能取。它只认模型，没有另外的公式，所以改了热模型、气温或化学，试算不用跟着改。陶窑是第一个用它的，接别的炉子要给三样：
 
-1. **怎么烧**：`FurnaceTrial.Setup`，参数用 `FurnaceBlockEntity.paramsNow()`（每秒的步进也用它），要一直压风箱的给 `Tending.BLOWN`。
+1. **怎么烧**：`FurnaceTrial.Setup`，参数用 `FurnaceBlockEntity.stepParams()`（每秒的步进也用它），要一直压风箱的给 `Tending.BLOWN`。
 2. **装的什么、怎样算成**：`FurnaceTrial.Charge`。一件件保温的东西（坯、砖、石灰岩、玻璃）用 `WareFiring.load`，规则写成 `WareFiring.Wares`，实烧也走 `WareFiring.soak`。料化在炉膛里的（熔铜、炼钢）看着 `furnace.contents()` 写一个，`FurnaceTrialTest` 里有坩埚化铜的例子。
 3. **改到最好是什么样**：给了它，才分得清“再改改”和“要换一种炉子”。
 

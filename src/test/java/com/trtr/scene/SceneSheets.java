@@ -51,6 +51,7 @@ public final class SceneSheets {
             SHEETS.put("mold_half_" + style, c -> MoldScene.paint(c, new MoldScene.View(styles, style, half, null, true, 0)));
             SHEETS.put("mold_done_" + style, c -> MoldScene.paint(c, new MoldScene.View(styles, style, done, null, false, 0)));
         }
+        CrucibleSheets.register(SHEETS);
     }
 
     public static void main(String[] names) throws IOException {

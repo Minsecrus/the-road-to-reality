@@ -25,7 +25,8 @@ import net.minecraft.world.item.ItemStack;
  * 陶窑界面的服务端一半。部件 0～3 是窑位，其余见常量。手法：
  * <ul>
  * <li>窑位：拿着坯料左键尽量多放、右键放一件；空手左键整格取下、右键取一件，Shift 把烧成的全取下。
- * <li>火膛：燃料左键补到试算说的够为止，够了以后一次一份（烧掉的柴拿不回来），右键一份；拿着火把，或者空手而身上带着火把，就是点火。
+ * <li>火膛：燃料左键尽量多添、右键添一份，Shift 点物品格正好补上试算说缺的几份；拿着火把，或者空手而身上带着火把，左键就是点火。
+ * 没点着的时候空手右键拿回一份。
  * <li>灰堆掏灰；风门拖到哪档，改的就是世界里关得最小的那一扇。
  * </ul>
  * 通红的砖第一下只记下来，界面露出裂纹；再点同一格才硬掏。
@@ -39,6 +40,7 @@ public final class KilnMenu extends SceneMenu {
     private int armed = -1, shards = -1;
     private KilnState seen = KilnState.COLD;
     private CompoundTag written;
+    private double ambient = Double.NaN;
     private int sinceWritten;
 
     /** 客户端：窑在哪里由服务端管，这里只有发过来的状态。 */
@@ -74,12 +76,15 @@ public final class KilnMenu extends SceneMenu {
 
     /** 客户端是最近收到的那一份，服务端是此刻。 */
     public KilnState kiln() {
-        return kiln == null ? seen : KilnState.of(kiln, player, armed, shards);
+        if (kiln == null) return seen;
+        double now = kiln.ambientK();
+        if (!(Math.abs(now - ambient) < 0.5)) ambient = now; // the passing day is not worth a packet every time
+        return KilnState.of(kiln, player, ambient, armed, shards);
     }
 
     @Override
     public boolean stillValid(Player who) {
-        return kiln == null || !kiln.isRemoved() && kiln.getLevel() == who.level() && who.canInteractWithBlock(kiln.getBlockPos(), 4) && samePack(who);
+        return kiln == null || !kiln.isRemoved() && kiln.getLevel() == who.level() && who.canInteractWithBlock(kiln.getBlockPos(), 4);
     }
 
     /** 站得够近，也准动这一块地方。看着不算动手。 */
@@ -110,8 +115,9 @@ public final class KilnMenu extends SceneMenu {
             }
         } else if (act.part() == FIRE) {
             FurnaceFuel fuel = SmallFurnaceBlockEntity.smallFuelOf(held);
-            if (fuel != null) stoke(fuel, held, one);
-            else if (FirewoodStackBlock.isTorch(held) || held.isEmpty() && carries(FirewoodStackBlock::isTorch)) light();
+            if (fuel != null) stoke(fuel, held, one ? 1 : held.getCount());
+            else if (held.isEmpty() && one) give(who, kiln.takeFuel());
+            else light(who, held.isEmpty() ? find(FirewoodStackBlock::isTorch) : held);
         } else if (act.part() == ASH) {
             ItemStack ash = kiln.takeAsh();
             if (!ash.isEmpty()) {
@@ -125,13 +131,18 @@ public final class KilnMenu extends SceneMenu {
     }
 
     @Override
+    protected boolean claims(ItemStack stack) {
+        return FirewoodStackBlock.isTorch(stack) || SmallFurnaceBlockEntity.smallFuelOf(stack) != null || KilnRecipes.accepts(stack);
+    }
+
+    @Override
     protected int feed(ServerPlayer who, ItemStack stack) {
         armed = shards = -1;
         written = null;
         if (!mayWork(who)) return 0;
-        if (FirewoodStackBlock.isTorch(stack)) return light() ? 1 : 0;
+        if (FirewoodStackBlock.isTorch(stack)) return light(who, stack) ? 1 : 0;
         FurnaceFuel fuel = SmallFurnaceBlockEntity.smallFuelOf(stack);
-        if (fuel != null) return stoke(fuel, stack, false);
+        if (fuel != null) return kiln.fuelCount() >= SmallFurnaceBlockEntity.FUEL_CAPACITY ? 0 : stoke(fuel, stack, Math.max(1, kiln.trial(fuel).plan().missing()));
         int moved = KilnRecipes.accepts(stack) ? kiln.insert(stack) : 0;
         if (moved > 0) sound(SoundEvents.ITEM_PICKUP, 0.4F, 0.8F);
         return moved;
@@ -154,9 +165,8 @@ public final class KilnMenu extends SceneMenu {
     }
 
     /** 添燃料，从 stack 里扣，返回添了几份。 */
-    private int stoke(FurnaceFuel fuel, ItemStack stack, boolean one) {
-        if (kiln.fuelCount() >= SmallFurnaceBlockEntity.FUEL_CAPACITY) return 0;
-        int wanted = one ? 1 : Math.max(1, kiln.trial(fuel).plan().missing()), added = 0;
+    private int stoke(FurnaceFuel fuel, ItemStack stack, int wanted) {
+        int added = 0;
         while (added < wanted && !stack.isEmpty() && kiln.addFuel(fuel)) {
             stack.shrink(1);
             added++;
@@ -165,10 +175,11 @@ public final class KilnMenu extends SceneMenu {
         return added;
     }
 
-    private boolean light() {
-        boolean caught = kiln.ignite();
-        if (caught) sound(SoundEvents.FLINTANDSTEEL_USE, 0.8F, 1.0F);
-        return caught;
+    /** 点火就是拿火把对着窑右键，照世界里那一套办。 */
+    private boolean light(ServerPlayer who, ItemStack torch) {
+        if (!FirewoodStackBlock.isTorch(torch) || kiln.isLit() || kiln.fuelCount() == 0 && kiln.furnace().burning() == null) return false;
+        useInWorld(who, torch, kiln.getBlockPos(), kiln.getBlockState().getValue(KilnBlock.FACING));
+        return kiln.isLit();
     }
 
     private void sound(SoundEvent sound, float volume, float pitch) {

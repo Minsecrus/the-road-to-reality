@@ -18,7 +18,6 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -40,7 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 坩埚炉（docs/012）。侧面是炉膛：加燃料、点火、看炉况。顶面是炉口：开合盖、装料、扒渣、浇铸。
- * 同一块木炭，从侧面进去是燃料，从顶面进去是还原剂。
+ * 同一块木炭，从侧面进去是燃料，从顶面进去是还原剂。空手点侧面打开界面（{@link com.trtr.scene.CrucibleMenu}）。
  * 炉体多热、炉膛里有没有炭在方块状态里；揭开盖看见的炉料由 {@code client.FurnaceContents} 照成分画
  * （见 {@link com.trtr.process.ChargeLook}）。
  */
@@ -195,7 +194,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
                 return ItemInteractionResult.CONSUME;
             }
             ItemStack one = stack.copyWithCount(1);
-            if (!furnace.charge(one)) {
+            if (!furnace.chargeFrom(player, stack)) {
                 int charcoal = furnace.charcoalWantedFor(one);
                 if (charcoal > 0) {
                     player.displayClientMessage(Component.translatable("message.trtr.crucible_needs_charcoal", charcoal), true);
@@ -203,10 +202,6 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
                     say(player, "crucible_full");
                 }
                 return ItemInteractionResult.CONSUME;
-            }
-            stack.consume(1, player);
-            if (TRTRItems.CastShape.ofTool(one) != null && !player.hasInfiniteMaterials()) {
-                KnappingMenu.give(player, new ItemStack(Items.STICK));
             }
             level.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.6F, 1.1F);
         } else {
@@ -228,8 +223,8 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
                 level.setBlock(pos, state.cycle(OPEN), 3);
                 level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.7F, state.getValue(OPEN) ? 0.8F : 1.1F);
             } else {
-                ItemStack ash = furnace.takeAsh(); // 空手点侧面：看炉况，顺手掏灰
-                if (!ash.isEmpty()) KnappingMenu.give(player, ash);
+                com.trtr.scene.CrucibleMenu.open(player, pos); // 空手点侧面：凑近了看，装料、鼓风、浇铸、掏灰都在里面
+                return InteractionResult.CONSUME;
             }
             player.displayClientMessage(furnace.status(), true);
         }

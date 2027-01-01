@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.trtr.TRTR;
 import com.trtr.mixin.MenuAccessor;
-import com.trtr.mixin.SlotAccessor;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -90,8 +89,8 @@ public class PackSlot extends Slot {
 
     /** 客户端摆位置。滚出视野、界面不画它的时候 {@code shown} 为假。 */
     public void place(int x, int y, boolean shown) {
-        ((SlotAccessor) this).trtr$setX(x);
-        ((SlotAccessor) this).trtr$setY(y);
+        this.x = x;
+        this.y = y;
         this.shown = shown;
     }
 

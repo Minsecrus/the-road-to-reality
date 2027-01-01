@@ -13,5 +13,8 @@ public final class TRTRMenus {
             MENUS.register("knapping", () -> new MenuType<>(KnappingMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<com.trtr.scene.KilnMenu>> KILN =
             MENUS.register("kiln", () -> new MenuType<>(com.trtr.scene.KilnMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    /** 坩埚炉界面：打开时带上炉子的位置。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.trtr.scene.CrucibleMenu>> CRUCIBLE = MENUS.register("crucible_furnace",
+            () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(com.trtr.scene.CrucibleMenu::new));
     private TRTRMenus() {}
 }

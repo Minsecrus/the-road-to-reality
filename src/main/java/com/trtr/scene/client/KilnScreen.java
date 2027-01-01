@@ -295,6 +295,7 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         if (part.id() == KilnMenu.ASH && state.ash() < 1) return false;
         if (part.id() == KilnMenu.FIRE && SmallFurnaceBlockEntity.smallFuelOf(held) == null && (held.isEmpty() || FirewoodStackBlock.isTorch(held))) {
             if (state.furnace().isLit()) return false;
+            if (held.isEmpty() && button == 1) return super.press(part, button, x, y);
             if (!state.fuelled() || !menu.carries(FirewoodStackBlock::isTorch)) {
                 bump(KilnMenu.FIRE);
                 return false;
