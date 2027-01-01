@@ -58,7 +58,9 @@ public final class Perishables {
 
     /** 保质期类别；不会坏的返回 null。 */
     public static Freshness.Kind kind(ItemStack stack) {
-        return stack.isEmpty() ? null : table().get(stack.getItem());
+        Freshness.Kind kind = stack.isEmpty() ? null : table().get(stack.getItem());
+        com.trtr.process.Fusing.Fit glaze = kind == Freshness.Kind.POTTED ? com.trtr.clay.Glazing.fit(stack) : null;
+        return glaze == null || glaze == com.trtr.process.Fusing.Fit.SOUND ? kind : Freshness.Kind.POTTED_LEAKY;
     }
 
     /** 全部会坏的食物。 */

@@ -85,7 +85,7 @@ public final class Workpieces {
         if (stack.isEmpty() || isPiece(stack)) return ItemStack.EMPTY;
         for (var rule : STOCK_SOURCES) {
             ItemStack bar = rule.apply(stack);
-            if (bar != null && !bar.isEmpty()) return bar;
+            if (bar != null && !bar.isEmpty()) return com.trtr.ironworks.Castings.with(bar, com.trtr.ironworks.Castings.flaw(stack));
         }
         return ItemStack.EMPTY;
     }
@@ -333,10 +333,9 @@ public final class Workpieces {
     }
 
     public static int durability(ItemStack stack, double toolFactor) {
-        if (isAlloySteel(stack)) {
-            return AlloySteel.durability(Compositions.of(stack), toughness(stack, false), toolFactor);
-        }
-        return IronProperties.durability(family(stack), toughness(stack, false), toolFactor);
+        int sound = isAlloySteel(stack) ? AlloySteel.durability(Compositions.of(stack), toughness(stack, false), toolFactor)
+                : IronProperties.durability(family(stack), toughness(stack, false), toolFactor);
+        return Math.max(1, (int) Math.round(sound * com.trtr.process.Soundness.keeps(com.trtr.ironworks.Castings.flaw(stack).voids())));
     }
 
     /** 挖掘速度：族基础速度 × (1 + 0.1 × (H − 族基准))；合金钢取 8.0 / 7.5，高锰钢的锹 12。 */
@@ -448,6 +447,8 @@ public final class Workpieces {
         copy(piece, result, ForgeComponents.SLAG.get());
         copy(piece, result, ForgeComponents.TREATMENT.get());
         copy(piece, result, ForgeComponents.TEMPERATURE.get());
+        // Hot working closes clean blowholes in mild steel; the pipe of an ingot head stays in as a seam.
+        com.trtr.ironworks.Castings.with(result, com.trtr.process.SteelCasting.worked(com.trtr.ironworks.Castings.flaw(piece), carbon(piece).mean()));
         return result;
     }
 

@@ -966,6 +966,24 @@ public final class GameProcesses {
         entries.add(ProcessEntry.of(ProcessCategory.HANDWORK, "steel_cored_coil").in(Stacks.slot(aluminium.copyWithCount(com.trtr.grid.CoilRecipe.CORED)))
                 .in(Stacks.slot(new ItemStack(com.trtr.ropeway.RopewayModule.WIRE_ROPE.get()))).out(Stacks.slot(com.trtr.grid.CoilRecipe.cored(aluminium)))
                 .cond("coil_stranding").build());
+        // Dies: four bars and a sample, cut out on the planer, then a few blows to a piece.
+        ItemStack steel = com.trtr.forge.Workpieces.barOf(com.trtr.process.Steelmaking.pig(10, 0.6, 0.2, 0.5, 0));
+        for (Item item : BuiltInRegistries.ITEM) {
+            com.trtr.steel.Dies.Shape shape = com.trtr.steel.Dies.copied(new ItemStack(item));
+            if (shape == null || !new ItemStack(item).is(shape.item())) continue;
+            ItemStack blank = new ItemStack(com.trtr.steel.SteelModule.DIE_BLANK.get()), die = new ItemStack(com.trtr.steel.SteelModule.FORGING_DIE.get());
+            blank.set(com.trtr.steel.SteelModule.DIE.get(), shape.key());
+            die.set(com.trtr.steel.SteelModule.DIE.get(), shape.key());
+            entries.add(ProcessEntry.of(ProcessCategory.FORGING, "die_blank_" + shape.key()).in(Stacks.slot(steel.copyWithCount(com.trtr.process.DieForging.DIE_BARS))).in(Stacks.slot(new ItemStack(item)))
+                    .out(Stacks.slot(blank)).cond("die_blank").build());
+            entries.add(ProcessEntry.of(ProcessCategory.FORGING, "die_forged_" + shape.key()).in(Stacks.slot(steel.copyWithCount(shape.bars()))).in(Stacks.slot(die))
+                    .out(Stacks.slot(new ItemStack(item, shape.count()))).temperature(com.trtr.process.DieForging.MIN_K)
+                    .cond("die_forged", Arg.temp(com.trtr.process.DieForging.MIN_K)).build());
+        }
+        ItemStack taps = new ItemStack(com.trtr.steel.SteelModule.TAPS_AND_DIES.get());
+        entries.add(ProcessEntry.of(ProcessCategory.HANDWORK, "screwed_pipe").in(Stacks.slot(new ItemStack(ForgeModule.IRON_PIPE.get()))).in(Stacks.slot(taps))
+                .out(Stacks.slot(new ItemStack(com.trtr.steel.SteelModule.SCREWED_PIPE.get()))).cond("threading").build());
+        entries.add(ProcessEntry.of(ProcessCategory.HANDWORK, "taps_and_dies").in(Stacks.slot(steel.copy())).in(Stacks.slot(taps)).out(Stacks.slot(taps.copy())).cond("threading").build());
         // Pots off the wheel, and iron cast in sand.
         ItemStack clay = new ItemStack(TRTRItems.TEMPERED_CLAY.get());
         for (com.trtr.clay.PottersWheelBlockEntity.Pot pot : com.trtr.clay.PottersWheelBlockEntity.POTS) {

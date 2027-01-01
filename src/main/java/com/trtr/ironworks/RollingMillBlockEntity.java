@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 轧机（docs/014 轧制）：3 kW，3 秒 1 件。装两根铸铁轧辊，喂进烧热的钢条，轧成板、角钢、管、工字梁、钢轨。
  * 空手：有成品先取成品，再退坯料；都没有时换孔型。
  */
-public class RollingMillBlockEntity extends MechanicalBlockEntity {
+public class RollingMillBlockEntity extends MechanicalBlockEntity implements com.trtr.steel.HotStock {
     private ItemStack input = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
     private Product product = Product.PLATE;
@@ -137,7 +137,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         if (input.isEmpty()) return Rolling.Refusal.TOO_FEW;
         if (rolls() >= Rolling.ROLLS && rollWear() >= 1) return Rolling.Refusal.WORN_ROLLS;
         return Rolling.check(product, input.getCount(), Workpieces.temperature(input, level.getGameTime()),
-                Workpieces.slag(input), rolls());
+                Workpieces.slag(input), Castings.flaw(input).shrink() / 10.0, rolls());
     }
 
     private boolean canWork() {
@@ -207,12 +207,21 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
     }
 
     /** 喂料；返回收下的根数。 */
+    @Override
     public int insert(ItemStack stack) {
         if (!Workpieces.isBar(stack) || !output.isEmpty() && !output.is(itemOf(product, stack))) return 0;
-        if (!input.isEmpty() && !ItemStack.isSameItemSameComponents(input, stack)) return 0;
+        if (!input.isEmpty() && !sameMetal(input, stack)) return 0;
         int moved = Math.min(stack.getCount(), 64 - input.getCount());
         if (moved <= 0) return 0;
-        if (input.isEmpty()) input = stack.copyWithCount(moved); else input.grow(moved);
+        if (input.isEmpty()) {
+            input = stack.copyWithCount(moved);
+        } else { // laid in one pile they come to one heat
+            if (level != null && !ItemStack.isSameItemSameComponents(input, stack)) {
+                double mean = (input.getCount() * Workpieces.temperature(input, level.getGameTime()) + moved * Workpieces.temperature(stack, level.getGameTime())) / (input.getCount() + moved);
+                Workpieces.setTemperature(input, mean, level.getGameTime(), com.trtr.fluid.Atmosphere.ambientK(level, worldPosition));
+            }
+            input.grow(moved);
+        }
         stack.shrink(moved);
         setChanged();
         return moved;

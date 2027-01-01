@@ -25,7 +25,9 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 钢包（docs/014 合金钢）。盛钢水：别的设备用 {@link #pour} 把钢水倒进来（铝热罐放在它正上方即可）。
  * 钢水还是液态时把铁合金、金属料右键加进去，熔进钢里，每加一次钢水降一点温；每秒自然降 2 K，
- * 降到液相线以下就凝住，不能再加。拿颚板的砂型来浇一副颚板。空手右键浇成合金钢锭（每锭 10 mol 金属，成分就是这包钢的成分）。
+ * 降到液相线以下就凝住，不能再加。拿颚板的砂型来浇一副颚板。空手右键浇成钢锭（每锭 10 mol 金属，成分就是这包钢的成分），
+ * 前几根是锭头；正下方接着连铸机（steel.StrandRollsBlockEntity）就自己往下流。转炉口、平炉旁边放一只，出的钢先到这里，
+ * 在包里脱氧、配合金。
  */
 public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.measure.Heated {
     public static final double INGOT_MOL = Compositions.INGOT_MOL;
@@ -70,23 +72,45 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
             return null;
         }
         temperature = Thermite.chilled(melt, temperature, metal);
-        melt = melt.plusAll(metal);
+        Mixture[] killed = com.trtr.process.SteelCasting.deoxidised(melt.plusAll(metal)); // manganese, silicon and aluminium take the oxygen out first
+        melt = killed[0];
         setChanged();
-        return added.filter(IronProperties::isSlag);
+        return added.filter(IronProperties::isSlag).plusAll(killed[1]);
     }
 
-    /** 浇锭：整锭 10 mol，零头并成一块小锭；钢包清空，锭还是红的。 */
+    /** 从包底放出 ironMol 的钢水，不够就全放；凝住了放不出，返回空。 */
+    public Mixture teem(double ironMol) {
+        double iron = IronProperties.ironMol(melt);
+        if (!molten() || iron <= 0 || ironMol <= 0) return Mixture.empty(temperature);
+        Mixture out = melt.scaled(Math.min(1, ironMol / iron));
+        melt = ironMol >= iron - 1e-6 ? Mixture.empty(Heat.AMBIENT_K) : melt.minus(out);
+        setChanged();
+        return out.atTemperature(temperature);
+    }
+
+    /** 浇锭：整锭 10 mol，零头并成一块小锭；钢包清空，锭还是红的。碳钢是钢条，合金钢是合金钢锭。凝在包里的没有锭模，缩孔散在每一块里。 */
     public java.util.List<ItemStack> cast() {
         java.util.List<ItemStack> ingots = new java.util.ArrayList<>();
         double total = melt.totalMoles();
         if (total < 1e-6) {
             return ingots;
         }
+        boolean set = !molten();
         double kelvin = Math.min(temperature, AlloySteel.liquidusK(melt));
+        if (!AlloySteel.isAlloySteel(melt) && IronProperties.ironMol(melt) >= 0.9 * total && IronProperties.carbonPercent(melt) < 2 && level != null) {
+            ingots.addAll(IronworksModule.steelBars(melt, kelvin, level.getGameTime(), Atmosphere.ambientK(level, worldPosition)));
+            if (set) ingots.replaceAll(bar -> com.trtr.forge.Workpieces.isBar(bar) ? com.trtr.ironworks.Castings.with(bar, com.trtr.process.SteelCasting.head()) : bar);
+            melt = Mixture.empty(Heat.AMBIENT_K);
+            temperature = Heat.AMBIENT_K;
+            setChanged();
+            return ingots;
+        }
         int whole = (int) Math.floor(total / INGOT_MOL + 1e-9);
         boolean even = whole > 0 && total - whole * INGOT_MOL < 0.1; // 差一点点就是整数：摊匀
         Mixture each = whole <= 0 ? melt.scaled(0) : melt.scaled(even ? 1.0 / whole : INGOT_MOL / total);
-        for (int left = whole; left > 0; left -= 64) ingots.add(ingot(each, kelvin).copyWithCount(Math.min(64, left)));
+        int heads = set ? whole : com.trtr.process.SteelCasting.heads(each, whole);
+        for (int left = whole - heads; left > 0; left -= 64) ingots.add(com.trtr.ironworks.Castings.with(ingot(each, kelvin).copyWithCount(Math.min(64, left)), com.trtr.process.SteelCasting.body(each)));
+        for (int left = heads; left > 0; left -= 64) ingots.add(com.trtr.ironworks.Castings.with(ingot(each, kelvin).copyWithCount(Math.min(64, left)), com.trtr.process.SteelCasting.head()));
         Mixture rest = melt.minus(each.scaled(whole));
         if (!even && rest.totalMoles() > 1e-3) ingots.add(ingot(rest, kelvin));
         melt = Mixture.empty(Heat.AMBIENT_K);
@@ -130,7 +154,7 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
     @Override
     public void stepSecond() {
         double around = Atmosphere.ambientK(level, worldPosition);
-        temperature = melt.isEmpty() ? around : Math.max(around, temperature - Thermite.LADLE_COOLING_K);
+        temperature = melt.isEmpty() ? around : Math.max(around, temperature - Thermite.ladleCooling(melt.totalMoles()));
     }
 
     @Override

@@ -67,6 +67,10 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
 
     private com.trtr.process.Fits.Bearing bearing;
     private double cylinder, voids, strain, bored;
+    /** 齿轮、机架、轴里的空洞，它们裂开的那一点，和已经断了的那一样。 */
+    private double hollow, fatigue;
+    @org.jetbrains.annotations.Nullable
+    private com.trtr.fit.Parts.Feature broken;
     private boolean fitted;
     /** 记着自己是用哪些零件拼的。 */
     private boolean recorded;
@@ -78,7 +82,9 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         java.util.List<ItemStack> parts = com.trtr.fit.Assembly.parts(this);
         cylinder = com.trtr.fit.Assembly.cylinder(parts);
         recorded = !parts.isEmpty();
-        voids = com.trtr.fit.Assembly.cylinderVoids(parts);
+        voids = com.trtr.fit.Assembly.voids(parts, com.trtr.fit.Assembly.PRESSED);
+        hollow = com.trtr.fit.Assembly.voids(parts, com.trtr.fit.Assembly.LOADED);
+        broken = com.trtr.fit.Assembly.broken(parts, com.trtr.fit.Assembly.LOADED);
         com.trtr.process.Fits.Bearing began = com.trtr.fit.Assembly.fresh(parts, com.trtr.chem.Heat.AMBIENT_K);
         if (began == null) began = journal.plain();
         // What use has made of it comes from the save, or with the item; the parts only say how it began.
@@ -122,9 +128,27 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         if (strain < CRACK_STEP) return;
         int grown = (int) strain;
         strain -= grown;
-        boolean split = com.trtr.fit.Assembly.crack(this, grown);
+        boolean split = com.trtr.fit.Assembly.crack(this, com.trtr.fit.Assembly.PRESSED, grown);
         fitted = false; // the crack is a leak: read the parts again
         level.playSound(null, worldPosition, split ? SoundEvents.ANVIL_DESTROY : SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, split ? 1 : 0.3F, split ? 0.6F : 1.5F);
+    }
+
+    /**
+     * 齿轮、机架、轴扛着负载转了一秒。里面有孔、有夹层的，照气缸那条规律从孔边上裂，断了机器就卡住，要拆开换一件。
+     * 干活的机器总是照额定的劲在扛；动力源看它出了几成力。
+     */
+    private void strainParts(PowerSettlement.Result result) {
+        readParts();
+        if (hollow <= 0 || speed <= 0 && result.speed() <= 0 || result.torque() == 0) return;
+        PowerSettlement.Line line = result.line();
+        double share = demandWatts() > 0 || line.potentialWatts() <= 0 ? 1 : Math.min(1, line.sourceWatts() / line.potentialWatts());
+        fatigue += 100 * com.trtr.process.Soundness.cracking(hollow, com.trtr.process.Soundness.RATED_ATM * share);
+        if (fatigue < CRACK_STEP) return;
+        int grown = (int) fatigue;
+        fatigue -= grown;
+        boolean snapped = com.trtr.fit.Assembly.crack(this, com.trtr.fit.Assembly.LOADED, grown);
+        fitted = false;
+        level.playSound(null, worldPosition, snapped ? SoundEvents.ANVIL_DESTROY : SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, snapped ? 1 : 0.3F, snapped ? 0.8F : 1.2F);
     }
 
     /** 换了一副轴瓦。 */
@@ -146,7 +170,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     /** 轴转不了：太紧、抱死，或者瓦磨穿了。 */
     public boolean bearingStuck() {
         com.trtr.process.Fits.Bearing now = bearing();
-        return now.stuck() || now.fit().play() >= wornOut();
+        return broken != null || now.stuck() || now.fit().play() >= wornOut();
     }
 
     /** 瓦磨掉了几成；1 是磨穿。 */
@@ -173,6 +197,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     /** 语言键 sense.trtr.fit.* 的后缀。 */
     public String bearingFeel() {
         com.trtr.process.Fits.Bearing now = bearing();
+        if (broken != null) return "broken_" + broken.name().toLowerCase(Locale.ROOT);
         return now.seized() ? "seized" : com.trtr.fit.FitModule.feel(now.fit(), wornOut());
     }
 
@@ -440,6 +465,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         if (speed > 0) tag.putDouble("shaft_speed", speed);
         if (strain > 0) tag.putDouble("strain", strain);
         if (bored > 0) tag.putDouble("bored", bored);
+        if (fatigue > 0) tag.putDouble("fatigue", fatigue);
         com.trtr.process.Fits.Bearing now = bearing();
         if (now != null && (recorded || now.seized() || Math.abs(now.fit().gap() - com.trtr.process.Fits.CLEARANCE) > 0.01)) {
             net.minecraft.nbt.CompoundTag fit = new net.minecraft.nbt.CompoundTag();
@@ -461,6 +487,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         speed = savedSpeed = tag.getDouble("shaft_speed");
         strain = tag.getDouble("strain");
         bored = tag.getDouble("bored");
+        fatigue = tag.getDouble("fatigue");
         net.minecraft.nbt.CompoundTag fit = tag.getCompound("bearing");
         bearing = fit.isEmpty() ? null : new com.trtr.process.Fits.Bearing(new com.trtr.process.Fits.Running(fit.getDouble("gap"), fit.getDouble("form")), fit.getDouble("journal"), 1,
                 fit.getDouble("kelvin"), fit.getBoolean("seized")).wearing(0, fit.getDouble("thinned"));
@@ -479,6 +506,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
             double ratio = Math.min(result.ratio(), Shafting.USEFUL_OVERSPEED), useful = leaks() ? ratio * tight() : ratio;
             com.trtr.integration.ReactionWatch.step(this, () -> work(useful));
             rub(result.torque() != 0);
+            strainParts(result);
             com.trtr.block.RunningState.show(this, showsRunning(ratio));
             if (result.stalled() && result.torque() > 0) strain();
             if (result.twist() > breaksAt()) snapped(result.twist());
@@ -656,6 +684,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
             return (hasPace() ? Component.translatable("message.trtr.shaft.machine", turns, pace(), rpm(ratedSpeed()), line.parts())
                     : Component.translatable("message.trtr.shaft.turning", turns, line.parts())).append(looseness());
         }
+        if (broken != null) return Component.translatable("sense.trtr.fit." + bearingFeel());
         if (bearingStuck() && !apart()) return Component.translatable("sense.trtr.fit." + bearingFeel()).append(Senses.play(this, bearing().fit().play()));
         return last.stalled() ? Component.translatable("message.trtr.shaft.stalled", Senses.straining(this, last.hold() / last.push(), measuredTorque()), line.parts())
                 : Component.translatable("message.trtr.shaft.idle", line.parts());

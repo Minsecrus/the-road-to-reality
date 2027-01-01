@@ -73,6 +73,14 @@ public final class ClayModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> DRYING = TRTRComponents.COMPONENTS.registerComponentType("drying",
             builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
+    /** 铁罐上的一层搪瓷（{@link Glazing.Enamel}）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Glazing.Enamel>> ENAMEL = TRTRComponents.COMPONENTS.registerComponentType("enamel",
+            builder -> builder.persistent(Glazing.Enamel.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Glazing.Enamel.CODEC)));
+
+    /** 搪瓷釉浆：玻璃磨成粉，加一点黏土搅成稀浆才挂得住。带着那种玻璃的成分。 */
+    public static final DeferredItem<Item> ENAMEL_SLIP = TRTRItems.ITEMS.registerItem("enamel_slip", Item::new);
+    public static final DeferredItem<Item> UNFIRED_ENAMELLED_TANK = TRTRItems.ITEMS.registerItem("unfired_enamelled_tank", Item::new);
+
     public static final DeferredItem<Item> RAW_TEST_TILE = TRTRItems.ITEMS.registerItem("raw_test_tile", Item::new);
     public static final DeferredItem<TestTileItem> TEST_TILE = TRTRItems.ITEMS.registerItem("test_tile", TestTileItem::new);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ClayMixingRecipe>> CLAY_MIXING =
@@ -97,7 +105,22 @@ public final class ClayModule {
 
             @Override
             public ItemStack result(ItemStack stack, double temperatureK) {
-                return KilnRules.ceramicStage(temperatureK) == KilnRules.CeramicStage.RAW ? null : new ItemStack(TEST_TILE.get(), stack.getCount());
+                com.trtr.process.LimeRules.Glaze glaze = com.trtr.lime.LimeModule.glazeOf(stack);
+                if (glaze == null ? KilnRules.ceramicStage(temperatureK) == KilnRules.CeramicStage.RAW : temperatureK < glaze.maturingK()) return null;
+                ItemStack tile = new ItemStack(TEST_TILE.get(), stack.getCount());
+                if (glaze != null) tile.set(com.trtr.lime.LimeModule.GLAZE.get(), glaze.key());
+                return tile;
+            }
+        });
+        KilnRecipes.register(new KilnRecipes.Rule() {
+            @Override
+            public boolean accepts(ItemStack stack) {
+                return stack.is(UNFIRED_ENAMELLED_TANK.get());
+            }
+
+            @Override
+            public ItemStack result(ItemStack stack, double temperatureK) {
+                return Glazing.fired(stack, temperatureK);
             }
         });
         // A mould baked dry: fuel in place of an hour on the shelf. The water is gone well before the clay in the sand sinters.
@@ -177,8 +200,15 @@ public final class ClayModule {
                     Component.translatable("clay.trtr.temper." + what.kind().key()), what.temper()).withStyle(ChatFormatting.GRAY));
             if (what.wall() == ClayBody.Wall.THROWN) lines.add(Component.translatable("tooltip.trtr.clay_body.thrown").withStyle(ChatFormatting.GRAY));
         }
+        if (!stack.is(Clays.GREENWARE) && Glazing.fit(stack) instanceof com.trtr.process.Fusing.Fit fit && fit != com.trtr.process.Fusing.Fit.SOUND) {
+            lines.add(Component.translatable("tooltip.trtr.glaze." + fit.key()).withStyle(ChatFormatting.DARK_RED));
+        }
+        Glazing.Enamel enamel = stack.get(ENAMEL.get());
+        if (enamel != null && !stack.is(UNFIRED_ENAMELLED_TANK.get()) && !enamel.sound()) {
+            lines.add(Component.translatable("tooltip.trtr.enamel." + (enamel.seamed() ? "seamed" : enamel.left() <= 0 ? "eaten" : enamel.fit().key())).withStyle(ChatFormatting.DARK_RED));
+        }
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-        if (stack.is(RAW_TEST_TILE.get()) || stack.is(TEST_TILE.get()) || stack.is(POTTERS_WHEEL_ITEM.get())) {
+        if (stack.is(RAW_TEST_TILE.get()) || stack.is(TEST_TILE.get()) || stack.is(POTTERS_WHEEL_ITEM.get()) || stack.is(ENAMEL_SLIP.get()) || stack.is(UNFIRED_ENAMELLED_TANK.get())) {
             lines.add(Component.translatable("tooltip.trtr." + path).withStyle(ChatFormatting.GRAY));
         }
     }

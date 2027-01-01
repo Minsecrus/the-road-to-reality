@@ -12,15 +12,51 @@
     },
     {
       "predicate": {
+        "trtr:glaze": 0.29
+      },
+      "model": "trtr:item/crock_ash_glaze_crazed"
+    },
+    {
+      "predicate": {
+        "trtr:glaze": 0.34
+      },
+      "model": "trtr:item/crock_ash_glaze_flaked"
+    },
+    {
+      "predicate": {
         "trtr:glaze": 0.5
       },
       "model": "trtr:item/crock_lead_glaze"
     },
     {
       "predicate": {
+        "trtr:glaze": 0.54
+      },
+      "model": "trtr:item/crock_lead_glaze_crazed"
+    },
+    {
+      "predicate": {
+        "trtr:glaze": 0.59
+      },
+      "model": "trtr:item/crock_lead_glaze_flaked"
+    },
+    {
+      "predicate": {
         "trtr:glaze": 0.75
       },
       "model": "trtr:item/crock_salt_glaze"
+    },
+    {
+      "predicate": {
+        "trtr:glaze": 0.79
+      },
+      "model": "trtr:item/crock_salt_glaze_crazed"
+    },
+    {
+      "predicate": {
+        "trtr:glaze": 0.84
+      },
+      "model": "trtr:item/crock_salt_glaze_flaked"
     }
   ]
 }
