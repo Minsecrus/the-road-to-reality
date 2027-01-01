@@ -158,6 +158,7 @@ final class ControlRigs {
         rig.set(14, 0, 6, "gearbox[axis=z,ratio=3]");
         rig.set(14, 1, 6, "flywheel[axis=y]");
         rig.set(14, 0, 7, "dynamo[facing=south]");
+        for (int[] fast : new int[][] {{4, 1, 3}, {2, 0, 4}, {14, 1, 6}, {14, 0, 6}}) rig.bearing(fast[0], fast[1], fast[2]); // a block of wood lasts twenty minutes at this speed
         rig.set(13, 0, 7, "incandescent_lamp");
 
         rig.supply("load_switch", 2);
