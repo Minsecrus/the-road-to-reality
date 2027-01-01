@@ -246,9 +246,23 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
                     open ? "message.trtr.switch_open" : "message.trtr.switch_closed"), true);
             case FUSE -> player.displayClientMessage(open ? Component.translatable("message.trtr.fuse_blown")
                     : Component.translatable("message.trtr.fuse_ok", number(Conductors.FUSE_AMPERES)).append(" · ").append(wire()), true);
-            case AMMETER -> player.displayClientMessage(Component.translatable("message.trtr.ammeter", face(com.trtr.measure.Quantity.CURRENT, amperes(), amperes())), true);
-            case VOLTMETER -> player.displayClientMessage(voltage(), true);
+            case AMMETER -> {
+                String amperes = face(com.trtr.measure.Quantity.CURRENT, amperes(), amperes());
+                player.displayClientMessage(Component.translatable("message.trtr.ammeter", amperes), true);
+                note(player, "message.trtr.ammeter", amperes);
+            }
+            case VOLTMETER -> {
+                player.displayClientMessage(voltage(), true);
+                note(player, "message.trtr.voltmeter", face(com.trtr.measure.Quantity.VOLTAGE, volts(), lineVolts()));
+            }
             default -> player.displayClientMessage(wire(), true);
+        }
+    }
+
+    /** 看了表就记一笔。 */
+    private void note(Player player, String key, String reading) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+            com.trtr.knowledge.Notebook.reading(server, com.trtr.measure.Stamps.at(level, worldPosition), kind().name().toLowerCase(java.util.Locale.ROOT), key, reading);
         }
     }
 

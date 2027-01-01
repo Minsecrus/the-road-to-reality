@@ -69,7 +69,9 @@ lang({
     'sense.trtr.sun.slant': ('太阳斜照', 'the sun is low'), 'sense.trtr.sun.full': ('太阳直晒', 'in full sun'),
 
     # dials and samples
-    'message.trtr.sensor.reads': ('%s', '%s'), 'message.trtr.sensor.nothing': ('指针垂着：贴着的那一面没有它量得了的东西', 'The pointer hangs dead: nothing it can read on that side'),
+    'message.trtr.sensor.reads': ('%s', '%s'), 'message.trtr.sensor.named': ('%s %s', '%s %s'),
+    'instrument.trtr.process_controller': ('调节器', 'Controller'), 'instrument.trtr.programmable_controller': ('可编程控制器', 'Programmable controller'),
+    'instrument.trtr.ammeter': ('电流表', 'Ammeter'), 'instrument.trtr.voltmeter': ('电压表', 'Voltmeter'), 'message.trtr.sensor.nothing': ('指针垂着：贴着的那一面没有它量得了的东西', 'The pointer hangs dead: nothing it can read on that side'),
     'message.trtr.sensor.range': ('换了一根弹簧管，满刻度 %s', 'Fitted another tube: full scale %s'),
     'instrument.trtr.float_switch': ('液位浮子', 'Float'), 'instrument.trtr.hydrometer_switch': ('比重计开关', 'Hydrometer switch'),
     'instrument.trtr.pressure_switch': ('压力开关', 'Pressure switch'), 'instrument.trtr.thermo_plug': ('测温塞', 'Thermo plug'),

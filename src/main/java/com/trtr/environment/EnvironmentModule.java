@@ -158,7 +158,7 @@ public final class EnvironmentModule {
 
         // 读数：石蕊对着水和耕地。放到公共初始化里登记，保证排在知识模块那条"水是中性"之前被问到。
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> Measures.register((level, pos, quantity) ->
-                quantity != Quantity.ACIDITY ? Double.NaN : level.getFluidState(pos).is(FluidTags.WATER) ? Pollution.waterPh(level, pos)
+                quantity != Quantity.ACIDITY ? Double.NaN : level.getFluidState(pos).is(FluidTags.WATER) || level.getBlockEntity(pos) instanceof PondBlockEntity ? Pollution.waterPh(level, pos)
                         : level.getBlockState(pos).is(Blocks.FARMLAND) ? soilPh(level, pos) : Double.NaN)));
     }
 

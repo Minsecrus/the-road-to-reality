@@ -174,6 +174,11 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
         return out;
     }
 
+    @Override
+    protected void note(ServerPlayer player) {
+        channel.note(player, level, measuredPos(), reading, "process_controller");
+    }
+
     /** 背面贴着设备、底下是进线，其余四面一齐送出去。 */
     @Override
     public int signalOn(Direction side) {

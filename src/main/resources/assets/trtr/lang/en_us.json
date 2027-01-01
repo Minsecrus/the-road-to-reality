@@ -2542,7 +2542,7 @@
   "showcase.trtr.rig.steam_plant": "Steam plant",
   "showcase.trtr.rig.steam_plant.hint": "A copper boiler with every fitting, water and coal (light with a torch); Watt engine, flywheel, rolling mill\nThe other boilers and engines stand cold",
   "showcase.trtr.rig.steel_furnaces": "Steel furnaces",
-  "showcase.trtr.rig.steel_furnaces.hint": "All three are charged: a torch to each, and a few pieces of fuel every few minutes\nPuddling furnace (coal): past 1600 K stir with the rabble every ten seconds, at 100 % take the balls with an empty hand\nOpen hearth (coke, two stoves): past 1900 K the carbon burns out slowly, read it with the sampling spoon and tap with an empty hand when it suits\nCrucible steel furnace (coke, bellows off the wheel): past 1850 K it melts through, take the bars with an empty hand",
+  "showcase.trtr.rig.steel_furnaces.hint": "All three are charged: a torch to each, and a few pieces of fuel every few minutes\nPuddling furnace (coal): past 1600 K stir with the rabble every ten seconds, and once it has come to nature take the balls with an empty hand\nOpen hearth (coke, two stoves): past 1900 K the carbon burns out slowly, dip samples with the spoon to follow it and tap with an empty hand when it suits\nCrucible steel furnace (coke, bellows off the wheel): past 1850 K it melts through, take the bars with an empty hand",
   "showcase.trtr.rig.machine_shop": "Machine shop",
   "showcase.trtr.rig.machine_shop.hint": "A wheel and line shaft drive boring mill, screw lathe, planer, grinder; the treadle lathe is foot-driven",
   "showcase.trtr.rig.dry_boiler": "Dry boiler (hazard)",
@@ -3865,7 +3865,7 @@
   "message.trtr.derrick_burning": "The well is afire: mud will not go in. Set off a charge beside it to snuff the flame, then kill it",
   "message.trtr.separator": "Oil %s mB · water %s mB",
   "message.trtr.cracking_still": "Charge %s mB, %s · catalyst %s mol, coke %s mol",
-  "message.trtr.cracking_fouled": "Charge %s mB at %s K · the clay is coked up (%s mol under %s mol of coke): sneak-use to rake it out",
+  "message.trtr.cracking_fouled": "Charge %s mB, %s · the clay is coked up (%s mol under %s mol of coke): sneak-use to rake it out",
   "message.trtr.hydrotreater": "Oil %s mB · hydrogen %s mol · %s",
   "message.trtr.hydrotreater_sweet": "Oil %s mB, sweetened · hydrogen %s mol · %s",
   "message.trtr.oil_burner": "%s mB of fuel oil in the pot",
@@ -6137,5 +6137,10 @@
   "message.trtr.knowledge.calibrated": "Reads %s %s where it should be %s: the zero is true",
   "message.trtr.knowledge.calibrating": "Reads %s %s where it should be %s: the zero is set right",
   "menu.trtr.control.range": "Range",
-  "menu.trtr.control.range_hint": "Change the full scale. The smaller the range the finer it reads and the closer it holds; past the end the pointer just stops"
+  "menu.trtr.control.range_hint": "Change the full scale. The smaller the range the finer it reads and the closer it holds; past the end the pointer just stops",
+  "message.trtr.sensor.named": "%s %s",
+  "instrument.trtr.process_controller": "Controller",
+  "instrument.trtr.programmable_controller": "Programmable controller",
+  "instrument.trtr.ammeter": "Ammeter",
+  "instrument.trtr.voltmeter": "Voltmeter"
 }

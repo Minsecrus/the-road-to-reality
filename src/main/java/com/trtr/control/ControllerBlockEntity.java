@@ -129,11 +129,17 @@ public abstract class ControllerBlockEntity extends ElectricBlockEntity {
         if (clicked) level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, 1.5F);
     }
 
+    /** 看了一眼表盘：此刻的读数抄进笔记本。 */
+    protected abstract void note(ServerPlayer player);
+
     // ---- 手
 
     @Override
     public void useEmpty(Player player) {
-        if (player instanceof ServerPlayer server) ControlPayloads.open(server, this);
+        if (player instanceof ServerPlayer server) {
+            ControlPayloads.open(server, this);
+            note(server);
+        }
         else player.displayClientMessage(status(), true);
     }
 

@@ -2542,7 +2542,7 @@
   "showcase.trtr.rig.steam_plant": "蒸汽动力",
   "showcase.trtr.rig.steam_plant.hint": "铜锅炉配齐安全阀、压力表、水位表、给水泵并加了水和煤（火把点火）；瓦特机、飞轮、轧机\n其余锅炉和蒸汽机冷态陈列",
   "showcase.trtr.rig.steel_furnaces": "炼钢炉",
-  "showcase.trtr.rig.steel_furnaces.hint": "三座都装了料，各用一支火把点着，每隔几分钟添几块燃料\n搅炼炉（煤）：1600 K 以上拿搅棒每十秒右键搅一次，搅到 100% 空手取出熟铁团\n平炉（焦炭，两座蓄热室）：1900 K 以上碳慢慢烧掉，取样勺看含碳，合意了空手出钢\n坩埚钢炉（焦炭，水轮带风箱）：1850 K 以上熔透，空手取钢锭",
+  "showcase.trtr.rig.steel_furnaces.hint": "三座都装了料，各用一支火把点着，每隔几分钟添几块燃料\n搅炼炉（煤）：1600 K 以上拿搅棒每十秒右键搅一次，搅到收成一团，空手取出熟铁团\n平炉（焦炭，两座蓄热室）：1900 K 以上碳慢慢烧掉，拿取样勺舀试样看含碳，合意了空手出钢\n坩埚钢炉（焦炭，水轮带风箱）：1850 K 以上熔透，空手取钢锭",
   "showcase.trtr.rig.machine_shop": "机加工车间",
   "showcase.trtr.rig.machine_shop.hint": "水轮经轴线带镗床、丝杠车床、刨床、磨床；脚踏车床自带动力",
   "showcase.trtr.rig.dry_boiler": "干烧锅炉（危险）",
@@ -3865,7 +3865,7 @@
   "message.trtr.derrick_burning": "井喷着火了：泥浆灌不进去。在井边放一炮把火炸灭，再压井",
   "message.trtr.separator": "油层 %s mB · 水层 %s mB",
   "message.trtr.cracking_still": "釜内 %s mB，%s · 催化剂 %s mol，焦 %s mol",
-  "message.trtr.cracking_fouled": "釜内 %s mB，%s K · 催化剂糊满了焦（%s mol 上积了 %s mol）：蹲下空手掏出来",
+  "message.trtr.cracking_fouled": "釜内 %s mB，%s · 催化剂糊满了焦（%s mol 上积了 %s mol）：蹲下空手掏出来",
   "message.trtr.hydrotreater": "油 %s mB · 氢 %s mol · %s",
   "message.trtr.hydrotreater_sweet": "油 %s mB，脱净了硫 · 氢 %s mol · %s",
   "message.trtr.oil_burner": "罐里 %s mB 燃油",
@@ -6137,5 +6137,10 @@
   "message.trtr.knowledge.calibrated": "读到 %s %s，正好是 %s：零点是准的",
   "message.trtr.knowledge.calibrating": "读到 %s %s，该是 %s：零点拨正了",
   "menu.trtr.control.range": "量程",
-  "menu.trtr.control.range_hint": "换一档满刻度。量程越小分得越细，守得越紧；超出量程指针就顶到头"
+  "menu.trtr.control.range_hint": "换一档满刻度。量程越小分得越细，守得越紧；超出量程指针就顶到头",
+  "message.trtr.sensor.named": "%s %s",
+  "instrument.trtr.process_controller": "调节器",
+  "instrument.trtr.programmable_controller": "可编程控制器",
+  "instrument.trtr.ammeter": "电流表",
+  "instrument.trtr.voltmeter": "电压表"
 }

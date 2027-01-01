@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
 /**
@@ -107,6 +108,13 @@ final class Channel {
 
     static Component label(Quantity quantity) {
         return Component.translatable("quantity.trtr." + quantity.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** 抄进笔记本：哪台设备、量的什么、指着几。 */
+    void note(ServerPlayer player, Level level, BlockPos pos, double reading, String instrument) {
+        if (Double.isNaN(reading)) return;
+        com.trtr.knowledge.Notebook.reading(player, com.trtr.measure.Stamps.at(level, pos), instrument, "message.trtr.sensor.named",
+                "#quantity.trtr." + quantity.name().toLowerCase(Locale.ROOT), Gauge.write(reading, knob()) + " " + quantity.unit);
     }
 
     /** 读数后面带单位；读不到写两道杠。 */

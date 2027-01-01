@@ -118,6 +118,11 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
         flipped(true);
     }
 
+    @Override
+    protected void note(ServerPlayer player) {
+        channel.note(player, level, measuredPos(), reading, "programmable_controller");
+    }
+
     /** 哪一面是第几路输出：正面出 1，上面出 2，右面出 3。左面收信号，背面贴着设备，底下进线。 */
     private int outputIndex(Direction side) {
         if (side == facing()) return 0;

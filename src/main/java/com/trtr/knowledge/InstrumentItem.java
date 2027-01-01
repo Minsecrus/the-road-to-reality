@@ -84,13 +84,13 @@ public class InstrumentItem extends Item {
         return standard.made(quality(held).factor(), standard.step() / 2);
     }
 
-    /** 这件仪器的零点偏差；还没用过的按没有偏差算。 */
+    /** 这件仪器的零点偏差。 */
     static double zero(ItemStack held) {
         return held.getOrDefault(KnowledgeModule.INSTRUMENT_ZERO.get(), 0.0);
     }
 
     /** 第一次用：出厂时零点差多少，这时才看得出来。 */
-    private static double settleZero(ItemStack held, Gauge gauge, net.minecraft.util.RandomSource random) {
+    static double settleZero(ItemStack held, Gauge gauge, net.minecraft.util.RandomSource random) {
         if (gauge.bias() > 0 && !held.has(KnowledgeModule.INSTRUMENT_ZERO.get())) {
             held.set(KnowledgeModule.INSTRUMENT_ZERO.get(), gauge.bias() * random.nextGaussian());
         }

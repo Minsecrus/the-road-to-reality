@@ -231,8 +231,6 @@ public final class Describing {
     }
 
     /** 高温计：标准 ±5 K，粗 ±20 K，精 ±2.5 K。水银温度计：标准 1 K，粗 4 K，精 0.5 K。比重计：标准 0.01，粗 0.04，精 0.005。天平：标准 1%，粗 4%，精 0.5%。 */
-    public static final double THERMOMETER_STEP_K = 1;
-    public static final double HYDROMETER_STEP = 0.01;
     public static final double BALANCE_STEP_PERCENT = 1;
 
     // ---- 气压计（docs/022 三：天气预报）

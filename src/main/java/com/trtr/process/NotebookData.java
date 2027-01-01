@@ -58,6 +58,10 @@ public final class NotebookData {
             return clock >= 0;
         }
 
+        boolean samePlace(Stamp other) {
+            return x == other.x && y == other.y && z == other.z && dimension.equals(other.dimension) && subject.equals(other.subject);
+        }
+
         /** 第几天，从 1 数。 */
         public long day() {
             return clock / 24000 + 1;
@@ -181,7 +185,11 @@ public final class NotebookData {
         return true;
     }
 
+    /** 同一只表前站着看，数没变就不再抄一遍；隔了一分钟再看的照记：没变也是一条读数。 */
     public void addReading(Reading reading) {
+        Reading last = readings.peekFirst();
+        if (last != null && last.instrument().equals(reading.instrument()) && last.key().equals(reading.key()) && last.args().equals(reading.args())
+                && last.stamp().samePlace(reading.stamp()) && Math.abs(reading.stamp().clock() - last.stamp().clock()) < 1200) return;
         readings.addFirst(reading);
         while (readings.size() > MAX_READINGS) {
             readings.removeLast();
