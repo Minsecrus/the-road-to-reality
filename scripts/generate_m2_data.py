@@ -237,7 +237,7 @@ t = {
  'tooltip.trtr.firewood_stack': ('用火把点燃，再用土石盖住六面，两分钟后成炭', 'Light with a torch, cover all six sides with earth or stone; charcoal in two minutes'),
  'message.trtr.skim_from_top': ('渣浮在上面，从炉口扒', 'The slag floats: rake it off through the mouth'),
  'tooltip.trtr.tempered_clay': ('掺了砂的陶泥，烧制时不易开裂', 'Clay tempered with sand so it survives firing'),
- 'tooltip.trtr.mold_blank': ('另一只手拿样板（石器、铜器或砖），右键压出型腔', 'Hold a pattern (a tool or a brick) in the other hand and use to press a cavity'),
+ 'tooltip.trtr.mold_blank': ('对着空中右键，照着轮廓刻出型腔；另一只手拿着样板（砖、石器、铜器）就直接压出来', 'Use to carve a cavity along an outline; with a pattern (a brick, a stone or copper tool) in the other hand it is pressed at once'),
  'tooltip.trtr.raw_mold': ('放进陶窑烧成陶范', 'Fire in a kiln'),
  'tooltip.trtr.mold': ('对着开盖的坩埚炉右键浇铸', 'Use on an open crucible furnace to cast'),
  'tooltip.trtr.raw_crucible': ('要烧到橙红色以上：木柴加三节砖烟囱，或用木炭', 'Needs an orange-red kiln: firewood with a three-block brick chimney, or charcoal'),

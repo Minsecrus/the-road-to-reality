@@ -25,6 +25,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.SimpleTier;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -212,6 +213,11 @@ public final class TRTRItems {
             return mold.get();
         }
 
+        /** 型腔敞着、能直接脱模：泥上刻得出，也压得出。钟是空心的，只能失蜡。 */
+        public boolean open() {
+            return this != BELL;
+        }
+
         /** 工具头；锭范没有。 */
         public Item head() {
             return head == null ? null : head.get();
@@ -256,9 +262,9 @@ public final class TRTRItems {
             return shape != null ? shape : ofTool(stack);
         }
 
-        /** 压范用的样板：石器或铜器都行，砖压出锭范，木剑压出剑范，碗底压出甲片范。 */
+        /** 压范用的样板：石器、铜器和铸出来还没装柄的工具头都行，砖和锭压出锭范，木剑压出剑范，碗底压出甲片范。 */
         public static CastShape ofPattern(ItemStack stack) {
-            if (stack.is(Items.BRICK)) return INGOT;
+            if (stack.is(Items.BRICK) || stack.is(Tags.Items.INGOTS)) return INGOT;
             if (stack.is(CRUDE_STONE_PICKAXE.get())) return PICKAXE;
             if (stack.is(FLINT_AXE.get())) return AXE;
             if (stack.is(FLINT_SHOVEL.get())) return SHOVEL;
@@ -266,7 +272,7 @@ public final class TRTRItems {
             if (stack.is(FLINT_KNIFE.get())) return KNIFE;
             if (stack.is(Items.WOODEN_SWORD)) return SWORD;
             if (stack.is(Items.BOWL)) return PLATE;
-            return ofTool(stack);
+            return ofMetalItem(stack);
         }
     }
 

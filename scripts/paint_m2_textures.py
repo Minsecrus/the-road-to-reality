@@ -261,6 +261,21 @@ CAVITIES: dict[str, tuple[str, ...]] = {
 }
 
 
+# A blank somebody has begun to scrape: a few strokes of the scraper, no shape to recognise yet.
+SCRATCHES = (
+    "..........",
+    ".####.....",
+    "######....",
+    "######....",
+    ".#######..",
+    "..#####...",
+    "..........",
+    ".....###..",
+    "....###...",
+    "..........",
+)
+
+
 def paint_mold(palette: Palette, cavity: tuple[str, ...]) -> Image.Image:
     """Slab with a recess: shadow under its top/left lip, light on the far lip."""
     img = paint(palette, SLAB)
@@ -1160,6 +1175,7 @@ def build_items() -> dict[str, Image.Image]:
         "raw_crucible": paint(RAW_CLAY, CRUCIBLE),
         "crucible": paint(STONEWARE, CRUCIBLE),
         "mold_blank": paint(RAW_CLAY, SLAB),
+        "mold_blank_carved": paint_mold(RAW_CLAY, SCRATCHES),
     }
     for shape, cavity in CAVITIES.items():
         items[f"raw_{shape}_mold"] = paint_mold(RAW_CLAY, cavity)

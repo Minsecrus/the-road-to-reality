@@ -112,6 +112,7 @@ COND = {
     'crucible_refine_loss': ('吹过头铜也会烧损；吹完扒渣再浇', 'Blow too long and copper burns away too; skim the slag before pouring'),
     # casting
     'mold_press': ('一手范坯，一手样板，右键压出生范', 'Mould blank in one hand, pattern in the other; use to press a raw mould'),
+    'mold_carve': ('没有样板就单拿范坯右键，照着轮廓刻', 'Without a pattern, use the blank alone and carve along the outline'),
     'mold_fire': ('生范要进窑烧过才能用', 'The raw mould must be fired in a kiln'),
     'cast_melt': ('坩埚里要有 %s 锭的金属液', 'Needs %s ingots\' worth of melt in the crucible'),
     'cast_mold_uses': ('一只陶范能浇 %s 次', 'A mould lasts %s pours'),
