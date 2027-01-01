@@ -2,5 +2,19 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "trtr:item/hand_axe"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:wear": 0.5
+      },
+      "model": "trtr:item/state/hand_axe_worn"
+    },
+    {
+      "predicate": {
+        "trtr:wear": 1
+      },
+      "model": "trtr:item/state/hand_axe_chipped"
+    }
+  ]
 }

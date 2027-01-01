@@ -24,7 +24,8 @@ import net.minecraft.world.item.ItemStack;
  * 接到“成分 → 染色”机制上的通用物品：这些物品原来各只有一张固定的图，不管里面是什么矿、什么金属。
  * 物品模型的第 0 层是灰度的物体（textures/item/tint/），按这里给出的颜色染；第 1 层是描边，不染。
  * 颜色规则都在 {@link ProductForm}：散料按 mol 取主要物质，金属按质量，触媒按剩余活性从铂白变到中毒的灰褐。
- * 这张表不依赖客户端类：客户端按它登记物品着色器，游戏测试按它核对模型。
+ * 这张表不依赖客户端类：客户端按它登记物品着色器，堆场按它给料堆染色。
+ * 碎矿、精矿、炉渣的物品图另按 {@link ItemLooks} 分层染，这里的是它们堆成一堆时的颜色。
  */
 public final class ProductTints {
     private static final Map<Supplier<? extends Item>, ToIntFunction<ItemStack>> TINTS = new LinkedHashMap<>();
