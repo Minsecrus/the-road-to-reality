@@ -552,7 +552,7 @@ final class MidRigs {
             for (int y = 0; y <= 2; y++) rig.set(3, y, 3, "minecraft:spruce_fence");
             rig.vessel(3, 3, 3, "large_barrel", com.trtr.chem.Solution.water(8000));
             com.trtr.synthesis.LadleBlockEntity ladle = rig.be(2, 4, 3);
-            ladle.pour(com.trtr.process.Steelmaking.pig(400, 0.3, 0.3, 0.6, 0), 1900);
+            ladle.pour(com.trtr.process.Steelmaking.pig(400, 0.3, 0.3, 0.6, 0), 1880);
             rig.supply("minecraft:copper_ingot", 4);
         });
         add(Hall.IRONWORKS, "drop_hammer", 12, 5, rig -> {
@@ -565,7 +565,7 @@ final class MidRigs {
             ItemStack die = com.trtr.steel.Dies.sunk(stamped(), com.trtr.component.Compositions.with(com.trtr.steel.SteelModule.FORGING_DIE.get(), com.trtr.process.Steelmaking.pig(32, 0.7, 0.3, 0.8, 0)));
             hammer.fit(die);
             ItemStack bars = com.trtr.forge.Workpieces.barOf(com.trtr.process.Steelmaking.pig(10, 0.3, 0.3, 0.6, 0)).copyWithCount(8);
-            com.trtr.forge.Workpieces.setTemperature(bars, 1500, rig.stage.level.getGameTime());
+            com.trtr.forge.Workpieces.setTemperature(bars, 1500, rig.stage.level.getGameTime() + 1200); // straight from the hearth when the wheel is up to speed
             hammer.insert(bars);
             rig.supply("wrought_iron_bar", 8);
         });

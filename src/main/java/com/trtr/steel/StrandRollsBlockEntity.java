@@ -48,8 +48,8 @@ import org.jetbrains.annotations.Nullable;
 public class StrandRollsBlockEntity extends MechanicalBlockEntity {
     /** 夹着坯往下拉、剪断，W。 */
     public static final double WATTS = 2000;
-    /** 空手换的几档拉速，m/s。 */
-    private static final double[] SPEEDS = {0.06, 0.12, 0.18, 0.25, 0.35, SteelCasting.MAX_SPEED};
+    /** 空手换的几档拉速，m/s。出厂在第二档：两段夹辊、刚出转炉的钢也漏不了。 */
+    public static final double[] SPEEDS = {0.05, 0.10, 0.15, 0.22, 0.32, SteelCasting.MAX_SPEED};
     /** 凝透了的坯到剪子那里，心比皮热，平均一千一百八十摄氏度：比浇锭再开坯的热得多，直接进轧机。 */
     private static final double CUT_K = 1450;
     /** 漏出来的凝在机器里，凉多久才凿得下手，刻。 */
