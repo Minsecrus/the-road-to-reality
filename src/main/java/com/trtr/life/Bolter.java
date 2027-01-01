@@ -160,6 +160,11 @@ public final class Bolter extends FacingBlock implements EntityBlock, Looks.Sour
             setChanged();
         }
 
+        /** 展览的记录：箱里还有多少全麦粉、筛好的各多少、是不是正被磨带着摇。 */
+        public String reading() {
+            return "meal " + meal + ", cloth " + cloth + ", driven by the mill " + driven + ", ready: white " + ready[0] + ", middlings " + ready[1] + ", bran " + ready[2];
+        }
+
         ItemStack take(Fraction fraction, int max, boolean simulate) {
             int count = Math.min(Math.min(max, 64), ready[fraction.ordinal()]);
             if (count <= 0) return ItemStack.EMPTY;

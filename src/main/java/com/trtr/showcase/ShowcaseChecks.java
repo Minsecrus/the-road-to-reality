@@ -217,6 +217,21 @@ final class ShowcaseChecks {
             return "charcoal in the site chest " + site.countItem(net.minecraft.world.item.Items.CHARCOAL) + ", all pieces there " + count(site)
                     + "; firewood left in the barrel " + barrel.countItem(com.trtr.TRTRItems.FIREWOOD.get());
         });
+        check(lines, level, Hall.LIFE, "bolting_mill", o -> level.getBlockEntity(o.offset(3, 0, 3)) instanceof com.trtr.life.Bolter.Box box
+                ? box.reading() : "no bolting chest");
+        check(lines, level, Hall.LIFE, "glasshouse", o -> {
+            BlockPos inside = o.offset(2, 1, 2), outside = o.offset(8, 1, 7);
+            return "glasshouse=" + com.trtr.life.Greenhouses.inside(level, inside) + String.format(Locale.ROOT,
+                    ", day mean %.1f K inside against %.1f K outside, humidity %.2f against %.2f", com.trtr.fluid.Atmosphere.dailyK(level, inside),
+                    com.trtr.fluid.Atmosphere.dailyK(level, outside), com.trtr.fluid.Atmosphere.dailyHumidity(level, inside),
+                    com.trtr.fluid.Atmosphere.dailyHumidity(level, outside)) + ", leaves " + com.trtr.life.FieldLooks.look(level, o.offset(2, -1, 2)).leaf();
+        });
+        check(lines, level, Hall.LIFE, "coppice_and_tapping", o -> "stool " + value(level.getBlockState(o.offset(1, 0, 2)), "shoots")
+                + ", birch " + id(level.getBlockState(o.offset(3, 0, 2)))
+                + ", resin in the cup " + number(com.trtr.life.Woodland.inCup(level, o.offset(6, 1, 2), com.trtr.process.Tapping.Kind.RESIN)) + " kg"
+                + " (ready=" + value(level.getBlockState(o.offset(6, 1, 2)), "ready") + ", dry=" + value(level.getBlockState(o.offset(6, 1, 2)), "dry") + ")"
+                + ", latex in the cup " + number(com.trtr.life.Woodland.inCup(level, o.offset(9, 1, 2), com.trtr.process.Tapping.Kind.LATEX)) + " mL"
+                + " (ready=" + value(level.getBlockState(o.offset(9, 1, 2)), "ready") + ")");
         return lines;
     }
 

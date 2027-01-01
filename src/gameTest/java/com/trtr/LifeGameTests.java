@@ -206,60 +206,6 @@ public class LifeGameTests {
         helper.assertTrue(Math.abs(off.n()) < 1e-6 && Math.abs(off.p()) < 1e-6 && Math.abs(off.k()) < 1e-6, where + ": " + actual + " instead of " + expected);
     }
 
-    /** TEMPORARY diagnosis: the harvest and the pen, a hundred times over; logs what the pen got. */
-    @GameTest(template = "empty", timeoutTicks = 400)
-    public static void diagnosePenShares(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        ServerLevel level = helper.getLevel();
-        BlockPos field = helper.absolutePos(POS);
-        BlockPos crop = POS.above();
-        StringBuilder log = new StringBuilder();
-        int zero = 0;
-        for (int run = 0; run < 100; run++) {
-            for (ItemEntity item : helper.getEntities(EntityType.ITEM)) item.discard();
-            helper.setBlock(POS, Blocks.FARMLAND);
-            Soils.set(level, field, BiomeClass.FERTILE.initial());
-            for (int harvest = 0; harvest < 13; harvest++) {
-                ripen(helper, crop, Blocks.WHEAT);
-                SoilEvents.sown(level, helper.absolutePos(crop));
-                player.gameMode.destroyBlock(helper.absolutePos(crop));
-            }
-            BlockPos penPos = POS.east(2);
-            helper.setBlock(penPos, Blocks.AIR);
-            helper.setBlock(penPos, LifeModule.MANURE_PEN.get());
-            for (ItemEntity item : helper.getEntities(EntityType.ITEM)) if (item.getItem().is(LifeModule.MANURE.get()) || item.getItem().is(Items.HAY_BLOCK)) item.discard();
-            PenBlockEntity pen = helper.getBlockEntity(penPos);
-            int wheat = 0, fibre = 0;
-            for (ItemEntity item : helper.getEntities(EntityType.ITEM)) {
-                ItemStack stack = item.getItem();
-                if (stack.is(Items.WHEAT)) wheat += stack.getCount();
-                if (stack.is(TRTRItems.PLANT_FIBER.get())) fibre += stack.getCount();
-                if (stack.is(Items.WHEAT) || stack.is(TRTRItems.PLANT_FIBER.get())) use(helper, player, stack, penPos);
-            }
-            ItemStack hay = new ItemStack(Items.HAY_BLOCK);
-            use(helper, player, hay, penPos);
-            StringBuilder slots = new StringBuilder();
-            for (ItemStack stack : pen.fodder()) slots.append(stack).append(stack.getComponentsPatch()).append(' ');
-            pen.settle();
-            var cow = helper.spawnWithNoFreeWill(EntityType.COW, penPos.north());
-            pen.backdate(5 * DAY);
-            pen.settle();
-            Nutrients five = pen.pool();
-            pen.backdate(DAY);
-            pen.settle();
-            Nutrients day = pen.pool();
-            cow.discard();
-            pen.backdate(40 * DAY);
-            pen.settle();
-            if (pen.dung() == 0) zero++;
-            log.append(String.format("run %d wheat %d fibre %d hayLeft %d five %.3f day %.3f end %.3f dung %d slots %s%n", run, wheat, fibre, hay.getCount(),
-                    five.n(), day.n(), pen.pool().n(), pen.dung(), slots));
-            player.getInventory().clearContent();
-        }
-        com.mojang.logging.LogUtils.getLogger().info("PEN DIAGNOSIS zero={}\n{}", zero, log);
-        helper.succeed();
-    }
-
     /** 氮磷钾绕一圈：地 → 麦子和秸秆 → 圈里的牛 → 粪 → 地，一点不多一点不少；没长出来的不扣，没吃的不拉，赶来的牲口领不到旧账。 */
     @GameTest(template = "empty")
     public static void nutrientsGoRoundFromTheFieldThroughThePenAndBack(GameTestHelper helper) {
@@ -293,16 +239,17 @@ public class LifeGameTests {
         helper.setBlock(crop, Blocks.AIR);
 
         // The sheaves and the straw go to the pen. Nothing comes of fodder without a beast, nor of a herd driven in for the day.
+        // The hay goes in first and is eaten first: a day of it is what one cow eats, whatever the worn field gave.
         BlockPos penPos = POS.east(2);
         helper.setBlock(penPos, LifeModule.MANURE_PEN.get());
         PenBlockEntity pen = helper.getBlockEntity(penPos);
+        ItemStack hay = new ItemStack(Items.HAY_BLOCK);
+        start = start.plus(PlantFood.of(hay));
+        use(helper, player, hay, penPos);
         for (ItemEntity item : helper.getEntities(EntityType.ITEM)) {
             ItemStack stack = item.getItem();
             if (stack.is(Items.WHEAT) || stack.is(TRTRItems.PLANT_FIBER.get())) use(helper, player, stack, penPos);
         }
-        ItemStack hay = new ItemStack(Items.HAY_BLOCK);
-        start = start.plus(PlantFood.of(hay));
-        use(helper, player, hay, penPos);
         helper.assertTrue(pen.hasFodder() && helper.getBlockState(penPos).getValue(LifeBlocks.PenBlock.FODDER) > 0, "Hay in the manger");
         pen.settle();
         var cow = helper.spawnWithNoFreeWill(EntityType.COW, penPos.north());

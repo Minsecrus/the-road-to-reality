@@ -82,6 +82,10 @@ public final class BronzeModule {
 | 一件东西里有多少氮磷钾；往一格地里添东西 | `PlantFood.of(stack)`，摩尔；`Soils.add(level, pos, dose)` |
 | 新作物的养分需求、耐盐、哪一科、多冷不长；新作物和草料有多重、含多少 | `CropNeeds.register(方块 id, SoilRules.needs(...).salt(起减的 dS/m, 每 1 dS/m 减百分之几).kin(科, 起始生长的 K))`；`PlantMatter.register`，牲口吃的再加进物品标签 `trtr:fodder` |
 | 机器、居民自己种、自己收 | 收用 `SoilEvents.settleHarvest`（折产、扣地力、带秸秆），种完调 `SoilEvents.sown(level, pos, 种子)`，带上种子，品种才接得下去 |
+| 机器、居民砍树 | 砍倒树根以后调 `life.Woodland.coppice(level, 根, 原木)`：阔叶树留下会发枝的树桩，返回 false 才补树苗 |
+| 割脂、割胶一类从活树上取东西的割口 | 割一刀 `Woodland.cut(level, 割口, Tapping.Kind)`，取 `Woodland.take`，样子 `Woodland.look`（杯里够不够、割面干没干），规则在 `process.Tapping`；树龄 `Woodland.ageYears` |
+| 屋里比外面热、比外面潮（玻璃房、暖房） | 什么也不用写：`Atmosphere.ambientK / dailyK / humidity` 已经算上了（生活模块用 `Atmosphere.setShelter` 装的 `life.Greenhouses`）；透光的围护是方块标签 `trtr:greenhouse/glazing`，送热进屋用 `life.HeatingPipe`（它是 `WasteHeat.Taker`） |
+| 面粉分成几段、各带多少养分 | `process.Milling`；重量和成分只在 `PlantMatter` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
 | 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`（`Mixture receiveGas(Mixture)`，返回没收下的）；`Atmosphere.release` 沿气路经过时交给它。全模组只有这一个收气接口 |
 | 接液体管道的设备 | 方块实体实现 `fluid.LiquidPort`（`freeMb / fill` 进液，`outflowMb / peek / drain` 出液），要往外送的在自己的步进里调 `FluidTransport.push(this)`；方块 id 加进生成脚本里的方块标签 `trtr:liquid_ports`（管子朝它伸出一段）。架在容器上的设备要留住下面容器的液体：实现 `LiquidPort.Gate` |

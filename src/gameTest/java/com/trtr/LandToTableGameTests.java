@@ -174,9 +174,11 @@ public class LandToTableGameTests {
             helper.assertItemEntityPresent(TRTRItems.FIREWOOD.get(), oak, 2);
             helper.assertItemEntityPresent(LifeModule.BARK.get(), oak, 2);
 
+            // Its years come: now it may grow (whether the tree finds room above the test is the tree's own business).
             Woodland.backdate(level, helper.absolutePos(sapling), (long) (Forestry.saplingYears("birch") * Forestry.YEAR_TICKS) + day);
-            ((SaplingBlock) Blocks.BIRCH_SAPLING).advanceTree(level, helper.absolutePos(sapling), helper.getBlockState(sapling), level.random);
-            helper.assertBlockPresent(Blocks.BIRCH_LOG, sapling);
+            var grows = new net.neoforged.neoforge.event.level.BlockGrowFeatureEvent(level, level.random, helper.absolutePos(sapling), null);
+            NeoForge.EVENT_BUS.post(grows);
+            helper.assertFalse(grows.isCanceled(), "Eight years on, the birch may grow");
             helper.assertTrue(Woodland.ageYears(level, helper.absolutePos(sapling)) >= Forestry.saplingYears("birch"), "The tree is as old as the day it was planted");
         }).thenSucceed();
     }
