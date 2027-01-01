@@ -117,9 +117,11 @@ public final class LifeGapEvents {
         String glaze = event.getItem().get(com.trtr.lime.LimeModule.GLAZE.get());
         ItemStack crock = new ItemStack(com.trtr.lime.LimeModule.CROCK.get());
         if (glaze != null) crock.set(com.trtr.lime.LimeModule.GLAZE.get(), glaze);
+        com.trtr.process.Fusing.Fit fit = com.trtr.clay.Glazing.fit(event.getItem());
+        com.trtr.clay.Clays.with(crock, com.trtr.clay.Clays.body(event.getItem()));
         KnappingMenu.give(player, crock);
         if ("lead".equals(glaze)) {
-            com.trtr.leadsilver.Toxicity.add(player, ChronicLoad.Kind.LEAD, LifeGaps.LEAD_PER_POTTED_MEAL);
+            com.trtr.leadsilver.Toxicity.add(player, ChronicLoad.Kind.LEAD, LifeGaps.LEAD_PER_POTTED_MEAL * (fit == com.trtr.process.Fusing.Fit.SOUND ? 1 : 3)); // the fat gets in behind a broken glaze
         }
     }
 

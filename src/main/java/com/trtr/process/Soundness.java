@@ -64,9 +64,17 @@ public final class Soundness {
         return Math.pow(voids * atm / 5, 3) / (30 * 3600);
     }
 
+    /** 齿根、轴颈、机架在额定负载下的应力，折成气缸里几个大气压的那么大：都是四十兆帕上下。 */
+    public static final double RATED_ATM = 5;
+
     /** 轧一道，空洞占 voids 的轧辊断的机会：辊子一圈一圈地弯，断口从孔里开始。 */
     public static double rollBreaks(double voids) {
         return voids < SOUND ? 0 : Math.min(0.5, 0.002 * voids * voids * voids);
+    }
+
+    /** 工具、颚板从夹层和孔里崩开：里头占 voids（%）的，还剩几成寿命。 */
+    public static double keeps(double voids) {
+        return voids < SOUND ? 1 : Math.max(0.2, 1 - 0.15 * voids);
     }
 
     /** 敲一敲听得出空洞的门槛，%：小的听不出来，要照片子。 */

@@ -468,6 +468,32 @@
     "trtr:boiling_pit[water=3]",
     "trtr:boiling_pit[water=4]"
   ],
+  "trtr:bolter": [
+    "trtr:bolter[facing=north,fill=0,fitted=true,running=true]",
+    "trtr:bolter[facing=north,fill=0,fitted=false,running=true]",
+    "trtr:bolter[facing=north,fill=1,fitted=true,running=true]",
+    "trtr:bolter[facing=north,fill=1,fitted=false,running=true]",
+    "trtr:bolter[facing=north,fill=2,fitted=true,running=true]",
+    "trtr:bolter[facing=north,fill=2,fitted=false,running=true]",
+    "trtr:bolter[facing=south,fill=0,fitted=true,running=true]",
+    "trtr:bolter[facing=south,fill=0,fitted=false,running=true]",
+    "trtr:bolter[facing=south,fill=1,fitted=true,running=true]",
+    "trtr:bolter[facing=south,fill=1,fitted=false,running=true]",
+    "trtr:bolter[facing=south,fill=2,fitted=true,running=true]",
+    "trtr:bolter[facing=south,fill=2,fitted=false,running=true]",
+    "trtr:bolter[facing=west,fill=0,fitted=true,running=true]",
+    "trtr:bolter[facing=west,fill=0,fitted=false,running=true]",
+    "trtr:bolter[facing=west,fill=1,fitted=true,running=true]",
+    "trtr:bolter[facing=west,fill=1,fitted=false,running=true]",
+    "trtr:bolter[facing=west,fill=2,fitted=true,running=true]",
+    "trtr:bolter[facing=west,fill=2,fitted=false,running=true]",
+    "trtr:bolter[facing=east,fill=0,fitted=true,running=true]",
+    "trtr:bolter[facing=east,fill=0,fitted=false,running=true]",
+    "trtr:bolter[facing=east,fill=1,fitted=true,running=true]",
+    "trtr:bolter[facing=east,fill=1,fitted=false,running=true]",
+    "trtr:bolter[facing=east,fill=2,fitted=true,running=true]",
+    "trtr:bolter[facing=east,fill=2,fitted=false,running=true]"
+  ],
   "trtr:borax_crust": [
     "trtr:borax_crust"
   ],
@@ -485,7 +511,34 @@
     "trtr:brattice"
   ],
   "trtr:brick_oven": [
-    "trtr:brick_oven[baked=true,facing=north,lit=true,loaves=0]"
+    "trtr:brick_oven[baked=true,facing=north,lit=true,loaves=0,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=north,lit=true,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=north,lit=true,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=north,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=north,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=south,lit=true,loaves=0,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=south,lit=true,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=south,lit=true,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=south,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=south,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=west,lit=true,loaves=0,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=west,lit=true,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=west,lit=true,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=west,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=west,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=east,lit=true,loaves=0,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=east,lit=true,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=east,lit=true,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=east,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=true,facing=east,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=north,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=north,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=south,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=south,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=west,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=west,lit=false,loaves=5,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=east,lit=false,loaves=1,measured=true,white=true]",
+    "trtr:brick_oven[baked=false,facing=east,lit=false,loaves=5,measured=true,white=true]"
   ],
   "trtr:brine_well": [
     "trtr:brine_well[facing=north,running=true]",
@@ -1105,6 +1158,36 @@
     "trtr:copper_refining_cell[facing=south]",
     "trtr:copper_refining_cell[facing=west]",
     "trtr:copper_refining_cell[facing=east]"
+  ],
+  "trtr:coppice_stool": [
+    "trtr:coppice_stool[shoots=0,wood=oak]",
+    "trtr:coppice_stool[shoots=0,wood=birch]",
+    "trtr:coppice_stool[shoots=0,wood=acacia]",
+    "trtr:coppice_stool[shoots=0,wood=dark_oak]",
+    "trtr:coppice_stool[shoots=0,wood=cherry]",
+    "trtr:coppice_stool[shoots=0,wood=jungle]",
+    "trtr:coppice_stool[shoots=0,wood=mangrove]",
+    "trtr:coppice_stool[shoots=1,wood=oak]",
+    "trtr:coppice_stool[shoots=1,wood=birch]",
+    "trtr:coppice_stool[shoots=1,wood=acacia]",
+    "trtr:coppice_stool[shoots=1,wood=dark_oak]",
+    "trtr:coppice_stool[shoots=1,wood=cherry]",
+    "trtr:coppice_stool[shoots=1,wood=jungle]",
+    "trtr:coppice_stool[shoots=1,wood=mangrove]",
+    "trtr:coppice_stool[shoots=2,wood=oak]",
+    "trtr:coppice_stool[shoots=2,wood=birch]",
+    "trtr:coppice_stool[shoots=2,wood=acacia]",
+    "trtr:coppice_stool[shoots=2,wood=dark_oak]",
+    "trtr:coppice_stool[shoots=2,wood=cherry]",
+    "trtr:coppice_stool[shoots=2,wood=jungle]",
+    "trtr:coppice_stool[shoots=2,wood=mangrove]",
+    "trtr:coppice_stool[shoots=3,wood=oak]",
+    "trtr:coppice_stool[shoots=3,wood=birch]",
+    "trtr:coppice_stool[shoots=3,wood=acacia]",
+    "trtr:coppice_stool[shoots=3,wood=dark_oak]",
+    "trtr:coppice_stool[shoots=3,wood=cherry]",
+    "trtr:coppice_stool[shoots=3,wood=jungle]",
+    "trtr:coppice_stool[shoots=3,wood=mangrove]"
   ],
   "trtr:cotton": [
     "trtr:cotton[age=0]",
@@ -2550,6 +2633,11 @@
     "trtr:heap_flag[facing=south]",
     "trtr:heap_flag[facing=west]",
     "trtr:heap_flag[facing=east]"
+  ],
+  "trtr:heating_pipe": [
+    "trtr:heating_pipe[axis=x,hot=true]",
+    "trtr:heating_pipe[axis=y,hot=true]",
+    "trtr:heating_pipe[axis=z,hot=true]"
   ],
   "trtr:heavy_water_cell": [
     "trtr:heavy_water_cell[facing=north,running=true]",
@@ -5777,10 +5865,32 @@
     "trtr:tanning_pit[hides=false,liquor=chrome]"
   ],
   "trtr:tapped_jungle_log": [
-    "trtr:tapped_jungle_log[facing=north,ready=true]"
+    "trtr:tapped_jungle_log[dry=true,facing=north,ready=true]",
+    "trtr:tapped_jungle_log[dry=true,facing=south,ready=true]",
+    "trtr:tapped_jungle_log[dry=true,facing=west,ready=true]",
+    "trtr:tapped_jungle_log[dry=true,facing=east,ready=true]",
+    "trtr:tapped_jungle_log[dry=false,facing=north,ready=true]",
+    "trtr:tapped_jungle_log[dry=false,facing=north,ready=false]",
+    "trtr:tapped_jungle_log[dry=false,facing=south,ready=true]",
+    "trtr:tapped_jungle_log[dry=false,facing=south,ready=false]",
+    "trtr:tapped_jungle_log[dry=false,facing=west,ready=true]",
+    "trtr:tapped_jungle_log[dry=false,facing=west,ready=false]",
+    "trtr:tapped_jungle_log[dry=false,facing=east,ready=true]",
+    "trtr:tapped_jungle_log[dry=false,facing=east,ready=false]"
   ],
   "trtr:tapped_spruce_log": [
-    "trtr:tapped_spruce_log[facing=north,ready=true]"
+    "trtr:tapped_spruce_log[dry=true,facing=north,ready=true]",
+    "trtr:tapped_spruce_log[dry=true,facing=south,ready=true]",
+    "trtr:tapped_spruce_log[dry=true,facing=west,ready=true]",
+    "trtr:tapped_spruce_log[dry=true,facing=east,ready=true]",
+    "trtr:tapped_spruce_log[dry=false,facing=north,ready=true]",
+    "trtr:tapped_spruce_log[dry=false,facing=north,ready=false]",
+    "trtr:tapped_spruce_log[dry=false,facing=south,ready=true]",
+    "trtr:tapped_spruce_log[dry=false,facing=south,ready=false]",
+    "trtr:tapped_spruce_log[dry=false,facing=west,ready=true]",
+    "trtr:tapped_spruce_log[dry=false,facing=west,ready=false]",
+    "trtr:tapped_spruce_log[dry=false,facing=east,ready=true]",
+    "trtr:tapped_spruce_log[dry=false,facing=east,ready=false]"
   ],
   "trtr:tarmac": [
     "trtr:tarmac"

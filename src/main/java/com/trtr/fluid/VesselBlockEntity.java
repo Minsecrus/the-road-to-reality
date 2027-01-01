@@ -272,7 +272,13 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
     }
 
     public MaterialCompatibility.Rating rating() {
-        return coatHolds() ? MaterialCompatibility.Rating.OK : MaterialCompatibility.rating(kind().material(), solution);
+        return coatHolds() ? MaterialCompatibility.Rating.OK : MaterialCompatibility.rating(wall(), solution);
+    }
+
+    /** 此刻贴着液体的是什么：瓷剥了的搪瓷罐露着铁，釉裂了的陶罐会渗。 */
+    @Override
+    public MaterialCompatibility.Material wall() {
+        return com.trtr.clay.Glazing.wall(kind(), components());
     }
 
     /** 壁上的镀层；没有返回 null。 */
@@ -439,7 +445,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             corrosionClock = 0;
             corrodeMinute();
         }
-        if (!solution.isEmpty() && solution.temperatureK() > kind().material().maxTemperatureK()) {
+        if (!solution.isEmpty() && solution.temperatureK() > wall().maxTemperatureK()) {
             damage(5);
         }
         overflow();
@@ -696,11 +702,14 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             // 镀层挡不住的东西先把镀层吃掉，然后才轮到壁材。
             plating = null;
         }
-        Corrosion.Result result = Corrosion.minute(kind().material(), solution,
-                components().getOrDefault(com.trtr.clay.ClayModule.BODY.get(), com.trtr.process.ClayBody.USUAL).seepage());
+        Corrosion.Result result = Corrosion.minute(wall(), solution, com.trtr.clay.Glazing.seepage(kind(), components()));
         solution = result.solution();
         vent(result.gas());
-        if (result.integrityLoss() > 0) {
+        com.trtr.clay.Glazing.Enamel enamel = components().get(com.trtr.clay.ClayModule.ENAMEL.get());
+        if (result.integrityLoss() > 0 && enamel != null && enamel.sound()) { // the glass goes first; the shell under it is whole till then
+            setComponents(net.minecraft.core.component.DataComponentMap.builder().addAll(components())
+                    .set(com.trtr.clay.ClayModule.ENAMEL.get(), enamel.eaten(result.integrityLoss())).build());
+        } else if (result.integrityLoss() > 0) {
             damage(result.integrityLoss());
             // 被吃着的容器看得见、听得着（docs/035：铅锅蚀穿前要有预警）：沿上冒刺鼻的烟，嘶嘶响。
             if (integrity > 0 && level instanceof ServerLevel server) {
@@ -710,11 +719,6 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             }
         }
         setChanged();
-    }
-
-    @Override
-    public com.trtr.process.MaterialCompatibility.Material wall() {
-        return kind().material();
     }
 
     @Override
