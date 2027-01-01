@@ -104,6 +104,12 @@ FurnaceParams.masonry(scan)              // 自由砌筑：返回 Builder，几�
 
 陶窑、坩埚炉、锻炉（`forgeHearth(猛吹)`）就是前几组固定参数，共用基类 `SmallFurnaceBlockEntity`：只烧木柴和木炭，木柴一着就算进草木灰（`FurnaceModel.litCount / takeLit`），旧格式的存档也由它读。陶窑里装的是一件件物品，转变仍按件走 `KilnRules`；坩埚 `Crucible` 是模型内容物的一层看法（分相、倒铜、扒渣），单独算例用 `FurnaceModel.react(参数, 温度, 开口)` 走同一步。
 
+### 陶窑的试算
+
+`process.KilnTrial` 从此刻的炉膛和装料一步一步推到火灭窑凉，答出烧成没有、还缺几份燃料、多久烧成、多久后取砖不裂（[054 第 17 条](054-proposals.md#c-陶窑操作)）。炉温走 `FurnaceModel.step`，坯料走 `KilnTrial.soak`，方块实体每秒用的也是这两样，所以改了热模型或窑里的规则，试算不用跟着改。界面在客户端算，服务端在添柴时算，都从 `scene.KilnState` 出发；炉子多了一个影响炉温的条件，就加进 `KilnState`。
+
+够不够热要分开说，玩家的对策不同：差几份燃料添柴就行，这种燃料加满也到不了要改窑，只在一段窑温里焙得动的矿（方铅矿、辉铜矿）和再热就升华的焙砂（三氧化钼）则会过头。“烧成”的标准是 `KilnRecipes.finished`，它要在几个窑温上都问一遍，只问最热的会把这类生矿当成成品。
+
 ## 四、方块实体基类
 
 ### `FurnaceBlockEntity`

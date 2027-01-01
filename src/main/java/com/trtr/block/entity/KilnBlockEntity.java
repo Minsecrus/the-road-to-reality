@@ -4,8 +4,10 @@ import com.trtr.TRTR;
 import com.trtr.TRTRBlockEntities;
 import com.trtr.chem.Heat;
 import com.trtr.crafting.KilnRecipes;
+import com.trtr.crafting.KilnWares;
 import com.trtr.process.FurnaceParams;
 import com.trtr.process.KilnRules;
+import com.trtr.process.KilnTrial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -24,7 +26,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     public static final int SLOTS = 4;
     public static final int SLOT_LIMIT = 16;
     /** 高过这个窑温用手掏砖，细泥砖急冷开裂（docs/017）。 */
-    public static final double FINE_CLAY_SHOCK_K = 800;
+    public static final double FINE_CLAY_SHOCK_K = KilnRules.FINE_CLAY_SHOCK_K;
     public static final TagKey<Block> CHIMNEY = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "chimney"));
 
@@ -60,25 +62,13 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
 
     @Override
     protected void process() {
-        for (int slot = 0; slot < SLOTS; slot++) {
-            ItemStack result = result(items.get(slot), temperature());
-            if (result == null) {
-                soak[slot] = 0;
-            } else if (++soak[slot] >= com.trtr.lime.KilnHearthBlockEntity.soakSeconds(items.get(slot))) {
-                KilnRecipes.notifyFired(level, worldPosition, items.get(slot), result);
-                items.set(slot, result);
-                soak[slot] = 0;
-            }
-        }
-    }
-
-    private ItemStack result(ItemStack stack, double temperatureK) {
-        return smothered() ? KilnRecipes.smotheredResult(stack, temperatureK) : KilnRecipes.result(stack, temperatureK);
+        KilnTrial.soak(items, soak, temperature(), smothered(), KilnWares.RULES,
+                (before, after) -> KilnRecipes.notifyFired(level, worldPosition, before, after));
     }
 
     /** 烧成了，可以取走。闷着烧的窑里，等着还原的矿还不算。 */
     public boolean finished(ItemStack stack) {
-        return KilnRecipes.finished(stack) && !(smothered() && KilnRecipes.smotheredResult(stack, FINE_CLAY_SHOCK_K) != null);
+        return KilnWares.done(stack, smothered());
     }
 
     /** 装入尽可能多的件数，返回装入了多少。 */
@@ -89,53 +79,64 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         int moved = 0;
         for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
             for (int slot = 0; slot < SLOTS && !stack.isEmpty(); slot++) {
-                ItemStack present = items.get(slot);
-                boolean merge = pass == 0 && !present.isEmpty() && ItemStack.isSameItemSameComponents(present, stack);
-                boolean fresh = pass == 1 && present.isEmpty();
-                if (!merge && !fresh) continue;
-                int room = Math.min(SLOT_LIMIT, stack.getMaxStackSize()) - present.getCount();
-                int count = Math.min(room, stack.getCount());
-                if (count <= 0) continue;
-                if (fresh) {
-                    items.set(slot, stack.split(count));
-                    soak[slot] = 0;
-                } else {
-                    present.grow(count);
-                    stack.shrink(count);
-                }
-                moved += count;
+                if (items.get(slot).isEmpty() == (pass == 1)) moved += insert(slot, stack, stack.getCount());
             }
         }
-        if (moved > 0) setChanged();
         return moved;
+    }
+
+    /** 往一格里装至多 max 件，返回装入了多少。后添的还没受热，那一格保温的进度按件数摊薄。 */
+    public int insert(int slot, ItemStack stack, int max) {
+        ItemStack present = items.get(slot);
+        int count = Math.min(Math.min(max, stack.getCount()), roomFor(slot, stack));
+        if (count <= 0) return 0;
+        soak[slot] = soak[slot] * present.getCount() / (present.getCount() + count);
+        if (present.isEmpty()) {
+            items.set(slot, stack.split(count));
+        } else {
+            present.grow(count);
+            stack.shrink(count);
+        }
+        setChanged();
+        return count;
+    }
+
+    /** 这一格还装得下几件这样的东西。 */
+    public int roomFor(int slot, ItemStack stack) {
+        return KilnRecipes.accepts(stack) ? roomFor(items.get(slot), stack) : 0;
+    }
+
+    /** 装着 present 的一格还装得下几件 stack；收不收得进窑另问。 */
+    public static int roomFor(ItemStack present, ItemStack stack) {
+        if (!present.isEmpty() && !ItemStack.isSameItemSameComponents(present, stack)) return 0;
+        return Math.max(0, Math.min(SLOT_LIMIT, stack.getMaxStackSize()) - present.getCount());
     }
 
     /** 取出一格：先取已完成的。 */
     public ItemStack takeOut() {
+        int next = nextOut();
+        return next < 0 ? ItemStack.EMPTY : takeOut(next, items.get(next).getCount());
+    }
+
+    /** 下一把掏出来的是哪一格：先取已完成的；窑空着是 −1。 */
+    public int nextOut() {
         int chosen = -1;
         for (int slot = 0; slot < SLOTS; slot++) {
             if (items.get(slot).isEmpty()) continue;
-            if (finished(items.get(slot))) {
-                chosen = slot;
-                break;
-            }
+            if (finished(items.get(slot))) return slot;
             chosen = slot;
         }
-        if (chosen < 0) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack taken = items.get(chosen);
-        items.set(chosen, ItemStack.EMPTY);
-        soak[chosen] = 0;
-        setChanged();
-        return taken;
+        return chosen;
+    }
+
+    /** 这一格此刻掏出来见冷风会裂：窑还通红，里头是细泥砖。 */
+    public boolean cracksIfTaken(int slot) {
+        return temperature() > FINE_CLAY_SHOCK_K && items.get(slot).is(net.minecraft.world.item.Items.BRICK);
     }
 
     /** 此刻装不装得下这一件（漏斗先问再给）。 */
     public boolean hasRoomFor(ItemStack stack) {
-        int limit = Math.min(SLOT_LIMIT, stack.getMaxStackSize());
-        return KilnRecipes.accepts(stack) && items.stream().anyMatch(present -> present.isEmpty()
-                || present.getCount() < limit && ItemStack.isSameItemSameComponents(present, stack));
+        return KilnRecipes.accepts(stack) && items.stream().anyMatch(present -> roomFor(present, stack) > 0);
     }
 
     /** 从一格里取走至多 max 件（漏斗用）。 */
@@ -151,6 +152,29 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
 
     public ItemStack getItem(int slot) {
         return items.get(slot);
+    }
+
+    /** 这一格够热以后已经保温了几秒。 */
+    public int soaked(int slot) {
+        return soak[slot];
+    }
+
+    /** 装着的风门里关得最小的一扇，炉子的风量听它的（{@link #air()}）；没装返回 null。 */
+    public BlockPos narrowestDamper() {
+        if (level == null) return null;
+        java.util.List<BlockPos> cells = new java.util.ArrayList<>();
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) cells.add(worldPosition.relative(side));
+        for (int cell = 1; cell <= Heat.MAX_CHIMNEY + 1 && level.getBlockState(worldPosition.above(cell)).is(CHIMNEY); cell++) cells.add(worldPosition.above(cell));
+        BlockPos narrowest = null;
+        double air = Double.NaN;
+        for (BlockPos cell : cells) {
+            double narrower = narrower(air, cell);
+            if (!Double.isNaN(narrower) && narrower != air) {
+                air = narrower;
+                narrowest = cell;
+            }
+        }
+        return narrowest;
     }
 
     public boolean isEmpty() {

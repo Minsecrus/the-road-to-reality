@@ -1,6 +1,5 @@
 package com.trtr.scene;
 
-import com.trtr.crafting.KnappingMenu;
 import com.trtr.haulage.PackContainer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -87,7 +86,8 @@ public abstract class SceneMenu extends AbstractContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player who, int index) {
         Slot slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
+        // Only the server knows what the machine takes: a client that guessed would show the stack hopping to another slot and back.
+        if (!slot.hasItem() || who.level().isClientSide()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
         if (who instanceof ServerPlayer server && feed(server, stack) > 0) {
@@ -104,7 +104,9 @@ public abstract class SceneMenu extends AbstractContainerMenu {
 
     /** 从机器上取下来的东西：先进随身，装不下进背上的包，再不行掉在脚边。 */
     protected static void give(ServerPlayer player, ItemStack stack) {
-        if (!stack.isEmpty()) KnappingMenu.give(player, stack);
+        if (stack.isEmpty() || player.getInventory().add(stack)) return;
+        if (player.containerMenu instanceof SceneMenu menu) menu.moveItemStackTo(stack, CARRIED, menu.slots.size(), false);
+        if (!stack.isEmpty()) player.drop(stack, false);
     }
 
     /** 随身、快捷栏和背包里有没有这样东西。 */

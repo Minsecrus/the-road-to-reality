@@ -306,6 +306,15 @@ public final class FurnaceModel {
         if (count == 0) burnt.remove(fuel); else burnt.put(fuel, count);
     }
 
+    /** 正在烧的那份里还没凑够一秒的零头：试算从这一刻接着算，差它就差一秒。 */
+    public double burnShare() {
+        return burnShare;
+    }
+
+    public void setBurnShare(double share) {
+        this.burnShare = share;
+    }
+
     public Map<FurnaceFuel, Integer> burntCounts() {
         return Collections.unmodifiableMap(burnt);
     }

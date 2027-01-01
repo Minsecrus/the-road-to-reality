@@ -56,7 +56,23 @@ public class DamperBlock extends HorizontalDirectionalBlock {
 
     /** 这一格风门放进来的风；不是风门返回 NaN。 */
     public static double air(BlockState state) {
-        return state.getBlock() instanceof DamperBlock ? AIR[state.getValue(SETTING)] : Double.NaN;
+        return state.getBlock() instanceof DamperBlock ? air(state.getValue(SETTING)) : Double.NaN;
+    }
+
+    /** 开到这一档放进来的风。 */
+    public static double air(int setting) {
+        return AIR[setting];
+    }
+
+    /** 用手把闸板摆到这一档，返回摆成了哪一档：接着红石信号的归信号管，手摆不动。 */
+    public static int set(Level level, BlockPos pos, int setting) {
+        int moved = wanted(level, pos, Math.clamp(setting, 0, AIR.length - 1));
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof DamperBlock && state.getValue(SETTING) != moved) {
+            level.setBlock(pos, state.setValue(SETTING, moved), 3);
+            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.5F, 0.7F + 0.15F * moved);
+        }
+        return moved;
     }
 
     /** 红石信号摆闸板：信号分四段对应四档；没有信号时停在原处，由手来调。 */
@@ -77,9 +93,7 @@ public class DamperBlock extends HorizontalDirectionalBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide()) {
-            int setting = wanted(level, pos, Math.floorMod(state.getValue(SETTING) + (player.isShiftKeyDown() ? -1 : 1), AIR.length));
-            level.setBlock(pos, state.setValue(SETTING, setting), 3);
-            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.5F, 0.7F + 0.15F * setting);
+            int setting = set(level, pos, Math.floorMod(state.getValue(SETTING) + (player.isShiftKeyDown() ? -1 : 1), AIR.length));
             player.displayClientMessage(Component.translatable("message.trtr.damper." + setting), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

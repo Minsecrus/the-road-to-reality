@@ -11,5 +11,7 @@ public final class TRTRMenus {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, TRTR.MODID);
     public static final DeferredHolder<MenuType<?>, MenuType<KnappingMenu>> KNAPPING =
             MENUS.register("knapping", () -> new MenuType<>(KnappingMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.trtr.scene.KilnMenu>> KILN =
+            MENUS.register("kiln", () -> new MenuType<>(com.trtr.scene.KilnMenu::new, FeatureFlags.DEFAULT_FLAGS));
     private TRTRMenus() {}
 }
