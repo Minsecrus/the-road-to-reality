@@ -85,6 +85,27 @@ public final class Mixture {
         return total;
     }
 
+    /**
+     * 这份料连同热容 vessel（J/K）的器皿，从 kelvin 吃进 joules（负的是放出）以后几度，熔化热算在内。
+     * 料自己记的温度不管，冷热由器皿的主人另记。
+     */
+    public double warmedFrom(double kelvin, double joules, double vessel) {
+        double capacity = heatCapacity() + vessel;
+        if (capacity <= 0) return kelvin;
+        return settled(capacity * kelvin + fusedJoules(kelvin) + joules, capacity);
+    }
+
+    /** 存着 stored 的热（0 K 起算，含熔化热）、每热 1 K 要 slope 时的温度。熔化热摊在一段温度里，所以要解一下。 */
+    public double settled(double stored, double slope) {
+        double high = Math.max(0, stored / slope), low = 0;
+        if (fusedJoules(high) <= 0) return high;
+        for (int i = 0; i < 40; i++) {
+            double middle = (low + high) / 2;
+            if (slope * middle + fusedJoules(middle) > stored) high = middle; else low = middle;
+        }
+        return (low + high) / 2;
+    }
+
     /** 按比例缩放全部成分。 */
     public Mixture scaled(double factor) {
         Map<Substance, Double> copy = new LinkedHashMap<>();

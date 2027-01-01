@@ -275,16 +275,9 @@ public final class FurnaceModel {
         return capacity() * temperature + fused(temperature);
     }
 
-    /** 存着 joules 的热、每热 1 K 还要漏走 conductance 时的温度。熔化热摊在一段温度里，所以要解一下。 */
+    /** 存着 joules 的热、每热 1 K 还要漏走 conductance 时的温度。 */
     private double solve(double joules, double conductance) {
-        double slope = capacity() + conductance, high = joules / slope;
-        if (fused(high) <= 0) return high;
-        double low = 0;
-        for (int i = 0; i < 40; i++) {
-            double middle = (low + high) / 2;
-            if (slope * middle + fused(middle) > joules) high = middle; else low = middle;
-        }
-        return (low + high) / 2;
+        return contents.plusAll(ware).settled(joules, capacity() + conductance);
     }
 
     /** 架在火上的东西取走这么多热；返回取到的。炉子最多凉到 floorK。 */

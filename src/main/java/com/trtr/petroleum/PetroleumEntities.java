@@ -17,6 +17,7 @@ import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.FluidTransport;
 import com.trtr.fluid.GasReceiver;
 import com.trtr.fluid.LiquidPort;
+import com.trtr.heat.Fires;
 import com.trtr.ironworks.BoilerBlockEntity;
 import com.trtr.process.Combustion;
 import com.trtr.process.PetroleumRules;
@@ -42,23 +43,6 @@ public final class PetroleumEntities {
     private static String number(double value) {
         return String.format(Locale.ROOT, "%.0f", value);
     }
-
-    /** 下面的火（与容器同一个规矩）：篝火、小炉、点着的炉子。 */
-    static double fireBelowK(Level level, BlockPos pos) {
-        BlockPos below = pos.below();
-        BlockState state = level.getBlockState(below);
-        if (level.getBlockEntity(below) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
-            return small.isLit() ? small.temperature() : Double.NaN;
-        }
-        if (state.is(BlockTags.FIRE) || state.getFluidState().is(FluidTags.LAVA)) {
-            return 900;
-        }
-        if (state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)) {
-            return state.is(BlockTags.CAMPFIRES) ? 900 : 1100;
-        }
-        return Double.NaN;
-    }
-
     // ---------------------------------------------------------------- 井口分离器
 
     /**
@@ -206,7 +190,7 @@ public final class PetroleumEntities {
         }
 
         private boolean working() {
-            return level != null && !Double.isNaN(fireBelowK(level, worldPosition));
+            return level != null && !Double.isNaN(Fires.underK(level, worldPosition));
         }
 
         @Override
@@ -252,14 +236,14 @@ public final class PetroleumEntities {
         @Override
         public void stepSecond() {
             if (!(level instanceof ServerLevel server)) return;
-            double fire = fireBelowK(level, worldPosition);
+            double fire = Fires.underK(level, worldPosition);
             if (Double.isNaN(fire)) {
                 charge = charge.atTemperature(Heat.step(charge.temperatureK(), Atmosphere.ambientK(level, worldPosition)));
                 if (outflowMb() > 1e-6) FluidTransport.push(this);
                 setChanged();
                 return;
             }
-            charge = charge.atTemperature(Heat.step(charge.temperatureK(), fire));
+            charge = charge.atTemperature(Fires.warm(level, worldPosition, charge.temperatureK(), charge));
             boolean catalysed = catalystMol > 0 && cokeMol < catalystMol * COKE_LIMIT;
             Mixture working = charge;
             if (catalysed) working = working.plus(TRTRSubstances.METAKAOLIN, catalystMol);
@@ -440,9 +424,9 @@ public final class PetroleumEntities {
         @Override
         public void stepSecond() {
             if (!(level instanceof ServerLevel server)) return;
-            double fire = fireBelowK(level, worldPosition);
+            double fire = Fires.underK(level, worldPosition);
             if (!Double.isNaN(fire)) {
-                charge = charge.atTemperature(Heat.step(charge.temperatureK(), fire));
+                charge = charge.atTemperature(Fires.warm(level, worldPosition, charge.temperatureK(), charge));
                 Mixture working = charge.plus(TRTRSubstances.HYDROGEN, hydrogenMol);
                 Reaction.Result result = PetroleumReactions.HYDRODESULFURIZATION.solve(working);
                 if (result.occurred()) {

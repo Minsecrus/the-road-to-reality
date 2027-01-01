@@ -376,6 +376,12 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         }
     }
 
+    /** 炉缸封在炉壳里，架不了锅。 */
+    @Override
+    public com.trtr.process.Flame flame() {
+        return null;
+    }
+
     @Override
     protected void process() {
         if (level == null) return;

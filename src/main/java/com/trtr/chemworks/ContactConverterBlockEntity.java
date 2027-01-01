@@ -10,6 +10,7 @@ import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.Atmosphere;
+import com.trtr.heat.Fires;
 import com.trtr.lime.FurnaceStation;
 import com.trtr.process.AcidRules;
 import com.trtr.process.Sintering;
@@ -100,8 +101,7 @@ public class ContactConverterBlockEntity extends BlockEntity
         if (level == null) {
             return;
         }
-        double source = DeviceBlock.heatBelowK(level, worldPosition);
-        temperature = Heat.step(temperature, Double.isNaN(source) ? Atmosphere.ambientK(level, worldPosition) : source);
+        temperature = Fires.warm(level, worldPosition, temperature, Mixture.empty(Heat.AMBIENT_K));
         SynthesisModule.sinter(catalyst, temperature, sinterK());
         double converted = AcidRules.contactStep(so2, temperature, activity());
         if (converted > 1e-9 && level instanceof ServerLevel server) {

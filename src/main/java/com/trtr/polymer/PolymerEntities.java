@@ -15,8 +15,10 @@ import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.GasReceiver;
 import com.trtr.fluid.ItemPort;
+import com.trtr.heat.Fires;
 import com.trtr.petroleum.PetroleumBlocks;
 import com.trtr.process.PolymerRules;
+import com.trtr.process.Solutions;
 import com.trtr.synthesis.CompressorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -38,23 +40,6 @@ public final class PolymerEntities {
     private static String number(double value) {
         return String.format(Locale.ROOT, "%.1f", value);
     }
-
-    /** 下面的火（与容器同一个规矩）：篝火、小炉、点着的炉子。 */
-    static double fireBelowK(Level level, BlockPos pos) {
-        BlockPos below = pos.below();
-        BlockState state = level.getBlockState(below);
-        if (level.getBlockEntity(below) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
-            return small.isLit() ? small.temperature() : Double.NaN;
-        }
-        if (state.is(BlockTags.FIRE) || state.getFluidState().is(FluidTags.LAVA)) {
-            return 900;
-        }
-        if (state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)) {
-            return state.is(BlockTags.CAMPFIRES) ? 900 : 1100;
-        }
-        return Double.NaN;
-    }
-
     // ---------------------------------------------------------------- 硫化锅
 
     /**
@@ -147,9 +132,8 @@ public final class PolymerEntities {
         @Override
         public void stepSecond() {
             if (!(level instanceof ServerLevel server)) return;
-            double fire = fireBelowK(level, worldPosition);
             // 蒸汽夹层把锅压在硫化窗口的顶上（和热压模一个做法）：夹层完好时烧不焦。
-            temperature = Math.min(PolymerRules.CURE_MAX_K, Heat.step(temperature, Double.isNaN(fire) ? Atmosphere.ambientK(level, worldPosition) : fire));
+            temperature = Fires.warm(level, worldPosition, temperature, Mixture.empty(temperature), Fires.BODY_J_PER_K, PolymerRules.CURE_MAX_K);
             double grams = PolymerRules.rubberGrams(rubbers);
             if (grams <= 0) return;
             if (temperature < PolymerRules.CURE_MIN_K || temperature > PolymerRules.CURE_MAX_K) {
@@ -397,11 +381,9 @@ public final class PolymerEntities {
         @Override
         public void stepSecond() {
             if (!(level instanceof ServerLevel server)) return;
-            double fire = fireBelowK(level, worldPosition);
             // 厚壁和夹套压着温度：干釜到 540 K 为止（LDPE 的工作点），带水的釜让水相恒温在沸点上。
-            double target = Double.isNaN(fire) ? Atmosphere.ambientK(level, worldPosition)
-                    : Math.min(fire, waterMb >= PolymerRules.AUTOCLAVE_WATER_MB ? 373 : PolymerRules.JACKET_K);
-            temperature = Heat.step(temperature, target);
+            temperature = Fires.warm(level, worldPosition, temperature, charge, Fires.BODY_J_PER_K + Solutions.SPECIFIC_HEAT * waterMb,
+                    waterMb >= PolymerRules.AUTOCLAVE_WATER_MB ? 373 : PolymerRules.JACKET_K);
             charge = charge.atTemperature(temperature);
             // 飞温：氧配多了，聚合一起步整釜乙烯就分解，釜炸开。
             double ethylene = charge.amountOf(com.trtr.chem.PetroleumSubstances.ETHYLENE);
@@ -548,7 +530,7 @@ public final class PolymerEntities {
         @Override
         public void stepSecond() {
             if (!(level instanceof ServerLevel server)) return;
-            double fire = fireBelowK(level, worldPosition);
+            double fire = Fires.underK(level, worldPosition);
             if (Double.isNaN(fire) || methaneMol <= 1e-6) return;
             double burnt = Math.min(PolymerRules.CHANNEL_GAS_MOL, methaneMol);
             methaneMol -= burnt;

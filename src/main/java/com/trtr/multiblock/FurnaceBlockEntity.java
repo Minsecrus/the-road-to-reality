@@ -152,6 +152,24 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         return furnace.isLit();
     }
 
+    /** 架在炉顶上的东西从这里取热：炉子有多热就是多热，取走多少炉子就少多少。凉炉子返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.process.Flame flame() {
+        double around = ambientK();
+        if (furnace.temperature() < around + 50) return null;
+        return new com.trtr.process.Flame() {
+            @Override
+            public double kelvin() {
+                return furnace.temperature();
+            }
+
+            @Override
+            public double give(double joules) {
+                return furnace.draw(joules, around);
+            }
+        };
+    }
+
     public int fuelCount() {
         return furnace.fuelCount();
     }

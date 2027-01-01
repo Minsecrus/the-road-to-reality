@@ -171,6 +171,12 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         return coking;
     }
 
+    /** 炭化室自己烧自己的气，封着顶，架不了锅。 */
+    @Override
+    public com.trtr.process.Flame flame() {
+        return null;
+    }
+
     @Override
     public double temperature() {
         return coking ? Coking.COKING_K : Atmosphere.ambientK(level, worldPosition);

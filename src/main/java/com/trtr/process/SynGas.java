@@ -106,10 +106,10 @@ public final class SynGas {
     }
 
     /**
-     * 反应器的温度走一步：底火（fireK，没有为 NaN）传热、反应放热、向外散热。
+     * 反应器的温度走一步：底火（没有为 null）传热，从那团火里扣；反应放热、向外散热。
      */
-    public static double reactorStep(double temperatureK, double fireK, double reactionKJ, double ambientK) {
-        double fire = Double.isNaN(fireK) ? 0 : REACTOR_FIRE * (fireK - temperatureK);
+    public static double reactorStep(double temperatureK, Flame flame, double reactionKJ, double ambientK) {
+        double fire = flame == null ? 0 : flame.give(Math.max(0, REACTOR_FIRE * 1000 * (flame.kelvin() - temperatureK))) / 1000;
         return temperatureK + (fire + reactionKJ - REACTOR_LOSS * (temperatureK - ambientK)) / REACTOR_KJ_PER_K;
     }
 

@@ -7,6 +7,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
+import com.trtr.heat.Fires;
 import com.trtr.process.AmmoniaLoop;
 import com.trtr.process.Sintering;
 import com.trtr.process.SynGas;
@@ -139,7 +140,7 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements
         }
         AmmoniaLoop.Pass pass = AmmoniaLoop.pass(loop, temperature, activity());
         loop = pass.gas();
-        temperature = SynGas.reactorStep(temperature, fireBelowK(), pass.heatKJ(), Atmosphere.ambientK(level, worldPosition));
+        temperature = SynGas.reactorStep(temperature, Fires.under(level, worldPosition), pass.heatKJ(), Atmosphere.ambientK(level, worldPosition));
         SynthesisModule.sinter(catalyst, temperature, Sintering.IRON_K);
         AmmoniaCondenserBlockEntity condenser = condenser();
         // How fast it condenses depends on what cools it; what it cannot take stays in the loop.

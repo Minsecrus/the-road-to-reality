@@ -4,7 +4,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Oils;
 import com.trtr.chem.Solution;
@@ -48,29 +47,31 @@ public final class Fractionation {
     }
 
     /**
-     * 一步（1 秒）。与 {@link Distillation#step} 同一约定：sourceK 是火温，maxMoles 是这一步
-     * 最多蒸出的 mol（回流在这里面扣）。切点不是油、或锅里没有第二种油时与 Distillation 完全一致。
+     * 一步（1 秒）。与 {@link Distillation#step} 同一约定：joules 是从火里得到的热，vessel 是甑自己的热容。
+     * 回流把一部分馏出送回柱里再蒸一遍，所以柱子越高，蒸出同样多的油要的热越多。
+     * 切点不是油、或锅里没有第二种油时与 Distillation 完全一致，只是也要付回流的热。
      */
-    public static Step step(Solution pot, double sourceK, double maxMoles, int plates) {
+    public static Step step(Solution pot, double joules, double vessel, int plates) {
         Mixture none = Mixture.empty(pot.temperatureK());
         if (pot.isEmpty()) {
             return new Step(pot, none);
         }
+        double capacity = Solutions.heatCapacity(pot) + vessel;
         Optional<Substance> boiler = Distillation.lowestBoiler(pot);
-        if (boiler.isEmpty() || !Oils.isOil(boiler.get())) {
-            Distillation.Step plain = Distillation.step(pot, sourceK, maxMoles * productFraction(plates));
-            return new Step(plain.pot(), plain.vapour());
+        double cutBoil = boiler.isEmpty() ? Double.POSITIVE_INFINITY : Distillation.boilingPoint(boiler.get());
+        double spare = joules + capacity * (pot.temperatureK() - cutBoil);
+        if (boiler.isEmpty() || spare <= 0) {
+            return new Step(pot.atTemperature(pot.temperatureK() + joules / capacity), none);
         }
+        double product = spare * productFraction(plates); // the rest of the heat boils the reflux over again
         Substance cut = boiler.get();
-        double cutBoil = Distillation.boilingPoint(cut);
-        double next = Heat.step(pot.temperatureK(), sourceK);
-        if (next < cutBoil) {
-            return new Step(pot.atTemperature(next), none);
+        if (!Oils.isOil(cut)) {
+            Distillation.Step plain = Distillation.step(pot.atTemperature(cutBoil), product, vessel);
+            return new Step(plain.pot(), plain.vapour());
         }
         // 切点温度下一起过来的油：沸点差 dt < smear 的按 1 - dt/smear 的强度拖带。
         double smear = smearK(plates);
         Map<Substance, Double> rates = new LinkedHashMap<>();
-        double total = 0;
         for (Map.Entry<Substance, Double> entry : pot.solutes().asMap().entrySet()) {
             Substance solute = entry.getKey();
             double boil = Distillation.boilingPoint(solute);
@@ -83,12 +84,12 @@ public final class Fractionation {
             }
             double rate = weight * entry.getValue();
             rates.put(solute, rate);
-            total += rate;
         }
-        double limit = maxMoles * productFraction(plates);
-        double scale = total <= 0 ? 0 : Math.min(1, limit / total);
+        double needed = 0;
+        for (Map.Entry<Substance, Double> entry : rates.entrySet()) needed += entry.getValue() * Distillation.vaporisationJoules(entry.getKey());
+        double scale = needed <= 0 ? 0 : Math.min(1, product / needed);
         Mixture vapour = Mixture.empty(cutBoil);
-        Solution rest = pot.atTemperature(cutBoil);
+        Solution rest = pot.atTemperature(cutBoil + Math.max(0, product - needed) / capacity);
         for (Map.Entry<Substance, Double> entry : rates.entrySet()) {
             double moles = Math.min(entry.getValue() * scale, pot.solutes().amountOf(entry.getKey()));
             if (moles > 0) {

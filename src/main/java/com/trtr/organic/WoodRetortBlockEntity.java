@@ -9,6 +9,7 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.heat.Fires;
 import com.trtr.synthesis.SynthesisBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +34,10 @@ import net.minecraft.world.level.block.state.BlockState;
 public class WoodRetortBlockEntity extends SynthesisBlockEntity {
     public static final int CAPACITY_LOGS = 8;
     /** 一炉的保温时间，秒（为玩法选的数，与焦炉同一数量级）。 */
+    /** 火再旺，木头里外热透也要这么多秒。 */
     public static final int SECONDS = 90;
+    /** 一根原木（约 1.3 kg 干木）从常温热到热解完要的热，J：木头升温 0.8 MJ，赶水 0.3，热解自己出一点。 */
+    public static final double JOULES_PER_LOG = 1.2e6;
     /** 干馏的温度窗口：木头 600 K 上下开始分解，火太猛只是浪费柴。 */
     public static final double MIN_K = 600;
     /** 每根原木的产出。 */
@@ -49,7 +53,8 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
     private int logs;
     private int charcoal;
     private int tar;
-    private int seconds;
+    /** 这一批已经吃进去的热，J。 */
+    private double heat;
 
     public WoodRetortBlockEntity(BlockPos pos, BlockState state) {
         super(OrganicModule.WOOD_RETORT_ENTITY.get(), pos, state);
@@ -65,19 +70,32 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
 
     @Override
     protected boolean showsRunning() {
-        return logs > 0 && fireBelowK() >= MIN_K;
+        return logs > 0 && Fires.underK(level, worldPosition) >= MIN_K;
     }
 
     @Override
     public void stepSecond() {
-        double fire = fireBelowK();
-        if (logs <= 0 || Double.isNaN(fire) || fire < MIN_K) {
-            seconds = 0;
+        com.trtr.process.Flame flame = Fires.under(level, worldPosition);
+        if (logs <= 0 || flame == null || flame.kelvin() < MIN_K) {
+            heat = 0;
             return;
         }
-        if (++seconds >= SECONDS) {
+        // 木头烧热、赶水、热解都要吃热：火旺就快，火给不出就慢。
+        heat += flame.give(wantedWatts(flame.kelvin()));
+        if (heat >= logs * JOULES_PER_LOG) {
             finish();
         }
+    }
+
+    private double wantedWatts(double fireK) {
+        return Math.min(logs * JOULES_PER_LOG / SECONDS, Fires.POT_W_PER_K * Math.max(0, fireK - MIN_K));
+    }
+
+    /** 照这团火还要多少秒；火不够热是 0。 */
+    private int secondsLeft() {
+        double fire = Fires.underK(level, worldPosition);
+        double watts = Double.isNaN(fire) ? 0 : Math.min(wantedWatts(fire), Fires.CAMPFIRE_WATTS);
+        return logs <= 0 || watts <= 0 ? 0 : (int) Math.ceil((logs * JOULES_PER_LOG - heat) / watts);
     }
 
     private BlockPos condenser() {
@@ -95,7 +113,7 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
         charcoal += batch * CHARCOAL_PER_LOG;
         tar += batch / LOGS_PER_TAR;
         logs = 0;
-        seconds = 0;
+        heat = 0;
         if (!(level instanceof ServerLevel server)) {
             return;
         }
@@ -127,7 +145,7 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
         int taken = Math.min(CAPACITY_LOGS - logs, held.getCount());
         if (taken > 0) {
             logs += taken;
-            seconds = 0;
+            heat = 0;
             held.consume(taken, player);
             sound(SoundEvents.WOOD_PLACE, 0.9F);
         }
@@ -151,7 +169,7 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
     @Override
     public Component status() {
         return Component.translatable("message.trtr.wood_retort.status", logs, CAPACITY_LOGS, charcoal, tar,
-                logs > 0 && !Double.isNaN(fireBelowK()) && fireBelowK() >= MIN_K ? SECONDS - seconds : 0);
+                secondsLeft());
     }
 
     @Override
@@ -166,7 +184,7 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
         tag.putInt("logs", logs);
         tag.putInt("charcoal", charcoal);
         tag.putInt("tar", tar);
-        tag.putInt("seconds", seconds);
+        tag.putDouble("heat", heat);
     }
 
     @Override
@@ -175,6 +193,6 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
         logs = tag.getInt("logs");
         charcoal = tag.getInt("charcoal");
         tar = tag.getInt("tar");
-        seconds = tag.getInt("seconds");
+        heat = tag.contains("heat") ? tag.getDouble("heat") : (double) tag.getInt("seconds") / SECONDS * logs * JOULES_PER_LOG;
     }
 }

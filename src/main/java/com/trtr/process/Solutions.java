@@ -162,6 +162,14 @@ public final class Solutions {
                 + mixture.amountOf(FluidSubstances.NITRIC_ACID);
     }
 
+    /** 水的汽化热，J/mB：蒸锅、甑、锅炉、水套都用这一个数。 */
+    public static final double VAPORISATION_J_PER_MB = TRTRSubstances.WATER.vaporisationJoules() / Solution.WATER_MOLAR_MASS;
+
+    /** 整份溶液升高 1 K 要多少焦耳：水按比热，溶着和浮着的料按各自的热容。 */
+    public static double heatCapacity(Solution solution) {
+        return solution.waterMb() * SPECIFIC_HEAT + solution.solutes().heatCapacity() + solution.suspended().heatCapacity();
+    }
+
     /** 升温：热量按溶液质量折算，到沸点为止。 */
     public static Solution heated(Solution solution, double heatJ) {
         double mass = solution.massG();

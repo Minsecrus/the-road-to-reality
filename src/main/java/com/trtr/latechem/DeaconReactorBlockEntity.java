@@ -10,6 +10,7 @@ import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.GasReceiver;
+import com.trtr.heat.Fires;
 import com.trtr.lime.FurnaceStation;
 import com.trtr.process.Deacon;
 import net.minecraft.core.BlockPos;
@@ -76,7 +77,6 @@ public class DeaconReactorBlockEntity extends BlockEntity implements FurnaceStat
         if (level == null) {
             return;
         }
-        double source = DeviceBlock.heatBelowK(level, worldPosition);
         double converted = 0;
         if (hcl > 1e-9 && level instanceof ServerLevel server) {
             double acid = Math.min(hcl, Deacon.MAX_HCL_PER_SECOND);
@@ -95,7 +95,7 @@ public class DeaconReactorBlockEntity extends BlockEntity implements FurnaceStat
         }
         catalyst = Deacon.catalystAfter(catalyst, temperature);
         if (catalyst < 1e-6) catalyst = 0;
-        temperature = Deacon.bedTemperature(temperature, source, converted, Atmosphere.ambientK(level, worldPosition));
+        temperature = Deacon.bedTemperature(temperature, Fires.under(level, worldPosition), converted, Atmosphere.ambientK(level, worldPosition));
         setChanged();
     }
 
