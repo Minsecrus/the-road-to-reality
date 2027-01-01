@@ -24,7 +24,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ControlPayloads {
     /** 面板上的动作。 */
     public static final int REFRESH = 0, SWITCH = 1, SETPOINT = 2, BAND = 3, RESET = 4, CYCLE = 5, ACTION = 6, MEASURE = 7,
-            STEP_ADD = 8, STEP_REMOVE = 9, STEP_TEST = 10, STEP_VALUE = 11, STEP_OUTPUT = 12, STEP_NEXT = 13, REWIND = 14, RANGE = 15;
+            STEP_ADD = 8, STEP_REMOVE = 9, STEP_TEST = 10, STEP_VALUE = 11, STEP_OUTPUT = 12, STEP_NEXT = 13, REWIND = 14, RANGE = 15, TEAR = 16, FEED = 17, PACE = 18;
 
     /** 服务端 → 客户端：一台仪表此刻的面板。 */
     public record Panel(BlockPos pos, CompoundTag data) implements CustomPacketPayload {
@@ -63,14 +63,40 @@ public final class ControlPayloads {
 
     private static void act(ServerPlayer player, Action action) {
         if (!player.level().isLoaded(action.pos()) || !player.canInteractWithBlock(action.pos(), 4)) return;
-        if (player.level().getBlockEntity(action.pos()) instanceof ControllerBlockEntity controller) {
-            if (action.what() != REFRESH) controller.act(player, action);
-            show(player, action.pos(), controller.panel(player.registryAccess()), false);
+        if (player.level().getBlockEntity(action.pos()) instanceof Panelled device) {
+            if (action.what() != REFRESH) device.act(player, action);
+            show(player, action.pos(), device.panel(player.registryAccess()), false);
         }
     }
 
-    public static void open(ServerPlayer player, ControllerBlockEntity controller) {
-        show(player, controller.getBlockPos(), controller.panel(player.registryAccess()), true);
+    /** 有面板的仪表：柜子、变送器、发讯器、执行机构。 */
+    public interface Panelled {
+        BlockPos getBlockPos();
+
+        /** 面板要的全部东西。 */
+        CompoundTag panel(HolderLookup.Provider registries);
+
+        /** 面板上做了一件事。 */
+        void act(ServerPlayer player, Action action);
+    }
+
+    public static void open(ServerPlayer player, Panelled device) {
+        show(player, device.getBlockPos(), device.panel(player.registryAccess()), true);
+    }
+
+    /** 一只旋钮：按下去做什么，叫什么，此刻停在哪里。没有专门界面的仪表把旋钮列给客户端照着排。 */
+    record Knob(int what, String name, Component value) {
+        static ListTag list(HolderLookup.Provider registries, List<Knob> knobs) {
+            ListTag list = new ListTag();
+            for (Knob knob : knobs) {
+                CompoundTag tag = new CompoundTag();
+                tag.putInt("what", knob.what);
+                tag.putString("name", knob.name);
+                tag.putString("value", Component.Serializer.toJson(knob.value, registries));
+                list.add(tag);
+            }
+            return list;
+        }
     }
 
     /** opening：打开面板；否则只给开着的面板换上新数。 */

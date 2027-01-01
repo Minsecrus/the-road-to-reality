@@ -56,8 +56,8 @@ public final class Measures {
     /** 设备自己报的；它的几样接口里谁有读数用谁的。 */
     private static double reported(@Nullable BlockEntity entity, Quantity quantity, @Nullable Direction side) {
         if (entity instanceof Measured device && device.quantities(side).contains(quantity)) return device.measure(quantity, side);
-        if (entity instanceof Heated hot && quantity == Quantity.TEMPERATURE) return hot.measuredK();
-        if (entity instanceof Filled tank && LIQUOR.contains(quantity)) return Filled.measure(tank, quantity);
+        if (entity instanceof Heated hot && quantity == Quantity.TEMPERATURE) return hot.measuredK(side);
+        if (entity instanceof Filled tank && (LIQUOR.contains(quantity) || Filled.weighs(quantity, side))) return Filled.measure(tank, quantity, side);
         if (entity instanceof Wired wired) {
             return switch (quantity) {
                 case VOLTAGE -> wired.measuredVolts();
@@ -86,7 +86,7 @@ public final class Measures {
     /** 设备说自己有这一项，哪怕此刻没有读数。 */
     private static boolean offers(@Nullable BlockEntity entity, Quantity quantity, @Nullable Direction side) {
         return entity instanceof Measured device && device.quantities(side).contains(quantity)
-                || entity instanceof Heated && quantity == Quantity.TEMPERATURE || entity instanceof Filled && LIQUOR.contains(quantity)
+                || entity instanceof Heated && quantity == Quantity.TEMPERATURE || entity instanceof Filled && (LIQUOR.contains(quantity) || Filled.weighs(quantity, side))
                 || entity instanceof Wired && LINE.contains(quantity);
     }
 

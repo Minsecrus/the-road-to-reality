@@ -20,7 +20,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 阀门（docs/018）：手动的右键开关；红石的有信号才开。关着时管路在这里断开。 */
+/** 阀门（docs/018）：手动的停得住任意开度（{@link Hand}）；红石的有信号才开，只有开和关。关着时管路在这里断开。 */
 public class ValveBlock extends ConnectedBlock {
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
@@ -35,14 +35,6 @@ public class ValveBlock extends ConnectedBlock {
         registerDefaultState(defaultBlockState().setValue(OPEN, false));
     }
 
-    /** 开着几成，0 关死，1 全开。 */
-    static double opening(Level level, BlockPos pos, BlockState state) {
-        return state.getValue(OPEN) ? 1 : 0;
-    }
-
-    /** 这一秒从阀里过了这么多。 */
-    static void passed(Level level, BlockPos pos, double milliBuckets) {}
-
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
@@ -54,16 +46,37 @@ public class ValveBlock extends ConnectedBlock {
         return super.getStateForPlacement(context).setValue(OPEN, redstone && context.getLevel().hasNeighborSignal(context.getClickedPos()));
     }
 
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (redstone) {
-            return InteractionResult.PASS;
+    /** 开着几成。电磁的只有全开和关死。 */
+    public static double opening(Level level, BlockPos pos, BlockState state) {
+        if (!state.getValue(OPEN)) return 0;
+        return level.getBlockEntity(pos) instanceof ValveBlockEntity valve && valve.opening() > 0 ? valve.opening() : 1;
+    }
+
+    /**
+     * 手轮阀：右键拧到底，开和关来回换；蹲下右键一次拧四分之一圈，停在中间。电动执行机构贴上去，就停得住任意开度
+     * （{@link com.trtr.control.Throttled}）。
+     */
+    public static class Hand extends ValveBlock implements net.minecraft.world.level.block.EntityBlock {
+        public Hand(Properties properties) {
+            super(properties, false);
         }
-        if (!level.isClientSide()) {
-            level.setBlock(pos, state.cycle(OPEN), 3);
-            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, state.getValue(OPEN) ? 0.8F : 1.1F);
+
+        @Override
+        public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new ValveBlockEntity(pos, state);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ValveBlockEntity valve) {
+                double now = opening(level, pos, state);
+                double next = !player.isShiftKeyDown() ? now > 0 ? 0 : 1 : now >= 1 ? 0 : Math.min(1, (Math.floor(now * 4 + 1e-6) + 1) / 4);
+                valve.setOpening(next);
+                level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, next < now ? 0.8F : 1.1F);
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.trtr.valve.at", Math.round(100 * next)), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
     }
 
     @Override

@@ -5792,6 +5792,16 @@
     "trtr:weathering_bed[fill=1]",
     "trtr:weathering_bed[fill=2]"
   ],
+  "trtr:weir": [
+    "trtr:weir[facing=north,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=north,open=false,powered=true,waterlogged=false]",
+    "trtr:weir[facing=south,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=south,open=false,powered=true,waterlogged=false]",
+    "trtr:weir[facing=west,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=west,open=false,powered=true,waterlogged=false]",
+    "trtr:weir[facing=east,open=true,powered=true,waterlogged=false]",
+    "trtr:weir[facing=east,open=false,powered=true,waterlogged=false]"
+  ],
   "trtr:welded_rail": [
     "trtr:welded_rail[shape=north_south,waterlogged=false]",
     "trtr:welded_rail[shape=east_west,waterlogged=false]",

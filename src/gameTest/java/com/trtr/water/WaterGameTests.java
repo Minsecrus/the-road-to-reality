@@ -187,7 +187,7 @@ public class WaterGameTests {
         data.ledger.put(cells.getFirst().toLong(), Solution.of(0, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SULFURIC_ACID, 50), Heat.AMBIENT_K),
                 0, 5e6, false, now);
         double warm = read(level, water, Quantity.TEMPERATURE), sour = read(level, water, Quantity.ACIDITY);
-        helper.assertTrue(Math.abs(read(level, water, Quantity.FLOW) - 25) < 0.1, "A gauge in the stream reads the litres left: " + read(level, water, Quantity.FLOW));
+        helper.assertTrue(Math.abs(read(level, water, Quantity.FLOW) - WaterScale.litresPerSecond(0.25 * flow)) < 0.01, "A gauge in the stream reads the litres left: " + read(level, water, Quantity.FLOW));
         Solution pail = Waters.scoop(level, water, 1000);
         helper.assertTrue(Math.abs(pail.pH() - sour) < 0.01 && Math.abs(pail.temperatureK() - warm) < 0.01, "River and pail read alike: " + sour + ", " + warm);
         double acid = pail.solutes().amountOf(FluidSubstances.SULFURIC_ACID);
@@ -243,7 +243,7 @@ public class WaterGameTests {
         helper.assertTrue(Math.abs(watts[0] - WaterScale.turbineWatts(WaterScale.turbineIntakeMb(5), 5)) < 1 && watts[0] > 30_000, "Flow times fall: " + watts[0]);
         helper.assertTrue(Math.abs(sets[0].flow() + sets[1].flow() - flow) < 1 && watts[1] < 0.5 * watts[0], "The second gets what is left: " + watts[1]);
         for (int i = 0; i < 2; i++) sets[i].settled(PowerSettlement.Result.turning(1, watts[i]));
-        helper.assertTrue(Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.FLOW) - 805) < 2
+        helper.assertTrue(Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.FLOW) - WaterScale.litresPerSecond(WaterScale.turbineIntakeMb(5))) < 0.2
                 && Math.abs(read(level, helper.absolutePos(turbines[0]), Quantity.PRESSURE) - 49) < 1, "Its own dials say so: litres a second, kilopascals");
         WaterData data = WaterData.get(level);
         long now = level.getGameTime();

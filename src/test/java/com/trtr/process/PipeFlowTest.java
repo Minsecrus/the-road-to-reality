@@ -17,7 +17,8 @@ class PipeFlowTest {
         assertTrue(far < 0.35 * near && high > 2 * near && high < 2.3 * near, near + ", " + far + ", " + high);
         assertTrue(PipeFlow.flow(1, LARGE.resistance(10)) > 3 * near, "A wider pipe carries far more");
         assertEquals(1, PipeFlow.loss(near, SMALL.resistance(10)), 1e-9);
-        assertTrue(PipeFlow.valveDiameters(0.5) > 70 && PipeFlow.valveDiameters(0.5) < 110 && PipeFlow.valveDiameters(0.25) < 900, "Gate valve by the handbook");
+        double shut = PipeFlow.flow(1, SMALL.resistance(10) + SMALL.fitting(PipeFlow.valveDiameters(0.25))), open = PipeFlow.flow(1, SMALL.resistance(10) + SMALL.fitting(PipeFlow.valveDiameters(1)));
+        assertTrue(shut < 0.35 * open && shut > 0.15 * open, "A quarter open lets about a quarter through: " + shut + ", " + open);
     }
 
     @Test

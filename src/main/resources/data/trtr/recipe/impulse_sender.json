@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BCB",
+    " R ",
+    " I "
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "C": {
+      "item": "minecraft:clock"
+    },
+    "R": {
+      "item": "trtr:relay"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:impulse_sender",
+    "count": 1
+  }
+}

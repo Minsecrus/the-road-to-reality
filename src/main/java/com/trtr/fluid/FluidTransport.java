@@ -376,7 +376,7 @@ public final class FluidTransport {
             flow += each.milliBuckets;
             head = Math.max(head, each.head);
         }
-        if (quantity == Quantity.FLOW) return WaterScale.cubicMetresPerSecond(flow) * 1000;
+        if (quantity == Quantity.FLOW) return WaterScale.litresPerSecond(flow);
         return WaterScale.WEIGHT * (flow > EPS ? head : standing(level, pos)) / 1000;
     }
 
@@ -561,7 +561,7 @@ public final class FluidTransport {
 
     private static void dry(Level level, Work work, Run run) {
         for (int pump : run.pumps) {
-            if (level.getBlockEntity(work.cells.get(pump).pos) instanceof PumpBlockEntity entity) entity.worked(0, 0, 0);
+            if (level.getBlockEntity(work.cells.get(pump).pos) instanceof PumpBlockEntity entity) entity.worked(0, 0, 0, 0);
         }
     }
 
@@ -647,11 +647,11 @@ public final class FluidTransport {
                 if (!run.pumps.isEmpty() && pos.equals(work.cells.get(run.pumps.getLast()).pos)) beyond = true;
                 double head = run.pumps.isEmpty() ? along(net, parts[i], k, run.cells.size()) : beyond ? lifted : net.head(parts[i][1]);
                 record(level, pos, who, flow, head - cell.z);
-                ValveBlock.passed(level, pos, flow);
+                if (cell.kind == Kind.VALVE && level.getBlockEntity(pos) instanceof ValveBlockEntity valve) valve.passed(flow);
             }
             for (int pump : run.pumps) {
                 if (level.getBlockEntity(work.cells.get(pump).pos) instanceof PumpBlockEntity entity) {
-                    entity.worked((lifted - net.head(parts[i][1])) / run.pumps.size(), flow, sucking[i]);
+                    entity.worked((lifted - net.head(parts[i][1])) / run.pumps.size(), net.head(parts[i][1]) - work.cells.get(pump).z, flow, sucking[i]);
                 }
             }
         }

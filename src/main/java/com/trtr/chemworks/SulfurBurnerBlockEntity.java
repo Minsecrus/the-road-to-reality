@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 硫磺炉、焙烧炉（docs/014 M4b「原料气」）：烧硫磺或焙烧黄铁矿，SO2 沿气路送往铅室或转化器。
  * 黄铁矿的炉气带砷尘（接触法的中毒源），铁红留在炉底。
+ * 木炭只管引火：硫和黄铁矿一烧起来自己放的热就够保持炉温，料不断，火不灭。
  */
 public class SulfurBurnerBlockEntity extends com.trtr.multiblock.FurnaceBlockEntity
         implements FurnaceStation, com.trtr.fluid.ItemPort.Device {
@@ -105,12 +106,30 @@ public class SulfurBurnerBlockEntity extends com.trtr.multiblock.FurnaceBlockEnt
         return charge;
     }
 
+    /** 硫自己烧着。 */
+    private boolean selfBurning;
+
+    @Override
+    public boolean isLit() {
+        return super.isLit() || selfBurning;
+    }
+
     @Override
     protected void process() {
-        if (!isLit() || charge.isEmpty()) {
+        AcidRules.Burn burn = AcidRules.burnStep(charge, temperature());
+        double sulfur = charge.amountOf(LeadSilverSubstances.SULFUR) - burn.residue().amountOf(LeadSilverSubstances.SULFUR);
+        double pyrite = charge.amountOf(LeadSilverSubstances.PYRITE) - burn.residue().amountOf(LeadSilverSubstances.PYRITE);
+        selfBurning = sulfur + pyrite > 0;
+        if (!selfBurning) {
+            // Out of sulfur but still hot: the charcoal that has come in meanwhile takes fire and keeps the hearth.
+            if (!furnace.isLit() && fuelCount() > 0 && temperature() > AcidRules.PYRITE_ROASTING_K) furnace.ignite();
             return;
         }
-        AcidRules.Burn burn = AcidRules.burnStep(charge, temperature());
+        double ambient = ambientK();
+        double air = Math.max(0, sulfur * AcidRules.SULFUR_AIR_MOL + pyrite * AcidRules.PYRITE_AIR_MOL - PARAMS.draughtMol());
+        double gained = sulfur * AcidRules.SULFUR_JOULES + pyrite * AcidRules.PYRITE_JOULES
+                - air * com.trtr.process.Combustion.AIR_J_PER_K * (temperature() - ambient);
+        if (gained > 0) furnace.heat(gained); else furnace.draw(-gained, ambient);
         charge = burn.residue();
         if (!burn.gas().isEmpty() && level instanceof ServerLevel server) {
             Atmosphere.release(server, worldPosition, burn.gas());

@@ -41,14 +41,14 @@ public final class WaterModule {
             Dams.Dam dam = WaterData.get(server).dams.at(pos);
             if (dam == null || dam.room == null) return Double.NaN;
             return switch (quantity) {
-                case FLOW -> WaterScale.cubicMetresPerSecond(dam.spilling) * 1000;
+                case FLOW -> WaterScale.litresPerSecond(dam.spilling);
                 case LEVEL -> dam.capacity() <= 0 ? 0 : 100 * dam.volume / dam.capacity();
                 default -> Double.NaN;
             };
         }
         if (!level.getFluidState(pos).is(FluidTags.WATER)) return Double.NaN;
         return switch (quantity) {
-            case FLOW -> Waters.flow(server, pos) <= 0 ? Double.NaN : WaterScale.cubicMetresPerSecond(Waters.flow(server, pos)) * 1000;
+            case FLOW -> Waters.flow(server, pos) <= 0 ? Double.NaN : WaterScale.litresPerSecond(Waters.flow(server, pos));
             case LEVEL -> Waters.fullness(server, pos);
             case TEMPERATURE -> Waters.temperatureK(server, pos);
             case DENSITY -> Waters.sample(server, pos).density();

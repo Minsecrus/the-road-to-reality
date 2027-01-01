@@ -18,6 +18,7 @@ public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implem
     private long suppliedAt = Long.MIN_VALUE;
     /** 上次干活时把水顶高了几格（连管路损失）、过了多少水、吸上来几成。 */
     private double head;
+    private double inlet;
     private double flow;
     private double sucking = 1;
     private long workedAt = Long.MIN_VALUE / 2;
@@ -122,8 +123,9 @@ public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implem
         return head;
     }
 
-    /** 管路告诉它：这一秒从进口到出口顶高了 head 格，过了 milliBuckets，缸吸上来 share 成。 */
-    void worked(double head, double milliBuckets, double share) {
+    /** 管路告诉它：这一秒从进口到出口顶高了 head 格，进口的水头比泵高 inlet 格（吸着是负的），过了 milliBuckets，缸吸上来 share 成。 */
+    void worked(double head, double inlet, double milliBuckets, double share) {
+        this.inlet = inlet;
         if (share > 0) this.head = Math.max(0, head);
         flow = milliBuckets;
         sucking = share;
@@ -147,7 +149,7 @@ public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implem
         player.displayClientMessage(net.minecraft.network.chat.Component.translatable("sense.trtr.pump." + how).append(" · ").append(status()), true);
     }
 
-    // ---- 测点：流量和出口比进口高出的压力
+    // ---- 测点：流量，和出水口、进水口各自的压力。进口在吸，表上就是零
 
     @Override
     public java.util.Set<com.trtr.measure.Quantity> quantities(net.minecraft.core.Direction side) {
@@ -157,8 +159,11 @@ public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implem
     @Override
     public double measure(com.trtr.measure.Quantity quantity, net.minecraft.core.Direction side) {
         return switch (quantity) {
-            case FLOW -> idle() ? 0 : com.trtr.process.WaterScale.cubicMetresPerSecond(flow) * 1000;
-            case PRESSURE -> idle() ? 0 : com.trtr.process.WaterScale.WEIGHT * head / 1000;
+            case FLOW -> idle() ? 0 : com.trtr.process.WaterScale.litresPerSecond(flow);
+            case PRESSURE -> {
+                boolean suction = side == getBlockState().getValue(PumpBlock.FACING).getOpposite();
+                yield idle() ? 0 : com.trtr.process.WaterScale.WEIGHT * Math.max(0, suction ? inlet : inlet + head) / 1000;
+            }
             default -> Double.NaN;
         };
     }

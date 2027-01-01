@@ -44,11 +44,9 @@ public final class EngineGoverning {
         return engine != Engine.ATMOSPHERIC;
     }
 
-    /** 手定汽门的下一档。 */
+    /** 手定汽门的下一档：关小一档，到底了再从全开来。执行机构拨出来的半截开度也从那里往下走。 */
     public static double nextThrottle(double throttle) {
-        for (int i = 0; i < THROTTLES.length; i++) {
-            if (Math.abs(THROTTLES[i] - throttle) < 1e-6) return THROTTLES[(i + 1) % THROTTLES.length];
-        }
+        for (double notch : THROTTLES) if (notch < throttle - 1e-6) return notch;
         return THROTTLES[0];
     }
 

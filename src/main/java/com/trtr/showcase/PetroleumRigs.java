@@ -131,12 +131,12 @@ final class PetroleumRigs {
             rig.use(3, 0, 3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FLINT_AND_STEEL),
                     net.minecraft.core.Direction.UP);
             rig.vessel(3, 1, 3, "evaporating_pan", com.trtr.chem.Solution.water(400));
-            // fuel oil into a boiler
-            rig.water(6, -1, 3);
+            // fuel oil into a boiler, with a spring under it and a pump to feed it: an oil flame does not wait for water
+            rig.spring(6, -1, 3);
             rig.set(6, 0, 3, "steel_boiler");
-            for (int i = 0; i < 2; i++) rig.use(6, 0, 3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET),
+            for (int i = 0; i < 12; i++) rig.use(6, 0, 3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET),
                     net.minecraft.core.Direction.UP);
-            for (String part : new String[] {"safety_valve", "pressure_gauge", "water_gauge"}) {
+            for (String part : new String[] {"safety_valve", "pressure_gauge", "water_gauge", "boiler_feed_pump"}) {
                 rig.use(6, 0, 3, rig.stack(part), net.minecraft.core.Direction.UP);
             }
             for (int i = 0; i < 4; i++) rig.use(6, 0, 3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL),

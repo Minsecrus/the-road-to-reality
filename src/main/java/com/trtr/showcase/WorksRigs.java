@@ -272,12 +272,19 @@ final class WorksRigs {
             run(rig, "gas_pipe", 6, 1, 4, 7, 1, 4);
             run(rig, "gas_pipe", 7, 2, 4, 7, 3, 4);
             rig.set(7, 3, 5, "gas_pipe");
-            // The limestone kiln gives the rest of the carbon dioxide.
-            kiln(rig, 9, 2, 5, rig.stack("limestone", 64), 10, 5, "west");
+            // The limestone kiln gives the rest of the carbon dioxide: a brick shaft burning day and night. (A pottery kiln
+            // takes the better part of an hour to get a full load of stone hot.) The gas is drawn off at the hearth.
+            rig.set(9, 2, 5, "kiln_hearth");
+            rig.ring(9, 2, 5, 3, rig.s("minecraft:bricks"));
+            rig.hopper(10, 2, 5, "west", rig.stack("limestone", 64), new ItemStack(Items.CHARCOAL, 64), new ItemStack(Items.CHARCOAL, 64), new ItemStack(Items.CHARCOAL, 64),
+                    new ItemStack(Items.CHARCOAL, 64));
+            for (int n = 0; n < 4; n++) rig.use(9, 2, 5, new ItemStack(Items.CHARCOAL), UP);
+            rig.use(9, 2, 5, new ItemStack(Items.TORCH), UP);
+            rig.check(rig.<com.trtr.lime.KilnHearthBlockEntity>be(9, 2, 5).isLit(), "the lime kiln did not light");
             rig.set(9, 1, 5, "minecraft:hopper[facing=down]");
             rig.set(9, 0, 5, "minecraft:chest");
             rig.set(8, 2, 5, "gas_pipe");
-            rig.set(8, 3, 5, "gas_pipe");
+            rig.set(8, 2, 4, "gas_pipe");
             // The spent liquor runs into the still, slaked lime sets its ammonia free, and the gas goes back up the absorber.
             rig.set(5, 3, 5, "ceramic_pipe");
             rig.set(5, 2, 5, "ceramic_pipe");
@@ -393,6 +400,7 @@ final class WorksRigs {
             for (int n = 0; n < 16; n++) rig.use(14, 0, 2, rig.stack("coke"), UP);
             rig.use(14, 0, 2, new ItemStack(Items.TORCH), UP);
             rig.check(rig.<com.trtr.lime.KilnHearthBlockEntity>be(14, 0, 2).isLit(), "the shaft kiln did not light");
+            rig.hopper(15, 0, 2, "west", rig.stack("coke", 64), rig.stack("coke", 64), rig.stack("coke", 64), rig.stack("coke", 64), rig.stack("coke", 64));
             // 4. The oxide into a tube furnace over a fire, oxygen from the air liquefier: barium peroxide, taken out by hand.
             rig.hopper(6, 2, 2, "down", rig.solid(LateChemSubstances.BARIUM_OXIDE, 2).copyWithCount(32));
             rig.set(6, 1, 2, "tube_furnace[facing=west]");

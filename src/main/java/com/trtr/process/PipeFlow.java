@@ -16,8 +16,8 @@ public final class PipeFlow {
     private static final double POWER = 1.852;
     /** 直角弯、三通侧流相当于多长的直管，几倍管径。 */
     public static final double BEND_DIAMETERS = 30, TEE_DIAMETERS = 60;
-    /** 全开的闸阀相当于十倍管径长的直管。 */
-    private static final double VALVE_DIAMETERS = 10;
+    /** 全开的截止阀相当于三百四十倍管径长的直管（Crane TP-410）：水在阀里要拐两个弯。调得了流量的是它，闸阀只管开关。 */
+    private static final double VALVE_DIAMETERS = 340;
     /** 虹吸、吸水管里的水被大气压托着，理论上十米出头，漏气和汽化让实际只有七米上下。 */
     public static final double SIPHON = 7;
     /** 一个大气压托得起的水柱，米。 */
@@ -38,9 +38,9 @@ public final class PipeFlow {
         }
     }
 
-    /** 阀开着 opening（0～1）相当于多长的直管，几倍管径。闸阀的实测：开四分之三约四十，一半约一百，四分之一约八百。 */
+    /** 阀开着 opening（0～1）相当于多长的直管，几倍管径。阀芯提起几成，口子就开几成；损失同口子的平方成反比。 */
     public static double valveDiameters(double opening) {
-        return VALVE_DIAMETERS / Math.pow(Math.max(0.01, opening), 3);
+        return VALVE_DIAMETERS / Math.pow(Math.max(0.01, opening), 2);
     }
 
     /** 这么大的阻力、这么高的落差，过多少水，mB/秒。铺管之前就能这样算。 */
