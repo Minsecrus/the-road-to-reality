@@ -87,23 +87,28 @@ protected Map<BlockPos, E> networkLinks();      // 此刻连着哪些位置
 ```
 每个用电器的电流 = √(demandWatts()² + reactiveVars()²) ÷ 线电压，沿电阻最小的路径从最近的发电机（或有电的蓄电池）取电
 线损 = Σ 每段电流² × resistanceOhm()；共用线段上电流相加
-P供 − 线损 ≥ P需：ratio = 1，富余的给蓄电池充电，充电有损失
+P供 − 线损 ≥ P需：ratio = 1，富余的给蓄电池充电，充电有损失，再富余就没有发出来
 否则：全部用电器按同一 ratio 降电流，ratio 解 ratio·P需 + ratio²·线损 = P供
 ```
+
+**电的账两头对得上。** `generationWatts()` 是这一秒给得出多少，不是送了多少。结算把用掉的、线上发热的、存进电池的加起来，按各电源给得出的多少分摊，用 `supplied(W)` 告诉每一台，`Result.generation()` 就是这个和。太阳电池板一类 `unregulated()` 的先用：它没有阀门可关。
+
+**轴、线、铁芯另一侧各按自己的拍子结算，先后差一秒。** 这一秒收下没送完的记在 `Unspent` 里，下一秒先用、少收这么多。真机器里它是转子的动能（机组的惯性常数约二到九秒），所以发电机从轴上取走的功，不是上了线，就是绕组的热，或者还在转子里。从前这一段差额和发电机多要的百分之五直接消失。
 
 电网没有停转一说，只会越来越暗。每个节点是一段导体，自己给出这一段的电阻：`ElectricSettlement.segmentResistance(长度, 材料相对电阻, 截面系数)`，母线乘 `BUSBAR_FACTOR`。结算后 `settled(result, ratio, 流过本段的电流)` 被调用，熔断器、电流表从这里取数。
 
 | 接口 | 用途 |
 |---|---|
 | `LineLink` | 自己有电阻的连接（一档架空线，[041](041-power-lines.md)）：线损和选路都算它，结算后告诉它流过多少电流。别的连接不损耗 |
-| `ElectricNode` | 通用：`supply()` 送的是什么电、`accepts(电)` 用不用得了（默认 110 V 上下两成，直流交流都行）、`reactiveVars()` 无功、`resistanceOhm()`、`generationWatts()`、`demandWatts()`、`battery()`、`settled(...)` |
+| `ElectricNode` | 通用：`supply()` 送的是什么电、`accepts(电)` 用不用得了（默认 110 V 上下两成，直流交流都行）、`reactiveVars()` 无功、`resistanceOhm()`、`generationWatts()` 给得出多少、`supplied(W)` 实际送出多少、`demandWatts()`、`battery()`、`settled(...)` |
+| `ElectricNetwork.GridAware` | 调得动出力的电源：`capacityWatts()` 开口要的话最多拿得出多少，`gridWants(W)` 下一秒该由它送多少。全网要的按各台拿得出多少分，弱的不会先垮，强的补上；变压器把这个数隔着铁芯传过去（`gridSpares`） |
 | `ElectricNode.Generator` | 发电机：`shaftWatts()` 乘机器自己的效率 |
 | `ElectricNode.Motor` | 电动机：`Motor.shaftWatts(电功率)` |
 | `ElectricNode.CellGroup` | 串联电解槽组：需求来自 `SeriesCellGroup` |
 
 `SeriesCellGroup(单槽电压, 槽数, 额定电流)`：`idealCount(单槽电压)` 是正好吃满母线的槽数；槽组电压不超过母线才通电（`runs()`）；通电时从母线取 母线电压 × 额定电流，其中 `usefulFraction()` 用在电解上，其余 `wastedWatts()` 耗在电阻上；电网吃紧时每槽电流 `cellAmperes(ratio)`，产量与它成正比。
 
-发电机同时是机械网络的负载（`PowerNode.demandWatts()`）和电网的 `Generator`：只取电网用得上的轴功率，否则一只水轮会被空转的发电机拖停。
+发电机同时是机械网络的负载（`PowerNode.demandWatts()`）和电网的 `Generator`：只取电网用得上的轴功率，否则一只水轮会被空转的发电机拖停。同一根轴上有几台发电机时，轴上别的负载剩下的由它们分，谁也不把全部余量当成自己的。
 
 `ElectricEndpoint.connects(side)` 说哪一面接线。两台交流发电机进了同一张网，由 `electric.Synchronism` 管同步：节点实现 `Synchronism.Machine`，差着拍子合到一起的被甩出去。变压器线圈把两张网的功率和无功互相转达，晚一秒。
 

@@ -29,7 +29,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** 半导体设备的方块实体基类：接电、升温、放气、伤人的酸雾，都在这里。 */
-public abstract class LabBlockEntity extends SynthesisBlockEntity implements ElectricEndpoint, ItemPort.Device {
+public abstract class LabBlockEntity extends SynthesisBlockEntity implements ElectricEndpoint, ItemPort.Device, com.trtr.measure.Heated {
     private final class Node implements ElectricNode {
         @Override
         public double demandWatts() {
@@ -272,5 +272,16 @@ public abstract class LabBlockEntity extends SynthesisBlockEntity implements Ele
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
+    }
+
+    /** 这些机器出厂带着测温表。 */
+    protected Component furnaceDial() {
+        return com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, temperature, 1500);
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return temperature;
     }
 }

@@ -12,7 +12,7 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.control.ControlBlock;
 import com.trtr.control.ControlModule;
-import com.trtr.control.Measure;
+import com.trtr.measure.Quantity;
 import com.trtr.control.ProcessControllerBlockEntity;
 import com.trtr.control.Program;
 import com.trtr.control.SequencerBlockEntity;
@@ -71,14 +71,14 @@ final class ControlRigs {
             rig.set(5, 3, 4, "minecraft:chest");  // the slime runs in by itself: the loop only has to hold the heat
             FinalRigs.stock(rig, 5, 3, 4, slime(64));
             ProcessControllerBlockEntity controller = rig.be(6, 1, 4);
-            controller.settings(Measure.TEMPERATURE, 1350, 5, 30, 20, false);
+            controller.settings(Quantity.TEMPERATURE, 1350, 5, 30, 20, false);
             rig.supply(new ItemStack(ControlModule.PROCESS_CONTROLLER.get()), new ItemStack(com.trtr.circuit.CircuitModule.RELAY.get(), 4));
         });
         // The same works run by a program card: charge, heat, hold, cool, over again, with nobody at it.
         add(Hall.ELECTRONICS, "unattended_batch", 12, 7, rig -> {
             works(rig, "programmable_controller");
             SequencerBlockEntity sequencer = rig.be(6, 1, 4);
-            sequencer.setMeasure(Measure.TEMPERATURE);
+            sequencer.setQuantity(Quantity.TEMPERATURE);
             // Output 1 (the face it looks at) is the contactor; output 2 (the top) locks the hopper standing on the
             // cabinet, which is the one that feeds the chute over the furnace, so charging is the step that lets go of it.
             sequencer.load(new Program(List.of(

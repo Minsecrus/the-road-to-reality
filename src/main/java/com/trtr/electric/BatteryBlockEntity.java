@@ -8,12 +8,14 @@ import com.trtr.chem.Solution;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.FluidContent;
 import com.trtr.fluid.FluidItems;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.EnergyBuffer;
 import com.trtr.process.ElectricSources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -21,6 +23,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -31,9 +34,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * 丹尼尔电池  1.1 V，30 W，稳定；消耗锌和硫酸铜溶液，铜沉在铜极上
  * 铅酸蓄电池  2.05 V，每格 200 kJ；灌了硫酸才能用；充放效率 75%（在结算里）
  * </pre>
+ *
+ * 拆下来，存着的电、灌过的酸和隔筒里的溶液都跟着物品走（{@link CellContents}）。
  */
 public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuffer, com.trtr.fluid.ItemPort.Device,
-        com.trtr.fluid.LiquidPort {
+        com.trtr.fluid.LiquidPort, com.trtr.measure.Measured {
     public enum Kind { PILE, DANIELL, LEAD_ACID }
 
     private double zinc;
@@ -42,7 +47,10 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
     private double copper;
     private double stored;
     private boolean filled;
-    private double offered;
+    /** 这一秒从它这里送出去的电，J。 */
+    private double sent;
+    /** 正在充、正在放，W：充为正。 */
+    private double flow;
 
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
         super(ElectricModule.BATTERY_ENTITY.get(), pos, state);
@@ -79,13 +87,17 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
 
     @Override
     public double generationWatts() {
-        offered = switch (kind()) {
+        return switch (kind()) {
             case PILE -> zinc > 0 ? ElectricSources.PILE_WATTS * factor : 0;
             case DANIELL -> zinc > 1e-6 && solution.solutes().amountOf(FluidSubstances.COPPER_SULFATE) > 1e-6
                     ? ElectricSources.DANIELL_WATTS : 0;
             case LEAD_ACID -> 0;
         };
-        return offered;
+    }
+
+    @Override
+    public void supplied(double watts) {
+        sent = watts;
     }
 
     @Override
@@ -95,8 +107,9 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
 
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
-        double joules = delivered(result, offered);
-        // 铅酸电池不是发电机（offered 恒为 0）：它"可逆"的证据是结算真的从储存里放了电。
+        double joules = sent;
+        sent = 0;
+        // 铅酸电池不是发电机，不报出力：它"可逆"的证据是结算真的从储存里放了电。
         boolean proves = kind() == Kind.LEAD_ACID ? filled && stored > 0 && result.battery() > 0.01 : joules > 0.01;
         if (proves) {
             com.trtr.integration.ProgressLinks.near(level, worldPosition, switch (kind()) {
@@ -121,9 +134,35 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
                             .plus(FluidSubstances.COPPER_SULFATE, -used).plus(ElectricSubstances.ZINC_SULFATE, used));
                 }
             }
-            default -> { }
+            case LEAD_ACID -> {
+                flow = stored - before;
+                before = stored;
+                if (gassing()) bubble();
+            }
         }
         setChanged();
+    }
+
+    /** 上一次结算后存着的，用来看是在充还是在放。 */
+    private double before;
+
+    /** 快充满了：电池收不下的那一截拿去分解水，液面翻泡。老电工就是看它停的充电机。 */
+    private boolean gassing() {
+        return flow > 0 && stored > ElectricSources.LEAD_ACID_GASSING * capacityJoules();
+    }
+
+    private void bubble() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+        server.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP, worldPosition.getX() + 0.5, worldPosition.getY() + 1.02,
+                worldPosition.getZ() + 0.5, 6, 0.3, 0.02, 0.3, 0.01);
+        if (server.getRandom().nextInt(4) == 0) {
+            server.playSound(null, worldPosition, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.25F, 1.6F);
+        }
+    }
+
+    /** 酸的比重：放电时硫酸进了极板，酸越来越稀。充满约 1.28，放空约 1.10（蓄电池维护用的就是这两个数）。没灌酸是 NaN。 */
+    public double acidDensity() {
+        return kind() == Kind.LEAD_ACID && filled ? ElectricSources.leadAcidDensity(stored / capacityJoules()) : Double.NaN;
     }
 
     // ---- EnergyBuffer (lead-acid)
@@ -136,6 +175,11 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
     @Override
     public double capacityJoules() {
         return ElectricSources.LEAD_ACID_JOULES;
+    }
+
+    @Override
+    public double chargeWatts() {
+        return ElectricSources.LEAD_ACID_CHARGE_WATTS;
     }
 
     @Override
@@ -291,11 +335,14 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
     @Override
     public Component status() {
         return switch (kind()) {
-            case PILE -> Component.translatable("message.trtr.pile", number(zinc), number(factor * 100));
+            case PILE -> Component.translatable("message.trtr.pile", number(zinc),
+                    Component.translatable("sense.trtr.pile." + (factor > 0.8 ? "fresh" : factor > 0.3 ? "filmed" : "smothered")));
             case DANIELL -> Component.translatable("message.trtr.daniell", number(zinc),
                     number(solution.solutes().amountOf(FluidSubstances.COPPER_SULFATE)), number(copper));
-            case LEAD_ACID -> filled ? Component.translatable("message.trtr.battery", number(stored / 1000),
-                    number(capacityJoules() / 1000)) : Component.translatable("message.trtr.battery_needs_acid");
+            case LEAD_ACID -> !filled ? Component.translatable("message.trtr.battery_needs_acid")
+                    : Component.translatable("sense.trtr.battery." + (gassing() ? "gassing" : flow > 0.5 ? "charging" : flow < -0.5 ? "giving"
+                            : stored < 0.02 * capacityJoules() ? "flat" : "resting")).append(com.trtr.knowledge.Senses.density(this, acidDensity()))
+                            .append(" · ").append(super.status());
         };
     }
 
@@ -333,5 +380,46 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
         stored = tag.getDouble("stored");
         filled = tag.getBoolean("filled");
         solution = Solution.of(tag.getDouble("water"), MixtureNbt.read(tag.getCompound("solutes")), Heat.AMBIENT_K);
+        before = stored;
+    }
+
+    // ---- 拆下来带走
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        CellContents contents = input.get(ElectricModule.CELL_CONTENTS.get());
+        if (contents == null) return;
+        filled = contents.filled();
+        before = stored = Math.min(capacityJoules(), contents.joules());
+        solution = contents.liquid().toSolution();
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        if (filled || !solution.isEmpty()) {
+            builder.set(ElectricModule.CELL_CONTENTS.get(), new CellContents(stored, filled, FluidContent.of(solution)));
+        }
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        for (String key : new String[] {"stored", "filled", "water", "solutes"}) tag.remove(key);
+    }
+
+    // ---- 测点
+
+    @Override
+    public java.util.Set<com.trtr.measure.Quantity> quantities(net.minecraft.core.Direction side) {
+        return java.util.Set.of(com.trtr.measure.Quantity.DENSITY);
+    }
+
+    @Override
+    public double measure(com.trtr.measure.Quantity quantity, net.minecraft.core.Direction side) {
+        return switch (quantity) {
+            case DENSITY -> acidDensity();
+            default -> Double.NaN;
+        };
     }
 }

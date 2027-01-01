@@ -239,7 +239,7 @@ lang({
     'block.trtr.moulding_press': ('热压模', 'Moulding Press'),
     'tooltip.trtr.moulding_press': ('装酚醛树脂，下面生火；蒸汽夹层把平台压在 460 K。到 410 K 树脂固化成电木板，从此不熔',
                                     'Charge it with resin and fire it from below; the steam jacket holds the platen at 460 K. From 410 K the resin cures to bakelite, and bakelite does not melt'),
-    'message.trtr.moulding_press.status': ('%s K · 树脂 %s · 电木板 %s · %s', '%s K · resin %s · sheets %s · %s'),
+    'message.trtr.moulding_press.status': ('压板%s · 树脂 %s · 电木板 %s · %s', 'Platens: %s · resin %s · sheets %s · %s'),
     'message.trtr.moulding_press.empty': ('料不够', 'short of resin'),
     'message.trtr.moulding_press.cold': ('平台还不热', 'the platen is cold'),
     'message.trtr.moulding_press.pressing': ('在压', 'pressing'),

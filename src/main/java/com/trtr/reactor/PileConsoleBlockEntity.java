@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 控制台：认出旁边那座堆，每秒替它算一步（规则在 {@link PileRules}），按定好的功率提放控制棒。
  * 倍增太快、燃料太热、功率冲过头就自动停堆；它自己断了电，控制棒没人管，也会落下去。
  */
-public class PileConsoleBlockEntity extends ElectricBlockEntity {
+public class PileConsoleBlockEntity extends ElectricBlockEntity implements com.trtr.measure.Heated {
     public enum Kind { CONSOLE }
 
     public static final double WATTS = 200;
@@ -347,7 +347,7 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity {
         double period = core.period();
         MutableComponent text = Component.translatable("message.trtr.pile." + (tripped ? "tripped" : "running"), target() <= 0 ? "0" : power(target()),
                 core.watts < PileRules.VISIBLE_WATTS ? Component.translatable("message.trtr.pile.blind") : Component.literal(power(core.watts)),
-                Math.round(core.fuelK), Math.round(100 * (1 - (inserted / Math.max(1, rodBlocks)))));
+                com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, core.fuelK, 1500), Math.round(100 * (1 - (inserted / Math.max(1, rodBlocks)))));
         if (tripped) text.append(Component.translatable("message.trtr.pile.trip." + tripReason));
         else if (period < 500) text.append(Component.translatable("message.trtr.pile.period", Math.round(period)));
         return text;
@@ -451,5 +451,11 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity {
         nuclear = tag.getBoolean("nuclear");
         sample = ItemStack.parseOptional(registries, tag.getCompound("sample"));
         irradiated = tag.getDouble("irradiated");
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return core.fuelK;
     }
 }

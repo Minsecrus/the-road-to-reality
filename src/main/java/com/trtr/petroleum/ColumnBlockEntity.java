@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 塔一次把进料切成几段，各从自己那节的侧口下来，塔顶走气，釜底剩渣。规则在 {@link FractionatingTower}，
  * 按沸点对任何混合物成立——煤焦油、石油都走这一座。再沸器和塔板共用这个方块实体，相由方块区分。
  */
-public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, PetroleumBlocks.Device {
+public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, PetroleumBlocks.Device, com.trtr.measure.Heated {
     public static final double REBOILER_CAPACITY_MB = 2000;
     public static final double TRAY_CAPACITY_MB = 1000;
 
@@ -221,7 +221,7 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
         if (isReboiler()) {
             player.displayClientMessage(Component.translatable("message.trtr.column_reboiler",
                     String.format(Locale.ROOT, "%.0f", pot.volumeMb()),
-                    String.format(Locale.ROOT, "%.0f", pot.temperatureK()), trays()), true);
+                    com.trtr.knowledge.Senses.heat(this, pot.temperatureK()), trays()), true);
         } else {
             player.displayClientMessage(Component.translatable("message.trtr.column_tray",
                     String.format(Locale.ROOT, "%.0f", holdupMb()), describeCut()), true);
@@ -251,5 +251,11 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
                 MixtureNbt.read(tag.getCompound("suspended")),
                 tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K);
         holdup = MixtureNbt.read(tag.getCompound("holdup"));
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return pot.isEmpty() ? Double.NaN : pot.temperatureK();
     }
 }

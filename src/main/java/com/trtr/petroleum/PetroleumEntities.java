@@ -185,7 +185,7 @@ public final class PetroleumEntities {
      * 就是催化裂化，570 K 就走，汽油多、还出丁二烯和氢，焦炭糊在黏土上，糊满了要蹲下空手掏出来。
      * 气体从顶上放出，接气管进储气柜；火撤了、凉下来，釜里的汽油才放进管道。
      */
-    public static final class CrackingStillBlockEntity extends BlockEntity implements LiquidPort, PetroleumBlocks.Device {
+    public static final class CrackingStillBlockEntity extends BlockEntity implements LiquidPort, PetroleumBlocks.Device, com.trtr.measure.Heated {
         public static final double CAPACITY_MB = 1000;
         /** 焦炭糊到催化剂的这个倍数（mol C / mol 偏高岭土）就不催了。 */
         public static final double COKE_LIMIT = 2.0;
@@ -331,7 +331,7 @@ public final class PetroleumEntities {
         private Component status() {
             boolean fouled = catalystMol > 0 && cokeMol >= catalystMol * COKE_LIMIT;
             return Component.translatable(fouled ? "message.trtr.cracking_fouled" : "message.trtr.cracking_still",
-                    number(Oils.volumeMb(charge)), number(charge.temperatureK()), number(catalystMol), number(cokeMol));
+                    number(Oils.volumeMb(charge)), com.trtr.knowledge.Senses.heat(this, charge.temperatureK()), number(catalystMol), number(cokeMol));
         }
 
         @Override
@@ -359,6 +359,12 @@ public final class PetroleumEntities {
             catalystMol = tag.getDouble("catalyst");
             cokeMol = tag.getDouble("coke");
         }
+
+        /** 测点：温度。 */
+        @Override
+        public double measuredK() {
+            return charge.isEmpty() ? Double.NaN : charge.temperatureK();
+        }
     }
 
     // ---------------------------------------------------------------- 加氢精制
@@ -367,7 +373,7 @@ public final class PetroleumEntities {
      * 加氢精制器：含硫的油和氢气一起加热到 600 K，苯并噻吩加氢成乙苯，硫成硫化氢从顶上出去——
      * 接气管送吸收塔或储气柜，那是酸厂的硫。氢从侧面的气管来（电解或水煤气变换）。
      */
-    public static final class HydrotreaterBlockEntity extends BlockEntity implements LiquidPort, GasReceiver, PetroleumBlocks.Device {
+    public static final class HydrotreaterBlockEntity extends BlockEntity implements LiquidPort, GasReceiver, PetroleumBlocks.Device, com.trtr.measure.Heated {
         public static final double CAPACITY_MB = 1000;
         public static final double HYDROGEN_CAP_MOL = 100;
 
@@ -470,7 +476,7 @@ public final class PetroleumEntities {
         public void useEmpty(Player player) {
             player.displayClientMessage(Component.translatable(sweet() ? "message.trtr.hydrotreater_sweet"
                             : "message.trtr.hydrotreater", number(Oils.volumeMb(charge)), number(hydrogenMol),
-                    number(charge.temperatureK())), true);
+                    com.trtr.knowledge.Senses.heat(this, charge.temperatureK())), true);
         }
 
         @Override
@@ -487,6 +493,12 @@ public final class PetroleumEntities {
             charge = MixtureNbt.read(tag.getCompound("charge"))
                     .atTemperature(tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K);
             hydrogenMol = tag.getDouble("hydrogen");
+        }
+
+        /** 测点：温度。 */
+        @Override
+        public double measuredK() {
+            return charge.isEmpty() ? Double.NaN : charge.temperatureK();
         }
     }
 

@@ -59,10 +59,14 @@ public class AssayBenchBlock extends FacingBlock {
         }
         sample.set(KnowledgeModule.ASSAY.get(), true);
         Composition composition = Composition.of(mixture);
-        KnappingMenu.give(player, AssaySlipItem.of(new AssayReport(sample.getDescriptionId(), composition)));
+        KnappingMenu.give(player, AssaySlipItem.of(AssayReport.of(sample, composition, player.level(), player.blockPosition())));
         composition.amounts().keySet().forEach(id -> Notebook.learnFormula(player, id));
-        Notebook.reading(player, "assay_bench", "message.trtr.knowledge.assayed", "#" + sample.getDescriptionId());
+        Notebook.reading(player, stamp(player, sample), "assay_bench", "message.trtr.knowledge.assayed", "#" + sample.getDescriptionId());
         return Result.ASSAYED;
+    }
+
+    private static com.trtr.process.NotebookData.Stamp stamp(ServerPlayer player, ItemStack sample) {
+        return AssayReport.stamp(sample, player.level(), player.blockPosition());
     }
 
     /** 分项化验：另一只手拿着那一项的试剂，用掉一份，只报那一种元素。不标记样品，也不出化验单。 */
@@ -72,7 +76,7 @@ public class AssayBenchBlock extends FacingBlock {
         InstrumentItem.Reading reading = LabReadings.itemised(test, sample);
         reagent.consume(1, player);
         player.displayClientMessage(reading.text(), true);
-        Notebook.reading(player, "assay_bench", reading.key(), reading.args().toArray(String[]::new));
+        Notebook.reading(player, stamp(player, sample), "assay_bench", reading.key(), reading.args().toArray(String[]::new));
         return true;
     }
 

@@ -65,7 +65,7 @@ public final class PolymerEntities {
      * 三种胶（天然、丁钠、丁苯）一口锅，配比按质量对账；熟出来的件记着自己是哪种胶（成分组件），
      * 天然胶照旧不带组件（缺省成分就是它），旧存档里的件一件不变。
      */
-    public static final class VulcanisingPanBlockEntity extends BlockEntity implements PetroleumBlocks.Device, ItemPort.Device {
+    public static final class VulcanisingPanBlockEntity extends BlockEntity implements PetroleumBlocks.Device, ItemPort.Device, com.trtr.measure.Heated {
         /** 一锅至多装的橡胶，g（约六张天然胶片，12 mol 链节 × 68.1）。 */
         public static final double RUBBER_CAP_GRAMS = 820;
 
@@ -212,7 +212,7 @@ public final class PolymerEntities {
         private Component status() {
             double fraction = PolymerRules.sulfurFractionOf(PolymerRules.rubberGrams(rubbers), sulfurMol);
             return Component.translatable("message.trtr.vulcanising_pan", number(rubbers.totalMoles()), number(100 * fraction),
-                    number(blackMol), number(temperature), number(cureSeconds));
+                    number(blackMol), com.trtr.knowledge.Senses.heat(this, temperature), number(cureSeconds));
         }
 
         @Override
@@ -253,6 +253,12 @@ public final class PolymerEntities {
                 ItemStack.parse(registries, (CompoundTag) entry).ifPresent(output::add);
             }
         }
+
+        /** 测点：温度。 */
+        @Override
+        public double measuredK() {
+            return temperature;
+        }
     }
 
     // ---------------------------------------------------------------- 聚合釜
@@ -264,7 +270,7 @@ public final class PolymerEntities {
      * 聚合物沉成粉，从侧口掏出来（漏斗也行）。
      */
     public static final class AutoclaveBlockEntity extends BlockEntity
-            implements PetroleumBlocks.Device, GasReceiver, CompressorBlockEntity.Target, ItemPort.Device {
+            implements PetroleumBlocks.Device, GasReceiver, CompressorBlockEntity.Target, ItemPort.Device, com.trtr.measure.Measured {
         /** 气路常压侧最多顶到的压力：再高要压缩机。 */
         public static final double MAINS_ATM = 5;
 
@@ -484,8 +490,8 @@ public final class PolymerEntities {
         }
 
         private Component status() {
-            return Component.translatable("message.trtr.autoclave", number(charge.totalMoles()), number(pressureAtm()),
-                    number(temperature), number(waterMb), number(polymer.totalMoles()));
+            return Component.translatable("message.trtr.autoclave", number(charge.totalMoles()), com.trtr.knowledge.Senses.atmDial(this, pressureAtm(), 2000),
+                    com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, temperature, 600), number(waterMb), number(polymer.totalMoles()));
         }
 
         @Override
@@ -514,6 +520,22 @@ public final class PolymerEntities {
             charge = MixtureNbt.read(tag.getCompound("charge")).atTemperature(temperature);
             polymer = MixtureNbt.read(tag.getCompound("polymer"));
             waterMb = tag.getDouble("water");
+        }
+
+        // ---- 测点
+
+        @Override
+        public java.util.Set<com.trtr.measure.Quantity> quantities(net.minecraft.core.Direction side) {
+            return java.util.Set.of(com.trtr.measure.Quantity.TEMPERATURE, com.trtr.measure.Quantity.PRESSURE);
+        }
+
+        @Override
+        public double measure(com.trtr.measure.Quantity quantity, net.minecraft.core.Direction side) {
+            return switch (quantity) {
+                case TEMPERATURE -> temperature;
+                case PRESSURE -> com.trtr.measure.Quantity.ATM_KPA * Math.max(0, pressureAtm() - 1);
+                default -> Double.NaN;
+            };
         }
     }
 
