@@ -334,7 +334,7 @@ public class SettlerWalkGameTests {
         cell.pour(Solution.of(1000, ElectricSubstances.ZINC_SULFATE, 1.2));
         BatteryBlockEntity battery = helper.getBlockEntity(leadAcid);
         ConductorBlockEntity fuse = helper.getBlockEntity(fuseBox);
-        fuse.trip();
+        fuse.trip(com.trtr.electric.Faults.Cause.OVERLOAD);
 
         SettlerEntity miner = hire(helper, owner, settlement, Professions.MINER, mine);
         SettlerEntity stoker = hire(helper, owner, settlement, Professions.STOKER, pot);

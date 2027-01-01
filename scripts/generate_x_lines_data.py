@@ -270,8 +270,9 @@ lang({
     'tooltip.trtr.lattice_mast': ('一节一节往上接，从里面爬得上去', 'Stack it; you can climb up inside'),
     'tooltip.trtr.tower_crossarm': ('装在铁塔顶上：三根线，最多八层瓷瓶，一档最长 160 米', 'Goes on top of a lattice mast: three wires, up to eight layers of insulators, spans of 160 m'),
     'tooltip.trtr.line_bushing': ('装在墙上、屋顶或机器上，线从这里进房子；紧挨着接导线或变压器', 'On a wall, a roof or a machine: the line comes in here. Wires and transformers connect right beside it'),
-    'tooltip.trtr.oil_circuit_breaker': ('过载、短路自己跳开，手一扳又合上。先灌四份油；红石信号让它跳开，电磁开关把它合上',
-                                         'Opens by itself on overload or a fault and is closed again by hand. Fill it with four measures of oil first; redstone trips it, a solenoid closes it'),
+    'tooltip.trtr.oil_circuit_breaker': ('过载、短路自己跳开，手一扳又合上。先灌四份油；红石信号，或者旁边仪表线上的按钮让它跳开，电磁开关把它合上。蹲下空手换整定，装在总路上的要比支路大一档。顶上的触点断开了就合上',
+                                         'Opens by itself on overload or a fault and is closed again by hand. Fill it with four measures of oil first; redstone or a button on an instrument wire beside it '
+                                         'trips it, a solenoid closes it. Sneak-use with an empty hand sets it: the one on the main must be a step above those on the branches. The contact on top closes when it is open'),
     'tooltip.trtr.conductor_coil': ('先后右键两座支架，架一档线；一卷 %s 米', 'Use on one support, then on the next, to string a span; %s m a coil'),
     'tooltip.trtr.conductor_line': ('%s · 每百米 %s Ω · 冰结满时最长 %s 米一档', '%s · %s ohm per 100 m · longest span under full ice %s m'),
     'conductor.trtr.copper': ('铜线', 'copper'), 'conductor.trtr.aluminium': ('铝线', 'aluminium'),
@@ -336,7 +337,7 @@ lang({
     'message.trtr.breaker.needs_oil': ('油 %s / %s 份，灌满才能合闸', 'oil %s of %s; it cannot be closed until full'),
     'message.trtr.breaker.oil_left': ('油还能断 %s 次弧', 'oil good for %s more breaks'),
     'message.trtr.breaker.charred': ('油里全是炭，断不了弧了，换油', 'The oil is full of carbon and will not quench an arc: change it'),
-    'message.trtr.breaker.held_open': ('红石信号按着跳闸，合不上', 'A redstone signal holds the trip; it cannot close'),
+    'message.trtr.breaker.held_open': ('有红石或者线那头的触点按着跳闸，合不上', 'Redstone or a contact down the wire holds the trip; it cannot close'),
     'message.trtr.breaker.open_first': ('先断开再加油', 'Open it before touching the oil'),
 })
 print('Power line data generated.')

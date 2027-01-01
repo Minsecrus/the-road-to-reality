@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IAI",
+    "IBI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "A": {
+      "item": "minecraft:glass_pane"
+    },
+    "B": {
+      "item": "trtr:incandescent_lamp"
+    }
+  },
+  "result": {
+    "id": "trtr:signal_lamp",
+    "count": 1
+  }
+}

@@ -5,9 +5,12 @@ import java.util.function.Supplier;
 import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
+import com.trtr.TRTRMenus;
 import com.trtr.TRTRRecipes;
 import com.trtr.module.Module;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.block.Block;
@@ -17,7 +20,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -42,6 +44,14 @@ public final class ControlModule {
             () -> new ControlBlock(metal(), ControlBlock.Kind.POSITIONER, Block.box(2, 0, 2, 14, 14, 14), PositionerBlockEntity::new));
     public static final DeferredBlock<MountedBlock> TRANSMITTER = block("transmitter", () -> new MountedBlock(metal(), false, SenderBlockEntity::new));
     public static final DeferredBlock<MountedBlock> IMPULSE_SENDER = block("impulse_sender", () -> new MountedBlock(metal(), true, ImpulseBlockEntity::new));
+    // —— 控制屏 ——
+    public static final DeferredBlock<WallBlock> WALL_METER = block("wall_meter", () -> new WallBlock.Meter(metal()));
+    public static final DeferredBlock<WallBlock> WALL_LAMP = block("signal_lamp", () -> new WallBlock.Lamp(metal()));
+    public static final DeferredBlock<WallBlock> WALL_BUTTON = block("wall_button", () -> new WallBlock.Button(metal()));
+    public static final DeferredBlock<WallBlock> WALL_SETTER = block("hand_station", () -> new WallBlock(metal(), WallBlock.Kind.SETTER, WallSetterBlockEntity::new));
+    public static final DeferredBlock<WallBlock> EVENT_RECORDER = block("event_recorder", () -> new WallBlock(metal(), WallBlock.Kind.EVENTS, EventRecorderBlockEntity::new));
+    public static final DeferredBlock<WallBlock> WALL_MIMIC = block("mimic_panel", () -> new WallBlock.Mimic(metal()));
+    public static final DeferredBlock<AuxiliaryRelayBlock> AUXILIARY_RELAY = block("auxiliary_relay", () -> new AuxiliaryRelayBlock(metal()));
     public static final DeferredItem<ChartStripItem> CHART_STRIP = TRTRItems.ITEMS.registerItem("chart_strip", ChartStripItem::new);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RecorderBlockEntity>> RECORDER_ENTITY =
@@ -57,13 +67,28 @@ public final class ControlModule {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SequencerBlockEntity>> SEQUENCER_ENTITY =
             entity("programmable_controller", SequencerBlockEntity::new, PROGRAMMABLE_CONTROLLER);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallMeterBlockEntity>> WALL_METER_ENTITY = entity("wall_meter", WallMeterBlockEntity::new, WALL_METER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallLampBlockEntity>> WALL_LAMP_ENTITY = entity("signal_lamp", WallLampBlockEntity::new, WALL_LAMP);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallButtonBlockEntity>> WALL_BUTTON_ENTITY = entity("wall_button", WallButtonBlockEntity::new, WALL_BUTTON);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallSetterBlockEntity>> WALL_SETTER_ENTITY = entity("hand_station", WallSetterBlockEntity::new, WALL_SETTER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EventRecorderBlockEntity>> EVENT_RECORDER_ENTITY = entity("event_recorder", EventRecorderBlockEntity::new, EVENT_RECORDER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallMimicBlockEntity>> WALL_MIMIC_ENTITY = entity("mimic_panel", WallMimicBlockEntity::new, WALL_MIMIC);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AuxiliaryRelayBlockEntity>> AUXILIARY_RELAY_ENTITY = entity("auxiliary_relay", AuxiliaryRelayBlockEntity::new, AUXILIARY_RELAY);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> CONTROLLER_MENU = menu("process_controller", () -> ControlModule.CONTROLLER_MENU.get());
+    public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> SEQUENCER_MENU = menu("programmable_controller", () -> ControlModule.SEQUENCER_MENU.get());
+    public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> RECORDER_MENU = menu("chart_recorder", () -> ControlModule.RECORDER_MENU.get());
+    /** 变送器、发讯器、执行机构的铭牌。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> HEAD_MENU = menu("signal_head", () -> ControlModule.HEAD_MENU.get());
+    public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> WALL_METER_MENU = menu("wall_meter", () -> ControlModule.WALL_METER_MENU.get());
+    public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> EVENTS_MENU = menu("event_recorder", () -> ControlModule.EVENTS_MENU.get());
+
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CardCopyRecipe>> CARD_COPY =
             TRTRRecipes.SERIALIZERS.register("program_card_copy", () -> new SimpleCraftingRecipeSerializer<>(CardCopyRecipe::new));
 
     public static void init(IEventBus modBus) {
         Program.PROGRAM.getId(); // registers the component
         Chart.CHART.getId();
-        modBus.addListener(RegisterPayloadHandlersEvent.class, ControlPayloads::register);
     }
 
     /** 一步写成一句话：按住的输出、走完的条件。channel 为 null 时读数不带单位（卡上的提示框）。 */
@@ -106,6 +131,10 @@ public final class ControlModule {
 
     private static BlockBehaviour.Properties metal() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion();
+    }
+
+    private static DeferredHolder<MenuType<?>, MenuType<ControlMenu>> menu(String name, Supplier<MenuType<ControlMenu>> self) {
+        return TRTRMenus.MENUS.register(name, () -> new MenuType<>((id, inventory) -> new ControlMenu(self.get(), id, inventory, null), FeatureFlags.DEFAULT_FLAGS));
     }
 
     @SafeVarargs

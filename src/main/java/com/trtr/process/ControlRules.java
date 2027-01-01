@@ -58,6 +58,34 @@ public final class ControlRules {
         return seconds > 0 && Math.floorMod(position, Math.max(1, cycle)) < seconds;
     }
 
+    // ---- 旋钮转到几成是多少。比例带按倍数刻，积分时间开头刻得密：要紧的都在小的那一头。
+
+    public static double band(double turn) {
+        return Math.clamp(Math.rint(MIN_BAND * Math.pow(MAX_BAND / MIN_BAND, turn)), MIN_BAND, MAX_BAND);
+    }
+
+    public static double bandTurn(double band) {
+        return Math.log(band / MIN_BAND) / Math.log(MAX_BAND / MIN_BAND);
+    }
+
+    /** 最左头是关掉积分。 */
+    public static double reset(double turn) {
+        double seconds = MAX_RESET * turn * turn;
+        return seconds < 1 ? 0 : Math.rint(seconds / (seconds < 20 ? 1 : 5)) * (seconds < 20 ? 1 : 5);
+    }
+
+    public static double resetTurn(double reset) {
+        return Math.sqrt(reset / MAX_RESET);
+    }
+
+    public static int cycle(double turn) {
+        return (int) Math.rint(MIN_CYCLE + (MAX_CYCLE - MIN_CYCLE) * turn);
+    }
+
+    public static double cycleTurn(int cycle) {
+        return (double) (cycle - MIN_CYCLE) / (MAX_CYCLE - MIN_CYCLE);
+    }
+
     // ---- 顺序控制器（程序控制器）的条件
 
     /** 一步走完的条件。 */

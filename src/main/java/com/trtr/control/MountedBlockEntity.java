@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 旋在设备身上的测头：一头伸进设备里量一个数，另一头把它送出去。自己不从电网上取电。 */
-public abstract class MountedBlockEntity extends BlockEntity implements ControlPayloads.Panelled, ControllerBlockEntity.Scaled {
+public abstract class MountedBlockEntity extends BlockEntity implements Panel, ControllerBlockEntity.Scaled {
     protected final Channel channel = new Channel();
 
     protected MountedBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -80,7 +80,8 @@ public abstract class MountedBlockEntity extends BlockEntity implements ControlP
         return level instanceof ServerLevel server ? SignalLines.get(server).probe(worldPosition, outlet()) : new SignalLines.Probe(0, 0);
     }
 
-    protected abstract List<ControlPayloads.Knob> knobs();
+    /** 柜面上自己那几样：指针、横杆、触点。 */
+    protected abstract void face(CompoundTag tag);
 
     protected abstract void lines(List<Component> lines);
 
@@ -94,25 +95,33 @@ public abstract class MountedBlockEntity extends BlockEntity implements ControlP
     @Override
     public CompoundTag panel(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        tag.putString("screen", "plain");
-        tag.putString("title", getBlockState().getBlock().getDescriptionId());
-        tag.put("knobs", ControlPayloads.Knob.list(registries, knobs()));
+        channel.panel(tag);
+        face(tag);
         List<Component> lines = new java.util.ArrayList<>();
         lines(lines);
-        tag.put("lines", ControlPayloads.texts(lines, registries));
+        tag.put("lines", Panel.texts(lines, registries));
         return tag;
     }
 
-    protected final List<ControlPayloads.Knob> scaleKnobs() {
-        return List.of(new ControlPayloads.Knob(ControlPayloads.MEASURE, "measure", channel.label()),
-                new ControlPayloads.Knob(ControlPayloads.RANGE, "range", channel.span()));
+    @Override
+    public net.minecraft.world.inventory.MenuType<ControlMenu> menu() {
+        return ControlModule.HEAD_MENU.get();
     }
 
     @Override
-    public void act(ServerPlayer player, ControlPayloads.Action action) {
+    public boolean takes(ItemStack stack) {
+        return wants(stack);
+    }
+
+    protected final double fraction(double reading) {
+        return (reading - channel.dial().low()) / channel.dial().span();
+    }
+
+    @Override
+    public void act(ServerPlayer player, Panel.Action action) {
         switch (action.what()) {
-            case ControlPayloads.MEASURE -> channel.next(level, measuredPos(), measuredSide());
-            case ControlPayloads.RANGE -> channel.nextRange();
+            case Panel.MEASURE -> channel.next(level, measuredPos(), measuredSide());
+            case Panel.RANGE -> channel.nextRange();
             default -> {
                 return;
             }

@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 仪表线上没有电流却是线断了。断了线停在哪里，由面板上那只旋钮定：放水的阀该开着，进汽的门该关上，
  * 选错了比不选更糟。停电时丝杠自锁，停在原处。
  */
-public class PositionerBlockEntity extends ElectricBlockEntity implements ControlPayloads.Panelled {
+public class PositionerBlockEntity extends ElectricBlockEntity implements Panel {
     /** 从关死走到全开要多少秒。电动阀门的执行机构多在十几秒到一分钟。 */
     private static final double STROKE_SECONDS = 20;
     /** 差这么一点不动：丝杠来回抖只是白磨。 */
@@ -137,7 +137,7 @@ public class PositionerBlockEntity extends ElectricBlockEntity implements Contro
 
     @Override
     public void useEmpty(Player player) {
-        if (player instanceof ServerPlayer server) ControlPayloads.open(server, this);
+        if (player instanceof ServerPlayer server) ControlMenu.open(server, this);
     }
 
     private static String percent(double opening) {
@@ -147,12 +147,15 @@ public class PositionerBlockEntity extends ElectricBlockEntity implements Contro
     @Override
     public CompoundTag panel(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        tag.putString("screen", "plain");
-        tag.putString("title", getBlockState().getBlock().getDescriptionId());
-        tag.put("knobs", ControlPayloads.Knob.list(registries, List.of(new ControlPayloads.Knob(ControlPayloads.ACTION, "failing",
-                Component.translatable("menu.trtr.control.failing." + failing.name().toLowerCase(Locale.ROOT))))));
         List<Component> lines = new java.util.ArrayList<>();
         Throttled target = target();
+        tag.putString("kind", "actuator");
+        tag.putDouble("low", 0);
+        tag.putDouble("high", 100);
+        Panel.put(tag, "needle", target == null ? Double.NaN : target.opening());
+        Panel.put(tag, "red", wanted);
+        tag.putInt("lever", failing.ordinal());
+        tag.putBoolean("closed", moving);
         lines.add(target == null ? Component.translatable("message.trtr.positioner.nothing")
                 : !target.free() ? Component.translatable("message.trtr.positioner.governed")
                 : Component.translatable("message.trtr.positioner.at", percent(target.opening())));
@@ -166,13 +169,23 @@ public class PositionerBlockEntity extends ElectricBlockEntity implements Contro
                     : Component.translatable("message.trtr.positioner.lost", String.format(Locale.ROOT, "%.1f", now)));
         }
         if (!energised()) lines.add(Component.translatable("message.trtr.positioner.no_power"));
-        tag.put("lines", ControlPayloads.texts(lines, registries));
+        tag.put("lines", Panel.texts(lines, registries));
         return tag;
     }
 
     @Override
-    public void act(ServerPlayer player, ControlPayloads.Action action) {
-        if (action.what() == ControlPayloads.ACTION) setFailing(Failing.values()[(failing.ordinal() + 1) % Failing.values().length]);
+    public void act(ServerPlayer player, Panel.Action action) {
+        if (action.what() == Panel.ACTION) setFailing(Failing.values()[action.stop(failing.ordinal(), Failing.values().length)]);
+    }
+
+    @Override
+    public net.minecraft.world.inventory.MenuType<ControlMenu> menu() {
+        return ControlModule.HEAD_MENU.get();
+    }
+
+    @Override
+    public boolean takes(net.minecraft.world.item.ItemStack stack) {
+        return false;
     }
 
     @Override
