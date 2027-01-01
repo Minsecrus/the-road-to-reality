@@ -183,6 +183,11 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
     }
 
     @Override
+    public double dischargeWatts() {
+        return ElectricSources.leadAcidDischargeWatts(stored / capacityJoules());
+    }
+
+    @Override
     public void setStoredJoules(double joules) {
         stored = Math.max(0, Math.min(capacityJoules(), joules));
         setChanged();
@@ -340,7 +345,7 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
             case DANIELL -> Component.translatable("message.trtr.daniell", number(zinc),
                     number(solution.solutes().amountOf(FluidSubstances.COPPER_SULFATE)), number(copper));
             case LEAD_ACID -> !filled ? Component.translatable("message.trtr.battery_needs_acid")
-                    : Component.translatable("sense.trtr.battery." + (gassing() ? "gassing" : flow > 0.5 ? "charging" : flow < -0.5 ? "giving"
+                    : Component.translatable("sense.trtr.battery." + (gassing() ? "gassing" : flow > 0.5 ? "charging" : flow < -0.9 * dischargeWatts() ? "strained" : flow < -0.5 ? "giving"
                             : stored < 0.02 * capacityJoules() ? "flat" : "resting")).append(com.trtr.knowledge.Senses.density(this, acidDensity()))
                             .append(" · ").append(super.status());
         };

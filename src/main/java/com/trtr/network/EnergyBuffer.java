@@ -8,6 +8,11 @@ public interface EnergyBuffer {
 
     void setStoredJoules(double joules);
 
+    /** 放电时最多送得出多少，W：蓄电池有内阻，拖得太狠电压就塌了。 */
+    default double dischargeWatts() {
+        return Double.POSITIVE_INFINITY;
+    }
+
     /** 充电时一秒最多吃得下多少，W。 */
     default double chargeWatts() {
         return Double.POSITIVE_INFINITY;
