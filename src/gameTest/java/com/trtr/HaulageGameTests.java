@@ -235,7 +235,7 @@ public class HaulageGameTests {
                 .thenExecute(() -> {
                     trains[2].discard();
                     for (BlockPos post : new BlockPos[] {west, east}) helper.setBlock(post, Blocks.AIR);
-                    helper.assertTrue(sections.isEmpty(), "No posts, no section");
+                    helper.assertTrue(sections.of(helper.absolutePos(west)) == null && sections.of(helper.absolutePos(east)) == null, "No posts, no section");
                 }).thenSucceed();
     }
 

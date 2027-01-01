@@ -27,13 +27,15 @@ public class CraneBlockEntity extends MechanicalBlockEntity {
     public static final double WATTS = 6000;
     /** 散货一斗一吨。 */
     private static final double SKIP_KG = 1000;
-    private static final int LOOK_SECONDS = 2;
+    /** 没活的时候隔这么久才再找一遍牌子。 */
+    private static final int LOOK_TICKS = 40;
     private static final int SLEW_DEGREES = 60;
 
     private double joules;
     private double needed;
     private double slewing;
     private BlockPos board;
+    private long lookAgain;
     /** 客户端画臂往哪边：上一吊从哪儿到哪儿。 */
     private BlockPos swung = BlockPos.ZERO;
 
@@ -57,13 +59,14 @@ public class CraneBlockEntity extends MechanicalBlockEntity {
             if (kg > 0) return kg;
         }
         board = null;
-        if (level.getGameTime() / 20 % LOOK_SECONDS != 0) return 0;
+        if (level.getGameTime() < lookAgain) return 0;
         for (YardBoardBlockEntity found : boards()) {
             double kg = found.move(SKIP_KG, true);
             if (kg <= 0) continue;
             board = found.getBlockPos();
             return kg;
         }
+        lookAgain = level.getGameTime() + LOOK_TICKS;
         return 0;
     }
 
