@@ -6378,13 +6378,12 @@
   "message.trtr.machine_tool.blunt": "刀钝了，拿磨床磨快",
   "message.trtr.machine_tool.wheel_worn": "砂轮快磨光了",
   "message.trtr.machine_tool.slack_screw": "丝杠磨松了，当低一档的用",
-  "tooltip.trtr.wear.edge": "刃钝了 %s 成",
-  "tooltip.trtr.wear.thread": "牙磨松了 %s 成",
   "message.trtr.incline_lowering": "往下放，在下面 %s 格，车连货约 %s kg · %s",
   "message.trtr.cableway_gives": "%s · 满斗往下坠，给轴 %s W · %s",
   "message.trtr.patch.done": "铆上一块，壁又厚了",
   "message.trtr.patch.sound": "壁还厚，不用补",
   "message.trtr.patch.drain_first": "先把里面放空",
   "message.trtr.patch.not_metal": "这种壁补不了，只能换",
-  "message.trtr.patch.wrong_metal": "另一只手里拿同样的金属来补"
+  "message.trtr.patch.wrong_metal": "另一只手里拿同样的金属来补",
+  "tooltip.trtr.lead_screw_wear": "牙磨松了 %s 成"
 }

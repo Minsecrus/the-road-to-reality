@@ -194,6 +194,20 @@ public class PowerGameTests {
         int strokes = bellows.strokes();
         settle(helper, bellowsPos, 10);
         helper.assertTrue(bellows.strokes() == strokes, "and so do the bellows");
+
+        // At rest the cams can be carved: a chisel for their number, a plane for their height, a bare hand to shift them round.
+        BlockPos camsPos = new BlockPos(1, 1, 4);
+        TransmissionBlockEntity cams = (TransmissionBlockEntity) helper.getBlockEntity(camsPos);
+        double heavy = bellows.demandWatts();
+        for (int i = 0; i < 3; i++) use(helper, player, camsPos, new ItemStack(com.trtr.forge.ToolKind.CHISEL.tool()));
+        use(helper, player, camsPos, new ItemStack(PowerModule.HAND_PLANE.get()));
+        player.setShiftKeyDown(true);
+        use(helper, player, camsPos, ItemStack.EMPTY);
+        player.setShiftKeyDown(false);
+        helper.assertTrue(cams.cam().equals(new com.trtr.process.Cam(1, 2, 1)) && near(bellows.demandWatts(), heavy / 3), "One lobe of two thirds the height asks a third of the power: " + cams.cam());
+        TransmissionBlockEntity again = (TransmissionBlockEntity) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(cams.getBlockPos(), cams.getBlockState(),
+                cams.saveWithFullMetadata(helper.getLevel().registryAccess()), helper.getLevel().registryAccess());
+        helper.assertTrue(again.cam().equals(cams.cam()), "and is saved so");
         helper.succeed();
     }
 
@@ -294,6 +308,180 @@ public class PowerGameTests {
         helper.assertTrue(helper.getEntities(net.minecraft.world.entity.EntityType.ITEM).stream().noneMatch(item -> item.getItem().is(PowerModule.DRIVE_BELT.get())), "and leaves nothing to pick up");
         drain(helper, water);
         helper.succeed();
+    }
+
+    private static void click(GameTestHelper helper, FakePlayer player, BlockPos relative, ItemStack held, Direction face) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        BlockPos pos = helper.absolutePos(relative);
+        helper.getBlockState(relative).useItemOn(held, helper.getLevel(), player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false));
+    }
+
+    private static double moles(FakePlayer player, net.minecraft.world.item.Item item) {
+        double moles = 0;
+        for (ItemStack stack : player.getInventory().items) if (stack.is(item)) moles += stack.getCount() * Compositions.of(stack).totalMoles();
+        return moles;
+    }
+
+    /** Put the bearing of a machine into a state years of use would bring, by way of its save. */
+    private static void wear(GameTestHelper helper, MechanicalBlockEntity machine, double share, double oil) {
+        CompoundTag saved = machine.saveWithoutMetadata(helper.getLevel().registryAccess()), bearing = saved.getCompound("bearing");
+        bearing.putDouble("play", share * machine.journal().make().limit);
+        bearing.putDouble("oil", oil);
+        saved.put("bearing", bearing);
+        machine.loadWithComponents(saved, helper.getLevel().registryAccess());
+    }
+
+    /**
+     * A bearing nobody looks after: it drips dry, squeals, drags, and when it is through drops the shaft, and what is behind
+     * stands still. Broken off and set down again it is no better. A new brass, tallow and a few taps with a hammer make it
+     * good; the metal of the worn one comes back to the gram.
+     */
+    @GameTest(template = "empty")
+    public static void aForgottenBearingDropsTheShaftUntilItIsMended(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        Vec3 near = Vec3.atCenterOf(helper.absolutePos(new BlockPos(3, 1, 2)));
+        player.setPos(near.x, near.y, near.z);
+        List<BlockPos> water = wheel(helper, WHEEL, 2, 8);
+        BlockPos shaftPos = new BlockPos(1, 1, 2), stampsPos = new BlockPos(2, 1, 3);
+        TransmissionBlockEntity shaft = place(helper, shaftPos, shaft(PowerModule.IRON_SHAFT.get(), Direction.Axis.Z));
+        TransmissionBlockEntity cams = place(helper, new BlockPos(1, 1, 3), shaft(PowerModule.CAMSHAFT.get(), Direction.Axis.Z));
+        ProcessorBlockEntity stamps = stamps(helper, stampsPos);
+        settle(helper, shaftPos, 20);
+        double oil = shaft.journal().state().oilMb(), easy = shaft.drag();
+        helper.assertTrue(stamps.output().getCount() > 0 && oil < com.trtr.process.Bearing.OIL_MB && shaft.journal().state().play() > 0, "Turning drips oil and wears a little");
+
+        wear(helper, shaft, 0.99, 0);
+        settle(helper, shaftPos, 5);
+        helper.assertTrue(shaft.speed() > 0 && shaft.drag() > 3 * easy, "Dry and slack it still turns, but drags: " + shaft.drag() + " against " + easy);
+        String status = shaft.status().getString();
+        helper.assertTrue(status.contains("squeals") && status.contains("rattles"), "and can be heard: " + status);
+        int seconds = 5;
+        for (; !shaft.apart() && seconds < 2_000; seconds += 20) settle(helper, shaftPos, 20);
+        helper.assertTrue(shaft.apart() && seconds > 50, "In the end it is through, after " + seconds + " s");
+        settle(helper, stampsPos, 30);
+        helper.assertTrue(cams.speed() == 0 && networkSize(helper, stampsPos) == 2, "What was behind it stands");
+        helper.assertTrue(((MechanicalBlockEntity) helper.getBlockEntity(WHEEL)).speed() > 0, "and the wheel runs on without it");
+
+        // Dug out and set down again it is the same old shaft.
+        ItemStack dug = Block.getDrops(helper.getBlockState(shaftPos), helper.getLevel(), helper.absolutePos(shaftPos), shaft).getFirst();
+        helper.setBlock(shaftPos, Blocks.AIR);
+        BlockState laid = shaft(PowerModule.IRON_SHAFT.get(), Direction.Axis.Z);
+        shaft = place(helper, shaftPos, laid);
+        laid.getBlock().setPlacedBy(helper.getLevel(), helper.absolutePos(shaftPos), laid, player, dug);
+        helper.assertTrue(shaft.apart() && networkSize(helper, stampsPos) == 2, "It carries its bearing with it: " + dug);
+
+        ItemStack bronze = Compositions.with(com.trtr.ironworks.IronworksModule.TURNED_BUSHING.get(),
+                com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.COPPER, 4.5).plus(com.trtr.chem.TRTRSubstances.TIN, 0.5));
+        click(helper, player, shaftPos, bronze.copy(), Direction.UP);
+        helper.assertTrue(!shaft.apart() && player.getMainHandItem().isEmpty() && shaft.journal().state().offMm() > 0.5 && shaft.journal().state().oilMb() == 0,
+                "A new brass is in; the shaft sits crooked and dry");
+        ItemStack hammer = new ItemStack(TRTRItems.STONE_HAMMER.get());
+        int taps = 0;
+        for (Direction side = Direction.UP; side != null && taps < 20; taps++) {
+            click(helper, player, shaftPos, hammer, side);
+            side = null;
+            for (Direction each : Direction.values()) if (shaft.journal().off(each) >= com.trtr.process.Bearing.OFF_SEEN_MM) side = each;
+        }
+        helper.assertTrue(shaft.journal().state().offMm() < 0.3, "Tapped true in " + taps + " taps: " + shaft.journal().state().offMm());
+        click(helper, player, shaftPos, new ItemStack(com.trtr.life.LifeModule.TALLOW.get()), Direction.UP);
+        helper.assertTrue(shaft.journal().state().oilMb() == com.trtr.process.Bearing.OIL_MB && player.getMainHandItem().isEmpty(), "One lump of tallow greases what is within reach");
+        while (!stamps.output().isEmpty() || !stamps.input().isEmpty()) use(helper, player, stampsPos, ItemStack.EMPTY);
+        use(helper, player, stampsPos, Compositions.with(TRTRItems.MALACHITE_CHUNK.get(), com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.MALACHITE, 4)));
+        settle(helper, stampsPos, 20);
+        helper.assertTrue(stamps.output().getCount() == 1 && shaft.drag() < 1.4 * easy, "It runs again as easily as new: " + shaft.drag());
+
+        // The brass wears down in its turn; opened in time it comes out whole, as turnings, and is kept over a save until then.
+        wear(helper, shaft, 0.5, 20);
+        click(helper, player, shaftPos, hammer, Direction.UP);
+        helper.assertTrue(!shaft.apart(), "Nobody opens a turning bearing");
+        drain(helper, water);
+        for (int i = 0; i < 2; i++) ((SourceBlockEntity) helper.getBlockEntity(WHEEL.above(i))).recheckWater();
+        settle(helper, shaftPos, 300);
+        click(helper, player, shaftPos, hammer, Direction.UP);
+        helper.assertTrue(shaft.apart() && Math.abs(moles(player, TRTRItems.CRUDE_COPPER.get()) - 5) < 1e-6, "All five moles of the old brass come back: " + moles(player, TRTRItems.CRUDE_COPPER.get()));
+        helper.succeed();
+    }
+
+    /**
+     * Geared down three to one a wheel could tear anything apart. One nail through the flange goes first, and gears and shaft are
+     * none the worse; four nails carry the load. The jaws the ore eats away are all there at the end, as plate and as filings.
+     */
+    @GameTest(template = "empty")
+    public static void nailsInTheFlangeGoBeforeTheGears(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        List<BlockPos> water = wheel(helper, WHEEL, 4, 8);
+        BlockPos gearsPos = new BlockPos(1, 1, 2), shaftPos = new BlockPos(2, 1, 2), crusherPos = new BlockPos(3, 1, 2);
+        TransmissionBlockEntity gears = place(helper, gearsPos, PowerModule.GEARBOX.get().defaultBlockState().setValue(GearboxBlock.AXIS, Direction.Axis.X));
+        gears.setRatio(3);
+        TransmissionBlockEntity shaft = place(helper, shaftPos, shaft(PowerModule.IRON_SHAFT.get(), Direction.Axis.X));
+        DressingMachineBlockEntity crusher = place(helper, crusherPos, facing(DressingModule.JAW_CRUSHER.get(), Direction.NORTH));
+        ItemStack plate = com.trtr.ironworks.IronworksModule.castItem(com.trtr.process.CastIron.Casting.JAW_PLATE, com.trtr.process.Steelmaking.standardPig(20));
+        double iron = com.trtr.chem.IronProperties.ironMol(Compositions.of(plate));
+        crusher.fitPlate(plate);
+        ItemStack ore = Compositions.with(TRTRItems.MALACHITE_CHUNK.get(), com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.MALACHITE, 4)).copyWithCount(64);
+        ItemStack nails = new ItemStack(com.trtr.forge.ForgeModule.IRON_NAILS.get(), 5);
+        use(helper, player, shaftPos, nails);
+        helper.assertTrue(shaft.pins() == 1 && nails.getCount() == 4 && shaft.pinTorque() > 300 && shaft.pinTorque() < 1500, "One nail holds " + shaft.pinTorque() + " N·m");
+        helper.assertTrue(crusher.insert(ore.copy()) == 64, "A crusher full to the brim is hard to start");
+        settle(helper, gearsPos, 5);
+        settle(helper, crusherPos, 5);
+        helper.assertTrue(shaft.sheared() && crusher.speed() == 0 && gears.speed() > 0 && !gears.apart(), "The nail is gone, nothing else: " + shaft.status().getString());
+
+        drain(helper, water);
+        for (int i = 0; i < 4; i++) ((SourceBlockEntity) helper.getBlockEntity(WHEEL.above(i))).recheckWater();
+        settle(helper, gearsPos, 400);
+        for (int i = 0; i < 4; i++) use(helper, player, shaftPos, nails);
+        helper.assertTrue(shaft.pins() == 4 && !shaft.sheared() && nails.isEmpty() && moles(player, com.trtr.forge.ForgeModule.IRON_SCRAP.get()) > 1, "Four new ones in, the broken one comes out as scrap");
+        for (BlockPos pos : water) helper.setBlock(pos, Blocks.WATER);
+        for (int i = 0; i < 4; i++) ((SourceBlockEntity) helper.getBlockEntity(WHEEL.above(i))).recheckWater();
+        settle(helper, gearsPos, 60);
+        helper.assertTrue(!shaft.sheared() && crusher.output().getCount() > 10, "They carry it: " + crusher.output().getCount() + " crushed at " + shaft.lastResult().twist() + " N·m");
+        drain(helper, water);
+
+        helper.destroyBlock(crusherPos);
+        double left = 0;
+        for (var item : helper.getEntities(net.minecraft.world.entity.EntityType.ITEM)) {
+            if (item.getItem().is(com.trtr.ironworks.IronworksModule.JAW_PLATE.get()) || item.getItem().is(com.trtr.forge.ForgeModule.IRON_SCRAP.get())) {
+                left += com.trtr.chem.IronProperties.ironMol(Compositions.of(item.getItem())) * item.getItem().getCount();
+            }
+        }
+        helper.assertTrue(Math.abs(left - iron) < 1e-3, "Plate and filings together weigh what the plate weighed: " + left + " of " + iron);
+        helper.succeed();
+    }
+
+    /** A laden cart let down an incline on a rope turns the shaft of the winder, and a flywheel keeps some of it; the pawl holds the cart where it stops. */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void aCartLetDownAnInclineTurnsTheShaft(GameTestHelper helper) {
+        BlockPos winderPos = new BlockPos(7, 6, 3);
+        for (int step = 0; step < 10; step++) { // laid twice over: a rail bends to its neighbours when it is first put down
+            BlockPos rail = new BlockPos(6 - step % 5, 5 - step % 5, 3);
+            helper.setBlock(rail.below(), Blocks.STONE);
+            helper.setBlock(rail, Blocks.RAIL.defaultBlockState().setValue(net.minecraft.world.level.block.RailBlock.SHAPE,
+                    net.minecraft.world.level.block.state.properties.RailShape.ASCENDING_EAST));
+        }
+        MechanicalBlockEntity winder = place(helper, winderPos, facing(com.trtr.mineworks.MineGearModule.INCLINE_WINDER.get(), Direction.WEST));
+        com.trtr.power.FlywheelBlockEntity wheel = place(helper, winderPos.south(), shaft(PowerModule.FLYWHEEL.get(), Direction.Axis.Z));
+        helper.setBlock(winderPos.above(), Blocks.REDSTONE_BLOCK);
+        Vec3 top = helper.absoluteVec(new Vec3(6.5, 5.6, 3.5));
+        var cart = new net.minecraft.world.entity.vehicle.MinecartChest(helper.getLevel(), top.x, top.y, top.z);
+        for (int slot = 0; slot < 27; slot++) cart.setItem(slot, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64));
+        helper.getLevel().addFreshEntity(cart);
+        double[] seen = {0, 0};
+        helper.startSequence()
+                .thenExecuteFor(60, () -> seen[0] = Math.max(seen[0], wheel.joules()))
+                .thenExecute(() -> {
+                    helper.assertTrue(cart.getY() < top.y - 0.7 && cart.getY() > top.y - 4, "Let down by the rope, not falling: " + (top.y - cart.getY()) + " m in three seconds");
+                    helper.assertTrue(seen[0] > 200 && winder.speed() <= 1.25 * Shafting.MILL + 0.1, "and the flywheel took up " + seen[0] + " J");
+                    helper.setBlock(winderPos.above(), Blocks.AIR);
+                })
+                .thenIdle(120)
+                .thenExecute(() -> seen[1] = cart.getY())
+                .thenIdle(60)
+                .thenExecute(() -> {
+                    helper.assertTrue(winder.speed() == 0 && Math.abs(cart.getY() - seen[1]) < 0.1, "With the shaft at rest the pawl holds it on the slope: " + seen[1] + " then " + cart.getY());
+                    cart.discard();
+                })
+                .thenSucceed();
     }
 
     @GameTest(template = "empty")

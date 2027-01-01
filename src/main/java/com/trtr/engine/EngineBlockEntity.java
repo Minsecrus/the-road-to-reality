@@ -79,6 +79,12 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         return motor;
     }
 
+    /** 轴瓦泡在油底壳里，和活塞环一起磨、一起修，都记在发动机自己的账上。 */
+    @Override
+    protected boolean hasJournal() {
+        return false;
+    }
+
     /** 上一秒在轴上做的功，W。 */
     public double output() {
         return motor.running() ? Math.max(0, lastResult().watts()) : 0;

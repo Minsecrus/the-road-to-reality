@@ -6378,13 +6378,12 @@
   "message.trtr.machine_tool.blunt": "the cutter is blunt: put it on the grinder",
   "message.trtr.machine_tool.wheel_worn": "the wheel is nearly worn away",
   "message.trtr.machine_tool.slack_screw": "the lead screw is slack and works a grade lower",
-  "tooltip.trtr.wear.edge": "Blunted: %s tenths",
-  "tooltip.trtr.wear.thread": "Thread worn: %s tenths",
   "message.trtr.incline_lowering": "Letting down, %s blocks below, about %s kg with its load · %s",
   "message.trtr.cableway_gives": "%s · the full bucket sinks and gives the shaft %s W · %s",
   "message.trtr.patch.done": "Riveted a patch on: the wall is sound again",
   "message.trtr.patch.sound": "The wall is thick enough",
   "message.trtr.patch.drain_first": "Drain it first",
   "message.trtr.patch.not_metal": "A wall like this cannot be patched, only replaced",
-  "message.trtr.patch.wrong_metal": "Hold some of the same metal in the other hand"
+  "message.trtr.patch.wrong_metal": "Hold some of the same metal in the other hand",
+  "tooltip.trtr.lead_screw_wear": "Thread worn: %s tenths"
 }

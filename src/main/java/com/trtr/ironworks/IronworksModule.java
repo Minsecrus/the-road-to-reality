@@ -573,13 +573,13 @@ public final class IronworksModule {
 
     /** 钝了的车刀，磨床上磨一道就又快了。 */
     public static boolean isBlunt(ItemStack stack) {
-        return com.trtr.forge.ToolKind.ofHead(stack) == com.trtr.forge.ToolKind.CHISEL && TRTRComponents.wear(stack) > 0;
+        return com.trtr.forge.ToolKind.ofHead(stack) == com.trtr.forge.ToolKind.CHISEL && Workpieces.wear(stack) > 0;
     }
 
     /** 磨快一把刀：刃口让进去一点，还是那块钢、那样的热处理。 */
     private static Machined sharpened(ItemStack blunt) {
         ItemStack keen = blunt.copyWithCount(1);
-        TRTRComponents.wear(keen, 0);
+        Workpieces.setWear(keen, 0);
         Mixture steel = Compositions.of(blunt);
         Workpieces.setComposition(keen, steel.scaled(MachineTools.EDGE_KEPT));
         return new Machined(keen, List.of(chips(steel.minus(Compositions.of(keen)))));
@@ -661,10 +661,6 @@ public final class IronworksModule {
         Casting mold = moldKind(stack);
         if (mold != null) {
             event.getToolTip().add(Component.translatable("casting.trtr." + mold.key()).withStyle(ChatFormatting.GRAY));
-        }
-        if (stack.has(TRTRComponents.WEAR.get())) {
-            event.getToolTip().add(Component.translatable("tooltip.trtr.wear." + (isBlunt(stack) ? "edge" : "thread"),
-                    stack.get(TRTRComponents.WEAR.get())).withStyle(ChatFormatting.GRAY));
         }
         if (stack.is(JAW_PLATE.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.jaw_plate_life",

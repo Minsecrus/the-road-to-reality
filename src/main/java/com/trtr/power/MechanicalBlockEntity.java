@@ -48,6 +48,8 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     /** 轴承：磨损、油、找正。自己有油底壳的发动机没有这一副。 */
     private final Journal journal = hasJournal() ? new Journal(this) : null;
     private boolean parted;
+    /** 齿轮的效率按拓扑缓存，是照这时候的摩擦算的。 */
+    private double reckoned = 1;
     /** 没有经过网络、直接让它干活时（测试）自己记的转角。 */
     private double turned;
 
@@ -221,7 +223,13 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
             com.trtr.integration.ReactionWatch.step(this, () -> work(useful));
             com.trtr.block.RunningState.show(this, showsRunning(ratio));
             if (result.stalled() && result.torque() > 0) strain();
-            if (journal != null) journal.second(result.torque() != 0);
+            if (journal != null) {
+                journal.second(result.torque() != 0);
+                if (getBlockState().getBlock() instanceof MechBlock block && block.loss() > 0 && Math.abs(journal.friction() / reckoned - 1) > 0.2) {
+                    reckoned = journal.friction();
+                    rejoinNetwork();
+                }
+            }
             if (result.twist() > breaksAt()) snapped(result.twist());
         }
     }

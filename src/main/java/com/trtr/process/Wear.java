@@ -72,8 +72,8 @@ public final class Wear {
     public static final double SOFTENS_K = 450;
     /** 软了的瓦磨得快几倍。 */
     private static final double SOFTENED = 4;
-    /** 摩擦的热从轴承座散出去：外壳比瓦面大十倍，每平方米每度带走 15 W。 */
-    private static final double COOLING = 150;
+    /** 摩擦的热从轴承座散出去：外壳比瓦面大二十倍，每平方米每度带走 15 W。好好的轴承满载也就比屋里热四五十度。 */
+    private static final double COOLING = 300;
 
     /** 油膜断了几成（0 是好好的，1 是全干）时的 k。断得越多，两边的金属碰得越多，按数量级走。 */
     public static double coefficient(boolean flooded, double dryness) {

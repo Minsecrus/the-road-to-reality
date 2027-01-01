@@ -54,6 +54,8 @@
 | `life.PlantFood.of`、`Soils.add` | 土地与生命 | 一切施到地里、吃进去、拉出来的东西 |
 | `life.Perishables.made`、`Larder` | 土地与生命 | 一切做出食物、装着食物的东西 |
 | `network.PowerNode` | 力 | 水轮、风车、蒸汽机、电动机和所有工作机 |
+| `process.Wear`、`power.Journal`、`process.Muscle` | 力 | 一切会磨的东西，一切要上油的机器，一切靠人和牲口使劲的活 |
+| `power.Fits.register` | 成形 | 零件装上去松多少：轴瓦，以后的活塞和阀 |
 | `measure.Measured` 与 `Quantity` | 看与算 | 仪器、传感器、调节器、面板、记录 |
 
 ## 先后

@@ -162,7 +162,12 @@ public final class BronzeModule {
 | 锅炉能烧的新气体（油田气、烯烃、油雾） | `IronworksFuels.registerGasFuel(物质, J/mol)`：碳硫按化学式变 CO₂、SO₂ |
 | 接轴的机器、动力源；额定转速、阻力矩、惯量 | 继承 `power.MechanicalBlockEntity`，怎么写见 [026](026-network-api.md#机械结算)；常数在 `process.Shafting` |
 | 新皮带拉得动多少 | `PulleyBlockEntity.registerBelt(物品 id, N)`，物品另加标签 `trtr:drive_belts` |
-| 给传动件注润滑油（摩擦减半一段时间） | `MechanicalBlockEntity.oil(到哪一刻)` / `oiled()`（石油模块的油壶在用） |
+| 会磨的东西 | 规律只在 `process.Wear`：滑动 `rubbed`，啃料 `ground`，炉衬 `brick`；机器自己只记失去了多少。用旧的物品写 `forge.Workpieces.setWear` |
+| 接轴机器的轴承：上油、磨损、拆修 | 继承 `MechanicalBlockEntity` 就有（`journal()`）。泵和气缸覆写 `leaks()`，松了就少出活；自己有油底壳的覆写 `hasJournal()` |
+| 零件装上去松多少 | `power.Fits.register(物品 → 间隙毫米)`；铁机器换得上的瓦加标签 `trtr:bearing_shells`，滚动的再加 `trtr:rolling_bearings` |
+| 凸轮轴带的机器 | `pushedBy()` 是顶着它的凸块，`lifted(ratio)` 是这一秒顶了几次，阻力用 `Cam.torque` |
+| 被腐蚀的金属容器能补 | 实现 `fluid.Patching.Walled` |
+| 人手、牲口干的活累多少 | `process.Muscle.exhaustion(焦, 手臂或腿)`；牲口的力和步子在 `Muscle.Beast` |
 | 甑上算精馏柱节的方块 | `VesselBlockEntity.registerColumn(谓词)`；分离度见 `process.Fractionation`，连续塔另见 `process.FractionatingTower` |
 | 新轮胎 | `engine.Tyres.register(物品, Tyre)` |
 | 能当机油的物品；液体油按沸点和热值自动认作汽油、柴油、机油 | 物品标签 `trtr:engine_lubricants`；`process.EngineRules.isFuel / isLubricant / unsuited` |

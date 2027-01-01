@@ -203,7 +203,7 @@ final class NewRigs {
             rig.supply("minecraft:torch", 4);
         });
         add(Hall.MINEWORKS, "incline", 12, 5, rig -> {
-            // A ramp of rails with a cart at the foot; the winder at the top hauls it up (a redstone signal lets it run back).
+            // A ramp of rails with a cart at the foot; the winder at the top hauls it up, geared down three to one (on a redstone signal it lets it down again).
             rig.wheel(9, 1, 6);
             for (int step = 0; step <= 5; step++) {
                 int x = 7 - step;
@@ -218,7 +218,7 @@ final class NewRigs {
             for (int fill = 0; fill < 6; fill++) rig.set(9, fill, 3, "minecraft:stone_bricks");
             rig.set(9, 6, 3, "incline_winder[facing=west]");
             for (int y = 0; y <= 5; y++) rig.set(9, y, 2, y == 5 ? "gearbox" : "wooden_shaft[axis=y]");
-            rig.set(9, 6, 2, "gearbox");
+            rig.set(9, 6, 2, "gearbox[axis=z,ratio=3]");
             Minecart cart = EntityType.MINECART.create(rig.stage.level);
             if (cart != null) {
                 BlockPos at = rig.p(1, 0, 3);

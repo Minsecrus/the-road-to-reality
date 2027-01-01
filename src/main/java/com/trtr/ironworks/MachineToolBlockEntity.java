@@ -3,13 +3,13 @@ package com.trtr.ironworks;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.trtr.TRTRComponents;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.forge.Workpieces;
 import com.trtr.knowledge.Milestones;
 import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.process.Bearing;
 import com.trtr.process.MachineTools;
 import com.trtr.process.MachineTools.Tool;
-import com.trtr.process.Bearing;
 import com.trtr.process.MechanicalPower;
 import com.trtr.process.Muscle;
 import com.trtr.process.Wear;
@@ -64,7 +64,16 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     /** 丝杠此刻顶几档精度：牙磨松了的低一档。 */
     public int screwPrecision() {
-        return Math.max(0, IronworksModule.screwPrecision(screw) - (slack >= MachineTools.SCREW_SPOILT ? 1 : 0));
+        return screwPrecision(screw, slack);
+    }
+
+    /** 没装上的一根丝杠顶几档精度。 */
+    public static int screwPrecision(ItemStack screw) {
+        return screwPrecision(screw, Workpieces.wear(screw));
+    }
+
+    private static int screwPrecision(ItemStack screw, double worn) {
+        return Math.max(0, IronworksModule.screwPrecision(screw) - (worn >= MachineTools.SCREW_SPOILT ? 1 : 0));
     }
 
     /** 装着的丝杠磨掉了几成。 */
@@ -79,7 +88,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     private ItemStack unscrewed() {
         ItemStack out = screw;
-        if (!out.isEmpty()) TRTRComponents.wear(out, slack);
+        if (!out.isEmpty()) Workpieces.setWear(out, slack);
         screw = ItemStack.EMPTY;
         slack = 0;
         return out;
@@ -87,7 +96,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     private ItemStack unclamped() {
         ItemStack out = cutter;
-        if (!out.isEmpty()) TRTRComponents.wear(out, dull);
+        if (!out.isEmpty()) Workpieces.setWear(out, dull);
         cutter = ItemStack.EMPTY;
         dull = 0;
         return out;
@@ -141,7 +150,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         if (!isCutter(stack)) return null;
         ItemStack old = unclamped();
         cutter = stack.split(1);
-        dull = TRTRComponents.wear(cutter);
+        dull = Workpieces.wear(cutter);
         setChanged();
         return old;
     }
@@ -240,7 +249,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         if (tool() != Tool.SCREW_LATHE || IronworksModule.screwPrecision(stack) <= 0) return null;
         ItemStack old = unscrewed();
         screw = stack.split(1);
-        slack = TRTRComponents.wear(screw);
+        slack = Workpieces.wear(screw);
         progress = 0;
         setChanged();
         return old;

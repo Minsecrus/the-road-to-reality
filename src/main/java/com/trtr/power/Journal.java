@@ -67,7 +67,7 @@ public final class Journal {
     /** 有毛病的轴承隔这么多秒响一声。 */
     private static final int SIGN_SECONDS = 4;
     /** 比周围热这么多，手放上去烫得缩回来；再热就冒烟。 */
-    private static final double TOO_HOT_TO_TOUCH = 40, SMOKES = 110;
+    private static final double TOO_HOT_TO_TOUCH = 60, SMOKES = 110;
     /** 没有玩家在场（工人、测试）时够得着多远，格。 */
     private static final double REACH = 4.5;
 

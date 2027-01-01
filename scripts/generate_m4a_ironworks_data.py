@@ -400,7 +400,6 @@ T.update({
     'message.trtr.machine_tool.blunt': ('刀钝了，拿磨床磨快', 'the cutter is blunt: put it on the grinder'),
     'message.trtr.machine_tool.wheel_worn': ('砂轮快磨光了', 'the wheel is nearly worn away'),
     'message.trtr.machine_tool.slack_screw': ('丝杠磨松了，当低一档的用', 'the lead screw is slack and works a grade lower'),
-    'tooltip.trtr.wear.edge': ('刃钝了 %s 成', 'Blunted: %s tenths'), 'tooltip.trtr.wear.thread': ('牙磨松了 %s 成', 'Thread worn: %s tenths'),
     'message.trtr.machine_tool.status': ('精度 %s · 料 %s · 成品 %s · 进度 %s%%', 'Precision %s · stock %s · done %s · progress %s%%'),
 })
 # substances this module defines that show in gas-holder and vessel status lines (docs/035 section 4.2)
