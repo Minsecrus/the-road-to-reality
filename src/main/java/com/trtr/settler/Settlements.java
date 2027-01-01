@@ -474,9 +474,8 @@ public final class Settlements {
         SettlerEntity settler = create(level, settlement, pos);
         settler.randomiseTint();
         settlement.addResident(settler.getUUID());
+        settler.comeIn();
         level.addFreshEntity(settler);
-        settler.getNavigation().moveTo(settlement.center().getX() + 0.5, settlement.center().getY(),
-                settlement.center().getZ() + 0.5, 1.0);
         return settler;
     }
 
@@ -501,10 +500,9 @@ public final class Settlements {
         List<SettlerEntity.Offer> offers = new ArrayList<>(Livestock.offers(level, settlement));
         offers.addAll(Trading.pack(level, settlement));
         trader.becomeTrader(offers, day(level) + 1);
+        trader.comeIn();
         level.addFreshEntity(trader);
         Livestock.bring(level, trader);
-        trader.getNavigation().moveTo(settlement.center().getX() + 0.5, settlement.center().getY(),
-                settlement.center().getZ() + 0.5, 1.0);
         return trader;
     }
 

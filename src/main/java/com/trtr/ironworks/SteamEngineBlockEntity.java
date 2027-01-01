@@ -164,7 +164,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         }
         if (!stopped.equals("running")) return null;
         double torque = engine.watts() * kept() / ratedSpeed(), rated = ratedSpeed();
-        boolean governed = governed();
+        boolean governed = governed() && throttle > 0; // shut at the stop valve, the governor has nothing to govern
         return speed -> torque * EngineGoverning.torque(governed, throttle, speed / rated, EngineGoverning.STEAM_STALL);
     }
 
@@ -173,7 +173,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         BoilerBlockEntity boiler = boiler();
         if (!stopped.equals("running") || boiler == null) return;
         double torque = lastResult().torque() * ratedSpeed() / (engine().watts() * kept()); // what leaks past the piston is boiled all the same
-        double admitted = EngineGoverning.steamFraction(governed(), throttle, ratio(), torque);
+        double admitted = EngineGoverning.steamFraction(governed() && throttle > 0, throttle, ratio(), torque);
         double steam = boiler.boiler().draw(engine(), admitted) * engine().steamWatts() * Math.min(1, admitted);
         if (kept() < LEAKS && ratio() > 0 && level instanceof ServerLevel server) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
@@ -213,15 +213,15 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         player.displayClientMessage(governing(), true);
     }
 
-    /** 空手：脱扣的机器复位；没装调速器的潜行右键换一档汽门；否则看状态。 */
+    /** 空手：脱扣的机器复位；潜行右键换一档汽门，装了调速器的只有开和关；否则看状态。 */
     @Override
     public void useEmpty(Player player) {
         if (trip.tripped()) {
             trip.reset();
             stopped = "no_steam";
             setChanged();
-        } else if (player.isShiftKeyDown() && !governed()) {
-            setThrottle(EngineGoverning.nextThrottle(throttle));
+        } else if (player.isShiftKeyDown()) {
+            setThrottle(!governed() ? EngineGoverning.nextThrottle(throttle) : throttle > 0 ? 0 : 1);
             player.displayClientMessage(governing(), true);
             return;
         }
@@ -234,6 +234,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
 
     /** 调速那一段状态：调速器或手定汽门。 */
     public Component governing() {
+        if (throttle <= 0) return Component.translatable("message.trtr.steam_engine.shut");
         if (!EngineGoverning.needsGovernor(engine())) {
             return Component.translatable("message.trtr.steam_engine.self_acting");
         }

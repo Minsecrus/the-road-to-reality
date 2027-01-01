@@ -8,10 +8,12 @@ import com.trtr.component.Weights;
 import com.trtr.engine.Lorry;
 import com.trtr.haulage.OxCart;
 import com.trtr.mineworks.MineWorksModule;
+import com.trtr.process.HaulageRules;
 import com.trtr.process.RoadRules;
 import com.trtr.process.Way;
 import com.trtr.storage.ToteItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
@@ -56,6 +58,11 @@ public class CarterJob extends Profession {
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
         return state.is(SettlerModule.ROUTE_FLAG.get()) && Facilities.isDock(level, pos) == boat;
+    }
+
+    /** 这辆车船有没有车夫、船工在用：有就由他自己装卸，别人不插手。 */
+    public static boolean crewed(ServerLevel level, Entity vehicle) {
+        return Haul.crewed(level, vehicle);
     }
 
     /** 旗旁边往外运得走的：在仓库里的，常备的、别人留着的、合同要的都留下；封着的周转箱整箱拿。 */
@@ -114,16 +121,16 @@ public class CarterJob extends Profession {
         });
     }
 
-    /** 走陆路从 from 到 to，中间隔着停着的地。vehicle 是带着的车，没有是 null。车上的油不够返回 null。landed 是到了以后做的。 */
+    /** 走陆路从 from 到 to，中间隔着停着的地。vehicle 是带着的车，没有是 null。车上的油不够返回 null。 */
     @Nullable
-    private static Task overland(SettlerEntity worker, ServerLevel level, BlockPos from, BlockPos to, @Nullable Entity vehicle, Runnable landed) {
+    private static Task overland(SettlerEntity worker, ServerLevel level, BlockPos from, BlockPos to, @Nullable Entity vehicle) {
         double distance = Math.sqrt(from.distSqr(to)), quality = Facilities.meanQuality(level, from, to);
         int ticks = vehicle instanceof Lorry lorry ? lorry.tripTicks(distance, quality)
                 : vehicle instanceof OxCart cart ? RoadRules.cartTicks(distance, quality, cart.beast(), Weights.kg(cart))
                 : tripTicks(level, from, to);
         if (vehicle instanceof Lorry lorry && !lorry.isEmpty() && !lorry.fuelledFor(distance, quality)) {
             report(worker, level, "message.trtr.carter_no_fuel");
-            return null;
+            return waits(worker, "no_fuel");
         }
         return across(worker, level, from, to, ticks, () -> {
             // Somebody may have taken the cart while he waited, or be sitting in it: then he starts afresh with what there is.
@@ -135,7 +142,6 @@ public class CarterJob extends Profession {
             settled(worker);
             if (vehicle instanceof Lorry lorry) lorry.burnTrip(distance, quality);
             if (vehicle instanceof OxCart cart) cart.rolled(RoadRules.rolling(quality), distance);
-            landed.run();
             return true;
         });
     }
@@ -204,9 +210,10 @@ public class CarterJob extends Profession {
                     data.putInt(CARAVAN, UNLOADING);
                 });
             case UNLOADING:
+                double ashore = Haul.unload(hold, settlement.store(level).chests(), HaulageRules.SPELL_KG, true);
+                if (ashore > 0) return new Task(station, HaulageRules.handlingTicks(ashore), () -> Haul.unload(hold, settlement.store(level).chests(), HaulageRules.SPELL_KG, false));
                 return new Task(station, 20, () -> {
-                    Haul.unload(hold, settlement.store(level).chests(), false);
-                    if (hold != worker.inventory()) Haul.unload(worker.inventory(), settlement.store(level).chests(), false);
+                    if (hold != worker.inventory()) Haul.unload(worker.inventory(), settlement.store(level).chests(), Double.MAX_VALUE, false);
                     for (int slot = 0; slot < worker.inventory().getContainerSize(); slot++) { // his arms are full: the rest he sets down here
                         ItemStack rest = worker.inventory().getItem(slot);
                         if (!ToteItem.open(rest) || !ToteItem.empty(rest)) net.minecraft.world.Containers.dropItemStack(level, station.getX(), station.getY(), station.getZ(), worker.inventory().removeItemNoUpdate(slot));
@@ -219,17 +226,20 @@ public class CarterJob extends Profession {
         Haul.Order order = Contracts.shipment(level, settlement, wayTicks(way, vehicle) / 24000.0);
         Haul.Order goods = Haul.Order.of(stack -> Trading.worthCarrying(level, town, stack));
         List<Store.Free> kept = settlement.store(level).shipping().shelves();
-        if (Haul.load(kept, hold, vehicle, order, true) || Haul.load(loads(worker, level, station), hold, vehicle, goods, true)) {
-            return new Task(station, 20, () -> {
+        double kg = Haul.load(kept, hold, vehicle, order, HaulageRules.SPELL_KG, true);
+        boolean contract = kg > 0;
+        if (!contract) kg = Haul.load(loads(worker, level, station), hold, vehicle, goods, HaulageRules.SPELL_KG, true);
+        if (kg > 0) {
+            return new Task(station, HaulageRules.handlingTicks(kg), () -> {
                 if (vehicle != null) Haul.claim(vehicle, worker);
-                Haul.load(settlement.store(level).shipping().shelves(), hold, vehicle, order, false);
-                Haul.load(loads(worker, level, station), hold, vehicle, goods, false);
+                if (contract) Haul.load(settlement.store(level).shipping().shelves(), hold, vehicle, order, HaulageRules.SPELL_KG, false);
+                else Haul.load(loads(worker, level, station), hold, vehicle, goods, HaulageRules.SPELL_KG, false);
             });
         }
         if (!Haul.laden(hold)) return null;
         if (Haul.aboard(hold, stack -> goods.wants(stack) > 0 || Contracts.wants(level, settlement, stack)) == 0) { // left on board because the store was full
-            return Haul.unload(hold, settlement.store(level).chests(), true)
-                    ? new Task(station, 20, () -> Haul.unload(hold, settlement.store(level).chests(), false)) : null;
+            double back = Haul.unload(hold, settlement.store(level).chests(), HaulageRules.SPELL_KG, true);
+            return back > 0 ? new Task(station, HaulageRules.handlingTicks(back), () -> Haul.unload(hold, settlement.store(level).chests(), HaulageRules.SPELL_KG, false)) : null;
         }
         settled(worker);
         data.putInt(CARAVAN, OUT);
@@ -278,29 +288,64 @@ public class CarterJob extends Profession {
         }
         data.putInt(TRIP, trip);
         if (trip == IDLE) {
-            if (Haul.load(loads(worker, level, station), hold, vehicle, Haul.Order.EVERYTHING, true)) {
-                return new Task(station, vehicle == null ? 20 : 40, () -> Haul.load(loads(worker, level, station), hold, vehicle, Haul.Order.EVERYTHING, false));
-            }
-            if (!laden) return null;
+            Task load = loading(worker, level, station, vehicle, hold, Haul.Order.EVERYTHING);
+            if (load != null) return load;
+            if (!laden) return waits(worker, "no_goods");
             data.putInt(TRIP, trip = OUT);
             data.putLong(SET_OUT, level.getGameTime());
             data.putDouble(KG_OUT, Weights.kg(hold));
             data.putDouble(KG_BACK, 0);
         }
+        if (trip == BACK && reached(worker, vehicle, end, station) && landed(worker, level, station) instanceof Store home) {
+            // What the cards at the other end still want, if it can be spared here: he does not go back empty.
+            Task load = loading(worker, level, end, vehicle, hold, Haul.lacking(home, hold));
+            if (load != null) return new Task(load.target(), load.playerTicks(), () -> {
+                load.action().run();
+                data.putDouble(KG_BACK, Haul.laden(hold) ? Weights.kg(hold) : 0);
+            });
+        }
         BlockPos goal = trip == OUT ? end : station, from = trip == OUT ? station : end;
         boolean there = reached(worker, vehicle, goal, from);
         if (there || joined(worker, level, goal)) {
-            if (there && laden && !Haul.unload(hold, landing(worker, level, goal), true)) { // no room for any of it: he waits with it
-                if (trip == OUT || !Haul.load(loads(worker, level, station), hold, vehicle, Haul.Order.EVERYTHING, true)) return null;
+            double ashore = there && laden ? Haul.unload(hold, landing(worker, level, goal), HaulageRules.SPELL_KG, true) : 0;
+            if (there && laden && ashore <= 0) { // no room for any of it: he waits with it
+                if (trip == OUT || loading(worker, level, station, vehicle, hold, Haul.Order.EVERYTHING) == null) return waits(worker, trip == OUT ? "no_room_there" : "no_room_here");
                 data.putInt(TRIP, IDLE); // what is to go out is what fills the store: he takes that away first
                 return trip(worker, level, station, end, vehicle, hold);
             }
-            return new Task(goal, laden ? 20 + 2 * Haul.stacks(hold) : 1, () -> {
-                if (vehicle == null || Haul.near(vehicle, goal)) discharge(worker, level, station, goal, vehicle, hold);
+            waits(worker, "");
+            return new Task(goal, laden ? HaulageRules.handlingTicks(there ? ashore : Math.min(HaulageRules.SPELL_KG, Weights.kg(hold))) : 1, () -> {
+                if (vehicle == null || Haul.near(vehicle, goal)) discharge(worker, level, station, goal, hold);
             });
         }
-        return boat ? sail(worker, level, from, goal, vehicle, () -> discharge(worker, level, station, goal, vehicle, hold))
-                : overland(worker, level, from, goal, vehicle, () -> discharge(worker, level, station, goal, vehicle, hold));
+        waits(worker, "");
+        return boat ? sail(worker, level, from, goal, vehicle) : overland(worker, level, from, goal, vehicle);
+    }
+
+    /** 在 flag 这头再装一口气；没得装、装不下了是 null。 */
+    @Nullable
+    private static Task loading(SettlerEntity worker, ServerLevel level, BlockPos flag, @Nullable Entity vehicle, Container hold, Haul.Order order) {
+        double kg = Haul.load(loads(worker, level, flag), hold, vehicle, order, HaulageRules.SPELL_KG, true);
+        if (kg <= 0) return null;
+        waits(worker, "");
+        return new Task(flag, HaulageRules.handlingTicks(kg), () -> Haul.load(loads(worker, level, flag), hold, vehicle, order, HaulageRules.SPELL_KG, false));
+    }
+
+    private static final String WAITS = "waits";
+
+    /** 记下他在等什么，路线旗上看得到。总是返回 null：没事可做。 */
+    @Nullable
+    private static Task waits(SettlerEntity worker, String why) {
+        worker.jobData().putString(WAITS, why);
+        return null;
+    }
+
+    /** 守着这条线的车夫此刻在做什么：等什么，还是在路上。 */
+    public static Component doing(SettlerEntity worker) {
+        var data = worker.jobData();
+        String why = data.getString(WAITS);
+        return Component.translatable("message.trtr.route_carter", worker.getName(), Component.translatable("message.trtr.route."
+                + (!why.isEmpty() ? why : data.contains(ARRIVES) ? "on_the_way" : data.getInt(TRIP) == OUT ? "out" : data.getInt(TRIP) == BACK ? "back" : "loading")));
     }
 
     /** 人和车船是不是到了 flag 那头。背着走的、驾船的看离哪一头近，车要真的停在旗边。 */
@@ -315,10 +360,10 @@ public class CarterJob extends Profession {
         return !boat && Awake.joined(level, worker.blockPosition(), goal);
     }
 
-    /** 到了一头：卸货。在那一头卸完了，这头仓库的常备牌还缺什么，那边又拿得出来的，就捎回去，省得空跑。 */
-    private static void discharge(SettlerEntity worker, ServerLevel level, BlockPos station, BlockPos at, @Nullable Entity vehicle, Container hold) {
+    /** 到了一头，卸一口气；卸完了就往回走，或者这一趟就算走完。 */
+    private static void discharge(SettlerEntity worker, ServerLevel level, BlockPos station, BlockPos at, Container hold) {
         var data = worker.jobData();
-        Haul.unload(hold, landing(worker, level, at), false);
+        Haul.unload(hold, landing(worker, level, at), HaulageRules.SPELL_KG, false);
         if (Haul.laden(hold)) return;
         if (at.equals(station)) {
             arrived(worker, level, station);
@@ -326,10 +371,6 @@ public class CarterJob extends Profession {
             return;
         }
         data.putInt(TRIP, BACK);
-        Store home = landed(worker, level, station);
-        if (home == null) return;
-        Haul.load(loads(worker, level, at), hold, vehicle, Haul.lacking(home, hold), false);
-        data.putDouble(KG_BACK, Haul.laden(hold) ? Weights.kg(hold) : 0);
     }
 
     /** 一个来回走完了：记下运了多少、花了多久，路线旗上看得到。 */
@@ -353,14 +394,12 @@ public class CarterJob extends Profession {
     }
 
     /** 走水路从 from 到 to：人和船等够时间就到了。barge 是 null 就是自己划小船。 */
-    private static Task sail(SettlerEntity worker, ServerLevel level, BlockPos from, BlockPos to, @Nullable Entity barge, Runnable landed) {
+    private static Task sail(SettlerEntity worker, ServerLevel level, BlockPos from, BlockPos to, @Nullable Entity barge) {
         double distance = Math.sqrt(from.distSqr(to));
         int ticks = barge instanceof BargeEntity loaded ? RoadRules.bargeTicks(distance, Weights.kg(loaded.cargo())) : RoadRules.boatTicks(distance);
         return across(worker, level, from, to, ticks, () -> {
             if (barge instanceof BargeEntity loaded) Haul.sail(level, loaded, to);
-            if (!arrive(worker, to)) return false;
-            landed.run();
-            return true;
+            return arrive(worker, to);
         });
     }
 
@@ -381,7 +420,7 @@ public class CarterJob extends Profession {
         Settlement settlement = worker.settlement();
         if (settlement != null && settlement.routeEnd(station) == null) return caravan(worker, level, station);
         BlockPos end = otherEnd(worker, level, station);
-        if (end == null) return null; // the other end stands still: he waits, with what he carries
+        if (end == null) return waits(worker, "far_end_still"); // he waits, with what he carries
         boolean there = worker.blockPosition().distSqr(end) < worker.blockPosition().distSqr(station);
         if (!Haul.laden(worker.inventory())) {
             if (boat) {

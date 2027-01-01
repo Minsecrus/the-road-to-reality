@@ -2,6 +2,7 @@ package com.trtr;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
@@ -16,7 +17,6 @@ import com.trtr.control.SenderBlockEntity;
 import com.trtr.fit.Assembly;
 import com.trtr.fit.FitModule;
 import com.trtr.fit.Parts;
-import com.trtr.fit.Serviced;
 import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.forge.ForgeModule;
@@ -37,6 +37,9 @@ import com.trtr.process.Oiling;
 import com.trtr.process.Shafting;
 import com.trtr.process.Size;
 import com.trtr.process.Vibration;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Mender;
+import com.trtr.upkeep.Upkeep;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -49,6 +52,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -94,20 +98,59 @@ public class CareGameTests {
         player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
     }
 
-    /** 按 due() 说的做：要什么给什么，一步接一步，直到它说好了。换下来的收在 tray 里。返回做了哪几步。 */
-    private static List<String> mend(GameTestHelper helper, ServerPlayer hands, MechanicalBlockEntity machine, ItemStack shells, List<ItemStack> tray) {
+    /** 一个带着家伙的人：要什么从 kit 里拿，每一下都是真的右键；换下来、剩下来的都放进 tray。 */
+    private record Fitter(ServerPlayer player, List<ItemStack> kit, List<ItemStack> tray) implements Mender {
+        @Override
+        public boolean click(BlockPos at, Direction face, Predicate<ItemStack> held, Predicate<ItemStack> offhand, boolean sneaking) {
+            return with(held, offhand, sneaking, () -> player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(at), face, at, false)).consumesAction());
+        }
+
+        @Override
+        public boolean click(net.minecraft.world.entity.Entity vehicle, Predicate<ItemStack> held) {
+            return with(held, null, false, () -> player.interactOn(vehicle, InteractionHand.MAIN_HAND).consumesAction());
+        }
+
+        private ItemStack take(Predicate<ItemStack> what) {
+            ItemStack found = what == null ? ItemStack.EMPTY : kit.stream().filter(what).findFirst().orElse(ItemStack.EMPTY);
+            if (!found.isEmpty()) kit.removeIf(stack -> stack == found);
+            return found;
+        }
+
+        private boolean with(Predicate<ItemStack> held, Predicate<ItemStack> offhand, boolean sneaking, java.util.function.BooleanSupplier act) {
+            player.getInventory().clearContent();
+            ItemStack main = take(held), other = take(offhand);
+            if (held != null && main.isEmpty()) return false;
+            player.setItemInHand(InteractionHand.MAIN_HAND, main);
+            player.setItemInHand(InteractionHand.OFF_HAND, other);
+            player.setShiftKeyDown(sneaking);
+            boolean done = act.getAsBoolean();
+            player.setShiftKeyDown(false);
+            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                ItemStack stack = player.getInventory().getItem(slot);
+                if (!stack.isEmpty()) (stack == main || stack == other ? kit : tray).add(stack.copy());
+            }
+            player.getInventory().clearContent();
+            return done;
+        }
+    }
+
+    private static Fitter fitter(ServerPlayer player, ItemStack... kit) {
+        return new Fitter(player, new ArrayList<>(java.util.Arrays.stream(kit).map(ItemStack::copy).toList()), new ArrayList<>());
+    }
+
+    /** 问一处修一处，直到说好了。返回做了哪几样活。要的东西带不齐就是测试没备好。 */
+    private static List<String> mend(GameTestHelper helper, Fitter who, BlockEntity machine) {
         List<String> done = new ArrayList<>();
-        for (Serviced.Repair due = Serviced.due(machine); due != null && done.size() < 8; due = Serviced.due(machine)) {
-            ItemStack file = new ItemStack(ToolKind.FILE.tool()), grease = new ItemStack(LifeModule.TALLOW.get());
-            ItemStack part = due.count() == 0 ? ItemStack.EMPTY : due.part().test(file) ? file : due.part().test(grease) ? grease : shells;
-            helper.assertTrue(due.count() == 0 || due.part().test(part), "It asks for something it can take: " + due.job().getString() + " with " + part);
-            if (due.first() == Serviced.First.STOP) machine.spin(0, 0);
-            hands.setItemInHand(InteractionHand.MAIN_HAND, part);
-            boolean worked = due.work().by(hands);
-            hands.getInventory().items.stream().filter(stack -> !stack.isEmpty() && !stack.is(file.getItem())).map(ItemStack::copy).forEach(tray::add);
-            hands.getInventory().clearContent();
-            helper.assertTrue(worked, "The work gets done: " + due.sign().getString() + ", " + due.job().getString());
-            done.add(due.job().getString());
+        for (Fault due = Upkeep.due(machine); due != null && done.size() < 8; due = Upkeep.due(machine)) {
+            if (due.first() == Fault.First.STOP && machine instanceof MechanicalBlockEntity turning) turning.spin(0, 0);
+            else helper.assertTrue(due.first() == Fault.First.NOTHING, due.kind() + " can be got at: " + due.first());
+            for (Fault.Spare spare : due.spares()) {
+                helper.assertTrue(who.kit.stream().filter(spare.part()).mapToInt(ItemStack::getCount).sum() >= spare.count(), due.kind() + " wants " + spare.sample() + " × " + spare.count());
+            }
+            helper.assertTrue(due.repair() != null, "It can be mended: " + due.kind());
+            due.repair().by(who);
+            done.add(due.job());
         }
         return done;
     }
@@ -119,7 +162,7 @@ public class CareGameTests {
         for (int x = 1; x <= 5; x++) line.add(place(helper, new BlockPos(x, 1, 3), shaft()));
         BlockPos cup = new BlockPos(2, 2, 3);
         DripOilerBlockEntity oiler = place(helper, cup, PowerModule.DRIP_OILER.get().defaultBlockState());
-        helper.assertTrue(Serviced.due(oiler) != null, "Empty over three shafts, it asks to be filled");
+        helper.assertTrue(Upkeep.due(oiler) != null, "Empty over three shafts, it asks to be filled");
         place(helper, cup.above(), FluidModule.CERAMIC_PIPE.get().defaultBlockState());
         VesselBlockEntity barrel = place(helper, cup.above(2), FluidModule.block(com.trtr.fluid.VesselKind.LARGE_BARREL).defaultBlockState());
         barrel.setSolution(com.trtr.chem.Solution.water(500));
@@ -130,10 +173,10 @@ public class CareGameTests {
                 .thenExecute(() -> {
                     double there = Oils.volumeMb(Oils.layer(barrel.solution())) + oiler.oilMb(), dripped = 0;
                     for (MechanicalBlockEntity part : line) oil(helper, part, 5);
-                    helper.assertTrue(Serviced.due(line.getFirst()).urgency() == Serviced.Urgency.BAD, "Nearly dry, they call for oil");
+                    helper.assertTrue(Upkeep.due(line.getFirst()).urgency() == Fault.Urgency.BAD, "Nearly dry, they call for oil");
                     oiler.second();
                     for (int x = 0; x < 3; x++) {
-                        helper.assertTrue(line.get(x).journal().oiling().oilMb() == Oiling.OIL_MB && line.get(x).journal().oiling().mineral() && Serviced.due(line.get(x)) == null, "The three it reaches are full of good oil");
+                        helper.assertTrue(line.get(x).journal().oiling().oilMb() == Oiling.OIL_MB && line.get(x).journal().oiling().mineral() && Upkeep.due(line.get(x)) == null, "The three it reaches are full of good oil");
                         dripped += Oiling.OIL_MB - 5;
                     }
                     helper.assertTrue(line.get(3).journal().oiling().oilMb() == 5 && line.get(4).journal().oiling().dryness() > 0, "the two beyond are not");
@@ -191,12 +234,11 @@ public class CareGameTests {
 
         // First a brass of our own, the way it asks for none yet: a new machine is silent.
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        helper.assertTrue(Serviced.due(engine) == null, "Nothing is due on a new engine");
-        click(helper, player, at, new ItemStack(ToolKind.HAMMER.tool()));
+        helper.assertTrue(Upkeep.due(engine) == null, "Nothing is due on a new engine");
         engine.refit(new Fits.Bearing(new Fits.Running(Fits.WORN_OUT, 0), 0, 1, 293)); // the bare frame has had its day
-        List<ItemStack> tray = new ArrayList<>();
-        List<String> steps = mend(helper, player, engine, brass.copy(), new ArrayList<>());
-        helper.assertTrue(steps.size() == 2 && Serviced.due(engine) == null && Assembly.parts(engine).stream().anyMatch(part -> part.is(bush)), "A brass, trued, and oiled: " + steps);
+        ItemStack maul = new ItemStack(ToolKind.HAMMER.tool()), tallow = new ItemStack(LifeModule.TALLOW.get(), 8), file = new ItemStack(ToolKind.FILE.tool());
+        List<String> steps = mend(helper, fitter(player, brass, maul, tallow, file), engine);
+        helper.assertTrue(steps.equals(List.of("shell")) && engine.journal().oiling().dryness() == 0 && Upkeep.due(engine) == null && Assembly.parts(engine).stream().anyMatch(part -> part.is(bush)), "A brass, trued and oiled in one visit: " + steps);
         double weight = 0;
         for (ItemStack part : Assembly.parts(engine)) weight += Weights.kg(part);
 
@@ -210,17 +252,19 @@ public class CareGameTests {
             head.second();
             chart.settled(LIVE, 1, 0);
             trace.add(chart.reading());
-            Serviced.Repair due = Serviced.due(engine);
+            Fault due = Upkeep.due(engine);
             if (warned < 0 && engine.vibration().level(Vibration.Sound.KNOCK) > Vibration.AUDIBLE) warned = point;
             if (engine.bearingFeel().equals("knocking")) knocked = point;
-            helper.assertTrue(due != null && due.first() == Serviced.First.NOTHING, "Above all it wants oil: " + (due == null ? "nothing" : due.job().getString()));
+            helper.assertTrue(due != null && due.first() == Fault.First.NOTHING && due.job().equals(Upkeep.OILING), "Above all it wants oil: " + due);
         }
         helper.assertTrue(warned > 2 && knocked > warned + 2 && trace.get(warned) > trace.getFirst() + 0.08 && trace.getLast() > 1.15 * trace.getFirst(), "The chart climbs, the rod hears it at " + warned + ", anybody at " + knocked + ": " + trace);
         helper.assertTrue(Math.abs(next.heard().level(Vibration.Sound.KNOCK) - engine.vibration().level(Vibration.Sound.KNOCK) / 2) < 0.05, "Next door it sounds half as loud: " + next.heard().total());
         helper.assertTrue(next.vibration().level(Vibration.Sound.KNOCK) == 0 && engine.heard().level(Vibration.Sound.KNOCK) > next.heard().level(Vibration.Sound.KNOCK), "so the loudest is the one to open");
 
-        steps = mend(helper, player, engine, brass.copy(), tray);
-        helper.assertTrue(steps.size() == 3 && Serviced.due(engine) == null, "Oil, a brass, oil again: " + steps);
+        Fitter who = fitter(player, brass, maul, tallow, file);
+        List<ItemStack> tray = who.tray;
+        steps = mend(helper, who, engine);
+        helper.assertTrue(steps.getFirst().equals(Upkeep.OILING) && steps.get(1).startsWith("shell") && Upkeep.due(engine) == null, "Oil as it turns; then it stands for a brass: " + steps);
         double second = engine.bearing().fit().play();
         helper.assertTrue(second > first + 20, "The same brass is slacker now, for the shaft has worn: " + first + " and " + second);
 
@@ -262,16 +306,83 @@ public class CareGameTests {
         int seconds = 0;
         for (; !dynamo.brushesSpent() && seconds < 600; seconds++) run(dynamo, dynamo.ratedSpeed(), 1);
         helper.assertTrue(seconds > 10 && dynamo.brushesSpent() && dynamo.demandWatts() == 0, "After " + seconds + " s they are gone, and no current comes");
-        Serviced.Repair due = Serviced.due(dynamo);
-        helper.assertTrue(due != null && due.urgency() == Serviced.Urgency.STOPPED && due.part().test(new ItemStack(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get())), "It asks for brushes");
+        Fault due = Upkeep.due(dynamo);
+        helper.assertTrue(due != null && due.urgency() == Fault.Urgency.STOPPED && due.spares().getFirst().part().test(new ItemStack(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get())), "It asks for brushes");
         dynamo.spin(0, 0);
         click(helper, player, at, new ItemStack(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get()));
         helper.assertTrue(dynamo.brushes().carbon() && dynamo.brushes().worn() == 0 && player.getMainHandItem().isEmpty(), "Graphite goes in");
         run(dynamo, dynamo.ratedSpeed(), 600);
-        helper.assertTrue(dynamo.brushes().worn() < 0.01 && Serviced.due(dynamo) == null, "and hardly wears: " + dynamo.brushes());
+        helper.assertTrue(dynamo.brushes().worn() < 0.01 && Upkeep.due(dynamo) == null, "and hardly wears: " + dynamo.brushes());
         com.trtr.electric.InductionMotorBlockEntity motor = place(helper, at.east(3), com.trtr.electric.ElectricModule.INDUCTION_MOTOR.get().defaultBlockState());
         run(motor, motor.ratedSpeed(), 600);
         helper.assertTrue(motor.brushes().worn() == 0 && !motor.wants(new ItemStack(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get())), "An induction motor has none");
+        helper.succeed();
+    }
+
+    /** 改一处存档里的数，当作用了很久。 */
+    private static void worn(GameTestHelper helper, BlockEntity machine, java.util.function.Consumer<CompoundTag> change) {
+        var registries = helper.getLevel().registryAccess();
+        CompoundTag tag = machine.saveWithoutMetadata(registries);
+        change.accept(tag);
+        machine.loadWithComponents(tag, registries);
+    }
+
+    /** 颚板、钢球、车刀、剪切销、两种炉衬、罐壁：各自说得出毛病和要的东西，拿着要的东西右键就好，用完再问就没有了。 */
+    @GameTest(template = "empty")
+    public static void whateverWearsAsksForWhatItNeeds(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.survivor(helper, "care-rounds");
+        Vec3 stand = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
+        player.moveTo(stand.x, stand.y, stand.z);
+        ItemStack maul = new ItemStack(ToolKind.HAMMER.tool()), plate = new ItemStack(IronworksModule.JAW_PLATE.get()), balls = new ItemStack(com.trtr.dressing.DressingModule.GRINDING_BALLS.get()),
+                nails = new ItemStack(ForgeModule.IRON_NAILS.get(), 8), keen = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "iron_chisel_head"))), silica = new ItemStack(IronworksModule.SILICA_BRICK.get(), 64), bricks = new ItemStack(net.minecraft.world.item.Items.BRICKS, 16);
+
+        com.trtr.dressing.DressingMachineBlockEntity crusher = place(helper, new BlockPos(1, 2, 1), com.trtr.dressing.DressingModule.JAW_CRUSHER.get().defaultBlockState());
+        helper.assertTrue(Upkeep.due(crusher) == null, "Never fitted with plates, it wants none");
+        ItemStack smooth = plate.copy();
+        smooth.setDamageValue(smooth.getMaxDamage() - 1);
+        crusher.fitPlate(smooth);
+        helper.assertTrue(Upkeep.due(crusher).kind().equals("jaws.worn") && Upkeep.due(crusher).urgency() == Fault.Urgency.SOON, "Nearly smooth");
+        ItemStack ore = com.trtr.component.Compositions.with(TRTRItems.MALACHITE_CHUNK.get(), Mixture.of(293, com.trtr.chem.TRTRSubstances.MALACHITE, 4));
+        crusher.insert(ore.copyWithCount(8));
+        run(crusher, Shafting.MILL, 30);
+        helper.assertTrue(Upkeep.due(crusher).kind().equals("jaws.gone"), "then gone: " + Upkeep.due(crusher));
+        helper.assertTrue(mend(helper, fitter(player, plate), crusher).equals(List.of("jaws")), "A new pair");
+
+        com.trtr.dressing.DressingMachineBlockEntity mill = place(helper, new BlockPos(3, 2, 1), com.trtr.dressing.DressingModule.BALL_MILL.get().defaultBlockState());
+        mill.insert(com.trtr.dressing.Grains.crushed(ore, com.trtr.process.GrainSize.COARSE).copyWithCount(4));
+        helper.assertTrue(Upkeep.due(mill) != null && Upkeep.due(mill).urgency() == Fault.Urgency.STOPPED && mend(helper, fitter(player, balls), mill).equals(List.of("balls")) && mill.balls() > 0, "Balls for the mill");
+
+        com.trtr.ironworks.MachineToolBlockEntity lathe = place(helper, new BlockPos(5, 2, 1), IronworksModule.SCREW_LATHE.get().defaultBlockState());
+        ItemStack blunt = keen.copy();
+        com.trtr.forge.Workpieces.setWear(blunt, 1);
+        lathe.installCutter(blunt);
+        Fitter turner = fitter(player, keen);
+        helper.assertTrue(mend(helper, turner, lathe).equals(List.of("cutter")) && lathe.dullness() == 0 && turner.tray.size() == 1 && com.trtr.forge.Workpieces.wear(turner.tray.getFirst()) == 1, "A keen one in, the blunt one out to be ground");
+
+        com.trtr.power.TransmissionBlockEntity flange = place(helper, new BlockPos(7, 2, 1), shaft());
+        for (int nail = 0; nail < 2; nail++) click(helper, player, new BlockPos(7, 2, 1), nails.copyWithCount(1));
+        worn(helper, flange, tag -> tag.putBoolean("sheared", true));
+        Fitter smith = fitter(player, nails);
+        helper.assertTrue(mend(helper, smith, flange).equals(List.of("pins")) && flange.pins() == 2 && !flange.sheared(), "As many new nails as there were");
+        flange.spin(Shafting.LINE, 0);
+        flange.settled(new PowerSettlement.Result(PowerSettlement.Line.REST, 1, Shafting.LINE, 1, 9000, 9000));
+        helper.assertTrue(flange.sheared() && Upkeep.due(flange).kind().equals("pins.again") && Upkeep.due(flange).repair() == null, "Gone again at once: that is for the owner to look into: " + Upkeep.due(flange));
+
+        com.trtr.ironworks.ConverterBlockEntity converter = place(helper, new BlockPos(1, 2, 4), IronworksModule.ACID_CONVERTER.get().defaultBlockState());
+        worn(helper, converter, tag -> tag.putDouble("lining_wear", 0.7 * com.trtr.process.Steelmaking.CONVERTER_LINING_MOL));
+        helper.assertTrue(Upkeep.due(converter).first() == Fault.First.NOTHING && mend(helper, fitter(player, silica), converter).equals(List.of("line")) && converter.liningLeft() > 0.5, "Silica brick for the converter: " + converter.liningLeft());
+
+        BlockPos hearth = new BlockPos(6, 2, 5);
+        helper.setBlock(hearth, com.trtr.lime.LimeModule.KILN_HEARTH.get());
+        for (int y = 1; y <= 3; y++) for (Direction side : Direction.Plane.HORIZONTAL) helper.setBlock(hearth.above(y).relative(side), Blocks.BRICKS);
+        com.trtr.lime.KilnHearthBlockEntity kiln = helper.getBlockEntity(hearth);
+        helper.assertTrue(kiln.structureValid() && Upkeep.due(kiln) == null, "A sound kiln: " + kiln.structureStatus().getString());
+        worn(helper, kiln, tag -> tag.getCompound("furnace").putDouble("lining_lost", 0.7 * kiln.params().liningCapacity()));
+        helper.assertTrue(mend(helper, fitter(player, bricks), kiln).equals(List.of("line")) && kiln.structureStatus().getString().contains("100%"), "and brick for the kiln, before it falls in: " + kiln.structureStatus().getString());
+
+        VesselBlockEntity tank = place(helper, new BlockPos(1, 2, 6), FluidModule.block(com.trtr.fluid.VesselKind.IRON_TANK).defaultBlockState());
+        worn(helper, tank, tag -> tag.putInt("integrity", 20));
+        helper.assertTrue(mend(helper, fitter(player, maul, new ItemStack(ForgeModule.IRON_PLATE.get(), 4)), tank).stream().allMatch("patch"::equals) && tank.integrity() > 50, "A patch on the tank: " + tank.integrity());
         helper.succeed();
     }
 }

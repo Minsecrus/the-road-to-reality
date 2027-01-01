@@ -228,10 +228,12 @@ public final class Store {
         List<StockNotes.Held> held = new ArrayList<>();
         Stockroom room = settlement.stockroom();
         for (Stockroom.Claim claim : room.others(site(), null, level.getGameTime())) held.add(new StockNotes.Held(claim.sample(), claim.count(), claim.name()));
-        for (Stockroom.Card card : room.cards(site())) {
+        for (Stockroom.Card card : room.cards()) {
+            if (!java.util.Objects.equals(card.site(), site())) continue;
             ItemStack sample = card.sample();
             held.add(new StockNotes.Held(sample, card.keep(), Component.translatable("message.trtr.store.card", card.keep(), all(card::matches))));
         }
+        for (Stockroom.Want want : room.wants(site())) held.add(new StockNotes.Held(want.sample(), want.count(), Component.translatable("message.trtr.store.wanted", want.why())));
         if (home) for (Contracts.Deal deal : Contracts.signed(settlement)) held.add(new StockNotes.Held(deal.sample(), (int) Math.ceil(deal.terms().remaining()), deal.text(level)));
         return held;
     }
@@ -298,6 +300,14 @@ public final class Store {
             found.addAll(shelves.computeIfAbsent(place, each -> store.free().stream().collect(java.util.stream.Collectors.groupingBy(Free::pos))).getOrDefault(pos, List.of()));
         }
         return found;
+    }
+
+    /** center 四周 {@link #RADIUS} 格内收得进货的箱子，近的在前；封着的、贴着别人名字的周转箱不收。 */
+    public static List<IItemHandler> room(ServerLevel level, BlockPos center) {
+        return BlockPos.betweenClosedStream(center.offset(-RADIUS, -HEIGHT, -RADIUS), center.offset(RADIUS, HEIGHT, RADIUS)).map(BlockPos::immutable)
+                .sorted(Comparator.comparingDouble(cell -> cell.distSqr(center))).filter(level::isLoaded)
+                .map(pos -> level.getBlockEntity(pos) instanceof BlockEntity entity && !(entity instanceof ToteBlockEntity tote && tote.owner() != null) ? storage(level, pos, entity) : null)
+                .filter(java.util.Objects::nonNull).toList();
     }
 
     /** 封着的周转箱：当作一件东西整只拿走，地上就没有这只箱子了。 */

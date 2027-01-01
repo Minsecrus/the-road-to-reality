@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools, com.trtr.fit.Serviced {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools, com.trtr.upkeep.Serviced {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
@@ -111,15 +111,15 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
     /** 水垢是水里析出来粘上去的，不是磨掉的，所以厚薄归锅炉自己算；该不该洗、拿什么洗，在这里说。 */
     @Override
     @org.jetbrains.annotations.Nullable
-    public Repair due() {
+    public com.trtr.upkeep.Fault due() {
         if (boiler.scale() < SCALE_WASH) return null;
-        return Repair.of("scaled", "descale", boiler.scale() >= SCALE_STOP ? Urgency.BAD : Urgency.SOON, First.STOP, BoilerBlockEntity::descales,
-                new ItemStack(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.GLAZED_JAR)), 1, hands -> {
-            if (boiler.lit()) return false;
-            use(hands, InteractionHand.MAIN_HAND, hands.getMainHandItem());
-            return boiler.scale() == 0;
-        });
+        var acid = new com.trtr.upkeep.Fault.Spare(BoilerBlockEntity::descales, new ItemStack(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.GLAZED_JAR)), 1);
+        return com.trtr.upkeep.Fault.of(this, "boiler.scaled", DESCALING, boiler.scale() >= SCALE_STOP ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
+                boiler.lit() ? com.trtr.upkeep.Fault.First.STOP : com.trtr.upkeep.Fault.First.NOTHING, 1000, java.util.List.of(acid), who -> who.click(worldPosition, acid.part()));
     }
+
+    /** 洗垢那样活的名字：司炉自己也会做。 */
+    public static final String DESCALING = "descale";
 
     /** 加一份溶液当给水：返回收下的 mB。 */
     public double addWater(Solution water) {

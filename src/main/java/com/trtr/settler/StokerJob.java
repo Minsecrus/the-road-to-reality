@@ -141,7 +141,9 @@ public final class StokerJob extends Profession {
         if (!(level.getBlockEntity(station) instanceof BoilerBlockEntity entity)) return null;
         SteamRules.Boiler boiler = entity.boiler();
         String danger = danger(entity, canFeed(worker, level, station));
-        boolean wash = boiler.scale() >= SCALE_WASH && available(worker, level, new Need(ACID, 1));
+        // Whether it wants washing out is for the boiler to say; he looks after it, and does not wait for a fitter.
+        com.trtr.upkeep.Fault due = com.trtr.upkeep.Upkeep.due(entity);
+        boolean wash = due != null && due.job().equals(BoilerBlockEntity.DESCALING) && available(worker, level, new Need(ACID, 1));
         if (boiler.lit() && (danger != null || wash)) {
             return new Task(station, 10, () -> {
                 boiler.extinguish();

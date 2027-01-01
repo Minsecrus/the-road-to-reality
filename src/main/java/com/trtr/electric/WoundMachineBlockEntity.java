@@ -4,6 +4,7 @@ import com.trtr.component.Composition;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.MachineLosses;
 import com.trtr.process.Wear;
+import com.trtr.upkeep.Fault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
@@ -116,18 +117,16 @@ public abstract class WoundMachineBlockEntity extends MechanicalBlockEntity {
 
     @Override
     @org.jetbrains.annotations.Nullable
-    protected Repair ailment() {
+    protected Fault ailment() {
         if (!commutated() || brushes.worn < SPARKS) return null;
-        return Repair.of(brushesSpent() ? "brushes_gone" : "sparks", "brushes", brushesSpent() ? Urgency.STOPPED : Urgency.BAD, First.STOP, WoundMachineBlockEntity::isBrush,
-                new ItemStack(brushes.carbon ? ElectricModule.GRAPHITE_ELECTRODE.get() : com.trtr.mineworks.MineWorksModule.COPPER_GAUZE.get()), 1, hands -> {
-            use(hands, net.minecraft.world.InteractionHand.MAIN_HAND, hands.getMainHandItem());
-            return brushes.worn == 0;
-        });
+        ItemStack alike = new ItemStack(brushes.carbon ? ElectricModule.GRAPHITE_ELECTRODE.get() : com.trtr.mineworks.MineWorksModule.COPPER_GAUZE.get());
+        return Fault.of(this, brushesSpent() ? "brushes.gone" : "brushes.sparks", "brushes", brushesSpent() ? Fault.Urgency.STOPPED : Fault.Urgency.BAD,
+                speed() > 0 ? Fault.First.STOP : Fault.First.NOTHING, 250, java.util.List.of(new Fault.Spare(WoundMachineBlockEntity::isBrush, alike, 1)), who -> who.click(worldPosition, WoundMachineBlockEntity::isBrush));
     }
 
     /** 接在状态后面说电刷的那一句；好好的不说。 */
     protected final Component brushNote() {
-        return commutated() && brushes.worn > SPARKS ? Component.literal(" · ").append(Component.translatable("repair.trtr.sign." + (brushesSpent() ? "brushes_gone" : "sparks"))) : Component.empty();
+        return commutated() && brushes.worn > SPARKS ? Component.literal(" · ").append(Component.translatable("sign.trtr.brushes." + (brushesSpent() ? "gone" : "sparks"))) : Component.empty();
     }
 
     @Override

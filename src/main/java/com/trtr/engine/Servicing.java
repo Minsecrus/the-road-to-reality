@@ -6,11 +6,13 @@ import com.trtr.chem.Solution;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.WaterPails;
-import com.trtr.fit.Serviced;
 import com.trtr.process.EngineRules;
 import com.trtr.process.EngineRules.Cycle;
 import com.trtr.process.EngineRules.Motor;
 import java.util.Locale;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Upkeep;
+import com.trtr.upkeep.Mender;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -95,25 +97,20 @@ final class Servicing {
         return status(motor);
     }
 
-    /** 发动机该修什么：机油快没了，活塞环磨得漏气。机座上的、车上的都问这里；use 是拿着东西对它右键。 */
+    /** 发动机该修什么：机油快没了，活塞环磨得漏气，缺油抱了缸。机座上的、车上的都问这里；click 是拿着合它的东西对这台机器右键。 */
     @Nullable
-    static Serviced.Repair due(Motor motor, java.util.function.BiConsumer<Player, ItemStack> use) {
+    static Fault due(BlockPos at, Component name, Motor motor, java.util.function.BiConsumer<Mender, java.util.function.Predicate<ItemStack>> click) {
         double oil = motor.oil() / EngineRules.SUMP_MB;
-        if (oil < 1 / 3.0) {
-            return Serviced.Repair.of(oil <= 0 ? "sump_dry" : "sump_low", "oil", oil < 0.1 ? Serviced.Urgency.BAD : Serviced.Urgency.SOON, Serviced.First.NOTHING,
-                    stack -> stack.is(EngineModule.LUBRICANTS), new ItemStack(com.trtr.life.LifeModule.TALLOW.get()), 1, hands -> {
-                double before = motor.oil();
-                use.accept(hands, hands.getMainHandItem());
-                return motor.oil() > before;
-            });
+        Fault.First first = motor.running() ? Fault.First.STOP : Fault.First.NOTHING;
+        if (motor.stopped().equals("seized") || motor.wear() >= WORN_RINGS) {
+            boolean seized = motor.stopped().equals("seized");
+            Fault.Spare piston = Upkeep.just(EngineModule.PISTON.get(), 1);
+            return new Fault(at, name, seized ? "engine.seized" : "engine.worn", "piston", seized ? Fault.Urgency.STOPPED : Fault.Urgency.BAD, first, java.util.List.of(piston), 1000, who -> click.accept(who, piston.part()));
         }
-        boolean seized = motor.stopped().equals("seized");
-        if (!seized && motor.wear() < WORN_RINGS) return null;
-        return Serviced.Repair.of(seized ? "piston_seized" : "blows_by", "piston", seized ? Serviced.Urgency.STOPPED : Serviced.Urgency.BAD, Serviced.First.STOP,
-                stack -> stack.is(EngineModule.PISTON.get()), new ItemStack(EngineModule.PISTON.get()), 1, hands -> {
-            use.accept(hands, hands.getMainHandItem());
-            return motor.wear() == 0;
-        });
+        if (oil >= 1 / 3.0) return null;
+        java.util.function.Predicate<ItemStack> grease = stack -> stack.is(EngineModule.LUBRICANTS);
+        return new Fault(at, name, "engine.dry", "engine_oil", oil < 0.1 ? Fault.Urgency.BAD : Fault.Urgency.SOON, Fault.First.NOTHING,
+                java.util.List.of(new Fault.Spare(grease, new ItemStack(com.trtr.life.LifeModule.TALLOW.get()), 1)), 40, who -> click.accept(who, grease));
     }
 
     /** 环磨掉一半，冒的烟、漏的气就看得出来了。 */

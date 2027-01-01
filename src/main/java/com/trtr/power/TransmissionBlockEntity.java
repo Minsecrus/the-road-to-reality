@@ -10,6 +10,8 @@ import com.trtr.measure.Measured;
 import com.trtr.measure.Quantity;
 import com.trtr.process.Cam;
 import com.trtr.process.Shafting;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Upkeep;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -147,6 +149,7 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
     protected void snapped(double torque) {
         if (!pins.isEmpty()) {
             sheared = true;
+            again = pinnedAt != Long.MIN_VALUE && level.getGameTime() - pinnedAt < CLEARED_TICKS;
             level.playSound(null, worldPosition, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1, 0.7F);
             setChanged();
             rejoinNetwork();
@@ -198,21 +201,28 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
         if (sheared) {
             out = IronworksModule.chips(Compositions.of(out).scaled(out.getCount()));
             sheared = false;
+            pinnedAt = level.getGameTime();
             rejoinNetwork();
         }
         setChanged();
         if (!out.isEmpty()) KnappingMenu.give(player, out);
     }
 
-    /** 断了的销换成一样多的新钉子。 */
+    /** 换上新销以后转了这么久还没再断，就是清干净了。 */
+    private static final int CLEARED_TICKS = 1200;
+    /** 上一回换上新销是哪一刻；刚换上又断了。 */
+    private long pinnedAt = Long.MIN_VALUE;
+    private boolean again;
+
+    /** 断了的销换成一样多的新钉子。刚换上又断，是后面卡着东西：再换也是断，只告诉主人。 */
     @Override
     @org.jetbrains.annotations.Nullable
-    protected Repair ailment() {
+    protected Fault ailment() {
         if (!sheared) return null;
         int count = pins.getCount();
-        return Repair.of("sheared", "pins", Urgency.STOPPED, First.STOP, stack -> stack.is(ForgeModule.IRON_NAILS.get()), new ItemStack(ForgeModule.IRON_NAILS.get()), count, hands -> {
-            for (int nail = 0; nail < count && hands.getMainHandItem().is(ForgeModule.IRON_NAILS.get()); nail++) use(hands, InteractionHand.MAIN_HAND, hands.getMainHandItem());
-            return !sheared;
+        Fault.Spare nails = Upkeep.just(ForgeModule.IRON_NAILS.get(), count);
+        return Fault.of(this, again ? "pins.again" : "pins", again ? "clear" : "pins", Fault.Urgency.STOPPED, speed() > 0 ? Fault.First.STOP : Fault.First.NOTHING, 250, java.util.List.of(nails), again ? null : who -> {
+            for (int nail = 0; nail < count; nail++) who.click(worldPosition, nails.part());
         });
     }
 
@@ -238,6 +248,7 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
         super.saveAdditional(tag, registries);
         if (!pins.isEmpty()) tag.put("pins", pins.save(registries));
         if (sheared) tag.putBoolean("sheared", true);
+        if (sheared && again) tag.putBoolean("sheared_again", true);
         writeCam(tag);
     }
 
@@ -250,6 +261,7 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
         super.loadAdditional(tag, registries);
         pins = tag.contains("pins") ? ItemStack.parseOptional(registries, tag.getCompound("pins")) : ItemStack.EMPTY;
         sheared = tag.getBoolean("sheared") && !pins.isEmpty();
+        again = tag.getBoolean("sheared_again");
         int[] carved = tag.getIntArray("cam");
         cam = carved.length == 3 ? new Cam(carved[0], carved[1], carved[2]) : Cam.PLAIN;
     }

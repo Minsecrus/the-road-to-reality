@@ -20,7 +20,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 坩埚炉（docs/012）：炉温、鼓风、炉料和反应在通用炉窑模型里，坩埚的分相与倒铜在 process.Crucible。 */
-public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implements com.trtr.fit.Serviced {
+public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implements com.trtr.upkeep.Serviced {
     public static final double RECYCLE_WEAR_LOSS = 0.2;
 
     private static final java.util.List<java.util.function.Predicate<ItemStack>> CHARGEABLE =
@@ -77,17 +77,10 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
     /** 裂了的坩埚换一只。坩埚是急冷急热裂开的，不是磨薄的，受得住几次看泥料（{@link Crucible}）。 */
     @Override
     @org.jetbrains.annotations.Nullable
-    public Repair due() {
+    public com.trtr.upkeep.Fault due() {
         if (!cracked()) return null;
-        return Repair.of("crucible_cracked", "crucible", Urgency.STOPPED, First.NOTHING, stack -> stack.is(TRTRItems.CRUCIBLE.get()), new ItemStack(TRTRItems.CRUCIBLE.get()), 1, hands -> {
-            ItemStack fresh = hands.getMainHandItem();
-            if (!fresh.is(TRTRItems.CRUCIBLE.get())) return false;
-            ItemStack rest = replaceCrucible(fresh);
-            if (!rest.isEmpty()) com.trtr.crafting.KnappingMenu.give(hands, rest);
-            com.trtr.crafting.KnappingMenu.give(hands, com.trtr.handwork.Sherds.crucible());
-            fresh.consume(1, hands);
-            return true;
-        });
+        var fresh = com.trtr.upkeep.Upkeep.just(TRTRItems.CRUCIBLE.get(), 1);
+        return com.trtr.upkeep.Fault.of(this, "crucible", "crucible", com.trtr.upkeep.Fault.Urgency.STOPPED, com.trtr.upkeep.Fault.First.NOTHING, 100, java.util.List.of(fresh), who -> who.click(worldPosition, fresh.part()));
     }
 
     /** 换上一只新坩埚；裂坩埚里凝着的料交回来（可能是空的）。只换裂了的。 */

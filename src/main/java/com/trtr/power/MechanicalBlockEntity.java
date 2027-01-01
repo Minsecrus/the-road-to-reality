@@ -11,6 +11,8 @@ import com.trtr.network.PowerNode;
 import com.trtr.network.PowerSettlement;
 import com.trtr.process.Cam;
 import com.trtr.process.Shafting;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Serviced;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -31,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
  * 动力源给出 {@link #drive}。轴速、扭矩、功率三个测点人人都有（{@link Turning}）。
  */
 public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<MechanicalBlockEntity, MechLink>
-        implements PowerNode, Turning, com.trtr.fit.Serviced {
+        implements PowerNode, Turning, Serviced {
     /** 转不动的时候，隔这么多秒吱嘎一声。 */
     private static final int STRAIN_SECONDS = 4;
     /** 转速变了这么多才告诉客户端、才记着要存盘。 */
@@ -194,6 +196,13 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         return recorded;
     }
 
+    /** 齿轮、机架、轴里断了的那一件；都好好的是 null。 */
+    @Nullable
+    final com.trtr.fit.Parts.Feature brokenPart() {
+        readParts();
+        return broken;
+    }
+
     /** 语言键 sense.trtr.fit.* 的后缀。 */
     public String bearingFeel() {
         com.trtr.process.Fits.Bearing now = bearing();
@@ -201,16 +210,16 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         return now.seized() ? "seized" : com.trtr.fit.FitModule.feel(now.fit(), wornOut());
     }
 
-    /** 该修什么（{@link com.trtr.fit.Serviced}）：轴承的，和机器自己的，先做急的那一样。 */
+    /** 该修什么（{@link Serviced}）：轴承的，和机器自己的，先做急的那一样。要问的走 {@link com.trtr.upkeep.Upkeep#due}。 */
     @Override
     @Nullable
-    public final Repair due() {
-        return level == null ? null : com.trtr.fit.Serviced.worse(ailment(), journal.due());
+    public final Fault due() {
+        return level == null ? null : Serviced.worse(ailment(), journal.due());
     }
 
     /** 轴承以外，这台机器自己还有什么该修：换辊、换环、换刷子。 */
     @Nullable
-    protected Repair ailment() {
+    protected Fault ailment() {
         return null;
     }
 
@@ -256,19 +265,13 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
 
     /** 状态行里说轴承的那一句：好好的就不说；带着千分尺（塞尺也算在里面）的人看得到旷多少。 */
     protected Component bearingNote() {
-        net.minecraft.network.chat.MutableComponent note = looseness().copy();
-        journal.complaints().forEach(word -> note.append(" · ").append(word));
+        net.minecraft.network.chat.MutableComponent note = Component.empty();
+        bearingWords().forEach(word -> note.append(" · ").append(word));
         return note;
     }
 
-    private Component looseness() {
-        if (apart()) return Component.empty();
-        com.trtr.process.Fits.Bearing now = bearing();
-        String feel = bearingFeel();
-        Component play = Senses.play(this, now.fit().play() * journal.make().scale);
-        if (now.smoking() && !now.seized()) return Component.literal(" · ").append(Component.translatable("sense.trtr.fit.hot")).append(play);
-        boolean fine = feel.equals("right") || feel.equals("loose");
-        return fine && play.getString().isEmpty() ? Component.empty() : Component.literal(" · ").append(Component.translatable("sense.trtr.fit." + feel)).append(play);
+    private java.util.List<Component> bearingWords() {
+        return journal.words(Senses.play(this, bearing().fit().play() * journal.make().scale));
     }
 
     /** 轴转了一秒：瓦热了多少，磨了多少。烫了冒烟，旷了咯噔响，抱死了尖叫一声。 */
@@ -280,6 +283,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
                 recorded ? com.trtr.fluid.Atmosphere.ambientK(level, worldPosition) : com.trtr.chem.Heat.AMBIENT_K);
         journal.second();
         if (grabbed) level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.7F, 1.8F);
+        if (now.smoking()) journal.scorch();
         if (now.smoking() && level instanceof net.minecraft.server.level.ServerLevel server) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5, 3, 0.2, 0.05, 0.2, 0.01);
         }
@@ -671,8 +675,10 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         if (networkRefused()) {
             return Component.translatable("message.trtr.network_too_large", com.trtr.network.NetworkGraph.MAX_NODES);
         }
-        net.minecraft.network.chat.MutableComponent status = going().copy();
-        journal.complaints().forEach(word -> status.append(" · ").append(word));
+        net.minecraft.network.chat.MutableComponent status = Component.empty();
+        boolean held = speed <= 0 && !apart() && bearingStuck(); // why it stands is all there is to say
+        if (!held) status.append(going());
+        for (Component word : bearingWords()) (status.getSiblings().isEmpty() ? status : status.append(" · ")).append(word);
         return status;
     }
 
@@ -682,10 +688,8 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         if (speed > 0) {
             Component turns = Senses.turning(this, measuredRpm(), measuredTorque());
             return (hasPace() ? Component.translatable("message.trtr.shaft.machine", turns, pace(), rpm(ratedSpeed()), line.parts())
-                    : Component.translatable("message.trtr.shaft.turning", turns, line.parts())).append(looseness());
+                    : Component.translatable("message.trtr.shaft.turning", turns, line.parts()));
         }
-        if (broken != null) return Component.translatable("sense.trtr.fit." + bearingFeel());
-        if (bearingStuck() && !apart()) return Component.translatable("sense.trtr.fit." + bearingFeel()).append(Senses.play(this, bearing().fit().play()));
         return last.stalled() ? Component.translatable("message.trtr.shaft.stalled", Senses.straining(this, last.hold() / last.push(), measuredTorque()), line.parts())
                 : Component.translatable("message.trtr.shaft.idle", line.parts());
     }

@@ -138,6 +138,20 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         return true;
     }
 
+    /** 有蓄电池就按钮，没有就盘一把；着了返回 true。 */
+    public boolean crank() {
+        if (electricStart() || pull(Servicing.PULL_JOULES)) return true;
+        level.playSound(null, worldPosition, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.4F, 0.7F);
+        setChanged();
+        return false;
+    }
+
+    /** 关车。 */
+    public void switchOff() {
+        motor.stop("switched_off");
+        setChanged();
+    }
+
     private boolean ready() {
         motor.setCompression(EngineRules.compression(cylinderForm()));
         if (motor.model.needsFlywheel && !hasFlywheel()) {
@@ -220,8 +234,8 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
 
     @Override
     @org.jetbrains.annotations.Nullable
-    protected Repair ailment() {
-        return Servicing.due(motor, (hands, held) -> use(hands, InteractionHand.MAIN_HAND, held));
+    protected com.trtr.upkeep.Fault ailment() {
+        return Servicing.due(getBlockPos(), getBlockState().getBlock().getName(), motor, (who, part) -> who.click(getBlockPos(), part));
     }
 
     private void prove(ServerLevel server) {
@@ -317,7 +331,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
                     .append(" · ").append(com.trtr.knowledge.Senses.turning(this, measuredRpm(), measuredTorque()));
         }
         if (motor.running() && motor.compression() < 0.9) line.append(" · ").append(Component.translatable("message.trtr.engine.blows_by"));
-        return bearingStuck() ? line.append(" · ").append(Component.translatable("sense.trtr.fit." + bearingFeel())) : line.append(bearingNote());
+        return line.append(bearingNote());
     }
 
     private static String percent(double fraction) {

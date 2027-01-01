@@ -115,6 +115,22 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         }
     }
 
+    /** 刃钝到这个份上，切下来的面就拉毛了。 */
+    private static final double BLUNT = 0.75;
+    /** 换刀那样活的名字：守床子的机工自己也会做。 */
+    public static final String CUTTING = "cutter";
+
+    /** 刀钝了换一把快的；钝的那把拿去磨。丝杠磨松了多少、换哪一根，看要车多准的活，机工自己定。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    protected com.trtr.upkeep.Fault ailment() {
+        if (cutter.isEmpty() || dull < BLUNT) return null;
+        boolean wheel = tool() == Tool.GRINDER;
+        var keen = new com.trtr.upkeep.Fault.Spare(stack -> isCutter(stack) && Workpieces.wear(stack) < 0.25, wheel ? cutter.copyWithCount(1) : new ItemStack(cutter.getItem()), 1);
+        return com.trtr.upkeep.Fault.of(this, wheel ? "cutter.wheel" : "cutter.blunt", CUTTING, dull >= 1 ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
+                speed() > 0 ? com.trtr.upkeep.Fault.First.STOP : com.trtr.upkeep.Fault.First.NOTHING, 50, java.util.List.of(keen), who -> who.click(worldPosition, keen.part()));
+    }
+
     /** 装着的走刀丝杠；没有返回空。 */
     public ItemStack screw() {
         return screw;
@@ -381,7 +397,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         Item part = partOf(input);
         net.minecraft.network.chat.MutableComponent line = Component.translatable("message.trtr.machine_tool.status", finish, part == null ? Component.translatable("message.trtr.machine_tool.nothing") : part.getDescription(),
                 input.getCount(), count, (int) Math.round(100 * progress / seconds()));
-        if (dull >= 0.5) line.append(" · ").append(Component.translatable("message.trtr.machine_tool." + (tool() == Tool.GRINDER ? "wheel_worn" : "blunt")));
+        if (dull >= BLUNT) line.append(" · ").append(Component.translatable("message.trtr.machine_tool." + (tool() == Tool.GRINDER ? "wheel_worn" : "blunt")));
         return line.append(bearingNote());
     }
 

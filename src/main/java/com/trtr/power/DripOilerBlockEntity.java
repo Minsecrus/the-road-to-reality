@@ -9,11 +9,13 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Oils;
 import com.trtr.chem.Solution;
 import com.trtr.engine.EngineModule;
-import com.trtr.fit.Serviced;
 import com.trtr.fluid.LiquidPort;
 import com.trtr.measure.Measured;
 import com.trtr.measure.Quantity;
 import com.trtr.process.PetroleumRules;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Serviced;
+import com.trtr.upkeep.Upkeep;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -136,13 +138,9 @@ public final class DripOilerBlockEntity extends BlockEntity implements LiquidPor
     /** 空了就该加；接着管道的空了，是油桶空了或者管子断了，手加一瓶也顶一阵。 */
     @Override
     @Nullable
-    public Repair due() {
+    public Fault due() {
         if (oilMb >= 1 || served().isEmpty()) return null;
-        return Repair.of("oiler_empty", "oil", Urgency.SOON, First.NOTHING, stack -> stack.is(EngineModule.LUBRICANTS), new ItemStack(com.trtr.life.LifeModule.TALLOW.get()), 1, hands -> {
-            if (!hands.getMainHandItem().is(EngineModule.LUBRICANTS) || pour(BOTTLE_MB, false) <= 0) return false;
-            hands.getMainHandItem().consume(1, hands);
-            return true;
-        });
+        return Fault.of(this, "oiler", "fill", Fault.Urgency.SOON, Fault.First.NOTHING, 40, java.util.List.of(Upkeep.grease()), who -> who.click(worldPosition, Upkeep.OIL));
     }
 
     // ---- 存盘

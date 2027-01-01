@@ -1754,6 +1754,12 @@
     "trtr:drill_hole[facing=down,lit=false,tamped=true]",
     "trtr:drill_hole[facing=down,lit=false,tamped=false]"
   ],
+  "trtr:drip_oiler": [
+    "trtr:drip_oiler[oil=0]",
+    "trtr:drip_oiler[oil=1]",
+    "trtr:drip_oiler[oil=2]",
+    "trtr:drip_oiler[oil=3]"
+  ],
   "trtr:drying_rack": [
     "trtr:drying_rack[facing=north,stage=0,wood=true]",
     "trtr:drying_rack[facing=north,stage=1,wood=true]",

@@ -36,7 +36,13 @@ public final class ListeningRodItem extends Item {
             float loud = (float) Math.min(1, 0.25 + heard.level(sound) / 6);
             level.playSound(null, context.getClickedPos(), noise(sound), SoundSource.BLOCKS, loud, pitch(sound));
         }
-        if (context.getPlayer() != null) context.getPlayer().displayClientMessage(tell(machine, heard), true);
+        if (context.getPlayer() != null) {
+            // What is heard may have come along the shaft; what is to be done is for this one alone, and it is not the rod that judges.
+            com.trtr.upkeep.Fault due = com.trtr.upkeep.Upkeep.due(machine);
+            MutableComponent said = tell(machine, heard).copy();
+            if (due != null) said.append(" · ").append(Component.translatable("message.trtr.listen.due", due.sign(), due.task()));
+            context.getPlayer().displayClientMessage(said, true);
+        }
         return InteractionResult.CONSUME;
     }
 

@@ -19,7 +19,10 @@ import com.trtr.process.Rolling;
 import com.trtr.process.Rolling.Product;
 import com.trtr.process.Wear;
 import com.trtr.rockbreak.RockBreakModule;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Upkeep;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -99,16 +102,17 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity implements com
         }
     }
 
+    /** 缺辊、断了一根，添上；磨薄了，蹲下空手卸下旧的，换上一对。 */
     @Override
     @org.jetbrains.annotations.Nullable
-    protected Repair ailment() {
+    protected Fault ailment() {
         boolean missing = rolls() < Rolling.ROLLS, worn = rollWear() >= 1;
-        if (!missing && rollWear() < NEARLY_WORN || missing && rolls.isEmpty() && input.isEmpty()) return null; // a mill nobody has fitted out yet
-        return Repair.of(missing ? "roll_gone" : "roll_worn", "roll", missing || worn ? Urgency.STOPPED : Urgency.SOON, First.STOP, stack -> stack.is(IronworksModule.MILL_ROLL.get()),
-                new ItemStack(IronworksModule.MILL_ROLL.get()), missing ? Rolling.ROLLS - rolls() : Rolling.ROLLS, hands -> {
-            if (!missing) takeRolls().forEach(old -> KnappingMenu.give(hands, old));
-            while (rolls() < Rolling.ROLLS && hands.getMainHandItem().is(IronworksModule.MILL_ROLL.get()) && addRoll(hands.getMainHandItem())) hands.getMainHandItem().shrink(1);
-            return rolls() == Rolling.ROLLS;
+        if (!missing && rollWear() < NEARLY_WORN || rolls.isEmpty() && input.isEmpty()) return null; // a mill nobody has fitted out yet
+        Fault.Spare roll = Upkeep.just(IronworksModule.MILL_ROLL.get(), missing ? Rolling.ROLLS - rolls() : Rolling.ROLLS);
+        return Fault.of(this, missing ? "rolls.missing" : worn ? "rolls.thin" : "rolls.wearing", "rolls", missing || worn ? Fault.Urgency.STOPPED : Fault.Urgency.SOON,
+                speed() > 0 ? Fault.First.STOP : Fault.First.NOTHING, 500, List.of(roll), who -> {
+            if (!missing) who.click(worldPosition, Direction.UP, null, null, true);
+            for (int i = 0; i < roll.count(); i++) who.click(worldPosition, roll.part());
         });
     }
 
