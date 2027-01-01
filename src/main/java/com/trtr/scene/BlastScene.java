@@ -151,12 +151,15 @@ public final class BlastScene {
         }
         if (layer.state == State.COLD || layer.state == State.FROZEN) { // this batch will go wrong when it gets down there
             int rgb = layer.state == State.COLD ? 0x8fc4e8 : 0xf4ecd8;
-            double h = half((top + floor) / 2) - 1, high = Math.max(2, floor - top - 1);
-            for (int side = -1; side <= 1; side += 2) {
-                double x = side < 0 ? MIDDLE - h : MIDDLE + h - 2;
-                c.rect(x, top + 1, 2, high, rgb);
-                c.rect(side < 0 ? x : x - 2, top + 1, 4, 1, rgb);
-                c.rect(side < 0 ? x : x - 2, top + high, 4, 1, rgb);
+            double h = half((top + floor) / 2), high = Math.max(3, floor - top);
+            for (int side = -1; side <= 1; side += 2) { // a clamp in from each wall, dark-edged so that it shows on glowing coke
+                double x = side < 0 ? MIDDLE - h : MIDDLE + h - 3, arm = side < 0 ? x : x - 6;
+                c.rect(arm - 1, top - 1, 11, 4, 0x15181d);
+                c.rect(arm - 1, top + high - 3, 11, 4, 0x15181d);
+                c.rect(x - 1, top, 5, high, 0x15181d);
+                c.rect(x, top, 3, high, rgb);
+                c.rect(arm, top, 9, 2, rgb);
+                c.rect(arm, top + high - 2, 9, 2, rgb);
             }
         }
         return top;

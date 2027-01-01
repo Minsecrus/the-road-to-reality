@@ -27,7 +27,7 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
     /** 炉缸满到这个份上，就该放了。 */
     private static final double DUE = .75;
 
-    private record Planned(BlastState state, ItemStack offered, int pieces) {}
+    private record Planned(BlastState state, ItemStack offered, boolean carried) {}
 
     private BlastTrial.Plan plan;
     private List<Burden> shown = List.of();
@@ -54,7 +54,7 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
         ItemStack candidate = candidate();
         int kind = BlastFurnaceBlockEntity.chargeKind(candidate);
         boolean carried = !menu.getCarried().isEmpty();
-        if (plan == null || planned.state != state || planned.pieces != candidate.getCount() || !ItemStack.isSameItemSameComponents(planned.offered, candidate)) {
+        if (plan == null || planned.state != state || planned.carried != carried || !ItemStack.matches(planned.offered, candidate)) {
             var coke = BlastMenu.coke(own(1));
             var flux = BlastMenu.flux(own(2));
             BlastTrial.Plan now = state.trial(state.column(), coke, flux);
@@ -65,7 +65,7 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
                 now = state.trial(shown, coke, flux);
             }
             plan = now;
-            planned = new Planned(state, candidate.copy(), candidate.getCount());
+            planned = new Planned(state, candidate.copy(), carried);
         }
         return plan;
     }
@@ -87,7 +87,7 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
             // The batch under the one being added is judged as it stands now; the one on top as it will be.
             layers.add(look(state.column().get(i), i < plan.layers().size() ? plan.layers().get(i).state() : State.IDLE));
         }
-        boolean more = shown != state.column() && !shown.isEmpty();
+        boolean more = shown.size() > present || present > 0 && shown.getLast() != state.column().getLast();
         double pig = Double.NaN;
         for (BlastTrial.Layer layer : plan.layers()) {
             if (layer.ironMol() <= 1e-9) continue;

@@ -89,10 +89,12 @@ public final class BlastTrial {
                 result.slag().totalMoles() / result.fraction(), (int) Math.ceil(1 / result.fraction()));
     }
 
-    /** 这一批够热：炉缸不偏冷。碱度过头冻住的不算焦的事。 */
+    /** 这一批够热：炉缸不偏冷。熔剂眼下多了是另一回事，只按化得开的那么多算，不然一块焦配一批石灰石冻住了，也会当成不缺焦。 */
     private static boolean burns(Burden batch, double blastK, int height, double ratio) {
-        State state = BlastFurnaceRules.solve(batch, blastK, height, ratio).state();
-        return state == State.RUNNING || state == State.FROZEN;
+        double basicity = BlastFurnaceRules.basicity(batch);
+        Burden runs = basicity <= BlastFurnaceRules.MAX_BASICITY ? batch
+                : new Burden(batch.ore(), batch.coke(), batch.flux().scaled(0.999 * BlastFurnaceRules.MAX_BASICITY / basicity));
+        return BlastFurnaceRules.solve(runs, blastK, height, ratio).state() == State.RUNNING;
     }
 
     private static Burden with(Burden batch, Mixture coke, int cokes, Mixture flux, int fluxes) {

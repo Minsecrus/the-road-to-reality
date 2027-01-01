@@ -240,10 +240,10 @@ public final class KnappingMenu extends SceneMenu {
         super.removed(who);
         if (!(who instanceof ServerPlayer server) || !hasMaterial()) return;
         ItemStack left = material;
+        boolean whole = mask == KnappingPattern.FULL, lost = scrap();
         material = ItemStack.EMPTY;
-        boolean whole = mask == KnappingPattern.FULL;
         if (whole && server.hasInfiniteMaterials()) return;
-        if (scrap()) left = Sherds.flint();
+        if (lost) left = Sherds.flint();
         else if (whole) left.remove(KnapModule.KNAPPED.get());
         else left.set(KnapModule.KNAPPED.get(), new Knapped(shape().id(), mask, undone));
         if (server.isAlive() && !server.hasDisconnected() && server.getItemInHand(hand).isEmpty()) server.setItemInHand(hand, left);

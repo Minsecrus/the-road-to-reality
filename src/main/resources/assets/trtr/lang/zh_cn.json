@@ -21,7 +21,7 @@
   "message.trtr.fire_needs_tinder": "另一只手需要拿着干草束",
   "message.trtr.fire_progress": "钻木取火：%s%%",
   "message.trtr.fire_lit": "篝火点燃了！木棍可在火上引燃为火把。",
-  "tooltip.trtr.flint": "右键打开打制界面，剥片制作燧石刃",
+  "tooltip.trtr.flint": "右键放到皮垫上，照着轮廓一片片敲成刃、箭镞这些石器",
   "tooltip.trtr.fiber": "两份扎干草束，三份拧植物绳，四份编挎包。成熟小麦也产纤维。",
   "tooltip.trtr.knife": "右键原木刮木棍；刮净刮皮桩上的兽皮，也可以另一只手持兽皮，右键刮",
   "tooltip.trtr.fire_drill": "另一只手拿干草束，对准未点燃的篝火，按住右键四秒",

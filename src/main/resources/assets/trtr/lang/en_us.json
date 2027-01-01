@@ -21,7 +21,7 @@
   "message.trtr.fire_needs_tinder": "Hold a tinder bundle in your other hand",
   "message.trtr.fire_progress": "Starting fire: %s%%",
   "message.trtr.fire_lit": "Fire lit! Use a stick on the fire to make a torch.",
-  "tooltip.trtr.flint": "Use to open knapping and shape a flint blade",
+  "tooltip.trtr.flint": "Use to lay it on the pad and knap it to a blade, an arrowhead or another stone tool",
   "tooltip.trtr.fiber": "Craft 2 into tinder, 3 into cord, 4 into a satchel. Mature wheat also yields fiber.",
   "tooltip.trtr.knife": "Use on an unstripped log for sticks; scrapes the hide on a scraping beam, or one held in the other hand",
   "tooltip.trtr.fire_drill": "Hold tinder in the other hand; aim at an unlit campfire and hold Use for 4 seconds",

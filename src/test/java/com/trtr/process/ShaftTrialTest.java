@@ -98,6 +98,11 @@ class ShaftTrialTest {
         column.add(new Burden(BlastFurnaceRules.standardOre().scaled(2), coke.scaled(3), none));
         BlastTrial.Plan lacking = BlastTrial.plan(column, 293, 7, 1, coke, stone, 400, 500);
         assertTrue(lacking.coke() > 1 && lacking.flux() > 0 && !lacking.tooBasic(), lacking.toString());
+        Burden bare = new Burden(BlastFurnaceRules.standardOre().scaled(2), none, none);
+        BlastTrial.Plan naked = BlastTrial.plan(List.of(bare), 293, 7, 1, coke, stone, 400, 500);
+        assertEquals(lacking.coke() + 3, naked.coke(), "ore alone wants all of it");
+        assertEquals(BlastFurnaceRules.State.RUNNING, BlastTrial.plan(List.of(new Burden(bare.ore(), coke.scaled(naked.coke()), stone.scaled(naked.flux()))), 293, 7, 1, coke, stone, 400, 500)
+                .top().state());
         Burden short1 = new Burden(column.getLast().ore(), coke.scaled(3 + lacking.coke() - 1), stone.scaled(lacking.flux()));
         assertEquals(1, BlastTrial.plan(List.of(short1), 293, 7, 1, coke, stone, 400, 500).coke());
         Burden right = short1.plus(new Burden(none, coke, none));

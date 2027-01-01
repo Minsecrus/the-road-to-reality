@@ -140,7 +140,7 @@ translations = {
  'message.trtr.fire_needs_tinder': ('另一只手需要拿着干草束', 'Hold a tinder bundle in your other hand'),
  'message.trtr.fire_progress': ('钻木取火：%s%%', 'Starting fire: %s%%'),
  'message.trtr.fire_lit': ('篝火点燃了！木棍可在火上引燃为火把。', 'Fire lit! Use a stick on the fire to make a torch.'),
- 'tooltip.trtr.flint': ('右键打开打制界面，剥片制作燧石刃', 'Use to open knapping and shape a flint blade'),
+ 'tooltip.trtr.flint': ('右键放到皮垫上，照着轮廓一片片敲成刃、箭镞这些石器', 'Use to lay it on the pad and knap it to a blade, an arrowhead or another stone tool'),
  'tooltip.trtr.fiber': ('两份扎干草束，三份拧植物绳，四份编挎包。成熟小麦也产纤维。', 'Craft 2 into tinder, 3 into cord, 4 into a satchel. Mature wheat also yields fiber.'),
  'tooltip.trtr.knife': ('右键原木刮木棍；刮净刮皮桩上的兽皮，也可以另一只手持兽皮，右键刮', 'Use on an unstripped log for sticks; scrapes the hide on a scraping beam, or one held in the other hand'),
  'tooltip.trtr.fire_drill': ('另一只手拿干草束，对准未点燃的篝火，按住右键四秒', 'Hold tinder in the other hand; aim at an unlit campfire and hold Use for 4 seconds'),

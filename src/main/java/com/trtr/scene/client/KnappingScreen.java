@@ -59,7 +59,7 @@ public final class KnappingScreen extends SceneScreen<KnappingMenu> {
         List<KnappingMenu.Shape> shapes = KnappingMenu.shapes();
         for (int i = 0; i < shapes.size(); i++) {
             int[] tile = MoldScene.tile(i, shapes.size());
-            parts.add(new Part(KnappingMenu.STYLE + i, 17, tile[0], 42, tile[1], shapes.get(i).result().get().getHoverName()).holding(shapes.get(i).result().get())
+            parts.add(new Part(KnappingMenu.STYLE + i, 17, tile[0], 42, tile[1], shapes.get(i).result().get().getHoverName())
                     .noting(say(menu.leaves(i) ? "style.note" : "style.gone")));
         }
         int side = KnapScene.CELL * KnappingPattern.SIZE;
