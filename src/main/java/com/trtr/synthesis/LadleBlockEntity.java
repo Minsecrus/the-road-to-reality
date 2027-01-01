@@ -6,6 +6,7 @@ import com.trtr.chem.IronProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.process.CastIron;
@@ -124,7 +125,8 @@ public class LadleBlockEntity extends SynthesisBlockEntity {
 
     @Override
     public void stepSecond() {
-        temperature = melt.isEmpty() ? Heat.AMBIENT_K : Math.max(Heat.AMBIENT_K, temperature - Thermite.LADLE_COOLING_K);
+        double around = Atmosphere.ambientK(level, worldPosition);
+        temperature = melt.isEmpty() ? around : Math.max(around, temperature - Thermite.LADLE_COOLING_K);
     }
 
     @Override

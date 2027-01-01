@@ -149,8 +149,11 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
     }
 
     private void cool() {
-        double cool = MedicineRules.COOL_K_PER_SECOND * (coldStore() ? MedicineRules.COLD_STORE_FACTOR : 1);
-        broth = broth.atTemperature(Math.max(Heat.AMBIENT_K, broth.temperatureK() - cool));
+        boolean cold = coldStore();
+        double cool = MedicineRules.COOL_K_PER_SECOND * (cold ? MedicineRules.COLD_STORE_FACTOR : 1);
+        // 旁边有冷源时再热的天也凉得到能接种的温度；没有冷源就只能凉到气温，盛夏的中午要等到傍晚。
+        double floor = cold ? Math.min(Heat.AMBIENT_K, Atmosphere.liquorK(level, worldPosition)) : Atmosphere.liquorK(level, worldPosition);
+        broth = broth.atTemperature(Math.max(floor, broth.temperatureK() - cool));
     }
 
     private void grow(double fire) {

@@ -125,7 +125,7 @@ public final class BronzeModule {
 | 管式炉料舟通别的气也能做的反应（Brin 法通氧） | `TubeFurnaceBlockEntity.registerGasReaction` |
 | 能倒在地上成堆的散料；堆里的粗细、怕水、自热 | 物品标签 `trtr:bulk`，`trtr:bulk/grains`、`bulk/powder`、`bulk/washes_away`、`bulk/self_heating`；颜色取物品成分或 `stockpile.PileLooks` 的表（堆场模块） |
 | 机器往空地上倒料 | `stockpile.Piles.tip(level, pos, stack)`，返回 false 就照旧抛掉落物（堆场模块） |
-| 问"这里冷不冷、是不是冬天、风大不大"；换掉气候实现（季节模组） | `compat.api.Climate.isFreezing / isWinter / windFactor`、`Climate.set(Service)` |
+| 问"这里冷不冷、是不是冬天、风大不大"；换掉气候实现（季节模组） | `compat.api.Climate.isFreezing / isWinter / windFactor / seasonK`（要问几度用 `Atmosphere`，同一把尺）、`Climate.set(Service)` |
 | 玩家穿着什么、是否穿着某类防护；在玩家地图上记一个地点 | `ProtectiveSlots.worn / wearing`（标签 `trtr:protective/*`）；`Sites.mark(player, pos, kind[, label])` |
 | 一抽一封就成的玻璃器 | `VacuumPumpBlockEntity.registerBlank(毛坯, 成品)`（汞柱真空泵） |
 | X 射线的剂量 | `vacuum.XRays.registerBeamListener`；登记以后默认的烫伤就不再结算 |
@@ -154,7 +154,9 @@ public final class BronzeModule {
 | 织机织的新纱 | `LifeBlocks.BatchBlock.registerWeave(纱, 布)`；一批只装一种，方块状态 `kind` 记着装的是哪种 |
 | 居民过夜时替他治病（医馆拿仓库里的药） | `settler.SettlerEntity.registerNightCare`：养好、记新伤之后结算，返回替他好掉的天数（移民模块） |
 | 自己的设备算冷源；发酵罐收的淀粉料 | 方块标签 `trtr:machines/cold_store`、物品标签 `trtr:fermenter_feed`（药品模块，[050](050-medicine.md)） |
-| 设备该向哪个温度趋近（不再写死常温） | `Atmosphere.ambientK(level, pos)`；制冷模块用 `Atmosphere.setCoolant` 装上实现（[051](051-refrigeration.md)） |
+| 这里几度：设备向哪个温度趋近、没记温度的料的初温、仪器的读数 | `Atmosphere.ambientK(level, pos)`，含冷库和盘管（制冷模块用 `setCoolant` 装上，[051](051-refrigeration.md)）；水溶液用 `liquorK`（停在冰点）；按天结算的（化冰、腐坏、作物）用 `dailyK`；冷却水和清水用 `waterK`；不看冷源的自然气温 `naturalK`。没有世界时用 `process.AirTemperature`。`Heat.AMBIENT_K` 只当物料入库的标称温度，意思是“和周围一样” |
+| 在任意气温下试算一座炉子 | `FurnaceParams.withAmbient(K)`，再用 `FurnaceModel.startAt(K)` 定初温；`FurnaceBlockEntity.ambientK()` 是它周围此刻的气温 |
+| 热工件在多冷的空气里凉 | `Workpieces.setTemperature(物品, K, 刻, 气温)` |
 | 自己的设备能让蒸发器盘管当夹套冷；自己的材料算保温墙 | 方块标签 `trtr:cold/jacketed`、`trtr:cold/insulation` |
 | 问一个地方算不算在开着的冷库里、库温多少 | `cold.ColdRooms.coldStore(level, pos)`、`ColdRooms.temperatureK`；物品标签 `trtr:machines/cold_store` 是认得出的那件机器 |
 

@@ -113,8 +113,8 @@ public final class Deacon {
     }
 
     /** 床层一秒后的温度：向（火温 − 200 K）或环境温度靠近 5%，再加上反应热。sourceK 为 NaN 表示下面没有火。 */
-    public static double bedTemperature(double temperatureK, double sourceK, double convertedHcl) {
-        double target = Double.isNaN(sourceK) ? Heat.AMBIENT_K : Math.max(Heat.AMBIENT_K, sourceK - FIRE_OFFSET_K);
+    public static double bedTemperature(double temperatureK, double sourceK, double convertedHcl, double ambientK) {
+        double target = Double.isNaN(sourceK) ? ambientK : Math.max(ambientK, sourceK - FIRE_OFFSET_K);
         double heat = convertedHcl / 4 * -REACTION_ENTHALPY_KJ;
         return temperatureK + (target - temperatureK) * BED_APPROACH_PER_SECOND + heat / BED_HEAT_CAPACITY_KJ;
     }

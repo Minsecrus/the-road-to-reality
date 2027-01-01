@@ -95,7 +95,7 @@ public class DeaconReactorBlockEntity extends BlockEntity implements FurnaceStat
         }
         catalyst = Deacon.catalystAfter(catalyst, temperature);
         if (catalyst < 1e-6) catalyst = 0;
-        temperature = Deacon.bedTemperature(temperature, source, converted);
+        temperature = Deacon.bedTemperature(temperature, source, converted, Atmosphere.ambientK(level, worldPosition));
         setChanged();
     }
 

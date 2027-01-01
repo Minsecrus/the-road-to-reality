@@ -140,12 +140,13 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity
         double water = waterMb / Solution.WATER_MOLAR_MASS;
         SynGas.Producer step;
         boolean blown = false;
+        double around = com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
         if (blast > 0) {
             blast--;
-            step = SynGas.blow(carbon, sulfur, water, temperature);
+            step = SynGas.blow(carbon, sulfur, water, temperature, around);
             blown = true;
         } else {
-            step = SynGas.steam(carbon, sulfur, water, temperature);
+            step = SynGas.steam(carbon, sulfur, water, temperature, around);
         }
         carbon = step.carbonMol();
         sulfur = step.sulfurMol();

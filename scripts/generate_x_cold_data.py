@@ -86,9 +86,10 @@ lang({
         'empty-handed to pump down, sending the charge back along the gas path into a holder; break a charged loop and the '
         'whole charge blows out'),
     'tooltip.trtr.refrigerant_condenser': (
-        '回路的热端：贴着水 30 ℃，露天靠空气 45 ℃，封在不通风的屋里 60 ℃。热端越凉，同样的功出的冷越多；'
+        '回路的热端。20 ℃ 的天气里贴着水 30 ℃，露天靠空气 45 ℃，封在不通风的屋里 60 ℃，天热跟着升。热端越凉，同样的功出的冷越多；'
         '二氧化碳的临界温度只有 31 ℃，热端一过就压不成液体',
-        'The hot end: 30 °C against water, 45 °C in open air, 60 °C sealed in a room with no draught. The cooler it runs, '
+        'The hot end. In 20 °C weather it runs at 30 °C against water, 45 °C in open air, 60 °C sealed in a room with no draught, '
+        'and it follows the weather up and down. The cooler it runs, '
         'the more cold the same work buys; carbon dioxide has a critical point at 31 °C and will not liquefy above it'),
     'tooltip.trtr.expansion_valve': ('空手右键换挡：冷藏 268 K、制冰盐水 263 K、冷冻 245 K。调得越冷，同样的功出的冷越少',
                                      'Right-click empty-handed to change the setting: chill 268 K, ice brine 263 K, freeze 245 K. '
@@ -148,8 +149,8 @@ lang({
                                     '压缩机是 %s kW 的机械负载，回路装 %s mol 冷媒',
                                     'Compressor to condenser to expansion valve to evaporator and back, joined by refrigerant '
                                     'line into a closed loop; the compressor is a %s kW load on the shaft and the loop holds %s mol'),
-    'compat.trtr.cond.cold_condenser': ('冷凝温度：贴着水 %s K，露天 %s K，封在屋里 %s K',
-                                        'Condensing temperature: %s K against water, %s K in open air, %s K sealed in'),
+    'compat.trtr.cond.cold_condenser': ('293 K 的天气里的冷凝温度：贴着水 %s K，露天 %s K，封在屋里 %s K；随当地气温升降',
+                                        'Condensing temperature in 293 K weather: %s K against water, %s K in open air, %s K sealed in; it follows the local air'),
     'compat.trtr.cond.cold_charge': ('用气管灌 %s，装满 %s mol；气里这一种要占到 %s%% 才收',
                                      'Charge it with %s through a gas pipe, %s mol in all; the gas must be %s%% of that one kind'),
     'compat.trtr.cond.cold_efficiency': ('实际制冷系数是卡诺的 %s%%；临界温度 %s K，冷凝端比它热就压不成液体',

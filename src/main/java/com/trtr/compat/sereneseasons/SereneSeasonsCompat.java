@@ -72,6 +72,12 @@ public final class SereneSeasonsCompat implements Climate.Service {
     }
 
     @Override
+    public double seasonK(Level level, BlockPos pos) {
+        boolean seasonal = seasonal(level, pos);
+        return ClimateRules.seasonK(seasonal, seasonal ? season(level) : null);
+    }
+
+    @Override
     public String name() {
         return NAME;
     }

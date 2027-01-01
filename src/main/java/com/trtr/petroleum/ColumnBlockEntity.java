@@ -75,10 +75,8 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
         }
         double fire = PetroleumEntities.fireBelowK(level, worldPosition);
         if (Double.isNaN(fire)) {
-            if (pot.temperatureK() > Heat.AMBIENT_K) {
-                pot = pot.atTemperature(Heat.step(pot.temperatureK(), Heat.AMBIENT_K));
-                setChanged();
-            }
+            pot = pot.atTemperature(Heat.step(pot.temperatureK(), Atmosphere.ambientK(level, worldPosition)));
+            setChanged();
             if (outflowMb() > 1e-6) FluidTransport.push(this);
             return;
         }

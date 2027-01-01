@@ -105,6 +105,7 @@ public final class CrucibleMenu extends SceneMenu {
         if (furnace == null) return state();
         CompoundTag tag = furnace.saveWithoutMetadata(player.level().registryAccess());
         tag.putBoolean("open", furnace.lidOpen());
+        tag.putInt("ambient", (int) Math.round(furnace.ambientK())); // whole kelvins, so that the passing day does not resend the state every tick
         // Worded here because it depends on the instruments the viewer carries.
         tag.putString("fire", Component.Serializer.toJson(furnace.fireColorText(), player.level().registryAccess()));
         tag.putInt("refusals", refusals);
@@ -150,10 +151,9 @@ public final class CrucibleMenu extends SceneMenu {
         return state().getInt("refused_die");
     }
 
-    /** 炉子下一步用的参数：装着风门就算上风门。 */
-    public static FurnaceParams params(CrucibleFurnaceBlockEntity furnace) {
-        double air = furnace.air();
-        return air == 1 ? furnace.params() : furnace.params().toBuilder().damper(air).build();
+    /** 客户端试算用的参数：和炉子下一秒用的一样。气温以服务端说的为准，冷库里几度只有它知道。 */
+    public FurnaceParams trialParams() {
+        return copy.stepParams().withAmbient(state().getInt("ambient"));
     }
 
     // ---- 动作
@@ -244,7 +244,7 @@ public final class CrucibleMenu extends SceneMenu {
         boolean fuel = SmallFurnaceBlockEntity.smallFuelOf(stack) != null;
         // Charcoal goes where it is short: into the pot while the ore wants it and the lid is off, else under it.
         if (fuel && !(stack.is(Items.CHARCOAL) && furnace.lidOpen() && reductant(furnace) > 0)) {
-            CrucibleTrial.Plan plan = CrucibleTrial.plan(furnace.furnace(), params(furnace));
+            CrucibleTrial.Plan plan = CrucibleTrial.plan(furnace.furnace(), furnace.stepParams());
             return stoke(who, furnace, stack, plan.fuel() == SmallFurnaceBlockEntity.smallFuelOf(stack) ? Math.max(1, plan.fuelShort()) : 1);
         }
         return fuel || stack.is(TRTRItems.CRUCIBLE.get()) && furnace.cracked() || CrucibleFurnaceBlockEntity.chargeable(stack)

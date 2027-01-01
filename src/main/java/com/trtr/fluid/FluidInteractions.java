@@ -79,8 +79,9 @@ public final class FluidInteractions {
     public static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         var player = event.getEntity();
         if (player.level().isClientSide() || player.tickCount % COOLING_TICKS != 0) return;
+        double ambient = Atmosphere.ambientK(player.level(), player.blockPosition());
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            FluidItems.cool(player.getInventory().getItem(slot), COOLING_TICKS / 20);
+            FluidItems.cool(player.getInventory().getItem(slot), COOLING_TICKS / 20, ambient);
         }
     }
 

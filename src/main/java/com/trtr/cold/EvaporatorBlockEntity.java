@@ -2,7 +2,7 @@ package com.trtr.cold;
 
 import java.util.Locale;
 
-import com.trtr.chem.Heat;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.process.Refrigeration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,11 +42,13 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
         }
     }
 
-    private double coldK = Heat.AMBIENT_K;
+    /** 盘管的温度；没有冷来时就是当地气温，不记。 */
+    private double coldK = Double.NaN;
     private double pendingJoules;
     private double lastJoules;
     private long fedAt = Long.MIN_VALUE;
-    private double roomK = Heat.AMBIENT_K;
+    /** 库温；还没成库时是 NaN，成库那一刻从当地气温起步。 */
+    private double roomK = Double.NaN;
 
     private ColdRooms.Room room;
     private long scanned = Long.MIN_VALUE;
@@ -84,7 +86,7 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
     }
 
     public double roomK() {
-        return roomK;
+        return Double.isNaN(roomK) ? Atmosphere.naturalK(level, worldPosition) : roomK;
     }
 
     /** 这台盘管此刻在冷什么。六个邻居看一遍就知道，不缓存：拆一台、搭一台当场改口。 */
@@ -161,8 +163,8 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
                 if (here == null) {
                     yield 0;
                 }
-                double leak = Refrigeration.leakWatts(here.insulatedFaces(), here.plainFaces(), roomK, Heat.AMBIENT_K);
-                yield leak + (roomK > evaporatingK + Refrigeration.APPROACH_K + 0.5
+                double leak = Refrigeration.leakWatts(here.insulatedFaces(), here.plainFaces(), roomK(), here.outsideK(level));
+                yield Math.max(0, leak) + (roomK() > evaporatingK + Refrigeration.APPROACH_K + 0.5
                         ? here.size() * Refrigeration.PULLDOWN_WATTS_PER_CELL : 0);
             }
             case NOTHING -> 0;
@@ -188,7 +190,7 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
         lastJoules = joules;
         boolean fed = fed();
         if (!fed) {
-            coldK = Heat.AMBIENT_K;
+            coldK = Double.NaN;
         }
         switch (serves()) {
             case ICE_PLANT -> {
@@ -198,15 +200,17 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
             case CABINET -> {
                 RefrigeratorBlockEntity cabinet = neighbour(RefrigeratorBlockEntity.class);
                 // 柜子靠空气，和冷库一样要留传热温差；夹套贴着液体才用更小的那个。
-                if (cabinet != null) cabinet.addCold(fed ? coldK + Refrigeration.APPROACH_K : Heat.AMBIENT_K, joules);
+                if (cabinet != null && fed) cabinet.addCold(coldK + Refrigeration.APPROACH_K, joules);
             }
             case ROOM -> {
                 ColdRooms.Room here = room(server);
                 if (here == null) {
-                    roomK = Heat.AMBIENT_K;
+                    roomK = Double.NaN;
                     break;
                 }
-                double leak = Refrigeration.leakWatts(here.insulatedFaces(), here.plainFaces(), roomK, Heat.AMBIENT_K);
+                double outside = here.outsideK(level);
+                if (Double.isNaN(roomK)) roomK = outside;
+                double leak = Refrigeration.leakWatts(here.insulatedFaces(), here.plainFaces(), roomK, outside);
                 roomK = Refrigeration.roomStep(roomK, joules, leak, here.size(), coldK + Refrigeration.APPROACH_K);
                 double factor = Refrigeration.spoilageFactor(roomK);
                 for (BlockPos pos : here.containers()) {
@@ -215,7 +219,7 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
                 }
             }
             default -> {
-                if (!fed) roomK = Heat.AMBIENT_K;
+                if (!fed) roomK = Double.NaN;
             }
         }
     }
@@ -231,26 +235,26 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
         Component served = Component.translatable("message.trtr.cold_serves." + what.key());
         if (what == Serves.ROOM) {
             ColdRooms.Room here = level instanceof ServerLevel server ? room(server) : null;
-            return Component.translatable("message.trtr.cold_store_status", served, Math.round(roomK),
-                    String.format(Locale.ROOT, "%.1f", Refrigeration.spoilageFactor(roomK)),
+            return Component.translatable("message.trtr.cold_store_status", served, Math.round(roomK()),
+                    String.format(Locale.ROOT, "%.1f", Refrigeration.spoilageFactor(roomK())),
                     here == null ? 0 : here.size(), Math.round(here == null ? 0 : here.insulatedFaces()),
                     Math.round(here == null ? 0 : here.plainFaces()), String.format(Locale.ROOT, "%.1f", lastJoules / 1000));
         }
-        return Component.translatable("message.trtr.evaporator_coil", served, Math.round(fed() ? coldK : Heat.AMBIENT_K),
+        return Component.translatable("message.trtr.evaporator_coil", served, Math.round(fed() && !Double.isNaN(coldK) ? coldK : Atmosphere.naturalK(level, worldPosition)),
                 String.format(Locale.ROOT, "%.1f", lastJoules / 1000));
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putDouble("room", roomK);
-        tag.putDouble("cold", coldK);
+        if (!Double.isNaN(roomK)) tag.putDouble("room", roomK);
+        if (!Double.isNaN(coldK)) tag.putDouble("cold", coldK);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        roomK = tag.contains("room") ? tag.getDouble("room") : Heat.AMBIENT_K;
-        coldK = tag.contains("cold") ? tag.getDouble("cold") : Heat.AMBIENT_K;
+        roomK = tag.contains("room") ? tag.getDouble("room") : Double.NaN;
+        coldK = tag.contains("cold") ? tag.getDouble("cold") : Double.NaN;
     }
 }

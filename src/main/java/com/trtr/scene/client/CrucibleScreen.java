@@ -102,7 +102,7 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         if (plan == null || planned != seen && now - plannedAt >= REPLAN) {
             planned = seen;
             plannedAt = now;
-            plan = CrucibleTrial.plan(furnace().furnace(), CrucibleMenu.params(furnace()));
+            plan = CrucibleTrial.plan(furnace().furnace(), menu.trialParams());
             pour = furnace().cracked() ? PourEstimate.NOTHING : CrucibleTrial.pour(furnace().furnace());
             metal = five(CrucibleTrial.finished(furnace().furnace()).metal());
         }

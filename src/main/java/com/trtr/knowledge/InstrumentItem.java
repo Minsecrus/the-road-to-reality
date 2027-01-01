@@ -14,6 +14,7 @@ import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.component.Compositions;
+import com.trtr.fluid.Atmosphere;
 import com.trtr.process.Describing;
 import com.trtr.process.Instrument;
 import net.minecraft.ChatFormatting;
@@ -35,7 +36,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * 仪器物品（docs/022 三）。放在背包里就解锁对应的显示层次；一部分还有手持操作：
- * 样品条、试金石、吹管对另一只手里的样品右键；焰色丝对着火右键；比重计、石蕊、温度计、高温计对着方块右键。
+ * 样品条、试金石、吹管对另一只手里的样品右键；焰色丝对着火右键；比重计、石蕊、温度计、高温计对着方块右键；温度计对着空处右键，量的是这里的气温。
  * 每次读数都记进笔记本。
  */
 public class InstrumentItem extends Item {
@@ -66,6 +67,10 @@ public class InstrumentItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        if (instrument == Instrument.MERCURY_THERMOMETER) {
+            if (player instanceof ServerPlayer server) report(server, thermometer(Atmosphere.ambientK(level, player.blockPosition()), true, held));
+            return InteractionResultHolder.sidedSuccess(held, level.isClientSide());
+        }
         if (instrument != Instrument.SAMPLE_BARS && instrument != Instrument.TOUCHSTONE
                 && instrument != Instrument.BLOWPIPE_KIT && instrument != Instrument.SPECTROSCOPE
                 && instrument != Instrument.MICROSCOPE) {
@@ -145,16 +150,9 @@ public class InstrumentItem extends Item {
             }
             case MERCURY_THERMOMETER -> {
                 OptionalDouble kelvin = probeValue(level, context, Probes::temperature);
-                if (kelvin.isEmpty()) {
-                    reading = new Reading(PREFIX + "nothing_to_measure", List.of());
-                } else if (!Describing.thermometerReads(kelvin.getAsDouble())) {
-                    reading = new Reading(PREFIX + "thermometer_out_of_range", List.of());
-                } else {
-                    double step = Describing.step(Describing.THERMOMETER_STEP_K, 0.5, quality(context.getItemInHand()));
-                    double shown = Describing.rounded(kelvin.getAsDouble(), step);
-                    reading = new Reading(PREFIX + "thermometer", List.of(step < 1 ? String.format(Locale.ROOT, "%.1f", shown)
-                            : String.valueOf(Math.round(shown))));
-                }
+                // 没有设备可量，量的就是那里的空气。
+                reading = thermometer(kelvin.orElseGet(() -> Atmosphere.ambientK(level, context.getClickedPos().relative(context.getClickedFace()))),
+                        kelvin.isEmpty(), context.getItemInHand());
             }
             case PYROMETER -> {
                 OptionalDouble kelvin = probeValue(level, context, Probes::temperature);
@@ -189,6 +187,17 @@ public class InstrumentItem extends Item {
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    /** 水银温度计的一次读数；air：量的是空气，不是设备。 */
+    public static Reading thermometer(double kelvin, boolean air, ItemStack held) {
+        if (!Describing.thermometerReads(kelvin)) {
+            return new Reading(PREFIX + "thermometer_out_of_range", List.of());
+        }
+        double step = Describing.step(Describing.THERMOMETER_STEP_K, 0.5, quality(held));
+        double shown = Describing.rounded(kelvin, step);
+        return new Reading(PREFIX + (air ? "thermometer_air" : "thermometer"),
+                List.of(step < 1 ? String.format(Locale.ROOT, "%.1f", shown) : String.valueOf(Math.round(shown))));
     }
 
     /** 滴定要指示剂：用掉一张石蕊试纸。 */

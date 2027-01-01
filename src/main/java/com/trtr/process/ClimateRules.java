@@ -40,5 +40,21 @@ public final class ClimateRules {
         };
     }
 
+    /**
+     * 这个季节比全年平均高低几度。中纬度大陆内部：明尼阿波利斯 1991～2020 年均温 8.3 ℃，一月 −8.8，七月 23.5。
+     * 平原的冬天由此平均 272 K，和"有四季的地方冬天封冻"说的是同一件事。
+     */
+    public static final double WINTER_K = -17;
+    public static final double SUMMER_K = 15;
+
+    public static double seasonK(boolean seasonal, Season season) {
+        if (!seasonal || season == null) return 0;
+        return switch (season) {
+            case WINTER -> WINTER_K;
+            case SUMMER -> SUMMER_K;
+            case SPRING, AUTUMN -> 0;
+        };
+    }
+
     private ClimateRules() {}
 }

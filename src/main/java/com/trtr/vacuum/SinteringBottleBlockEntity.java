@@ -104,7 +104,8 @@ public class SinteringBottleBlockEntity extends ElectricBlockEntity implements G
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
         double watts = demandWatts();
         // The bar radiates what it is given: temperature goes with the fourth root of the power.
-        double target = watts > 0 && ratio > 0 ? Math.max(Heat.AMBIENT_K, fullK() * Math.pow(ratio, 0.25)) : Heat.AMBIENT_K;
+        double around = com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
+        double target = watts > 0 && ratio > 0 ? Math.max(around, fullK() * Math.pow(ratio, 0.25)) : around;
         temperature += (target - temperature) / 3;
         if (!bar.isEmpty() && temperature > OXIDISES_K) {
             if (hydrogen >= HYDROGEN_MOL_PER_SECOND) {
