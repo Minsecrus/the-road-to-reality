@@ -65,6 +65,7 @@ public final class Measures {
                 case FREQUENCY -> wired.measuredHertz() > 0 ? wired.measuredHertz() : Double.NaN;
                 case POWER -> wired.measuredWatts();
                 case LEAKAGE -> wired.measuredLeakage();
+                case ENERGY -> wired.measuredJoules();
                 default -> turning(entity, quantity);
             };
         }

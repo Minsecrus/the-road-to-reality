@@ -12,11 +12,17 @@ public final class Insulation {
     /** 造成什么样的。 */
     public enum Kind {
         /** 电机和变压器的绕组：纱包线、漆布、纸，A 级绝缘。 */
-        WINDING(1e9, 65, 600, true, 0),
+        WINDING(1e9, 65, 600, true, 0, 0, true),
         /** 天然胶、丁钠胶的皮：晒着太阳，双键被臭氧一处处剪断，几年就裂。 */
-        RUBBER(1e10, 40, 600, false, 1),
+        RUBBER(1e10, 40, 600, false, 1, 0, false),
         /** 聚乙烯、聚氯乙烯：链上没有双键，不怕晒，也不吸水。 */
-        PLASTIC(1e10, 40, 600, false, 0);
+        PLASTIC(1e10, 40, 600, false, 0, 0, false),
+        /** 瓷灯座、仪表柜里的胶木接线板：不吸水也不老，淋湿了表面上爬过去一点。户外的灯多了，一下雨漏电继电器就跳。 */
+        FITTING(1e10, 20, 600, false, 0, 5, false),
+        /** 电解槽架在瓷砖、玻璃砖上，四周总溅着电解液，干着也只有一兆欧上下；淋了雨再少两个数量级。 */
+        CELL(1e6, 20, 600, false, 0, 2, false),
+        /** 电炉的炉衬、氧化镁粉里的电热丝：停久了的凉炉子吸着潮，头一次通电漏得厉害，烧一阵自己就干了。烧不穿，本来就是耐火的。 */
+        HEATER(1e8, 300, 900, true, 0, 0, false);
 
         /** 新的、干的、二十度时的绝缘电阻，Ω。新的小电机摇出来几百到几千兆欧。 */
         final double ohms;
@@ -28,13 +34,19 @@ public final class Insulation {
         final boolean soaks;
         /** 晒着露天老得有多快，一天里按 {@link #SUN_LIFE} 算；0 是不怕晒。 */
         final double sun;
+        /** 外面湿着的时候，表面上少几个数量级。 */
+        final double surface;
+        /** 扛不住会击穿；别的只漏，不穿。 */
+        final boolean breaks;
 
-        Kind(double ohms, double rise, double warms, boolean soaks, double sun) {
+        Kind(double ohms, double rise, double warms, boolean soaks, double sun, double surface, boolean breaks) {
             this.ohms = ohms;
             this.rise = rise;
             this.warms = warms;
             this.soaks = soaks;
             this.sun = sun;
+            this.surface = surface;
+            this.breaks = breaks;
         }
     }
 
@@ -129,7 +141,7 @@ public final class Insulation {
         } else {
             damp = air.wet ? 1 : 0;
         }
-        double life = seconds / CLASS_LIFE * Math.pow(2, (hot - CLASS_RISE) / 10);
+        double life = kind.breaks ? seconds / CLASS_LIFE * Math.pow(2, (hot - CLASS_RISE) / 10) : 0;
         if (kind.sun > 0) life += seconds / SUN_LIFE * kind.sun * (air.open ? 1 : SHADE) * Math.pow(2, hot / 10);
         aged = Math.min(1, aged + life);
     }
@@ -142,18 +154,18 @@ public final class Insulation {
     public double ohms() {
         if (damage == Damage.PUNCTURED) return 1;
         if (damage == Damage.BURNT) return kind.ohms * Math.pow(10, -damp * WET_DECADES);
-        double decades = kind.soaks ? damp * WET_DECADES + aged * AGED_DECADES : damp * aged * CRACKED_DECADES;
-        return kind.ohms * Math.pow(10, -decades) * Math.pow(2, -warmth / 10);
+        double decades = kind.soaks ? damp * WET_DECADES + aged * AGED_DECADES : damp * (aged * CRACKED_DECADES + kind.surface);
+        return kind.ohms * Math.pow(10, -decades) * Math.pow(2, -Math.min(warmth, 65) / 10);
     }
 
     /** 皮裂到露出铜来：和裸线一样碰不得。 */
     public boolean bare() {
-        return !kind.soaks && aged > 0.7;
+        return kind.sun > 0 && aged > 0.7;
     }
 
     /** 在这个电压下还站得住。不吸水的皮厚，这里用到的电压击不穿它。 */
     public boolean holds(double volts) {
-        return damage != Damage.PUNCTURED && (damage == Damage.BURNT || !kind.soaks || volts <= (2 * volts + TEST_VOLTS) * (1 - AGED_LOSES * aged) * (1 - DAMP_LOSES * damp));
+        return damage != Damage.PUNCTURED && (damage == Damage.BURNT || !kind.breaks || volts <= (2 * volts + TEST_VOLTS) * (1 - AGED_LOSES * aged) * (1 - DAMP_LOSES * damp));
     }
 
     /** 击穿了；cleared 是保护当场切断了，没切断的一直烧到烧断为止。 */

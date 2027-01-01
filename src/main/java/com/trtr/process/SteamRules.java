@@ -211,6 +211,29 @@ public final class SteamRules {
         public boolean safetyValve() { return safetyValve; }
         public boolean lit() { return lit; }
         public int drySeconds() { return drySeconds; }
+        /** 机力通风这一秒送进炉排下面的空气，mol；烧一秒就用掉。 */
+        private double draught;
+
+        /** 风机往炉排下面送风。烟囱自己抽得进来的那些不算在内。 */
+        public void blow(double mol) {
+            draught += Math.max(0, mol);
+        }
+
+        /**
+         * 炉火这一秒最大烧得到多少，W。{@link BoilerTier#maxFireWatts} 是靠烟囱抽风时的；风机多送一份空气，就多烧一份煤：
+         * 一摩尔氧烧得出约 394 kJ（C + O₂），过剩空气照样要留。
+         */
+        public double maxFireWatts() {
+            return tier.maxFireWatts() + draught * Combustion.OXYGEN_IN_AIR / EXCESS_AIR * JOULES_PER_OXYGEN;
+        }
+
+        /** 烧得比额定猛，火焰掠过炉管太快，来不及把热交给水：多烧一倍，效率大约掉一成。 */
+        private double heatShare() {
+            return tier.heatShare() * Math.pow(Math.min(1, tier.maxFireWatts() / Math.max(1, fireWatts)), 0.15);
+        }
+
+        private static final double JOULES_PER_OXYGEN = 394_000;
+
         /** 上一步从安全阀放掉的汽，J。 */
         public double vented() { return vented; }
 
@@ -352,12 +375,14 @@ public final class SteamRules {
                 return Failure.NONE;
             }
             // The fire follows what the engine took, slowly (thermal inertia); a quick trim keeps the drum topped up.
-            double wanted = Math.min(tier.maxFireWatts(), lastDraw / (tier.heatShare() * Math.max(0.5, 1 - scale)));
+            double wanted = Math.min(maxFireWatts(), lastDraw / (tier.heatShare() * Math.max(0.5, 1 - scale)));
             followWatts += (wanted - followWatts) * DAMPER_RATE;
-            double trim = Math.max(0, Math.min(tier.maxFireWatts() - followWatts, (drumJoules() - steamJoules + toBoil()) / tier.heatShare() / DRUM_SECONDS));
+            double trim = Math.max(0, Math.min(maxFireWatts() - followWatts, (drumJoules() - steamJoules + toBoil()) / tier.heatShare() / DRUM_SECONDS));
+            followWatts = Math.min(followWatts, maxFireWatts()); // the fan has stopped: what it was feeding goes out
             fireWatts = followWatts + trim;
             double burnt = Math.min(fuelJoules(), fireWatts);
-            double taken = absorb(burnt * tier.heatShare() * (1 - scale));
+            double taken = absorb(burnt * heatShare() * (1 - scale));
+            draught = 0;
             if (burnt > 0) burn(burnt, burnt - taken, ambientK);
             lastDraw = 0;
             if (waterMb <= 1e-6) {

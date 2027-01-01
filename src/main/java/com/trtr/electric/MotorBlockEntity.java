@@ -30,16 +30,6 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
             return skin;
         }
 
-        @Override
-        public double leakOhms() {
-            return skin.ohms();
-        }
-
-        @Override
-        public void leaking(double amperes, double earthOhms) {
-            skin.earthed(earthOhms);
-        }
-
         /** 有换向器的直流电动机：接到交流上不转。 */
         @Override
         public boolean accepts(ElectricSupply supply) {

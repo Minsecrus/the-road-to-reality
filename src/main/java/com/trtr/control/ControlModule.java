@@ -51,6 +51,7 @@ public final class ControlModule {
     public static final DeferredBlock<WallBlock> WALL_SETTER = block("hand_station", () -> new WallBlock(metal(), WallBlock.Kind.SETTER, WallSetterBlockEntity::new));
     public static final DeferredBlock<WallBlock> EVENT_RECORDER = block("event_recorder", () -> new WallBlock(metal(), WallBlock.Kind.EVENTS, EventRecorderBlockEntity::new));
     public static final DeferredBlock<WallBlock> WALL_MIMIC = block("mimic_panel", () -> new WallBlock.Mimic(metal()));
+    public static final DeferredBlock<LoadSwitchBlock> LOAD_SWITCH = block("load_switch", () -> new LoadSwitchBlock(metal()));
     public static final DeferredBlock<AuxiliaryRelayBlock> AUXILIARY_RELAY = block("auxiliary_relay", () -> new AuxiliaryRelayBlock(metal()));
     public static final DeferredItem<ChartStripItem> CHART_STRIP = TRTRItems.ITEMS.registerItem("chart_strip", ChartStripItem::new);
 
@@ -73,6 +74,7 @@ public final class ControlModule {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallSetterBlockEntity>> WALL_SETTER_ENTITY = entity("hand_station", WallSetterBlockEntity::new, WALL_SETTER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EventRecorderBlockEntity>> EVENT_RECORDER_ENTITY = entity("event_recorder", EventRecorderBlockEntity::new, EVENT_RECORDER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallMimicBlockEntity>> WALL_MIMIC_ENTITY = entity("mimic_panel", WallMimicBlockEntity::new, WALL_MIMIC);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LoadSwitchBlockEntity>> LOAD_SWITCH_ENTITY = entity("load_switch", LoadSwitchBlockEntity::new, LOAD_SWITCH);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AuxiliaryRelayBlockEntity>> AUXILIARY_RELAY_ENTITY = entity("auxiliary_relay", AuxiliaryRelayBlockEntity::new, AUXILIARY_RELAY);
 
     public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> CONTROLLER_MENU = menu("process_controller", () -> ControlModule.CONTROLLER_MENU.get());
@@ -81,6 +83,7 @@ public final class ControlModule {
     /** 变送器、发讯器、执行机构的铭牌。 */
     public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> HEAD_MENU = menu("signal_head", () -> ControlModule.HEAD_MENU.get());
     public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> WALL_METER_MENU = menu("wall_meter", () -> ControlModule.WALL_METER_MENU.get());
+    public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> LOAD_SWITCH_MENU = menu("load_switch", () -> ControlModule.LOAD_SWITCH_MENU.get());
     public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> EVENTS_MENU = menu("event_recorder", () -> ControlModule.EVENTS_MENU.get());
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CardCopyRecipe>> CARD_COPY =

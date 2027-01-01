@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools, com.trtr.forge.BlastTarget {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
@@ -145,6 +145,20 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         }
         Solution part = incoming.waterMb() <= free ? incoming : incoming.scaled(free / incoming.waterMb());
         return part.volumeMb() * addWater(part) / part.waterMb();
+    }
+
+    // —— 机力通风：活塞鼓风机对着锅炉吹，炉排下面多进一份风，就多烧一份煤 ——
+
+    @Override
+    public boolean blow(double mol, double kelvin) {
+        if (!boiler.lit()) return false;
+        boiler.blow(mol);
+        return true;
+    }
+
+    @Override
+    public boolean isLit() {
+        return boiler.lit();
     }
 
     // —— 气口：高炉、焦炉、发生炉的煤气从气管来，在炉膛里烧掉，省下煤 ——

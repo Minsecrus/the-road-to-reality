@@ -57,7 +57,6 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     private double drawn;
     private double sending, sent;
     private final Unspent coupled = new Unspent();
-    private final DeviceInsulation skin = new DeviceInsulation(com.trtr.process.Insulation.Kind.WINDING);
     /** 一次侧：这张网还余得出多少给它，W。 */
     private double spared;
 
@@ -109,11 +108,6 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         return partner == null ? null : partner.worldPosition;
     }
 
-    @Override
-    public DeviceInsulation skin() {
-        return skin;
-    }
-
     /** 光架子上没有线，也就没有什么可漏的。 */
     @Override
     public double leakOhms() {
@@ -121,8 +115,8 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     }
 
     @Override
-    public void leaking(double amperes, double earthOhms) {
-        skin.earthed(earthOhms);
+    protected double strain(double ratio, double amperes) {
+        return Math.max(received, sent) / MAX_WATTS;
     }
 
     private double efficiency() {
@@ -244,7 +238,6 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         }
         received = drawn * ratio;
         drawn = 0;
-        if (wires > 0) skin.settled(level, worldPosition, result, Math.max(received, sending) / MAX_WATTS);
         if (received > 0 && partner != null) partner.coupled.take(received * partner.efficiency() * efficiency());
         sent = sending;
         sending = 0;
@@ -432,7 +425,6 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         tag.putInt("role", role.ordinal());
         if (coupled.joules() > 0) tag.putDouble("coupled", coupled.joules());
         if (coreLoss != 1) tag.putDouble("core_loss", coreLoss);
-        skin.save(tag);
     }
 
     @Override
@@ -460,6 +452,5 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         winding = Composition.of(com.trtr.component.MixtureNbt.read(tag.getCompound("winding")));
         role = Role.values()[Math.floorMod(tag.getInt("role"), Role.values().length)];
         coupled.restore(tag.getDouble("coupled"));
-        skin.load(tag);
     }
 }

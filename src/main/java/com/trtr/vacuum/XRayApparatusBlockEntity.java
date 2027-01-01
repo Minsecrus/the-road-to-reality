@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>空手右键照五秒；有红石信号就一直照。靶子的热散得慢，连照一分钟就熔了。
  */
-public class XRayApparatusBlockEntity extends ElectricBlockEntity {
+public class XRayApparatusBlockEntity extends ElectricBlockEntity implements com.trtr.electric.Insulated {
     private static final int EXPOSURE_SECONDS = 5;
     /** 靶连着受热这么多秒就熔。歇着的时候一秒凉回半秒。 */
     public static final int MELT_SECONDS = 60;

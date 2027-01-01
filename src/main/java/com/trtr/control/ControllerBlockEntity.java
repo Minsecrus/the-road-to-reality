@@ -32,7 +32,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>朝向和控制柜一样：正面对着人，背面贴着被测的设备，左右两面收信号。没有电就什么也不做，输出全部落下来——
  * 真的调节器也是这样设计的，气动的失气关阀，电动的失电断开。
  */
-public abstract class ControllerBlockEntity extends ElectricBlockEntity implements Panel {
+public abstract class ControllerBlockEntity extends ElectricBlockEntity implements Panel, com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.FITTING;
+    }
+
     /** 电网塌下去这么多秒才算断电：发电机跟着负载走总慢一拍，不然一开大负载仪表就全忘了。 */
     private static final int CARRIES_OVER = 3;
 

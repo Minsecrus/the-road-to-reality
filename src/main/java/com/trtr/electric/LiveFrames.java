@@ -33,7 +33,7 @@ public final class LiveFrames {
     /** 手碰到这台机器。 */
     public static void touch(Player player, Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel server) || player.isCreative() || player.isSpectator() || !MachineHazards.enabled(server)) return;
-        if (!(level.getBlockEntity(pos) instanceof ElectricEndpoint endpoint) || !(endpoint.electricNode() instanceof Insulated device)) return;
+        if (!(ElectricNetwork.nodeOf(level.getBlockEntity(pos)) instanceof Insulated device)) return;
         double amperes = device.skin().touch();
         if (!Insulation.felt(amperes)) return;
         if (device.skin().volts() <= PolymerRules.GLOVES_MAX_VOLTS && Protection.reduces(player, Hazard.SHOCK) >= 1) {

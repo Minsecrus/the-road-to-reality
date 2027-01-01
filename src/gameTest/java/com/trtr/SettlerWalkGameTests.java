@@ -559,6 +559,7 @@ public class SettlerWalkGameTests {
         pass.accept(SettlerRules.ARRIVAL_INTERVAL_DAYS);
         helper.assertTrue(settlement.population() == 3, "Food for a year and three beds under a roof: " + settlement.population());
 
+        helper.setBlock(at(8, 20), Blocks.LANTERN); // where the infirmary will be: by day's end somebody has to see what he is doing in there
         List<SettlerEntity> first = Settlements.residents(level, settlement);
         java.util.Set<SettlerEntity> home = new java.util.HashSet<>();
         helper.onEachTick(() -> first.stream().filter(settler -> settler.distanceToSqr(helper.absolutePos(fire).getCenter()) < 25).forEach(home::add));

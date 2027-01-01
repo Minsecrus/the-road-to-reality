@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>信号是仪表线上的 4～20 mA：4 是全插，20 是全提起，手操器、调节器、可编程控制器都送得出来。线断了、短了就没有读数，
  * 棒跟着掉下去：这套东西坏了也得往安全那边倒。没接仪表线就看红石，十五格是全提起。
  */
-public class RodDriveBlockEntity extends ElectricBlockEntity {
+public class RodDriveBlockEntity extends ElectricBlockEntity implements com.trtr.electric.Insulated {
     public enum Kind { ROD_DRIVE }
 
     public static final double WATTS = 60;

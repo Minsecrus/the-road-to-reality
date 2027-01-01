@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 电流超过载流上限就烧毁，旁边有木头会着火——除非线路上有熔断器先断开。
  */
 public class ConductorBlockEntity extends ElectricBlockEntity implements ElectricNetwork.Protective, com.trtr.signal.SignalLines.Listener {
-    public enum Kind { WIRE, BUSBAR, SWITCH, FUSE, AMMETER, VOLTMETER, RELAY, CONTACTOR, LEAKAGE }
+    public enum Kind { WIRE, BUSBAR, SWITCH, FUSE, AMMETER, VOLTMETER, RELAY, CONTACTOR, LEAKAGE, ENERGY }
 
     /** 电流继电器的设定档，A（docs/018 自动化：电网过载、阳极效应）。 */
     public static final double[] RELAY_STEPS = {10, 30, 60, 100, 300, 600};
@@ -56,6 +56,9 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
     private int link;
     /** 往下漏到地里去的，A；和这张网的接地电阻。 */
     private double leaking, earthOhms = Double.POSITIVE_INFINITY;
+    /** 电度表：一共走过多少，J；见过的最大功率，W；断着、不够的时候一共多少秒。 */
+    private double joules, peak;
+    private int dark;
     /** 上一回动作留下的牌子。 */
     private Faults.Flag flag;
 
@@ -179,6 +182,7 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
 
     @Override
     public void leaking(double amperes, double earthOhms) {
+        super.leaking(amperes, earthOhms);
         leaking = amperes;
         this.earthOhms = earthOhms;
     }
@@ -266,6 +270,13 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         }
         tell();
         if (kind() == Kind.CONTACTOR) pull();
+        if (kind() == Kind.ENERGY) {
+            double watts = measuredWatts();
+            joules += watts;
+            peak = Math.max(peak, watts);
+            if (!result.live() || result.demand() > 0 && result.ratio() < SHORT) dark++;
+            setChanged();
+        }
     }
 
     /** 顶上的辅助触点：熔断器断了、继电器动作了合上；接触器合着就合着。 */
@@ -288,6 +299,14 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
     @Override
     public void contact(Direction side, boolean closed, long time) {
         if (kind() == Kind.CONTACTOR && side != Direction.UP) pull();
+    }
+
+    /** 给不到九成就算没供上：灯暗了，电动机出不了力。 */
+    private static final double SHORT = 0.9;
+
+    @Override
+    public double measuredJoules() {
+        return kind() == Kind.ENERGY ? joules : Double.NaN;
     }
 
     private double[] steps() {
@@ -367,6 +386,18 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
                 String amperes = face(com.trtr.measure.Quantity.CURRENT, amperes(), amperes());
                 player.displayClientMessage(Component.translatable("message.trtr.ammeter", amperes), true);
                 note(player, "message.trtr.ammeter", amperes);
+            }
+            case ENERGY -> {
+                String used = String.format(java.util.Locale.ROOT, joules < 1e7 ? "%.2f" : "%.0f", joules / 1e6);
+                if (player.isShiftKeyDown()) {
+                    joules = peak = 0;
+                    dark = 0;
+                    setChanged();
+                    player.displayClientMessage(Component.translatable("message.trtr.energy_meter.zeroed", used), true);
+                    return;
+                }
+                player.displayClientMessage(Component.translatable("message.trtr.energy_meter", used, number(peak), String.format(java.util.Locale.ROOT, "%.1f", dark / 60.0)), true);
+                note(player, "message.trtr.energy_meter.noted", used);
             }
             case VOLTMETER -> {
                 player.displayClientMessage(voltage(), true);
@@ -461,6 +492,11 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         tag.putInt("relay_step", relayStep);
         tag.putBoolean("tripped", tripped);
         if (kind() == Kind.FUSE) tag.putDouble("rated", rated());
+        if (kind() == Kind.ENERGY) {
+            tag.putDouble("joules", joules);
+            tag.putDouble("peak", peak);
+            tag.putInt("dark", dark);
+        }
         if (flag != null) flag.save(tag);
     }
 
@@ -476,6 +512,9 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         relayStep = Math.min(steps().length - 1, Math.max(0, tag.getInt("relay_step")));
         link = 0;
         for (int k = 0; k < Conductors.FUSE_STEPS.length; k++) if (Conductors.FUSE_STEPS[k] == tag.getDouble("rated")) link = k;
+        joules = tag.getDouble("joules");
+        peak = tag.getDouble("peak");
+        dark = tag.getInt("dark");
         flag = Faults.Flag.load(tag);
         tripped = tag.getBoolean("tripped");
     }
