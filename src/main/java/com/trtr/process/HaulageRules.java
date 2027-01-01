@@ -142,15 +142,14 @@ public final class HaulageRules {
     }
 
     /**
-     * 木头在铁轮上磨：磨去的体积 = k × 压力 × 滑过的路 ÷ 硬度，刹掉的动能 = 摩擦系数 × 压力 × 路，所以磨多少只看刹掉多少动能，
-     * 每兆焦约 0.4 立方厘米。四块闸瓦各磨得掉四百立方厘米。时间按世界的钟折，和别的磨损一样。
+     * 木头在铁轮上干磨（{@link Wear}）：磨去的体积 = k × 压力 × 滑过的路 ÷ 硬度，刹掉的动能 = 摩擦系数 × 压力 × 路，
+     * 所以磨多少只看刹掉多少动能，每兆焦约 0.4 立方厘米。四块闸瓦各磨得掉四百立方厘米。
      */
     private static final double WORN_CM3_PER_MEGAJOULE = 0.4, SHOES_CM3 = 1600;
-    private static final double CLOCK = 3600 / MedicineRules.SECONDS_PER_HOUR;
 
     /** 刹掉 joules 焦，一副闸瓦磨掉几成。 */
     public static double shoeWear(double joules) {
-        return joules * CLOCK / 1e6 * WORN_CM3_PER_MEGAJOULE / SHOES_CM3;
+        return joules * Wear.CLOCK / 1e6 * WORN_CM3_PER_MEGAJOULE / SHOES_CM3;
     }
 
     /** 一辆车撞出轨道要吃掉多少动能，千焦每吨：车轮爬过一个轮缘，再在道砟上犁几米。 */

@@ -79,6 +79,12 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         return motor;
     }
 
+    /** 轴承泡在油底壳里，和活塞环用同一份机油。 */
+    @Override
+    protected double sump() {
+        return motor.oil() > 0 ? 1 : 0;
+    }
+
     /** 上一秒在轴上做的功，W。 */
     public double output() {
         return motor.running() ? Math.max(0, lastResult().watts()) : 0;
@@ -295,7 +301,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
             }
         } else if (!player.isShiftKeyDown() && !electricStart() && level.getGameTime() - pulled >= Servicing.PULL_TICKS) {
             pulled = level.getGameTime();
-            player.causeFoodExhaustion(0.2F);
+            player.causeFoodExhaustion(Servicing.PULL_EXHAUSTION);
             level.playSound(null, worldPosition, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.4F, 0.7F);
             pull(Servicing.PULL_JOULES);
             setChanged();

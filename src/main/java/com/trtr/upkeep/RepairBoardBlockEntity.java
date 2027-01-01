@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.trtr.settler.SettlerEntity;
+import com.trtr.upkeep.Fault.Spare;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -32,7 +33,8 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
     private static final int AGAIN_TICKS = 1200;
 
     private List<Fault> faults = List.of();
-    private List<Fault> lacking = List.of();
+    /** 哪处毛病缺哪样：按地方记，毛病每看一遍都是新的。 */
+    private Map<BlockPos, Spare> lacking = Map.of();
     private List<Component> lines = List.of();
     private boolean manned;
     /** 客户端收到的颜色；服务端是 -1，自己算。 */
@@ -76,8 +78,9 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
     }
 
     /** 仓里没有备件的那几处：挂出来要。 */
-    void lacking(List<Fault> missing) {
-        lacking = List.copyOf(missing);
+    void lacking(Map<Fault, Spare> missing) {
+        lacking = new HashMap<>();
+        missing.forEach((fault, spare) -> lacking.putIfAbsent(fault.at(), spare));
         manned = true;
     }
 
@@ -89,15 +92,16 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
     public List<Fault> look() {
         if (!(level instanceof ServerLevel server)) return faults;
         faults = Upkeep.around(server, worldPosition);
-        lacking = lacking.stream().filter(missing -> faults.stream().anyMatch(fault -> fault.at().equals(missing.at()))).toList();
+        lacking = new HashMap<>(lacking);
+        lacking.keySet().removeIf(at -> faults.stream().noneMatch(fault -> fault.at().equals(at)));
         taken.keySet().removeIf(at -> faults.stream().noneMatch(fault -> fault.at().equals(at)));
         unstoppable.keySet().removeIf(at -> faults.stream().noneMatch(fault -> fault.at().equals(at)));
         List<Component> now = new ArrayList<>();
         now.add(Component.translatable("upkeep.trtr.title", faults.size()));
         if (faults.isEmpty()) now.add(Component.translatable("upkeep.trtr.sound"));
         for (Fault fault : faults.stream().limit(SHOWN).toList()) {
-            boolean missing = lacking.stream().anyMatch(each -> each.at().equals(fault.at()));
-            now.add(missing ? Component.translatable("upkeep.trtr.fault_lacking", fault.machine(), fault.sign(), fault.sample().getHoverName(), fault.count())
+            Spare missing = lacking.get(fault.at());
+            now.add(missing != null ? Component.translatable("upkeep.trtr.fault_lacking", fault.machine(), fault.sign(), missing.sample().getHoverName(), missing.count())
                     : Component.translatable(unstoppable.containsKey(fault.at()) ? "upkeep.trtr.fault_turning" : "upkeep.trtr.fault", fault.machine(), fault.sign()));
         }
         if (faults.size() > SHOWN) now.add(Component.translatable("upkeep.trtr.more", faults.size() - SHOWN));
@@ -113,9 +117,9 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
         look();
         player.displayClientMessage(lines.getFirst(), false);
         for (Fault fault : faults) {
-            boolean missing = lacking.stream().anyMatch(each -> each.at().equals(fault.at()));
-            player.displayClientMessage(Component.translatable(missing ? "upkeep.trtr.at_lacking" : "upkeep.trtr.at", fault.machine(), fault.at().getX(), fault.at().getY(), fault.at().getZ(),
-                    fault.sign(), fault.sample().getHoverName(), fault.count()), false);
+            Spare missing = lacking.get(fault.at());
+            player.displayClientMessage(Component.translatable(missing != null ? "upkeep.trtr.at_lacking" : "upkeep.trtr.at", fault.machine(), fault.at().getX(), fault.at().getY(), fault.at().getZ(),
+                    fault.sign(), missing == null ? "" : missing.sample().getHoverName(), missing == null ? "" : missing.count()), false);
         }
         if (!manned && !faults.isEmpty()) player.displayClientMessage(Component.translatable("upkeep.trtr.nobody"), false);
     }

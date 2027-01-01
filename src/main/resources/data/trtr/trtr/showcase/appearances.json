@@ -1689,22 +1689,7 @@
     "trtr:drill_hole[facing=down,lit=false,tamped=false]"
   ],
   "trtr:drying_rack": [
-    "trtr:drying_rack[facing=north,stage=0]",
-    "trtr:drying_rack[facing=north,stage=1]",
-    "trtr:drying_rack[facing=north,stage=2]",
-    "trtr:drying_rack[facing=north,stage=3]",
-    "trtr:drying_rack[facing=south,stage=0]",
-    "trtr:drying_rack[facing=south,stage=1]",
-    "trtr:drying_rack[facing=south,stage=2]",
-    "trtr:drying_rack[facing=south,stage=3]",
-    "trtr:drying_rack[facing=west,stage=0]",
-    "trtr:drying_rack[facing=west,stage=1]",
-    "trtr:drying_rack[facing=west,stage=2]",
-    "trtr:drying_rack[facing=west,stage=3]",
-    "trtr:drying_rack[facing=east,stage=0]",
-    "trtr:drying_rack[facing=east,stage=1]",
-    "trtr:drying_rack[facing=east,stage=2]",
-    "trtr:drying_rack[facing=east,stage=3]"
+    "trtr:drying_rack[facing=north,stage=0]"
   ],
   "trtr:dynamo": [
     "trtr:dynamo[facing=north,running=true]",
@@ -4130,6 +4115,16 @@
     "trtr:positioner[facing=east,running=true]",
     "trtr:positioner[facing=east,running=false]"
   ],
+  "trtr:potters_wheel": [
+    "trtr:potters_wheel[facing=north,running=true]",
+    "trtr:potters_wheel[facing=north,running=false]",
+    "trtr:potters_wheel[facing=south,running=true]",
+    "trtr:potters_wheel[facing=south,running=false]",
+    "trtr:potters_wheel[facing=west,running=true]",
+    "trtr:potters_wheel[facing=west,running=false]",
+    "trtr:potters_wheel[facing=east,running=true]",
+    "trtr:potters_wheel[facing=east,running=false]"
+  ],
   "trtr:powered_bellows": [
     "trtr:powered_bellows[bag=full,facing=north,joined=true,running=true]",
     "trtr:powered_bellows[bag=full,facing=north,joined=false,running=true]",
@@ -5383,6 +5378,12 @@
     "trtr:storage_flag[facing=west]",
     "trtr:storage_flag[facing=east]"
   ],
+  "trtr:storage_shelf": [
+    "trtr:storage_shelf[facing=north]",
+    "trtr:storage_shelf[facing=south]",
+    "trtr:storage_shelf[facing=west]",
+    "trtr:storage_shelf[facing=east]"
+  ],
   "trtr:sugar_beet": [
     "trtr:sugar_beet[age=0]",
     "trtr:sugar_beet[age=2]",
@@ -5534,6 +5535,16 @@
     "trtr:timber_set[axis=x,propped=false,tarred=true]",
     "trtr:timber_set[axis=z,propped=true,tarred=true]",
     "trtr:timber_set[axis=z,propped=false,tarred=true]"
+  ],
+  "trtr:tote": [
+    "trtr:tote[facing=north,labelled=true]",
+    "trtr:tote[facing=north,labelled=false]",
+    "trtr:tote[facing=south,labelled=true]",
+    "trtr:tote[facing=south,labelled=false]",
+    "trtr:tote[facing=west,labelled=true]",
+    "trtr:tote[facing=west,labelled=false]",
+    "trtr:tote[facing=east,labelled=true]",
+    "trtr:tote[facing=east,labelled=false]"
   ],
   "trtr:tower_crossarm": [
     "trtr:tower_crossarm[insulators=0,turn=0]",

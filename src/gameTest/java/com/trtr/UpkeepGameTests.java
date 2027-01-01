@@ -101,20 +101,24 @@ public class UpkeepGameTests {
         helper.assertTrue(Store.held(level, helper.absolutePos(CHEST)).stream().anyMatch(held -> held.sample().is(IronworksModule.TURNED_BUSHING.get()) && held.why().toString().contains("store.wanted")),
                 "The store is to get a bushing: " + Store.held(level, helper.absolutePos(CHEST)));
         Settlement back = SettlementData.load(SettlementData.get(level).save(new CompoundTag(), level.registryAccess()), level.registryAccess()).byId(settlement.id());
-        helper.assertTrue(back.stockroom().save(level.registryAccess()).getList("wants", 10).size() == 1, "after a restart as well");
+        helper.assertTrue(back.stockroom().save(level.registryAccess()).getList("wants", 10).size() == 3, "after a restart as well: the shell, and a hammer and grease to fit it with");
 
         // ---- it comes: he fetches it, throws out the clutch, waits for the engine to run down, changes the shell, throws it in again
-        stock(helper, new ItemStack(IronworksModule.TURNED_BUSHING.get(), 3), new ItemStack(com.trtr.forge.ToolKind.FILE.tool()));
-        helper.assertTrue(fitter.workStep() && fitter.carried(stack -> stack.is(IronworksModule.TURNED_BUSHING.get())) == 1, "One is enough for one shaft");
+        stock(helper, new ItemStack(IronworksModule.TURNED_BUSHING.get(), 3), new ItemStack(com.trtr.forge.ToolKind.FILE.tool()), new ItemStack(TRTRItems.STONE_HAMMER.get()),
+                new ItemStack(com.trtr.life.LifeModule.TALLOW.get(), 8));
+        helper.assertTrue(fitter.workStep() && fitter.carried(stack -> stack.is(IronworksModule.TURNED_BUSHING.get())) == 1 && fitter.carried(com.trtr.power.Journal::isHammer) == 1,
+                "One is enough for one shaft, and the hammer to open it with");
         helper.assertTrue(fitter.workStep() && helper.getBlockState(clutchAt).getValue(ClutchBlock.POWERED), "He throws out the clutch: " + helper.getBlockState(clutchAt));
         second.run();
         helper.assertTrue(engine.speed() > 0 && !fitter.workStep() && driving.opening() == 1, "and waits for it to run down, leaving the other to turn: " + engine.speed());
         for (int i = 0; i < 2000 && engine.speed() > 0; i++) second.run();
         helper.assertTrue(engine.speed() == 0 && driving.speed() > 1, "One stands, the other turns: " + engine.speed() + " " + driving.speed() + driving.stopped());
-        helper.assertTrue(fitter.workStep() && !engine.bearingFeel().equals("knocking"), "A new shell: " + engine.bearingFeel());
+        helper.assertTrue(fitter.workStep() && !engine.bearingFeel().equals("knocking") && !engine.apart(), "A new shell: " + engine.bearingFeel());
         // One turned by eye goes on tight: he files it to the shaft, and only then throws the clutch in.
         int steps = 0;
         while (fitter.workStep() && steps++ < 40) second.run();
+        helper.assertTrue(engine.journal().oiling().dryness() == 0 && java.util.Arrays.stream(Direction.values()).allMatch(side -> engine.journal().off(side) < com.trtr.process.Oiling.OFF_SEEN_MM),
+                "trued up and greased: " + engine.journal().oiling());
         helper.assertTrue(!engine.bearingStuck() && !helper.getBlockState(clutchAt).getValue(ClutchBlock.POWERED) && engine.speed() > 1,
                 "It turns freely, and the clutch is in again: " + engine.bearingFeel() + " " + notice.lines());
 
@@ -129,6 +133,13 @@ public class UpkeepGameTests {
         helper.assertTrue(driving.speed() == 0, "Shut, even a governed engine stops: " + driving.speed());
         for (steps = 0; fitter.workStep() && steps < 60; steps++) second.run();
         helper.assertTrue(driving.opening() == 1 && driving.speed() > 1 && notice.look().isEmpty(), "Mended, and running again: " + driving.speed() + " " + notice.lines());
+        // ---- a shaft nobody has greased for years: it squeals, and he oils it and what else he can reach, while it turns
+        MechanicalBlockEntity wheel = helper.getBlockEntity(flywheel);
+        for (int i = 0; i < 400_000 && wheel.journal().oiling().dryness() < 0.5; i++) wheel.settled(com.trtr.network.PowerSettlement.Result.turning(4));
+        helper.assertTrue(notice.look().size() == 1 && notice.lines().toString().contains("bearing.dry"), "It squeals: " + notice.lines());
+        for (int i = 0; i < 4 && wheel.journal().oiling().dryness() > 0; i++) fitter.workStep();
+        helper.assertTrue(wheel.journal().oiling().dryness() == 0 && helper.getBlockState(clutchAt).getValue(ClutchBlock.POWERED) == false, "Greased where it turns");
+        while (fitter.workStep()) {}
         int shells = stored(helper, stack -> Parts.feature(stack) == Parts.Feature.SEAT);
         helper.assertTrue(shells == 1 && Store.held(level, helper.absolutePos(CHEST)).isEmpty(), "One left in the store, and nothing more is asked for: " + shells);
 

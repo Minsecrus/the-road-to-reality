@@ -68,6 +68,12 @@ public class CompressorBlockEntity extends MechanicalBlockEntity implements GasR
                 ? 0 : AmmoniaLoop.COMPRESSOR_WATTS;
     }
 
+    /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
+    @Override
+    protected boolean leaks() {
+        return true;
+    }
+
     @Override
     protected void work(double ratio) {
         Target target = target();

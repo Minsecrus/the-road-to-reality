@@ -28,6 +28,7 @@ final class Servicing {
     static final double OIL_ITEM_MB = 250;
     /** 人摇一把做的功，J：两秒里能使出一百五十瓦上下，摇得再急也只算这么多。 */
     static final double PULL_JOULES = 150;
+    static final float PULL_EXHAUSTION = com.trtr.process.Muscle.exhaustion(PULL_JOULES, com.trtr.process.Muscle.Limb.ARMS);
     static final int PULL_TICKS = 8;
 
     /** 这件东西用不用得到发动机上。客户端也调用。 */
@@ -60,7 +61,10 @@ final class Servicing {
             if (motor.running()) return Component.translatable("message.trtr.engine.stop_first");
             if (motor.wear() < 0.1) return Component.translatable("message.trtr.engine.sound");
             motor.repair();
+            // The old one comes out, rings worn thin and all: as much iron as the new one that went in.
+            ItemStack old = oldPiston(held);
             held.consume(1, player);
+            if (!old.isEmpty()) KnappingMenu.give(player, old);
             sound(level, player, SoundEvents.SMITHING_TABLE_USE);
         } else if (held.is(EngineModule.LUBRICANTS)) {
             if (motor.freeOilMb() < OIL_ITEM_MB / 2) return Component.translatable("message.trtr.engine.oil_full");
@@ -87,6 +91,11 @@ final class Servicing {
             }
         }
         return status(motor);
+    }
+
+    private static ItemStack oldPiston(ItemStack fresh) {
+        double iron = com.trtr.component.Weights.kgEach(fresh) * 1000 / com.trtr.chem.Element.FE.atomicMass();
+        return com.trtr.ironworks.IronworksModule.chips(com.trtr.forge.Workpieces.wroughtIron(iron));
     }
 
     /** 空罐子从油箱里抽一罐出来：加错了油就这样倒掉。 */

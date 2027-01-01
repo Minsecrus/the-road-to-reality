@@ -17,8 +17,11 @@ import com.trtr.ironworks.BoilerBlockEntity;
 import com.trtr.power.ChainPumpBlockEntity;
 import com.trtr.power.MachineBlock;
 import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.network.TorqueCurve;
+import com.trtr.process.HaulageRules;
 import com.trtr.process.MechanicalPower;
 import com.trtr.process.MineWater;
+import com.trtr.process.Muscle;
 import com.trtr.process.geo.GeoSubstances;
 import com.trtr.process.geo.OreType;
 import com.trtr.process.geo.RockType;
@@ -151,6 +154,12 @@ public final class MineGearEntities {
             return target() == null ? 0 : MineWater.AIR_COMPRESSOR_WATTS;
         }
 
+        /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
+        @Override
+        protected boolean leaks() {
+            return true;
+        }
+
         @Override
         protected void work(double ratio) {
             AirReceiverBlockEntity receiver = target();
@@ -219,6 +228,12 @@ public final class MineGearEntities {
             return ChainPumpBlockEntity.canLift(level, worldPosition, intake(), outlet()) ? watts() : 0;
         }
 
+        /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
+        @Override
+        protected boolean leaks() {
+            return true;
+        }
+
         @Override
         protected void work(double ratio) {
             BlockPos intake = ratio <= 0 ? null : intake();
@@ -242,8 +257,17 @@ public final class MineGearEntities {
 
     // ---------------------------------------------------------------- 斜井绞车
 
-    /** 斜井绞车：把坡下（FACING 一侧，32 格内）最近的一辆矿车拉上来；每 10 格高差 300 W。有红石信号时松闸。 */
+    /**
+     * 斜井绞车：绳子拴着坡下（FACING 一侧，32 格内）最近的一辆矿车，轴一转就往上拉，车连货多重、坡多陡，就吃多大劲。
+     * 有红石信号时倒过来往下放：车往下坠，带着绳鼓和轴转，别的机器借得到这份力，借不完的闸抱着磨成热。
+     * 轴停了，棘爪卡住绳鼓，车停在半坡上。
+     */
     public static final class InclineWinderBlockEntity extends MechanicalBlockEntity {
+        /** 上一秒拴着的车。 */
+        private AbstractMinecart roped;
+        private double pull;
+        private boolean lowering;
+
         public InclineWinderBlockEntity(BlockPos pos, BlockState state) {
             super(MineGearModule.INCLINE_WINDER_ENTITY.get(), pos, state);
         }
@@ -253,17 +277,21 @@ public final class MineGearEntities {
             return super.connects(side, other) && !other.isReciprocating();
         }
 
-        /** 要拉的车：坡下方向、离绞车两格以外最近的一辆。 */
+        private Direction down() {
+            return getBlockState().getValue(MachineBlock.FACING);
+        }
+
+        /** 绳子拴着的车：往上拉时是离绞车两格以外最近的一辆，往下放时顶上刚过坡头的也算。 */
         public AbstractMinecart cart() {
-            if (level == null || level.hasNeighborSignal(worldPosition)) return null;
-            Direction down = getBlockState().getValue(MachineBlock.FACING);
-            BlockPos far = worldPosition.relative(down, MineWater.INCLINE_REACH).below(MineWater.INCLINE_REACH);
+            if (level == null) return null;
+            BlockPos far = worldPosition.relative(down(), MineWater.INCLINE_REACH).below(MineWater.INCLINE_REACH);
             AABB slope = AABB.encapsulatingFullBlocks(worldPosition, far).inflate(1.5);
             Vec3 here = Vec3.atCenterOf(worldPosition);
+            double nearest = level.hasNeighborSignal(worldPosition) ? 0.5 : 2;
             AbstractMinecart best = null;
             for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, slope)) {
                 double distance = cart.position().distanceTo(here);
-                if (distance > 2.0 && (best == null || distance < best.position().distanceTo(here))) best = cart;
+                if (distance > nearest && (best == null || distance < best.position().distanceTo(here))) best = cart;
             }
             return best;
         }
@@ -279,26 +307,56 @@ public final class MineGearEntities {
             return com.trtr.process.Shafting.MILL;
         }
 
+        /** 绳子上的劲，N。一秒看一次。 */
+        private void look() {
+            roped = cart();
+            lowering = level != null && level.hasNeighborSignal(worldPosition);
+            pull = roped == null ? 0 : MineWater.ropePull(weight(roped), climbs(roped));
+        }
+
+        /** 车连货连人多重，kg。 */
+        private static double weight(AbstractMinecart cart) {
+            double kg = 1000 * (HaulageRules.CART_TONNES + HaulageRules.RIDER_TONNES * cart.getPassengers().size());
+            return cart instanceof net.minecraft.world.Container hold ? kg + com.trtr.component.Weights.kg(hold) : kg;
+        }
+
+        /** 车正停在斜坡上。 */
+        private static boolean climbs(AbstractMinecart cart) {
+            BlockPos at = cart.blockPosition();
+            BlockState rail = cart.level().getBlockState(at);
+            if (!net.minecraft.world.level.block.BaseRailBlock.isRail(rail)) rail = cart.level().getBlockState(at.below());
+            return rail.getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock track
+                    && rail.getValue(track.getShapeProperty()).isAscending();
+        }
+
         @Override
         public double demandWatts() {
-            return MechanicalPower.hoist(rise());
+            look();
+            return lowering ? 0 : pull * MineWater.INCLINE_SPEED / MineWater.DRUM_EFFICIENCY;
+        }
+
+        /** 往下放的车带着轴转。 */
+        @Override
+        public TorqueCurve drive() {
+            look();
+            return !lowering || pull <= 0 ? null
+                    : TorqueCurve.lowered(pull * MineWater.INCLINE_SPEED * MineWater.DRUM_EFFICIENCY / ratedSpeed(), ratedSpeed());
         }
 
         @Override
         protected void work(double ratio) {
-            AbstractMinecart cart = ratio <= 0 ? null : cart();
-            if (cart == null) return;
-            Direction up = getBlockState().getValue(MachineBlock.FACING).getOpposite();
-            cart.setDeltaMovement(up.getStepX() * MineWater.INCLINE_SPEED * ratio, cart.getDeltaMovement().y,
-                    up.getStepZ() * MineWater.INCLINE_SPEED * ratio);
-            cart.hurtMarked = true;
+            if (roped == null || roped.isRemoved()) return;
+            boolean flat = !climbs(roped);
+            if (lowering && flat) return; // off the slope the rope only trails behind
+            MineGearEvents.rope(roped, lowering ? down() : down().getOpposite(), ratio * MineWater.INCLINE_SPEED);
         }
 
         @Override
         public void useEmpty(Player player) {
-            int rise = rise();
-            player.displayClientMessage(rise == 0 ? Component.translatable("message.trtr.incline_no_cart")
-                    : Component.translatable("message.trtr.incline_status", rise, number(MechanicalPower.hoist(rise)), status()), true);
+            look();
+            player.displayClientMessage(roped == null ? Component.translatable("message.trtr.incline_no_cart")
+                    : Component.translatable(lowering ? "message.trtr.incline_lowering" : "message.trtr.incline_status", rise(),
+                            Math.round(weight(roped) / 50) * 50, status()), true);
         }
     }
 
@@ -596,7 +654,7 @@ public final class MineGearEntities {
             if (kind() == Kind.CORE && canSink()) {
                 // 手打：钢钎 + 绳 + 三脚架，五下一格
                 bore(MineWater.HAND_BORE_PER_STRIKE);
-                player.causeFoodExhaustion(0.3F);
+                player.causeFoodExhaustion(Muscle.exhaustion(MineWater.HAND_BORE_JOULES, Muscle.Limb.ARMS));
             }
             player.displayClientMessage(describe(), true);
         }

@@ -145,6 +145,8 @@ public final class DressingModule {
 
     public static void init(IEventBus modBus) {
         DressingSubstances.all();
+        com.trtr.component.Compositions.registerDefault(stack -> stack.is(GRINDING_BALLS.get())
+                ? com.trtr.forge.Workpieces.wroughtIron(2 * com.trtr.process.Forging.BAR_MOL) : null);
 
         // 捣矿机和水力锻锤出中粒（docs/019 破碎表）；捣矿机也收粗粒碎矿和标签里的矿块。
         PowerRecipes.registerCrushFinisher(crushed -> Grains.set(crushed, GrainSize.MEDIUM));

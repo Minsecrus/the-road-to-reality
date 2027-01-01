@@ -38,6 +38,12 @@ public interface TorqueCurve {
         };
     }
 
+    /** 重物往下放：劲由重量定，快慢都一样大；快过额定转速，闸就一点点抱紧，到 1.25 倍时全抱住，多出来的磨成热。 */
+    static TorqueCurve lowered(double torque, double ratedSpeed) {
+        double most = com.trtr.process.Shafting.USEFUL_OVERSPEED;
+        return speed -> torque * Math.clamp((most - speed / ratedSpeed) / (most - 1), 0, 1);
+    }
+
     /** 两条里小的那条：调速器关着的汽门、供不上的电。 */
     default TorqueCurve atMost(TorqueCurve other) {
         return speed -> Math.min(at(speed), other.at(speed));

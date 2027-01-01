@@ -4,11 +4,11 @@ import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
 import com.trtr.block.Bellows;
 import com.trtr.block.BellowsBlock;
+import com.trtr.network.TorqueCurve;
+import com.trtr.process.Cam;
 import com.trtr.process.MechanicalPower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -16,14 +16,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 水力风箱（docs/013 水力）：150 W，满速时等于连续手拉。接在凸轮轴侧面，风嘴对着炉子。
- * 每个冲程给炉子 5 秒风量；满速每 5 秒一个冲程，降速时冲程变稀，风就断断续续。
+ * 水力风箱（docs/013 水力）：接在凸轮轴侧面，风嘴对着炉子。凸块顶一次压下一程，松开以后配重把皮囊拉开；
+ * 压足三十厘米，送出的风和人手压一下一样多，费的功也一样多（{@link MechanicalPower#BELLOWS_STROKE_JOULES}）。
+ * 凸块矮，一程送得少；轴太快，皮囊没张开又被压下去，也送得少。一圈顶几次、和旁边那只错开多少，看凸轮轴怎么刻（{@link Cam}）。
  */
 public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
-    /** 一个冲程顶多少秒的风，与手拉风箱一致。 */
-    public static final int STROKE_SECONDS = com.trtr.process.FurnaceModel.BLAST_PER_PUMP;
-
-    private double credit;
     private int strokes;
 
     public PoweredBellowsBlockEntity(BlockPos pos, BlockState state) {
@@ -57,20 +54,24 @@ public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
     }
 
     @Override
+    public TorqueCurve resistance() {
+        return blows() ? pushedBy().torque(MechanicalPower.BELLOWS_STROKE_JOULES / Cam.FULL_LIFT, MechanicalPower.BELLOWS_RETURN) : null;
+    }
+
+    @Override
     public double demandWatts() {
-        return blows() ? MechanicalPower.BELLOWS_WATTS : 0;
+        TorqueCurve pull = resistance();
+        return pull == null ? 0 : pull.at(ratedSpeed()) * ratedSpeed();
     }
 
     @Override
     protected void work(double ratio) {
         if (ratio <= 0 || !(level instanceof ServerLevel server) || !blows()) return;
-        if (credit <= 0) {
-            Bellows.stroke(server, worldPosition, null, 0);
+        double part = pushedBy().drop(speed(), MechanicalPower.BELLOWS_RETURN) / Cam.FULL_LIFT;
+        for (int i = lifted(ratio); i > 0; i--) {
+            Bellows.stroke(server, worldPosition, null, 0, part);
             strokes++;
-            credit += STROKE_SECONDS;
         }
-        credit -= ratio;
-        setChanged();
     }
 
     /** 轴带着它时看供需；轴没转，或者风嘴没接着炉子，就用手压，和皮风箱一样。 */
@@ -93,17 +94,5 @@ public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
     public void use(Player player, InteractionHand hand, ItemStack held) {
         Bellows.refit(level, worldPosition, getBlockState(), TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.TREADLE, true),
                 player, held, new ItemStack(PowerModule.BELLOWS_BEAM.get()));
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putDouble("credit", credit);
-    }
-
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        credit = tag.getDouble("credit");
     }
 }

@@ -81,6 +81,8 @@ final class FinalRigs {
             rig.set(3, 0, 3, "mine_fan[facing=east]");
             rig.set(2, 0, 4, "clutch[axis=z]");
             rig.set(2, 0, 5, "camshaft[axis=z]");
+            com.trtr.power.TransmissionBlockEntity cams = rig.be(2, 0, 5);
+            cams.setCam(new com.trtr.process.Cam(1, com.trtr.process.Cam.LIFTS, 0)); // one lobe: all a single wheel can press beside the fan and the pump
             rig.set(3, 0, 5, "powered_bellows[facing=east]");
             // Feed water: the pump lifts from a basin of three sources to the producer and the shift converter.
             for (int x = 0; x <= 2; x++) rig.water(x, -1, 3);

@@ -67,9 +67,10 @@ class FitsTest {
 
     /** 转 seconds 秒，返回抱死没有。 */
     private static boolean run(Fits.Bearing bearing, double speed, boolean oiled, int seconds) {
+        Oiling.State film = Oiling.State.FRESH.withOil(Oiling.OIL_MB, oiled);
         for (int i = 0; i < seconds; i++) {
-            double drag = Shafting.MACHINE_DRAG * bearing.friction() * (oiled ? 0.5 : 1);
-            if (bearing.second(speed, drag, oiled, 293)) return true;
+            double drag = Shafting.MACHINE_DRAG * bearing.friction() * film.friction();
+            if (bearing.second(speed, drag, film.rubbed(Oiling.Make.METAL, speed, true, bearing.kelvin()), 293)) return true;
         }
         return false;
     }
@@ -88,9 +89,9 @@ class FitsTest {
             run(bad, Shafting.LINE, false, 3600);
             run(oiled, Shafting.LINE, true, 3600);
             hours++;
-            if (hours == 4) assertTrue(bad.fit().play() > 2 * Fits.WORN_OUT / 3 && good.fit().play() < Fits.WORN_OUT / 3, "after four hours " + good.fit() + " " + bad.fit());
+            if (hours == 3) assertTrue(bad.fit().play() > 2 * Fits.WORN_OUT / 3 && good.fit().play() < Fits.WORN_OUT / 3, "after three hours " + good.fit() + " " + bad.fit());
         }
-        assertTrue(hours >= 7 && hours <= 15 && oiled.fit().play() < 250, hours + " hours dry, and oiled only " + oiled.fit());
+        assertTrue(hours >= 5 && hours <= 15 && oiled.fit().play() < 250, hours + " hours in tallow, and in oil only " + oiled.fit());
         Fits.Bearing stuck = new Fits.Bearing(tight, 0, 1, 293);
         run(stuck, Shafting.LINE, false, 600);
         assertTrue(stuck.seized() && stuck.stuck());

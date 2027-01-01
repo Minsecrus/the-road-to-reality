@@ -1,15 +1,19 @@
 package com.trtr.upkeep;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.trtr.fit.FitModule;
-import com.trtr.fit.Parts;
+import com.trtr.power.Journal;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.settler.Profession;
 import com.trtr.settler.Settlement;
 import com.trtr.settler.SettlerEntity;
+import com.trtr.settler.Stockroom;
 import com.trtr.settler.Store;
+import com.trtr.upkeep.Fault.Spare;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -33,7 +37,7 @@ public final class FitterJob extends Profession {
 
     @Override
     public boolean proof(ItemStack stack) {
-        return FitModule.isFile(stack) || Parts.feature(stack) != null;
+        return FitModule.isFile(stack) || stack.is(Journal.SHELLS) || stack.is(com.trtr.engine.EngineModule.PISTON.get());
     }
 
     @Override
@@ -44,6 +48,10 @@ public final class FitterJob extends Profession {
     @Override
     public boolean busy(SettlerEntity worker, ServerLevel level, BlockPos station) {
         return Halts.any(worker.jobData());
+    }
+
+    private static Need need(Spare spare) {
+        return new Need(spare.part(), spare.count());
     }
 
     /** 修它之前得先停下来、此刻还转着的机器；不用停、已经停了的是 null。 */
@@ -58,14 +66,25 @@ public final class FitterJob extends Profession {
         if (settlement == null || !(level.getBlockEntity(station) instanceof RepairBoardBlockEntity board)) return null;
         CompoundTag data = worker.jobData();
         List<Fault> faults = board.look();
-        List<Fault> lacking = new ArrayList<>(), ready = new ArrayList<>();
-        for (Fault fault : faults) (available(worker, level, new Need(fault.part(), fault.count())) ? ready : lacking).add(fault);
+        List<Fault> ready = new ArrayList<>();
+        Map<Fault, Spare> lacking = new LinkedHashMap<>();
+        for (Fault fault : faults) {
+            if (fault.repair() == null) continue;
+            Spare missing = fault.spares().stream().filter(spare -> !available(worker, level, need(spare))).findFirst().orElse(null);
+            if (missing == null) ready.add(fault);
+            else lacking.put(fault, missing);
+        }
         board.lacking(lacking);
         List<Store> stores = worker.stores();
-        // An empty oil can in the store is not a can to buy: what it lacks is oil.
-        settlement.stockroom().want(station, stores.isEmpty() ? null : stores.getFirst(), lacking.stream()
-                .filter(fault -> fault.part().test(fault.sample()) || !available(worker, level, new Need(stack -> stack.is(fault.sample().getItem()), 1)))
-                .map(fault -> new com.trtr.settler.Stockroom.Want(fault.sample(), fault.count(), fault.machine())).toList());
+        List<Stockroom.Want> wants = new ArrayList<>();
+        for (Fault fault : lacking.keySet()) {
+            for (Spare spare : fault.spares()) {
+                // Two machines may want the same hammer, but never the same shell.
+                boolean tool = spare.sample().isDamageableItem() && wants.stream().anyMatch(want -> want.sample().is(spare.sample().getItem()));
+                if (!tool && !available(worker, level, need(spare))) wants.add(new Stockroom.Want(spare.sample(), spare.count(), fault.machine()));
+            }
+        }
+        settlement.stockroom().want(station, stores.isEmpty() ? null : stores.getFirst(), wants);
 
         for (Fault fault : ready) {
             if (!board.take(fault, worker)) continue;
@@ -76,11 +95,12 @@ public final class FitterJob extends Profession {
                 report(worker, level, "message.trtr.fitter_cannot_stop");
                 continue;
             }
-            Need need = new Need(fault.part(), fault.count());
-            if (!need.met(worker)) return fetch(worker, level, fault.part(), fault.count() - worker.carried(fault.part()));
+            Need[] needs = fault.spares().stream().map(FitterJob::need).toArray(Need[]::new);
+            Task fetch = equip(worker, level, stack -> fault.spares().stream().anyMatch(spare -> spare.part().test(stack)), needs);
+            if (fetch != null) return fetch;
             if (halt != null) return new Task(halt, 20, () -> Halts.stop(level, halt, data));
             if (turning != null) return null; // nothing drives it any more: he stands by until it has run down
-            return new Task(fault.at(), 100, () -> {
+            return new Task(fault.at(), fault.ticks(), () -> {
                 fault.repair().fix(level, worker);
                 board.look();
             });

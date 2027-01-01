@@ -70,6 +70,7 @@ lang({
     'message.trtr.cableway_moving': ('吊斗在路上', 'Bucket under way'),
     'message.trtr.cableway_unload': ('吊斗卸不下：出料仓满了', 'Bucket cannot unload: the station is full'),
     'message.trtr.cableway_waiting': ('吊斗在站上等货', 'Bucket waiting for a load'),
+    'message.trtr.cableway_gives': ('%s · 满斗往下坠，给轴 %s W · %s', '%s · the full bucket sinks and gives the shaft %s W · %s'),
     'message.trtr.cableway_status': ('%s · 走一趟要 %s W · %s', '%s · %s W for the trip · %s'),
 })
 print('Cableway generated.')
