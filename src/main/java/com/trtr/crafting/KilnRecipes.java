@@ -123,9 +123,28 @@ public final class KilnRecipes {
         return null;
     }
 
-    /** 已经烧到头、再热也不会变的物品：取出时优先。 */
+    /**
+     * 问"还会不会变"要问的几个窑温。硫化矿只在一段窑温里脱得掉硫（方铅矿 900～1100 K，黄铜矿、辉铜矿到 1400 K），
+     * 只问最热的那个，生矿就被当成烧好的，漏斗一装进去就又抽走了。
+     */
+    private static final double[] PROBES_K = {1000, 1300, HOTTEST_K};
+
+    /** 已经烧到头、再烧也不会变的物品：取出时优先。再热只会白白跑掉一部分的（三氧化钼升华）也算烧好了。 */
     public static boolean finished(ItemStack stack) {
-        return !stack.isEmpty() && result(stack, HOTTEST_K) == null;
+        if (stack.isEmpty()) return false;
+        for (double kelvin : PROBES_K) {
+            ItemStack after = result(stack, kelvin);
+            if (after != null && !onlyLost(stack, after)) return false;
+        }
+        return true;
+    }
+
+    /** 没有生成新东西，只是少了一部分。 */
+    private static boolean onlyLost(ItemStack before, ItemStack after) {
+        if (!before.is(after.getItem())) return false;
+        Mixture had = Compositions.of(before), left = Compositions.of(after);
+        return !KilnRules.sameComposition(had, left)
+                && left.asMap().entrySet().stream().allMatch(part -> part.getValue() <= had.amountOf(part.getKey()) + 1e-6);
     }
 
     private KilnRecipes() {}

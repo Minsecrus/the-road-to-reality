@@ -49,6 +49,9 @@ public final class BronzeModule {
 | 捣矿机、磨盘、锯的新配方；水力锻锤和捣矿机碎出的料出机前再加工（标粒度） | `PowerRecipes.registerStamping / registerMilling / registerSawing`、`PowerRecipes.registerCrushFinisher`（选矿模块） |
 | 多个模块都会用到的物质 | `TRTRSubstances.defineIfAbsent(...)`：已登记则返回已有的，不抛重复 id |
 | 新的炉窑（单方块或自由砌筑） | 继承 `FurnaceBlockEntity` 或 `MultiblockCoreBlockEntity`，见 [025](025-furnace-api.md) |
+| 新炉子点火前能试算（缺几份燃料、多久成、够不够热） | `process.FurnaceTrial`：给 `Setup` 和 `Charge`，一件件保温的用 `WareFiring`；说明文字用 `scene.client.TrialWords`（[025](025-furnace-api.md#点火前的试算)） |
+| 热着取出来会裂的成品 | `WareFiring.Wares.shockK`，陶窑的写在 `crafting.KilnWares` |
+| 掺进陶泥防裂的料 | 物品标签 `trtr:clay_temper`（沙子、陶片） |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
 | 难着火的燃料（无烟煤）；燃料在锅炉里的热值 | `FurnaceFuel.registerKindling(燃料, 炉膛温度)`、`IronworksFuels.registerJoules(燃料, 焦耳)`；煤的档次查 `process.CoalGrades` |
 | 选矿设备收一种不按矿物粒度分选的料（洗煤） | `DressingMachineBlockEntity.registerSpecialFeed`（先于选矿自己的规则） |

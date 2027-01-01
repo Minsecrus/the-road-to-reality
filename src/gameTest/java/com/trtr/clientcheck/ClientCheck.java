@@ -1165,6 +1165,7 @@ public final class ClientCheck {
                 com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, civBefore[0])));
         plan.add(waitTicks(5));
 
+        planKiln(plan);
         planCircuits(plan);
 
         // 进度树：把模组的进度全部授予，每个标签页一张。
@@ -1283,6 +1284,66 @@ public final class ClientCheck {
         plan.addAll(shot("screen_scribe_2.png", "screen", "settler", array("ScribeScreen, Efficiency IV: which deeds and how many shelves are lacking")));
         plan.add(act("close the scribe's screen", () -> minecraft.setScreen(HOLD)));
         plan.add(waitTicks(5));
+    }
+
+    /** 陶窑的界面：冷窑缺柴、正在烧、烧成还烫（点了一下通红的砖，露出裂纹）。 */
+    private static void planKiln(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        for (String stage : new String[] {"short_of_fuel", "firing", "done_hot"}) {
+            plan.add(act("point away", () -> pointAt(0, 0)));
+            plan.add(onServer("a kiln, " + stage, server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                ServerLevel level = player.serverLevel();
+                BlockPos at = player.blockPosition().above(3);
+                for (BlockPos pos : List.of(at, at.above(), at.above(2), at.west())) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+                level.setBlock(at, com.trtr.TRTRBlocks.KILN.get().defaultBlockState(), 3);
+                if (!(level.getBlockEntity(at) instanceof com.trtr.block.entity.KilnBlockEntity kiln)) return;
+                kiln.insert(new ItemStack(com.trtr.bronze.BronzeModule.RAW_JAR.get(), 2));
+                kiln.insert(new ItemStack(net.minecraft.world.item.Items.CLAY_BALL, 16));
+                kiln.insert(new ItemStack(TRTRItems.CastShape.SWORD.rawMold()));
+                kiln.insert(new ItemStack(com.trtr.life.LifeModule.RAW_OIL_LAMP.get(), 3));
+                player.getInventory().clearContent();
+                player.getInventory().add(new ItemStack(TRTRItems.FIREWOOD.get(), 24));
+                player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.TORCH));
+                if (!stage.equals("short_of_fuel")) {
+                    level.setBlock(at.west(), com.trtr.furnacegear.FurnaceGearModule.DAMPER.get().defaultBlockState(), 3);
+                    for (int cell = 1; cell <= 2; cell++) level.setBlock(at.above(cell), Blocks.BRICKS.defaultBlockState(), 3);
+                    for (int piece = 0; piece < 2; piece++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+                    kiln.addFuel(com.trtr.process.FurnaceFuel.FIREWOOD);
+                    kiln.ignite();
+                    int seconds = stage.equals("firing") ? 42 : 225;
+                    for (int second = 0; second < seconds; second++) kiln.stepSecond();
+                }
+                // One of them with a loaded basket on the back, in the narrow window: the pack's cells sit beside the carried ones.
+                boolean packed = stage.equals("firing");
+                com.trtr.haulage.WornPack.wear(player, packed ? new ItemStack(com.trtr.haulage.HaulageModule.BACK_BASKET.get()) : ItemStack.EMPTY);
+                for (int slot = 0; packed && slot < 50; slot++) {
+                    com.trtr.haulage.PackContainer.of(player).setItem(slot, new ItemStack(slot % 2 == 0 ? Items.CLAY_BALL : Items.CHARCOAL, 64 - slot));
+                }
+                player.openMenu(com.trtr.scene.KilnMenu.of(kiln));
+            }));
+            plan.add(act("gui scale", () -> {
+                minecraft.options.guiScale().set(stage.equals("firing") ? 3 : 2);
+                minecraft.resizeDisplay();
+            }));
+            plan.add(await("the kiln's screen", () -> minecraft.screen instanceof com.trtr.scene.client.KilnScreen, 20 * 20));
+            plan.add(waitTicks(10));
+            if (stage.equals("done_hot")) {
+                plan.add(act("touch the glowing bricks", () -> {
+                    if (minecraft.screen instanceof com.trtr.scene.client.KilnScreen screen) {
+                        double x = (screen.width - com.trtr.scene.SceneCanvas.WIDTH) / 2.0 + com.trtr.scene.KilnScene.SLOTS[1][0];
+                        double y = screen.getGuiTop() + com.trtr.scene.KilnScene.SLOTS[1][1];
+                        screen.mouseClicked(x, y, 0);
+                    }
+                }));
+                plan.add(waitTicks(6));
+            }
+            plan.addAll(shot("screen_kiln_" + stage + ".png", "screen", "scene", array("KilnScreen, " + stage.replace('_', ' '))));
+            plan.add(act("close the kiln", () -> {
+                if (minecraft.player != null) minecraft.player.closeContainer();
+            }));
+            plan.add(waitTicks(3));
+        }
     }
 
     /** 记下来，不从玩家的位置推：居民会把人挤开。 */

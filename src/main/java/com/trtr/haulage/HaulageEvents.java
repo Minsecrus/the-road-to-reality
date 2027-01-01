@@ -34,6 +34,8 @@ public final class HaulageEvents {
     /** 以前背篓按占用格数减速，用的是这个修正。 */
     private static final ResourceLocation OLD_BURDEN = HaulageModule.id("back_basket");
     private static final ResourceLocation SPARE_LOAD = HaulageModule.id("spare_load");
+    /** 揣着的每占一格慢多少，最多慢到几成。两个数都是为玩法定的。 */
+    public static final double SLOWED_PER_SLOT = 0.0005, MOST_SLOWED = 0.95;
     /** 一丛叶子里挑得出合用嫩枝的机会。 */
     private static final float TWIG_CHANCE = 0.25F;
 
@@ -80,31 +82,30 @@ public final class HaulageEvents {
     }
 
     /**
-     * 背上只背得下一只。另外揣着的背包、手推车装了货，就得抱着走：多带 n 份一背的货，走得和分 n + 1 趟搬一样慢，
-     * 所以搬大宗要靠车和轨道，不靠多揣几只背篓。空的不算，装几样零碎几乎不慢；背上那只和物品栏里散放的东西都不减速。
+     * 背上只背得下一只。另外揣着的背包、手推车装了货，就得抱着走，按里面占了几格减速；多带几只不碍事，揣满一身就挪不动了，
+     * 搬大宗要靠车和轨道。空的不算；背上那只和物品栏里散放的东西都不减速。
      */
     public static void carrySpares(Player player) {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) return;
-        double spare = spareLoads(player);
-        double amount = 1 / (1 + spare) - 1;
+        double amount = -Math.min(MOST_SLOWED, SLOWED_PER_SLOT * spareSlots(player));
         AttributeModifier current = speed.getModifier(SPARE_LOAD);
         if ((current == null ? 0 : current.amount()) == amount) return;
         speed.removeModifier(SPARE_LOAD);
         if (amount != 0) speed.addTransientModifier(new AttributeModifier(SPARE_LOAD, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
-    /** 没背在背上的装货家什里一共多少货，以最大的背包装满为一份；每格按堆满的几成算。 */
-    private static double spareLoads(Player player) {
-        double stacks = 0;
+    /** 没背在背上的装货家什里一共占了几格。一格放一件还是一组都算一格，数格子就知道会慢多少。 */
+    private static int spareSlots(Player player) {
+        int slots = 0;
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             if (stack.isEmpty() || stack.canFitInsideContainerItems() || !ours(stack)) continue;
             for (ItemStack inside : stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems()) {
-                stacks += inside.getCount() / (double) inside.getMaxStackSize();
+                slots++;
             }
         }
-        return stacks / PackItem.largest();
+        return slots;
     }
 
     private static boolean ours(ItemStack stack) {

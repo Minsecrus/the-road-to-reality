@@ -255,6 +255,13 @@ final class ProgressionSmoke {
         return use(relative, held, Direction.NORTH);
     }
 
+    /** Empty-handed and sneaking: a slot of the pottery kiln comes out without opening its screen. */
+    private void unload(BlockPos kiln) {
+        player.setShiftKeyDown(true);
+        use(kiln, ItemStack.EMPTY);
+        player.setShiftKeyDown(false);
+    }
+
     /** A right click that goes through the event bus first (knife on a log, stick on a campfire, hammer blows while sneaking). */
     private boolean click(BlockPos relative, ItemStack held, Direction face) {
         Pacing.act();
@@ -462,7 +469,7 @@ final class ProgressionSmoke {
         check(use(KILN, new ItemStack(Items.CLAY_BALL, 16)).isEmpty() && use(KILN, rawCrucible).isEmpty(), "Clay and the crucible blank go into the kiln");
         fire(KILN, kiln, 120);
         while (kiln.temperature() > KilnBlockEntity.FINE_CLAY_SHOCK_K) { kiln.stepSecond(); Pacing.seconds(1); } // fine clay cracks if pulled out glowing
-        for (int i = 0; i < 4; i++) use(KILN, ItemStack.EMPTY);
+        for (int i = 0; i < 4; i++) unload(KILN);
         bricks = need(Items.BRICK, "Bricks out of the kiln");
         ItemStack crucible = need(TRTRItems.CRUCIBLE.get(), "The fired crucible");
         check(bricks.getCount() == 16 && kiln.isEmpty(), "Sixteen bricks: " + bricks);
@@ -491,7 +498,7 @@ final class ProgressionSmoke {
         ItemStack lumps = GeoOres.drop(OreType.HEMATITE, Ores.Grade.RICH).copyWithCount(3);
         check(lumps.is(Items.RAW_IRON) && use(KILN, lumps).isEmpty(), "Lump iron ore goes into the kiln");
         fire(KILN, kiln, 120);
-        for (int i = 0; i < 4; i++) use(KILN, ItemStack.EMPTY);
+        for (int i = 0; i < 4; i++) unload(KILN);
         ItemStack roastedLumps = need(BloomeryModule.ROASTED_IRON_ORE.get(), "The kiln roasts the ore");
         check(roastedLumps.getCount() == 3, "Three roasted lumps: " + roastedLumps);
         ItemStack pieces = craft("breaking roasted ore", 2, 2, roastedLumps);
@@ -795,7 +802,7 @@ final class ProgressionSmoke {
             seconds++;
         }
         check(CarburisingBoxItem.state(kiln.getItem(0)).seconds() == 240, "Four minutes at heat, after " + seconds + " s");
-        use(STEEL_KILN, ItemStack.EMPTY);
+        unload(STEEL_KILN);
         ItemStack soaked = need(ForgeModule.CARBURISING_BOX.get(), "The box comes out of the kiln");
         player.setItemInHand(InteractionHand.MAIN_HAND, soaked);
         soaked.use(level, player, InteractionHand.MAIN_HAND);
@@ -1106,7 +1113,7 @@ final class ProgressionSmoke {
             fire(kilnPos, kiln, 1);
             baked++;
         }
-        use(kilnPos, ItemStack.EMPTY);
+        unload(kilnPos);
         ItemStack anode = need(SynthesisModule.CARBON_ANODE.get(), "Baked to a carbon anode after " + baked + " s at " + kiln.temperature() + " K");
 
         // Alumina by the Bayer process: bauxite in hot lye, the red mud filtered off, the hydroxide seeded out and calcined.

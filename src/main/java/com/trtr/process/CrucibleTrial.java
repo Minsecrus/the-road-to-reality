@@ -40,7 +40,7 @@ public final class CrucibleTrial {
         double need = pot.metal().totalMoles() > 1e-6 ? pot.liquidus() : 0;
         if (!molten && !pot.isEmpty()) {
             // The charcoal the ore still wants is counted as there: what is short in the pot and under it are shown apart.
-            FurnaceModel ready = copy(now);
+            FurnaceModel ready = now.copy();
             ready.setContents(now.contents().plus(TRTRSubstances.CARBON, charcoal * CharcoalHeap.CHARCOAL_PIECE_MOL));
             int room = Math.max(0, params.fuelCapacity() - now.fuelCount());
             Run full = melt(ready, params, kind, room, false);
@@ -53,13 +53,10 @@ public final class CrucibleTrial {
                 full = melt(ready, params, kind, room, true);
             }
             if (!Double.isNaN(full.needK)) need = full.needK;
-            if (full.melted) {
-                int low = 0, high = room;
-                while (low < high) {
-                    int middle = (low + high) / 2;
-                    if (melt(ready, params, kind, middle, blast).melted) high = middle; else low = middle + 1;
-                }
-                missing = low;
+            if (full.melted && !melt(ready, params, kind, 0, blast).melted) {
+                FurnaceFuel stoked = kind;
+                boolean blown = blast;
+                missing = FurnaceTrial.least(room, extra -> melt(ready, params, stoked, extra, blown).melted);
             }
             stocked = full.melted ? missing : room; // out of reach: show how far a full firebox gets
         }
@@ -69,7 +66,7 @@ public final class CrucibleTrial {
 
     /** 锅里现有的炭把料还原完以后的那只坩埚：炼出来的是什么金属、有多少，都从它看。化开了就是现在这一锅。 */
     public static Crucible finished(FurnaceModel now) {
-        Crucible pot = new Crucible(copy(now));
+        Crucible pot = new Crucible(now.copy());
         if (!pot.molten(now.temperature())) pot.step(REDUCED_K, false);
         return pot;
     }
@@ -90,23 +87,15 @@ public final class CrucibleTrial {
                 && (now.burning() == FurnaceFuel.FIREWOOD || now.fuelCount(FurnaceFuel.FIREWOOD) > 0);
     }
 
-    private static FurnaceModel copy(FurnaceModel now) {
-        FurnaceModel out = new FurnaceModel();
-        out.restore(now.temperature(), now.burning(), now.burnLeft(), now.isLit(), now.blastSeconds(), now.liningWear());
-        now.fuelBed().forEach(out::setFuel);
-        out.setContents(now.contents());
-        return out;
-    }
-
     private static FurnaceModel stoked(FurnaceModel now, FurnaceFuel fuel, int extra) {
-        FurnaceModel out = copy(now);
+        FurnaceModel out = now.copy();
         out.setFuel(fuel, out.fuelCount(fuel) + extra);
         out.ignite();
         return out;
     }
 
     private static void second(FurnaceModel model, FurnaceParams params, boolean blast) {
-        if (blast && model.blastSeconds() < FurnaceModel.BLAST_PER_PUMP) model.pump();
+        if (blast) FurnaceTrial.Tending.BLOWN.second(model);
         model.step(params, false);
     }
 

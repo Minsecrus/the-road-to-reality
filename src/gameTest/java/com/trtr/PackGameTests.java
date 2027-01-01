@@ -155,7 +155,7 @@ public class PackGameTests {
         NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         check(helper, player.getAttributeValue(Attributes.MOVEMENT_SPEED) == walk, "No slowdown");
 
-        // a second full basket in the arms doubles the load: no better than going twice; a few samples in it weigh next to nothing
+        // a second basket in the arms slows by the slots it has filled, never to a standstill; the rest of the pockets full of them nearly does
         ItemStack spare = WornPack.get(player).copy();
         player.getInventory().setItem(20, spare);
         HaulageEvents.carrySpares(player);
@@ -163,7 +163,13 @@ public class PackGameTests {
         spare.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.RAW_GOLD, 3))));
         HaulageEvents.carrySpares(player);
         double light = player.getAttributeValue(Attributes.MOVEMENT_SPEED) / walk;
-        check(helper, burdened > 0.5 && burdened < 0.56 && light > 0.99, "A spare basket slows by its load: " + burdened + ", " + light);
+        int filled = (int) WornPack.get(player).get(DataComponents.CONTAINER).nonEmptyStream().count();
+        check(helper, filled > 70 && Math.abs(1 - burdened - filled * HaulageEvents.SLOWED_PER_SLOT) < 1e-6 && Math.abs(1 - light - HaulageEvents.SLOWED_PER_SLOT) < 1e-6,
+                "A spare basket slows by its filled slots: " + burdened + ", " + light);
+        for (int slot = 0; slot < 36; slot++) if (slot != 20) player.getInventory().setItem(slot, WornPack.get(player).copy());
+        HaulageEvents.carrySpares(player);
+        check(helper, Math.abs(1 - player.getAttributeValue(Attributes.MOVEMENT_SPEED) / walk - HaulageEvents.MOST_SLOWED) < 1e-6, "Pockets full of them: as slow as it gets");
+        for (int slot = 0; slot < 36; slot++) if (slot != 20) player.getInventory().setItem(slot, ItemStack.EMPTY);
         check(helper, count(Carried.of(player), Items.RAW_GOLD) == 3, "What is in a spare basket is carried too, and counted once");
         player.getInventory().setItem(20, ItemStack.EMPTY);
         HaulageEvents.carrySpares(player);

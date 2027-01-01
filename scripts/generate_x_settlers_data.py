@@ -576,6 +576,8 @@ translations.update({
     'tooltip.trtr.charge_sheet.time': ('全程 %s 秒', '%s s in all'),
     'tooltip.trtr.coin': ('成色 %s%%', 'Fineness %s%%'),
     'message.trtr.settlement_founded': ('营火广场建成，聚落成立', 'The campfire plaza is complete: a settlement is founded'),
+    'message.trtr.potter_kiln_too_cool': ('%s：窑里有的坯，木炭和木柴都烧不到它要的火候。加高烟囱，或者把它拿去大窑',
+                                          '%s: neither charcoal nor firewood gets this kiln hot enough for what is in it. Build up the chimney, or take it to a bigger kiln'),
     'message.trtr.settler_arrived': ('%s 位游民来到了聚落', '%s wanderer(s) have joined the settlement'),
     'message.trtr.settler_left_hungry': ('%s 断粮三日，离开了', '%s left after three days without food'),
     'message.trtr.settler_left_unhappy': ('%s 过得不好，离开了', '%s left: life here was too hard'),
