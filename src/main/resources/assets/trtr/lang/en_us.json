@@ -6058,5 +6058,6 @@
   "message.trtr.town_refuses": "%s: they have no use for it now, or nothing to pay with",
   "message.trtr.way_by_land": "The way to the next town is known: %s blocks, %s%% of it made road. Carters and traders will go by it",
   "message.trtr.way_by_water": "The way to the next town by water is known: %s blocks. Boatmen can take it",
-  "message.trtr.caravan_no_water_way": "%s: nobody has been to the next town by water. Go there once by boat, and the boatman will know the way"
+  "message.trtr.caravan_no_water_way": "%s: nobody has been to the next town by water. Go there once by boat, and the boatman will know the way",
+  "menu.trtr.trade.own": "Your own store"
 }

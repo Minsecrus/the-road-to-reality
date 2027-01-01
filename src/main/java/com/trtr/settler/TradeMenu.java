@@ -162,7 +162,12 @@ public class TradeMenu extends AbstractContainerMenu {
 
     /** 这个玩家此刻能不能在这里做买卖（集市对外人要到 30 人）。 */
     public boolean open() {
-        return data.get(OPEN) == 1;
+        return data.get(OPEN) != 0;
+    }
+
+    /** 对面是自己家的仓库，拿放不算钱。 */
+    public boolean own() {
+        return data.get(OPEN) == 2;
     }
 
     /** 第几页（从 0 起）、一共几页。 */
@@ -200,7 +205,7 @@ public class TradeMenu extends AbstractContainerMenu {
         }
         put(BALANCE, dealer.balance(player));
         put(SELL_VALUE, selling.isEmpty() ? 0 : dealer.bid(selling.getItem(0)));
-        data.set(OPEN, dealer.open(player) ? 1 : 0);
+        data.set(OPEN, !dealer.open(player) ? 0 : dealer.own(player) ? 2 : 1);
     }
 
     @Override

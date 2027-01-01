@@ -6,11 +6,10 @@ import com.trtr.fluid.FluidContent;
 import com.trtr.fluid.FluidModule;
 import com.trtr.interaction.SurvivalInteractions;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -54,12 +53,9 @@ public final class ItemWeights {
     private static final Map<String, Double> NAMED = new HashMap<>();
     private static final Map<TagKey<Item>, Double> TAGGED = new HashMap<>();
 
-    /** 算过的：物品 → 空身多重（算不出是 NaN）。配方换了就重算。 */
-    private static final Map<Item, Double> BODIES = new HashMap<>();
-    private static final Map<Item, List<Recipe<?>>> RECIPES = new HashMap<>();
-    private static final Set<Item> WORKING = new HashSet<>();
-    private static boolean looped;
-    private static Object recipesFor;
+    /** 每样东西空身多重；配方换了就重算。 */
+    private static Map<Item, Double> bodies = Map.of();
+    private static Object bodiesFor;
 
     public static void register() {
         raw(ROCK_KG, Items.STONE, Items.COBBLESTONE, Items.DEEPSLATE, Items.COBBLED_DEEPSLATE, Items.ANDESITE, Items.DIORITE, Items.GRANITE,
@@ -81,7 +77,30 @@ public final class ItemWeights {
         raw(TRTRItems.PLANT_FIBER.get(), 0.05);
         // 四块碎石顶一块岩石。
         raw(TRTRItems.LOOSE_STONE.get(), ROCK_KG / 4);
-        raw(TRTRItems.HIDE.get(), 0.6); // 生皮带着水，鞣干晒透剩一半
+        raw(TRTRItems.HIDE.get(), 0.6); // 生皮带着水，鞣好晒干剩一半
+
+        raw(Items.ANVIL, 17); // 三块铁三十一锭，一锭 10 mol
+        raw(Items.BUCKET, 1.7);
+        raw(2.7, Items.WATER_BUCKET, Items.MILK_BUCKET); // 一桶一千毫升
+        raw(0.5, Items.BOW, Items.CROSSBOW, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.POTION, Items.EXPERIENCE_BOTTLE);
+        raw(0.03, Items.ARROW, Items.BROWN_MUSHROOM, Items.RED_MUSHROOM, Items.COBWEB, Items.TALL_GRASS, Items.LARGE_FERN);
+
+        named(ROCK_KG, "shale", "conglomerate", "gabbro", "slate", "schist", "soft_rock", "squared_stone", "stone_blank", "ashlar");
+        named(0.6, "cut_stone_slab", "scraped_hide", "limed_hide", "delimed_hide", "cement", "cement_clinker", "ground_clinker", "lime_putty", "lime_mortar",
+                "hydraulic_mortar", "hydraulic_lime", "manure", "compost", "peat", "river_mud");
+        named(0.3, "flour", "barley", "millet", "rice", "rapeseed", "sesame", "threshed_grain", "sugar_beet", "refractory_brick", "silica_brick", "dolomite_brick",
+                "magnesia_brick", "fireclay_ball", "chamotte", "tanned_leather", "tawed_leather", "canvas", "asbestos_cloth", "alum");
+        named(0.2, "cloth", "raw_fat", "tallow", "plant_oil", "horn", "bark", "resin", "pitch_glue", "wood_tar", "leather_apron", "leather_gloves", "gourd", "stone_bead");
+        named(0.05, "flint_shard", "flint_blade", "spear_point", "arrowhead", "flax_fiber", "hemp_fiber", "cotton_fiber", "asbestos_fibre", "thread", "withe", "sinew",
+                "charcoal_powder", "ochre", "bone_needle", "bone_awl", "flax_seeds", "hemp_seeds", "gourd_seeds", "cotton_seeds", "glass_tube", "glass_lens", "paraffin_wax");
+        // 陶器：几团黏土的份量，小罐半公斤，水缸两公斤。
+        named(0.5, "clay_pot", "ingot_mold", "pickaxe_mold", "axe_mold", "shovel_mold", "hoe_mold", "knife_mold", "sword_mold", "plate_mold", "coin_mold", "ceramic_pipe",
+                "glass_flask", "glass_retort");
+        named(1, "jar", "glazed_jar", "crucible", "porcelain_insulator");
+        named(2, "crock", "stoneware_vat", "bell_mold");
+        // 轧出来、车出来的钢件：一锭 0.56 kg。
+        named(1.1, "angle_iron", "cut_gear", "bearing");
+        named(2.8, "steel_rail", "i_beam", "steel_shaft", "bored_cylinder");
 
         TAGGED.put(ItemTags.LOGS, LOG_KG);
         TAGGED.put(ItemTags.PLANKS, LOG_KG / 4);
@@ -95,6 +114,10 @@ public final class ItemWeights {
 
     private static void raw(double kg, ItemLike... items) {
         for (ItemLike item : items) raw(item, kg);
+    }
+
+    private static void named(double kg, String... names) {
+        for (String name : names) raw("trtr:" + name, kg);
     }
 
     /** 扩展点：别的模块给自己没有成分、也没有合成配方的东西报一个重量。 */
@@ -111,8 +134,8 @@ public final class ItemWeights {
         double inside = inside(stack);
         boolean known = !Compositions.of(stack).isEmpty();
         if (known && inside == 0) return null; // Weights goes by what it is made of
-        double body = known ? Compositions.of(stack).totalMass() / 1000 : body(stack.getItem());
-        return (Double.isNaN(body) ? Weights.UNKNOWN_KG : body) + inside;
+        double body = known ? Compositions.of(stack).totalMass() / 1000 : bodies().getOrDefault(stack.getItem(), Weights.UNKNOWN_KG);
+        return body + inside;
     }
 
     /** 装在里面的，千克。 */
@@ -127,30 +150,6 @@ public final class ItemWeights {
         return kg + stack.getOrDefault(BronzeModule.JAR_WATER.get(), 0) / 1000.0;
     }
 
-    /** 空身多重；不知道返回 NaN。 */
-    private static synchronized double body(Item item) {
-        refresh();
-        Double done = BODIES.get(item);
-        if (done != null) return done;
-        double kg = raw(item);
-        if (!Double.isNaN(kg)) {
-            BODIES.put(item, kg);
-            return kg;
-        }
-        if (!WORKING.add(item)) { // made of something that is made of it
-            looped = true;
-            return Double.NaN;
-        }
-        try {
-            kg = made(item);
-        } finally {
-            WORKING.remove(item);
-        }
-        if (WORKING.isEmpty()) looped = false;
-        if (!looped) BODIES.put(item, kg); // inside a loop a recipe may have been passed over: ask again another time
-        return kg;
-    }
-
     private static double raw(Item item) {
         Double listed = RAW.containsKey(item) ? RAW.get(item) : NAMED.get(BuiltInRegistries.ITEM.getKey(item).toString());
         if (listed != null) return listed;
@@ -160,42 +159,53 @@ public final class ItemWeights {
         return food != null && food.nutrition() > 0 ? food.nutrition() * KG_PER_NUTRITION : Double.NaN;
     }
 
-    /** 按做它的料算，几条配方取最轻的一条：捡便宜料的那条才是常做的。 */
-    private static double made(Item item) {
-        double best = Double.NaN;
-        for (Recipe<?> recipe : RECIPES.getOrDefault(item, List.of())) {
-            double kg = 0;
-            for (Ingredient ingredient : recipe.getIngredients()) {
-                if (ingredient.isEmpty()) continue;
-                ItemStack[] options = ingredient.getItems();
-                double lightest = Double.NaN;
-                for (ItemStack option : options) {
-                    double each = Compositions.of(option).isEmpty() ? body(option.getItem()) : Compositions.of(option).totalMass() / 1000;
-                    if (Double.isNaN(lightest) || each < lightest) lightest = each;
-                }
-                kg += lightest; // an ingredient of unknown weight leaves the whole unknown
-            }
-            kg /= Math.max(1, recipe.getResultItem(ServerLifecycleHooks.getCurrentServer().registryAccess()).getCount());
-            if (kg > 0 && (Double.isNaN(best) || kg < best)) best = kg;
-        }
-        return best;
+    /** 这一格的料进了成品；留在格子里的凿子、锯子不算。 */
+    private static boolean used(Ingredient ingredient) {
+        return !ingredient.isEmpty() && !Arrays.stream(ingredient.getItems()).allMatch(stack -> stack.isDamageableItem() || stack.hasCraftingRemainingItem());
     }
 
-    private static void refresh() {
+    /** 一条配方：做出几件，每一格原料有哪些选择。 */
+    private record Making(Item output, int count, List<List<Item>> inputs) {}
+
+    /**
+     * 先有原料的重量，再一轮一轮往下推：一条配方的料都知道了，成品就知道了。同一轮里有几条配方做得出，取最轻的一条，
+     * 捡便宜料的那条才是常做的。已经知道的不再改，所以“压成块又拆回来”的一圈不会越算越轻。
+     */
+    private static synchronized Map<Item, Double> bodies() {
         var server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) return;
+        if (server == null) return bodies;
         var all = server.getRecipeManager().getRecipes();
         Object token = List.of(server.getRecipeManager(), all.size());
-        if (token.equals(recipesFor)) return;
-        recipesFor = token;
-        BODIES.clear();
-        RECIPES.clear();
+        if (token.equals(bodiesFor)) return bodies;
+        Map<Item, Double> known = new HashMap<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            var made = Compositions.of(new ItemStack(item));
+            double kg = made.isEmpty() ? raw(item) : made.totalMass() / 1000;
+            if (!Double.isNaN(kg)) known.put(item, kg);
+        }
+        List<Making> recipes = new ArrayList<>();
         for (RecipeHolder<?> holder : all) {
             Recipe<?> recipe = holder.value();
             if (!(recipe instanceof CraftingRecipe) && !(recipe instanceof AbstractCookingRecipe) || recipe.getIngredients().isEmpty()) continue;
             ItemStack result = recipe.getResultItem(server.registryAccess());
-            if (!result.isEmpty()) RECIPES.computeIfAbsent(result.getItem(), key -> new ArrayList<>()).add(recipe);
+            if (result.isEmpty() || known.containsKey(result.getItem())) continue;
+            recipes.add(new Making(result.getItem(), result.getCount(), recipe.getIngredients().stream().filter(ItemWeights::used)
+                    .map(ingredient -> Arrays.stream(ingredient.getItems()).map(ItemStack::getItem).distinct().toList()).toList()));
         }
+        for (Map<Item, Double> found = new HashMap<>();; found.clear()) {
+            for (Making recipe : recipes) {
+                if (known.containsKey(recipe.output())) continue;
+                double kg = 0;
+                for (List<Item> options : recipe.inputs()) {
+                    kg += options.stream().filter(known::containsKey).mapToDouble(known::get).min().orElse(Double.NaN);
+                }
+                if (kg > 0) found.merge(recipe.output(), kg / recipe.count(), Math::min);
+            }
+            if (found.isEmpty()) break;
+            known.putAll(found);
+        }
+        bodiesFor = token;
+        return bodies = Map.copyOf(known);
     }
 
     private ItemWeights() {}

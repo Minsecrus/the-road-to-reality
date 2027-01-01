@@ -113,7 +113,8 @@ public class WatchGameTests {
             stock(new ItemStack(Items.BREAD, 2), new ItemStack(SettlerModule.COIN.get(), 32));
             // a market, so that wages are due
             set(home.east(3).south(2), SettlerModule.MARKET_STALL.get());
-            while (settlement.population() < com.trtr.process.SettlerRules.MARKET_POPULATION - 4) settlement.addResident(java.util.UUID.randomUUID());
+            while (settlement.population() < com.trtr.process.SettlerRules.MARKET_POPULATION) settlement.addResident(java.util.UUID.randomUUID());
+            com.trtr.settler.Growth.household(level, settlement, com.trtr.settler.Facilities.survey(level, settlement), 0);
 
             floor(works);
             set(works, post);
@@ -519,6 +520,7 @@ public class WatchGameTests {
                 .thenExecute(() -> {
                     line.onTime(helper);
                     Lorry same = lorry(level);
+                    for (int slot = 0; slot < 3; slot++) same.setItem(slot, new ItemStack(Items.GRAVEL, 64));
                     same.burnTrip(line.metres(), 0);
                     double left = Oils.joules(scene.lorry.motor().fuel());
                     helper.assertTrue(left < Oils.joules(lorry(level).motor().fuel()) && Math.abs(left / Oils.joules(same.motor().fuel()) - 1) < 1e-9, "It has burnt the fuel of one trip: " + left);

@@ -215,14 +215,14 @@ public class SettlerEconomyGameTests {
                 && stored(helper, Items.BREAD) == 9 && settlement.balance(stranger.getUUID()) < 2 * leather, "He buys bread with it: " + bread);
         helper.assertTrue(settlement.credit() == credit, "The settlement's account is untouched by a stranger's dealings");
         // The residents buy too, when a jar breaks and not before, and pay with the coins they have been paid in.
-        stock(helper, new ItemStack(BronzeModule.JAR.get(), 8));
+        stock(helper, new ItemStack(BronzeModule.JAR.get(), 32));
         Facilities.Survey survey = Facilities.survey(level, settlement);
         Growth.household(level, settlement, survey, SettlerRules.MARKET_POPULATION);
-        helper.assertTrue(stored(helper, BronzeModule.JAR.get()) == 8, "No jar is broken on the first day, and nobody has any money");
+        helper.assertTrue(stored(helper, BronzeModule.JAR.get()) == 32, "No jar is broken on the first day, and nobody has any money");
         settlement.people().put(new ItemStack(SettlerModule.COIN.get(), 16));
-        for (int day = 0; day < 20; day++) Growth.household(level, settlement, survey, SettlerRules.MARKET_POPULATION);
-        int sold = 8 - stored(helper, BronzeModule.JAR.get());
-        helper.assertTrue(sold >= 5 && sold <= 7, "Thirty people break some thirty jars a year: " + sold + " in twenty days");
+        for (int day = 0; day < 60; day++) Growth.household(level, settlement, survey, SettlerRules.MARKET_POPULATION);
+        int sold = 32 - stored(helper, BronzeModule.JAR.get());
+        helper.assertTrue(sold >= 17 && sold <= 20, "Thirty people break some thirty jars a year: " + sold + " in sixty days");
         helper.assertTrue(stored(helper, SettlerModule.COIN.get()) > 0 && settlement.people().count() + stored(helper, SettlerModule.COIN.get()) == 16,
                 "The coins are back in the store, not one more or less: " + stored(helper, SettlerModule.COIN.get()));
         helper.assertTrue(settlement.credit() == credit, "and the traders owe nothing for it");

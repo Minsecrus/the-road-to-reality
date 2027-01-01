@@ -44,6 +44,11 @@ interface Dealer {
 
     boolean open(Player player);
 
+    /** 对面就是自己家：拿放都不算钱。 */
+    default boolean own(Player player) {
+        return false;
+    }
+
     boolean near(Player player);
 
     /** 找零时这一件值多少。 */
@@ -185,21 +190,20 @@ interface Dealer {
 
         @Override
         public double bid(ItemStack stack) {
-            double value = Prices.localFor(level, settlement, stack, stack.getCount());
+            double value = Prices.added(level, settlement, stack, settlement.store(level).count(stack.getItem()), stack.getCount());
             return value > 0 && Double.isFinite(value) ? value : Double.NaN;
         }
 
         @Override
         public boolean sell(ItemStack stack, Player seller) {
             if (Double.isNaN(bid(stack))) return false;
-            int before = stack.getCount();
-            double[] value = new double[before + 1]; // priced before any of it is in the store
-            for (int count = 1; count <= before; count++) value[count] = Prices.localFor(level, settlement, stack, count);
-            ItemStack rest = settlement.store(level).insert(stack.copy());
-            int sold = before - rest.getCount();
+            Store store = settlement.store(level);
+            int stock = store.count(stack.getItem());
+            ItemStack rest = store.insert(stack.copy());
+            int sold = stack.getCount() - rest.getCount();
             if (sold <= 0) return false;
+            settlement.addBalance(seller.getUUID(), Prices.added(level, settlement, stack, stock, sold));
             stack.setCount(rest.getCount());
-            settlement.addBalance(seller.getUUID(), value[sold]);
             return true;
         }
 
@@ -219,6 +223,11 @@ interface Dealer {
             int given = settlement.store(level).draw(stack -> ItemStack.isSameItemSameComponents(stack, sample), count).stream().mapToInt(ItemStack::getCount).sum();
             settlement.addBalance(player.getUUID(), -given * each);
             return given;
+        }
+
+        @Override
+        public boolean own(Player player) {
+            return settlement.canManage(player);
         }
 
         @Override

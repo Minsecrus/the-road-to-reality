@@ -449,6 +449,7 @@ translations.update({
     'menu.trtr.trade.sell': ('卖出', 'Sell'),
     'menu.trtr.trade.change': ('找零', 'Change'),
     'menu.trtr.trade.balance': ('账上：%s', 'Account: %s'),
+    'menu.trtr.trade.own': ('自家的，不算钱', 'Your own store'),
     'menu.trtr.trade.offer': ('这些值 %s', 'Worth %s'),
     'menu.trtr.trade.offer_hint': ('要卖的放进左边', 'Goods to sell go in this slot'),
     'menu.trtr.trade.sell_hint': ('把格子里的东西按报价卖掉，钱记在账上；对方用不了、付不起的留在格子里', 'Sell what is in the slot at the price offered; the money goes on the account. What they cannot use or pay for stays in the slot'),
