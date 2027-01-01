@@ -505,6 +505,7 @@ T.update({
  'message.trtr.knowledge.assay.already_assayed': ('这一叠已经化验过了', 'This stack has been assayed already'),
  'message.trtr.knowledge.assay.no_reagent': ('没有化验试剂', 'No assay reagent'),
 
+ 'key.trtr.inspect': ('按住查看说明（机器界面）', 'Hold to Inspect (machine screens)'),
  'key.trtr.notebook': ('打开笔记本', 'Open Notebook'), 'key.categories.trtr': ('走向现实', 'The Road to Reality'),
  'screen.trtr.notebook': ('笔记本', 'Notebook'),
  'screen.trtr.notebook.empty': ('还什么都没记下。', 'Nothing written yet.'),
