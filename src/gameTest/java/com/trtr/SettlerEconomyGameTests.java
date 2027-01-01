@@ -116,6 +116,8 @@ public class SettlerEconomyGameTests {
         List<String> weights = new ArrayList<>(); // for the report: what everything weighs, a question mark where nobody knows
         for (Item item : BuiltInRegistries.ITEM) {
             double each = com.trtr.component.Weights.kgEach(new ItemStack(item));
+            var grown = com.trtr.life.PlantFood.matter(new ItemStack(item));
+            helper.assertTrue(grown == null || Math.abs(grown.kg() - each) <= 0.01 * each, item + " weighs " + each + " on the cart, but its nitrogen was reckoned for " + (grown == null ? 0 : grown.kg()));
             weights.add(BuiltInRegistries.ITEM.getKey(item) + " " + (each == com.trtr.component.Weights.UNKNOWN_KG ? "?" : String.format(java.util.Locale.ROOT, "%.3f", each)));
         }
         try {
