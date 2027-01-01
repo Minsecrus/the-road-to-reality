@@ -10,7 +10,6 @@ import com.trtr.compat.kubejs.ScriptApi;
 import com.trtr.compat.map.SiteMarkerNetwork;
 import com.trtr.forge.ForgeEvents;
 import com.trtr.module.Module;
-import com.trtr.power.ChainPumpBlockEntity;
 import com.trtr.power.SourceBlockEntity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -31,8 +30,7 @@ public final class CompatWorldModule {
     private static final List<String> ACTIVE = new ArrayList<>();
 
     public static void init(IEventBus modBus) {
-        // 水轮封冻、冷脆、风车阵风改为问接缝；默认实现与原先相同（群系冷到会下雪）。
-        SourceBlockEntity.setFreezeTest(Climate::isFreezing);
+        // 冷脆、风车阵风改为问接缝；默认实现与原先相同（群系冷到会下雪）。水的封冻直接问它（water.Waters.frozen）。
         SourceBlockEntity.setWindFactor(Climate::windFactor);
         ForgeEvents.setColdTest(Climate::isFreezing);
 
@@ -45,8 +43,6 @@ public final class CompatWorldModule {
 
         if (loaded(SERENE_SEASONS)) {
             com.trtr.compat.sereneseasons.SereneSeasonsCompat.install();
-            // 链泵原先没有封冻；只有装了季节模组才会在冬季冻住露天的进水口。
-            ChainPumpBlockEntity.setFreezeTest(com.trtr.compat.sereneseasons.SereneSeasonsCompat::surfaceWaterFrozen);
             ACTIVE.add(SERENE_SEASONS);
         }
         if (loaded(CURIOS)) {

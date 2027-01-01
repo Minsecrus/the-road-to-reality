@@ -84,6 +84,7 @@ final class FinalRigs {
             rig.set(3, 0, 5, "powered_bellows[facing=east]");
             // Feed water: the pump lifts from a basin of three sources to the producer and the shift converter.
             for (int x = 0; x <= 2; x++) rig.water(x, -1, 3);
+            rig.spring(1, -1, 3);
             rig.set(1, 0, 3, "pump[facing=up]");
             for (int x = 1; x <= 4; x++) rig.set(x, 1, 3, "ceramic_pipe");
             rig.set(4, 1, 4, "ceramic_pipe");

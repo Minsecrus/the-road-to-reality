@@ -68,10 +68,15 @@ public final class FluidTransport {
             source.drain(accepted);
             sent += accepted;
             if (route.last().pump() != null) {
-                route.last().pump().noteHead(destination.getBlockPos().getY() - source.getBlockPos().getY());
+                route.last().pump().noteHead(lift(level, source.getBlockPos(), destination.getBlockPos()));
             }
         }
         return sent;
+    }
+
+    /** 泵要提多高：看得见的高差，加上往上游送时河本身升高的那一份。 */
+    private static int lift(Level level, BlockPos from, BlockPos to) {
+        return (int) Math.ceil(com.trtr.water.Waters.lift(level, from, to) - 1e-6);
     }
 
     /**
@@ -89,7 +94,7 @@ public final class FluidTransport {
             if (burst(level, route, pump.getBlockPos().getY())) return sent + amount;
             double accepted = route.destination().fill(water.portion(amount));
             if (accepted <= 1e-9) continue;
-            pump.noteHead(route.destination().getBlockPos().getY() - pump.getBlockPos().getY());
+            pump.noteHead(lift(level, pump.getBlockPos(), route.destination().getBlockPos()));
             sent += accepted;
             left -= accepted;
         }

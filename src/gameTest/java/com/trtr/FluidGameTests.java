@@ -142,14 +142,14 @@ public class FluidGameTests {
     /** The wooden bucket does what an iron one would, and a pump lives off vanilla water. */
     @GameTest(template = "empty", timeoutTicks = 800)
     public static void woodenPailsCarryWaterAndMilkAndPumpsDrawSourceBlocks(GameTestHelper helper) {
-        // Two sources side by side refill each other; a lone one is gone after a bucket.
+        // A still pool holds what it holds: three blocks give three buckets, a lone one gives one.
         for (boolean pond : new boolean[] {true, false}) {
             int z = pond ? 2 : 6;
             for (int x = 1; x <= 3; x++) {
                 for (int dz = -2; dz <= 2; dz++) helper.setBlock(new BlockPos(x, 1, z + dz), Blocks.STONE);
             }
             BlockPos intake = new BlockPos(3, 2, z);
-            // The pond: sources north and south of the intake, two neighbours as vanilla asks. The other intake stands alone.
+            // The pond: sources north and south of the intake, where vanilla would refill it for ever. The other intake stands alone.
             BlockState beside = pond ? Blocks.WATER.defaultBlockState() : Blocks.STONE.defaultBlockState();
             helper.setBlock(intake.west(), Blocks.STONE);
             for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
@@ -182,8 +182,8 @@ public class FluidGameTests {
         helper.runAtTickTime(700, () -> {
             VesselBlockEntity fed = helper.getBlockEntity(new BlockPos(5, 2, 2));
             VesselBlockEntity once = helper.getBlockEntity(new BlockPos(5, 2, 6));
-            helper.assertTrue(fed.volumeMb() > 2000 && helper.getLevel().getFluidState(helper.absolutePos(new BlockPos(3, 2, 1))).isSource(),
-                    "A pond keeps feeding the pump: " + fed.volumeMb());
+            near(helper, 3000, fed.volumeMb(), 1, "A pond of three gives three buckets and is dry");
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 2, 1));
             near(helper, 1000, once.volumeMb(), 1, "A lone source gives one bucket");
             helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 2, 6));
             helper.succeed();
@@ -443,7 +443,7 @@ public class FluidGameTests {
         helper.assertTrue(JarItem.water(waterJar) == 0, "and is empty afterwards");
         waterJar = use(helper, player, waterJar, vatPos);
         helper.assertTrue(JarItem.water(waterJar) == 250 && vat.volumeMb() < 1e-6, "Scooping plain water back makes an ordinary water jar");
-        helper.assertTrue(VesselBlockItem.naturalWater(level, helper.absolutePos(vatPos), 1000).solutes().isEmpty(),
+        helper.assertTrue(!com.trtr.water.Waters.salty(level, helper.absolutePos(vatPos)),
                 "Water away from the sea is fresh");
 
         // the glazed jar is an ash-glazed jar fired hot
