@@ -5972,7 +5972,7 @@
   "message.trtr.control.contacts_good": "触点还剩 %s%%，还不用换",
   "message.trtr.control.contacts_new": "换上了新继电器",
   "showcase.trtr.rig.held_temperature": "守住炉温",
-  "showcase.trtr.rig.held_temperature.hint": "调节器背面贴着电阻炉，正面挨着接触器，柜底进线\n空手右键看趋势图：绿线是炉温，红虚线是 1350 K 的设定值，黄线是开度",
+  "showcase.trtr.rig.held_temperature.hint": "调节器背面贴着电阻炉，正面挨着接触器，柜底进线\n空手右键看柜面：蓝线是炉温，红虚线是 1350 K 的设定值，黄线是开度",
   "showcase.trtr.rig.unattended_batch": "无人值守的一炉",
   "showcase.trtr.rig.unattended_batch.hint": "可编程控制器照卡上四步走：进料、升温、保温、冷却，再来一遍\n空手右键看步序表，蹲下右键把卡抽出来",
   "tooltip.trtr.watch_drum": "放在作坊里，派两个居民来，日夜各一班：你走远了，周围一片照常运转。管得没有值班钟远。空手右键看谁在值、管到哪里",
@@ -6613,5 +6613,7 @@
   "message.trtr.transformer.strip_first": "先把旧线拆下来：蹲下空手右键",
   "quantity.trtr.leakage": "漏电电流",
   "stamp.trtr.clock": "第 %s 天 %s",
-  "message.trtr.electrician_burnt_out": "%s：这里有台机器绕组烧坏了，换上熔丝也是再断，要先重绕"
+  "message.trtr.electrician_burnt_out": "%s：这里有台机器绕组烧坏了，换上熔丝也是再断，要先重绕",
+  "showcase.trtr.rig.control_room": "控制室",
+  "showcase.trtr.rig.control_room.hint": "三台电动机各有一只 60 A 的熔断器，总闸整定 200 A，旁边的漏电继电器也能叫它跳\n右边一面屏：红灯是三只熔断器，黄灯是漏电，表头看母线电压，绿按钮开停第三台\n中间那台的绕组烧穿过，闸刀拉着：合上它，看只有它那一路断，屏上哪盏灯先闪，再翻开事件记录仪看先后\n摇表、熔丝和一台好的电动机在补给箱里"
 }

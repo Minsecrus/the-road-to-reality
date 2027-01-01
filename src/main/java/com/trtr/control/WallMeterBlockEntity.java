@@ -59,6 +59,13 @@ public class WallMeterBlockEntity extends WallPanelBlockEntity implements Watche
         return alarm.state() == Alarm.State.FIRST;
     }
 
+    /** 量什么、哪一档（测试和展览用）。 */
+    public void settings(com.trtr.measure.Quantity quantity, int range) {
+        channel.set(quantity);
+        for (int k = 0; k < range; k++) channel.nextRange();
+        sync();
+    }
+
     /** 两只红针拨到几成（测试和展览用）。 */
     public void limits(double low, double high) {
         this.low = Math.clamp(low, 0, 1);

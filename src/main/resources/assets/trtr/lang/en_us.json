@@ -4430,7 +4430,7 @@
   "substance.trtr.indium_chloride": "Indium chloride",
   "substance.trtr.gallium_chloride": "Gallium chloride",
   "substance.trtr.zinc_chloride": "Zinc chloride",
-  "substance.trtr.aluminum_chloride": "Aluminium Chloride",
+  "substance.trtr.aluminum_chloride": "Aluminium chloride",
   "substance.trtr.fluorosilicic_acid": "Fluorosilicic acid",
   "substance.trtr.fluorogermanic_acid": "Fluorogermanic acid",
   "substance.trtr.boric_acid": "Boric acid",
@@ -5972,7 +5972,7 @@
   "message.trtr.control.contacts_good": "Contacts %s%% left; no need yet",
   "message.trtr.control.contacts_new": "A new relay is in",
   "showcase.trtr.rig.held_temperature": "A held temperature",
-  "showcase.trtr.rig.held_temperature.hint": "The controller has its back to the furnace, the contactor at its face and its supply in at the bottom\nAn empty hand shows the chart: the furnace in green, the 1350 K setpoint in red, the opening in yellow",
+  "showcase.trtr.rig.held_temperature.hint": "The controller has its back to the furnace, the contactor at its face and its supply in at the bottom\nAn empty hand shows its face: the furnace in blue, the 1350 K setpoint in red, the opening in amber",
   "showcase.trtr.rig.unattended_batch": "A batch nobody watches",
   "showcase.trtr.rig.unattended_batch.hint": "The programmable controller walks the four steps on its card: charge, heat, hold, cool, and again\nAn empty hand shows the list, sneak to take the card out",
   "tooltip.trtr.watch_drum": "Set it down by the workshops and post two settlers to it, one for the day and one for the night: a square round it keeps running while you are away. It reaches less far than a watchman's clock. Use it empty-handed to see who is on duty and how far it reaches",
@@ -6613,5 +6613,7 @@
   "message.trtr.transformer.strip_first": "strip the old wire off first: sneak-use with an empty hand",
   "quantity.trtr.leakage": "Earth leakage",
   "stamp.trtr.clock": "Day %s, %s",
-  "message.trtr.electrician_burnt_out": "%s: a machine here has a burnt winding; a new fuse would only blow again until it is rewound"
+  "message.trtr.electrician_burnt_out": "%s: a machine here has a burnt winding; a new fuse would only blow again until it is rewound",
+  "showcase.trtr.rig.control_room": "The control room",
+  "showcase.trtr.rig.control_room.hint": "Three motors, each behind a 60 A fuse, a main breaker set at 200 A, and a leakage relay beside it that can trip it too\nOn the wall at the right the red lamps are the three fuses, the yellow one the leak, the meter the volts on the bar, and the green button starts and stops the third motor\nThe middle motor has a hole in its winding and its switch is open: close it, see that only its own branch goes, which lamp flashes first, and open the event recorder for the order\nAn insulation tester, fuse links and a sound motor are in the chest"
 }

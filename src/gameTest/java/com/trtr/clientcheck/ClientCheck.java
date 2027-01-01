@@ -1581,10 +1581,48 @@ public final class ClientCheck {
                     array(plate ? "HeadScreen of a transmitter with the longest scale there is" : "RecorderScreen: a furnace heated and let go")));
             plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
         }
+        planWall(plan);
         plan.add(act("lay one chart over another", () -> com.trtr.control.client.ControlClient.read(strip(1, false), strip(2, true))));
         plan.add(waitTicks(10));
         plan.addAll(shot("screen_chart.png", "screen", "control", array("ChartScreen, yesterday's good shift in red behind today's")));
         plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
+    }
+
+    /** 控制屏：表头点开的样子，和出过一次事以后的事件记录仪。 */
+    private static void planWall(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        for (boolean events : new boolean[] {false, true}) {
+            plan.add(onServer(events ? "open an event recorder after a trip" : "open a panel meter", server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos at = player.blockPosition().above(3);
+                var level = player.serverLevel();
+                var wall = new java.util.ArrayList<com.trtr.electric.ElectricBlockEntity>();
+                net.minecraft.world.level.block.Block[] panels = {com.trtr.control.ControlModule.EVENT_RECORDER.get(), com.trtr.control.ControlModule.WALL_METER.get(),
+                        com.trtr.control.ControlModule.WALL_LAMP.get(), com.trtr.control.ControlModule.WALL_LAMP.get()};
+                for (int k = 0; k < panels.length; k++) {
+                    level.setBlock(at.south(k), panels[k].defaultBlockState().setValue(com.trtr.control.WallBlock.FACING, net.minecraft.core.Direction.EAST), 3);
+                    wall.add((com.trtr.electric.ElectricBlockEntity) level.getBlockEntity(at.south(k)));
+                }
+                com.trtr.control.WallMeterBlockEntity meter = (com.trtr.control.WallMeterBlockEntity) wall.get(1);
+                meter.settings(com.trtr.measure.Quantity.LEVEL, 0);
+                meter.limits(0.3, 0.85);
+                level.setBlock(at.south().west(), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.LARGE_BARREL).defaultBlockState(), 3);
+                com.trtr.fluid.VesselBlockEntity tank = (com.trtr.fluid.VesselBlockEntity) level.getBlockEntity(at.south().west());
+                tank.fill(com.trtr.chem.Solution.water(0.7 * tank.freeMb()));
+                com.trtr.control.EventRecorderBlockEntity recorder = (com.trtr.control.EventRecorderBlockEntity) wall.get(0);
+                for (int second = 0; second < 8; second++) for (var panel : wall) panel.settled(new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
+                if (events) {
+                    level.setBlock(at.south(2).west(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+                    tank.drain(0.6 * tank.volumeMb());
+                    for (int second = 0; second < 8; second++) for (var panel : wall) panel.settled(new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
+                }
+                com.trtr.control.ControlMenu.open(player, events ? recorder : meter);
+            }));
+            plan.add(waitTicks(40));
+            plan.addAll(shot(events ? "screen_events.png" : "screen_wall_meter.png", "screen", "control",
+                    array(events ? "EventsScreen: a lamp went first, the level after it" : "MeterScreen with both alarm pointers set")));
+            plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
+        }
     }
 
     private static com.trtr.control.Chart strip(int day, boolean good) {

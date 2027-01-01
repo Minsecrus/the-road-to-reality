@@ -109,15 +109,22 @@ RIGS = {
     'circuit_bench': ('电工台与电路板', 'Bench and boards', '台上是一块再生式收音机的板子和矿石机的图纸；拿着描好线的覆铜板右键缸里的三氯化铁，就蚀成印刷板', 'On the bench a reaction receiver and the drawing of a crystal set; use the traced copper-clad board on the vat of ferric chloride to etch it'),
     'wireless': ('无线电', 'Wireless', '左边两台发射机由闪光器替人按键：近的是火花，远的是电子管，示波器贴着它。右边依次是会亮灯的收报机、矿石机、电子管收音机。空手右键开面板，发一句试试', 'On the left two senders, keyed by flashers: spark, then valve with an oscilloscope beside it. On the right a coherer set that lights a lamp, a crystal set, a valve set. Use an empty hand for the panel and send something'),
     'held_temperature': ('守住炉温', 'A held temperature',
-                         '调节器背面贴着电阻炉，正面挨着接触器，柜底进线。空手右键看趋势图：绿线是炉温，红虚线是 1350 K 的设定值，黄线是开度',
+                         '调节器背面贴着电阻炉，正面挨着接触器，柜底进线。空手右键看柜面：蓝线是炉温，红虚线是 1350 K 的设定值，黄线是开度',
                          'The controller has its back to the furnace, the contactor at its face and its supply in at the bottom. '
-                         'An empty hand shows the chart: the furnace in green, the 1350 K setpoint in red, the opening in yellow'),
+                         'An empty hand shows its face: the furnace in blue, the 1350 K setpoint in red, the opening in amber'),
     'level_by_wire': ('隔着线守液位', 'A level held by wire',
                       '左边高罐的水经手轮阀流进低罐。罐上的变送器把液位送上灰线，调节器和记录仪串在同一路上；调节器柜顶的红线把开度送回阀边的执行机构。'
                       '拿补给箱里的万用表搭灰线、红线看伏数和毫安数；挖断一格，看记录纸上怎么断的，再看阀停在哪里',
                       'Water runs from the high tank through a hand valve into the low one. The transmitter on it sends the level down the grey wire, with the '
                       'controller and the recorder in one loop; the red wire from the top of the controller takes the opening back to the actuator on the valve. '
                       'Touch the wires with the test leads from the chest to see volts and milliamps; dig out one length and see what the chart does, and where the valve stays'),
+    'control_room': ('控制室', 'The control room',
+                     '三台电动机各有一只 60 A 的熔断器，总闸整定 200 A，旁边的漏电继电器也能叫它跳。右边一面屏：红灯是三只熔断器，黄灯是漏电，表头看母线电压，绿按钮开停第三台。'
+                     '中间那台的绕组烧穿过，闸刀拉着：合上它，看只有它那一路断，屏上哪盏灯先闪，再翻开事件记录仪看先后。摇表、熔丝和一台好的电动机在补给箱里',
+                     'Three motors, each behind a 60 A fuse, a main breaker set at 200 A, and a leakage relay beside it that can trip it too. On the wall at the right the red lamps are the '
+                     'three fuses, the yellow one the leak, the meter the volts on the bar, and the green button starts and stops the third motor. The middle motor has a hole in its winding '
+                     'and its switch is open: close it, see that only its own branch goes, which lamp flashes first, and open the event recorder for the order. An insulation tester, fuse '
+                     'links and a sound motor are in the chest'),
     'unattended_batch': ('无人值守的一炉', 'A batch nobody watches',
                          '可编程控制器照卡上四步走：进料、升温、保温、冷却，再来一遍。空手右键看步序表，蹲下右键把卡抽出来',
                          'The programmable controller walks the four steps on its card: charge, heat, hold, cool, and again. '

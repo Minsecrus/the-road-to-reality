@@ -186,6 +186,15 @@ final class ShowcaseChecks {
             return "controller reads " + number(controller.reading()) + "%, recorder " + number(recorder.reading()) + "%, line at "
                     + number(recorder.milliamps()) + " mA, opening wanted " + Math.round(100 * controller.output()) + "%, valve " + Math.round(100 * valve.opening()) + "% open";
         });
+        check(lines, level, Hall.AUTOMATION, "control_room", o -> {
+            var main = (com.trtr.grid.OilBreakerBlockEntity) level.getBlockEntity(o.offset(3, 0, 3));
+            var volts = (com.trtr.control.WallMeterBlockEntity) level.getBlockEntity(o.offset(11, 1, 4));
+            var events = (com.trtr.control.EventRecorderBlockEntity) level.getBlockEntity(o.offset(12, 1, 4));
+            var third = (com.trtr.electric.MotorBlockEntity) level.getBlockEntity(o.offset(9, 0, 0));
+            var running = (com.trtr.control.WallLampBlockEntity) level.getBlockEntity(o.offset(13, 2, 4));
+            return "main " + (main.isOpen() ? "open" : "closed") + ", wall reads " + number(volts.reading()) + " V, third motor at " + number(third.measuredVolts()) + " V and its lamp "
+                    + (running.closed() ? "lit" : "dark") + ", " + events.log().lanes().size() + " lanes on the record, " + (events.log().triggered() ? "first to go: " + events.first().getString() : "nothing has gone");
+        });
         check(lines, level, Hall.AUTOMATION, "unattended_batch", o -> {
             var sequencer = (com.trtr.control.SequencerBlockEntity) level.getBlockEntity(o.offset(6, 1, 4));
             var furnace = (com.trtr.electric.ElectricFurnaceBlockEntity) level.getBlockEntity(o.offset(5, 1, 4));
