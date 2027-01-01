@@ -79,7 +79,8 @@ public final class BronzeModule {
 | 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener` |
 | 井下空气：查含氧、瓦斯比例，取所在的井下空间 | `MineAtmosphere.oxygenAt / methaneAt / spaceAt`；明火加进方块标签 `trtr:open_flames`（大火另加 `open_flames/large`），放瓦斯的方块加进 `trtr:firedamp_source` |
 | 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
-| 皮风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blast()`）；像风口那样把风转给别的设备的，再用 `blownInto` 说出是哪台，配料单才录得下；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现 |
+| 风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blast()`）；`takesBlast()` 说有没有地方接风嘴，风箱的接缝和放置时的轮廓照它画；风送不进去时压的人看到 `status()`；像风口那样把风转给别的设备的，再用 `blownInto` 说出是哪台，配料单才录得下；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现 |
+| 风箱的新压法；知道玩家压了一下（手压、脚踏都算） | 方块实现 `block.Bellows`，压一下都走 `Bellows.stroke`；事件 `Bellows.StrokeEvent`。工人守炉用 `Bellows.against / tend` |
 | 沉淀里某种物质够整份时刮出一件有名字的物品（煤焦油 → 煤沥青） | `VesselBlockEntity.registerSolidForm(物质, 物品, 每件 mol)` |
 | 整份沉淀是一种有名字的混合物时按件取出（赤泥） | `VesselBlockEntity.registerMixedForm(判断, 物品, 每件 mol, 标准成分)` |
 | 倒进水里的汞；从含汞的水里来的吃喝 | `Pollution.addMercury(level, pos, mol)`；`MercuryTaint.fromWater(物品, level, pos)`，烤煮配方用 `trtr:tainted_cooking`、`trtr:tainted_mixing` 把汞带给成品 |

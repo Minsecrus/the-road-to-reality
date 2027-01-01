@@ -350,7 +350,7 @@ public final class SmithJob extends Profession {
             }
             if (!weld) return null;
             // At the bellows until it is white-hot: a smith who wanders off lets the fire drop and has to begin again.
-            return hearth.blastSeconds() <= BLAST_LEFT ? new Task(station, 10, hearth::pump) : new Task(station, 20, () -> {});
+            return hearth.blastSeconds() <= BLAST_LEFT ? new Task(station, 10, () -> com.trtr.block.Bellows.tend(level, station, hearth)) : new Task(station, 20, () -> {});
         }
         if (worker.carried(GLASS_HARD) > 0) {
             return new Task(station, 5, () -> {

@@ -1,17 +1,18 @@
 package com.trtr.power;
 
+import com.trtr.TRTRBlocks;
+import com.trtr.TRTRItems;
+import com.trtr.block.Bellows;
+import com.trtr.block.BellowsBlock;
 import com.trtr.process.MechanicalPower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -39,16 +40,9 @@ public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
         return other.isCamshaft();
     }
 
-    private BlockPos targetPos() {
-        return worldPosition.relative(getBlockState().getValue(MachineBlock.FACING));
-    }
-
-    private BlockEntity target() {
-        BlockPos pos = targetPos();
-        if (level == null || !level.isLoaded(pos)) return null;
-        BlockEntity entity = level.getBlockEntity(pos);
-        // 追加：凡是皮风箱吹得动的设备（forge.BlastTarget：锻炉、灰吹炉、石灰窑、玻璃窑……）水力风箱也吹得动。
-        return entity instanceof BlastReceiver || entity instanceof com.trtr.forge.BlastTarget blown && blown.takesBlast() ? entity : null;
+    /** 风嘴前面有没有接风的炉子。 */
+    private boolean blows() {
+        return level != null && Bellows.takes(level, worldPosition.relative(getBlockState().getValue(MachineBlock.FACING)));
     }
 
     /** 做过的冲程数。 */
@@ -58,36 +52,41 @@ public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public double demandWatts() {
-        return target() == null ? 0 : MechanicalPower.BELLOWS_WATTS;
+        return blows() ? MechanicalPower.BELLOWS_WATTS : 0;
     }
 
     @Override
     protected void work(double ratio) {
-        BlockEntity target = target();
-        if (ratio <= 0 || target == null) return;
+        if (ratio <= 0 || !(level instanceof ServerLevel server) || !blows()) return;
         if (credit <= 0) {
-            if (target instanceof BlastReceiver receiver) {
-                receiver.pump();
-            } else if (target instanceof com.trtr.forge.BlastTarget blown) {
-                blown.blast();
-            }
+            Bellows.stroke(server, worldPosition, null, 0);
             strokes++;
             credit += STROKE_SECONDS;
-            Direction facing = getBlockState().getValue(MachineBlock.FACING);
-            level.playSound(null, worldPosition, SoundEvents.PHANTOM_FLAP, SoundSource.BLOCKS, 0.5F, 0.6F);
-            if (level instanceof ServerLevel server) {
-                server.sendParticles(ParticleTypes.POOF, worldPosition.getX() + 0.5 + facing.getStepX() * 0.55,
-                        worldPosition.getY() + 0.3, worldPosition.getZ() + 0.5 + facing.getStepZ() * 0.55, 3, 0.05, 0.05, 0.05, 0.01);
-            }
         }
         credit -= ratio;
         setChanged();
     }
 
+    /** 轴带着它时看供需；轴没转，或者风嘴没接着炉子，就用手压，和皮风箱一样。 */
     @Override
     public void useEmpty(Player player) {
-        player.displayClientMessage(target() == null ? Component.translatable("message.trtr.powered_bellows_no_furnace")
-                : status(), true);
+        if (ratio() > 0 && blows()) {
+            super.useEmpty(player);
+        } else if (level instanceof ServerLevel server) {
+            Bellows.stroke(server, worldPosition, player, MechanicalPower.BELLOWS_HAND_EXHAUSTION);
+        }
+    }
+
+    /** 换回踏板：摇梁拆下来还给玩家。 */
+    @Override
+    public boolean wants(ItemStack held) {
+        return held.is(TRTRItems.BELLOWS_TREADLE.get());
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        Bellows.refit(level, worldPosition, getBlockState(), TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.TREADLE, true),
+                player, held, new ItemStack(PowerModule.BELLOWS_BEAM.get()));
     }
 
     @Override
