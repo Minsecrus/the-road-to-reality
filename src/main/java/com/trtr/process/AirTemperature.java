@@ -74,6 +74,24 @@ public final class AirTemperature {
         return meanK + swingK / 2 * openness * (1 - OVERCAST_DAMPING * overcast) * phase(dayTime);
     }
 
+    /** 一年里夏天比全年平均暖、冬天比它冷这么多，K：温带大陆的中等数（热带小得多，西伯利亚大得多），是估计。 */
+    private static final double YEAR_SWING_K = 12;
+
+    /** 全年里气温高出 baseK 的部分，平均每天多少 K：农学上的积温。年均低于起始温度的地方，夏天照样长一阵。 */
+    private static double degreeDays(double meanK, double baseK) {
+        double over = (meanK - baseK) / YEAR_SWING_K;
+        if (over >= 1) return meanK - baseK;
+        return over <= -1 ? 0 : YEAR_SWING_K / Math.PI * (Math.sqrt(1 - over * over) + over * Math.acos(-over));
+    }
+
+    /**
+     * 起始生长温度是 baseK 的植物在年均 meanK 的地方长得多快，平原是 1。世界里没有四季，一季就当一年，所以按全年的积温算。
+     * 再暖也最多快一半：水、肥、光跟不上。
+     */
+    public static double growing(double meanK, double baseK) {
+        return Math.min(1.5, degreeDays(meanK, baseK) / degreeDays(meanK(0.8), baseK));
+    }
+
     /** 季节的冷暖透到地下 depth 格还剩几成。一年的波比一天的透得深 √365 倍，约三米减到 1/e，所以深井冬暖夏凉。 */
     public static double seasonReaching(int depth) {
         return Math.exp(-Math.max(0, depth) / 3.0);
@@ -82,11 +100,20 @@ public final class AirTemperature {
     // ---- 湿度
 
     /**
-     * 各地年均相对湿度随群系 downfall 走：沙漠利雅得约 27%，平原俄克拉何马城 65%，针叶林阿尔汉格尔斯克和
-     * 海边的丘吉尔港 80% 上下，丛林马瑙斯 83%。上扬斯克冷而干，与平原同一档。
+     * 年均相对湿度随群系 downfall 走，取同一批台站，数据见维基百科各城市条目的气候表（2027 年 1 月查）：
+     * <pre>
+     * downfall  台站              年均相对湿度   出处
+     * 0         利雅得（旧机场）   26%           1991～2020，NOAA
+     * 0.4       俄克拉何马城       65%           1961～1990，NOAA
+     * 0.4       上扬斯克           69%           1991～2020，Погода и Климат
+     * 0.8       阿尔汉格尔斯克     80%           1991～2020，Pogoda.ru.net
+     * 0.9       马瑙斯             81%           1991～2020，巴西国家气象研究所（INMET）
+     * 0.5       丘吉尔港           只查到 15 时的 72%（加拿大环境部），全天平均没有查到，估计 77%，不参与定线
+     * </pre>
+     * 0.4 取两站的平均。0.9 以上没有台站，按 0.8～0.9 的走势外推，是估计。
      */
-    private static final double[] DOWNFALL = {0, 0.4, 0.8, 1};
-    private static final double[] MEAN_HUMIDITY = {0.27, 0.65, 0.80, 0.85};
+    private static final double[] DOWNFALL = {0, 0.4, 0.8, 0.9, 1};
+    private static final double[] MEAN_HUMIDITY = {0.26, 0.67, 0.80, 0.81, 0.82};
     /** 下雨下雪时露天的相对湿度；深处的矿道常年渗水，也在这一档。 */
     public static final double NEARLY_SATURATED = 0.95;
 

@@ -1655,6 +1655,9 @@
     "trtr:downs_cell[facing=east,running=true]",
     "trtr:downs_cell[facing=east,running=false]"
   ],
+  "trtr:drain_tile": [
+    "trtr:drain_tile"
+  ],
   "trtr:drill_hole": [
     "trtr:drill_hole[facing=north,lit=true,tamped=true]",
     "trtr:drill_hole[facing=north,lit=false,tamped=true]",
@@ -1872,6 +1875,9 @@
     "trtr:field_flag[facing=south]",
     "trtr:field_flag[facing=west]",
     "trtr:field_flag[facing=east]"
+  ],
+  "trtr:field_stake": [
+    "trtr:field_stake"
   ],
   "trtr:film_sheet": [
     "trtr:film_sheet"
@@ -2427,6 +2433,14 @@
     "trtr:hand_loom[facing=east,fill=2,kind=0]",
     "trtr:hand_loom[facing=east,fill=3,kind=0]",
     "trtr:hand_loom[facing=east,fill=4,kind=0]"
+  ],
+  "trtr:hay_bale": [
+    "trtr:hay_bale[axis=x,damp=true]",
+    "trtr:hay_bale[axis=x,damp=false]",
+    "trtr:hay_bale[axis=y,damp=true]",
+    "trtr:hay_bale[axis=y,damp=false]",
+    "trtr:hay_bale[axis=z,damp=true]",
+    "trtr:hay_bale[axis=z,damp=false]"
   ],
   "trtr:hdpe_pipe": [
     "trtr:hdpe_pipe[down=true,east=true,north=true,south=true,up=true,west=true]",
@@ -3184,6 +3198,11 @@
   "trtr:laterite": [
     "trtr:laterite"
   ],
+  "trtr:latrine": [
+    "trtr:latrine[fill=0]",
+    "trtr:latrine[fill=1]",
+    "trtr:latrine[fill=2]"
+  ],
   "trtr:lattice_mast": [
     "trtr:lattice_mast[foot=true]",
     "trtr:lattice_mast[foot=false]"
@@ -3467,12 +3486,18 @@
     "trtr:malachite_ore[grade=rich]"
   ],
   "trtr:manure_pen": [
-    "trtr:manure_pen[fill=0,fodder=true]",
-    "trtr:manure_pen[fill=0,fodder=false]",
-    "trtr:manure_pen[fill=1,fodder=true]",
-    "trtr:manure_pen[fill=1,fodder=false]",
-    "trtr:manure_pen[fill=2,fodder=true]",
-    "trtr:manure_pen[fill=2,fodder=false]"
+    "trtr:manure_pen[fill=0,fodder=0]",
+    "trtr:manure_pen[fill=0,fodder=1]",
+    "trtr:manure_pen[fill=0,fodder=2]",
+    "trtr:manure_pen[fill=0,fodder=3]",
+    "trtr:manure_pen[fill=1,fodder=0]",
+    "trtr:manure_pen[fill=1,fodder=1]",
+    "trtr:manure_pen[fill=1,fodder=2]",
+    "trtr:manure_pen[fill=1,fodder=3]",
+    "trtr:manure_pen[fill=2,fodder=0]",
+    "trtr:manure_pen[fill=2,fodder=1]",
+    "trtr:manure_pen[fill=2,fodder=2]",
+    "trtr:manure_pen[fill=2,fodder=3]"
   ],
   "trtr:marble": [
     "trtr:marble"
@@ -3648,6 +3673,11 @@
     "trtr:moulding_press[facing=west,running=false]",
     "trtr:moulding_press[facing=east,running=true]",
     "trtr:moulding_press[facing=east,running=false]"
+  ],
+  "trtr:mouldy_hay": [
+    "trtr:mouldy_hay[axis=x]",
+    "trtr:mouldy_hay[axis=y]",
+    "trtr:mouldy_hay[axis=z]"
   ],
   "trtr:multiple_hearth_roaster": [
     "trtr:multiple_hearth_roaster[facing=north,running=true]",
@@ -5051,6 +5081,11 @@
   ],
   "trtr:slate": [
     "trtr:slate"
+  ],
+  "trtr:sluice_gate": [
+    "trtr:sluice_gate[open=true,powered=true,reach=0]",
+    "trtr:sluice_gate[open=true,powered=true,reach=1]",
+    "trtr:sluice_gate[open=false,powered=true,reach=0]"
   ],
   "trtr:smithsonite_ore": [
     "trtr:smithsonite_ore[grade=poor]",
