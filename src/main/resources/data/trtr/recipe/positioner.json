@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WRW",
+    "IBI",
+    "IFI"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:magnet_wire"
+    },
+    "R": {
+      "item": "trtr:relay"
+    },
+    "B": {
+      "item": "trtr:bearing"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:positioner",
+    "count": 1
+  }
+}

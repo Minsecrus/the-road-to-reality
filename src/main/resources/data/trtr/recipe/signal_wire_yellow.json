@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "signal_wire",
+  "pattern": [
+    "WWW",
+    "WDW",
+    "WWW"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:signal_wire"
+    },
+    "D": {
+      "item": "minecraft:yellow_dye"
+    }
+  },
+  "result": {
+    "id": "trtr:signal_wire",
+    "count": 8,
+    "components": {
+      "minecraft:block_state": {
+        "color": "yellow"
+      }
+    }
+  }
+}

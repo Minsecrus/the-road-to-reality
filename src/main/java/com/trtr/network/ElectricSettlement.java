@@ -195,7 +195,7 @@ public final class ElectricSettlement {
         double stored = 0;
         double room = 0;
         for (EnergyBuffer battery : batteries) {
-            stored += battery.storedJoules();
+            stored += dischargeRoom(battery);
             room += chargeRoom(battery);
         }
         double needed = demand + lossAtFull;
@@ -209,7 +209,7 @@ public final class ElectricSettlement {
         double ratio = sources.isEmpty() ? 0 : ratio(generation + Math.max(0, fromBattery), demand, lossAtFull);
         if (fromBattery > 0) {
             for (EnergyBuffer battery : batteries) {
-                battery.setStoredJoules(battery.storedJoules() - fromBattery * battery.storedJoules() / stored);
+                battery.setStoredJoules(battery.storedJoules() - fromBattery * dischargeRoom(battery) / stored);
             }
         } else if (fromBattery < 0) {
             double perWatt = -fromBattery * BATTERY_EFFICIENCY / room;
@@ -233,6 +233,11 @@ public final class ElectricSettlement {
             if (node != null) node.settled(result, node.accepts(supply) ? ratio : 0, current.getOrDefault(key, 0.0) * ratio);
         }
         return result;
+    }
+
+    /** 这一块电池这一秒最多送得出多少，W：存着的，和内阻让它送得出的。 */
+    public static double dischargeRoom(EnergyBuffer battery) {
+        return Math.min(battery.storedJoules(), battery.dischargeWatts());
     }
 
     /** 这一块电池这一秒最多从线上吃多少，W：充电器的上限，和装得下的（路上丢掉四分之一）。 */

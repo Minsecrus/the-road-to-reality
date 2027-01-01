@@ -224,7 +224,7 @@ public class PipingGameTests {
         BlockPos lowerBarrel = new BlockPos(8, 8, 2);
 
         HopperBlockEntity hopper = hopper(helper, hopperPos, Direction.EAST,
-                new ItemStack(Items.CHARCOAL, 24), new ItemStack(LeadSilverModule.SULFUR.get(), 64),
+                new ItemStack(Items.CHARCOAL, 3), new ItemStack(LeadSilverModule.SULFUR.get(), 64), // to light it: after that the sulfur burns by itself
                 new ItemStack(LeadSilverModule.SULFUR.get(), 64));
         SulfurBurnerBlockEntity burner = put(helper, burnerPos, ChemWorksModule.SULFUR_BURNER.get());
         line(helper, FluidModule.GAS_PIPE.get(), burnerPos.above(), burnerPos.above().east());

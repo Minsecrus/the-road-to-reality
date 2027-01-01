@@ -23,8 +23,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * 自动控制（docs/052）：守住一个数的过程调节器，和照步序表走的可编程控制器。
- * 传感器、接触器、电磁阀、继电器逻辑都是现成的，这里只补"中间那一层"。
+ * 自动控制（docs/052）：守住一个数的过程调节器，照步序表走的可编程控制器，把读数送上仪表线的变送器和发讯器，
+ * 画在纸上的记录仪，听信号拨阀的执行机构。传感器、接触器、电磁阀、继电器逻辑都是现成的。线在 {@code signal} 里。
  */
 @Module
 public final class ControlModule {
@@ -36,6 +36,22 @@ public final class ControlModule {
     public static final DeferredBlock<ControlBlock> PROGRAMMABLE_CONTROLLER = block("programmable_controller",
             () -> new ControlBlock(metal(), ControlBlock.Kind.SEQUENCER, Block.box(0, 0, 0, 16, 16, 16), SequencerBlockEntity::new));
 
+    public static final DeferredBlock<ControlBlock> CHART_RECORDER = block("chart_recorder",
+            () -> new ControlBlock(metal(), ControlBlock.Kind.RECORDER, Block.box(0, 0, 0, 16, 16, 16), RecorderBlockEntity::new));
+    public static final DeferredBlock<ControlBlock> POSITIONER = block("positioner",
+            () -> new ControlBlock(metal(), ControlBlock.Kind.POSITIONER, Block.box(2, 0, 2, 14, 14, 14), PositionerBlockEntity::new));
+    public static final DeferredBlock<MountedBlock> TRANSMITTER = block("transmitter", () -> new MountedBlock(metal(), false, SenderBlockEntity::new));
+    public static final DeferredBlock<MountedBlock> IMPULSE_SENDER = block("impulse_sender", () -> new MountedBlock(metal(), true, ImpulseBlockEntity::new));
+    public static final DeferredItem<ChartStripItem> CHART_STRIP = TRTRItems.ITEMS.registerItem("chart_strip", ChartStripItem::new);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RecorderBlockEntity>> RECORDER_ENTITY =
+            entity("chart_recorder", RecorderBlockEntity::new, CHART_RECORDER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PositionerBlockEntity>> POSITIONER_ENTITY =
+            entity("positioner", PositionerBlockEntity::new, POSITIONER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SenderBlockEntity>> TRANSMITTER_ENTITY =
+            entity("signal_transmitter", SenderBlockEntity::new, TRANSMITTER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ImpulseBlockEntity>> IMPULSE_SENDER_ENTITY =
+            entity("impulse_sender", ImpulseBlockEntity::new, IMPULSE_SENDER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessControllerBlockEntity>> CONTROLLER_ENTITY =
             entity("process_controller", ProcessControllerBlockEntity::new, PROCESS_CONTROLLER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SequencerBlockEntity>> SEQUENCER_ENTITY =
@@ -46,6 +62,7 @@ public final class ControlModule {
 
     public static void init(IEventBus modBus) {
         Program.PROGRAM.getId(); // registers the component
+        Chart.CHART.getId();
         modBus.addListener(RegisterPayloadHandlersEvent.class, ControlPayloads::register);
     }
 

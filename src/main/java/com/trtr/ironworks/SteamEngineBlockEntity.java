@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 蒸汽机（docs/014 蒸汽、018 动力源）：机械网络的动力源。挨着一口够档次、有汽的锅炉就有劲，
  * 每秒按轴上真正出的功从锅炉取 功 ÷ 效率 的汽。转速就是它那根轴的转速。瓦特机及以上要网络里有飞轮；汽轮机只带发电机。
  */
-public class SteamEngineBlockEntity extends MechanicalBlockEntity {
+public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com.trtr.control.Throttled {
     /** 漏得比这多，活塞四周就看得见喷汽。 */
     private static final double LEAKS = 0.9;
 
@@ -61,8 +61,24 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
     }
 
     public void setThrottle(double value) {
-        throttle = Math.max(0.25, Math.min(1, value));
+        throttle = Math.clamp(value, 0, 1);
         setChanged();
+    }
+
+    /** 汽门，执行机构拨得动：开多少就进多少汽（{@link EngineGoverning#steamFraction}）。装了调速器的归调速器。 */
+    @Override
+    public double opening() {
+        return throttle;
+    }
+
+    @Override
+    public void setOpening(double opening) {
+        setThrottle(opening);
+    }
+
+    @Override
+    public boolean free() {
+        return !governed();
     }
 
     /** 装上调速器。 */
@@ -239,7 +255,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         governor = tag.getBoolean("governor");
-        throttle = tag.contains("throttle") ? Math.max(0.25, Math.min(1, tag.getDouble("throttle"))) : 1.0;
+        throttle = tag.contains("throttle") ? Math.clamp(tag.getDouble("throttle"), 0, 1) : 1.0;
         trip.restore(tag.getInt("racing"), tag.getBoolean("tripped"));
     }
 }

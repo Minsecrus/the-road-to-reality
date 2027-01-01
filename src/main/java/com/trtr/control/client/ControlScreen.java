@@ -40,8 +40,50 @@ abstract class ControlScreen extends Screen {
     protected void init() {
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
-        addRenderableWidget(Button.builder(Component.translatable(data.getBoolean("on") ? "menu.trtr.control.on" : "menu.trtr.control.off"),
+        if (data.contains("on")) addRenderableWidget(Button.builder(Component.translatable(data.getBoolean("on") ? "menu.trtr.control.on" : "menu.trtr.control.off"),
                 press -> send(ControlPayloads.SWITCH, 0, data.getBoolean("on") ? 0 : 1)).bounds(left + WIDTH - 60, top + 4, 52, 14).build());
+    }
+
+    /** 表头上的“撕下”：换一张白纸，旧的拿走。 */
+    void tearButton() {
+        addRenderableWidget(Button.builder(Component.translatable("menu.trtr.control.tear"), press -> send(ControlPayloads.TEAR, 0, 1))
+                .bounds(left + WIDTH - 108, top + 4, 44, 14)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("menu.trtr.control.tear_hint"))).build());
+    }
+
+    /** 服务端列来的旋钮从上往下排：左边按钮，右边此刻停在哪里。 */
+    void knobs(int x, int y, int step, int wide) {
+        for (var each : data.getList("knobs", 10)) {
+            CompoundTag knob = (CompoundTag) each;
+            int what = knob.getInt("what");
+            String name = "menu.trtr.control." + knob.getString("name");
+            addRenderableWidget(Button.builder(Component.translatable(name), press -> send(what, 0, by())).bounds(x, y, wide, step - 1)
+                    .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(name + "_hint"))).build());
+            y += step;
+        }
+    }
+
+    void knobValues(GuiGraphics g, int x, int y, int step) {
+        for (var each : data.getList("knobs", 10)) {
+            Component value = Component.Serializer.fromJson(((CompoundTag) each).getString("value"), minecraft.level.registryAccess());
+            if (value != null) fitted(g, value, x, y, left + WIDTH - 4 - x, ControlClient.INK);
+            y += step;
+        }
+    }
+
+    /** 一行字写进 wide 这么宽的地方：写不下就整行缩小，不伸出框，也不截断。 */
+    void fitted(GuiGraphics g, Component text, int x, int y, int wide, int colour) {
+        int needed = font.width(text);
+        if (needed <= wide) {
+            g.drawString(font, text, x, y, colour, false);
+            return;
+        }
+        float scale = (float) wide / needed;
+        g.pose().pushPose();
+        g.pose().translate(x, y + font.lineHeight * (1 - scale) / 2, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, text, 0, 0, colour, false);
+        g.pose().popPose();
     }
 
     /** 摆了哪些按钮由它定：变了才重新摆。 */
@@ -80,7 +122,7 @@ abstract class ControlScreen extends Screen {
         super.renderBackground(g, mouseX, mouseY, partialTick);
         ControlClient.frame(g, left, top, WIDTH, HEIGHT);
         g.drawString(font, title, left + 8, top + 7, ControlClient.INK, false);
-        if (!data.getBoolean("powered")) {
+        if (data.contains("powered") && !data.getBoolean("powered")) {
             g.drawString(font, Component.translatable("menu.trtr.control.no_power"), left + 120, top + 7, 0xFFB04A3A, false);
         }
     }

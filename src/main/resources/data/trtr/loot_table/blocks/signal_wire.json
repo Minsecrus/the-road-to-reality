@@ -1,0 +1,46 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "trtr:signal_wire",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "trtr:signal_wire",
+                  "properties": {
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "trtr:signal_wire",
+              "functions": [
+                {
+                  "function": "minecraft:copy_state",
+                  "block": "trtr:signal_wire",
+                  "properties": [
+                    "color"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

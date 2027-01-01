@@ -57,7 +57,7 @@ RIGS = {
     'contact_plant': ('接触法硫酸', 'Contact plant', '漏斗喂硫磺炉，气经管道进装了铂网的转化器（下面篝火保温），再进五节吸收塔', 'Hopper-fed burner, gas main to the platinum-fitted converter over a fire, then a five-segment absorption tower'),
     'cement_works': ('水泥厂', 'Cement works', '水轮带回转窑，已装生料和炭；模板里是正在凝固的混凝土', 'A wheel-driven kiln charged with raw meal; concrete setting inside its formwork'),
     'nitre_bed': ('硝田', 'Nitre bed', '铺了粪土、石灰和草木灰；浇着、翻着，几个月长出硝土', 'Laid with manure, lime and ash; watered and turned, it grows nitre earth over months'),
-    'power_station': ('发电站', 'Power station', '四格水轮带直流发电机；闸刀、熔断器、电流表、母线、电压表、两种灯、蓄电池、电动机；铅罐上的铜电解槽挂着粗铜阳极', 'A wheel-driven dynamo; switch, fuse, ammeter, busbar, voltmeter, both lamps, battery, motor; a refining cell with its crude copper anode'),
+    'power_station': ('发电站', 'Power station', '一座配平了的小电站。四格水轮 1600 W，过齿轮和发电机剩一千三百瓦上下；电解槽、白炽灯和空转的电动机一共不到一千两百瓦，日夜开着，余下的慢慢充蓄电池。弧光灯 500 W 加上就超了，单独接一把闸刀：合上，亏的那一截由蓄电池补，充满的能点好几分钟，点完拉开', 'A small station with its load matched to it. The four-block wheel gives 1600 W, some 1300 W after the gears and the dynamo; the cell, the lamp and the idling motor together take under 1200 W day and night, and what is left slowly charges the battery. The 500 W arc lamp would be too much, so it has a switch of its own: close it and the battery makes up the difference, for several minutes if it is full; then open it again'),
     'cell_room': ('电解车间', 'Cell room', '母线下一排电解槽，各架在自己的槽罐上：锌、水、隔膜、汞、钠、镁、铝、电镀；末端是电阻炉和电弧炉', 'A row of cells under the busbar, each on its tank: zinc, water, diaphragm, mercury, Downs, magnesium, Hall-Heroult, plating; resistance and arc furnace'),
     'telegraph': ('电报', 'Telegraph', '拉杆按键，丹聂尔电池供电，另一端发声', 'Key it with the lever; a Daniell cell feeds the line; the far end sounds'),
     'thermite_and_ladle': ('铝热与钢包', 'Thermite and ladle', '铝热罐已装赤铁矿和铝粉，架在钢包上；用补给箱里的镁条点火', 'The pot is charged with hematite and aluminium over the ladle; ignite with the magnesium in the chest'),
@@ -112,6 +112,12 @@ RIGS = {
                          '调节器背面贴着电阻炉，正面挨着接触器，柜底进线。空手右键看趋势图：绿线是炉温，红虚线是 1350 K 的设定值，黄线是开度',
                          'The controller has its back to the furnace, the contactor at its face and its supply in at the bottom. '
                          'An empty hand shows the chart: the furnace in green, the 1350 K setpoint in red, the opening in yellow'),
+    'level_by_wire': ('隔着线守液位', 'A level held by wire',
+                      '左边高罐的水经手轮阀流进低罐。罐上的变送器把液位送上灰线，调节器和记录仪串在同一路上；调节器柜顶的红线把开度送回阀边的执行机构。'
+                      '拿补给箱里的万用表搭灰线、红线看伏数和毫安数；挖断一格，看记录纸上怎么断的，再看阀停在哪里',
+                      'Water runs from the high tank through a hand valve into the low one. The transmitter on it sends the level down the grey wire, with the '
+                      'controller and the recorder in one loop; the red wire from the top of the controller takes the opening back to the actuator on the valve. '
+                      'Touch the wires with the test leads from the chest to see volts and milliamps; dig out one length and see what the chart does, and where the valve stays'),
     'unattended_batch': ('无人值守的一炉', 'A batch nobody watches',
                          '可编程控制器照卡上四步走：进料、升温、保温、冷却，再来一遍。空手右键看步序表，蹲下右键把卡抽出来',
                          'The programmable controller walks the four steps on its card: charge, heat, hold, cool, and again. '

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB",
+    "TRT",
+    " I "
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "A": {
+      "item": "trtr:ammeter"
+    },
+    "T": {
+      "item": "trtr:alloy_transistor"
+    },
+    "R": {
+      "item": "trtr:resistor"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:transmitter",
+    "count": 1
+  }
+}

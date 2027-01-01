@@ -130,6 +130,11 @@ public final class BronzeModule {
 | 物品按状态换贴图，或一张图里几种东西各染各的 | 取值和各层颜色在 `integration.ItemLooks`，登记在 `client.ProductClient`；贴图在 `scripts/paint_state_textures.py`，模型在 `scripts/generate_x_zz_looks_data.py`（最后跑，往别的脚本写好的模型上加 `overrides`）。会磨损的工具、会裂的范、会烧红的锻件只要在 `scripts/state_shapes.py` 里添上名字和崩口的位置 |
 | 热东西发什么颜色的光 | `process.Incandescence.colour(K)`，火色分档与 `Heat.FireColor` 一致 |
 | 设备有什么可量的（温度、液位、压力、转速、流量、电压……） | 方块实体实现 `measure.Heated`（一个温度）、`measure.Filled`（一份溶液和容量）、`measure.Wired`（一对端子）、`measure.Turning`（轴上的功率、转速、扭矩），别的用 `measure.Measured`；可以叠着实现。报真值，量不到报 NaN。手持仪器、传感器、调节器、面板自动接得上（[022](022-knowledge-and-instruments.md#读数只有一本账)） |
+| 进口和出口读数不一样的设备 | 覆写 `Heated.measuredK(side)`，或在 `Measured.quantities / measure` 里看 `side`；只用模型里本来就有的数 |
+| 能停在半开的东西（阀、汽门、油门、风门），让执行机构拨得动 | 方块实体实现 `control.Throttled`；没有方块实体的用 `control.Throttles.register` |
+| 往仪表线上送、从仪表线上收 | 方块实现 `signal.SignalPort` 说哪一面有端子，方块实体每秒用 `SignalLines.set` 报它在圈里当什么，用 `milliamps` 读；方块拆掉时 `SignalLines.detach`。要听触点的再实现 `SignalLines.Listener`。数值的规矩在 `process.CurrentLoop`、`Impulses` |
+| 用万用表调得准零点的仪表 | 方块实体实现 `signal.TestLeadsItem.Trimmed` |
+| 放电有限度的储能 | `network.EnergyBuffer.dischargeWatts()` |
 | 不是设备、也量得出来的东西（河水、土、冰） | `measure.Measures.register((level, pos, 量) -> 值或 NaN)`，后登记的先问 |
 | 自己做一件仪器、一只表 | 取真值只用 `measure.Measures`，变成读数用 `measure.Gauge`；现成的量程在 `measure.Gauges` |
 | 状态行里要写冷热、酸碱、电压、电流、比重 | `knowledge.Senses` 的同名方法，不直接写数；设备自带的表用 `Senses.dial / atmDial / atmText` |
