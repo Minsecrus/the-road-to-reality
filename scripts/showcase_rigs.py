@@ -5,6 +5,8 @@ RIGS = {
     'camp': ('营地', 'Camp', '晾皮架、肉架、草铺、煮坑；补给箱里有燧石和钻木取火器', 'Drying rack, meat rack, bed, boiling pit; flint and a fire drill in the chest'),
     'knapping_ground': ('打制场', 'Knapping ground', '手持燧石右键打制；松石捡起来就是石料', 'Right-click with flint to knap; loose stones are your first stone'),
     'charcoal_heap': ('炭堆', 'Charcoal heap', '左：封土燃烧中；中：待点的柴堆；右：烧成的炭堆', 'Left: burning under earth; middle: a stack to light; right: the finished heap'),
+    'drying_wood': ('晾木柴', 'Drying firewood', '湿柴垛一垛贴着烧热的窑，一垛在风里；晾架上也摊着一抱。窑顶压着换热器，断面变浅就是干了',
+                    'Green firewood against a hot kiln, on a rack beside it and out in the wind; a recuperator sits on the kiln. The ends turn pale as it dries'),
     'pottery_kiln': ('陶窑', 'Pottery kiln', '已装坯、加炭、点火；两节烟囱。空手右键取成品', 'Charged, fuelled and lit, two chimney sections. Empty hand takes the ware'),
     'crucible_furnace': ('坩埚炉', 'Crucible furnace', '已装精矿和炭并点火；右键风箱鼓风，熔化后开盖用范浇铸', 'Charged and lit; work the bellows, then open the lid and cast with a mould'),
     'bronze_melt': ('青铜熔炼', 'Bronze melt', '铜锭加砂锡精矿；旁边水下砾石床可用筛子淘锡', 'Copper with placer tin; pan the gravel bed under water with the sieve'),

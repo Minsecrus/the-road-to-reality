@@ -26,6 +26,9 @@ public final class FurnaceFuel {
 
     /** 一份木柴 = 2 mol 纤维素当量 = 12 mol C（docs/012 计量约定）。 */
     public static final FurnaceFuel FIREWOOD = register(new FurnaceFuel("firewood", of(TRTRSubstances.CELLULOSE, 2), 1.58, WOOD_BLAST_SHARE));
+    /** 刚劈开的湿木柴：同样的木头，另带着水。 */
+    public static final FurnaceFuel GREEN_FIREWOOD = register(new FurnaceFuel("green_firewood",
+            of(TRTRSubstances.CELLULOSE, 2).plus(TRTRSubstances.WATER, WoodDrying.WATER_MOL), 1.58, WOOD_BLAST_SHARE));
     public static final FurnaceFuel CHARCOAL = register(new FurnaceFuel("charcoal", of(TRTRSubstances.CARBON, CharcoalHeap.CHARCOAL_PIECE_MOL), 1.37));
     /** 焦炭火最硬，撑得住高料柱。 */
     public static final FurnaceFuel COKE = register(new FurnaceFuel("coke", of(TRTRSubstances.CARBON, 10), 1.18));
@@ -56,11 +59,6 @@ public final class FurnaceFuel {
         this.airMol = Combustion.oxygenMol(made) / Combustion.OXYGEN_IN_AIR * excessAir;
         this.flueGas = Combustion.flueGas(made, airMol, 0);
         this.gasJoulesPerK = Combustion.gasJoulesPerK(flueGas);
-    }
-
-    /** 不是燃料、只在炉窑模型里占个位置的热源（电）。 */
-    public static FurnaceFuel powered(String id) {
-        return register(new FurnaceFuel(id, Mixture.empty(Heat.AMBIENT_K), 1));
     }
 
     private static Mixture of(com.trtr.chem.Substance substance, double mol) {
@@ -97,6 +95,16 @@ public final class FurnaceFuel {
 
     public String id() {
         return id;
+    }
+
+    /** 木头，湿的干的都算：烧完剩草木灰。 */
+    public boolean wood() {
+        return made.contains(TRTRSubstances.CELLULOSE);
+    }
+
+    /** 带着水，烧起来冒白汽。 */
+    public boolean wet() {
+        return made.amountOf(TRTRSubstances.WATER) > 1;
     }
 
     /** 一件的成分。 */

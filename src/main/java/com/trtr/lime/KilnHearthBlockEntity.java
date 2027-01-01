@@ -10,6 +10,7 @@ import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
 import com.trtr.process.KilnRules;
 import com.trtr.process.LimeRules;
+import com.trtr.process.WareFiring;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -25,9 +26,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * 每格内膛 3 个格位、每格位 16 件；石灰岩保温 60 秒成生石灰，其余物品走陶窑的规则（30 秒）。
  * <p>
  * 竖窑的连续作业（"一层石灰岩一层木炭装料，底部出灰"）：从窑口扔进去（或漏斗送进来）的石灰岩和木炭一份一份
- * 码成料柱。窑烧到煅烧温度，料柱就一份份往下走：木炭落进窑膛续火，石头烧成石灰落到窑底，空手或漏斗取走，
- * 窑不必停火。一份木炭烧得透 {@value com.trtr.process.LimeRules#STONES_PER_CHARCOAL} 块石头，
- * 炭没烧够，石头就在窑里等着：风越急，烧得越快，出灰越快。点火烘窑时炭先落，石头不动。
+ * 码成料柱。木炭落进火膛续火；石头在窑里从上往下走，先被烟气烘热，到了火边才分解，烧透了落到窑底，空手或漏斗取走，
+ * 窑不必停火。烧透一块石头要的热是化学定的，炭少了、风小了，它就慢，不会夹生着掉下来。料柱盖住窑口，
+ * 火光照不出去，所以比一窑一窑烧省得多。
  */
 public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation, com.trtr.fluid.ItemPort.Device {
     public static final int MAX_SLOTS = 27;
@@ -42,9 +43,8 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     private final java.util.List<ItemStack> column = new java.util.ArrayList<>();
     /** 落到窑底、等着取走的东西。 */
     private final java.util.List<ItemStack> drawn = new java.util.ArrayList<>();
-    private int drawProgress;
-    /** 窑热到能煅烧以后烧掉的炭，还够烧透几块石头。 */
-    private double burnsThrough;
+    /** 料柱里每一件够热以后已经保温了几秒，和 column 一一对着。 */
+    private double[] columnSoak = {};
 
     public static final int DRAWN_LIMIT = 64;
 
@@ -68,7 +68,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     /** 能和石头一层层码在一起的燃料：木炭、煤、焦炭。木柴太长，只进火膛。不是燃料返回 null。 */
     private static FurnaceFuel columnFuel(ItemStack stack) {
         FurnaceFuel fuel = fuelOf(stack);
-        return fuel == FurnaceFuel.FIREWOOD ? null : fuel;
+        return fuel != null && fuel.wood() ? null : fuel;
     }
 
     /** 往料柱顶上码一件。不是石灰岩、炭，或者料柱满了，返回 false。 */
@@ -96,30 +96,45 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         return java.util.List.copyOf(column);
     }
 
-    /**
-     * 火膛快空了，料柱里最靠下的那件炭落下去续火：点火烘窑的时候石头还没成灰，料柱不动，炭也得下得来，
-     * 不然火一灭，满满一柱的石头和炭谁也救不了谁。火灭了也照样落，再来一支火把就点得着。
-     */
-    private void sift() {
-        for (int index = 0; index < column.size() && furnace.fuelCount() == 0; index++) {
+    /** 窑膛从下往上数，格位平分给各层。 */
+    private int tierOf(int slot) {
+        return slots() <= 0 ? 0 : Math.min(furnace.tiers() - 1, slot * furnace.tiers() / slots());
+    }
+
+    private int columnTier(int index) {
+        return Math.min(furnace.tiers() - 1, index / LimeRules.COLUMN_ENTRIES_PER_CELL);
+    }
+
+    private void takeFromColumn(int index) {
+        column.remove(index);
+        System.arraycopy(columnSoak, index + 1, columnSoak, index, columnSoak.length - index - 1);
+        columnSoak[columnSoak.length - 1] = 0;
+    }
+
+    /** 料柱的一秒：石头照窑膛里的规矩吃热分解；火膛有空，最底下的炭落下去；烧透了的落到窑底。 */
+    private void descend() {
+        if (columnSoak.length < columnCapacity() + 1) columnSoak = java.util.Arrays.copyOf(columnSoak, columnCapacity() + 1);
+        WareFiring.soak(column, columnSoak, furnace, this::columnTier, false, com.trtr.crafting.KilnWares.RULES,
+                (before, after) -> KilnRecipes.notifyFired(level, worldPosition, before, after));
+        // The fire reaches for the nearest charcoal as soon as it wants some; what lies right above it falls in by itself.
+        for (int index = 0; index < column.size() && (columnTier(index) == 0 || furnace.fuelCount() == 0); index++) {
             FurnaceFuel fuel = columnFuel(column.get(index));
-            if (fuel != null && furnace.addFuel(fuel, params())) column.remove(index--);
+            if (fuel == null) continue;
+            if (!furnace.addFuel(fuel, params())) break;
+            takeFromColumn(index--);
+        }
+        while (!column.isEmpty() && drawnCount() < DRAWN_LIMIT && !columnCharge(column.getFirst())) {
+            addDrawn(column.getFirst());
+            takeFromColumn(0);
         }
     }
 
-    /** 料柱下行一份。烧掉的炭还不够烧透最底下这块石头，就让它等着，不夹生着放出来。 */
-    private void draw(double temperature) {
-        FurnaceFuel fuel = columnFuel(column.getFirst());
-        if (fuel != null) {
-            if (furnace.addFuel(fuel, params())) column.removeFirst(); // the hearth may be heaped full: then the column rests on it
-            return;
-        }
-        ItemStack lime = burnsThrough < 1 ? null : result(column.getFirst(), temperature);
-        if (lime == null) return;
-        burnsThrough--;
-        ItemStack bottom = column.removeFirst();
-        if (level != null) KilnRecipes.notifyFired(level, worldPosition, bottom, lime);
-        addDrawn(lime);
+    /** 料柱盖住窑口几成，火光就少照出去几成。 */
+    @Override
+    public FurnaceParams stepParams() {
+        FurnaceParams here = super.stepParams();
+        double cover = column.isEmpty() ? 0 : Math.min(1, (double) column.size() / columnCapacity());
+        return cover <= 0 ? here : here.toBuilder().loss(here.lossWattsPerK() * (1 - FurnaceParams.OPEN_LOSS_SHARE * cover)).build();
     }
 
     /** 扔进窑口的、窑口上架着的漏斗里的石灰岩和木炭收进料柱；漏斗每次一件，按层次来。 */
@@ -171,18 +186,17 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         if (!columnCharge(one)) return false;
         int stones = 0;
         for (ItemStack each : column) if (columnFuel(each) == null) stones++;
-        int room = columnCapacity(), wanted = (int) Math.ceil(stones / (double) LimeRules.STONES_PER_CHARCOAL);
+        int room = columnCapacity(), wanted = stones * LimeRules.CHARCOAL_PER_STONE;
         FurnaceFuel fuel = columnFuel(one);
         // Stone never takes the places that the charcoal to burn it needs, however long the kiln takes to get hot: a
         // hopper used to fill the column with stone while the charcoal in it went to warm the kiln, and then the fire died.
         if (fuel == null) {
-            int most = room * LimeRules.STONES_PER_CHARCOAL / (LimeRules.STONES_PER_CHARCOAL + 1);
-            return stones < most && column.size() < room && (simulate || chargeColumn(one));
+            return stones < Math.max(1, room / (1 + LimeRules.CHARCOAL_PER_STONE)) && column.size() < room && (simulate || chargeColumn(one));
         }
-        if (column.size() - stones >= Math.max(1, wanted)) return false;
+        if (column.size() - stones + furnace.fuelCount() >= Math.max(1, wanted)) return false;
         if (column.size() < room) return simulate || chargeColumn(one);
         // A column that somebody has thrown full of stone: the charcoal goes down between the stones to the hearth.
-        return furnace.fuelCount() < wanted && (simulate || addFuel(fuel));
+        return simulate || addFuel(fuel);
     }
 
     @Override
@@ -234,7 +248,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     @Override
     protected FurnaceParams paramsFor(MasonryScan scan, FurnaceParams.Builder fromGeometry) {
-        return fromGeometry.blast(true).air(FurnaceParams.EXCESS_AIR_MOL, FurnaceParams.EXCESS_AIR_MOL).build();
+        return fromGeometry.tiers(scan.height()).blast(true).air(FurnaceParams.EXCESS_AIR_MOL, FurnaceParams.EXCESS_AIR_MOL).build();
     }
 
     public int slots() {
@@ -270,53 +284,45 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     }
 
     @Override
-    protected com.trtr.chem.Mixture ware() {
-        return ware.heatLoad().plusAll(com.trtr.component.HeatLoad.of(column));
+    protected com.trtr.chem.Mixture ware(int tier) {
+        com.trtr.chem.Mixture all = ware.heatLoad(tier, this::tierOf);
+        for (int index = 0; index < column.size(); index++) {
+            if (columnTier(index) == tier) all = all.plusAll(com.trtr.component.HeatLoad.of(column.get(index)));
+        }
+        return all;
     }
 
     @Override
     protected void process() {
-        double temperature = furnace.temperature();
-        boolean smothered = smothered();
-        ware.step(stack -> smothered && LimeModule.stoneOf(stack) == null ? KilnRecipes.smotheredResult(stack, temperature) : result(stack, temperature), KilnHearthBlockEntity::soakSeconds,
-                (before, after) -> {
-                    if (level == null) return;
-                    KilnRecipes.notifyFired(level, worldPosition, before, after);
-                    if (before.is(LimeModule.RAW_CROCK.get()) && LimeModule.glazeOf(before) == LimeRules.Glaze.SALT) {
-                        LimeModule.saltFumes(level, worldPosition, before.getCount());
-                    }
-                });
-        collectThrown();
-        sift();
-        boolean calcining = LimeRules.product(LimeRules.limestone(), temperature) != LimeRules.LimeProduct.NONE;
-        if (calcining && !column.isEmpty() && furnace.burning() != null) {
-            burnsThrough += furnace.burntPieces() * furnace.burning().joules() / FurnaceFuel.CHARCOAL.joules() * LimeRules.STONES_PER_CHARCOAL;
-        }
-        if (!column.isEmpty() && furnace.isLit() && drawnCount() < DRAWN_LIMIT
-                && calcining) {
-            if (++drawProgress >= LimeRules.drawSeconds(columnCapacity())) {
-                drawProgress = 0;
-                draw(temperature);
+        ware.step(furnace, this::tierOf, smothered(), com.trtr.crafting.KilnWares.RULES, (before, after) -> {
+            if (level == null) return;
+            KilnRecipes.notifyFired(level, worldPosition, before, after);
+            if (before.is(LimeModule.RAW_CROCK.get()) && LimeModule.glazeOf(before) == LimeRules.Glaze.SALT) {
+                LimeModule.saltFumes(level, worldPosition, before.getCount());
             }
-        } else {
-            drawProgress = 0;
-        }
-        while (furnace.burntCount(FurnaceFuel.FIREWOOD) >= LimeRules.FIREWOOD_PER_ASH) {
-            furnace.takeBurnt(FurnaceFuel.FIREWOOD, LimeRules.FIREWOOD_PER_ASH);
-            ash++;
+        });
+        if (!column.isEmpty()) descend();
+        transformed();
+        collectThrown();
+        for (FurnaceFuel wood : new FurnaceFuel[] {FurnaceFuel.FIREWOOD, FurnaceFuel.GREEN_FIREWOOD}) {
+            while (furnace.burntCount(wood) >= LimeRules.FIREWOOD_PER_ASH) {
+                furnace.takeBurnt(wood, LimeRules.FIREWOOD_PER_ASH);
+                ash++;
+            }
         }
         furnace.takeBurnt(FurnaceFuel.CHARCOAL, Integer.MAX_VALUE);
     }
 
     /** 服务端共用：问过的温度都记着。 */
-    private static final com.trtr.process.WareFiring<ItemStack> FIRING = new com.trtr.process.WareFiring<>(com.trtr.crafting.KilnWares.RULES);
+    private static final WareFiring<ItemStack> FIRING = new WareFiring<>(com.trtr.crafting.KilnWares.RULES);
 
     /** 窑里一件件装着的东西，照此刻这样烧下去会怎样，缺燃料时按 fuel 补（docs/054 第 17 条）。料柱不算在内，它自己带着炭。 */
     public com.trtr.process.FurnaceTrial.Plan trial(FurnaceFuel fuel) {
         FurnaceParams here = stepParams();
         com.trtr.process.FurnaceModel now = furnace.copy();
-        now.setWare(ware(), here.ambientK());
-        return com.trtr.process.FurnaceTrial.plan(now, com.trtr.process.FurnaceTrial.Setup.of(here), ware.trial(FIRING, here), fuel, null, null);
+        now.divide(here);
+        for (int tier = 0; tier < now.tiers(); tier++) now.setWare(tier, ware(tier), here.ambientK());
+        return com.trtr.process.FurnaceTrial.plan(now, com.trtr.process.FurnaceTrial.Setup.of(here), ware.trial(FIRING, this::tierOf, here), fuel, null, null);
     }
 
     public int insert(ItemStack stack) {
@@ -369,7 +375,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     }
 
     public boolean isEmpty() {
-        return ware.isEmpty();
+        return ware.isEmpty() && column.isEmpty() && drawn.isEmpty();
     }
 
     @Override
@@ -405,8 +411,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         tag.putInt("ash", ash);
         tag.put("column", saveList(column, registries));
         tag.put("drawn", saveList(drawn, registries));
-        tag.putInt("draw_progress", drawProgress);
-        tag.putDouble("burns_through", burnsThrough);
+        tag.putIntArray("column_soak_ms", WareFiring.milliseconds(columnSoak));
     }
 
     @Override
@@ -416,8 +421,9 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         ash = tag.getInt("ash");
         loadList(column, tag.getList("column", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
         loadList(drawn, tag.getList("drawn", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
-        drawProgress = tag.getInt("draw_progress");
-        burnsThrough = tag.getDouble("burns_through");
+        int[] soaked = tag.getIntArray("column_soak_ms");
+        columnSoak = new double[soaked.length];
+        WareFiring.recall(columnSoak, soaked, new int[0]);
     }
 
     private static net.minecraft.nbt.ListTag saveList(java.util.List<ItemStack> stacks, HolderLookup.Provider registries) {

@@ -297,9 +297,19 @@ public final class RockBreak {
 
     // ---- 火烧法
 
-    private static void heat(ServerLevel level, BlockPos pos) {
+    /** 一团火一秒给得出的热，烤着的几面岩石平分；给出去的从那团火里扣。 */
+    private static void heat(ServerLevel level, BlockPos fire, java.util.List<BlockPos> faces) {
+        com.trtr.process.Flame flame = faces.isEmpty() ? null : com.trtr.heat.Fires.at(level, fire);
+        if (flame == null) return;
+        double wanted = 0;
+        for (BlockPos face : faces) wanted += FireSetting.heatWanted(temperatureAt(level, face));
+        double share = wanted <= 0 ? 0 : Math.min(1, flame.give(wanted) / wanted);
+        for (BlockPos face : faces) heat(level, face, FireSetting.heatWanted(temperatureAt(level, face)) * share);
+    }
+
+    private static void heat(ServerLevel level, BlockPos pos, double joules) {
         RockData.Cell cell = data(level, pos).getOrCreate(pos.asLong());
-        double temperature = FireSetting.heatStep(temperatureAt(level, pos));
+        double temperature = temperatureAt(level, pos) + joules / FireSetting.SKIN_J_PER_K;
         cell.temperature = (float) temperature;
         cell.peak = Math.max(cell.peak, cell.temperature);
         level.getChunkAt(pos).setUnsaved(true);
@@ -332,7 +342,7 @@ public final class RockBreak {
     }
 
     /**
-     * 热步进，每秒一次：火源旁的岩石向 900 K 靠拢 4%，其余热岩冷却 1%；
+     * 热步进，每秒一次：火源旁的岩石从那团火里取热，其余热岩冷却 1%；
      * 碰到水的热岩淬冷；自然冷透的只结算三分之一的强度。
      */
     public static void stepSecond(ServerLevel level) {
@@ -353,12 +363,12 @@ public final class RockBreak {
                     fires.remove();
                     continue;
                 }
+                java.util.List<BlockPos> faces = new java.util.ArrayList<>(6);
                 for (Direction side : Direction.values()) {
                     near.setWithOffset(fire, side);
-                    if (level.isLoaded(near) && rockAt(level, near) != null && heated.add(near.asLong())) {
-                        heat(level, near);
-                    }
+                    if (level.isLoaded(near) && rockAt(level, near) != null && heated.add(near.asLong())) faces.add(near.immutable());
                 }
+                heat(level, fire, faces);
             }
         }
         for (long chunkKey : state.active.toLongArray()) {

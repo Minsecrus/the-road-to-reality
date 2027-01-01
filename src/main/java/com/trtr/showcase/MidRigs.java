@@ -448,6 +448,7 @@ final class MidRigs {
             rig.set(c, 8, c - 2, "gas_holder");
             MultiblockCoreBlockEntity furnace = rig.be(c, 0, c);
             rig.check(furnace.scan().valid(), "blast furnace stack: " + furnace.scan().failure());
+            rig.use(c, 8, c, rig.stack("coke", 24), UP); // the bed: it heats the hearth before the first ore comes down
             for (int round = 0; round < 10; round++) {
                 rig.use(c, 8, c, chunk(OreType.HEMATITE), UP);
                 rig.use(c, 8, c, rig.stack("coke", 12), UP);

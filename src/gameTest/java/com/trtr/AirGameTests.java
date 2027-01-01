@@ -56,6 +56,7 @@ public class AirGameTests {
         helper.assertTrue(kiln.insert(clay) == 32, "The kiln takes the batch");
         FurnaceModel forecast = new FurnaceModel();
         FurnaceParams params = FurnaceParams.potteryKiln(0).withAmbient(air);
+        forecast.divide(params);
         forecast.startAt(start);
         forecast.setWare(load, air);
         for (int i = 0; i < 8; i++) {
@@ -65,7 +66,7 @@ public class AirGameTests {
         helper.assertTrue(kiln.ignite() && forecast.ignite(), "It lights");
         double early = 0;
         int seconds = 0;
-        while (!kiln.getItem(1).is(Items.BRICK)) {
+        while (!kiln.getItem(3).is(Items.BRICK)) { // both stacks stand on the lower shelf
             helper.assertTrue(++seconds <= 400, "Eight pieces of wood fire the batch anywhere; at " + kiln.temperature() + " K");
             kiln.stepSecond();
             forecast.step(params, true);

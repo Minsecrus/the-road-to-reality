@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 管式炉（docs/014 合金钢：WO3 氢还原得钨粉）。料舟里放三氧化钨或黑钨矿，下面生火到 1100 K，
  * 通氢气：每秒至多 6 mol 氢气参加还原，水汽和没用完的气体从出口那一面出去。空手取出料舟里的粉。
  */
-public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasReceiver, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated {
+public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasReceiver, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated, com.trtr.heat.Away.Cools {
     public static final double HYDROGEN_MOL_PER_SECOND = 6;
     public static final double CAPACITY_MOL = 100;
 
@@ -166,5 +166,17 @@ public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasR
     @Override
     public double measuredK() {
         return temperature;
+    }
+
+    // ---- 走远以后（heat.Away）
+
+    @Override
+    public double heldK() {
+        return temperature;
+    }
+
+    @Override
+    public void holdK(double kelvin) {
+        temperature = kelvin;
     }
 }

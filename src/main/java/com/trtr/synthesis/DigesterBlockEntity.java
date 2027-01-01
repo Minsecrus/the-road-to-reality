@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 到 420 K 氢氧化铝溶成铝酸钠，铁和硅留成赤泥悬在液里。放料时闪蒸到 365 K。有红石信号时把料浆放进出口那一面的容器
  * （每秒 100 mB），也可以用手持容器舀。之后的过滤、降温加晶种析出都在普通容器里。
  */
-public class DigesterBlockEntity extends SynthesisBlockEntity implements com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Filled {
+public class DigesterBlockEntity extends SynthesisBlockEntity implements com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Filled, com.trtr.heat.Away.Cools {
     public static final double CAPACITY_MB = 4000;
     public static final double DISCHARGE_MB = 100;
     /** 放料时闪蒸：出来的料浆略低于沸点，木槽木架受得住。 */
@@ -215,5 +215,22 @@ public class DigesterBlockEntity extends SynthesisBlockEntity implements com.trt
     @Override
     public double measuredCapacityMb() {
         return CAPACITY_MB;
+    }
+
+    // ---- 走远以后（heat.Away）
+
+    @Override
+    public double heldK() {
+        return solution.temperatureK();
+    }
+
+    @Override
+    public void holdK(double kelvin) {
+        solution = solution.atTemperature(kelvin);
+    }
+
+    @Override
+    public double restK() {
+        return solution.waterMb() > 0 ? com.trtr.fluid.Atmosphere.liquorK(level, worldPosition) : com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
     }
 }
