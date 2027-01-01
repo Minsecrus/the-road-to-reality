@@ -966,6 +966,23 @@ public final class GameProcesses {
         entries.add(ProcessEntry.of(ProcessCategory.HANDWORK, "steel_cored_coil").in(Stacks.slot(aluminium.copyWithCount(com.trtr.grid.CoilRecipe.CORED)))
                 .in(Stacks.slot(new ItemStack(com.trtr.ropeway.RopewayModule.WIRE_ROPE.get()))).out(Stacks.slot(com.trtr.grid.CoilRecipe.cored(aluminium)))
                 .cond("coil_stranding").build());
+        // Pots off the wheel, and iron cast in sand.
+        ItemStack clay = new ItemStack(TRTRItems.TEMPERED_CLAY.get());
+        for (com.trtr.clay.PottersWheelBlockEntity.Pot pot : com.trtr.clay.PottersWheelBlockEntity.POTS) {
+            ItemStack thrown = new ItemStack(pot.raw().get(), pot.count());
+            entries.add(ProcessEntry.of(ProcessCategory.HANDWORK, "thrown_" + path(thrown)).in(Stacks.slot(clay.copyWithCount(pot.clay())))
+                    .in(Stacks.slot(new ItemStack(com.trtr.clay.ClayModule.POTTERS_WHEEL.get()))).out(Stacks.slot(thrown)).cond("thrown").build());
+        }
+        for (com.trtr.process.CastForm form : com.trtr.process.CastForm.values()) {
+            if (!form.sand()) continue;
+            ItemStack mold = com.trtr.ironworks.IronworksModule.sandMold(form);
+            entries.add(ProcessEntry.of(ProcessCategory.CASTING, "sand_mold_" + form.key()).in(Stacks.slot(new ItemStack(com.trtr.ironworks.IronworksModule.MOLDING_FLASK.get())))
+                    .in(Stacks.slot(new ItemStack(com.trtr.ironworks.IronworksModule.MOLDING_SAND.get()))).in(Stacks.slot(com.trtr.ironworks.PatternItem.of(form)))
+                    .out(Stacks.slot(mold)).cond("sand_mold").build());
+            entries.add(ProcessEntry.of(ProcessCategory.CASTING, "sand_cast_" + form.key()).in(Stacks.slot(mold))
+                    .in(Stacks.slot(new ItemStack(com.trtr.ironworks.IronworksModule.castingItem(com.trtr.process.CastForm.PIG), form.ingots())))
+                    .out(Stacks.slot(new ItemStack(com.trtr.ironworks.IronworksModule.castingItem(form), form.count()))).cond("sand_cast", Arg.num(form.ingots())).build());
+        }
         return entries;
     }
 

@@ -62,7 +62,11 @@ public final class BronzeModule {
 | 新的炉窑（单方块或自由砌筑） | 继承 `FurnaceBlockEntity` 或 `MultiblockCoreBlockEntity`，见 [025](025-furnace-api.md) |
 | 新炉子点火前能试算（缺几份燃料、多久成、够不够热） | `process.FurnaceTrial`：给 `Setup` 和 `Charge`，一件件保温的用 `WareFiring`；说明文字用 `scene.client.TrialWords`（[025](025-furnace-api.md#点火前的试算)） |
 | 热着取出来会裂的成品 | `WareFiring.Wares.shockK`，陶窑的写在 `crafting.KilnWares` |
-| 掺进陶泥防裂的料 | 物品标签 `trtr:clay_temper`（沙子、碎陶、碎燧石、熟料） |
+| 掺进陶泥防裂的料 | 物品标签 `trtr:clay_temper`（沙子、碎陶、碎燧石、熟料），哪一种掺料在 `clay.Clays.temper` 里说 |
+| 新的陶坯 | 物品标签 `trtr:greenware`：合成时自动记泥料、要晾、烧坏的成碎陶；不从合成格里出来的用 `clay.Clays.shaped(泥, 坯, level, pos)`。成品的好坏读 `Clays.body(物品)` |
+| 坯、砂型干没干 | `clay.Clays.wetness(物品, 刻)`；放进设备里接着晾用 `Clays.startDrying` |
+| 新的铸件 | `process.CastForm` 加一行（料、件数、模数、哪种范），物品写进 `IronworksModule.castingItem` 或 `TRTRItems.CastShape` |
+| 铸件里的空洞 | `ironworks.Castings.flaw(物品)`；受多大力裂多快写在 `process.Soundness` |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
 | 难着火的燃料（无烟煤） | `FurnaceFuel.registerKindling(燃料, 炉膛温度)`；热值由成分算，炉窑和锅炉是同一份；煤的档次查 `process.CoalGrades` |
 | 架在火上的设备：下面有没有火、多热、取多少焦耳 | `heat.Fires.under(level, pos)` 返回 `process.Flame`（没有火是 null）；要升温的直接用 `Fires.warm(...)`，火给得出多少就热多少。不要自己看 `LIT` |

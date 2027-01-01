@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trtr:item/tile/body_2",
+    "layer1": "trtr:item/tile/edge_2",
+    "layer2": "trtr:item/tile/pores_1"
+  }
+}

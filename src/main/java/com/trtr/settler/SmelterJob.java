@@ -118,8 +118,8 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
             Predicate<ItemStack> crucible = stack -> stack.is(TRTRItems.CRUCIBLE.get());
             if (worker.carried(crucible) == 0) return fetch(worker, level, crucible, 1);
             return new Task(station, 20, () -> {
-                worker.findCarried(crucible).shrink(1);
-                ItemStack rest = furnace.replaceCrucible();
+                ItemStack fresh = worker.takeCarried(crucible);
+                ItemStack rest = furnace.replaceCrucible(fresh);
                 if (!rest.isEmpty()) worker.carry(cold(rest));
                 worker.carry(com.trtr.handwork.Sherds.crucible());
             });

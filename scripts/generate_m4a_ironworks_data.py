@@ -152,7 +152,7 @@ ITEMS = {
     'valve_gear': ('阀件', 'Valve Gear', 'A small steel slide valve with ground faces and a rod.'),
 }
 HANDHELD = ['rabble', 'sampling_spoon']
-# com.trtr.ironworks.CastLooks reports trtr:casting as the place of the casting in CastIron.Casting, divided by a hundred.
+# com.trtr.ironworks.CastLooks reports trtr:casting as the place of the casting among the sand castings of process.CastForm, divided by a hundred.
 CASTINGS = ['grate', 'pot', 'pipe', 'gear_blank', 'roll', 'cylinder', 'frame', 'anvil', 'jaw_plate', 'cannon', 'cannon_ball', 'rail_chair']
 for name in ['wooden_pattern', 'sand_mold']:
     item_looks(name, 'casting', {place / 100: f'{name}_{casting}' for place, casting in enumerate(CASTINGS, 1)})
@@ -291,7 +291,7 @@ T.update({
     'tooltip.trtr.hot_blast_stove': ('两座挨着鼓风机：风温 700 K，焦比几乎减半', 'Two beside the blower: blast at 700 K, coke nearly halved'),
     'tooltip.trtr.piston_blower': ('2 kW；出风口对着风口或转炉', '2 kW; point the outlet at a tuyere or a converter'),
     'tooltip.trtr.sand_bed': ('从出铁口外一格接一格铺成砂沟；放上砂型就浇铸件', 'Laid block by block from the tap hole; put a sand mould on it to cast'),
-    'tooltip.trtr.wooden_pattern': ('对着空气右键换样子；与砂箱、型砂合成砂型，木模不消耗', 'Right-click the air to change shape; craft with a flask and sand, the pattern is kept'),
+    'tooltip.trtr.wooden_pattern': ('对着空气右键换样子，另一只手拿着样品就照样刻。与砂箱、型砂合成砂型，或者压在湿范坯上，木模都不消耗', 'Right-click the air to change its shape, or with a sample in the other hand to copy it. Craft it with a flask and sand, or press it into a damp mould blank; the pattern is kept'),
     'tooltip.trtr.puddling_furnace': ('核心上方要砌一间封闭的耐火砖炉膛，炉顶接高烟囱（烟煤要 10 节）；装生铁，1600 K 以上用搅棒搅', 'Build a closed firebrick chamber over the core with a tall chimney on top (10 flue blocks for coal); charge pig iron and stir above 1600 K'),
     'tooltip.trtr.crucible_steel_furnace': ('焦炭、鼓风、五节烟囱到 1850 K；熟铁配生铁，每埚 3 锭', 'Coke, blast and five chimney blocks reach 1850 K; wrought iron with pig, 3 ingots a pot'),
     'tooltip.trtr.acid_converter': ('硅砖衬：磷去不掉。铁水从砂沟流入，鼓风机吹约 80 秒；冷生铁要配焦炭先化开，或少量泡进铁水', 'Silica lining: phosphorus stays. Iron runs in from the casting beds; blow for about 80 s. Cold pig needs coke to melt it, or a little goes into the hot metal'),
@@ -401,7 +401,7 @@ T.update({
     'tooltip.trtr.raw_silica_brick': ('入窑烧到 1700 K 才成硅砖', 'Fire it to 1700 K'),
     'tooltip.trtr.raw_dolomite_brick': ('入窑烧到 1700 K 才成白云石砖', 'Fire it to 1700 K'),
     'tooltip.trtr.molding_flask': ('和型砂、木模合成砂型；浇完从砂沟上收回', 'Craft with moulding sand and a pattern for a sand mould; you get it back from the sand bed after the pour'),
-    'tooltip.trtr.sand_mold': ('放在出铁口前的砂沟上，出铁时浇成铸件', 'Set it on the sand bed before the tap hole; tapping casts it'),
+    'tooltip.trtr.sand_mold': ('放在出铁口前的砂沟上，出铁时浇成铸件。合成时添一两根木棍就扎出冒口，木棍留下；厚件等它晾干再浇', 'Set it on the sand bed before the tap hole; tapping casts it. Add a stick or two when making it for risers, the sticks are kept; let it dry before pouring anything thick'),
     'tooltip.trtr.gear_blank': ('灰口铁的才能上刨铣床铣成齿轮', 'Only grey iron goes on the planer to be cut into a gear'),
     'tooltip.trtr.jaw_plate': ('装在颚式破碎机上，碎得快一倍。用钢包浇，钢里掺锰到 13% 就越砸越硬，最耐磨；铸床上浇的生铁板容易崩',
                                'Fit it to a jaw crusher to crush twice as fast. Cast it from a steel ladle: with 13% manganese it hardens under the blows and lasts longest; pig iron from the casting bed chips'),

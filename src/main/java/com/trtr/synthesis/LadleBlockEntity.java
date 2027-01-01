@@ -9,7 +9,7 @@ import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.ironworks.IronworksModule;
-import com.trtr.process.CastIron;
+import com.trtr.process.CastForm;
 import com.trtr.process.JawPlates;
 import com.trtr.process.Thermite;
 import net.minecraft.core.BlockPos;
@@ -99,20 +99,27 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
         return com.trtr.forge.Workpieces.hot(Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), metal.atTemperature(Heat.AMBIENT_K)), kelvin, level, worldPosition);
     }
 
-    /** 往颚板的砂型里浇一副：钢水还是液态、够一副的量才浇得成；否则返回空。 */
-    public ItemStack castJawPlate() {
+    /** 往颚板的砂型里浇一副：钢水还是液态、够一副连冒口的量才浇得成；否则返回空。后面跟着锯下来的冒口。钢缩得多，冒口要大。 */
+    public java.util.List<ItemStack> castJawPlate(ItemStack mold) {
         double total = melt.totalMoles();
-        if (!molten() || total < JawPlates.PLATE_MOL - 1e-6) {
-            return ItemStack.EMPTY;
+        int risers = com.trtr.ironworks.Castings.risers(mold);
+        double wanted = JawPlates.PLATE_MOL * (1 + com.trtr.process.Soundness.RISER * risers);
+        if (!molten() || total < wanted - 1e-6) {
+            return java.util.List.of();
         }
-        Mixture poured = melt.scaled(JawPlates.PLATE_MOL / total);
+        Mixture poured = melt.scaled(wanted / total), plate = poured.scaled(JawPlates.PLATE_MOL / wanted);
         melt = melt.minus(poured);
         setChanged();
-        return com.trtr.forge.Workpieces.hot(IronworksModule.castItem(CastIron.Casting.JAW_PLATE, poured), Math.min(temperature, AlloySteel.liquidusK(poured)), level, worldPosition);
+        double kelvin = Math.min(temperature, AlloySteel.liquidusK(poured)), wet = level == null ? 0 : com.trtr.clay.Clays.wetness(mold, level.getGameTime());
+        com.trtr.process.Flaw flaw = com.trtr.process.Flaw.of(com.trtr.process.Soundness.cavity(plate, risers), com.trtr.process.Soundness.blowholes(CastForm.JAW_PLATE, wet));
+        java.util.List<ItemStack> made = new java.util.ArrayList<>();
+        made.add(com.trtr.forge.Workpieces.hot(IronworksModule.castItem(CastForm.JAW_PLATE, plate, flaw), kelvin, level, worldPosition));
+        if (risers > 0) made.add(com.trtr.forge.Workpieces.hot(IronworksModule.chips(poured.minus(plate)), kelvin, level, worldPosition));
+        return made;
     }
 
     private static boolean isPlateMold(ItemStack held) {
-        return held.is(IronworksModule.SAND_MOLD.get()) && IronworksModule.moldKind(held) == CastIron.Casting.JAW_PLATE;
+        return held.is(IronworksModule.SAND_MOLD.get()) && IronworksModule.moldKind(held) == CastForm.JAW_PLATE;
     }
 
     @Override
@@ -134,10 +141,10 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
         if (isPlateMold(held)) {
-            ItemStack plate = castJawPlate();
-            if (!plate.isEmpty()) {
+            java.util.List<ItemStack> made = castJawPlate(held);
+            if (!made.isEmpty()) {
                 held.consume(1, player);
-                give(player, plate);
+                made.forEach(stack -> give(player, stack));
                 give(player, new ItemStack(IronworksModule.MOLDING_FLASK.get()));
                 sound(SoundEvents.LAVA_POP, 0.8F);
             }

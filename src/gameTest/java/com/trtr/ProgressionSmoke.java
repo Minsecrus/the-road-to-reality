@@ -320,7 +320,13 @@ final class ProgressionSmoke {
             if (stack != null) Pacing.gather(stack.getItem(), 1);
         }
         while (slots.size() < width * height) slots.add(ItemStack.EMPTY);
-        return IntegrationGameTests.crafted(helper, CraftingInput.of(width, height, slots), what);
+        return dried(IntegrationGameTests.crafted(helper, CraftingInput.of(width, height, slots), what));
+    }
+
+    /** Damp clay and green sand stand on the shelf until they are dry; the walk does not wait for them. */
+    private static ItemStack dried(ItemStack made) {
+        made.remove(com.trtr.clay.ClayModule.DRYING.get());
+        return made;
     }
 
     private static ItemStack of(Item item) {
@@ -489,9 +495,9 @@ final class ProgressionSmoke {
         }
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-        ItemStack rawIngot = need(TRTRItems.CastShape.INGOT.rawMold(), "A brick presses the ingot mould");
-        ItemStack rawKnife = need(TRTRItems.CastShape.KNIFE.rawMold(), "The flint knife presses the knife mould");
-        ItemStack rawAxe = need(TRTRItems.CastShape.AXE.rawMold(), "The flint axe presses the axe mould");
+        ItemStack rawIngot = dried(need(TRTRItems.CastShape.INGOT.rawMold(), "A brick presses the ingot mould"));
+        ItemStack rawKnife = dried(need(TRTRItems.CastShape.KNIFE.rawMold(), "The flint knife presses the knife mould"));
+        ItemStack rawAxe = dried(need(TRTRItems.CastShape.AXE.rawMold(), "The flint axe presses the axe mould"));
         check(rawIngot.getCount() == 2, "Two ingot moulds");
         check(use(KILN, rawIngot).isEmpty() && use(KILN, rawKnife).isEmpty() && use(KILN, rawAxe).isEmpty(), "The raw moulds go into the kiln");
         // The same kiln roasts the iron ore the bloomery will want: rich hematite as geology drops it, lump for lump.

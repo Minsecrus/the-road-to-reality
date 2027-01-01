@@ -11,7 +11,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -73,15 +72,14 @@ public final class HotItems {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player.level().isClientSide() || player.tickCount % SECOND != 0) return;
-        Inventory inventory = player.getInventory();
         Container carried = Carried.of(player); // 前面的格子就是物品栏，后面是背包里的
         boolean burnt = false;
         for (int slot = 0; slot < carried.getContainerSize(); slot++) {
             ItemStack stack = carried.getItem(slot);
             if (!stack.has(ForgeComponents.TEMPERATURE.get())) continue;
             if (settle(stack, player.level().getGameTime())) {
-                if (slot < inventory.getContainerSize()) gather(inventory, slot);
-                else carried.setChanged();
+                Carried.regroup(player, slot);
+                carried.setChanged();
             } else {
                 burnt |= scalds(player, stack);
             }
@@ -89,19 +87,6 @@ public final class HotItems {
         if (burnt) {
             player.hurt(player.level().damageSources().hotFloor(), 1.0F);
             player.displayClientMessage(Component.translatable("message.trtr.forge.burnt_hands"), true);
-        }
-    }
-
-    /** 刚凉透的这一格并进身上同样的一摞；正拿在手里的不动。 */
-    private static void gather(Inventory inventory, int slot) {
-        ItemStack stack = inventory.getItem(slot);
-        if (slot == inventory.selected || slot >= inventory.items.size()) return;
-        for (int other = 0; other < inventory.items.size() && !stack.isEmpty(); other++) {
-            ItemStack pile = inventory.getItem(other);
-            if (other == slot || !ItemStack.isSameItemSameComponents(pile, stack)) continue;
-            int moved = Math.min(stack.getCount(), pile.getMaxStackSize() - pile.getCount());
-            pile.grow(moved);
-            stack.shrink(moved);
         }
     }
 
