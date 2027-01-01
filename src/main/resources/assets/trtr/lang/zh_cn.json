@@ -6701,5 +6701,12 @@
   "message.trtr.pump_outlet_full": "出水口满了，提上来的水没处去：挖条沟让它流走",
   "message.trtr.pump_frozen": "井里的水冻住了",
   "showcase.trtr.rig.water_works": "小水厂",
-  "showcase.trtr.rig.water_works.hint": "水轮带泵从井里抽水到塔上的水箱，再从一根干管分给两个水口；近的流得急，远的流得慢"
+  "showcase.trtr.rig.water_works.hint": "水轮带泵从井里抽水到塔上的水箱，再从一根干管分给两个水口；近的流得急，远的流得慢",
+  "sense.trtr.weir.gaps": "抬高了 %s 格，坝还差 %s 格没堵上，最低的在%s。冒蓝点的都要堵",
+  "sense.trtr.weir.lower": "抬高了 %1$s 格。两岸低，这里最多抬得起 %4$s 格：把堰口放低，再堵 %2$s 格，最低的在%3$s。冒蓝点的都要堵",
+  "sense.trtr.weir.too_high": "抬高了 %s 格。两岸低，这里最多抬得起 %s 格，堰口放高了也涨不上去",
+  "sense.trtr.weir.hopeless": "这里两岸太低，拦不住，换一处河窄岸高的",
+  "sense.trtr.weir.cave": "抬高了 %s 格，再涨，水就从%s灌进地洞：先把那个洞口堵上",
+  "sense.trtr.weir.beyond": "沿着坝的这条线，水一直伸到看不见的地方，照这个方向围不住：换一处，或者拆下来换个朝向再放",
+  "sense.trtr.weir.cost": "；只抬 %s 格差 %s 格"
 }

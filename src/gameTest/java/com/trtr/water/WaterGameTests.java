@@ -319,6 +319,8 @@ public class WaterGameTests {
         for (int second = 0; second < 10; second++) data.dams.step(level, data, dam, 1);
         helper.assertTrue(dam.trouble == Dams.Trouble.LEAKS && sources(helper, poolFrom, poolTo) == 27 && Waters.flow(level, below) > 0.99 * flow,
                 "A hole two blocks up: down to it, and no further: " + dam.trouble + ", " + sources(helper, poolFrom, poolTo));
+        helper.assertTrue(dam.feasible == 3 && dam.gaps.equals(List.of(helper.absolutePos(new BlockPos(10, 3, 3)))) && dam.missing(1) == 0 && dam.missing(2) == 1,
+                "It knows what to mend, and that one block would do without: " + dam.feasible + ", " + dam.gaps);
         helper.setBlock(new BlockPos(10, 3, 3), Blocks.STONE_BRICKS);
         data.dams.disturbed(helper.absolutePos(new BlockPos(10, 3, 3)));
         for (int second = 0; second < 12; second++) data.dams.step(level, data, dam, 1);
