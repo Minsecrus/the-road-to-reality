@@ -27,6 +27,11 @@ public final class PlantMatter {
         put("trtr:barley", 0.17, 0.87, 1.7, 0.35, 0.5);
         put("trtr:millet", 0.17, 0.87, 1.8, 0.3, 0.35);
         put("trtr:rice", 0.12, 0.86, 1.2, 0.27, 0.3);
+        // 磨出来的：全麦粉就是磨碎的麦粒；筛出的三段一件也是一件麦子那么重，成分按 Milling 的分配从麦粒算，加起来正好是一粒麦子。
+        put(Milling.MEAL, 0.27, 0.87, 1.9, 0.35, 0.4);
+        for (Milling.Fraction fraction : Milling.Fraction.values()) {
+            put(fraction.item(), 0.27, 0.87, 1.9 * fraction.nTimes(), 0.35 * fraction.pTimes(), 0.4 * fraction.kTimes());
+        }
         // 豆和油料
         put("trtr:bean", 0.1, 0.87, 3.8, 0.45, 1.3);
         put("trtr:rapeseed", 0.08, 0.92, 3.3, 0.65, 0.8);

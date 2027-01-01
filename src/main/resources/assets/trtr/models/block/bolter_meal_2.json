@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "meal": "trtr:block/bolter_meal",
+    "particle": "trtr:block/bolter_meal"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            5,
+            14,
+            14
+          ],
+          "texture": "#meal"
+        },
+        "south": {
+          "uv": [
+            2,
+            5,
+            14,
+            14
+          ],
+          "texture": "#meal"
+        },
+        "east": {
+          "uv": [
+            2,
+            5,
+            14,
+            14
+          ],
+          "texture": "#meal"
+        },
+        "west": {
+          "uv": [
+            2,
+            5,
+            14,
+            14
+          ],
+          "texture": "#meal"
+        },
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#meal"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#meal"
+        }
+      }
+    }
+  ]
+}
