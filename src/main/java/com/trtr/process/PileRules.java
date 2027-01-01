@@ -255,9 +255,11 @@ public final class PileRules {
      * @param inserted  插在堆里的控制棒一共几格
      * @param source    装着中子源
      * @param coolantWattsPerK 冷却气每 K 温差带走多少 W；coolantK 气回来时的温度
+     * @param ambientK  堆周围的气温：屏蔽层往外漏的热走到那里
      * @return 冷却气带走的热，J
      */
-    public static double step(Core core, Lattice lattice, double inserted, boolean source, double coolantWattsPerK, double coolantK) {
+    public static double step(Core core, Lattice lattice, double inserted, boolean source, double coolantWattsPerK, double coolantK,
+            double ambientK) {
         double full = Math.max(1, lattice.slugs() * RATED_SLUG_WATTS);
         double flux = FLUX_RATIO * core.watts / full;
         core.xenon += (core.iodine - core.xenon) * (1 - Math.exp(-XENON_PER_SECOND)) - core.xenon * (1 - Math.exp(-flux * XENON_PER_SECOND));
@@ -283,7 +285,7 @@ public final class PileRules {
             }
             double old = core.fuelK;
             double pull = coolantWattsPerK + shell;
-            double steady = pull <= 0 ? Double.POSITIVE_INFINITY : (core.heatWatts() + coolantWattsPerK * coolantK + shell * 293) / pull;
+            double steady = pull <= 0 ? Double.POSITIVE_INFINITY : (core.heatWatts() + coolantWattsPerK * coolantK + shell * ambientK) / pull;
             core.fuelK = pull <= 0 ? old + core.heatWatts() * dt / capacity : steady + (old - steady) * Math.exp(-pull * dt / capacity);
             taken += Math.max(0, coolantWattsPerK * ((old + core.fuelK) / 2 - coolantK)) * dt;
             core.reactivity -= TEMPERATURE * (core.fuelK - old);

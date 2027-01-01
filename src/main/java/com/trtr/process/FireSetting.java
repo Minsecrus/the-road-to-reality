@@ -1,17 +1,18 @@
 package com.trtr.process;
 
+import com.trtr.chem.Heat;
+
 /**
  * 火烧法（docs/019 一、docs/012 六）。岩石温度每秒一步：靠火升温，离火冷却；
  * 泼水得到一次热震，自然冷却只有三分之一。
  */
 public final class FireSetting {
-    public static final double AMBIENT_K = 300.0;
     /** 柴火能把岩面烧到的温度。 */
     public static final double FIRE_K = 900.0;
     public static final double HEAT_RATE = 0.04;
     public static final double COOL_RATE = 0.01;
-    /** 冷到这个温度以下就当作回到常温，不再记录。 */
-    public static final double SETTLED_K = 310.0;
+    /** 比周围只热这么多就当作凉透了，不再记录。 */
+    public static final double SETTLED_ABOVE_K = 10;
     /**
      * 热震的门槛。温差太小岩石只是变凉，不裂；否则一直泡在水里的岩面每秒都能"淬"一次，
      * 比老老实实烧一分钟还快。
@@ -40,9 +41,9 @@ public final class FireSetting {
         return temperature + (FIRE_K - temperature) * HEAT_RATE;
     }
 
-    /** 离火的一秒：向常温冷却 1%。 */
-    public static double coolStep(double temperature) {
-        return temperature - (temperature - AMBIENT_K) * COOL_RATE;
+    /** 离火的一秒：向周围的气温冷却 1%。 */
+    public static double coolStep(double temperature, double ambientK) {
+        return temperature - (temperature - ambientK) * COOL_RATE;
     }
 
     public static double heatFor(double temperature, int seconds) {
@@ -50,14 +51,9 @@ public final class FireSetting {
         return temperature;
     }
 
-    public static double coolFor(double temperature, int seconds) {
-        for (int i = 0; i < seconds; i++) temperature = coolStep(temperature);
-        return temperature;
-    }
-
-    /** 泼水的作用强度：(T − 300) ÷ 25；不到门槛温度为零。 */
+    /** 泼水的作用强度：(T − 常温) ÷ 25；不到门槛温度为零。 */
     public static double quenchStrength(double temperature) {
-        return temperature < MIN_SHOCK_K ? 0 : (temperature - AMBIENT_K) / 25.0;
+        return temperature < MIN_SHOCK_K ? 0 : (temperature - Heat.AMBIENT_K) / 25.0;
     }
 
     /** 不泼水、自然冷却：按烧到过的最高温度算，只有三分之一。 */

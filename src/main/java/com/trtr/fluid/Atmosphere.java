@@ -431,9 +431,20 @@ public final class Atmosphere {
         return level == null ? Heat.AMBIENT_K : NaturalAir.at(level, pos);
     }
 
-    /** 这一处昼夜平均的气温。河水、井水和深处的岩石终日就是这个温度。 */
+    /** 这一处昼夜平均的自然气温，深处的岩石终日就是它。 */
     public static double meanK(Level level, BlockPos pos) {
         return level == null ? Heat.AMBIENT_K : NaturalAir.mean(level, pos);
+    }
+
+    /** 按天结算的东西（化冰、腐坏、作物）用的温度：在冷库里是库温，别处是昼夜平均，不随查看的时刻变。 */
+    public static double dailyK(Level level, BlockPos pos) {
+        double here = ambientK(level, pos);
+        return here == naturalK(level, pos) ? meanK(level, pos) : here;
+    }
+
+    /** 当地的河水、井水：终日是昼夜平均的气温，冰面下不低于冰点。冷却水和刚打来的清水都是它。 */
+    public static double waterK(Level level, BlockPos pos) {
+        return Math.max(FREEZING_K, meanK(level, pos));
     }
 
     /**

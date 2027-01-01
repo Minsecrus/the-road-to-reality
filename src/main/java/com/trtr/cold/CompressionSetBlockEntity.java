@@ -118,7 +118,7 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
             condenserMildK = surroundings(server, condenser);
         }
         condenserK = Refrigeration.condensingK(condenserMildK, condenserMildK == Refrigeration.WATER_COOLED_K
-                ? Math.max(273, Atmosphere.meanK(level, condenser)) : Atmosphere.naturalK(level, condenser));
+                ? Atmosphere.waterK(level, condenser) : Atmosphere.naturalK(level, condenser));
         return condenserK;
     }
 

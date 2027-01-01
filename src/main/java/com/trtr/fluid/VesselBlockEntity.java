@@ -335,8 +335,10 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         }
         double volume = incoming.volumeMb();
         Solution part = volume <= free ? incoming : incoming.portion(free);
-        // 桶里、泵来的水和凉透了的溶液不记温度（标称常温）：它们和这里的空气一样。
-        if (part.temperatureK() == Heat.AMBIENT_K) part = part.atTemperature(Atmosphere.liquorK(level, worldPosition));
+        // 标称常温的意思是没记温度：清水就是当地的河水、井水那么凉，凉透了的溶液和这里的空气一样。
+        if (part.temperatureK() == Heat.AMBIENT_K) {
+            part = part.atTemperature(part.solutes().isEmpty() ? Atmosphere.waterK(level, worldPosition) : Atmosphere.liquorK(level, worldPosition));
+        }
         Solutions.Mixed mixed = Solutions.mix(solution, part, FluidReactions.AQUEOUS);
         solution = mixed.solution();
         cropTaken = false;

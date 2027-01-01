@@ -3,6 +3,7 @@ package com.trtr.fluid;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import com.trtr.compat.api.Climate;
 import com.trtr.process.AirTemperature;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -72,19 +73,21 @@ final class NaturalAir {
         Biome.ClimateSettings climate = biome.getModifiedClimateSettings();
         // The modifier only tells open water from ice in the frozen oceans; it does not look at the height.
         float temperature = climate.temperatureModifier().modifyTemperature(pos, climate.temperature());
+        int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
         int light = level.getBrightness(LightLayer.SKY, pos); // a machine is dark inside: the brightest side counts
         for (Direction side : Direction.values()) {
             light = Math.max(light, level.getBrightness(LightLayer.SKY, pos.relative(side)));
         }
         double chill = 0;
-        if (light == 15 && level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) <= pos.getY() + 1) {
+        if (light == 15 && surface <= pos.getY() + 1) {
             chill = switch (biome.getPrecipitationAt(pos)) {
                 case RAIN -> AirTemperature.RAIN_CHILL_K;
                 case SNOW -> AirTemperature.SNOW_CHILL_K;
                 case NONE -> 0;
             };
         }
-        return new Site(AirTemperature.meanK(temperature, pos.getY()), AirTemperature.swingK(climate.downfall()), light / 15.0,
+        double season = Climate.seasonK(level, pos) * (light > 0 ? 1 : AirTemperature.seasonReaching(surface - pos.getY()));
+        return new Site(AirTemperature.meanK(temperature, pos.getY()) + season, AirTemperature.swingK(climate.downfall()), light / 15.0,
                 chill, level.getGameTime());
     }
 

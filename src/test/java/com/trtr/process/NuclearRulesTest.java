@@ -75,16 +75,16 @@ class NuclearRulesTest {
         for (int second = 0; second < 7200; second++) {
             boolean raise = core.watts < 0.8 * full && core.period() > 30 && core.fuelK < 800;
             rods = Math.max(0, Math.min(all, rods + (raise ? -0.05 : core.watts > 0.85 * full || core.period() < 20 ? 0.3 : 0)));
-            heat = PileRules.step(core, pile, rods, true, 4 * 4500, 474);
+            heat = PileRules.step(core, pile, rods, true, 4 * 4500, 474, 293);
         }
         assertTrue(core.watts > 0.6 * full && Math.abs(heat - core.heatWatts()) < 0.2 * full, "steady at power: " + core.watts + " W, " + core.fuelK + " K, rods " + rods);
         double steadyXenon = core.xenon;
-        for (int second = 0; second < 25; second++) PileRules.step(core, pile, all, true, 4 * 4500, 474);
+        for (int second = 0; second < 25; second++) PileRules.step(core, pile, all, true, 4 * 4500, 474, 293);
         assertTrue(core.watts < 0.02 * full && core.decayWatts() > 0.02 * full, "tripped: " + core.watts + " W and " + core.decayWatts() + " W of decay heat");
         assertTrue(core.xenon > steadyXenon, "xenon climbs after the trip: " + steadyXenon + " -> " + core.xenon);
 
         PileRules.Core wild = new PileRules.Core();
-        for (int second = 0; second < 3600; second++) PileRules.step(wild, pile, 0, true, 0, 293);
+        for (int second = 0; second < 3600; second++) PileRules.step(wild, pile, 0, true, 0, 293, 293);
         assertTrue(Double.isFinite(wild.watts) && wild.fuelK > PileRules.DAMAGE_K && wild.fuelK < 2500, "uncooled with the rods out: " + wild.watts + " W, " + wild.fuelK + " K");
     }
 }

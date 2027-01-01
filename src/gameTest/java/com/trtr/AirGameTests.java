@@ -11,6 +11,7 @@ import com.trtr.fluid.Atmosphere;
 import com.trtr.forge.ForgeModule;
 import com.trtr.forge.Workpieces;
 import com.trtr.knowledge.InstrumentItem;
+import com.trtr.life.LifeGaps.CottonCropBlock;
 import com.trtr.process.AirTemperature;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceModel;
@@ -96,6 +97,7 @@ public class AirGameTests {
             double dry = Atmosphere.naturalK(level, sheltered);
             level.setRainLevel(0);
             level.removeBlock(sheltered.above(2), false);
+            helper.assertTrue(CottonCropBlock.warm(level, low) && !CottonCropBlock.warm(level, high), "Cotton grows on the plain, not up there");
             helper.assertTrue(wet < dry && dry < mild, "Rain cools the noon and a roof keeps it off: " + wet + ", " + dry + ", " + mild);
 
             // The same hot bar cools faster where the air is colder.
@@ -122,7 +124,8 @@ public class AirGameTests {
                 String read = InstrumentItem.thermometer(air, true, ItemStack.EMPTY).args().getFirst();
                 helper.assertTrue(read.equals(String.valueOf(Math.round(air))), "The thermometer reads the same air: " + read);
                 runs[i] = fire(helper, kiln, air);
-                helper.assertTrue(i > 0 || runs[i][0] < 273, "It freezes on the snow plains at noon: " + runs[i][0]);
+                helper.assertTrue(i > 0 || runs[i][0] < 273 && Atmosphere.waterK(level, helper.absolutePos(pos)) == 273,
+                        "It freezes on the snow plains at noon, and the water stands at the ice: " + runs[i][0]);
                 helper.assertTrue(i == 0 || runs[i][0] > runs[i - 1][0] + 5 && runs[i][1] > runs[i - 1][1] && runs[i][2] <= runs[i - 1][2],
                         "The warmer the country the less the kiln has to make up: " + java.util.Arrays.deepToString(runs));
             }
@@ -137,7 +140,8 @@ public class AirGameTests {
             level.setDayTime(DAWN);
             double night = Atmosphere.naturalK(level, open);
             helper.assertTrue(day - night > 10, "The desert night is cold: " + night + " after " + day);
-            helper.assertTrue(Atmosphere.naturalK(level, deep) == rock && night < rock && rock < day, "The rock below keeps the mean: " + rock);
+            helper.assertTrue(Atmosphere.naturalK(level, deep) == rock && night < rock && rock < day && Atmosphere.waterK(level, open) == rock,
+                    "The rock below and the water keep the mean: " + rock);
             level.setDayTime(NOON);
 
             coldStoreInTheHeat(helper);

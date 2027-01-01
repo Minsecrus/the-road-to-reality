@@ -59,7 +59,7 @@ public final class LifeGapEvents {
         var biome = level.getBiome(event.getPos());
         if (biome.is(BiomeTags.IS_RIVER) || biome.is(net.neoforged.neoforge.common.Tags.Biomes.IS_SWAMP) || biome.is(BiomeTags.IS_JUNGLE)) {
             add(event, LifeGaps.RICE.get());
-        } else if (biome.value().getBaseTemperature() >= LifeGaps.CottonCropBlock.WARM && level.random.nextBoolean()) {
+        } else if (LifeGaps.CottonCropBlock.warm(level, event.getPos()) && level.random.nextBoolean()) {
             add(event, LifeGaps.COTTON_SEEDS.get());
         } else {
             Item[] seeds = {LifeGaps.MILLET.get(), LifeGaps.RAPESEED.get(), LifeGaps.SESAME.get(), LifeGaps.SUGAR_BEET.get()};
@@ -105,7 +105,7 @@ public final class LifeGapEvents {
         Player player = event.getEntity();
         if (player.level().isClientSide() || player.tickCount % COLD_CHECK_TICKS != 0 || player.isCreative() || player.isSpectator()) return;
         BlockPos pos = player.blockPosition();
-        if (player.level().getBiome(pos).value().coldEnoughToSnow(pos) && player.level().canSeeSky(pos) && !warmlyDressed(player)) {
+        if (com.trtr.compat.api.Climate.isFreezing(player.level(), pos) && player.level().canSeeSky(pos) && !warmlyDressed(player)) {
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, COLD_CHECK_TICKS + 20, 0, true, false));
         }
     }

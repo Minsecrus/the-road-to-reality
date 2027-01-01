@@ -74,5 +74,10 @@ public final class AirTemperature {
         return meanK + swingK / 2 * openness * (1 - OVERCAST_DAMPING * overcast) * phase(dayTime);
     }
 
+    /** 季节的冷暖透到地下 depth 格还剩几成。一年的波比一天的透得深 √365 倍，约三米减到 1/e，所以深井冬暖夏凉。 */
+    public static double seasonReaching(int depth) {
+        return Math.exp(-Math.max(0, depth) / 3.0);
+    }
+
     private AirTemperature() {}
 }
