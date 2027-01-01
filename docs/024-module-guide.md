@@ -43,6 +43,10 @@ public final class BronzeModule {
 | 坩埚里的新金属、新反应、可装入的新物品 | `Crucible.registerMetalPhase`、`Crucible.setReactions`、`CrucibleFurnaceBlockEntity.registerChargeable` |
 | 一份料多重、多会导热、热了胀多少、拉多大力断、几度化开 | `chem.MaterialProperties.density / specificHeat / conductivity / expansion / tensileMPa / relativeResistance / liquidus`，只由成分算；别在自己的模块里另写常数 |
 | 某元素、某物质占多少（一律按重量） | `Mixture.weightPercent(元素)`、`Mixture.purityOf(物质)`；钢铁只看金属部分用 `IronProperties.metalWeightPercent` |
+| 新零件有尺寸要配 | `fit.Parts.feature` 里说它是轴、孔、气缸还是别的，`usualForm` 里给没有记录时的误差；机床做出来的自动带上。要按机床误差切别的东西用 `MachineTools.Setup`、`MachineTools.cut` |
+| 机器是用哪些零件拼的 | `fit.Assembly.parts(物品或方块实体)`；合成时自动记，方块有方块实体、一次出一台就行。重量、拆开都不用另写 |
+| 轴上的机器松紧、发热、磨损 | 什么也不用写：配方里有轴、轴套、轴承或刨好的机架，`MechanicalBlockEntity.bearing()` 就有，摩擦、卡死、锉、换瓦都在基类。旷到多少不能用覆写 `wornOut()` |
+| 气缸、泵漏多少 | `cylinderForm()` 交给 `process.Fits.kept(不圆, 填料跟得上多少, 缝里每平方米每秒漏多少, 每秒正经用多少)` |
 | 从一锅料里取一份做成物品 | 一锅接连地浇：留一个 `chem.Portions`，`pour(锅, mol)` 取出来，锅里 `Mixture.minus` 掉；一次全浇完：`Portions.graded(锅)` 再按比例分，零头留在锅里。平分给几件就各得 1/n，别丢余数 |
 | 浇成有标准成分的锭 | `Compositions.ingot(物品, 成分)`：和没有记录的一样就不写组件，好叠在一起 |
 | 刚出炉、烫手的东西 | `Workpieces.hot(物品, K, level, pos)`；连着冷热读回来用 `Workpieces.contents(物品, 刻, 气温)`；凉、烫手、捡不起来、落水都由 `forge.HotItems` 管，不看是哪种物品。会发红、自己没染色的铸件加进 `integration.HotCastings` |

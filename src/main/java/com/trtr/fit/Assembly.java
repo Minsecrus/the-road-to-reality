@@ -62,6 +62,15 @@ public final class Assembly {
         parts.add(part);
     }
 
+    /** 机器还是那台，里面 old 认得的零件换成 fresh：重绕线圈。没有记录的不动。 */
+    public static void replace(ItemStack machine, java.util.function.Predicate<ItemStack> old, List<ItemStack> fresh) {
+        List<ItemStack> parts = new ArrayList<>(parts(machine));
+        if (parts.isEmpty()) return;
+        parts.removeIf(old);
+        fresh.forEach(part -> gather(parts, part));
+        machine.set(FitModule.BUILT_OF.get(), ItemContainerContents.fromItems(parts));
+    }
+
     public static List<ItemStack> parts(@Nullable ItemContainerContents built) {
         return built == null ? List.of() : built.nonEmptyStream().map(ItemStack::copy).toList();
     }

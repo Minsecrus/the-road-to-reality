@@ -54,6 +54,7 @@ icon: trtr:notebook
 | 试金石 | 同上 | 金银成色，±5% |
 | 吹管 | 同上 | 小样里有哪些金属 |
 | <Item id="trtr:flame_test_wire" /> | 另一只手拿样品，对着火右键 | 焰色。身上带 <Item id="trtr:blue_glass" /> 能滤掉钠黄，看出钾紫 |
+| <Item id="trtr:micrometer" /> | 另一只手拿零件，右键；带在身上，看零件、机器时后面也有数 | 尺寸大了小了多少、不圆多少、轴瓦旷多少，到 0.01 mm。卡在 <Item id="trtr:limit_gauge" /> 上是对零 |
 | <Item id="trtr:hydrometer" /> | 对着液体、蓄电池右键 | 比重 |
 | <Item id="trtr:litmus_paper" /> | 对着液体或耕地右键，用一张少一张 | 变红是酸，变蓝是碱 |
 | <Item id="trtr:mercury_thermometer" /> | 对着炉窑、容器、冷藏柜、河水、冰、烧热的岩面右键；对着空处或普通方块右键 | 那件东西的温度；这里的气温。只在 240～630 K 有读数 |

@@ -119,7 +119,7 @@ public final class MachineTools {
         // Every piece that goes the gauge is taken for the same piece; what does not go is cut again until it does.
         if (measuring == Measuring.GAUGE && passes(form, gauge) && left >= form / 2) return Size.of(0, form);
         double spread = Math.hypot(measuring.error, form / 3);
-        double step = com.trtr.measure.Gauges.nice(spread);
+        double step = com.trtr.measure.Gauges.nice(spread / 2); // finer than he can measure, sizes are not told apart
         double aim = Math.max(0, 2 * spread - TOLERANCE / 2);
         double spare = Math.round((aim + spread * Math.clamp(luck, -2, 2)) / step) * step;
         return Size.of(Math.min(spare, left - form / 2), form); // at least the high spots have to come off
