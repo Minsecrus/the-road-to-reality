@@ -132,6 +132,12 @@ public final class FieldLooks {
         }
     }
 
+    /** 测试、摆拍：马上看一眼这块地，立刻送给看得见的人，不等下一秒。 */
+    public static void showNow(ServerLevel level, BlockPos farmland) {
+        refresh(level, farmland);
+        send(level);
+    }
+
     /** 客户端收到一个区块的田以后告诉谁；由客户端那边装上。 */
     public static volatile BiConsumer<ChunkPos, Long2ByteOpenHashMap> painter = (chunk, plots) -> {};
 

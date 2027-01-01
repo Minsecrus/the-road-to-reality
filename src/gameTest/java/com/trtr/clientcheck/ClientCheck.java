@@ -743,6 +743,19 @@ public final class ClientCheck {
         }));
         plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
 
+        // 田里看得出的毛病（docs/020“看得见”）：真的耕地上种着熟麦子，每样毛病一块、好的一块；一头壮牛、一头瘦牛。俯拍一张。
+        plan.add(onServer("lay out the fields", ClientCheck::layFields));
+        plan.add(waitTicks(30));
+        plan.add(onServer("camera over the fields", server -> camera(server, 9.5, floorY + 11, 9.0, 180, 58)));
+        plan.add(waitTicks(15));
+        plan.addAll(shot("life_fields.png", "world", "life", array("trtr field looks on farmland sown with ripe wheat, west to east: "
+                + String.join(", ", FIELD_PLOTS) + "; behind them a cow in good flesh (west) and a thin one (east)."
+                + " Drowned needs a swamp and chilled a cold biome, so those two are not staged here.")));
+        plan.add(onServer("clear the fields", server -> {
+            clearStage(server.overworld());
+            camera(server, 8, floorY + 6, 12, 180, 40);
+        }));
+
         // 物品表
         for (var entry : itemsByModule.entrySet()) {
             List<Cell> all = entry.getValue();
@@ -947,6 +960,56 @@ public final class ClientCheck {
             if (index == 3) model.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(com.trtr.arms.ArmsModule.SHIELD.get()));
             level.addEntity(model);
             index++;
+        }
+    }
+
+    /** 摆拍的几块田，从西往东。 */
+    private static final String[] FIELD_PLOTS = {"healthy", "short of nitrogen (yellow)", "short of phosphorus (purple)",
+            "short of potassium (scorched edges)", "too acid (stunted)", "too alkaline (veined)", "salted, with a salt crust",
+            "wheat after wheat (sparse, blighted)", "over-fertilised (a fertiliser crust on the soil)", "in a closed glass box (mould)"};
+
+    /** 一排耕地，每块隔一格；土壤账按各样毛病写好，麦子种熟，马上算一遍样子送出去。 */
+    private static void layFields(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        clearStage(level);
+        var holds = com.trtr.process.SoilRules.HOLDS;
+        com.trtr.process.SoilRules.Soil good = com.trtr.process.SoilRules.Soil.filled(90, 90, 90, 6.5);
+        com.trtr.process.SoilRules.Soil[] soils = {
+                good,
+                com.trtr.process.SoilRules.Soil.filled(5, 90, 90, 6.5),
+                com.trtr.process.SoilRules.Soil.filled(90, 4, 90, 6.5),
+                com.trtr.process.SoilRules.Soil.filled(90, 90, 4, 6.5),
+                good.withPh(4.6),
+                good.withPh(8.7),
+                good.withSalt(12 * com.trtr.process.SoilRules.SALT_PER_DS),
+                good.sickFor("cereal", 1),
+                good.with(new com.trtr.process.Nutrients(holds.n() * 1.6, holds.p() * 1.6, holds.k() * 1.6)),
+                good};
+        for (int i = 0; i < soils.length; i++) {
+            BlockPos farmland = new BlockPos(i * 2, floorY + 1, 4);
+            level.setBlock(farmland, Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7), PLACE_FLAGS);
+            level.setBlock(farmland.above(), ((net.minecraft.world.level.block.CropBlock) Blocks.WHEAT).getStateForAge(7), PLACE_FLAGS);
+            if (i == soils.length - 1) {
+                // A box of glass shut tight over the last plot: the leaves breathe it damp.
+                for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    level.setBlock(farmland.above().relative(side), Blocks.GLASS.defaultBlockState(), PLACE_FLAGS);
+                }
+                level.setBlock(farmland.above(2), Blocks.GLASS.defaultBlockState(), PLACE_FLAGS);
+            }
+            com.trtr.life.Soils.set(level, farmland, soils[i]);
+        }
+        for (int i = 0; i < soils.length; i++) com.trtr.life.FieldLooks.showNow(level, new BlockPos(i * 2, floorY + 1, 4));
+        double[] flesh = {1, 0.2};
+        for (int i = 0; i < flesh.length; i++) {
+            var cow = net.minecraft.world.entity.EntityType.COW.create(level);
+            if (cow == null) throw new IllegalStateException("cow could not be created");
+            cow.setNoAi(true);
+            cow.setPersistenceRequired();
+            cow.moveTo(5.5 + i * 7, floorY + 1, 1.5, 90, 0);
+            cow.setYHeadRot(90);
+            cow.setYBodyRot(90);
+            level.addFreshEntity(cow);
+            com.trtr.life.Husbandry.setCondition(cow, flesh[i]);
         }
     }
 
