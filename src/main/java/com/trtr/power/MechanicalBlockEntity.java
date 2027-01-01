@@ -400,6 +400,11 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         return last;
     }
 
+    /** 动力源用：上一秒轴上真正取走的，占它给得出的 offered 瓦的几成。水、汽按它用。 */
+    protected double drawn(double offered) {
+        return offered <= 0 ? 0 : Math.max(0, Math.min(1, last.watts() / offered));
+    }
+
     /** 上次结算的转速比额定转速；停着是 0。 */
     public double ratio() {
         return last.ratio();

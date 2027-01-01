@@ -83,12 +83,6 @@ public class JarItem extends Item {
         }
     }
 
-    /** 海、沙滩群系的水是海水。 */
-    public static boolean seaWater(Level level, BlockPos pos) {
-        var biome = level.getBiome(pos);
-        return biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || biome.is(net.minecraft.tags.BiomeTags.IS_BEACH);
-    }
-
     public static ItemStack filled() {
         ItemStack jar = new ItemStack(BronzeModule.JAR.get());
         setWater(jar, CAPACITY_MB);
@@ -115,13 +109,13 @@ public class JarItem extends Item {
             if (level.isClientSide()) {
                 return InteractionResultHolder.success(jar);
             }
-            ItemStack full = jar.copyWithCount(1);
-            if (seaWater(level, pos)) {
-                // 储盐水（docs/012 陶罐）：对着海灌的是海水，成分按 016 的海水表，记在流体模块读的组件里。
-                com.trtr.fluid.FluidItems.setContent(full, com.trtr.process.Brines.seaWater(CAPACITY_MB));
-            } else {
-                setWater(full, CAPACITY_MB);
+            com.trtr.chem.Solution scooped = com.trtr.water.Waters.scoop((ServerLevel) level, pos, CAPACITY_MB - water);
+            if (scooped.isEmpty()) {
+                return InteractionResultHolder.fail(jar);
             }
+            // 清水记在陶罐自己的组件里，海水、脏水连成分记在流体模块读的组件里（docs/012 陶罐）。
+            ItemStack full = jar.copyWithCount(1);
+            com.trtr.fluid.FluidItems.setContent(full, com.trtr.fluid.FluidItems.content(jar).plus(scooped));
             level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 1.0F, 0.8F);
             return InteractionResultHolder.consume(ItemUtils.createFilledResult(jar, player, full));
         }

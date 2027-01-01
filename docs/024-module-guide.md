@@ -192,6 +192,7 @@ public final class BronzeModule {
 | 热工件在多冷的空气里凉 | `Workpieces.setTemperature(物品, K, 刻, 气温)` |
 | 自己的设备能让蒸发器盘管当夹套冷；自己的材料算保温墙 | 方块标签 `trtr:cold/jacketed`、`trtr:cold/insulation` |
 | 问一个地方算不算在开着的冷库里、库温多少 | `cold.ColdRooms.coldStore(level, pos)`、`ColdRooms.temperatureK`；物品标签 `trtr:machines/cold_store` 是认得出的那件机器 |
+| 取水、放水、往水里排热；流量、流速、上下游、咸淡、封冻、水质 | `water.Waters`，见 [058](058-water.md)。不要自己数水源格。污染仍走 `Pollution.spill / addWastewater / addSludge / addNutrients / addMercury`，它们记进同一本账 |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

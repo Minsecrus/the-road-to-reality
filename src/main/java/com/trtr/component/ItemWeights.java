@@ -1,5 +1,7 @@
 package com.trtr.component;
 
+import com.trtr.life.LifeModule;
+import com.trtr.process.PlantMatter;
 import com.trtr.TRTRItems;
 import com.trtr.bronze.BronzeModule;
 import com.trtr.fluid.FluidContent;
@@ -37,7 +39,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * 木柴是 2 mol 纤维素单元，所以原木、食物、石头也按同一把尺子，都在一公斤上下。
  *
  * <ol>
- * <li>常用的原料写在下面的表里。</li>
+ * <li>庄稼、秸秆、种子和粪问 {@link PlantMatter}，别的常用原料写在下面的表里。</li>
  * <li>吃的按热量：一点饱食五百千卡（五点是一个人一天的两千五百千卡），干粮每克两千五百卡，合每点 0.2 kg。</li>
  * <li>做出来的东西按做它的料算：合成配方和价值表的工艺路线里，各样原料的重量加起来，分到每件成品上。木头削掉多少、铁打掉多少不细算。</li>
  * <li>装着东西的（背篓、独轮车、捆包、一罐水），里面的也算上。</li>
@@ -63,20 +65,20 @@ public final class ItemWeights {
         raw(ROCK_KG, Items.STONE, Items.COBBLESTONE, Items.DEEPSLATE, Items.COBBLED_DEEPSLATE, Items.ANDESITE, Items.DIORITE, Items.GRANITE,
                 Items.TUFF, Items.BASALT, Items.BLACKSTONE, Items.OBSIDIAN, Items.CRYING_OBSIDIAN, Items.END_STONE);
         raw(1.0, Items.CALCITE, Items.DRIPSTONE_BLOCK, Items.SANDSTONE, Items.RED_SANDSTONE, Items.TERRACOTTA, Items.NETHERRACK, Items.CLAY, Items.BRICKS);
+        raw(2.5, Items.CARVED_PUMPKIN); // 掏掉了瓤
         raw(0.8, Items.GRAVEL, Items.DIRT, Items.COARSE_DIRT, Items.ROOTED_DIRT, Items.GRASS_BLOCK, Items.PODZOL, Items.MYCELIUM, Items.MUD,
-                Items.SOUL_SAND, Items.SOUL_SOIL, Items.ICE, Items.PACKED_ICE, Items.BLUE_ICE, Items.CACTUS, Items.PUMPKIN, Items.CARVED_PUMPKIN);
-        raw(0.3, Items.WHEAT, Items.LEATHER, Items.BONE, Items.SUGAR_CANE, Items.SPONGE, Items.PRISMARINE_SHARD, Items.AMETHYST_SHARD);
+                Items.SOUL_SAND, Items.SOUL_SOIL, Items.ICE, Items.PACKED_ICE, Items.BLUE_ICE, Items.CACTUS);
+        raw(0.3, Items.LEATHER, Items.BONE, Items.SPONGE, Items.PRISMARINE_SHARD, Items.AMETHYST_SHARD);
         raw(0.25, Items.CLAY_BALL, Items.BRICK, Items.BAMBOO, Items.KELP, Items.MOSS_BLOCK);
         raw(0.1, Items.FLINT, Items.SNOWBALL, Items.SLIME_BALL, Items.RABBIT_HIDE, Items.GLOWSTONE_DUST, Items.REDSTONE, Items.LAPIS_LAZULI,
                 Items.GUNPOWDER, Items.BLAZE_ROD, Items.HONEYCOMB, Items.PRISMARINE_CRYSTALS, Items.NETHER_WART, Items.COCOA_BEANS);
         raw(0.05, Items.STRING, Items.VINE, Items.LILY_PAD, Items.SHORT_GRASS, Items.FERN, Items.SEAGRASS, Items.EGG, Items.DEAD_BUSH, Items.INK_SAC,
                 Items.GLOW_INK_SAC, Items.ENDER_PEARL, Items.EMERALD);
-        raw(0.01, Items.FEATHER, Items.PAPER, Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.TORCHFLOWER_SEEDS);
+        raw(0.01, Items.FEATHER, Items.PAPER, Items.TORCHFLOWER_SEEDS);
         // 一颗钻石照大颗工业钻算：十克拉上下。
         raw(0.002, Items.DIAMOND);
         raw(4, Items.SADDLE);
         raw(TRTRItems.FIREWOOD.get(), FIREWOOD_KG);
-        raw(TRTRItems.PLANT_FIBER.get(), 0.05);
         // 四块碎石顶一块岩石。
         raw(TRTRItems.LOOSE_STONE.get(), ROCK_KG / 4);
         raw(TRTRItems.HIDE.get(), 0.6); // 生皮带着水，鞣好晒干剩一半
@@ -89,12 +91,13 @@ public final class ItemWeights {
 
         named(ROCK_KG, "shale", "conglomerate", "gabbro", "slate", "schist", "soft_rock", "squared_stone", "stone_blank", "ashlar");
         named(0.6, "cut_stone_slab", "scraped_hide", "limed_hide", "delimed_hide", "cement", "cement_clinker", "ground_clinker", "lime_putty", "lime_mortar",
-                "hydraulic_mortar", "hydraulic_lime", "manure", "compost", "peat", "river_mud");
-        named(0.3, "flour", "barley", "millet", "rice", "rapeseed", "sesame", "threshed_grain", "sugar_beet", "refractory_brick", "silica_brick", "dolomite_brick",
+                "hydraulic_mortar", "hydraulic_lime", "peat");
+        named(0.27, "flour"); // 连麸磨的，和麦粒一样重
+        named(0.3, "refractory_brick", "silica_brick", "dolomite_brick",
                 "magnesia_brick", "fireclay_ball", "chamotte", "tanned_leather", "tawed_leather", "canvas", "asbestos_cloth", "alum");
-        named(0.2, "cloth", "raw_fat", "tallow", "plant_oil", "horn", "bark", "resin", "pitch_glue", "wood_tar", "leather_apron", "leather_gloves", "gourd", "stone_bead");
-        named(0.05, "pliant_twig", "flint_shard", "flint_blade", "spear_point", "arrowhead", "flax_fiber", "hemp_fiber", "cotton_fiber", "asbestos_fibre", "thread", "withe", "sinew",
-                "charcoal_powder", "ochre", "bone_needle", "bone_awl", "flax_seeds", "hemp_seeds", "gourd_seeds", "cotton_seeds", "glass_tube", "glass_lens", "paraffin_wax");
+        named(0.2, "cloth", "raw_fat", "tallow", "plant_oil", "horn", "bark", "resin", "pitch_glue", "wood_tar", "leather_apron", "leather_gloves", "stone_bead");
+        named(0.05, "pliant_twig", "flint_shard", "flint_blade", "spear_point", "arrowhead", "asbestos_fibre", "thread", "withe", "sinew",
+                "charcoal_powder", "ochre", "bone_needle", "bone_awl", "glass_tube", "glass_lens", "paraffin_wax");
         // 陶器：几团黏土的份量，小罐半公斤，水缸两公斤。
         named(0.5, "clay_pot", "ingot_mold", "pickaxe_mold", "axe_mold", "shovel_mold", "hoe_mold", "knife_mold", "sword_mold", "plate_mold", "coin_mold", "ceramic_pipe",
                 "glass_flask", "glass_retort");
@@ -105,7 +108,7 @@ public final class ItemWeights {
         named(2.8, "steel_rail", "i_beam", "steel_shaft", "bored_cylinder");
         // 木工台上下的料：一块木板 0.32 kg。
         named(0.3, "wheel_spoke", "wheel_paddle", "barrel_stave", "wooden_milk_bucket");
-        named(1, "wooden_gear", "wooden_shaft", "bellows_beam", "gypsum_powder", "superphosphate", "thomas_phosphate", "guano");
+        named(1, "wooden_gear", "wooden_shaft", "bellows_beam", "gypsum_powder", "superphosphate", "thomas_phosphate");
 
         TAGGED.put(ItemTags.LOGS, LOG_KG);
         TAGGED.put(ItemTags.PLANKS, LOG_KG / 4);
@@ -156,7 +159,12 @@ public final class ItemWeights {
     }
 
     private static double raw(Item item) {
-        Double listed = RAW.containsKey(item) ? RAW.get(item) : NAMED.get(BuiltInRegistries.ITEM.getKey(item).toString());
+        String id = BuiltInRegistries.ITEM.getKey(item).toString();
+        // Crops, straw and dung have their weight from the same table as their nitrogen: two books would not balance.
+        PlantMatter.Matter grown = PlantMatter.of(id);
+        if (grown != null) return grown.kg();
+        if (item == LifeModule.MANURE.get()) return PlantMatter.DUNG_KG;
+        Double listed = RAW.containsKey(item) ? RAW.get(item) : NAMED.get(id);
         if (listed != null) return listed;
         ItemStack sample = new ItemStack(item);
         for (var entry : TAGGED.entrySet()) if (sample.is(entry.getKey())) return entry.getValue();

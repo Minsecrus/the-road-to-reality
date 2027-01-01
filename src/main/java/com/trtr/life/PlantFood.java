@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.trtr.TRTRComponents;
 import com.trtr.component.Compositions;
-import com.trtr.component.Weights;
 import com.trtr.process.Nutrients;
 import com.trtr.process.PlantMatter;
 import com.trtr.process.SoilRules;
@@ -62,13 +61,8 @@ public final class PlantFood {
         return stack;
     }
 
-    static void init() {
-        Weights.register(stack -> {
-            if (stack.is(LifeModule.MANURE.get())) return PlantMatter.DUNG_KG;
-            PlantMatter.Matter matter = matter(stack);
-            return matter == null ? null : matter.kg();
-        });
-    }
+    /** 模块初始化时调一下：{@link #DUNG} 要赶在注册事件之前登记。 */
+    static void init() {}
 
     private PlantFood() {}
 }

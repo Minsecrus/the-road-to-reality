@@ -190,10 +190,10 @@ public final class DepositField {
     }
 
     /** 河砂重矿物的来源：周围带砂矿指示的矿床（docs/015 找矿·淘河砂）。 */
-    public record PlacerSource(String mineral, double distance, int range, int sourceSurfaceY) {
-        /** 出现率随距离衰减；矿床在上游（地势不低于取样点）时全额，否则只剩三成。 */
-        public double abundance(int sampleY) {
-            return placerAbundance(distance, range, sourceSurfaceY >= sampleY);
+    public record PlacerSource(String mineral, double distance, int range, int x, int z) {
+        /** 出现率随距离衰减；矿床在上游（水系说了算，见 water.Waters.upstream）时全额，否则只剩三成：早先改过道的老河床、坡上滚下来的。 */
+        public double abundance(boolean upstream) {
+            return placerAbundance(distance, range, upstream);
         }
     }
 
@@ -208,7 +208,7 @@ public final class DepositField {
             if (type.placerMineral() == null) continue;
             for (DepositInstance instance : within(type, x, z, type.placerRange())) {
                 sources.add(new PlacerSource(type.placerMineral(), Math.hypot(instance.x() - x, instance.z() - z),
-                        type.placerRange(), instance.surfaceY()));
+                        type.placerRange(), instance.x(), instance.z()));
             }
         }
         return sources;

@@ -229,6 +229,7 @@ public class MineWorksGameTests {
             helper.setBlock(pos, Blocks.WATER);
             water.add(pos);
         }
+        com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(water.getFirst()), 400_000);
         return water;
     }
 
