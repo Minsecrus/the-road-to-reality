@@ -33,6 +33,17 @@ public final class TestPlayers {
     }
 
     public static ServerPlayer mock(net.minecraft.server.level.ServerLevel level, String name) {
+        return mock(level, name, true);
+    }
+
+    /** 生存模式的真玩家：会淋湿、会用掉材料、会掉东西。 */
+    public static ServerPlayer survivor(GameTestHelper helper, String name) {
+        ServerPlayer player = mock(helper.getLevel(), name, false);
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        return player;
+    }
+
+    private static ServerPlayer mock(net.minecraft.server.level.ServerLevel level, String name, boolean creative) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(
                 new GameProfile(UUID.randomUUID(), name), false);
         ServerPlayer player = new ServerPlayer(level.getServer(), level,
@@ -44,7 +55,7 @@ public final class TestPlayers {
 
             @Override
             public boolean isCreative() {
-                return true;
+                return creative;
             }
         };
         Connection connection = new Connection(PacketFlow.SERVERBOUND);

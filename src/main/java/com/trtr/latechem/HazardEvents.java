@@ -20,6 +20,7 @@ import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.haulage.Carried;
 import com.trtr.life.Protection;
 import com.trtr.mineworks.MineAtmosphere;
 import com.trtr.mineworks.MineLighting;
@@ -38,6 +39,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -248,8 +250,9 @@ public final class HazardEvents {
             return 0;
         }
         ItemStack piece = ItemStack.EMPTY;
-        for (int slot = 0; slot < player.getInventory().getContainerSize() && piece.isEmpty(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
+        Container carried = Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize() && piece.isEmpty(); slot++) {
+            ItemStack stack = carried.getItem(slot);
             if (sodiumIn(stack.copyWithCount(1)) >= LateHazards.SODIUM_MIN_MOL) piece = stack;
         }
         if (piece.isEmpty()) {
@@ -265,6 +268,7 @@ public final class HazardEvents {
         }
         data.putInt(SODIUM_WET, wet - LateHazards.PACK_WETNESS_STEP);
         double sodium = sodiumIn(piece.split(1));
+        carried.setChanged();
         level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.PLAYERS, 1.0F, 1.6F);
         level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY(0.5), player.getZ(), 20, 0.3, 0.3, 0.3, 0.05);
         Atmosphere.release(level, player.blockPosition().above(), TRTRSubstances.HYDROGEN, LateHazards.sodiumHydrogen(sodium));

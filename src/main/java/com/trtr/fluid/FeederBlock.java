@@ -1,5 +1,6 @@
 package com.trtr.fluid;
 
+import com.trtr.haulage.Carried;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -99,7 +100,7 @@ public class FeederBlock extends Block implements EntityBlock {
         if (level.getBlockEntity(pos) instanceof Entity feeder) {
             ItemStack held = feeder.buffer.extractItem(0, 64, false);
             if (!held.isEmpty()) {
-                player.getInventory().placeItemBackInInventory(held);
+                Carried.give(player, held);
             }
             player.displayClientMessage(Component.translatable("message.trtr.feeder", feeder.buffer.getStackInSlot(0).getDisplayName()), true);
         }

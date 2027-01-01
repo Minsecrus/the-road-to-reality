@@ -7,9 +7,11 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 import com.trtr.component.Compositions;
+import com.trtr.haulage.Carried;
 import com.trtr.ordnance.OrdnanceModule;
 import com.trtr.process.Gunnery;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -49,10 +51,12 @@ public final class Radiography {
     public static boolean expose(Player player, ItemStack piece) {
         for (Subject subject : SUBJECTS) {
             if (!subject.piece.test(piece)) continue;
-            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-                ItemStack plate = player.getInventory().getItem(slot);
+            Container carried = Carried.of(player);
+            for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+                ItemStack plate = carried.getItem(slot);
                 if (!plate.is(RadiationModule.PHOTOGRAPHIC_PLATE.get()) || plate.has(RadiationModule.LAID.get())) continue;
                 plate.consume(1, player);
+                carried.setChanged();
                 player.displayClientMessage(subject.finding.apply(player, piece), false);
                 return true;
             }

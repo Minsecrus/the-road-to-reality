@@ -1,9 +1,11 @@
 package com.trtr.lime;
 
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -39,13 +41,9 @@ public class CrockItem extends Item {
     /** 把背包里的生石灰装进一只空缸，返回装了几份。 */
     public static int pack(Player player, ItemStack crock) {
         int packed = 0;
-        for (int slot = 0; slot < player.getInventory().getContainerSize() && packed < CAPACITY; slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
-            if (stack.is(LimeModule.QUICKLIME.get())) {
-                int moved = Math.min(CAPACITY - packed, stack.getCount());
-                stack.shrink(moved);
-                packed += moved;
-            }
+        Container carried = Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize() && packed < CAPACITY; slot++) {
+            if (carried.getItem(slot).is(LimeModule.QUICKLIME.get())) packed += carried.removeItem(slot, CAPACITY - packed).getCount();
         }
         setLime(crock, packed);
         return packed;

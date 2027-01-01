@@ -7,11 +7,13 @@ import java.util.Locale;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.trtr.component.Compositions;
+import com.trtr.haulage.Carried;
 import com.trtr.process.Conductors;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -281,7 +283,8 @@ public enum Making implements StringRepresentable {
 
     public static int count(Player player, TagKey<Item> tag) {
         int found = 0;
-        for (ItemStack stack : player.getInventory().items) if (stack.is(tag)) found += stack.getCount();
+        Container carried = Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) if (carried.getItem(slot).is(tag)) found += carried.getItem(slot).getCount();
         return found;
     }
 
@@ -291,10 +294,11 @@ public enum Making implements StringRepresentable {
         if (!affords(player, costs)) return ItemStack.EMPTY;
         double sum = 0;
         int spools = 0;
+        Container carried = Carried.of(player);
         for (Cost cost : costs) {
             int left = player.hasInfiniteMaterials() ? 0 : cost.count;
-            for (ItemStack stack : player.getInventory().items) {
-                if (left <= 0) break;
+            for (int slot = 0; slot < carried.getContainerSize() && left > 0; slot++) {
+                ItemStack stack = carried.getItem(slot);
                 if (!stack.is(cost.tag)) continue;
                 int taken = Math.min(left, stack.getCount());
                 if (cost.tag == WIRE) {
@@ -305,6 +309,7 @@ public enum Making implements StringRepresentable {
                 left -= taken;
             }
         }
+        carried.setChanged();
         return stack(recipe, spools == 0 ? 1 : sum / spools);
     }
 }
