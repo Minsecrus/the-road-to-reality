@@ -35,7 +35,7 @@ public final class BloomeryScreen extends SceneScreen<BloomeryMenu> {
     private static final int REPLAN_MILLIS = 250, ECHO = 250;
 
     /** 试算的是哪一炉：状态，加上还没放下去的几份料。 */
-    private record Planned(BloomeryState state, Mixture piece, int pieces) {}
+    private record Planned(BloomeryState state, ItemStack offered, int pieces) {}
 
     private final BellowsView[] bags = {new BellowsView(), new BellowsView(), new BellowsView()};
     private BloomeryTrial.Plan plan;
@@ -58,12 +58,12 @@ public final class BloomeryScreen extends SceneScreen<BloomeryMenu> {
     private BloomeryTrial.Plan plan() {
         BloomeryState state = menu.bloomery();
         int pieces = offered();
-        Planned wanted = new Planned(state, pieces == 0 ? null : Compositions.of(candidate()), pieces);
+        ItemStack offered = pieces == 0 ? ItemStack.EMPTY : candidate();
         long now = Util.getMillis();
-        boolean same = plan != null && planned.state == state && planned.pieces == pieces && java.util.Objects.equals(planned.piece, wanted.piece);
+        boolean same = plan != null && planned.state == state && planned.pieces == pieces && ItemStack.isSameItemSameComponents(planned.offered, offered);
         if (!same && (plan == null || now - plannedAt >= REPLAN_MILLIS)) {
-            plan = (pieces == 0 ? state : state.with(wanted.piece, BloomeryModule.reducibility(candidate()), pieces)).trial();
-            planned = wanted;
+            plan = (pieces == 0 ? state : state.with(Compositions.of(offered), BloomeryModule.reducibility(offered), pieces)).trial();
+            planned = new Planned(state, offered.copy(), pieces);
             plannedAt = now;
         }
         return plan;
