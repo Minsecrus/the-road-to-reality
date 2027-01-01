@@ -12,9 +12,15 @@ public final class Warmth {
     /** 窑边的热气约六七十度：同样的水汽，饱和差是平常的二十来倍。 */
     private static final double BESIDE = 20;
     private static final double HOT_K = 500;
+    /** 一组暖气片散到这么多，旁边的空气才有六七十度。 */
+    private static final double DRIES_W = 2000;
 
     /** 旁边的热炉子、热烟囱给晾着的东西添多少，单位同 {@link com.trtr.fluid.Atmosphere#dryingPower}；没有是 0。 */
     public static double dryingBeside(Level level, BlockPos pos) {
+        // A radiator beside the rack or under it: the same warm air, off waste steam.
+        for (Direction side : Direction.values()) {
+            if (side != Direction.UP && level.getBlockEntity(pos.relative(side)) instanceof SteamDevices.Radiator radiator && radiator.watts() > DRIES_W) return BESIDE;
+        }
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos at = pos.relative(side);
             BlockState state = level.getBlockState(at);

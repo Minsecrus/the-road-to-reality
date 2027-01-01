@@ -1,0 +1,158 @@
+package com.trtr;
+
+import com.trtr.chem.Solution;
+import com.trtr.electric.ElectricFurnaceBlockEntity;
+import com.trtr.electric.ElectricModule;
+import com.trtr.fluid.FluidModule;
+import com.trtr.fluid.FluidTransport;
+import com.trtr.fluid.PumpBlock;
+import com.trtr.fluid.PumpBlockEntity;
+import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.fluid.VesselKind;
+import com.trtr.heat.HeatModule;
+import com.trtr.heat.RoomHeater;
+import com.trtr.heat.SteamDevices;
+import com.trtr.heat.SteamMains;
+import com.trtr.heat.SteamValveBlock;
+import com.trtr.ironworks.BoilerBlockEntity;
+import com.trtr.ironworks.IronworksModule;
+import com.trtr.ironworks.SteamEngineBlockEntity;
+import com.trtr.power.MachineBlock;
+import com.trtr.process.ElectricHeat;
+import com.trtr.process.PipeHeat;
+import com.trtr.process.Solutions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** 一把火先发电再供热（docs/059）：汽从细管进汽轮机，抽出来的从粗管去暖气片，水从疏水器回来，热水绕一圈回家。热和水都对得上。 */
+@GameTestHolder(TRTR.MODID)
+@PrefixGameTestTemplate(false)
+public class SteamGameTests {
+    private static <T extends BlockEntity> T place(GameTestHelper helper, BlockPos pos, Block block) {
+        helper.setBlock(pos, block);
+        return helper.getBlockEntity(pos);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 2400)
+    public static void oneFireMakesCurrentAndWarmsTheHouses(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BoilerBlockEntity boiler = place(helper, new BlockPos(1, 3, 2), IronworksModule.STEEL_BOILER.get());
+        boiler.boiler().setSafetyValve(true);
+        boiler.boiler().addWater(18_000, true, 370);
+        boiler.boiler().addFuel(2e9);
+        boiler.boiler().ignite();
+        for (int x = 2; x <= 4; x++) helper.setBlock(new BlockPos(x, 3, 2), HeatModule.STEAM_PIPE.get());
+        BlockPos turbineAt = new BlockPos(5, 3, 2), dynamoAt = turbineAt.east();
+        // the exhaust main: a stop valve, then a run with radiators on it and a trap under its far end
+        BlockPos valve = new BlockPos(5, 5, 2);
+        helper.setBlock(new BlockPos(5, 4, 2), HeatModule.EXHAUST_PIPE.get());
+        helper.setBlock(valve, HeatModule.STEAM_VALVE.get());
+        helper.setBlock(new BlockPos(5, 6, 2), HeatModule.EXHAUST_PIPE.get());
+        for (int z = 3; z <= 8; z++) helper.setBlock(new BlockPos(5, 6, z), HeatModule.EXHAUST_PIPE.get());
+        SteamDevices.Radiator[] radiators = new SteamDevices.Radiator[6];
+        for (int i = 0; i < 6; i++) radiators[i] = place(helper, new BlockPos(5, 7, 3 + i), HeatModule.RADIATOR.get());
+        for (int y = 3; y <= 5; y++) helper.setBlock(new BlockPos(5, y, 8), HeatModule.EXHAUST_PIPE.get());
+        place(helper, new BlockPos(5, 2, 8), HeatModule.STEAM_TRAP.get());
+        VesselBlockEntity returned = place(helper, new BlockPos(5, 1, 8), FluidModule.block(VesselKind.IRON_TANK));
+        // the load: an arc furnace that would take more than there is
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            helper.setBlock(turbineAt, IronworksModule.STEAM_TURBINE.get().defaultBlockState().setValue(MachineBlock.FACING, facing));
+            helper.setBlock(dynamoAt, ElectricModule.DYNAMO.get().defaultBlockState().setValue(MachineBlock.FACING, facing));
+            SteamEngineBlockEntity turbine = helper.getBlockEntity(turbineAt);
+            turbine.ensureJoined();
+            helper.<com.trtr.power.MechanicalBlockEntity>getBlockEntity(dynamoAt).ensureJoined();
+            if (turbine.networkComponent().nodes().size() > 1) break;
+        }
+        helper.setBlock(dynamoAt.east(), ElectricModule.BUSBAR.get());
+        ElectricFurnaceBlockEntity furnace = place(helper, dynamoAt.east(2), ElectricModule.ARC_FURNACE.get());
+        for (int i = 0; i < 3; i++) furnace.insert(new ItemStack(ElectricModule.GRAPHITE_ELECTRODE.get()));
+        furnace.setSetpoint(ElectricHeat.ARC_K);
+        furnace.setOn(true);
+
+        SteamEngineBlockEntity turbine = helper.getBlockEntity(turbineAt);
+        double[] open = new double[2];
+        helper.startSequence().thenExecuteAfter(900, () -> {
+            double radiated = 0;
+            for (SteamDevices.Radiator each : radiators) radiated += each.watts();
+            helper.assertTrue(turbine.stopped().equals("running") && turbine.output() > 60_000, "Steam from a pipe drives it: " + turbine.stopped() + ", " + turbine.output());
+            double atm = SteamMains.atm(level, helper.absolutePos(new BlockPos(5, 6, 5)));
+            helper.assertTrue(radiated > 25_000 && radiated < 45_000 && atm > 1.3, "Six radiators on its exhaust: " + radiated + " W at " + atm + " atm");
+            helper.assertTrue(turbine.heating() > radiated && turbine.heating() < 1.4 * radiated, "All of it comes out of the turbine, and what the bare pipe loses besides: " + turbine.heating());
+            helper.assertTrue(returned.volumeMb() > 300 && returned.solution().temperatureK() > 340, "The water it turned into comes home hot: " + returned.volumeMb() + " mB at " + returned.solution().temperatureK());
+            open[0] = turbine.strength();
+            open[1] = turbine.heating();
+            helper.setBlock(valve, helper.getBlockState(valve).setValue(SteamValveBlock.OPEN, false));
+        }).thenExecuteAfter(50, () -> {
+            double lost = (turbine.strength() - open[0]) * turbine.engine().watts();
+            helper.assertTrue(turbine.heating() < 0.1 * open[1], "The valve is shut: " + turbine.heating());
+            helper.assertTrue(lost > 0.03 * open[1] && lost < 0.25 * open[1], "Heat off the exhaust costs a little of the shaft, far less than its own worth: " + lost + " W for " + open[1]);
+        }).thenExecuteAfter(100, () -> {
+            double cold = SteamMains.atm(level, helper.absolutePos(new BlockPos(5, 6, 5)));
+            helper.assertTrue(cold < 0.2, "and the main beyond it goes cold: " + cold);
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "empty")
+    public static void hotWaterAndStoredSteamLoseNothingOnTheWay(GameTestHelper helper) {
+        // tank, pump, calorifier, radiator, and home to the tank
+        VesselBlockEntity tank = place(helper, new BlockPos(1, 2, 1), FluidModule.block(VesselKind.IRON_TANK));
+        tank.setSolution(Solution.water(4000).atTemperature(330));
+        BlockPos pumpAt = new BlockPos(3, 2, 1);
+        helper.setBlock(new BlockPos(2, 2, 1), FluidModule.CAST_IRON_PIPE.get());
+        helper.setBlock(pumpAt, FluidModule.PUMP.get().defaultBlockState().setValue(PumpBlock.FACING, Direction.EAST));
+        helper.setBlock(new BlockPos(4, 2, 1), HeatModule.CALORIFIER.get());
+        for (BlockPos pos : new BlockPos[] {new BlockPos(5, 2, 1), new BlockPos(5, 2, 2), new BlockPos(5, 2, 3), new BlockPos(4, 2, 3), new BlockPos(2, 2, 3), new BlockPos(1, 2, 3), new BlockPos(1, 2, 2)}) {
+            helper.setBlock(pos, FluidModule.CAST_IRON_PIPE.get().defaultBlockState().setValue(com.trtr.fluid.PipeBlock.LAGGED, true));
+        }
+        helper.setBlock(new BlockPos(3, 2, 3), HeatModule.RADIATOR.get());
+        PumpBlockEntity pump = helper.getBlockEntity(pumpAt);
+        SteamDevices.Calorifier calorifier = helper.getBlockEntity(new BlockPos(4, 2, 1));
+        SteamDevices.Radiator radiator = helper.getBlockEntity(new BlockPos(3, 2, 3));
+        double given = 0, before = tank.solution().temperatureK() * Solutions.heatCapacity(tank.solution()), pipes = 0;
+        for (int second = 0; second < 60; second++) {
+            given += calorifier.takeHeat(20_000, 384);
+            pump.supplied(1);
+            FluidTransport.push(tank);
+            calorifier.stepSecond();
+            radiator.stepSecond();
+            pipes += (7 * PipeHeat.wallWattsPerK(0.08, true) + PipeHeat.wallWattsPerK(0.08, false)) * (tank.solution().temperatureK() - com.trtr.fluid.Atmosphere.ambientK(helper.getLevel(), helper.absolutePos(pumpAt)));
+        }
+        double gained = tank.solution().temperatureK() * Solutions.heatCapacity(tank.solution()) - before, room = radiator.collect();
+        helper.assertTrue(tank.volumeMb() > 3999.9 && room > 60 * 1500 && given > 300_000, "It goes round and warms the room: " + room + " J, fed " + given);
+        double stays = given - gained - room;
+        helper.assertTrue(stays > 0 && stays < 400_000 + 2 * pipes, "What was put in is in the water, in the room, in the coil or off the pipes: " + given + " = " + gained + " + " + room + " + " + stays);
+        helper.assertTrue(radiator.collect() == 0 && RoomHeater.around(helper.getLevel(), helper.absolutePos(pumpAt), 4).contains(radiator), "Counted once");
+
+        // the accumulator: steam goes in as hot water and comes out as steam
+        SteamDevices.Accumulator store = place(helper, new BlockPos(7, 2, 5), HeatModule.ACCUMULATOR.get());
+        store.fill(Solution.water(45_000).atTemperature(373));
+        double water = store.waterMb(), put = 0;
+        for (int second = 0; second < 40; second++) {
+            var demand = store.demands(true);
+            if (demand == null || demand.atm() > 16) break;
+            store.delivered(true, demand.joules(), 16);
+            put += demand.joules();
+        }
+        helper.assertTrue(put > 10e6 && store.innerAtm() > 10 && store.waterMb() > water + 4000, "Charged: " + put + " J, " + store.innerAtm() + " atm, " + store.waterMb() + " mB");
+        net.minecraft.nbt.CompoundTag saved = store.saveWithFullMetadata(helper.getLevel().registryAccess());
+        helper.setBlock(new BlockPos(7, 2, 5), net.minecraft.world.level.block.Blocks.AIR);
+        store = place(helper, new BlockPos(7, 2, 5), HeatModule.ACCUMULATOR.get());
+        store.loadWithComponents(saved, helper.getLevel().registryAccess());
+        double back = 0;
+        for (int second = 0; second < 200 && store.supplies(false) != null; second++) {
+            double out = store.supplies(false).joules();
+            store.supplied(false, out, 1.4);
+            back += out;
+        }
+        helper.assertTrue(Math.abs(back / put - 1) < 0.05 && Math.abs(store.waterMb() - water) < 300, "and it gives back what it was given: " + back + " of " + put + ", " + store.waterMb() + " mB");
+        helper.succeed();
+    }
+}

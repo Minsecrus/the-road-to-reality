@@ -54,5 +54,88 @@ def insulating() -> None:
     save('item/raw_insulating_brick', pores(ramp(load('item/raw_refractory_brick'), (96, 88, 72), (190, 182, 158)), 12, 7))
 
 
+def sheet(dark: tuple[int, int, int], light: tuple[int, int, int], seed: int, size: int = 16) -> Image.Image:
+    """A plain surface: soft mottling, lit from the top left."""
+    dice, image = random.Random(seed), Image.new('RGBA', (size, size))
+    grain = [[dice.random() for _ in range(size)] for _ in range(size)]
+    for y in range(size):
+        for x in range(size):
+            near = (grain[y][x] + grain[y][(x + 1) % size] + grain[(y + 1) % size][x]) / 3
+            t = min(1.0, max(0.0, 0.35 + 0.35 * near + 0.25 * (1 - y / size)))
+            image.putpixel((x, y), tuple(round(d + (l - d) * t) for d, l in zip(dark, light)) + (255,))
+    return image
+
+
+def shade(image: Image.Image, x: int, y: int, factor: float) -> None:
+    r, g, b, a = image.getpixel((x, y))
+    image.putpixel((x, y), tuple(min(255, round(v * factor)) for v in (r, g, b)) + (a,))
+
+
+def rivets(image: Image.Image, rows: tuple[int, ...] = (), columns: tuple[int, ...] = (), step: int = 3) -> Image.Image:
+    for y in rows:
+        for x in range(1, image.width, step):
+            shade(image, x, y, 1.35)
+            shade(image, x, (y + 1) % image.height, 0.7)
+    for x in columns:
+        for y in range(1, image.height, step):
+            shade(image, x, y, 1.35)
+            shade(image, x, (y + 1) % image.height, 0.7)
+    return image
+
+
+def pipes() -> None:
+    save('block/steam_pipe', ramp(load('block/gas_pipe'), (38, 34, 36), (150, 140, 136)))
+    save('block/exhaust_pipe', ramp(load('block/cast_iron_pipe'), (58, 62, 66), (176, 184, 186)))
+    save('block/steam_valve', ramp(load('block/valve'), (92, 60, 24), (232, 196, 108)))
+    # Hair felt wound on and sewn into canvas: off-white, a spiral seam every four pixels.
+    cloth = sheet((176, 166, 142), (234, 226, 204), 11)
+    for y in range(16):
+        for x in range(16):
+            lap = (x + y * 2) % 8
+            if lap == 0:
+                shade(cloth, x, y, 0.72)
+            elif lap == 1:
+                shade(cloth, x, y, 1.05)
+    save('block/pipe_lagging', cloth)
+
+
+def machines() -> None:
+    trap = rivets(sheet((62, 62, 66), (146, 146, 150), 21), rows=(1, 13), step=4)
+    save('block/steam_trap', trap)
+    brass = sheet((120, 84, 36), (226, 184, 96), 22)
+    save('block/reducing_valve', brass)
+    shell = sheet((74, 78, 82), (168, 174, 178), 23)
+    for x in (2, 13):
+        for y in range(16):
+            shade(shell, x, y, 0.72)
+    save('block/calorifier', rivets(shell, columns=(0, 15)))
+    tubes = sheet((92, 48, 28), (214, 130, 84), 24)
+    for cx in range(1, 16, 4):
+        for cy in range(1, 16, 4):
+            for dx in (0, 1):
+                for dy in (0, 1):
+                    shade(tubes, cx + dx, cy + dy, 0.35)
+    save('block/calorifier_end', tubes)
+    iron = sheet((72, 68, 64), (158, 150, 142), 25)
+    for x in range(16):
+        for y in range(16):
+            if x % 4 == 3:
+                shade(iron, x, y, 0.55)
+            elif x % 4 == 0:
+                shade(iron, x, y, 1.15)
+    for x in range(16):  # the cast scroll along the top of the sections
+        shade(iron, x, 2, 1.2 if x % 4 in (1, 2) else 0.9)
+    save('block/cast_iron_radiator', iron)
+    lagged = load('block/pipe_lagging')
+    for x in (0, 1, 7, 8, 14, 15):  # iron straps over the lagging
+        for y in range(16):
+            level = 96 if x in (0, 7, 14) else 74
+            lagged.putpixel((x, y), (level, level, level + 4, 255))
+    save('block/steam_accumulator_side', lagged)
+    save('block/steam_accumulator_end', rivets(sheet((58, 62, 70), (150, 156, 166), 26), rows=(1, 13), columns=(1, 13), step=3))
+
+
 if __name__ == '__main__':
     insulating()
+    pipes()
+    machines()

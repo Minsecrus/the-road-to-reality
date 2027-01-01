@@ -232,7 +232,6 @@
     "trtr:mercury_rectifier",
     "trtr:capacitor_bank",
     "trtr:synchroscope",
-    "trtr:insulating_bricks",
     "trtr:lined_irrigation_channel",
     "trtr:salt_lick",
     "trtr:lattice_mast",
@@ -327,6 +326,15 @@
     "trtr:fluoroscope",
     "trtr:tungsten_lamp",
     "trtr:gas_filled_lamp",
-    "trtr:fluorescent_lamp"
+    "trtr:fluorescent_lamp",
+    "trtr:insulating_bricks",
+    "trtr:steam_pipe",
+    "trtr:exhaust_pipe",
+    "trtr:steam_valve",
+    "trtr:steam_trap",
+    "trtr:reducing_valve",
+    "trtr:calorifier",
+    "trtr:cast_iron_radiator",
+    "trtr:steam_accumulator"
   ]
 }

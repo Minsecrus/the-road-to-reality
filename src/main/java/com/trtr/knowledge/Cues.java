@@ -80,13 +80,14 @@ public final class Cues {
             case RING_CLEAR -> SoundEvents.AMETHYST_BLOCK_CHIME;
             case RING_DULL -> SoundEvents.DECORATED_POT_HIT;
             case CREAK -> SoundEvents.WOODEN_DOOR_OPEN;
+            case HAMMER -> SoundEvents.COPPER_GRATE_HIT;
         };
     }
 
     public static void sound(ServerLevel level, BlockPos pos, SensoryCues.Sound sound) {
         float pitch = switch (sound) {
             case LEAK -> 0.5F;
-            case CREAK -> 0.6F;
+            case CREAK, HAMMER -> 0.6F;
             case RING_DULL -> 0.7F;
             default -> 1.0F;
         };

@@ -33,7 +33,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools,
+        com.trtr.heat.SteamPort {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
@@ -178,11 +179,29 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
             flue.second(server, worldPosition, smoke);
         }
         gasRoom = boiler.fireWatts();
+        if (level instanceof net.minecraft.server.level.ServerLevel server) com.trtr.heat.SteamMains.second(server, this);
         DeviceBlock.setLit(level, worldPosition, boiler.lit());
         setChanged();
         if (failure != SteamRules.Failure.NONE) {
             explode();
         }
+    }
+
+    // —— 汽管（heat.SteamPort）：锅顶的主汽阀，挨着汽管就往里送。铜锅炉压力低，粗的乏汽管也承得住 ——
+
+    @Override
+    public boolean joins(boolean live, net.minecraft.core.Direction side) {
+        return live || boiler.tier().ratedGaugeAtm() <= com.trtr.heat.SteamMains.SPENT_ATM - 1;
+    }
+
+    @Override
+    public Supply supplies(boolean live) {
+        return new Supply(1 + boiler.gaugeAtm(), boiler.spareSteam());
+    }
+
+    @Override
+    public void supplied(boolean live, double joules, double atm) {
+        boiler.send(joules);
     }
 
     /** 爆炸：威力随压力和水量。 */

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "IPI",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "F": {
+      "item": "trtr:felt"
+    },
+    "P": {
+      "item": "trtr:steam_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:steam_accumulator",
+    "count": 1
+  }
+}

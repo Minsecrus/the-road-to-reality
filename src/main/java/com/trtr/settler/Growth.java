@@ -167,6 +167,7 @@ public final class Growth {
         boolean warm = true;
         for (Need need : AT_HOME) {
             double today = residents * Uses.perPersonDay(need, outdoorK, civ);
+            if (need == Need.WARMTH) today = Math.max(0, today - heated(level, settlement, civ));
             double due = settlement.used(need) + today;
             // A fire has to burn tonight; a coat is replaced when it is worn through.
             while (need == Need.WARMTH ? due > 1e-9 : due > 0) {
@@ -186,6 +187,13 @@ public final class Growth {
         treats(level, settlement, residents, civ);
         int kinds = HouseholdRules.Need.values().length - missing(level, settlement).size();
         return new Household(kinds > 0, kinds >= HouseholdRules.GOOD_CHOICE, warm);
+    }
+
+    /** 聚落里的暖气片这一天送来的热，折成多少价值的柴。 */
+    private static double heated(ServerLevel level, Settlement settlement, int civ) {
+        double joules = 0;
+        for (com.trtr.heat.RoomHeater heater : com.trtr.heat.RoomHeater.around(level, settlement.center(), settlement.radius())) joules += heater.collect();
+        return HouseholdRules.firewoodSpared(joules) * Uses.perMegajoule(civ);
     }
 
     private record Ware(ItemStack stack, double worth, double rate) {}

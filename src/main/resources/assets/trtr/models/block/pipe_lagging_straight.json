@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cloth": "trtr:block/pipe_lagging",
+    "particle": "trtr:block/pipe_lagging"
+  },
+  "elements": [
+    {
+      "from": [
+        3.5,
+        3.5,
+        1
+      ],
+      "to": [
+        12.5,
+        12.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            9.0,
+            14
+          ],
+          "texture": "#cloth"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            9.0,
+            14
+          ],
+          "texture": "#cloth"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            9.0,
+            14
+          ],
+          "texture": "#cloth",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            9.0,
+            14
+          ],
+          "texture": "#cloth",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            9.0,
+            14
+          ],
+          "texture": "#cloth"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            9.0,
+            14
+          ],
+          "texture": "#cloth"
+        }
+      }
+    }
+  ]
+}

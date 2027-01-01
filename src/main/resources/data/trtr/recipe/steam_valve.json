@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "PVP"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "trtr:steam_pipe"
+    },
+    "V": {
+      "item": "trtr:valve"
+    }
+  },
+  "result": {
+    "id": "trtr:steam_valve",
+    "count": 2
+  }
+}
