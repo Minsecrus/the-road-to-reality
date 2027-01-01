@@ -203,6 +203,12 @@ public final class ChunkGeology {
             }
         }
 
+        /** 邻镇挖掉的那几成。表是现成的、只换不改的一份，生成线程只查不写（settler.Workings）。 */
+        @Override
+        public double worked(DepositInstance deposit) {
+            return level == null ? 0 : com.trtr.settler.Workings.taken(level.getLevel().dimension(), deposit.seed());
+        }
+
         /** 转石要有托得住它的顶面，指示植物要长在土上；不放进水里、雪里。 */
         @Override
         public boolean placeOnSurface(int x, int z, String block) {
