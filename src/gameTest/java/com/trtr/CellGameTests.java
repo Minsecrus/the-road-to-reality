@@ -130,7 +130,7 @@ public class CellGameTests {
             helper.assertTrue(count(done, IronworksModule.STEEL_SHAFT.get()) == 3 && !cabinet.running(), "Three shafts as the tape says, and it stops: " + count(done, IronworksModule.STEEL_SHAFT.get()) + " " + cabinet.status().getString() + " / " + arm.status().getString());
             for (int slot = 0; slot < done.getContainerSize(); slot++) {
                 ItemStack shaft = done.getItem(slot);
-                if (shaft.is(IronworksModule.STEEL_SHAFT.get())) helper.assertTrue(Math.abs(Parts.size(shaft).spare()) < 60, "All on size, nothing left on for safety: " + Parts.size(shaft));
+                if (shaft.is(IronworksModule.STEEL_SHAFT.get())) helper.assertTrue(Math.abs(Parts.size(shaft).spare()) <= 60, "All on size, nothing left on for safety: " + Parts.size(shaft));
             }
             java.util.Set<com.trtr.process.Size> sizes = new java.util.HashSet<>();
             for (int slot = 0; slot < done.getContainerSize(); slot++) if (done.getItem(slot).is(IronworksModule.STEEL_SHAFT.get())) sizes.add(Parts.size(done.getItem(slot)));

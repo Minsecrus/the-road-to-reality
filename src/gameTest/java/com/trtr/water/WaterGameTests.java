@@ -524,7 +524,10 @@ public class WaterGameTests {
         fill(helper, new BlockPos(0, 0, 0), new BlockPos(15, 4, 8), Blocks.STONE);
         fill(helper, new BlockPos(1, 1, 3), new BlockPos(14, 4, 5), Blocks.AIR);
         fill(helper, new BlockPos(10, 1, 3), new BlockPos(10, 4, 5), Blocks.STONE_BRICKS);
-        fill(helper, new BlockPos(13, 0, 3), new BlockPos(14, 0, 5), Blocks.SAND);
+        // The water feels about over a wide bed, a few blocks at a time: with six of sand it found none in one run of fifty.
+        fill(helper, new BlockPos(11, 0, 3), new BlockPos(14, 0, 5), Blocks.SAND);
+        BlockPos[] rocks = {new BlockPos(11, 0, 4), new BlockPos(12, 0, 4)};
+        for (BlockPos rock : rocks) helper.setBlock(rock, Blocks.STONE);
         BlockPos upFrom = new BlockPos(1, 1, 3), upTo = new BlockPos(9, 1, 5), downFrom = new BlockPos(11, 1, 3), downTo = new BlockPos(14, 1, 5);
         fill(helper, upFrom, upTo, Blocks.WATER);
         fill(helper, downFrom, downTo, Blocks.WATER);
@@ -549,10 +552,10 @@ public class WaterGameTests {
             }
             int mud = 0, sand = 0;
             for (BlockPos pos : BlockPos.betweenClosed(upFrom, upTo.above(3))) if (helper.getBlockState(pos).is(WaterModule.RIVER_SILT.get()) || helper.getBlockState(pos).is(Blocks.SAND)) mud++;
-            for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(13, 0, 3), new BlockPos(14, 0, 5))) if (helper.getBlockState(pos).is(Blocks.SAND)) sand++;
+            for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(11, 0, 3), new BlockPos(14, 0, 5))) if (helper.getBlockState(pos).is(Blocks.SAND)) sand++;
             helper.assertTrue(mud >= 5 && mud == dam.bed.size() && Math.abs(mud * kg + dam.silt - came) < 1, "What lies there is what came: " + mud + " blocks of " + dam.bed.size() + " and " + dam.silt + " kg of " + came);
-            helper.assertTrue(sand < 6 && Math.abs((6 - sand) * kg + dam.hungry - came) < 1, "The clear water took as much from below: " + (6 - sand) + " blocks, still wanting " + dam.hungry);
-            helper.assertTrue(helper.getBlockState(new BlockPos(11, 0, 4)).is(Blocks.STONE) && helper.getBlockState(new BlockPos(12, 0, 4)).is(Blocks.STONE), "Stone stays where it is");
+            helper.assertTrue(sand < 10 && Math.abs((10 - sand) * kg + dam.hungry - came) < 1, "The clear water took as much from below: " + (10 - sand) + " blocks, still wanting " + dam.hungry);
+            for (BlockPos rock : rocks) helper.assertTrue(helper.getBlockState(rock).is(Blocks.STONE), "Stone stays where it is");
 
             helper.setBlock(gate, helper.getBlockState(gate).setValue(WeirBlock.OPEN, true));
             for (int second = 0; second < 240 && !dam.bed.isEmpty(); second++) data.dams.step(level, data, dam, 1);
