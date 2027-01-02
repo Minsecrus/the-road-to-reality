@@ -294,4 +294,79 @@ public class LandToTableGameTests {
                 "An emptied water gives few fish to the weir");
         helper.succeed();
     }
+    /**
+     * 一锅皂：炻缸里碱液加牛油，底下生火煮透，撒盐盐析，空手刮出肥皂；拿它刷用过的酿缸，缸就干净了。
+     * 再腌一缸菜：压住了发酸，敞着的发黏。最后把拍照用的几处摆设都搭一遍。
+     */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void soapBoilsInAVatAndScrubsTheCrockThatPicklesTheGreens(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer player = player(helper);
+        BlockPos kettle = new BlockPos(2, 2, 2);
+        helper.setBlock(kettle.below(), Blocks.CAMPFIRE);
+        helper.setBlock(kettle, com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.STONEWARE_VAT));
+        com.trtr.fluid.VesselBlockEntity vat = (com.trtr.fluid.VesselBlockEntity) helper.getBlockEntity(kettle);
+        // 一升碱液，三份碱配一份油脂（life.Tallow.ITEM_MOL 的牛脂）。
+        double fat = com.trtr.chem.Fats.ITEM_MOL;
+        vat.setSolution(com.trtr.chem.Solution.of(1000, com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K,
+                com.trtr.chem.FluidSubstances.SODIUM_HYDROXIDE, 3 * fat), com.trtr.chem.Heat.AMBIENT_K));
+        use(helper, player, new ItemStack(LifeModule.TALLOW.get()), kettle);
+        helper.assertTrue(com.trtr.chem.Fats.in(vat.sediment()).totalMoles() > 0 || com.trtr.chem.Fats.in(vat.solution().solutes()).totalMoles() > 0,
+                "The fat went in");
+        for (int second = 0; second < 8 * com.trtr.process.MedicineRules.SECONDS_PER_HOUR; second++) vat.stepSecond();
+        double soap = com.trtr.chem.Fats.soapIn(vat.solution().solutes().plusAll(vat.sediment())).totalMoles();
+        helper.assertTrue(soap > 2 * fat, "Boiled long enough it saponifies: " + soap + " of soap");
+        helper.assertTrue(vat.solution().solutes().amountOf(com.trtr.chem.Fats.GLYCEROL) > 0.5 * fat, "and the glycerol stays in the lye");
+
+        // 撒盐：卤水把水占住，皂粒结出来，空手刮得出肥皂。一把就够——撒过头，盐自己也结出来，和皂粒混成一摊。
+        ItemStack brine = new ItemStack(LifeModule.SALT.get(), 16);
+        for (int pinch = 0; pinch < 6; pinch++) use(helper, player, brine, kettle);
+        for (int second = 0; second < 20; second++) vat.stepSecond();
+        player.getInventory().clearContent();
+        ItemStack cake = vat.scrape();
+        helper.assertTrue(cake.is(com.trtr.life.Soapworks.SOAP.get()) && cake.getCount() >= 1,
+                "Salted out and scraped: " + cake + " from " + vat.sediment().asMap() + " under " + vat.solution().solutes().asMap());
+        helper.assertTrue(!com.trtr.process.Saponification.greasy(com.trtr.component.Compositions.of(cake)), "Measured right, it is not greasy: "
+                + com.trtr.component.Compositions.of(cake).asMap());
+
+        // 拿它刷一口用过的缸：肥皂去掉的就是 Culture 起头的那个杂菌数。
+        BlockPos crockAt = new BlockPos(6, 2, 2);
+        helper.setBlock(crockAt, LifeWorks.CROCK.get());
+        Crock.Pot pot = (Crock.Pot) helper.getBlockEntity(crockAt);
+        use(helper, player, new ItemStack(Items.WATER_BUCKET), crockAt);
+        use(helper, player, new ItemStack(LifeModule.BARLEY.get(), 2), crockAt);
+        pot.stepSecond(level);
+        pot.backdate(30 * 24000);
+        pot.stepSecond(level);
+        // 野酵母在暖处输给杂菌，一缸成了醋：舀空了再倒，缸就是脏的。
+        for (int bottle = 0; bottle < Crock.BOTTLES; bottle++) use(helper, player, new ItemStack(Items.GLASS_BOTTLE), crockAt);
+        use(helper, player, ItemStack.EMPTY, crockAt);
+        helper.assertTrue(pot.dirty(), "Used and not washed: " + pot.content());
+        ItemStack cakes = new ItemStack(com.trtr.life.Soapworks.SOAP.get(), 8);
+        use(helper, player, cakes, crockAt);
+        helper.assertTrue(!pot.dirty() && cakes.getCount() < 8, "Scrubbed with soap: " + cakes.getCount() + " cakes left");
+
+        // 腌一缸菜：水、菜、盐，缸口压一块实心的。
+        use(helper, player, new ItemStack(Items.WATER_BUCKET), crockAt);
+        use(helper, player, new ItemStack(Items.CARROT, Crock.GREENS), crockAt);
+        use(helper, player, new ItemStack(LifeModule.SALT.get()), crockAt);
+        helper.assertTrue(pot.content() == Crock.Content.BRINE, "Brined: " + pot.content());
+        helper.setBlock(crockAt.above(), Blocks.STONE);
+        helper.assertTrue(pot.sealed(), "A stone on the crock keeps the air out");
+        pot.backdate(30 * 24000);
+        pot.stepSecond(level);
+        helper.assertTrue(pot.content() == Crock.Content.PICKLE, "A month under a weight: " + pot.content() + " " + pot.batch());
+        player.getInventory().clearContent();
+        use(helper, player, ItemStack.EMPTY, crockAt);
+        helper.assertTrue(player.getInventory().countItem(LifeWorks.PICKLES.get()) == Crock.GREENS, "Four of greens, four of pickles");
+
+        // 拍照用的摆设都搭得起来。
+        helper.setBlock(crockAt.above(), Blocks.AIR);
+        BlockPos stage = helper.absolutePos(new BlockPos(1, 2, 6));
+        helper.assertTrue(com.trtr.clientcheck.LifeScenes.wood(level, stage).size() == 7, "The wood stands");
+        helper.assertTrue(level.getBlockState(stage.east(10)).getValue(CoppiceStoolBlock.SHOOTS) == 2, "and the stools show their years");
+        helper.assertTrue(com.trtr.clientcheck.LifeScenes.crocks(level, helper.absolutePos(new BlockPos(1, 2, 9))).size() == 9, "The crocks stand");
+        helper.assertTrue(com.trtr.clientcheck.LifeScenes.glasshouse(level, helper.absolutePos(new BlockPos(1, 2, 12))).size() == 3, "The glasshouse stands");
+        helper.succeed();
+    }
 }

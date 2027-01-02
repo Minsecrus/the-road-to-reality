@@ -132,6 +132,16 @@ public final class FieldLooks {
         }
     }
 
+    /**
+     * 摆拍、测试：把这块地直接画成这个样子，不经过土壤那本账。只给 {@code ClientCheck} 和游戏测试用——
+     * 玻璃房里的灰霉和打蔫要天时地利才凑得齐，摆一张照片不值当去凑。
+     */
+    public static void showAs(ServerLevel level, BlockPos farmland, Look look) {
+        LevelChunk chunk = level.getChunkAt(farmland);
+        chunk.getData(LifeModule.FIELD_LOOKS.get()).plots.put(farmland.asLong(), look.code());
+        chunk.syncData(LifeModule.FIELD_LOOKS.get());
+    }
+
     /** 测试、摆拍：马上看一眼这块地，立刻送给看得见的人，不等下一秒。 */
     public static void showNow(ServerLevel level, BlockPos farmland) {
         refresh(level, farmland);

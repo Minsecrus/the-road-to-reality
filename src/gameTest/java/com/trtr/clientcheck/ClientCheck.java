@@ -765,6 +765,7 @@ public final class ClientCheck {
             clearStage(server.overworld());
             camera(server, 8, floorY + 6, 12, 180, 40);
         }));
+        planLife(plan);
 
         // 物品表
         for (var entry : itemsByModule.entrySet()) {
@@ -1021,6 +1022,44 @@ public final class ClientCheck {
             level.addFreshEntity(cow);
             com.trtr.life.Husbandry.setCondition(cow, flesh[i]);
         }
+    }
+
+    /**
+     * 土地与生命（docs/020）：栽下的小树一年比一年高、树桩上的萌条一年比一年多、玻璃房里发霉和打蔫的苗、
+     * 一排看得出里面是什么的酿缸、翻了塘漂着的鱼。摆设在 {@link LifeScenes}。
+     */
+    private static void planLife(List<Step> plan) {
+        row(plan, "trees and stools", "life_wood.png", "life", new BlockPos(2, floorY + 1, 8), 4.6, LifeScenes::wood);
+        row(plan, "a glasshouse", "life_glasshouse.png", "life", new BlockPos(5, floorY + 1, 8), 4.2, LifeScenes::glasshouse);
+        row(plan, "crocks", "life_crocks.png", "life", new BlockPos(1, floorY + 1, 8), 5.4, LifeScenes::crocks);
+        row(plan, "a pond turned over", "life_pond.png", "life", new BlockPos(8, floorY + 1, 8), 4.0, LifeScenes::pond);
+        plan.add(onServer("clear the life stage", server -> {
+            clearStage(server.overworld());
+            camera(server, 8, floorY + 6, 12, 180, 40);
+        }));
+    }
+
+    /** 搭一排东西，给每样写上名字，拍一张。builder 返回从西到东每样叫什么。 */
+    private static void row(List<Step> plan, String what, String file, String module, BlockPos west, double back,
+            java.util.function.BiFunction<ServerLevel, BlockPos, List<String>> builder) {
+        List<String> names = new ArrayList<>();
+        plan.add(onServer(what, server -> {
+            ServerLevel level = server.overworld();
+            clearStage(level);
+            names.clear();
+            names.addAll(builder.apply(level, west));
+            camera(server, west.getX() + names.size() - 0.5, west.getY() + 2.2, west.getZ() + back, 180, 16);
+        }));
+        plan.add(act("name " + what, () -> {
+            List<Label> labels = new ArrayList<>();
+            for (int i = 0; i < names.size(); i++) {
+                labels.add(new Label(new Vec3(west.getX() + 2 * i + 0.5, west.getY() - 0.05, west.getZ() + 1.4), List.of(names.get(i).split(", "))));
+            }
+            HOLD.show(what, labels);
+        }));
+        plan.add(waitTicks(10));
+        plan.addAll(shot(file, "scene", module, array("west to east: " + String.join("; ", names))));
+        plan.add(act("unname " + what, () -> HOLD.show("", List.of())));
     }
 
     private static void spawnSettlers(MinecraftServer server) {

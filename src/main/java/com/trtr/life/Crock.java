@@ -171,7 +171,7 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
         }
 
         /** 缸口压住了没有：上面压着一块实心的（石头、木板、一块砖），菜就泡在卤水底下不透气。 */
-        boolean sealed() {
+        public boolean sealed() {
             return level != null && level.getBlockState(worldPosition.above()).isSolidRender(level, worldPosition.above());
         }
 
