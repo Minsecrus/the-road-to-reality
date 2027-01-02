@@ -7128,11 +7128,8 @@
   "message.trtr.fitter_cannot_stop": "%s cannot stop the machine: put a clutch on its shaft with a lever beside it",
   "message.trtr.fitter_cannot_start": "%s has mended it, but the engine will not start: look to its fuel and water",
   "message.trtr.steam_engine.shut": "the stop valve is shut; sneak-use empty-handed to open it",
-<<<<<<< HEAD
-=======
   "message.trtr.miner_fire_in_the_hole": "%s calls: fire in the hole! He lights nothing until you are more than %s blocks away",
   "message.trtr.miner_waits_for": "%s cannot fire his shot: %s is still beside the hole at %s, %s, %s and does not get away",
->>>>>>> feat/first-workshop
   "item.trtr.hot_tops": "Hot Tops",
   "tooltip.trtr.hot_tops": "Use it on a steel ladle. Set on the ingot moulds it more than halves what is cropped; it does nothing for a strand",
   "message.trtr.ladle_hot_tops": " · hot tops for %s more bars",
@@ -7161,10 +7158,7 @@
   "substance.trtr.sodium_stannate": "Sodium Stannate",
   "reaction.trtr.detinning": "Hot lye took the tin off the iron",
   "reaction.trtr.stannate_hydrochloric": "Tin oxide came down white as hydrochloric acid met the stannate",
-<<<<<<< HEAD
   "reaction.trtr.stannate_sulfuric": "Tin oxide came down white as sulfuric acid met the stannate",
-  "message.trtr.miner_fire_in_the_hole": "%s calls: fire in the hole! He lights nothing until you are more than %s blocks away",
-  "message.trtr.miner_waits_for": "%s cannot fire his shot: %s is still beside the hole at %s, %s, %s and does not get away",
   "town.trtr.name": "%s%s",
   "town.trtr.name.first.0": "Willow",
   "town.trtr.name.first.1": "Stone",
@@ -7288,6 +7282,7 @@
   "message.trtr.works.blank": "This one is blank: measure a building first",
   "message.trtr.works.redrawn": "What is finished has been drawn again as it stands; what is gone stays gone",
   "message.trtr.works.lost": "The original of this drawing is not in this world",
+  "message.trtr.works.not_yours": "The board, or the site, lies in a settlement you do not manage",
   "message.trtr.works.empty": "There is no drawing on the board",
   "message.trtr.works.taken": "Taken down: %s",
   "message.trtr.works.given": "Into the store: %s ×%s",
@@ -7303,7 +7298,4 @@
   "showcase.trtr.rig.repair_shop.hint": "The bearing of the saw knocks\nThe fitter throws out the clutch, changes the shell, trues and greases it and throws it in again; his spares are in the barrel\nAn empty hand on the board reads what ails what",
   "showcase.trtr.rig.town_works": "Standpipe and works board",
   "showcase.trtr.rig.town_works.hint": "A vat on a stand feeds the tap by pipe\nTwo stages hang on the works board: a corner of the hut on the left has come down and the builder mends that first, then he puts up a second from the same drawing on the right\nHis stuff is in the barrel, and the board says what is short"
-=======
-  "reaction.trtr.stannate_sulfuric": "Tin oxide came down white as sulfuric acid met the stannate"
->>>>>>> feat/first-workshop
 }
