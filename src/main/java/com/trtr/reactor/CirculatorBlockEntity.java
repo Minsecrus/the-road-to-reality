@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 冷却风机：一面贴着堆，一面贴着锅炉，让气体在两边转，把堆里的热送进锅炉烧出汽来。
  * 不贴锅炉的把热气直接吹到外面（X-10、BEPO 就是这样冷的），停堆以后散衰变热也用得上，只是包壳一破，脏东西也跟着吹出去。
  */
-public class CirculatorBlockEntity extends ElectricBlockEntity {
+public class CirculatorBlockEntity extends ElectricBlockEntity implements com.trtr.electric.Insulated {
     public enum Kind { CIRCULATOR }
 
     /** 风机功率约是带走热量的百分之一多：科尔德霍尔一座堆送 180 MW 的热，风机要 5 MW。 */

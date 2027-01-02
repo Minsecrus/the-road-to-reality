@@ -34,6 +34,8 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
 
     private Mixture melt = Mixture.empty(Heat.AMBIENT_K);
     private double temperature = Heat.AMBIENT_K;
+    /** 搁在包边上、浇锭时扣到锭模上的那套保温帽。 */
+    private ItemStack hotTops = ItemStack.EMPTY;
 
     public LadleBlockEntity(BlockPos pos, BlockState state) {
         super(SynthesisModule.LADLE_ENTITY.get(), pos, state);
@@ -41,6 +43,25 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
 
     public Mixture melt() {
         return melt;
+    }
+
+    public ItemStack hotTops() {
+        return hotTops;
+    }
+
+    /** 一套保温帽换一套；返回原来的。 */
+    public ItemStack fitHotTops(ItemStack fresh) {
+        ItemStack old = hotTops;
+        hotTops = fresh;
+        setChanged();
+        return old;
+    }
+
+    /** 浇了 bars 根：帽子里的砖被钢水啃掉一层，用完了就碎了。 */
+    private void wearHotTops(int bars) {
+        if (hotTops.isEmpty()) return;
+        hotTops.setDamageValue(hotTops.getDamageValue() + Math.max(1, (bars + 9) / 10));
+        if (hotTops.getDamageValue() >= hotTops.getMaxDamage()) hotTops = ItemStack.EMPTY;
     }
 
     public double temperatureK() {
@@ -95,10 +116,11 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
         if (total < 1e-6) {
             return ingots;
         }
-        boolean set = !molten();
+        boolean set = !molten(), topped = !set && !hotTops.isEmpty();
         double kelvin = Math.min(temperature, AlloySteel.liquidusK(melt));
         if (!AlloySteel.isAlloySteel(melt) && IronProperties.ironMol(melt) >= 0.9 * total && IronProperties.carbonPercent(melt) < 2 && level != null) {
-            ingots.addAll(IronworksModule.steelBars(melt, kelvin, level.getGameTime(), Atmosphere.ambientK(level, worldPosition)));
+            ingots.addAll(IronworksModule.steelBars(melt, kelvin, level.getGameTime(), Atmosphere.ambientK(level, worldPosition), topped));
+            if (topped) wearHotTops((int) (IronProperties.ironMol(melt) / INGOT_MOL));
             if (set) ingots.replaceAll(bar -> com.trtr.forge.Workpieces.isBar(bar) ? com.trtr.ironworks.Castings.with(bar, com.trtr.process.SteelCasting.head()) : bar);
             melt = Mixture.empty(Heat.AMBIENT_K);
             temperature = Heat.AMBIENT_K;
@@ -108,7 +130,8 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
         int whole = (int) Math.floor(total / INGOT_MOL + 1e-9);
         boolean even = whole > 0 && total - whole * INGOT_MOL < 0.1; // 差一点点就是整数：摊匀
         Mixture each = whole <= 0 ? melt.scaled(0) : melt.scaled(even ? 1.0 / whole : INGOT_MOL / total);
-        int heads = set ? whole : com.trtr.process.SteelCasting.heads(each, whole);
+        int heads = set ? whole : com.trtr.process.SteelCasting.heads(each, whole, topped);
+        if (topped) wearHotTops(whole);
         for (int left = whole - heads; left > 0; left -= 64) ingots.add(com.trtr.ironworks.Castings.with(ingot(each, kelvin).copyWithCount(Math.min(64, left)), com.trtr.process.SteelCasting.body(each)));
         for (int left = heads; left > 0; left -= 64) ingots.add(com.trtr.ironworks.Castings.with(ingot(each, kelvin).copyWithCount(Math.min(64, left)), com.trtr.process.SteelCasting.head()));
         Mixture rest = melt.minus(each.scaled(whole));
@@ -159,11 +182,18 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
 
     @Override
     public boolean wants(ItemStack held) {
-        return isPlateMold(held) || !IronProperties.metalPart(solidsOf(held)).isEmpty();
+        return held.is(com.trtr.steel.SteelModule.HOT_TOPS.get()) || isPlateMold(held) || !IronProperties.metalPart(solidsOf(held)).isEmpty();
     }
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (held.is(com.trtr.steel.SteelModule.HOT_TOPS.get())) {
+            ItemStack old = fitHotTops(held.copyWithCount(1));
+            held.consume(1, player);
+            if (!old.isEmpty()) give(player, old);
+            player.displayClientMessage(status(), true);
+            return;
+        }
         if (isPlateMold(held)) {
             java.util.List<ItemStack> made = castJawPlate(held);
             if (!made.isEmpty()) {
@@ -189,7 +219,8 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
     @Override
     public void useEmpty(Player player) {
         if (melt.isEmpty()) {
-            super.useEmpty(player);
+            if (player.isShiftKeyDown() && !hotTops.isEmpty()) give(player, fitHotTops(ItemStack.EMPTY));
+            else super.useEmpty(player);
             return;
         }
         cast().forEach(stack -> give(player, stack));
@@ -199,12 +230,15 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
     @Override
     public void dropContents() {
         cast().forEach(this::drop);
+        drop(fitHotTops(ItemStack.EMPTY));
     }
 
     @Override
     public Component status() {
-        return top(Component.translatable("message.trtr.ladle", number(melt.totalMoles()), com.trtr.knowledge.Senses.heat(this, temperature),
-                Component.translatable(molten() ? "message.trtr.ladle_molten" : "message.trtr.ladle_frozen")), melt);
+        net.minecraft.network.chat.MutableComponent line = Component.translatable("message.trtr.ladle", number(melt.totalMoles()), com.trtr.knowledge.Senses.heat(this, temperature),
+                Component.translatable(molten() ? "message.trtr.ladle_molten" : "message.trtr.ladle_frozen"));
+        if (!hotTops.isEmpty()) line.append(Component.translatable("message.trtr.ladle_hot_tops", 10 * (hotTops.getMaxDamage() - hotTops.getDamageValue())));
+        return top(line, melt);
     }
 
     @Override
@@ -212,12 +246,14 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
         super.saveAdditional(tag, registries);
         tag.put("melt", MixtureNbt.write(melt));
         tag.putDouble("temperature", temperature);
+        if (!hotTops.isEmpty()) tag.put("hot_tops", hotTops.save(registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         melt = MixtureNbt.read(tag.getCompound("melt"));
+        hotTops = ItemStack.parseOptional(registries, tag.getCompound("hot_tops"));
         temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
     }
 

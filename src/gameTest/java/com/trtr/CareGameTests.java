@@ -447,6 +447,21 @@ public class CareGameTests {
         List<String> cogs = mend(helper, fitter(player, maul, tallow, new ItemStack(PowerModule.WOODEN_GEAR.get())), box);
         helper.assertTrue(cogs.equals(List.of("gears")) && box.teeth() == 0 && !box.apart() && box.journal().oiling().dryness() == 0, "A fresh gear, trued and greased: " + cogs + " " + box.teeth());
 
+        // ---- windings answer by what the insulation says of itself; a flywheel near bursting is for its owner
+        com.trtr.dressing.MagneticSeparatorBlockEntity magnet = place(helper, new BlockPos(1, 2, 6), com.trtr.dressing.DressingModule.MAGNETIC_SEPARATOR.get().defaultBlockState());
+        com.trtr.electric.MotorBlockEntity motor = place(helper, new BlockPos(3, 2, 6), com.trtr.electric.ElectricModule.ELECTRIC_MOTOR.get().defaultBlockState());
+        helper.assertTrue(Upkeep.due(magnet) == null && Upkeep.due(motor) == null, "Dry and new");
+        magnet.skin().rules().breakDown(false);
+        ((com.trtr.electric.Insulated) motor.electricNode()).skin().rules().breakDown(true);
+        helper.assertTrue(Upkeep.due(motor).kind().equals("winding.punctured") && Upkeep.due(motor).repair() == null, "A motor is rewound at a bench: " + Upkeep.due(motor));
+        helper.assertTrue(mend(helper, fitter(player, new ItemStack(com.trtr.electric.ElectricModule.OVERHEAD_WIRE.asItem(), 2)), magnet).equals(List.of("rewind")) && magnet.skin().sound(), "A magnet where it stands");
+        com.trtr.power.FlywheelBlockEntity wheel = place(helper, new BlockPos(7, 2, 6), PowerModule.FLYWHEEL.get().defaultBlockState());
+        wheel.spin(0.5 * Shafting.FLYWHEEL_HUMS, 0);
+        helper.assertTrue(Upkeep.due(wheel) == null, "Quick, but well within its strength");
+        wheel.swayed(0.6 * Shafting.FLYWHEEL_HUMS, 100);
+        helper.assertTrue(Upkeep.due(wheel).kind().equals("flywheel") && Upkeep.due(wheel).repair() == null, "Swaying on top of that its rim is strained: " + Upkeep.due(wheel));
+        wheel.spin(0, 0);
+
         com.trtr.ironworks.SteamEngineBlockEntity engine = place(helper, new BlockPos(5, 2, 4), IronworksModule.HIGH_PRESSURE_ENGINE.get().defaultBlockState());
         helper.assertTrue(engine.kept() == 1 && Upkeep.due(engine) == null, "New rings");
         worn(helper, engine, tag -> tag.putDouble("packing_worn", 1));

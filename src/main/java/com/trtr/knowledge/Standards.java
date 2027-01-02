@@ -22,7 +22,7 @@ final class Standards {
         return switch (quantity) {
             case TEMPERATURE -> melting(level, pos) ? ICE_K : Double.NaN;
             case DENSITY -> level.getBlockEntity(pos) instanceof VesselBlockEntity vessel
-                    ? vessel.solution().waterMb() > 0 && vessel.solution().solutes().isEmpty() && vessel.solution().suspended().isEmpty() ? 1 : Double.NaN
+                    ? com.trtr.process.WaterQuality.fresh(vessel.solution()) ? 1 : Double.NaN
                     : level.getFluidState(pos).is(FluidTags.WATER) && !com.trtr.water.Waters.salty(level, pos) ? 1 : Double.NaN;
             default -> Double.NaN;
         };

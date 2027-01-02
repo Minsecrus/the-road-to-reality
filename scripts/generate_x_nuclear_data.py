@@ -239,7 +239,6 @@ T.update({
     'message.trtr.radiograph.sound': ('底片均匀，没有黑斑：这件铸得结实', 'An even plate with no dark spots: a sound casting'),
     'message.trtr.radiograph.gun': ('满药打一炮，炸膛的机会约 %s%%', 'A full charge would burst it about %s%% of the time'),
     'message.trtr.radium_treatment.healthy': ('%s没有病', '%s is not ill'),
-    'message.trtr.radium_treatment.not_infirmary': ('把%s带到有顶、挂着医馆牌的屋里', 'Take %s to a roofed room with an infirmary sign'),
     'message.trtr.radium_treatment.again': ('%s今天治过了，明天再来', '%s has had today\'s treatment; come back tomorrow'),
     'message.trtr.radium_treatment.done': ('给%s贴了一次镭，少躺一天', 'One treatment for %s: a day less in bed'),
     'message.trtr.luminous.lips': ('你把笔尖在唇间捻了一下，镭跟着咽了下去：戴上口罩再干', 'You pointed the brush with your lips, and the radium went down with it: wear a mask for this work'),

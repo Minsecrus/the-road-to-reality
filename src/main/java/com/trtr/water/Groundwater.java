@@ -63,6 +63,34 @@ final class Groundwater implements Aquifer.Land {
     private final Long2DoubleOpenHashMap reported = new Long2DoubleOpenHashMap();
     final Aquifer aquifer = new Aquifer(this);
 
+    /** 水从多大一片石头里过来，看这几格：横着隔八格，往下隔六格。 */
+    private static final int[] REACH = {-12, -4, 4, 12}, DEEP = {0, -6, -12, -18};
+    /** 沾着两三成石灰岩，水就带够了它的钙：溶得快，走几十米就近饱和。 */
+    private static final double TASTES = 3;
+    private static final TagKey<Block> LIMESTONE = tag("rocks/limestone");
+    /** 十六格见方一块地，问一次就记住。 */
+    private final Long2DoubleOpenHashMap limestone = new Long2DoubleOpenHashMap();
+
+    /** pos 的水有多像从石灰岩里来的，0～1。 */
+    double limestone(BlockPos pos) {
+        long key = net.minecraft.core.SectionPos.asLong(pos);
+        double known = limestone.getOrDefault(key, -1);
+        if (known >= 0) return known;
+        int rock = 0, lime = 0;
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int dy : DEEP) for (int dx : REACH) for (int dz : REACH) {
+            at.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+            if (!level.isLoaded(at)) continue;
+            BlockState state = level.getBlockState(at);
+            if (state.isAir() || !state.getFluidState().isEmpty()) continue;
+            rock++;
+            if (state.is(LIMESTONE)) lime++;
+        }
+        double share = rock == 0 ? 0 : Math.min(1, TASTES * lime / rock);
+        limestone.put(key, share);
+        return share;
+    }
+
     Groundwater(ServerLevel level, Rivers rivers) {
         this.level = level;
         this.rivers = rivers;

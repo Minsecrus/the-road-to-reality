@@ -312,9 +312,14 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         return wooden() ? Shafting.WOOD_LOSS : Shafting.IRON_LOSS;
     }
 
-    /** 抖得这么厉害，换个转速、垫皮圈、挪飞轮，只有主人拿得了主意。 */
+    /** 轮子边上来回扭的那一份速度，rad/s；没在扭是 0。 */
+    protected final double swayRate() {
+        return speed > 0 ? swayRate : 0;
+    }
+
+    /** 东西没坏，是这样开着不行：抖得这么厉害，换个转速、垫皮圈、挪飞轮，只有主人拿得了主意。 */
     @Nullable
-    private Fault shudders() {
+    protected Fault strained() {
         return speed <= 0 || vibration().level(com.trtr.process.Vibration.Sound.SHUDDER) < SHAKES ? null
                 : Fault.of(this, "shaft.shudders", RETUNE, Fault.Urgency.BAD, Fault.First.NOTHING, 0, java.util.List.of(), null);
     }
@@ -352,9 +357,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     @Override
     @Nullable
     public final Fault due() {
-        if (level == null) return null;
-        Fault worst = Serviced.worse(Serviced.worse(ailment(), journal.due()), unpacked());
-        return worst != null ? worst : shudders(); // what a fitter can mend comes before what only its owner can change
+        return level == null ? null : Serviced.worse(Serviced.worse(Serviced.worse(ailment(), journal.due()), unpacked()), strained());
     }
 
     /** 轴承以外，这台机器自己还有什么该修：换辊、换环、换刷子。 */

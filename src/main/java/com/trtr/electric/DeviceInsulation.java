@@ -21,6 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
@@ -184,6 +186,52 @@ public final class DeviceInsulation {
         CompoundTag skin = tag.getCompound("insulation_state");
         rules.restore(skin.getDouble("damp"), skin.getDouble("aged"), skin.getDouble("warmth"), new State(0, 0, skin.getInt("damage")).kind());
         since = skin.contains("since") ? skin.getLong("since") : -1;
+    }
+
+    /** 里头烧坏了的，拿导线就地重绕：穿了一点用一段，烧成炭的用两段。这一下用得上返回 true。 */
+    public boolean rewound(Level level, BlockPos pos, Player player, ItemStack held) {
+        if (rules.sound() || !held.is(ElectricModule.OVERHEAD_WIRE.asItem())) return false;
+        int lengths = lengths();
+        if (held.getCount() < lengths && !player.hasInfiniteMaterials()) {
+            player.displayClientMessage(needsWire(), true);
+            return true;
+        }
+        held.consume(lengths, player);
+        rules.rewind();
+        level.blockEntityChanged(pos);
+        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.WOOL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.2F);
+        player.displayClientMessage(Component.translatable("message.trtr.insulation.rewound"), true);
+        return true;
+    }
+
+    /**
+     * 该修什么（{@link com.trtr.upkeep.Serviced}）：好坏就是上面那几样，这里只把它说成一张条子。烧穿了的要重绕；噼啪响的还有救，
+     * 拉闸、搭棚、烘干，是主人的事。
+     *
+     * @param inPlace 拿导线右键就能重绕；不能的要拆下来上工作台
+     */
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due(net.minecraft.world.level.block.entity.BlockEntity machine, boolean inPlace) {
+        if (rules.sound()) {
+            return !warned ? null : com.trtr.upkeep.Fault.of(machine, "winding.crackling", "dry", com.trtr.upkeep.Fault.Urgency.BAD, com.trtr.upkeep.Fault.First.NOTHING, 0, java.util.List.of(), null);
+        }
+        var wire = com.trtr.upkeep.Upkeep.just(ElectricModule.OVERHEAD_WIRE.asItem(), lengths());
+        return com.trtr.upkeep.Fault.of(machine, rules.damage() == Insulation.Damage.BURNT ? "winding.burnt" : "winding.punctured", inPlace ? "rewind" : "rewind_bench", com.trtr.upkeep.Fault.Urgency.STOPPED,
+                com.trtr.upkeep.Fault.First.NOTHING, 1000, inPlace ? java.util.List.of(wire) : java.util.List.of(), !inPlace ? null : who -> who.click(machine.getBlockPos(), wire.part()));
+    }
+
+    private int lengths() {
+        return rules.damage() == Insulation.Damage.BURNT ? 2 : 1;
+    }
+
+    /** 坏成什么样，要几段导线。 */
+    public Component needsWire() {
+        return before(Component.translatable("message.trtr.insulation.needs_wire", lengths()));
+    }
+
+    /** 坏了的绕组跟着掉下来的物品走。 */
+    public void drop(java.util.List<ItemStack> drops, net.minecraft.world.level.block.Block block) {
+        carried().ifPresent(state -> drops.stream().filter(stack -> stack.is(block.asItem())).forEach(stack -> stack.set(ElectricModule.INSULATION_STATE.get(), state)));
     }
 
     /** 新的、干的不写：拆下来的新机器照样叠得起来。记到一成为止，用旧了的也叠得起来。 */

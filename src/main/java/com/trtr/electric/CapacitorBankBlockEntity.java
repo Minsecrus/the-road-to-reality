@@ -12,7 +12,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 电容器组：铝箔夹油纸，泡在油里。它占的无功和电动机正好相反，放在电动机旁边，磁场要的电流就在它们俩之间来回，
  * 不用从发电机一路送来。补过了头，电流又大起来。
  */
-public class CapacitorBankBlockEntity extends ElectricBlockEntity {
+public class CapacitorBankBlockEntity extends ElectricBlockEntity implements Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.FITTING;
+    }
+
     /** 投入几组，kvar。 */
     public static final int[] STEPS = {1, 2, 4, 8, 16, 0};
     private int step;

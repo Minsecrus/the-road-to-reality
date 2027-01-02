@@ -72,7 +72,10 @@ public final class BronzeModule {
 | 炼出钢水的设备出钢 | `steel.Tapping.into(level, 炉口旁的格子, 钢水, K)`：有钢包先进包，返回没地方去的；剩下的交给 `IronworksModule.steelBars`，锭头、气孔它会管 |
 | 趁热吃钢条的机器 | 实现 `steel.HotStock`，连铸机直接推进去 |
 | 淋在红热东西上的水 | `fluid.Cooling.available / take` |
-| 两格管路拧不拧得上 | `steel.Threading.joined(level, 这格, 那格)`；没有螺纹的（法兰、承插口）总接得上 |
+| 两格管路拧不拧得上 | `steel.Threading.joined(level, 这格, 那格)`；没有螺纹的（法兰、承插口）总接得上。继承 `fluid.ConnectedBlock` 的管件自动问；要认螺纹，方块实体用 `steel.ThreadedBlockEntity`，掉落表抄上 `trtr:thread` |
+| 一件东西里有什么金属、能不能回炉 | `steel.Scrap.metal(物品)`、`Scrap.charge(物品)`；池子里的锌用 `Scrap.fume` 放掉 |
+| 热着加工会不会裂 | `forge.Workpieces.hotShortness(物品)`，硫、铜、锡都算在里面；规则在 `process.Residuals` |
+| 蹭得出火花的砂轮 | 方块标签 `trtr:spark_wheels` |
 | 模锻得出的新零件 | `steel.Dies`：锻打成品（`Forging.Product`）不用焊合的自动就有 |
 | 铸件里的空洞 | `ironworks.Castings.flaw(物品)`；受多大力裂多快写在 `process.Soundness` |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
@@ -148,7 +151,7 @@ public final class BronzeModule {
 | 能停在半开的东西（阀、汽门、油门、风门），让执行机构拨得动 | 方块实体实现 `control.Throttled`；没有方块实体的用 `control.Throttles.register` |
 | 往仪表线上送、从仪表线上收 | 方块实现 `signal.SignalPort` 说哪一面有端子，方块实体每秒用 `SignalLines.set` 报它在圈里当什么，用 `milliamps` 读；方块拆掉时 `SignalLines.detach`。要听触点的再实现 `SignalLines.Listener`。数值的规矩在 `process.CurrentLoop`、`Impulses` |
 | 开关一类的设备，顶上报动作、旁边听命令 | `signal.Contacts.tell(level, pos, 合没合)`，状态一变就叫；`Contacts.told` 问有没有哪条线那头按着 |
-| 新的用电机器，绕组会潮、会老、会漏电 | 电网节点实现 `electric.Insulated`，带一份 `DeviceInsulation`：每次结算叫 `settled`，`leakOhms` 交给它，坏了（`!sound()`）就不出力；物品带 `trtr:insulation_state` |
+| 新的用电机器，绝缘会潮、会漏电 | 电网节点实现 `electric.Insulated`，带一份 `DeviceInsulation`。继承 `ElectricBlockEntity` 的声明一声就够，不是绕组的用 `insulatedAs()` 说明是哪一种，别的都不用写；自己拿着节点的，每次结算叫 `skin.settled`，存档叫 `save/load`。烧坏了的（`working()` 为假）结算时拿不到电；物品带 `trtr:insulation_state` |
 | 装进控制屏、上事件记录 | 方块实体实现 `control.Watched`（铭牌、此刻的百分数）；会报警的另给一份 `Alarm` |
 | 仪表柜面 | 服务端实现 `control.Panel`，菜单共用 `ControlMenu`；画面用 `scene.PanelArt`，界面继承 `control.client.PanelScreen`（旋钮、指针、横杆的手法都在里面） |
 | 用万用表调得准零点的仪表 | 方块实体实现 `signal.TestLeadsItem.Trimmed` |

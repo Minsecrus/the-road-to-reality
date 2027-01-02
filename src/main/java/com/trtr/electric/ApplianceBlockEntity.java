@@ -22,7 +22,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 弧光灯    500 W，亮度 15；电压不到一半起不了弧
  * </pre>
  */
-public class ApplianceBlockEntity extends ElectricBlockEntity implements ElectricNetwork.Telegraph, LampBlock.Worn {
+public class ApplianceBlockEntity extends ElectricBlockEntity implements ElectricNetwork.Telegraph, LampBlock.Worn, Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.FITTING;
+    }
+
     public enum Kind {
         TELEGRAPH(5), INCANDESCENT_LAMP(60), ARC_LAMP(500), AIR_FILLED_LAMP(60);
 

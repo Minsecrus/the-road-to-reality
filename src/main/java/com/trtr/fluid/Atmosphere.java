@@ -257,13 +257,13 @@ public final class Atmosphere {
     /** 气路的下一段：先往上（烟囱、气路），再往四周，最后往下；都走过了返回 null。烟囱里只往上。 */
     private static BlockPos nextDuct(ServerLevel level, BlockPos current, boolean inChimney, Set<BlockPos> visited) {
         BlockPos up = current.above();
-        if (!visited.contains(up) && (level.getBlockState(up).is(CHIMNEY) || isDuct(level.getBlockState(up)))) {
+        if (!visited.contains(up) && (level.getBlockState(up).is(CHIMNEY) || isDuct(level.getBlockState(up)) && com.trtr.steel.Threading.joined(level, current, up))) {
             return up;
         }
         if (!inChimney) {
             for (Direction direction : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.DOWN}) {
                 BlockPos side = current.relative(direction);
-                if (!visited.contains(side) && isDuct(level.getBlockState(side))) {
+                if (!visited.contains(side) && isDuct(level.getBlockState(side)) && com.trtr.steel.Threading.joined(level, current, side)) {
                     return side;
                 }
             }

@@ -30,7 +30,12 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>电流从机器自带的变压器来，对电网是一个大用电器。断了氢，红热的条马上烧成氧化物，还能还原重来。
  */
-public class SinteringBottleBlockEntity extends ElectricBlockEntity implements GasReceiver, ItemPort.Device, com.trtr.measure.Heated {
+public class SinteringBottleBlockEntity extends ElectricBlockEntity implements GasReceiver, ItemPort.Device, com.trtr.measure.Heated, com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.HEATER;
+    }
+
     /**
      * 0.6 cm 见方、20 cm 长的钨条，表面 51 cm²，烧到 3200 K 辐射掉 11 kW（ε 0.35）。钼的熔点低，2500 K 就够，3.5 kW。
      */

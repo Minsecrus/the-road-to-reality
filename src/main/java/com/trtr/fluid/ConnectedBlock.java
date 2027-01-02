@@ -62,7 +62,7 @@ public abstract class ConnectedBlock extends Block implements com.trtr.block.Rec
         };
     }
 
-    /** side 这一面的邻居接不接得上。 */
+    /** side 这一面的邻居接不接得上；螺纹对不对得上另看（{@link com.trtr.steel.Threading}）。 */
     protected abstract boolean connects(LevelAccessor level, BlockPos neighbourPos, BlockState neighbour, Direction side);
 
     @Override
@@ -83,7 +83,7 @@ public abstract class ConnectedBlock extends Block implements com.trtr.block.Rec
     @Override
     protected BlockState updateShape(BlockState state, Direction side, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
         FluidTransport.changed(level);
-        return state.setValue(SIDES.get(side), connects(level, neighbourPos, neighbour, side));
+        return state.setValue(SIDES.get(side), joins(level, pos, neighbourPos, neighbour, side));
     }
 
     @Override
@@ -136,9 +136,26 @@ public abstract class ConnectedBlock extends Block implements com.trtr.block.Rec
     public BlockState reconnected(BlockState state, LevelAccessor level, BlockPos pos) {
         for (Direction side : Direction.values()) {
             BlockPos next = pos.relative(side);
-            state = state.setValue(SIDES.get(side), connects(level, next, level.getBlockState(next), side));
+            state = state.setValue(SIDES.get(side), joins(level, pos, next, level.getBlockState(next), side));
         }
         return state;
+    }
+
+    private boolean joins(LevelAccessor level, BlockPos pos, BlockPos next, BlockState neighbour, Direction side) {
+        return connects(level, next, neighbour, side) && com.trtr.steel.Threading.joined(level, pos, next);
+    }
+
+    /** 放下的那一刻还不知道是什么螺纹，物品上的记到方块上以后再看一遍接不接得上；挨着的也跟着重看。 */
+    @Override
+    public void setPlacedBy(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.LivingEntity placer,
+            net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level.isClientSide() || !com.trtr.steel.Threading.threaded(level, pos)) return;
+        level.setBlock(pos, reconnected(state, level, pos), Block.UPDATE_ALL);
+        for (Direction side : Direction.values()) {
+            BlockPos next = pos.relative(side);
+            if (level.getBlockState(next).getBlock() instanceof ConnectedBlock other) level.setBlock(next, other.reconnected(level.getBlockState(next), level, next), Block.UPDATE_ALL);
+        }
     }
 
     /** 区块载入时排的那一刻（旧存档里没算过连接的管道，见 {@link com.trtr.block.Reconnecting}）。 */

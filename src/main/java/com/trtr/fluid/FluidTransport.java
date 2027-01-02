@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -51,7 +52,7 @@ public final class FluidTransport {
 
     // ---- 认管网
 
-    private enum Kind { PIPE, VALVE, PUMP }
+    private enum Kind { PIPE, VALVE, PUMP, DEVICE }
 
     private static final class Cell {
         final BlockPos pos;
@@ -81,6 +82,7 @@ public final class FluidTransport {
     private static final class Run {
         int from, to;
         double before, after;
+        /** 阻力每秒都要重新问的：阀，和串在中间的设备。 */
         final List<Integer> valvesBefore = new ArrayList<>(), valvesAfter = new ArrayList<>();
         final List<Integer> cells = new ArrayList<>();
         final List<Integer> pumps = new ArrayList<>();
@@ -98,6 +100,10 @@ public final class FluidTransport {
         boolean sending;
         final Map<Long, Double> datums = new HashMap<>();
         final List<Run> runs = new ArrayList<>();
+        /** 有串在中间的设备。 */
+        boolean devices;
+        /** 有泵把水送出去、绕一圈又回到源头。 */
+        boolean circuit;
         /** 节点：0 是源头，1… 是各个去处，再后面是岔口。 */
         int nodes;
         /** 不经过泵就通得到源头的节点：那里的管子关上阀也顶着整个落差。 */
@@ -149,7 +155,7 @@ public final class FluidTransport {
             int at = queue.poll();
             Cell cell = work.cells.get(at);
             for (Direction side : Direction.values()) {
-                if (cell.kind == Kind.PUMP && side != cell.facing) continue;
+                if (cell.kind == Kind.PUMP && side != cell.facing || cell.kind == Kind.DEVICE && !opens(level, cell.pos, side)) continue;
                 int next = enter(level, work, index, queue, source, at, cell, side);
                 if (next == SOURCE || next == NOTHING) continue;
                 link(work, at, next, side);
@@ -160,6 +166,11 @@ public final class FluidTransport {
     }
 
     private static final int NOTHING = Integer.MIN_VALUE;
+
+    private static boolean opens(Level level, BlockPos pos, Direction side) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof InlineDevice.Housing housing && housing.opens(state, side);
+    }
 
     private static void link(Work work, int a, int b, Direction side) {
         Cell cell = work.cells.get(a);
@@ -186,6 +197,10 @@ public final class FluidTransport {
         } else if (state.getBlock() instanceof PumpBlock) {
             if (state.getValue(PumpBlock.FACING) != side) return NOTHING;
             next = new Cell(pos, z, Kind.PUMP, null, false, side);
+        } else if (state.getBlock() instanceof InlineDevice.Housing housing) {
+            if (!housing.opens(state, side.getOpposite()) || !(level.getBlockEntity(pos) instanceof InlineDevice device)) return NOTHING;
+            next = new Cell(pos, z, Kind.DEVICE, device.bore(), false, null);
+            work.devices = true;
         } else if (from != SOURCE && level.getBlockEntity(pos) instanceof LiquidPort) {
             int sink = work.sinks.indexOf(pos);
             if (sink < 0) {
@@ -219,6 +234,7 @@ public final class FluidTransport {
             if (node[i] < 0) continue;
             for (int[] next : work.cells.get(i).near) walk(work, node, walked, node[i], i, next[0], next[1]);
         }
+        for (Run run : work.runs) work.circuit |= run.to == 0 || run.from == 0 && run.to > work.sinks.size();
         work.gravity = new boolean[work.nodes];
         work.gravity[0] = true;
         for (boolean more = true; more;) {
@@ -271,7 +287,7 @@ public final class FluidTransport {
                     add(run, cell.bore.resistance(1) + (out[1] == heading ? 0 : cell.bore.fitting(PipeFlow.BEND_DIAMETERS)));
                     last = cell.bore;
                 }
-                case VALVE -> (run.pumps.isEmpty() ? run.valvesBefore : run.valvesAfter).add(at);
+                case VALVE, DEVICE -> (run.pumps.isEmpty() ? run.valvesBefore : run.valvesAfter).add(at);
                 case PUMP -> {
                     run.pumps.add(at);
                     run.way = cell.facing == side ? 1 : -1;
@@ -280,7 +296,12 @@ public final class FluidTransport {
             previous = at;
             at = out[0];
             heading = out[1];
-            if (at == SOURCE) return; // straight back to where it came from
+            if (at == SOURCE) {
+                if (from != 0 || run.way <= 0 || run.pumps.isEmpty()) return; // straight back to where it came from, or walked from the other end
+                run.to = 0; // a circuit: the pump sends it round and home again
+                work.runs.add(run);
+                return;
+            }
         }
         if (run.to == run.from) return;
         if (run.way < 0) turn(run);
@@ -433,6 +454,7 @@ public final class FluidTransport {
                 open++;
             }
         }
+        if (work.circuit) open++;
         for (; open > 0; open--) {
             double sent = send(level, source, who, work, sinks);
             if (sent >= 0) return sent;
@@ -444,6 +466,12 @@ public final class FluidTransport {
         double resistance = 0;
         for (int each : valves) {
             BlockPos pos = work.cells.get(each).pos;
+            if (work.cells.get(each).kind == Kind.DEVICE) {
+                double metres = level.getBlockEntity(pos) instanceof InlineDevice device ? device.metres() : Double.POSITIVE_INFINITY;
+                if (Double.isInfinite(metres)) return -1;
+                resistance += work.cells.get(each).bore.resistance(metres);
+                continue;
+            }
             double opening = ValveBlock.opening(level, pos, level.getBlockState(pos));
             if (opening <= 0) return -1;
             Bore bore = VALVE_BORE;
@@ -497,8 +525,9 @@ public final class FluidTransport {
                 Run run = work.runs.get(i);
                 double carried = 0;
                 for (int cell : run.cells) carried += carried(level, work.cells.get(cell).pos, who) / run.cells.size();
-                boolean oneWay = run.way != 0 || run.from == 0 || run.to >= 1 && run.to <= sinks.length;
-                boolean backwards = run.way == 0 && (run.to == 0 || run.from >= 1 && run.from <= sinks.length);
+                // A vessel it only runs into; the source it may come back to, if a pump drives it round.
+                boolean oneWay = run.way != 0 || run.to >= 1 && run.to <= sinks.length;
+                boolean backwards = run.way == 0 && run.from >= 1 && run.from <= sinks.length;
                 int from = node[backwards ? run.to : run.from];
                 int to = node[backwards ? run.from : run.to];
                 if (run.pumps.isEmpty()) {
@@ -569,13 +598,17 @@ public final class FluidTransport {
     private static double deliver(Level level, LiquidPort source, BlockPos who, Work work, LiquidPort[] sinks, PipeFlow.Net net, int[][] parts, double sourceHead, double[] sucking) {
         double[] wanted = new double[sinks.length];
         double total = 0;
+        double home = 0; // what comes back to where it started
         for (int i = 0; i < parts.length; i++) {
             if (parts[i] == null) continue;
             Run run = work.runs.get(i);
             double flow = net.flow(parts[i][0]) * parts[i][3];
             if (run.to >= 1 && run.to <= sinks.length && flow > 0) wanted[run.to - 1] += flow;
             if (run.from >= 1 && run.from <= sinks.length && flow < 0) wanted[run.from - 1] -= flow;
+            if (run.to == 0 && flow > 0) home += flow;
+            if (run.from == 0 && flow < 0) home -= flow;
         }
+        total += home;
         for (int i = 0; i < sinks.length; i++) {
             if (sinks[i] != null) wanted[i] = Math.min(wanted[i], sinks[i].freeMb());
             total += wanted[i];
@@ -596,11 +629,13 @@ public final class FluidTransport {
             for (int k = 0; k < run.cells.size(); k++) {
                 Cell cell = work.cells.get(run.cells.get(k));
                 if (!run.pumps.isEmpty() && cell.pos.equals(work.cells.get(run.pumps.getLast()).pos)) beyond = true;
-                if (!(level.getBlockState(cell.pos).getBlock() instanceof PipeBlock pipe)) continue;
-                walls.putIfAbsent(pipe.material(), cell);
+                Block block = level.getBlockState(cell.pos).getBlock();
+                if (!(block instanceof PipeBlock) && !(block instanceof ValveBlock)) continue;
+                if (block instanceof PipeBlock pipe) walls.putIfAbsent(pipe.material(), cell);
+                int holds = maxHead(level, cell.pos, block);
                 double head = (beyond ? run.pumps.isEmpty() ? along(net, parts[i], k, run.cells.size()) : lifted : sourceHead) - cell.z;
-                if (head > pipe.maxHead() && head - pipe.maxHead() > over) {
-                    over = head - pipe.maxHead();
+                if (head > holds && head - holds > over) {
+                    over = head - holds;
                     worst = cell;
                     worstHead = head;
                 }
@@ -620,11 +655,13 @@ public final class FluidTransport {
             }
         }
 
+        Journey journey = cooling == null && !work.devices ? null : travel(level, source, work, sinks.length, net, parts, share);
         double sent = 0;
         for (int i = 0; i < sinks.length; i++) {
             double amount = wanted[i] * share;
             if (amount < EPS) continue;
-            double accepted = sinks[i].fill(source.peek(amount));
+            Solution arriving = journey == null ? source.peek(amount) : journey.at(i + 1, amount);
+            double accepted = sinks[i].fill(arriving);
             if (accepted <= 1e-9) {
                 sinks[i] = null;
                 work.refused.set(i, 2);
@@ -634,8 +671,15 @@ public final class FluidTransport {
             source.drain(accepted);
             sent += accepted;
         }
+        if (home * share > EPS) {
+            Solution back = journey == null ? source.peek(home * share) : journey.at(0, home * share);
+            source.drain(home * share);
+            source.fill(back);
+            sent += home * share;
+        }
         double part = sent / total;
         work.sending = true;
+        if (journey != null) for (Stop stop : journey.stops) stop.device.passed(stop.before.scaled(part / share), stop.after.scaled(part / share));
         for (int i = 0; i < parts.length; i++) {
             if (parts[i] == null) continue;
             Run run = work.runs.get(i);
@@ -659,6 +703,111 @@ public final class FluidTransport {
         return sent;
     }
 
+    // ---- 一路上变凉、换热、滤掉
+
+    /**
+     * 管子往外散的热（热的管家）：这一段不分岔的管子，液体按先后走过 pipes，出发时 departK，每秒过 milliBuckets，
+     * 返回到头时几度。没有登记就不散热。
+     */
+    @FunctionalInterface
+    public interface Cooling {
+        double arrives(Level level, List<BlockPos> pipes, double departK, double milliBuckets);
+    }
+
+    private static Cooling cooling;
+
+    public static void registerCooling(Cooling registered) {
+        cooling = registered;
+    }
+
+    /** 经过了哪台设备，进去、出来各是什么样。 */
+    private record Stop(InlineDevice device, Solution before, Solution after) {}
+
+    /** 各处（0 是回到源头的，1… 是各个去处，再后面是岔口）到了什么液体。 */
+    private static final class Journey {
+        final Solution[] arrived;
+        final List<Stop> stops = new ArrayList<>();
+
+        Journey(int nodes) {
+            arrived = new Solution[nodes];
+        }
+
+        void arrive(int node, Solution liquid) {
+            arrived[node] = arrived[node] == null ? liquid : arrived[node].plus(liquid);
+        }
+
+        /** 到了 node 的液体，取 amount 那么多的一份。 */
+        Solution at(int node, double amount) {
+            Solution whole = arrived[node];
+            return whole == null || whole.volumeMb() <= EPS ? Solution.EMPTY : whole.scaled(amount / whole.volumeMb());
+        }
+    }
+
+    /** 让这一秒的液体顺着各段走一遍：上游的先走，岔口处先混匀再分。 */
+    private static Journey travel(Level level, LiquidPort source, Work work, int sinks, PipeFlow.Net net, int[][] parts, double share) {
+        Journey journey = new Journey(work.nodes);
+        int count = parts.length;
+        double[] flows = new double[count];
+        int[] waiting = new int[work.nodes];
+        double[] leaving = new double[work.nodes];
+        List<Integer> left = new ArrayList<>();
+        java.util.Set<Integer> forks = new java.util.HashSet<>();
+        for (int i = 0; i < count; i++) {
+            if (parts[i] == null) continue;
+            flows[i] = net.flow(parts[i][0]) * parts[i][3] * share;
+            if (Math.abs(flows[i]) < EPS) continue;
+            left.add(i);
+            Run run = work.runs.get(i);
+            waiting[flows[i] > 0 ? run.to : run.from]++;
+            leaving[flows[i] > 0 ? run.from : run.to] += Math.abs(flows[i]);
+        }
+        waiting[0] = 0; // it starts here
+        while (!left.isEmpty()) {
+            int next = -1;
+            for (int i : left) {
+                Run run = work.runs.get(i);
+                if (waiting[flows[i] > 0 ? run.from : run.to] == 0) {
+                    next = i;
+                    break;
+                }
+            }
+            boolean eddy = next < 0; // a pump stirring its own corner of the net: nothing comes first, so it goes in as it left the source
+            if (eddy) next = left.getFirst();
+            left.remove((Integer) next);
+            Run run = work.runs.get(next);
+            boolean forward = flows[next] > 0;
+            double flow = Math.abs(flows[next]);
+            int from = forward ? run.from : run.to;
+            int to = forward ? run.to : run.from;
+            Solution liquid = from == 0 || eddy || journey.arrived[from] == null ? source.peek(flow) : journey.arrived[from].scaled(flow / leaving[from]);
+            List<BlockPos> stretch = new ArrayList<>();
+            for (int k = 0; k < run.cells.size(); k++) {
+                Cell cell = work.cells.get(run.cells.get(forward ? k : run.cells.size() - 1 - k));
+                if (cell.kind == Kind.DEVICE) {
+                    liquid = cool(level, stretch, liquid, flow);
+                    if (level.getBlockEntity(cell.pos) instanceof InlineDevice device) {
+                        Solution after = device.through(liquid);
+                        journey.stops.add(new Stop(device, liquid, after));
+                        liquid = after;
+                    }
+                } else if (cell.kind != Kind.PUMP && !(k == run.cells.size() - 1 && to > sinks) && !(k == 0 && from > sinks && !forks.add(from))) {
+                    stretch.add(cell.pos); // a fork belongs to the first run that leaves it
+                }
+            }
+            liquid = cool(level, stretch, liquid, flow);
+            journey.arrive(to, liquid);
+            if (to != 0) waiting[to]--;
+        }
+        return journey;
+    }
+
+    private static Solution cool(Level level, List<BlockPos> stretch, Solution liquid, double flow) {
+        if (cooling == null || stretch.isEmpty() || liquid.isEmpty()) return liquid;
+        double arrives = cooling.arrives(level, List.copyOf(stretch), liquid.temperatureK(), flow);
+        stretch.clear();
+        return liquid.atTemperature(arrives);
+    }
+
     /** 泵出口顶到多高：后面那截要的水头，翻过高处的还得先到顶。 */
     private static double pushed(Work work, Run run, PipeFlow.Net net, int[] part) {
         if (run.pumps.isEmpty()) return 0;
@@ -677,13 +826,18 @@ public final class FluidTransport {
         if (level instanceof ServerLevel server && !lost.isEmpty()) com.trtr.environment.Pollution.spill(server, pos, lost);
     }
 
+    private static int maxHead(Level level, BlockPos pos, Block block) {
+        return block instanceof PipeBlock pipe ? pipe.maxHead() : ValveBlock.maxHead(level, pos);
+    }
+
     private static void burst(Level level, BlockPos pos, double head) {
-        PipeBlock pipe = (PipeBlock) level.getBlockState(pos).getBlock();
+        Block broken = level.getBlockState(pos).getBlock();
+        int held = maxHead(level, pos, broken);
         level.destroyBlock(pos, false);
         level.playSound(null, pos, net.minecraft.sounds.SoundEvents.GENERIC_SPLASH, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.7F);
         if (level instanceof ServerLevel server) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 40, 0.4, 0.4, 0.4, 0.2);
-            tellNearby(server, pos, net.minecraft.network.chat.Component.translatable("message.trtr.pipe_burst", pipe.getName(), pipe.maxHead(), (int) Math.ceil(head)));
+            tellNearby(server, pos, net.minecraft.network.chat.Component.translatable("message.trtr.pipe_burst", broken.getName(), held, (int) Math.ceil(head)));
         }
     }
 

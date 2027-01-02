@@ -1,10 +1,16 @@
 {
   "variants": {
-    "running=false": {
+    "clogged=false,running=false": {
       "model": "trtr:block/strand_mould"
     },
-    "running=true": {
+    "clogged=false,running=true": {
       "model": "trtr:block/strand_mould_running"
+    },
+    "clogged=true,running=false": {
+      "model": "trtr:block/strand_mould_clogged"
+    },
+    "clogged=true,running=true": {
+      "model": "trtr:block/strand_mould_clogged"
     }
   }
 }

@@ -149,6 +149,7 @@ public class SettlerEntity extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new SettlerNavigation.Door(this));
         goalSelector.addGoal(1, new LeaveFumesGoal(this));
+        goalSelector.addGoal(1, new StandClearGoal(this));
         goalSelector.addGoal(2, new WorkGoal(this));
         goalSelector.addGoal(2, new ComeInGoal(this));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1.0));
@@ -1010,6 +1011,70 @@ public class SettlerEntity extends PathfinderMob {
             else if (!reach.step()) {
                 if (reach.hopeless()) settler.arriving = false; // no way through: he stays where he can
                 restUntil = settler.tickCount + 100;
+            }
+        }
+
+        @Override
+        public void stop() {
+            settler.getNavigation().stop();
+        }
+    }
+
+    /** 有人喊放炮：离 danger 至少 range 格，到这一刻为止。 */
+    @Nullable
+    private BlockPos danger;
+    private int dangerRange;
+    private long dangerUntil;
+
+    /** 听见喊声：ticks 刻里不进 from 的 range 格，已经在里头的走开。 */
+    void standClear(BlockPos from, int range, int ticks) {
+        danger = from.immutable();
+        dangerRange = range;
+        dangerUntil = level().getGameTime() + ticks;
+    }
+
+    /** pos 此刻去不得：那里要放炮。 */
+    boolean inDanger(BlockPos pos) {
+        return danger != null && level().getGameTime() < dangerUntil && pos.closerThan(danger, dangerRange);
+    }
+
+    /** 有人喊放炮就放下手里的走开，站在外头等炮响。 */
+    static final class StandClearGoal extends Goal {
+        private static final int FAR = 12;
+        private final SettlerEntity settler;
+        private int again;
+
+        StandClearGoal(SettlerEntity settler) {
+            this.settler = settler;
+            setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        /** 人在里头，或者手上的活在里头。 */
+        @Override
+        public boolean canUse() {
+            return settler.inDanger(settler.blockPosition()) || settler.workstation != null && settler.inDanger(settler.workstation);
+        }
+
+        @Override
+        public void start() {
+            again = 0;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (settler.danger == null) return;
+            if (!settler.inDanger(settler.blockPosition())) {
+                settler.getNavigation().stop();
+                settler.getLookControl().setLookAt(settler.danger.getCenter());
+            } else if (--again <= 0 || settler.getNavigation().isDone()) {
+                again = 40;
+                var away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(settler, FAR, 6, settler.danger.getCenter());
+                if (away != null) settler.getNavigation().moveTo(away.x, away.y, away.z, 1.3);
             }
         }
 

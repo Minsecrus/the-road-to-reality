@@ -321,7 +321,7 @@ public final class PolymerEntities {
         public boolean wants(ItemStack held) {
             if (com.trtr.fluid.WaterPails.full(held)) return true;
             com.trtr.chem.Solution content = com.trtr.fluid.FluidItems.content(held);
-            if (!content.isEmpty() && content.solutes().isEmpty() && content.suspended().isEmpty()) return true;
+            if (com.trtr.process.WaterQuality.fresh(content)) return true;
             return com.trtr.component.Compositions.of(held).amountOf(com.trtr.chem.ElectricSubstances.SODIUM) > 0
                     || com.trtr.component.Compositions.of(held).amountOf(com.trtr.chem.SynthesisSubstances.CHROMIA) > 0
                     || com.trtr.component.Compositions.of(held).amountOf(PolymerSubstances.ADIPIC_ACID) > 0;

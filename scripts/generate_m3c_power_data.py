@@ -704,6 +704,7 @@ t = {
  'message.trtr.pulley.shifted': ('%s', '%s'),
  'message.trtr.network_too_large': ('这个传动网络已经有 %s 个部件，接不上了', 'This drive train already has %s parts; it cannot take more'),
  'message.trtr.source_status': ('%s · %s', '%s · %s'),
+ 'message.trtr.flywheel.hums': ('飞轮转得太快，轮缘绷得嗡嗡响，再快要崩', 'The flywheel turns far too fast: its rim hums with the strain and will soon fly apart'),
  'message.trtr.flywheel_status': ('存着 %s kJ · %s', 'Holds %s kJ · %s'),
  'message.trtr.whim_fodder': ('草料还够 %s 分钟', 'Fodder for %s more minutes'),
  'message.trtr.whim_no_animal': ('附近没有拴着的牛或马（草料 %s 分钟）', 'No leashed ox or horse nearby (fodder: %s minutes)'),

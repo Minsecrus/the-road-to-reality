@@ -83,7 +83,7 @@ public class ShiftConverterBlockEntity extends SynthesisBlockEntity
 
     @Override
     public double fill(Solution incoming) {
-        if (!incoming.solutes().isEmpty() || !incoming.suspended().isEmpty()) {
+        if (!com.trtr.process.WaterQuality.fresh(incoming)) {
             return 0;
         }
         return addWater(incoming.waterMb());
@@ -128,7 +128,7 @@ public class ShiftConverterBlockEntity extends SynthesisBlockEntity
             }
         } else {
             Solution content = held(held);
-            if (content.solutes().isEmpty() && content.suspended().isEmpty() && content.waterMb() > 0) {
+            if (com.trtr.process.WaterQuality.fresh(content)) {
                 afterPouring(player, hand, held, content, addWater(content.waterMb()));
                 sound(SoundEvents.BUCKET_EMPTY, 1.0F);
             }

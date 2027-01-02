@@ -51,6 +51,7 @@ import com.trtr.process.SteamRules;
 import com.trtr.rockbreak.DrillHoleBlockEntity;
 import com.trtr.rockbreak.RockBreakModule;
 import com.trtr.settler.BlueprintItem;
+import com.trtr.settler.Facilities;
 import com.trtr.settler.FlagBlock;
 import com.trtr.settler.Mastery;
 import com.trtr.settler.MineFlagBlock;
@@ -306,6 +307,8 @@ public class SettlerWalkGameTests {
         BlockPos sump = at(11, 15).below();
         fill(helper, at(11, 15).below(), at(13, 16).above(2), Blocks.STONE);
         fill(helper, at(11, 17), at(13, 17).above(1), Blocks.BEDROCK);
+        // The water stands just under the floor of the drive: the sump is wet and he has to dig it, whether the shot breaks that stone or not.
+        com.trtr.water.Waters.layTable(level, new net.minecraft.world.level.ChunkPos(helper.absolutePos(sump)), helper.absolutePos(mine).getY());
         helper.setBlock(mine, SettlerModule.MINE_FLAG.get().defaultBlockState().setValue(FlagBlock.FACING, Direction.SOUTH));
         BlockPos hole = at(12, 15);
         helper.setBlock(hole, RockBreakModule.DRILL_HOLE.get());
@@ -356,9 +359,55 @@ public class SettlerWalkGameTests {
             }
             helper.assertTrue(stored(helper, settlement, stack -> stack.is(Items.BUCKET)) == 1, "The empty pail is not home: " + where(helper, miner));
         }).thenExecute(() -> {
+            com.trtr.water.Waters.layTable(level, new net.minecraft.world.level.ChunkPos(helper.absolutePos(sump)), Double.NaN);
             boiler.boiler().extinguish();
             finish(helper, settlement);
         });
+    }
+
+    /** 炮眼装好了，旁边有人：歇着的、工位就在炮眼边上的都听见喊声走开；玩家不走，就不点，眼前写着他在等谁；玩家一走，炮就响，谁也没伤着。 */
+    @GameTest(template = "yard", batch = "settler_shot", timeoutTicks = 4000)
+    public static void nobodyIsBesideTheHoleWhenTheShotGoesOff(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer owner = SettlerGameTests.player(helper, "shot-owner");
+        Settlement settlement = yard(helper, owner, new ItemStack(RockBreakModule.FUSE.get(), 12), new ItemStack(Items.TORCH, 2), new ItemStack(ToolKind.PICKAXE.tool()),
+                new ItemStack(ToolKind.SHOVEL.tool()));
+        BlockPos mine = at(12, 14), hole = at(12, 15), beside = at(14, 13);
+        fill(helper, at(11, 15), at(13, 16).above(2), Blocks.STONE);
+        fill(helper, at(11, 17), at(13, 17).above(1), Blocks.BEDROCK);
+        helper.setBlock(mine, SettlerModule.MINE_FLAG.get().defaultBlockState().setValue(FlagBlock.FACING, Direction.SOUTH));
+        helper.setBlock(hole, RockBreakModule.DRILL_HOLE.get());
+        DrillHoleBlockEntity charge = helper.getBlockEntity(hole);
+        charge.addCharge();
+        charge.addCharge();
+        charge.tamp();
+        helper.setBlock(beside, SettlerModule.GATHER_FLAG.get());
+        for (int z = 11; z <= 12; z++) helper.setBlock(at(14, z), TRTRBlocks.LOOSE_STONE.get());
+        SettlerEntity miner = hire(helper, owner, settlement, Professions.MINER, mine), gatherer = hire(helper, owner, settlement, Professions.GATHERER, beside);
+        SettlerEntity idle = Settlements.spawnSettler(level, settlement, helper.absolutePos(at(10, 14)));
+        net.minecraft.server.level.ServerPlayer visitor = TestPlayers.survivor(helper, "shot-visitor");
+        visitor.teleportTo(helper.absoluteVec(at(10, 15).getBottomCenter()).x, helper.absoluteVec(at(10, 15).getBottomCenter()).y, helper.absoluteVec(at(10, 15).getBottomCenter()).z);
+        java.util.function.BooleanSupplier lit = () -> helper.getBlockState(hole).getOptionalValue(com.trtr.rockbreak.DrillHoleBlock.LIT).orElse(false);
+        boolean[] fired = {false};
+        helper.onEachTick(() -> {
+            if (!lit.getAsBoolean()) return;
+            fired[0] = true;
+            for (SettlerEntity one : new SettlerEntity[] {gatherer, idle}) helper.assertTrue(one.distanceToSqr(helper.absoluteVec(hole.getCenter())) > 16, "Somebody is beside a burning fuse: " + where(helper, one));
+        });
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(charge.fuse() > 0, "The hole is made ready: " + where(helper, miner)))
+                .thenIdle(400)
+                .thenExecute(() -> {
+                    helper.assertTrue(!fired[0] && helper.getBlockState(hole).is(RockBreakModule.DRILL_HOLE.get()), "He lights nothing while the visitor stands there");
+                    for (SettlerEntity one : new SettlerEntity[] {gatherer, idle}) {
+                        helper.assertTrue(one.distanceToSqr(helper.absoluteVec(hole.getCenter())) > 25, "They have gone at his call: " + where(helper, one));
+                    }
+                    visitor.teleportTo(helper.absoluteVec(at(2, 20).getBottomCenter()).x, helper.absoluteVec(at(2, 20).getBottomCenter()).y, helper.absoluteVec(at(2, 20).getBottomCenter()).z);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fired[0] && !helper.getBlockState(hole).is(RockBreakModule.DRILL_HOLE.get()), "The shot goes off: " + where(helper, miner)))
+                .thenExecute(() -> {
+                    helper.assertTrue(visitor.getHealth() == visitor.getMaxHealth() && !gatherer.injuredToday() && !idle.injuredToday() && !miner.injuredToday(), "and nobody is hurt");
+                    finish(helper, settlement);
+                });
     }
 
     private static ItemStack jar(Solution content) {
@@ -559,6 +608,7 @@ public class SettlerWalkGameTests {
         pass.accept(SettlerRules.ARRIVAL_INTERVAL_DAYS);
         helper.assertTrue(settlement.population() == 3, "Food for a year and three beds under a roof: " + settlement.population());
 
+        helper.setBlock(at(8, 20), Blocks.LANTERN); // where the infirmary will be: by day's end somebody has to see what he is doing in there
         List<SettlerEntity> first = Settlements.residents(level, settlement);
         java.util.Set<SettlerEntity> home = new java.util.HashSet<>();
         helper.onEachTick(() -> first.stream().filter(settler -> settler.distanceToSqr(helper.absolutePos(fire).getCenter()) < 25).forEach(home::add));
@@ -612,6 +662,18 @@ public class SettlerWalkGameTests {
             helper.assertTrue(one.offWorkDays() == 1, "Hurt: two days off, one of them over: " + one.offWorkDays());
             BlockPos infirmary = at(9, 20);
             BlockPos school = at(6, 20);
+            // A sign that does not count says what it wants, one thing at a time, and the day's reckoning knows of it.
+            BlockPos dark = at(2, 11);
+            helper.setBlock(dark, SettlerModule.INFIRMARY_SIGN.get());
+            java.util.function.Supplier<String> lacks = () -> Facilities.lacking(level, helper.absolutePos(dark)).stream()
+                    .map(line -> ((net.minecraft.network.chat.contents.TranslatableContents) line.getContents()).getKey()).collect(java.util.stream.Collectors.joining(" "));
+            helper.assertTrue(lacks.get().equals("message.trtr.sign.no_roof message.trtr.sign.dark"), "Out in the open and unlit: " + lacks.get());
+            helper.setBlock(dark.above(2), Blocks.OAK_PLANKS);
+            helper.assertTrue(lacks.get().equals("message.trtr.sign.dark"), "Under a roof it only wants a torch: " + lacks.get());
+            Facilities.Survey unlit = Facilities.survey(level, settlement);
+            helper.assertTrue(!unlit.infirmary() && unlit.idle().size() == 1 && Facilities.idleSigns(level, unlit).size() == 1, "and it is no infirmary until then");
+            helper.setBlock(dark, Blocks.AIR);
+            helper.setBlock(dark.above(2), Blocks.AIR);
             helper.setBlock(infirmary, SettlerModule.INFIRMARY_SIGN.get());
             helper.setBlock(infirmary.above(2), Blocks.OAK_PLANKS);
             pass.accept(1);
