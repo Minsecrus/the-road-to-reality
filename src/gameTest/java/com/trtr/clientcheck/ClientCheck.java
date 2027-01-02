@@ -399,6 +399,10 @@ public final class ClientCheck {
             planSteel(steps);
             return;
         }
+        if (WATER) {
+            planWater(steps);
+            return;
+        }
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
     }
 
@@ -751,6 +755,7 @@ public final class ClientCheck {
         }));
         planTurning(plan);
         planSteel(plan);
+        planWater(plan);
         plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
 
         // 田里看得出的毛病（docs/020“看得见”）：真的耕地上种着熟麦子，每样毛病一块、好的一块；一头壮牛、一头瘦牛。俯拍一张。
@@ -1122,6 +1127,84 @@ public final class ClientCheck {
     private static final boolean STEEL = "steel".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
 
     /** 钢和釉（docs/012 釉、docs/014 钢锭与连铸）：连铸机拉着、漏了，落锤，罐子，砂轮的火花，最后是试片、锭头、锻模的物品表和提示框。 */
+    /** Only the water works (docs/058): run_client_check.ps1 -Water. */
+    private static final boolean WATER = "water".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
+
+    private static void planWater(List<Step> plan) {
+        List<String> names = new ArrayList<>();
+        BlockPos row = new BlockPos(0, floorY + 1, 8);
+        plan.add(onServer("water treatment", server -> {
+            server.tickRateManager().setFrozen(true);
+            clearStage(server.overworld());
+            names.addAll(com.trtr.water.WaterScenes.treatment(server.overworld(), row));
+            camera(server, row.getX() + 8.5, row.getY() + 6.2, row.getZ() + 9.5, 180, 32);
+        }));
+        plan.add(act("name them", () -> {
+            List<Label> labels = new ArrayList<>();
+            for (int i = 0; i < names.size(); i++) labels.add(new Label(new Vec3(row.getX() + 2 * i + 0.5, row.getY() - 0.02, row.getZ() + 1.45), List.of(names.get(i).split(", "))));
+            HOLD.show("water treatment in the line of a pipe", labels);
+        }));
+        plan.add(waitTicks(8));
+        plan.addAll(shot("water_treatment.png", "scene", "water", array("west to east along one pipe: tailings pond, liming basin, sand filter clean, muddy, choked; softener; trickling filter bare, thin, slimy")));
+
+        List<String> pieces = new ArrayList<>();
+        plan.add(onServer("gates and silt", server -> {
+            clearStage(server.overworld());
+            pieces.addAll(com.trtr.water.WaterScenes.pieces(server.overworld(), row.east(4)));
+            camera(server, row.getX() + 8.5, row.getY() + 2.6, row.getZ() + 5.2, 180, 20);
+        }));
+        plan.add(act("name the pieces", () -> {
+            List<Label> labels = new ArrayList<>();
+            for (int i = 0; i < pieces.size(); i++) labels.add(new Label(new Vec3(row.getX() + 4 + 2 * i + 0.5, row.getY() - 0.02, row.getZ() + 1.45), List.of(pieces.get(i).split(", "))));
+            HOLD.show("gates and silt", labels);
+        }));
+        plan.add(waitTicks(8));
+        plan.addAll(shot("water_gates.png", "scene", "water", array("west to east: tide gate shut, tide gate with its board swung in, river silt, lock gate, weir")));
+
+        plan.add(onServer("a lock", server -> {
+            clearStage(server.overworld());
+            com.trtr.water.WaterScenes.lock(server.overworld(), new BlockPos(1, floorY + 1, 6));
+            camera(server, 8.5, floorY + 7.5, 16.5, 180, 34);
+        }));
+        plan.add(act("name the lock", () -> HOLD.show("a lock: lower gate open (west), barge in the chamber, upper gate shut with its paddles drawn", List.of())));
+        plan.add(waitTicks(10));
+        plan.addAll(shot("water_lock.png", "scene", "water", array("lock: open gate folded to the walls (west), barge afloat in the chamber, shut gate with paddles drawn holding two more blocks of water (east)")));
+
+        plan.add(onServer("pumped storage", server -> {
+            clearStage(server.overworld());
+            com.trtr.water.WaterScenes.pumpedStorage(server.overworld(), new BlockPos(7, floorY + 1, 7));
+            camera(server, 9.5, floorY + 5.4, 15.0, 172, 14);
+        }));
+        plan.add(act("name the turbine", () -> HOLD.show("a turbine running backwards: lever on, filling the glass pond from the trough", List.of())));
+        plan.add(waitTicks(10));
+        plan.addAll(shot("water_pumped_storage.png", "scene", "water", array("water turbine with a lever on, glass penstock and pond above, trough of water beside it")));
+
+        plan.add(onServer("where a wall wants blocks", server -> {
+            server.tickRateManager().setFrozen(false);
+            clearStage(server.overworld());
+            com.trtr.water.WaterScenes.weir(server.overworld(), new BlockPos(2, floorY + 1, 4), server.getPlayerList().getPlayers().getFirst());
+            camera(server, 15.5, floorY + 7.0, 8.5, 90, 34);
+        }));
+        plan.add(act("name the weir", () -> HOLD.show("a weir set up before its wall: blue marks where the wall wants blocks", List.of())));
+        plan.add(waitTicks(44));
+        plan.addAll(shot("water_weir_marks.png", "scene", "water", array("a weir on a post in a river, asked where its wall wants blocks: a line of blue dust from bank to bank")));
+        plan.add(onServer("the river over its banks", server -> {
+            com.trtr.water.WaterScenes.noRiver(server.overworld());
+            clearStage(server.overworld());
+            com.trtr.water.WaterScenes.flood(server.overworld(), new BlockPos(-1, floorY + 1, 0));
+            camera(server, 8.5, floorY + 11.5, 19.0, 180, 46);
+        }));
+        plan.add(act("name the flood", () -> HOLD.show("a river over its banks: the west field under water, the east one dry behind its dyke", List.of())));
+        plan.add(waitTicks(200));
+        plan.addAll(shot("water_flood.png", "scene", "water", array("river in the middle, a block of flood water over the west field, wheat still standing in the east field behind a brick dyke")));
+        plan.add(onServer("the river goes back", server -> {
+            com.trtr.water.WaterScenes.noRiver(server.overworld());
+            clearStage(server.overworld());
+            server.tickRateManager().setFrozen(true);
+            camera(server, 8, floorY + 6, 12, 180, 40);
+        }));
+    }
+
     private static void planSteel(List<Step> plan) {
         Minecraft minecraft = Minecraft.getInstance();
         for (String stage : new String[] {"drawing", "broken_out"}) {
