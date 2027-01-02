@@ -47,7 +47,10 @@ class CellTrialTest {
         ElectrolyticCell brine = new ElectrolyticCell(Process.DIAPHRAGM, 1);
         Solution strong = liquor(5, FluidSubstances.SODIUM_CHLORIDE);
         Plan gentle = CellTrial.plan(brine, strong, at(300, 20)), hard = CellTrial.plan(brine, strong, at(1000, 20));
-        assertTrue(hard.hottestK() > gentle.hottestK() + 20 && hard.now().volts() > gentle.now().volts() + 15, hard + " " + gentle);
+        // Joule: the same brine, the same minute, so the two warm up as the squares of their currents.
+        double slow = gentle.moments().get(1).kelvin() - 293, fast = hard.moments().get(1).kelvin() - 293;
+        assertEquals(Math.pow(1000 / 300.0, 2), fast / slow, 0.05, hard + " " + gentle);
+        assertTrue(hard.now().volts() > gentle.now().volts() + 15, hard + " " + gentle);
         assertEquals(End.GOES_ON, gentle.end());
         assertEquals(End.SPENT, hard.end());
         assertEquals(End.TOO_MANY_VOLTS, CellTrial.plan(brine, liquor(1, FluidSubstances.SODIUM_CHLORIDE), at(1000, 20)).end());
