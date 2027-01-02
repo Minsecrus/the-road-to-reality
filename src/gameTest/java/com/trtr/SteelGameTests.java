@@ -379,7 +379,7 @@ public final class SteelGameTests {
         for (ItemStack feed : List.of(copper, iron)) {
             helper.assertTrue(magnet.insertItem(0, feed.copy(), false).isEmpty(), "It takes " + feed);
             for (int second = 0; second < 6; second++) {
-                magnet.settled(new com.trtr.network.ElectricSettlement.Result(0, 0, 0, 0, 0), 1, 0);
+                magnet.settled(new com.trtr.network.ElectricSettlement.Result(2000, 400, 0, 0, 1), 1, 4);
                 magnet.stepSecond();
             }
         }
