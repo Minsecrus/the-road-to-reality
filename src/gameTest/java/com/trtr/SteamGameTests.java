@@ -213,4 +213,26 @@ public class SteamGameTests {
             helper.assertTrue(dry > 10_000 && dry < 400_000, "Without water it is only a draughty box: " + dry);
         }).thenSucceed();
     }
+
+    /** 一千安的食盐槽热到六十来度就停住，和真的一样；盐水稀了，电阻大，才烧得开。 */
+    @GameTest(template = "empty")
+    public static void aBrineCellRunsHotAndDoesNotBoil(GameTestHelper helper) {
+        BlockPos at = new BlockPos(3, 2, 3);
+        VesselBlockEntity vat = place(helper, at, FluidModule.block(VesselKind.STONEWARE_VAT));
+        place(helper, at.above(), ElectricModule.DIAPHRAGM_CELL.get());
+        double around = com.trtr.fluid.Atmosphere.ambientK(helper.getLevel(), helper.absolutePos(at));
+        var brine = com.trtr.process.Electrolysis.Process.DIAPHRAGM;
+        for (double molPerL : new double[] {5, 1}) {
+            vat.setSolution(Solution.of(3000, com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE, 3 * molPerL).atTemperature(around));
+            for (int second = 0; second < 3000; second++) {
+                vat.setSolution(com.trtr.process.CellVoltage.warm(brine, vat.solution(), 1000));
+                vat.stepSecond();
+            }
+            double rise = vat.solution().temperatureK() - around;
+            if (molPerL > 2) helper.assertTrue(rise > 30 && rise < 50 && Math.abs(rise - com.trtr.process.CellVoltage.steadyRiseK(brine, 1000, molPerL)) < 5 && vat.solution().waterMb() > 2990,
+                    "Hot and steady: " + rise + " K over the room, " + vat.solution().waterMb() + " mB of water");
+            else helper.assertTrue(vat.solution().waterMb() < 2900, "Weak brine boils: " + vat.solution());
+        }
+        helper.succeed();
+    }
 }
