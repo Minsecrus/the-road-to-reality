@@ -16,7 +16,8 @@ final class HeatRigs {
     static void register() {
         add(Hall.IRONWORKS, "power_and_heat", 18, 8, rig -> {
             // The boiler house: coal from a hopper, feed from the tank the condensate comes home to.
-            rig.vessel(1, 0, 3, "iron_tank", Solution.water(10_000));
+            rig.vessel(1, 0, 3, "iron_tank", Solution.water(15_000));
+            rig.water(2, -1, 3); // for what the condenser loses, when the tank has run out
             rig.set(2, 0, 3, "steel_boiler");
             for (String fitting : new String[] {"safety_valve", "pressure_gauge", "water_gauge", "boiler_feed_pump"}) rig.use(2, 0, 3, rig.stack(fitting), Direction.UP);
             for (int i = 0; i < 5; i++) rig.use(2, 0, 3, new ItemStack(Items.WATER_BUCKET), Direction.UP);

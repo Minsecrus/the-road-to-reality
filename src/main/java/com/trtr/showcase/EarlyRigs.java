@@ -111,11 +111,13 @@ final class EarlyRigs {
         });
         add(Hall.FIRE, "drying_wood", 9, 4, rig -> {
             // Green firewood drying: against a kiln with a recuperator on its back, on a rack in the same warmth, and out in the wind.
+            // The damper over the recuperator stands half shut: with that much heat coming back, a clay kiln at full draught would slump.
             rig.set(2, 0, 2, "kiln");
             rig.set(2, 1, 2, "recuperator");
-            rig.set(2, 2, 2, "chimney");
-            rig.hopper(2, 0, 3, "north", rig.charcoal());
-            rig.use(4, 2, 0, 2, "minecraft:charcoal", NORTH);
+            rig.set(2, 2, 2, "furnace_damper[facing=north,setting=1]");
+            ItemStack wood = rig.stack("firewood", 64);
+            rig.hopper(2, 0, 3, "north", wood.copy(), wood.copy(), wood.copy(), wood.copy(), wood.copy());
+            rig.use(4, 2, 0, 2, "firewood", NORTH);
             rig.use(2, 0, 2, new ItemStack(Items.CLAY_BALL, 16), NORTH);
             rig.use(2, 0, 2, new ItemStack(Items.TORCH), NORTH);
             rig.set(1, 0, 2, "green_firewood_stack[axis=x]");
@@ -125,7 +127,7 @@ final class EarlyRigs {
             rig.chain(5, 1, "green_firewood", "green_firewood_stack", "firewood_stack", "firewood");
             rig.supply("green_firewood", 32);
             rig.supply("drying_rack", 2);
-            rig.supply("minecraft:charcoal", 32);
+            rig.supply("firewood", 64);
             rig.supply("minecraft:torch", 4);
         });
         add(Hall.FIRE, "crucible_furnace", 10, 3, rig -> {

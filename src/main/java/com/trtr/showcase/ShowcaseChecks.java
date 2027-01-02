@@ -132,6 +132,7 @@ final class ShowcaseChecks {
         check(lines, level, Hall.IRONWORKS, "power_and_heat", o -> {
             var turbine = (com.trtr.ironworks.SteamEngineBlockEntity) level.getBlockEntity(o.offset(5, 0, 3));
             var boiler = (com.trtr.ironworks.BoilerBlockEntity) level.getBlockEntity(o.offset(2, 0, 3));
+            if (turbine == null || boiler == null) return "the boiler house is gone";
             double warmth = 0;
             for (int x : new int[] {10, 11, 12, 16}) warmth += ((com.trtr.heat.RoomHeater) level.getBlockEntity(o.offset(x, 1, 4))).watts();
             var home = (com.trtr.fluid.VesselBlockEntity) level.getBlockEntity(o.offset(1, 0, 3));

@@ -6616,7 +6616,7 @@
   "screen.trtr.kiln.try.dry": "dry the firewood first",
   "screen.trtr.kiln.try.lower_shelf": "move what needs the hotter fire to the lower shelf",
   "showcase.trtr.rig.drying_wood": "Drying firewood",
-  "showcase.trtr.rig.drying_wood.hint": "Green firewood against a hot kiln, on a rack beside it and out in the wind; a recuperator sits on the kiln\nThe ends turn pale as it dries",
+  "showcase.trtr.rig.drying_wood.hint": "Green firewood against a hot kiln, on a rack beside it and out in the wind; a recuperator sits on the kiln, with the damper over it half shut so that the clay does not slump\nThe ends turn pale as it dries",
   "message.trtr.cam": "%s lobes a turn, lifting %s cm, wedged in place %s of %s",
   "message.trtr.shear_pin.none": "The flange is bolted up solid",
   "message.trtr.shear_pin.fitted": "%s shear pins in the flange, good for %s N·m",

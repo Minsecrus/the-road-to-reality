@@ -188,6 +188,9 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return graphitising() || acheson() || registered() != null ? Math.max(ElectricHeat.GRAPHITISING_WATTS, elements) : elements;
     }
 
+    /** 手插了几根。漏斗只管烧短了补上，不替人多起一个弧：多一个弧要多六十千瓦。 */
+    private int arcsSet;
+
     private int arcs() {
         return (int) Math.ceil(electrodeSeconds / (double) ElectricHeat.ELECTRODE_SECONDS);
     }
@@ -396,6 +399,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             if (stack.is(ElectricModule.GRAPHITE_ELECTRODE.get())) {
                 if (electrodeSeconds > (MAX_ELECTRODES - 1) * ElectricHeat.ELECTRODE_SECONDS) return false;
                 electrodeSeconds += ElectricHeat.ELECTRODE_SECONDS;
+                arcsSet = Math.max(arcsSet, arcs());
             } else if (!furnace.charge(Compositions.of(stack), params())) {
                 return false;
             } else {
@@ -447,12 +451,12 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
                 return false;
             }
         }
-        return simulate ? hasRoomFor(one) : insert(one.copyWithCount(1));
+        return simulate || one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) && !hasRoomFor(one) ? hasRoomFor(one) : insert(one.copyWithCount(1));
     }
 
     private boolean hasRoomFor(ItemStack one) {
         if (kind() == Kind.ARC) {
-            return one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) ? electrodeSeconds <= (MAX_ELECTRODES - 1) * ElectricHeat.ELECTRODE_SECONDS
+            return one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) ? electrodeSeconds <= (Math.max(1, arcsSet) - 1) * ElectricHeat.ELECTRODE_SECONDS
                     : furnace.fits(Compositions.of(one), params());
         }
         return inputs.size() < SLOTS || inputs.stream().anyMatch(slot -> ItemStack.isSameItemSameComponents(slot, one)
@@ -589,6 +593,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         if (electrodes + rods > 0) drop(new ItemStack(ElectricModule.GRAPHITE_ELECTRODE.get(), electrodes + rods));
         electrodeSeconds = 0;
         rods = 0;
+        arcsSet = 0;
     }
 
     // ---- electric side
@@ -649,6 +654,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         tag.putDouble("setpoint", setpoint);
         tag.putInt("electrode", electrodeSeconds);
         tag.putInt("rods", rods);
+        tag.putInt("arcs", arcsSet);
         tag.putDouble("soak", soak);
     }
 
@@ -661,6 +667,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         setpoint = tag.getDouble("setpoint");
         electrodeSeconds = tag.getInt("electrode");
         rods = tag.getInt("rods");
+        arcsSet = tag.contains("arcs") ? tag.getInt("arcs") : arcs();
         soak = tag.getDouble("soak");
     }
 }

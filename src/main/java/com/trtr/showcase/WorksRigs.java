@@ -60,7 +60,8 @@ final class WorksRigs {
             // Bauxite from the chest on top into the digester (4 m3 of caustic over a fire, a redstone block keeps it
             // discharging); the slurry runs down through two settling tanks that drop the red mud into chests, then into a
             // third where the cooled liquor lays down its hydroxide on what is already there; the pump lifts the lye back.
-            // Every stage passes 100 mB a second, so each tank keeps what it was started with.
+            // Every stage passes 100 mB a second, so each tank keeps what it was started with. Between the second and the third
+            // the liquor goes through four radiators: nothing comes out of it above 340 K, and the shop is warm for nothing.
             Solution lye = Solution.of(2200, FluidSubstances.SODIUM_HYDROXIDE, 14);
             chest(rig, 1, 10, 2);
             FinalRigs.stock(rig, 1, 10, 2, chunk(OreType.BAUXITE, 64));
@@ -75,8 +76,10 @@ final class WorksRigs {
             rig.<com.trtr.fluid.VesselBlockEntity>be(6, 6, 2).addSolids(Mixture.of(293, SynthesisSubstances.GIBBSITE, 5));
             rig.set(3, 8, 2, "ceramic_pipe");
             rig.set(3, 7, 2, "ceramic_pipe");
-            rig.set(5, 7, 2, "ceramic_pipe");
-            rig.set(5, 6, 2, "ceramic_pipe");
+            rig.set(4, 7, 3, "cast_iron_pipe");
+            for (int x = 5; x <= 8; x++) rig.set(x, 7, 3, "cast_iron_radiator[facing=south]");
+            rig.set(9, 7, 3, "cast_iron_pipe");
+            for (int x = 9; x >= 6; x--) rig.set(x, 7, 2, "cast_iron_pipe");
             for (int index = 0; index < 2; index++) {
                 rig.set(tanks[index][0], tanks[index][1] - 1, 2, "minecraft:hopper[facing=down]");
                 rig.set(tanks[index][0], tanks[index][1] - 2, 2, "minecraft:chest");
@@ -143,11 +146,13 @@ final class WorksRigs {
 
     private static void electricFurnaces() {
         add(Hall.ELECTRIC, "arc_and_carborundum", 11, 7, rig -> {
-            // Twenty blocks of head, some 160 kW: 60 for the one arc, the rest for the carborundum, which drinks heat as long
-            // as it lasts. Four rods in the resistance furnace let it take that much.
+            // Twenty blocks of head and two dynamos on the one shaft, some 200 kW: 60 for the one arc, the rest for the
+            // carborundum, which drinks heat as long as it lasts. Five rods in the resistance furnace let it take that much.
             rig.turbine(2, 1, 20);
             rig.set(2, 0, 2, "iron_shaft[axis=z]");
             rig.set(2, 0, 3, "dynamo");
+            rig.set(2, 0, 4, "dynamo");
+            rig.wire(3, 0, 4, "busbar");
             bar(rig, 3, 7, 0, 3);
             // Chromite and coke, one heat in the hopper on top; the electrodes feed in from the front.
             rig.wire(4, 1, 3, "busbar");
@@ -171,7 +176,7 @@ final class WorksRigs {
             FinalRigs.stock(rig, 7, 2, 5, new ItemStack(Items.SAND, 64));
             rig.set(7, 0, 4, "minecraft:hopper[facing=south]");
             rig.set(7, 0, 5, "minecraft:chest");
-            for (int n = 0; n < 4; n++) rig.use(7, 1, 4, rig.stack("graphite_electrode"), UP);
+            for (int n = 0; n < 5; n++) rig.use(7, 1, 4, rig.stack("graphite_electrode"), UP);
             rig.set(8, 1, 4, "insulating_bricks");
             rig.<com.trtr.electric.ElectricFurnaceBlockEntity>be(7, 1, 4).setOn(true);
             rig.supply(chunk(OreType.CHROMITE, 64));

@@ -106,6 +106,8 @@ public final class SteamDevices {
         private static final double HOLDS_MB = 400;
         /** 顶着背压也排得动，可是得留一半压差让水快些走（疏水器选型的老规矩）。 */
         private static final double LIFTS = 0.5;
+        /** 阀孔只有针眼大，再高的汽压过了它也只剩这么几格水头，不会把回水管胀破。 */
+        private static final double MOST_LIFT = 6;
         private double water;
         private boolean spills;
 
@@ -162,7 +164,7 @@ public final class SteamDevices {
 
         @Override
         public double headY() {
-            return worldPosition.getY() + 0.5 + LIFTS * PipeFlow.ATMOSPHERE * Math.max(0, atm - 1);
+            return worldPosition.getY() + 0.5 + Math.min(MOST_LIFT, LIFTS * PipeFlow.ATMOSPHERE * Math.max(0, atm - 1));
         }
 
         @Override
