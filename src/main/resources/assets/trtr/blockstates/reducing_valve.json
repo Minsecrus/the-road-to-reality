@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/reducing_valve"
+    },
+    "facing=east": {
+      "model": "trtr:block/reducing_valve",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/reducing_valve",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/reducing_valve",
+      "y": 270
+    }
+  }
+}

@@ -278,7 +278,25 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         double air = air(), around = ambientK();
         FurnaceParams here = params().withAmbient(around);
         if (recuperator()) here = here.toBuilder().airAt(around + com.trtr.heat.HeatModule.RECUPERATED * Math.max(0, furnace.exhaustK() - around)).build();
+        double bare = level == null ? 1 : bare();
+        if (bare < 1) here = here.toBuilder().loss(here.lossWattsPerK() * bare).build();
         return air == 1 ? here : here.toBuilder().damper(air).build();
+    }
+
+    /** 炉壁散的热还剩几成：一格大的炉子外面贴着保温砖的那几面几乎不散（{@link com.trtr.heat.Lagging}）。砌的炉子墙厚，另按壁算。 */
+    protected double bare() {
+        return 1;
+    }
+
+    /** 放进来的东西本来就是热的（刚出窑、在别的炉子里烘过）：那份热一起进来，不用再烧一遍。 */
+    protected void broughtIn(ItemStack stack) {
+        if (level != null && !level.isClientSide()) furnace.heat(brought(stack, level.getGameTime(), ambientK()));
+    }
+
+    /** 这一叠带着多少热进来，J；凉的是 0。界面里拿着还没放的时候也问它。 */
+    public static double brought(ItemStack stack, long gameTime, double aroundK) {
+        if (!stack.has(com.trtr.forge.ForgeComponents.TEMPERATURE.get())) return 0;
+        return com.trtr.component.HeatLoad.of(stack).heatCapacity() * Math.max(0, com.trtr.forge.Workpieces.temperature(stack, gameTime) - aroundK);
     }
 
     /** 炉里的东西自己变了样（坯烧成陶，石头烧成灰）：还是那么热，只是重量不同了，不当成新放进来的冷料。 */

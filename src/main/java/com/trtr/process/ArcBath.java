@@ -18,6 +18,24 @@ public final class ArcBath {
         return Math.min(rated, furnace.wantedJoules(params, setK));
     }
 
+    /** 插着几根电极就有几个弧。electrodeSeconds 是这几根合起来还烧得几秒，一根一根地烧短。 */
+    public static int arcs(double electrodeSeconds) {
+        return (int) Math.ceil(electrodeSeconds / ElectricHeat.ELECTRODE_SECONDS - 1e-9);
+    }
+
+    /** 这几个弧一共最多吃多少瓦。 */
+    public static double ratedWatts(double electrodeSeconds) {
+        return arcs(electrodeSeconds) * ElectricHeat.ARC_WATTS;
+    }
+
+    /** 旁边的炉子、烟囱、汽管不要的热：kelvin 度，一秒至多 joules。 */
+    public record Warm(double joules, double kelvin) {
+        /** 隔着一面壁，furnaceK 度的炉子收得下多少；比炉子还凉的收不下。 */
+        public double taken(double furnaceK) {
+            return Math.min(joules, com.trtr.heat.Fires.SIDE_W_PER_K * Math.max(0, kelvin - furnaceK));
+        }
+    }
+
     public static boolean isMetal(Substance substance) {
         return substance.formula().atoms().size() == 1 && substance != TRTRSubstances.CARBON
                 && substance != ElectricSubstances.GRAPHITE && substance != ElectricSubstances.PHOSPHORUS;

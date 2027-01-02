@@ -50,7 +50,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 空手右键：有成品先取成品，否则开关电源。潜行空手右键：把设定温度调高一档（到头回到最低）。
  */
 public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements ElectricEndpoint, ElectricBlock.Handler,
-        com.trtr.fluid.ItemPort.Device {
+        com.trtr.fluid.ItemPort.Device, com.trtr.heat.WasteHeat.Taker {
     public enum Kind { RESISTANCE, ARC }
 
     public static final int SLOTS = 4;
@@ -92,6 +92,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     private int electrodeSeconds;
     /** 电极烧掉的零头，秒：弧小的时候烧得慢。 */
     private double electrodeWear;
+    /** 电阻炉炉膛里立着几根石墨棒。 */
+    private int rods;
     private double soak;
     private boolean running;
 
@@ -184,13 +186,25 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     /** 调温器此刻要多少瓦：把炉子连料顶到设定温度还差的热，炉壁散的也补上，不超过电阻丝、电弧的额定。 */
     private double wantedWatts() {
         if (!on || kind() == Kind.ARC && electrodeSeconds <= 0) return 0;
-        return com.trtr.process.ArcBath.wantedWatts(furnace, params().withAmbient(ambientK()), ratedWatts(), fullK());
+        return com.trtr.process.ArcBath.wantedWatts(furnace, stepParams(), ratedWatts(), fullK());
     }
 
-    /** 此刻这样用，最多吃得下多少瓦。 */
+    /** 这座炉子最多吃多少瓦：电弧炉看插着几根电极，电阻炉看炉膛里有几根石墨棒；料自己当电阻的活，电从料里走。 */
     public double ratedWatts() {
-        return kind() == Kind.ARC ? ElectricHeat.ARC_WATTS
-                : graphitising() || acheson() || registered() != null ? ElectricHeat.GRAPHITISING_WATTS : ElectricHeat.RESISTANCE_WATTS;
+        if (kind() == Kind.ARC) return com.trtr.process.ArcBath.ratedWatts(electrodeSeconds);
+        double elements = ElectricHeat.RESISTANCE_WATTS + rods * ElectricHeat.ROD_WATTS;
+        return graphitising() || acheson() || registered() != null ? Math.max(ElectricHeat.GRAPHITISING_WATTS, elements) : elements;
+    }
+
+    /** 手插了几根。漏斗只管烧短了补上，不替人多起一个弧：多一个弧要多六十千瓦。 */
+    private int arcsSet;
+
+    private int arcs() {
+        return com.trtr.process.ArcBath.arcs(electrodeSeconds);
+    }
+
+    public int rods() {
+        return rods;
     }
 
     public boolean on() {
@@ -205,6 +219,30 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     /** 电极还烧得几秒。 */
     public int electrodeSeconds() {
         return electrodeSeconds;
+    }
+
+    @Override
+    protected double bare() {
+        return com.trtr.heat.Lagging.bare(level, worldPosition, temperature());
+    }
+
+    /** 这一秒、上一秒，旁边的设备各拿多热的多少热来问过。 */
+    private final List<com.trtr.process.ArcBath.Warm> asked = new ArrayList<>();
+    private List<com.trtr.process.ArcBath.Warm> beside = List.of();
+
+    /** 上一秒旁边给过来的余热；试算当它们一直这样给。 */
+    public List<com.trtr.process.ArcBath.Warm> beside() {
+        return beside;
+    }
+
+    /** 挨着别的炉子、烟囱、汽管：它们不要的热先把料烘起来，剩下的才用电。 */
+    @Override
+    public double takeHeat(double joules, double kelvin) {
+        com.trtr.process.ArcBath.Warm warm = new com.trtr.process.ArcBath.Warm(joules, kelvin);
+        asked.add(warm);
+        double taken = warm.taken(temperature());
+        if (taken > 0) furnace.heat(taken);
+        return taken;
     }
 
     /** 电炉不烧东西，风门管不着。 */
@@ -247,6 +285,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
 
     @Override
     public void stepSecond() {
+        beside = List.copyOf(asked);
+        asked.clear();
         double watts = wantedWatts() * Math.max(0, Math.min(1, powerRatio));
         running = watts > 0;
         furnace.heat(watts);
@@ -360,7 +400,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
 
     private boolean accepts(ItemStack held) {
         if (kind() == Kind.RESISTANCE) {
-            if (held.is(ElectricModule.ANODE_SLIME.get()) || held.is(ElectricModule.GREEN_ELECTRODE.get())) return true;
+            if (held.is(ElectricModule.ANODE_SLIME.get()) || held.is(ElectricModule.GREEN_ELECTRODE.get()) || held.is(ElectricModule.GRAPHITE_ELECTRODE.get())) return true;
             // Acheson charge: anything that is mostly silica or mostly carbon (sand, quartz, coke, charcoal).
             Mixture mixture = Compositions.of(held);
             if (mixture.isEmpty() || held.isDamageableItem() || com.trtr.fluid.FluidItems.capacity(held) > 0) return false;
@@ -393,12 +433,24 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             if (stack.is(ElectricModule.GRAPHITE_ELECTRODE.get())) {
                 if (electrodeSeconds > (MAX_ELECTRODES - 1) * ElectricHeat.ELECTRODE_SECONDS) return false;
                 electrodeSeconds += ElectricHeat.ELECTRODE_SECONDS;
+                arcsSet = Math.max(arcsSet, arcs());
             } else if (!furnace.charge(Compositions.of(stack), params())) {
                 return false;
+            } else {
+                broughtIn(stack.copyWithCount(1));
             }
             setChanged();
             return true;
         }
+        if (stack.is(ElectricModule.GRAPHITE_ELECTRODE.get())) {
+            if (rods >= ElectricHeat.RODS) return false;
+            rods++;
+            setChanged();
+            return true;
+        }
+        broughtIn(stack.copyWithCount(1));
+        stack = stack.copy();
+        stack.remove(com.trtr.forge.ForgeComponents.TEMPERATURE.get());
         for (ItemStack slot : inputs) {
             if (ItemStack.isSameItemSameComponents(slot, stack) && slot.getCount() < slot.getMaxStackSize()) {
                 slot.grow(1);
@@ -418,6 +470,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         if (!accepts(one) || one.isDamageableItem() || com.trtr.fluid.FluidItems.capacity(one) > 0) return false;
         if (kind() == Kind.ARC) {
             if (!one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) && furnace.contents().totalMoles() > ElectricHeat.ARC_CAPACITY_MOL / 2) return false;
+        } else if (one.is(ElectricModule.GRAPHITE_ELECTRODE.get())) {
+            return false; // the rods are set by hand
         } else if (one.is(ElectricModule.ANODE_SLIME.get()) || one.is(ElectricModule.GREEN_ELECTRODE.get())) {
             if (inputs.stream().mapToInt(ItemStack::getCount).sum() >= PORT_PIECES) return false;
         } else {
@@ -431,12 +485,12 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
                 return false;
             }
         }
-        return simulate ? hasRoomFor(one) : insert(one.copyWithCount(1));
+        return simulate || one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) && !hasRoomFor(one) ? hasRoomFor(one) : insert(one.copyWithCount(1));
     }
 
     private boolean hasRoomFor(ItemStack one) {
         if (kind() == Kind.ARC) {
-            return one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) ? electrodeSeconds <= (MAX_ELECTRODES - 1) * ElectricHeat.ELECTRODE_SECONDS
+            return one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) ? electrodeSeconds <= (Math.max(1, arcsSet) - 1) * ElectricHeat.ELECTRODE_SECONDS
                     : furnace.fits(Compositions.of(one), params());
         }
         return inputs.size() < SLOTS || inputs.stream().anyMatch(slot -> ItemStack.isSameItemSameComponents(slot, one)
@@ -540,7 +594,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     public Component status() {
         return Component.translatable(on ? "message.trtr.electric_furnace_on" : "message.trtr.electric_furnace_off",
                 com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, temperature(), fullK()), String.format(java.util.Locale.ROOT, "%.0f", fullK()),
-                ElectricBlockEntity.gridStatus(this, electric), electrodeSeconds);
+                ElectricBlockEntity.gridStatus(this, electric), kind() == Kind.ARC ? Component.translatable("message.trtr.electric_furnace_electrodes", arcs(), electrodeSeconds)
+                        : Component.translatable("message.trtr.electric_furnace_rods", rods, Math.round(ratedWatts() / 1000)));
     }
 
     @Override
@@ -559,8 +614,10 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         inputs.clear();
         tap().forEach(this::drop);
         int electrodes = electrodeSeconds / ElectricHeat.ELECTRODE_SECONDS;
-        if (electrodes > 0) drop(new ItemStack(ElectricModule.GRAPHITE_ELECTRODE.get(), electrodes));
+        if (electrodes + rods > 0) drop(new ItemStack(ElectricModule.GRAPHITE_ELECTRODE.get(), electrodes + rods));
         electrodeSeconds = 0;
+        rods = 0;
+        arcsSet = 0;
     }
 
     // ---- electric side
@@ -621,6 +678,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         tag.putBoolean("on", on);
         tag.putDouble("setpoint", setpoint);
         tag.putInt("electrode", electrodeSeconds);
+        tag.putInt("rods", rods);
+        tag.putInt("arcs", arcsSet);
         tag.putDouble("soak", soak);
     }
 
@@ -633,6 +692,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         on = tag.getBoolean("on");
         setpoint = tag.getDouble("setpoint");
         electrodeSeconds = tag.getInt("electrode");
+        rods = tag.getInt("rods");
+        arcsSet = tag.contains("arcs") ? tag.getInt("arcs") : arcs();
         soak = tag.getDouble("soak");
     }
 }

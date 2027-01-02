@@ -15,6 +15,7 @@ import com.trtr.ironworks.IronworksModule;
 import com.trtr.ironworks.OpenHearthBlockEntity;
 import com.trtr.ironworks.PuddlingFurnaceBlockEntity;
 import com.trtr.multiblock.Cell;
+import com.trtr.process.ArcBath;
 import com.trtr.process.ConverterBath;
 import com.trtr.process.Describing;
 import com.trtr.process.ElectricHeat;
@@ -46,13 +47,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * @param lining   转炉炉衬还剩几成
  * @param ladle    出钢口接着钢包；held 是包里原有的，heldK 是它的温度，hotTops 是包边搁着保温帽
  * @param caster   钢包底下的连铸机，没有是 null
+ * @param lagged   外壁贴着保温砖的有几成；砌的炉子墙厚，不算
  * @param lowK     手边的仪器读出的温度，没有仪器是 0
  */
 public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolean on, boolean pours, int stoves, int electrode, double lining, boolean ladle, Mixture held, double heldK, boolean hotTops,
-        LadleTrial.Caster caster, double ambientK, int lowK, int highK) {
+        LadleTrial.Caster caster, double ambientK, double lagged, int lowK, int highK) {
     private static final Mixture NOTHING = Mixture.empty(Heat.AMBIENT_K);
     public static final BathState NONE = new BathState(Kind.CONVERTER, new SteelTrial.Converter(new ConverterBath(), 1, Cell.Lining.ACIDIC), false, false, false, 0, 0, 1, false, NOTHING, Heat.AMBIENT_K, false, null,
-            Heat.AMBIENT_K, 0, 0);
+            Heat.AMBIENT_K, 0, 0, 0);
 
     public static Kind kindOf(BlockEntity furnace) {
         return furnace instanceof PuddlingFurnaceBlockEntity ? Kind.PUDDLING : furnace instanceof OpenHearthBlockEntity ? Kind.OPEN_HEARTH : furnace instanceof ConverterBlockEntity ? Kind.CONVERTER
@@ -83,7 +85,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
                 kelvin = hearth.temperature();
             }
             case ElectricFurnaceBlockEntity arc -> {
-                bath = new SteelTrial.Arc(arc.furnace().copy(), arc.stepParams(), arc.ratedWatts(), arc.setpoint(), arc.on() ? arc.powerRatio() : 1, arc.electrodeSeconds());
+                bath = new SteelTrial.Arc(arc.furnace().copy(), arc.stepParams(), arc.setpoint(), arc.on() ? arc.powerRatio() : 1, arc.electrodeSeconds(), arc.beside());
                 working = arc.isLit();
                 on = arc.on();
                 pours = !arc.on() && !(arc.furnace().contents().isEmpty() && arc.outputs().isEmpty());
@@ -106,7 +108,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
         Describing.FireReading reading = com.trtr.knowledge.Senses.fire(viewer, kelvin);
         boolean read = reading.kind() != Describing.FireKind.COLOUR;
         return new BathState(kindOf(furnace), bath, working, on, pours, stoves, electrode, lining, ladle != null, ladle == null ? NOTHING : ladle.melt(), ladle == null ? ambient : ladle.temperatureK(), ladle != null && !ladle.hotTops().isEmpty(),
-                ladle == null ? null : StrandRollsBlockEntity.under(level, ladle.getBlockPos()), ambient, read ? reading.lowK() : 0, read ? reading.highK() : 0);
+                ladle == null ? null : StrandRollsBlockEntity.under(level, ladle.getBlockPos()), ambient, kindOf(furnace) == Kind.ARC ? com.trtr.heat.Lagging.share(level, furnace.getBlockPos(), kelvin) : 0, read ? reading.lowK() : 0, read ? reading.highK() : 0);
     }
 
     // ---- 标签
@@ -131,7 +133,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
             }
             case SteelTrial.Arc arc -> {
                 fire(tag, arc.furnace(), arc.params());
-                tag.putDouble("rated", arc.rated());
+                tag.put("beside", new net.minecraft.nbt.LongArrayTag(arc.beside().stream().flatMapToLong(warm -> java.util.stream.LongStream.of(Math.round(warm.joules()), Math.round(warm.kelvin()))).toArray()));
                 tag.putDouble("set", arc.setK());
                 tag.putDouble("ratio", arc.ratio());
             }
@@ -153,6 +155,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
             tag.putDouble("water", caster.water());
         }
         tag.putDouble("ambient", ambientK);
+        tag.putDouble("lagged", lagged);
         tag.putInt("low", lowK);
         tag.putInt("high", highK);
         return tag;
@@ -189,11 +192,16 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
                 SteelNbt.read(tag, inside);
                 yield new SteelTrial.Converter(inside, tag.getDouble("ratio"), lining);
             }
-            case ARC -> new SteelTrial.Arc(furnace, params.reactions(ElectricHeat.ARC.reactions()).build(), tag.getDouble("rated"), tag.getDouble("set"), tag.getDouble("ratio"), tag.getInt("electrode"));
+            case ARC -> {
+                List<ArcBath.Warm> beside = new java.util.ArrayList<>();
+                long[] warms = tag.getLongArray("beside");
+                for (int i = 0; i + 1 < warms.length; i += 2) beside.add(new ArcBath.Warm(warms[i], warms[i + 1]));
+                yield new SteelTrial.Arc(furnace, params.reactions(ElectricHeat.ARC.reactions()).build(), tag.getDouble("set"), tag.getDouble("ratio"), tag.getInt("electrode"), beside);
+            }
         };
         return new BathState(kind, bath, tag.getBoolean("working"), tag.getBoolean("on"), tag.getBoolean("pours"), tag.getInt("stoves"), tag.getInt("electrode"), tag.getDouble("lining_left"),
                 tag.getBoolean("ladle"), MixtureNbt.read(tag.getCompound("held")), tag.getDouble("held_k"), tag.getBoolean("hot_tops"),
-                tag.contains("guides") ? new LadleTrial.Caster(tag.getInt("guides"), tag.getDouble("speed"), tag.getDouble("water")) : null, tag.getDouble("ambient"), tag.getInt("low"), tag.getInt("high"));
+                tag.contains("guides") ? new LadleTrial.Caster(tag.getInt("guides"), tag.getDouble("speed"), tag.getDouble("water")) : null, tag.getDouble("ambient"), tag.getDouble("lagged"), tag.getInt("low"), tag.getInt("high"));
     }
 
     // ---- 读出来的
@@ -222,10 +230,11 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
         return LadleTrial.plan(moment.steel(), moment.kelvin(), ladle, held, heldK, hotTops, caster, ambientK);
     }
 
-    /** 把拿着的这一摞先加进去的样子：加多少、怎么加和真的一样；加不进去返回自己。 */
-    public BathState with(ItemStack stack) {
+    /** 把拿着的这一摞先加进去的样子：加多少、怎么加和真的一样；加不进去返回自己。now 是世界时间，刚出炉的料还带着热。 */
+    public BathState with(ItemStack stack, long now) {
         if (stack.isEmpty()) return this;
         SteelTrial.Bath more = bath.copy();
+        int rods = electrode;
         boolean added = switch (more) {
             case SteelTrial.Converter converter -> ConverterBlockEntity.add(converter.inside(), stack) > 0;
             case SteelTrial.OpenHearth hearth -> {
@@ -239,8 +248,20 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
                 for (; !each.isEmpty() && moved < stack.getCount() && puddling.inside().takes(each); moved++) puddling.inside().charge(each);
                 yield moved > 0;
             }
+            case SteelTrial.Arc arc -> {
+                if (stack.is(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get())) {
+                    for (int i = 0; i < stack.getCount() && rods <= (ElectricFurnaceBlockEntity.MAX_ELECTRODES - 1) * ElectricHeat.ELECTRODE_SECONDS; i++) rods += ElectricHeat.ELECTRODE_SECONDS;
+                    more = new SteelTrial.Arc(arc.furnace(), arc.params(), arc.setK(), arc.ratio(), rods, arc.beside());
+                    yield rods > electrode;
+                }
+                Mixture each = Compositions.of(stack);
+                int moved = 0;
+                while (!each.isEmpty() && moved < stack.getCount() && arc.furnace().charge(each, arc.params())) moved++;
+                if (moved > 0) arc.furnace().heat(com.trtr.multiblock.FurnaceBlockEntity.brought(stack.copyWithCount(moved), now, ambientK));
+                yield moved > 0;
+            }
             default -> false;
         };
-        return added ? new BathState(kind, more, working, on, pours, stoves, electrode, lining, ladle, held, heldK, hotTops, caster, ambientK, lowK, highK) : this;
+        return added ? new BathState(kind, more, working, on, pours, stoves, rods, lining, ladle, held, heldK, hotTops, caster, ambientK, lagged, lowK, highK) : this;
     }
 }

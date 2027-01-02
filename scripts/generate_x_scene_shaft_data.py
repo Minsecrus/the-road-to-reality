@@ -236,6 +236,8 @@ words('scene.trtr.steel_bath.', {
     'pool.how.converter': ('冷生铁、焦炭、石灰、镜铁、补炉的砖都从这里进。拿着先别放，下面的线会先画出放进去以后的样子', 'Cold pig, coke, lime, spiegeleisen and lining bricks all go in here. Hold a thing over it and the lines below show what it would do'),
     'pool.how.open_hearth': ('生铁、废钢、赤铁矿、石灰都从这里进。拿着先别放，下面的线会先画出放进去以后的样子', 'Pig, scrap, hematite and lime all go in here. Hold a thing over it and the lines below show what it would do'),
     'pool.how.arc': ('料和石墨电极都从这里进', 'The charge and the graphite electrodes go in here'),
+    'pool.bare': ('炉壁光着。外面贴上保温砖，散的热少得多', 'The shell is bare. Insulating brick against it would keep most of the heat in'),
+    'pool.lagged': ('外面有 %s 面贴着保温砖', 'Insulating brick on %s of its sides'),
     'pool.spoon': ('拿取样勺点一下，舀一勺出来看含碳', 'A sampling spoon takes a little out to be tested'),
 
     'stage.empty': ('空的', 'Empty'),
@@ -285,6 +287,7 @@ words('scene.trtr.steel_bath.', {
     'dial.boil': ('太高了锰、铬会沸腾跑掉', 'Too high, and manganese and chromium boil away'),
     'lever.on': ('闸合着', 'Switch closed'),
     'lever.off': ('闸开着', 'Switch open'),
+    'lever.arcs': ('插着 %s 根电极，最多吃 %s 千瓦。多插一根多一个弧，化得快，电网也要供得起', '%s electrodes in: %s kW at most. Another rod is another arc: it melts sooner, if the line can feed it'),
     'lever.note': ('点一下合上、拉开', 'Click to close or open'),
     'lever.electrode': ('没有石墨电极，打不着弧', 'No graphite electrode, no arc'),
 

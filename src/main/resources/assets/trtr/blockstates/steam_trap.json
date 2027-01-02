@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/steam_trap"
+    },
+    "facing=east": {
+      "model": "trtr:block/steam_trap",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/steam_trap",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/steam_trap",
+      "y": 270
+    }
+  }
+}

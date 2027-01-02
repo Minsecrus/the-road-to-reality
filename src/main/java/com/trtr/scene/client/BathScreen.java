@@ -6,7 +6,6 @@ import java.util.List;
 import com.trtr.block.FirewoodStackBlock;
 import com.trtr.chem.Element;
 import com.trtr.chem.IronProperties;
-import com.trtr.electric.ElectricModule;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.ConverterBath;
@@ -77,8 +76,13 @@ public final class BathScreen extends SceneScreen<BathMenu> {
     private SteelTrial.Plan plan() {
         BathState state = menu.bath();
         ItemStack offered = candidate();
-        boolean changes = state.with(offered) != state;
-        return plans.ask(new Asked(state, changes ? offered.copy() : ItemStack.EMPTY), () -> SteelTrial.plan((changes ? state.with(offered) : state).bath()));
+        BathState more = state.with(offered, time());
+        return plans.ask(new Asked(state, more == state ? ItemStack.EMPTY : offered.copy()), () -> SteelTrial.plan(more.bath()));
+    }
+
+    /** 世界时间：拿着的料还有多热，按它算。 */
+    private long time() {
+        return minecraft == null || minecraft.level == null ? 0 : minecraft.level.getGameTime();
     }
 
     /** 还缺几件燃料才炼得到挑定的那一点；添满了也不够是 −1。 */
@@ -158,7 +162,7 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         int missing = missing();
         FurnaceModel furnace = state.furnace();
         BathScene.Rig rig = new BathScene.Rig(state.kind() == Kind.CONVERTER ? state.working() : furnace.isLit() || state.kind() == Kind.ARC && state.working(), state.working(),
-                state.grate() == null ? 0 : furnace.fuelCount(), Math.max(0, missing), state.stoves(), (double) state.electrode() / ElectricHeat.ELECTRODE_SECONDS, setting(state), state.on(), state.lining());
+                state.grate() == null ? 0 : furnace.fuelCount(), Math.max(0, missing), state.stoves(), (double) state.electrode() / ElectricHeat.ELECTRODE_SECONDS, setting(state), state.on(), state.lining(), state.lagged());
         BathScene.paint(canvas, t, new BathScene.View(state.kind(), pool(state, now), rig, curve, cursor, due, cursor < 0 ? null : poured(plan.at(cursor))));
     }
 
@@ -270,7 +274,7 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         parts.add(new Part(BathMenu.TAP, tap[0], tap[1], tap[2], tap[3], say("tap." + name(state.kind()))).noting(tapNote(state, now)));
         if (state.kind() == Kind.ARC) {
             parts.add(new Part(BathMenu.DIAL, 12, 6, 34, 72, say("dial")).noting(say("dial.note"), say("dial.boil")));
-            parts.add(new Part(BathMenu.LEVER, BathScene.LEVER_X, 80, 30, 20, say(state.on() ? "lever.on" : "lever.off")).noting(say(state.electrode() <= 0 ? "lever.electrode" : "lever.note")));
+            parts.add(new Part(BathMenu.LEVER, BathScene.LEVER_X, 80, 30, 20, say(state.on() ? "lever.on" : "lever.off")).noting(state.electrode() <= 0 ? say("lever.electrode") : say("lever.arcs", com.trtr.process.ArcBath.arcs(state.electrode()), Math.round(com.trtr.process.ArcBath.ratedWatts(state.electrode()) / 1000)), say("lever.note")));
         }
         if (cursor >= 0) {
             LadleTrial.Plan after = ladle(plan.at(cursor));
@@ -285,13 +289,9 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         return kind.name().toLowerCase(java.util.Locale.ROOT);
     }
 
-    private static boolean takes(BathState state, ItemStack stack) {
+    private boolean takes(BathState state, ItemStack stack) {
         if (stack.is(IronworksModule.SAMPLING_SPOON.get())) return state.kind() != Kind.ARC;
-        return switch (state.kind()) {
-            case PUDDLING -> stack.is(IronworksModule.RABBLE.get()) || state.with(stack) != state;
-            case ARC -> stack.is(ElectricModule.GRAPHITE_ELECTRODE.get()) || FurnaceBlockEntity.fuelOf(stack) == null && !com.trtr.component.Compositions.of(stack).isEmpty();
-            default -> state.with(stack) != state;
-        };
+        return state.kind() == Kind.PUDDLING && stack.is(IronworksModule.RABBLE.get()) || state.with(stack, time()) != state;
     }
 
     private static Component[] poolNote(BathState state, Moment now) {
@@ -304,6 +304,7 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         }
         lines.add(say("pool.how." + kind));
         if (state.kind() != Kind.ARC) lines.add(say("pool.spoon"));
+        else lines.add(say(state.lagged() <= 0 ? "pool.bare" : "pool.lagged", Math.round(6 * state.lagged())));
         return lines.toArray(Component[]::new);
     }
 

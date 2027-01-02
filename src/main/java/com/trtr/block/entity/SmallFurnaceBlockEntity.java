@@ -19,6 +19,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * 迁到通用模型之前写的存档照样读得进来。
  */
 public abstract class SmallFurnaceBlockEntity extends FurnaceBlockEntity {
+    @Override
+    protected double bare() {
+        return com.trtr.heat.Lagging.bare(level, worldPosition, temperature());
+    }
+
     public static final int FUEL_CAPACITY = 16;
     /** 每 8 份木柴攒一份草木灰（docs/016 非计量物料，与石灰模块的窑相同）。 */
     public static final int FIREWOOD_PER_ASH = 8;

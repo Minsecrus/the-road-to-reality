@@ -348,6 +348,15 @@
     "trtr:energy_meter",
     "trtr:sand_filter",
     "trtr:water_softener",
-    "trtr:trickling_filter"
+    "trtr:trickling_filter",
+    "trtr:insulating_bricks",
+    "trtr:steam_pipe",
+    "trtr:exhaust_pipe",
+    "trtr:steam_valve",
+    "trtr:steam_trap",
+    "trtr:reducing_valve",
+    "trtr:calorifier",
+    "trtr:cast_iron_radiator",
+    "trtr:steam_accumulator"
   ]
 }

@@ -437,6 +437,11 @@ public final class FurnaceModel {
         liningWear = wear;
     }
 
+    /** 补上 mol 的料。 */
+    public void patch(double mol) {
+        liningWear = Math.max(0, liningWear - mol);
+    }
+
     // ---- step
 
     /**

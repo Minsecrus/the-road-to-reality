@@ -262,20 +262,21 @@ public final class SteelTrial {
 
     // ---- 电弧炉
 
-    /** 照设定温度送电。rated 是额定的瓦数，ratio 是电网此刻给得出几成，electrode 是电极还烧得几秒。 */
+    /** 照设定温度送电。ratio 是电网此刻给得出几成，electrode 是电极还烧得几秒（几根就有几个弧），beside 是旁边一直给过来的余热。 */
     public static final class Arc implements Bath {
         private final FurnaceModel furnace;
         private final FurnaceParams params;
-        private final double rated, setK, ratio;
+        private final double setK, ratio;
+        private final List<ArcBath.Warm> beside;
         private double electrode, moved = Double.MAX_VALUE;
 
-        public Arc(FurnaceModel furnace, FurnaceParams params, double rated, double setK, double ratio, double electrode) {
+        public Arc(FurnaceModel furnace, FurnaceParams params, double setK, double ratio, double electrode, List<ArcBath.Warm> beside) {
             this.furnace = furnace;
             this.params = params;
-            this.rated = rated;
             this.setK = setK;
             this.ratio = ratio;
             this.electrode = electrode;
+            this.beside = beside;
         }
 
         public FurnaceModel furnace() {
@@ -286,8 +287,12 @@ public final class SteelTrial {
             return params;
         }
 
-        public double rated() {
-            return rated;
+        public double electrode() {
+            return electrode;
+        }
+
+        public List<ArcBath.Warm> beside() {
+            return beside;
         }
 
         public double setK() {
@@ -300,14 +305,16 @@ public final class SteelTrial {
 
         @Override
         public Arc copy() {
-            return new Arc(furnace.copy(), params, rated, setK, ratio, electrode);
+            return new Arc(furnace.copy(), params, setK, ratio, electrode, beside);
         }
 
         @Override
         public void second() {
-            double watts = electrode <= 0 ? 0 : ArcBath.wantedWatts(furnace, params, rated, setK) * ratio, was = furnace.temperature(), held = furnace.contents().totalMoles();
+            double was = furnace.temperature(), held = furnace.contents().totalMoles();
+            for (ArcBath.Warm warm : beside) furnace.heat(warm.taken(was));
+            double watts = ArcBath.wantedWatts(furnace, params, ArcBath.ratedWatts(electrode), setK) * ratio;
             furnace.heat(watts);
-            electrode -= watts / rated;
+            electrode = Math.max(0, electrode - watts / ElectricHeat.ARC_WATTS);
             furnace.step(params, false);
             moved = Math.abs(furnace.temperature() - was) + Math.abs(furnace.contents().totalMoles() - held);
         }

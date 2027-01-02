@@ -121,9 +121,10 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements co
                 HotBlastStoveBlockEntity blown = onBlast == 0 ? first : second;
                 HotBlastStoveBlockEntity heated = onBlast == 0 ? second : first;
                 blastK = BlastFurnaceRules.stoveBlastK(blown.temperature());
-                blown.setTemperature(BlastFurnaceRules.stoveBlown(blown.temperature(), ratio));
+                double around = com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
+                blown.setTemperature(BlastFurnaceRules.stoveBlown(blown.temperature(), BlastFurnaceRules.blastOxygen(blastK, ratio) * BlastFurnaceRules.AIR_PER_O2, around));
                 heated.setTemperature(BlastFurnaceRules.stoveHeated(heated.temperature(),
-                        furnace.takeStoveGas(BlastFurnaceRules.STOVE_CO_MOL)));
+                        furnace.takeStoveGas(BlastFurnaceRules.STOVE_CO_MOL) * BlastFurnaceRules.STOVE_CO_MOL, around));
                 if (blastK >= BlastFurnaceRules.HOT_BLAST_K - 1 && level instanceof ServerLevel server) {
                     Milestones.awardNear(server, worldPosition, 16, "steam/hot_blast");
                 }

@@ -71,7 +71,7 @@ public final class Uses {
     }
 
     /** 一兆焦的火值多少：按木柴。 */
-    private static double perMegajoule(int civ) {
+    static double perMegajoule(int civ) {
         return Prices.base(new ItemStack(TRTRItems.FIREWOOD.get()), civ) / (FurnaceFuel.FIREWOOD.joules() / 1e6);
     }
 

@@ -48,6 +48,8 @@ public final class FurnaceParams {
     public static final double TIER_LOSS_W_PER_K = 6;
     /** 炉衬贴着火的那一层有多少砖，mol（七公斤上下），吃光就塌。超温 40 K 可以撑 5 分钟；吃多快见 {@link Wear#brick}。 */
     public static final double LINING_CAPACITY = 120;
+    /** 含铁的河泥烧到一千一百八十度上下就玻化、发软（低温黏土的耐火度）；再热要用耐火砖砌。 */
+    public static final double POTTERY_KILN_RATING_K = 1450;
     /** 渣开始侵蚀炉衬的温度。 */
     public static final double SLAG_ATTACK_K = 1500;
 
@@ -77,11 +79,12 @@ public final class FurnaceParams {
     }
 
     /**
-     * 陶窑（docs/012）：砌几节烟囱算几节，不鼓风，充足空气，炉体不损耗。上下两层架子，下层挨着火。
+     * 陶窑（docs/012）：砌几节烟囱算几节，不鼓风，充足空气。上下两层架子，下层挨着火。
      * 窑里装的是一件件物品，转变由 {@link KilnRules} 按件算，所以模型这里没有反应表。
+     * 窑身是散石和河泥糊的，烧过 {@link #POTTERY_KILN_RATING_K} 就软，接着往下淌，最后塌掉。
      */
     public static FurnaceParams potteryKiln(int chimney) {
-        return builder().stack(chimney).tiers(2).air(EXCESS_AIR_MOL, EXCESS_AIR_MOL).build();
+        return builder().stack(chimney).tiers(2).air(EXCESS_AIR_MOL, EXCESS_AIR_MOL).lining(POTTERY_KILN_RATING_K, Cell.Lining.NEUTRAL).build();
     }
 
     /** 坩埚炉（docs/012）：无烟囱，可鼓风，开盖每步进 0.15 mol O2，容量 160 mol。 */

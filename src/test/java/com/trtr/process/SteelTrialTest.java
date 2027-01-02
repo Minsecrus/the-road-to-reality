@@ -115,8 +115,18 @@ class SteelTrialTest {
         FurnaceModel pot = new FurnaceModel();
         pot.startAt(293);
         pot.charge(Steelmaking.pig(100, 1, 0, 0, 0), ElectricHeat.ARC);
-        Plan full = SteelTrial.plan(new SteelTrial.Arc(pot, ElectricHeat.ARC, ElectricHeat.ARC_WATTS, 2000, 1, 600)), half = SteelTrial.plan(new SteelTrial.Arc(pot, ElectricHeat.ARC, ElectricHeat.ARC_WATTS, 2000, .5, 600));
+        Plan full = arc(pot, ElectricHeat.ARC, 1, 600), half = arc(pot, ElectricHeat.ARC, .5, 600);
         assertTrue(first(full, Stage.DONE) > 10 && first(half, Stage.DONE) > 1.5 * first(full, Stage.DONE), first(full, Stage.DONE) + " " + first(half, Stage.DONE));
-        assertEquals(-1, first(SteelTrial.plan(new SteelTrial.Arc(pot, ElectricHeat.ARC, ElectricHeat.ARC_WATTS, 2000, 1, 20)), Stage.DONE));
+        assertEquals(-1, first(arc(pot, ElectricHeat.ARC, 1, 20), Stage.DONE));
+        // Three rods melt it faster than one, lagging spares some of it, and so does a flue alongside.
+        assertTrue(first(arc(pot, ElectricHeat.ARC, 1, 1800), Stage.DONE) < .6 * first(full, Stage.DONE));
+        FurnaceParams lagged = ElectricHeat.ARC.toBuilder().loss(.1 * ElectricHeat.ARC_LOSS_W_PER_K).build();
+        assertTrue(first(arc(pot, lagged, .3, 600), Stage.DONE) < first(arc(pot, ElectricHeat.ARC, .3, 600), Stage.DONE));
+        Plan beside = SteelTrial.plan(new SteelTrial.Arc(pot, ElectricHeat.ARC, 2000, .3, 600, java.util.List.of(new ArcBath.Warm(20_000, 1200))));
+        assertTrue(first(beside, Stage.DONE) < first(arc(pot, ElectricHeat.ARC, .3, 600), Stage.DONE));
+    }
+
+    private static Plan arc(FurnaceModel pot, FurnaceParams params, double ratio, double electrode) {
+        return SteelTrial.plan(new SteelTrial.Arc(pot, params, 2000, ratio, electrode, java.util.List.of()));
     }
 }

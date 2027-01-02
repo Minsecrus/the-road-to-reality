@@ -190,7 +190,9 @@ public final class SensoryCues {
         /** 顶板将塌。 */
         CREAK,
         /** 气体泄漏。 */
-        LEAK
+        LEAK,
+        /** 汽管里积了水，汽推着它撞。 */
+        HAMMER
     }
 
     /**

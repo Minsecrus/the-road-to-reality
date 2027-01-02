@@ -84,6 +84,9 @@ public final class BronzeModule {
 | 会当火用的方块 | 继承 `FurnaceBlockEntity` 就有（`flame()`，架不了锅的返回 null）；别的在 `Fires.at` 里加一行 |
 | 自己烧燃料的设备放烟气 | 留一个 `heat.Flue`，每秒 `second(level, 出口, Combustion.flueGas(...))` |
 | 不要的热往哪里去；想接别人的余热 | `heat.WasteHeat.shed`（先给挨着的设备，再给天然水，余下进空气）、`offer`（只问设备）；接热的方块实体实现 `WasteHeat.Taker` |
+| 要用汽的设备：加热釜、汽锤、汽泵；想往汽管里送汽 | 方块实体实现 `heat.SteamPort`，每秒末尾叫 `SteamMains.second`，挨着汽管就接上（[059](059-steam-and-heating.md)）；只要低温热的实现 `WasteHeat.Taker`，挨着乏汽管也收得到 |
+| 往屋里散热的设备 | 实现 `heat.RoomHeater`：居民省柴、暖房升温、架子干得快都算上了 |
+| 炉子、容器外面的保温 | 方块标签 `trtr:heat/lagging`，读 `heat.Lagging.bare`；液体管看 `PipeBlock.LAGGED` |
 | 电热、余热送进炉子 | `FurnaceModel.heat(焦)`，要多少问 `wantedJoules(参数, K)`（[025](025-furnace-api.md)） |
 | 选矿设备收一种不按矿物粒度分选的料（洗煤） | `DressingMachineBlockEntity.registerSpecialFeed`（先于选矿自己的规则） |
 | 炉料的酸碱性 | `SlagChemistry.register(物质 id, 每 mol 碱度)` |

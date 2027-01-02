@@ -125,6 +125,21 @@ public final class SteamRules {
             return watts / efficiency * boiler.heatShare();
         }
 
+        /** 做完功的汽凉到几度：有冷凝器的凉到六十度，高压机直接排进空气，一百度。 */
+        public double exhaustK() {
+            return this == HIGH_PRESSURE ? Solutions.BOILING_K : CONDENSATE_K;
+        }
+
+        /** 进来的汽只有 atm（绝对压力）时，同样开着汽门，进得来额定的几成。 */
+        public double admits(double atm) {
+            return Math.max(0, Math.min(1, atm / (1 + gaugeAtm)));
+        }
+
+        /** 同样一份汽，进来时 atm、出去时 exhaustK，做得出额定功的几成。汽压低了、排汽热了，机器都没劲。 */
+        public double worth(double atm, double exhaustK) {
+            return Math.min(1, Steam.work(Steam.saturationK(Math.min(atm, 1 + gaugeAtm)), exhaustK) / Steam.work(Steam.saturationK(1 + gaugeAtm), exhaustK()));
+        }
+
         /** 汽轮机只带发电机。 */
         public boolean generatorOnly() {
             return this == TURBINE;
@@ -496,14 +511,31 @@ public final class SteamRules {
                     && steamJoules >= engine.steamWatts();
         }
 
+        /** 汽包里还能送出去的汽，J：留着一点，机器才不会一下子熄。 */
+        public double spareSteam() {
+            return waterMb <= 1e-6 ? 0 : Math.max(0, steamJoules - drumJoules() * MIN_STEAM_FRACTION);
+        }
+
+        /** 从主汽阀送进汽管 joules 的汽。它凝成的水不归锅炉管：想要回来，得有人装疏水器、接回水管。 */
+        public void send(double joules) {
+            double taken = Math.max(0, Math.min(joules, steamJoules));
+            steamJoules -= taken;
+            lastDraw += taken;
+        }
+
         /** 蒸汽机取一秒的汽（load 是 0～1 的负荷）；冷凝水按比例回锅。返回取到的比例。 */
         public double draw(Engine engine, double load) {
+            return draw(engine, load, 0);
+        }
+
+        /** 同上，其中 elsewhere 焦耳的汽做完功进了乏汽管，冷凝器没有它的水可回。 */
+        public double draw(Engine engine, double load, double elsewhere) {
             double wanted = engine.steamWatts() * Math.max(0, Math.min(1, load));
             if (wanted <= 0 || !canDrive(engine)) return 0;
             double taken = Math.min(wanted, steamJoules);
             steamJoules -= taken;
             lastDraw += taken;
-            returning += takeIn(taken / Solutions.VAPORISATION_J_PER_MB * engine.condensateReturn(), 0, CONDENSATE_K);
+            returning += takeIn(Math.max(0, taken - elsewhere) / Solutions.VAPORISATION_J_PER_MB * engine.condensateReturn(), 0, CONDENSATE_K);
             return taken / wanted;
         }
 

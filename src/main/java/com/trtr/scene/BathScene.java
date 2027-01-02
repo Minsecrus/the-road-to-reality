@@ -32,8 +32,9 @@ public final class BathScene {
      * @param electrode 电弧炉的电极还剩几根，可以是小数
      * @param setK      电弧炉设定的温度；on 是合着闸
      * @param lining    转炉炉衬还剩几成
+     * @param lagged    电弧炉外壁贴着保温砖的有几成
      */
-    public record Rig(boolean lit, boolean working, int fuel, int missing, int stoves, double electrode, double setK, boolean on, double lining) {}
+    public record Rig(boolean lit, boolean working, int fuel, int missing, int stoves, double electrode, double setK, boolean on, double lining, double lagged) {}
 
     /**
      * 挑定的那一刻倒出来会怎样。
@@ -434,6 +435,7 @@ public final class BathScene {
         // the shell: a steel bowl, magnesite inside, a brick roof on it
         c.oval(121, 98, 62, 6, 0x24181a);
         double[] shell = {56, 47, 186, 47, 184, 77, 167, 98, 75, 98, 58, 77}, bare = {61, 46, 181, 46, 179, 75, 164, 94, 78, 94, 63, 75}, hollow = {68, 46, 174, 46, 172, 72, 159, 88, 83, 88, 70, 72};
+        lagging(c, shell, (int) Math.round(6 * v.rig.lagged));
         c.poly(0x1a1216, hollow);
         double warm = Math.clamp((v.pool.kelvin - 800) / 900, 0, 1);
         if (warm > 0) c.glow(121, 72, 66, fire(Math.min(1450, v.pool.kelvin)), .5 * warm);
@@ -477,6 +479,30 @@ public final class BathScene {
         c.rect(184, 73, 24, 3, v.due ? 0xffd06a : 0x35414a);
         if (v.due) c.glow(198, 78, 24, 0xffd06a, .5 + .3 * Math.sin(t * 6));
         dial(c, v);
+    }
+
+    /** 贴在外壁上的保温砖，贴了几面画几面：两侧、底、顶。 */
+    private static void lagging(SceneCanvas c, double[] shell, int faces) {
+        int[][] parts = {{40, 48, 81, 32}, {121, 48, 82, 32}, {40, 80, 81, 30}, {121, 80, 82, 30}, {54, 28, 67, 9}, {121, 28, 67, 9}};
+        for (int i = 0; i < Math.min(faces, parts.length); i++) {
+            int[] at = parts[i];
+            c.push();
+            c.clip(at[0], at[1], at[2], at[3]);
+            if (i < 4) {
+                ring(c, grownFrom(shell, 121, 70, 9), shell, 0xe6d6b4);
+                ring(c, grownFrom(shell, 121, 70, 9), grownFrom(shell, 121, 70, 7.6), 0x9c8a68);
+            } else {
+                c.rect(64, 29, 114, 7, 0xe6d6b4);
+                c.rect(64, 29, 114, 1, 0x9c8a68);
+            }
+            c.seed(60 + i);
+            for (int k = 0; k < 40; k++) { // light brick is full of holes
+                double x = c.random(at[0], at[0] + at[2] - 2), y = c.random(at[1], at[1] + at[3] - 1);
+                double[] out = span(grownFrom(shell, 121, 70, 7), y + .5), in = span(shell, y + .5);
+                if (i >= 4 ? x > 65 && x < 176 && y > 30 && y < 35 : out != null && (in == null || x < in[0] - 1 || x > in[1]) && x > out[0] && x < out[1] - 1) c.rect(x, y, 1, 1, 0xb7a47e);
+            }
+            c.pop();
+        }
     }
 
     private static final int[] COAL5 = {0x15141a, 0x27272c, 0x474049, 0x5d565f, 0x8b838a};

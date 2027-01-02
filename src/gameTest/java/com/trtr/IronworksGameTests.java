@@ -312,9 +312,10 @@ public class IronworksGameTests {
         HotBlastStoveBlockEntity north = place(helper, blowerPos.north(), IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState());
         place(helper, blowerPos.south(), IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState());
         helper.assertTrue(blower.stoves().size() == 2 && blower.demandWatts() == 3000, "Through the stoves it takes 3 kW");
-        for (int second = 0; second < 200; second++) {
+        for (int second = 0, hot = 0; second < 600 && hot < 30; second++) {
             blower.settled(FULL);
             furnace.stepSecond();
+            if (blower.lastBlastK() > 690) hot++;
         }
         helper.assertTrue(blower.lastBlastK() > 690, "The stoves bring the blast to 700 K, got " + blower.lastBlastK());
         helper.assertTrue(north.temperature() > 600, "Chequerwork is hot");
@@ -621,7 +622,8 @@ public class IronworksGameTests {
         BathMenu menu = (BathMenu) player.containerMenu;
         ItemStack pigs = new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get(), 64);
         BathState state = BathState.read(menu.bath().write());
-        helper.assertTrue(state.with(pigs.copyWithCount(40)) != state && SteelTrial.plan(state.with(pigs.copyWithCount(40)).bath()).moments().getLast().stage() == SteelTrial.Stage.FROZEN,
+        BathState heaped = state.with(pigs.copyWithCount(40), helper.getLevel().getGameTime());
+        helper.assertTrue(heaped != state && SteelTrial.plan(heaped.bath()).moments().getLast().stage() == SteelTrial.Stage.FROZEN,
                 "Forty cold pigs held over it: it says they would freeze the heat");
         helper.assertTrue(vessel.coldIronMol() == 0 && !vessel.frozen(), "and nothing has gone in");
         press(player, BathMenu.POOL, 0, pigs.split(2));
