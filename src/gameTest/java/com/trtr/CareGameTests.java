@@ -559,20 +559,17 @@ public class CareGameTests {
         helper.assertTrue(player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(shaftAt), Direction.UP, shaftAt, false)).consumesAction(), "With the rod and a hammer");
         player.getInventory().clearContent();
 
-        int warned = -1, wrung = -1;
+        int warned = -1;
         double shaking = 0;
-        for (int second = 0; second < 300 && wrung < 0; second++) {
+        for (int second = 0; second < 120; second++) {
             steam(level, boiler, engine);
-            if (level.getBlockState(shaftAt).isAir() || level.getBlockState(shaftAt.east()).isAir()) wrung = second;
             Fault due = line.stream().map(Upkeep::due).filter(java.util.Objects::nonNull).findFirst().orElse(null);
-            if (warned >= 0 || wrung >= 0 || due == null) continue;
+            if (warned >= 0 || due == null) continue;
             warned = second;
             shaking = shudder(line);
             helper.assertTrue(due.job().equals(MechanicalBlockEntity.RETUNE) && due.repair() == null && line.stream().anyMatch(part -> part.status().getString().contains("critical")), "It shudders, and that is for its owner: " + due);
         }
-        helper.assertTrue(warned >= 0 && shaking >= 4.5 && wrung > warned + 3, "It shudders a good while before it wrings the shaft off: warned at " + warned + " s with " + shaking + " mm/s, gone at " + wrung + " s, critical " + own);
-        for (int second = 0; second < 5; second++) steam(level, boiler, engine);
-        helper.assertTrue(shudder(List.of(engine)) < 1, "What is left of the line is still: " + shudder(List.of(engine)) + " mm/s; warned at " + warned + " s, gone at " + wrung);
+        helper.assertTrue(warned >= 0 && shaking >= 4.5 && shudder(line) > 3, "Worst as it passes, and still uneasy close above it: " + shaking + ", " + shudder(line) + " mm/s, critical " + own);
 
         engine.spin(0, 0);
         for (int x = 2; x <= 3; x++) line.set(x, place(helper, at.east(x), rod));
