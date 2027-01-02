@@ -19,7 +19,10 @@ import com.trtr.process.Rolling;
 import com.trtr.process.Rolling.Product;
 import com.trtr.process.Wear;
 import com.trtr.rockbreak.RockBreakModule;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Upkeep;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -100,6 +103,23 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity implements com
             filings = filings.plusAll(iron.minus(Compositions.of(roll)));
         }
     }
+
+    /** 缺辊、断了一根，添上；磨薄了，蹲下空手卸下旧的，换上一对。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    protected Fault ailment() {
+        boolean missing = rolls() < Rolling.ROLLS, worn = rollWear() >= 1;
+        if (!missing && rollWear() < NEARLY_WORN || rolls.isEmpty() && input.isEmpty()) return null; // a mill nobody has fitted out yet
+        Fault.Spare roll = Upkeep.just(IronworksModule.MILL_ROLL.get(), missing ? Rolling.ROLLS - rolls() : Rolling.ROLLS);
+        return Fault.of(this, missing ? "rolls.missing" : worn ? "rolls.thin" : "rolls.wearing", "rolls", missing || worn ? Fault.Urgency.STOPPED : Fault.Urgency.SOON,
+                speed() > 0 ? Fault.First.STOP : Fault.First.NOTHING, 500, List.of(roll), who -> {
+            if (!missing) who.click(worldPosition, Direction.UP, null, null, true);
+            for (int i = 0; i < roll.count(); i++) who.click(worldPosition, roll.part());
+        });
+    }
+
+    /** 辊车薄到这个份上，就该备下一副了。 */
+    private static final double NEARLY_WORN = 0.8;
 
     /** 卸下轧辊，连同磨下来的铁屑。磨薄了的回炉重铸。 */
     private List<ItemStack> takeRolls() {
@@ -240,6 +260,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity implements com
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
         if (held.is(IronworksModule.MILL_ROLL.get())) {
+            if (turning(player)) return;
             if (addRoll(held)) held.consume(1, player);
         } else {
             insert(held);
@@ -247,9 +268,16 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity implements com
         player.displayClientMessage(millStatus(), true);
     }
 
+    /** 辊还转着，装不上也卸不下。 */
+    private boolean turning(Player player) {
+        if (speed() > 0) player.displayClientMessage(Component.translatable("message.trtr.bearing.stop_first"), true);
+        return speed() > 0;
+    }
+
     @Override
     public void useEmpty(Player player) {
         if (player.isShiftKeyDown() && !rolls.isEmpty()) {
+            if (turning(player)) return;
             takeRolls().forEach(stack -> KnappingMenu.give(player, stack));
         } else if (!output.isEmpty()) {
             KnappingMenu.give(player, takeOutput());

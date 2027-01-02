@@ -30,16 +30,6 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
             return skin;
         }
 
-        @Override
-        public double leakOhms() {
-            return skin.ohms();
-        }
-
-        @Override
-        public void leaking(double amperes, double earthOhms) {
-            skin.earthed(earthOhms);
-        }
-
         /** 有换向器的直流电动机：接到交流上不转。 */
         @Override
         public boolean accepts(ElectricSupply supply) {
@@ -101,7 +91,7 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
     @Override
     public TorqueCurve drive() {
         double rated = ratedSpeed(), full = ElectricSources.MOTOR_SHAFT_WATTS / rated, watts = output();
-        return watts <= 0 ? null : speed -> Math.min(full * pull(speed / rated), watts / Math.max(speed, CRAWL * rated));
+        return watts <= 0 || brushesSpent() ? null : speed -> Math.min(full * pull(speed / rated), watts / Math.max(speed, CRAWL * rated));
     }
 
     @Override
@@ -110,7 +100,17 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
     }
 
     @Override
+    protected boolean commutated() {
+        return true;
+    }
+
+    @Override
     protected void work(double ratio) {
+        wearBrushes();
+        if (brushesSpent()) {
+            wantedElectric = 0;
+            return;
+        }
         // The torque the windings would give at this speed, or as much as brings the shaft up to speed within the second if that is less: a
         // light shaft is there before the second is over and draws only its load from then on. The grid answers next second.
         double rated = ratedSpeed(), s = ratio();

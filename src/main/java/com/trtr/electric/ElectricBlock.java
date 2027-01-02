@@ -91,6 +91,7 @@ public class ElectricBlock extends Block implements EntityBlock, com.trtr.signal
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ElectricBlockEntity device && device.rewind(player, stack)) return ItemInteractionResult.CONSUME;
         if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof Handler handler) || !handler.wants(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -105,8 +106,18 @@ public class ElectricBlock extends Block implements EntityBlock, com.trtr.signal
         if (level.getBlockEntity(pos) instanceof Handler handler) {
             if (handler instanceof ElectricEndpoint endpoint) endpoint.ensureElectricJoined();
             handler.useEmpty(player);
+            if (handler instanceof ElectricBlockEntity device && !device.working() && !(device instanceof TransformerCoilBlockEntity)) {
+                player.displayClientMessage(device.skin().needsWire(), true);
+            }
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        java.util.List<ItemStack> drops = super.getDrops(state, params);
+        if (params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY) instanceof ElectricBlockEntity device && device.carries()) device.skin().drop(drops, this);
+        return drops;
     }
 
     @Override

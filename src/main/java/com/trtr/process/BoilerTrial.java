@@ -20,11 +20,12 @@ public final class BoilerTrial {
 
     /**
      * @param fed     给水泵正在抽水，或者管子正往里送水：水不会少
-     * @param loaded  机器照上一秒那样接着取汽；false 是假设机器忽然停了
+     * @param loaded  机器照上一秒那样接着取汽；false 是假设机器忽然停了。风机不管哪样都照上一秒接着吹
      */
     public static Plan plan(Boiler now, double ambientK, boolean fed, boolean loaded) {
         Boiler boiler = now.copy();
         double joules = loaded ? now.drawnJoules() : 0, condensate = loaded ? now.returnedMb() : 0, water = now.waterMb();
+        double draught = now.blownMol();
         int dry = -1, out = -1, steam = -1;
         for (int second = 0; second <= HORIZON; second++) {
             if (second == 0 && steams(boiler)) steam = 0;
@@ -33,6 +34,7 @@ public final class BoilerTrial {
                 out = now.lit() ? second : -1;
                 break;
             }
+            if (draught > 0) boiler.blow(draught);
             Failure failure = boiler.step(ambientK);
             if (failure != Failure.NONE) return new Plan(dry, out, steam, second + 1, failure);
             if (steam < 0 && steams(boiler)) steam = second + 1;

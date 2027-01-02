@@ -162,6 +162,8 @@ lang({
     'entity.trtr.ox_cart': ('牛车', 'Ox Cart'),
     'tooltip.trtr.ox_cart': ('牵着牛或马右键车套上；坐上去朝哪看就往哪走，在路上快得多。潜行右键装卸，手拿拴绳右键解套',
                              'Lead a cow or a horse up and use the cart to hitch it; ride it and it goes where you look, much faster on a road. Sneak-use for the load, use a lead to unhitch'),
+    'message.trtr.cart_heavy': ('太重了：车上 %s 公斤，这样的路上它一天拉得动 %s 公斤。少装些，或者把路铺好', 'Too heavy: %s kg on the cart, and on a road like this it can pull %s kg all day. Load less, or mend the road'),
+    'message.trtr.barrow_heavy': ('车上 %s 公斤，推不大动：卸掉些，或者铺条路', '%s kg on the barrow, and it hardly moves: take some off, or lay a road'),
     'message.trtr.cart_no_animal': ('没有套牲口：牵一头牛或马来，右键车', 'Nothing hitched: lead a cow or a horse here and use the cart'),
     'item.trtr.steam_locomotive': ('蒸汽机车', 'Steam Locomotive'),
     'entity.trtr.steam_locomotive': ('蒸汽机车', 'Steam Locomotive'),

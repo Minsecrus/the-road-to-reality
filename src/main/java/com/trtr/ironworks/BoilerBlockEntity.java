@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools, com.trtr.upkeep.Serviced, com.trtr.forge.BlastTarget {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
@@ -112,6 +112,28 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         return soda != null && mixture.amountOf(soda) > 0 || potash != null && mixture.amountOf(potash) > 0;
     }
 
+    /** 水垢厚到 {@link #SCALE_WASH} 就值得洗，到 {@link #SCALE_STOP} 不能再烧：再厚一点就炸。 */
+    public static final double SCALE_WASH = 0.1, SCALE_STOP = 0.4;
+
+    /** 洗得掉水垢的：一罐稀盐酸。 */
+    public static boolean descales(ItemStack stack) {
+        var acid = TRTRSubstances.byId("hydrochloric_acid");
+        return acid != null && FluidItems.capacity(stack) > 0 && FluidItems.content(stack).solutes().amountOf(acid) > 0;
+    }
+
+    /** 水垢是水里析出来粘上去的，不是磨掉的，所以厚薄归锅炉自己算；该不该洗、拿什么洗，在这里说。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due() {
+        if (boiler.scale() < SCALE_WASH) return null;
+        var acid = new com.trtr.upkeep.Fault.Spare(BoilerBlockEntity::descales, new ItemStack(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.GLAZED_JAR)), 1);
+        return com.trtr.upkeep.Fault.of(this, "boiler.scaled", DESCALING, boiler.scale() >= SCALE_STOP ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
+                boiler.lit() ? com.trtr.upkeep.Fault.First.STOP : com.trtr.upkeep.Fault.First.NOTHING, 1000, java.util.List.of(acid), who -> who.click(worldPosition, acid.part()));
+    }
+
+    /** 洗垢那样活的名字：司炉自己也会做。 */
+    public static final String DESCALING = "descale";
+
     /** 加一份溶液当给水：返回收下的 mB。 */
     public double addWater(Solution water) {
         var acid = TRTRSubstances.byId("hydrochloric_acid");
@@ -156,6 +178,20 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         }
         Solution part = incoming.waterMb() <= free ? incoming : incoming.scaled(free / incoming.waterMb());
         return part.volumeMb() * addWater(part) / part.waterMb();
+    }
+
+    // —— 机力通风：活塞鼓风机对着锅炉吹，炉排下面多进一份风，就多烧一份煤 ——
+
+    @Override
+    public boolean blow(double mol, double kelvin) {
+        if (!boiler.lit()) return false;
+        boiler.blow(mol);
+        return true;
+    }
+
+    @Override
+    public boolean isLit() {
+        return boiler.lit();
     }
 
     // —— 气口：高炉、焦炉、发生炉的煤气从气管来，在炉膛里烧掉，省下煤 ——
@@ -292,9 +328,10 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         if (feedPump) {
             return Component.empty().append(plainStatus()).append(" · ").append(Component.translatable(
                     pumping && badWater ? "message.trtr.boiler.not_feed_water"
-                            : pumping ? "message.trtr.boiler.feed_on" : "message.trtr.boiler.feed_off"));
+                            : pumping ? "message.trtr.boiler.feed_on" : "message.trtr.boiler.feed_off"))
+                    .append(boiler.blown() ? Component.literal(" · ").append(Component.translatable("message.trtr.boiler.blown")) : Component.empty());
         }
-        return plainStatus();
+        return boiler.blown() ? Component.empty().append(plainStatus()).append(" · ").append(Component.translatable("message.trtr.boiler.blown")) : plainStatus();
     }
 
     private Component plainStatus() {

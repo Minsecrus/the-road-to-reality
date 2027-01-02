@@ -47,4 +47,10 @@ public class InductionMotorBlockEntity extends MotorBlockEntity {
         super.work(ratio);
         running = electricWatts() > 0 ? Math.min(STARTING_SECONDS, running + 1) : 0;
     }
+
+    /** 转子里的电是感应出来的，没有换向器，也没有电刷。 */
+    @Override
+    protected boolean commutated() {
+        return false;
+    }
 }

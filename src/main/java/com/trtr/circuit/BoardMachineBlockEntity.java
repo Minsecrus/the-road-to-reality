@@ -33,7 +33,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>电从电网来，或者盒里那节干电池：说是一节，其实是同样多的锌和二氧化锰分成六十小节串着，抽头给出 1.5 到 90 V。
  * 接交流电的机器自己带变压器和整流管，能给到 500 V。板子一换、旋钮一动才重新求解，平时不算。
  */
-public abstract class BoardMachineBlockEntity extends ElectricBlockEntity implements DryCells.Holder {
+public abstract class BoardMachineBlockEntity extends ElectricBlockEntity implements DryCells.Holder, com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.FITTING;
+    }
+
     /**
      * 电网电压塌下去这么多秒才算断电。发电机跟着负载走，总慢一拍：电键一按，网上多出一百瓦，那一秒谁都不够吃。
      * 灯丝凉得慢，滤波电容里还有电，机器撑得过去；不然控制柜一眨眼就把记着的事全忘了。

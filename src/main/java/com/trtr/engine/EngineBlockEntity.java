@@ -226,6 +226,18 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         }
     }
 
+    /** 单缸、双缸机的活塞来回甩，机座上配了平衡块也抖。 */
+    @Override
+    protected double beat() {
+        return motor.running() ? 0.2 : 0;
+    }
+
+    @Override
+    @org.jetbrains.annotations.Nullable
+    protected com.trtr.upkeep.Fault ailment() {
+        return Servicing.due(getBlockPos(), getBlockState().getBlock().getName(), motor, (who, part) -> who.click(getBlockPos(), part));
+    }
+
     private void prove(ServerLevel server) {
         if (proved) return;
         proved = true;
@@ -319,7 +331,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
                     .append(" · ").append(com.trtr.knowledge.Senses.turning(this, measuredRpm(), measuredTorque()));
         }
         if (motor.running() && motor.compression() < 0.9) line.append(" · ").append(Component.translatable("message.trtr.engine.blows_by"));
-        return bearingStuck() ? line.append(" · ").append(Component.translatable("sense.trtr.fit." + bearingFeel())) : line.append(bearingNote());
+        return line.append(bearingNote());
     }
 
     private static String percent(double fraction) {

@@ -285,8 +285,6 @@ public final class LifeItems {
     /** 木犁：一次耕一行（朝玩家面对的方向 5 格）。 */
     public static final class PloughItem extends PlainTool {
         public static final int ROW = 5;
-        /** 牵着牛、马来拉：一次耕的格数 ×4（docs/020 畜牧）。 */
-        public static final int DRAUGHT_FACTOR = 4;
         private final int row;
 
         public PloughItem(Properties properties) {
@@ -299,11 +297,11 @@ public final class LifeItems {
             this.row = row;
         }
 
-        public static boolean drawn(Level level, Player player) {
-            return !level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, player.getBoundingBox().inflate(6),
-                    animal -> animal.isLeashed() && animal.getLeashHolder() == player
-                            && (animal instanceof net.minecraft.world.entity.animal.Cow
-                                    || animal instanceof net.minecraft.world.entity.animal.horse.AbstractHorse)).isEmpty();
+        /** 手里牵着的牲口一共使得出多少瓦；一头也没牵是 0，人自己拉。 */
+        public static double drawn(Level level, Player player) {
+            return level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, player.getBoundingBox().inflate(6),
+                            animal -> animal.isLeashed() && !animal.isBaby() && animal.getLeashHolder() == player).stream()
+                    .map(com.trtr.power.SourceBlockEntity::beast).filter(java.util.Objects::nonNull).mapToDouble(com.trtr.process.Muscle.Beast::watts).sum();
         }
 
         public static boolean tillable(Level level, BlockPos pos) {
@@ -324,7 +322,9 @@ public final class LifeItems {
             }
             Direction direction = player.getDirection();
             ItemStack plough = context.getItemInHand();
-            int reach = row * (drawn(level, player) ? DRAUGHT_FACTOR : 1);
+            // One man in the traces does a row; a beast does as many more as it is stronger. What he pulls himself he eats for.
+            double team = drawn(level, player);
+            int reach = (int) Math.round(row * (team > 0 ? team / com.trtr.process.Muscle.Beast.MAN.watts() : 1)), ploughed = 0;
             for (int step = 0; step < reach && !plough.isEmpty(); step++) {
                 BlockPos pos = context.getClickedPos().relative(direction, step);
                 if (!tillable(level, pos) || !level.mayInteract(player, pos)) break;
@@ -332,7 +332,9 @@ public final class LifeItems {
                 level.setBlock(pos, Blocks.FARMLAND.defaultBlockState(), 11);
                 level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, Blocks.FARMLAND.defaultBlockState()));
                 plough.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+                ploughed++;
             }
+            if (team <= 0) player.causeFoodExhaustion(com.trtr.process.Muscle.exhaustion(ploughed * com.trtr.process.SoilRules.ARD_JOULES, com.trtr.process.Muscle.Limb.LEGS));
             level.playSound(null, context.getClickedPos(), SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 0.8F);
             return InteractionResult.CONSUME;
         }

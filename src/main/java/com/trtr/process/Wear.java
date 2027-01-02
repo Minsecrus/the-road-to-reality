@@ -11,7 +11,7 @@ import com.trtr.chem.Mixture;
  * 失去得多快由它此刻受的载荷、滑过的路、材料多硬、有没有油算出来，设备自己不另定寿命。
  *
  * <pre>
- * 滑动   轴瓦、活塞环、丝杠    磨去的体积 = k × 载荷 × 滑过的路 ÷ 硬度（Archard 1953），k 由油膜定
+ * 滑动   轴瓦、活塞环、丝杠、电刷 磨去的体积 = k × 载荷 × 滑过的路 ÷ 硬度（Archard 1953），k 由油膜定
  * 啃料   颚板、钢球            磨去的重量跟着破碎用的功走（Bond 1963）
  * 炉衬   砖                    超过耐温的度数，和相克的渣
  * 电弧   触点                  拨一下烧掉一点
@@ -86,6 +86,20 @@ public final class Wear {
      */
     public static double rubbed(double k, double gpa, double pascals, double speed, double kelvin) {
         return k * pascals * speed * CLOCK / gpa * (kelvin > SOFTENS_K ? SOFTENED : 1);
+    }
+
+    /** 电刷：弹簧把它压在换向器上，20 kPa；换向器的表面每秒走十米上下（额定转速时）；磨短两厘米半，弹簧就够不着了。 */
+    private static final double BRUSH_PASCALS = 2e4, BRUSH_SPEED = 10, BRUSH_METRES = 0.025;
+    /** 石墨的压痕硬度，Pa。 */
+    private static final double GRAPHITE_PASCALS = 0.3e9;
+
+    /**
+     * 额定转速转一秒，电刷磨掉几成。铜丝扎的刷子是干铜蹭干铜，几个星期就磨完一副，1880 年代的电机房天天要修；
+     * 1889 年起换成炭的，石墨自己就是油，k 和抹了油脂的金属一样，能用几千个钟头。
+     */
+    public static double brush(boolean carbon) {
+        return (carbon ? rubbed(GREASED, GRAPHITE_PASCALS, BRUSH_PASCALS, BRUSH_SPEED, 300)
+                : rubbed(DRY, pascals(COPPER), BRUSH_PASCALS, BRUSH_SPEED, 300)) / BRUSH_METRES;
     }
 
     // ---- 啃料

@@ -20,7 +20,8 @@ BLOCKS = ['overhead_wire', 'busbar', 'knife_switch', 'fuse_box', 'ammeter', 'vol
           'air_filled_lamp', 'mercury_vacuum_pump']
 CARRIES = {'overhead_wire': ['trtr:composition'], 'busbar': ['trtr:composition'],
            'lead_acid_battery': ['trtr:cell_contents'], 'daniell_cell': ['trtr:cell_contents'],
-           'dynamo': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state'], 'electric_motor': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state']}
+           'dynamo': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state', 'trtr:brushes'],
+           'electric_motor': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state', 'trtr:brushes']}
 ITEMS = ['anode_slime', 'raw_porcelain_insulator', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
          'graphite_electrode', 'filament_pack', 'carbon_filament']
 

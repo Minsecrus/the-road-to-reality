@@ -34,7 +34,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 每一步停多久由看着真空计的人定：压力不再往下掉，这一步的气就放干净了。
  * 封口以后台子自己蒸散消气剂、通电老练十秒，好坏当场就见。
  */
-public class ExhaustBenchBlockEntity extends ElectricBlockEntity implements VacuumPart, GasReceiver, ItemPort.Device {
+public class ExhaustBenchBlockEntity extends ElectricBlockEntity implements VacuumPart, GasReceiver, ItemPort.Device, com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.HEATER;
+    }
+
     public static final int CAPACITY = 4;
     private static final int AGEING_SECONDS = 10;
     /** 充气灯泡灌到八成大气压，一只的气，mol；日光灯管只要几百帕，按同样的算。 */
