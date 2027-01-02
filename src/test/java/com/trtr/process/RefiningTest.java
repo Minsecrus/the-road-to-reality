@@ -53,9 +53,11 @@ class RefiningTest {
         // Hotter, the phosphorus comes back; and it all comes back if the slag is left on for the reducing.
         assertTrue(Refining.read(run(oxidised, 2050, 120, 0, 0), 2050).phosphorus() > after.phosphorus(), "a hot heat gives phosphorus back");
         // Healy's partition (1970), lg (P)/[P] = 22350/T - 16 + 0.08 (CaO) + 2.5 lg (Fe): what steel with no carbon to eat up the oxide comes to, left standing under its slag.
+        // (CaO) is what an analysis finds, the lime bound to the phosphorus with it.
         for (double kelvin : new double[] {1850, 1950}) {
             Mixture stood = run(Steelmaking.pig(300, 0, 0, 0, 0.1).plus(TRTRSubstances.CALCIUM_OXIDE, 20).plus(IronworksChemistry.WUSTITE, 15), kelvin, 900, 0, 0), slag = stood.filter(IronProperties::isSlag);
-            double lime = 100 * slag.amountOf(TRTRSubstances.CALCIUM_OXIDE) * 56.08 / slag.totalMass(), iron = 100 * slag.amountOf(IronworksChemistry.WUSTITE) * 55.85 / slag.totalMass();
+            double lime = 100 * (slag.amountOf(TRTRSubstances.CALCIUM_OXIDE) + 3 * slag.amountOf(IronworksChemistry.TRICALCIUM_PHOSPHATE)) * 56.08 / slag.totalMass(), iron = 100 * slag.amountOf(IronworksChemistry.WUSTITE) * 55.85 / slag.totalMass();
+            assertTrue(lime > 30 && lime < 65, "a slag in which all the lime is melted: " + lime);
             double held = 100 * 2 * slag.amountOf(IronworksChemistry.TRICALCIUM_PHOSPHATE) * 30.97 / slag.totalMass();
             assertEquals(22350 / kelvin - 16 + 0.08 * lime + 2.5 * Math.log10(iron), Math.log10(held / Refining.read(stood, kelvin).phosphorus()), 0.01, "at " + kelvin + " K");
         }
