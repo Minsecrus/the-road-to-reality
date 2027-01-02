@@ -272,7 +272,7 @@ BY_HAND = {
     'vanadium_catalyst': '五氧化二钒{crystals}、{potash}和{diatomite}合成',
     'platinum_net': '铂丝拉成；用过的可以溶在王水里回收再做', 'platinum_gauze': '铂在合成格里织成',
     'oil_sand': '挖开{oil_sandstone}得到', 'asphalt': '挖{natural_asphalt}，或让原油、塔底渣在容器里静置后刮罐底',
-    'paraffin_wax': '蜡段（二十五烷）在容器里凉下来凝在罐底，空手刮出',
+    'paraffin_wax': '蜡段（二十五烷）在容器里凉下来凝在罐底，空手刮出', 'mineral_oil': '润滑油段（二十烷）在容器里凉下来凝在罐底，空手刮出',
     'hand_lodestone': '敲{magnetite_float}，四块里约出一块', 'waste_rock_dump': '{ore_sorting_table}旁边自己堆起来',
     'anode_slime': '{copper_refining_cell}精炼粗铜，沉在槽底', 'overhead_wire': '金属、{draw_plate}和{porcelain_insulator}放进合成格，一块出八段',
     'conductor_coil': '一块金属和{draw_plate}放进合成格', 'steel_cored_coil': '八卷铝的{conductor_coil}和一卷{wire_rope}放进合成格',

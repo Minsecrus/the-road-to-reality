@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "trtr:block/minecraft:block/spruce_planks",
+    "particle": "minecraft:block/spruce_planks",
     "stripped_spruce_log": "minecraft:block/stripped_spruce_log",
     "spruce_planks": "minecraft:block/spruce_planks",
     "cast_iron": "trtr:block/fire/cast_iron",
