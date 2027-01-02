@@ -7175,5 +7175,6 @@
   "sense.trtr.slag.brown": "brown slag",
   "sense.trtr.slag.green": "green slag",
   "sense.trtr.slag.grey": "grey slag",
-  "sense.trtr.slag.white": "white slag"
+  "sense.trtr.slag.white": "white slag",
+  "reaction.trtr.chromium_blow": "The chromium burnt into the slag and turned it green"
 }

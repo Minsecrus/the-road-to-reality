@@ -24,10 +24,14 @@ import static com.trtr.chem.TRTRSubstances.TROILITE;
 import java.util.Set;
 
 import com.trtr.chem.AlloySteel;
+import com.trtr.chem.ElectricReactions;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.Element;
 import com.trtr.chem.IronProperties;
+import com.trtr.chem.IronworksChemistry;
 import com.trtr.chem.Mixture;
+import com.trtr.chem.Reaction;
+import com.trtr.chem.ReactionLog;
 import com.trtr.chem.Substance;
 import com.trtr.chem.SynthesisSubstances;
 
@@ -68,6 +72,11 @@ public final class Refining {
         if (metal.weightPercent(Element.FE) < 50 || metal.weightPercent(Element.SI) > 5 || IronProperties.carbonPercent(metal) > 4.5) return false;
         double ore = contents.filter(substance -> IronProperties.isSlag(substance) && !SLAG.contains(substance)).totalMass();
         return ore <= 0.02 * metal.totalMass() && kelvin >= AlloySteel.liquidusK(metal);
+    }
+
+    /** 看得出来的那么多，才算有人看见了这个反应（笔记本）。 */
+    private static void saw(Reaction reaction, double mol) {
+        if (mol > 1e-4) ReactionLog.record(reaction);
     }
 
     /** 这一秒以后的炉料，和从里面冒出来的气（一氧化碳、氩）。 */
@@ -160,6 +169,7 @@ public final class Refining {
         double silicon = Math.min(pool.has(SILICON), left / 2);
         pool.add(SILICON, -silicon);
         pool.add(SILICA, silicon);
+        saw(IronworksChemistry.SILICON_BLOW, silicon);
         left -= 2 * silicon;
         double carbon = Math.min(carbonAbove(pool, kelvin, pressure), left);
         pool.add(CARBON, -carbon);
@@ -168,10 +178,12 @@ public final class Refining {
         double chromium = Math.min(pool.has(CHROMIUM), left * 2 / 3);
         pool.add(CHROMIUM, -chromium);
         pool.add(CHROMIA, chromium / 2);
+        saw(ElectricReactions.CHROMIUM_BLOW, chromium);
         left -= 1.5 * chromium;
         double burnt = Math.min(pool.has(IRON), oxygen * (1 - Steelmaking.SILICON_PERIOD_SHARE) + left);
         pool.add(IRON, -burnt);
         pool.add(WUSTITE, burnt);
+        saw(IronworksChemistry.IRON_BLOW, burnt);
     }
 
     /** 钢水里抢氧的去夺渣里的氧：铝、硅夺铬、锰、铁的，碳夺铁的；够烫、碳够多，碳也夺得了铬和硅的。 */
@@ -306,6 +318,7 @@ public final class Refining {
         pool.add(MANGANESE, -burnt);
         pool.add(MANGANOUS_OXIDE, burnt);
         pool.reduceIron(burnt);
+        saw(IronworksChemistry.MANGANESE_DEOXIDATION, burnt);
 
         // 2P + 5FeO + 3CaO = Ca3(PO4)2 + 5Fe, either way.
         double phosphate = pool.has(TRICALCIUM_PHOSPHATE), phosphorus = 4 * pool.has(PHOSPHORUS) + 2 * phosphate;
@@ -315,6 +328,7 @@ public final class Refining {
         pool.add(PHOSPHORUS, -tied / 2);
         pool.add(CALCIUM_OXIDE, -3 * tied);
         pool.reduceIron(5 * tied);
+        saw(IronworksChemistry.PHOSPHATE_SLAG, tied);
 
         // FeS + CaO = CaS + FeO, either way.
         double sulfide = pool.has(CALCIUM_SULFIDE), sulfur = pool.has(TROILITE) + sulfide;
@@ -323,6 +337,7 @@ public final class Refining {
         pool.add(TROILITE, -moved);
         pool.add(CALCIUM_OXIDE, -moved);
         pool.add(CALCIUM_SULFIDE, moved);
+        saw(IronworksChemistry.SLAG_DESULFURIZATION, moved);
         pool.add(WUSTITE, moved);
     }
 

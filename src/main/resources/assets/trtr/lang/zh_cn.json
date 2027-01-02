@@ -7175,5 +7175,6 @@
   "sense.trtr.slag.brown": "褐渣",
   "sense.trtr.slag.green": "绿渣",
   "sense.trtr.slag.grey": "灰渣",
-  "sense.trtr.slag.white": "白渣"
+  "sense.trtr.slag.white": "白渣",
+  "reaction.trtr.chromium_blow": "铬烧进了渣，渣发绿"
 }

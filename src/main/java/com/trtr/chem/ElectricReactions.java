@@ -70,6 +70,11 @@ public final class ElectricReactions {
             .product(CALCIUM_SILICATE, 6).product(PHOSPHORUS, 1).product(CARBON_MONOXIDE, 10)
             .condition(new Reaction.Condition(1700, Double.MAX_VALUE, null)).build();
 
+    /** 合金废钢里的铬，氧化期烧进渣，渣发绿。 */
+    public static final Reaction CHROMIUM_BLOW = Reaction.of("chromium_blow")
+            .reactant(ElectricSubstances.CHROMIUM, 4).reactant(TRTRSubstances.OXYGEN, 3)
+            .product(SynthesisSubstances.CHROMIA, 2).condition(new Reaction.Condition(1500, Double.MAX_VALUE, null)).build();
+
     /** 扩展点：往电弧炉的反应表末尾加一条（latechem 的重晶石还原、mineworks 的电石用）。 */
     private static final java.util.List<Reaction> ARC_EXTRAS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -108,7 +113,7 @@ public final class ElectricReactions {
         return List.of(WATER_ELECTROLYSIS, CHLOR_ALKALI, HALL_HEROULT, DOWNS_SODIUM, MAGNESIUM_ELECTROLYSIS,
                 ZINC_ELECTROWINNING, COPPER_PLATING, NICKEL_PLATING, SILVER_PLATING, GOLD_PLATING,
                 SILVER_IN_NITRIC, SILVER_MIRROR,
-                CHROMITE_REDUCTION, MANGANESE_REDUCTION, MAGNETITE_CARBON_REDUCTION, PHOSPHORUS_FURNACE);
+                CHROMITE_REDUCTION, MANGANESE_REDUCTION, MAGNETITE_CARBON_REDUCTION, PHOSPHORUS_FURNACE, CHROMIUM_BLOW);
     }
 
     private ElectricReactions() {}

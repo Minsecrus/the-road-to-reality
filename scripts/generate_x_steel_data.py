@@ -291,6 +291,7 @@ lang({
     'steel_use.trtr.edge': ('刀刃', 'edges'), 'steel_use.trtr.spring': ('弹簧', 'springs'), 'steel_use.trtr.shaft': ('轴', 'shafts'), 'steel_use.trtr.gear': ('齿轮', 'gears'),
     'steel_use.trtr.rail': ('钢轨', 'rails'), 'steel_use.trtr.armour': ('装甲', 'armour'),
     'message.trtr.machine_tool.too_hard': ('淬过火的，车刀啃不动：先回火到灰色，或者拿磨床磨', 'It has been hardened and the cutter will not touch it: temper it to grey first, or grind it'),
+    'reaction.trtr.chromium_blow': ('铬烧进了渣，渣发绿', 'The chromium burnt into the slag and turned it green'),
     'profession.trtr.scrap_sorter': ('分拣工', 'Scrap Sorter'),
     'message.trtr.scrap_sorter.needs_box': ('%s手里的废料没处放：砂轮三格以内要有空箱子，一类一只', '%s has nowhere to put the scrap: there must be an empty chest within three blocks of the grindstone, one for each kind'),
     'message.trtr.scrap_sorter.needs_magnet': ('%s要一块磁石才分得了废料', '%s needs a lodestone to sort the scrap'),
