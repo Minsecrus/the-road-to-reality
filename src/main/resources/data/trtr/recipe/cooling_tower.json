@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SPS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "tag": "minecraft:wooden_slabs"
+    },
+    "P": {
+      "item": "trtr:cast_iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:cooling_tower",
+    "count": 2
+  }
+}

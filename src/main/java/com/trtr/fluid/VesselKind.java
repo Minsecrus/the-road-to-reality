@@ -69,13 +69,17 @@ public enum VesselKind {
      * 一立方米的敞口水面和壁加起来约五平方米，每平方米每度十瓦上下（自然对流加辐射，水面蒸发再添一倍）。
      */
     public double lossWattsPerK() {
-        if (capacityMb <= 250) return 5;
-        if (portable) return 12;
+        if (portable) return lossWattsPerK(capacityMb);
         return switch (role) {
             case PAN, CRYSTALLISER -> 90;
             case DISSOLVER, FILTER, SETTLER -> 60;
             case STORAGE, STILL, TOWER -> material == Material.WOOD ? 20 : 35;
         };
+    }
+
+    /** 拎得动的罐子、桶，捧在手里和搁在地上一样凉。 */
+    static double lossWattsPerK(double capacityMb) {
+        return capacityMb <= 250 ? 5 : 12;
     }
 
     VesselKind(int capacityMb, Material material, Role role, boolean portable) {

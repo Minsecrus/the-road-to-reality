@@ -180,7 +180,7 @@ public class PharmaGameTests {
         helper.assertTrue(vat.phase() == FermenterBlockEntity.Phase.STERILE, "Boiled long enough: " + vat.phase());
 
         helper.setBlock(at.below(), Blocks.STONE);
-        for (int i = 0; i < 120 && vat.broth().temperatureK() > MedicineRules.SEED_K; i++) vat.stepSecond();
+        for (int i = 0; i < 1500 && vat.broth().temperatureK() > MedicineRules.SEED_K; i++) vat.stepSecond(); // a full tank, nothing but air round it
         helper.assertTrue(vat.broth().temperatureK() <= MedicineRules.SEED_K,
                 "It cools to seeding heat: " + Math.round(vat.broth().temperatureK()));
 

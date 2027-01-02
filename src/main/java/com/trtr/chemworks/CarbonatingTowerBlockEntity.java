@@ -29,6 +29,18 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
         implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver,
         com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Filled, com.trtr.heat.Away.Cools {
     public static final double CAPACITY_MB = 2000;
+    /** 铸铁塔身自己散的；塔下半截有一排横穿的冷却管，管里走凉水（挨着河、池、冷却塔才有得走）。 */
+    private static final double SHELL_W_PER_K = 60, TUBES_W_PER_K = 800;
+
+    private double capacity() {
+        return com.trtr.process.Solutions.heatCapacity(liquor) + com.trtr.heat.Fires.BODY_J_PER_K;
+    }
+
+    @Override
+    public double keptEachSecond() {
+        return com.trtr.heat.Fires.kept(level, worldPosition, liquor.temperatureK(), capacity(), SHELL_W_PER_K);
+    }
+
     public static final double CO2_CAP_MOL = 80;
     /** 管道送来的盐水，氨与盐的摩尔比至少这么多才收：没氨化的盐水进了塔只会原样流走。 */
     public static final double AMMONIATION_RATIO = 0.8;
@@ -137,12 +149,15 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
     public void stepSecond() {
         com.trtr.fluid.FluidTransport.push(this);
         if (!liquor.isEmpty()) {
-            liquor = liquor.atTemperature(Heat.step(liquor.temperatureK(), Atmosphere.liquorK(level, worldPosition)));
+            double capacity = capacity(), kelvin = com.trtr.heat.Fires.cool(level, worldPosition, liquor.temperatureK(), capacity, SHELL_W_PER_K, Atmosphere.liquorK(level, worldPosition));
+            if (level instanceof net.minecraft.server.level.ServerLevel server) kelvin -= com.trtr.heat.WasteHeat.chill(server, worldPosition, kelvin, capacity, TUBES_W_PER_K) / capacity;
+            liquor = liquor.atTemperature(kelvin);
         }
         if (co2 > 1e-9 && !liquor.isEmpty()) {
             SodaRules.Carbonation step = SodaRules.carbonate(liquor, co2);
             if (step.co2UsedMol() > 0) {
                 liquor = step.liquor();
+                liquor = liquor.atTemperature(liquor.temperatureK() + step.co2UsedMol() * SodaRules.CARBONATION_J_PER_MOL / capacity());
                 co2 -= step.co2UsedMol();
                 sediment = sediment.plusAll(step.crystals());
                 com.trtr.integration.ProgressLinks.solvayBicarbonate(level, worldPosition);

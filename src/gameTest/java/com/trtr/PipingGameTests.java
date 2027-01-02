@@ -364,6 +364,9 @@ public class PipingGameTests {
         }
         helper.setBlock(absorberPos.below(), FluidModule.CERAMIC_PIPE.get());
         com.trtr.chemworks.CarbonatingTowerBlockEntity tower = put(helper, towerPos, ChemWorksModule.CARBONATING_TOWER.get());
+        // It makes its own heat, and lays nothing down above 310 K: a little cooling tower stands against its tubes, over a vat of water.
+        com.trtr.heat.CoolingTower cooler = put(helper, towerPos.south(), com.trtr.heat.HeatModule.COOLING_TOWER.get()), foot = put(helper, towerPos.south(2), com.trtr.heat.HeatModule.COOLING_TOWER.get());
+        vessel(helper, towerPos.south(2).below(), VesselKind.STONEWARE_VAT).setSolution(Solution.water(4000));
         HopperBlockEntity crop = hopper(helper, cropHopper, Direction.SOUTH);
         net.minecraft.world.level.block.entity.ChestBlockEntity chest = put(helper, chestPos, Blocks.CHEST);
         // CO2：两只储气柜贴着碳化塔旁的一节气管，红石开着
@@ -430,6 +433,8 @@ public class PipingGameTests {
             drip(feedTap, still, 100);
             drip(still, wasteTap, 100);
             second(helper, plant);
+            cooler.stepSecond();
+            foot.stepSecond();
             if (second == seconds / 2) {
                 atHalf = bicarbonate.getAsDouble();
             }

@@ -61,7 +61,7 @@ public class SteamPipeBlock extends ConnectedBlock {
         if (neighbour.getBlock() instanceof SteamPipeBlock pipe) return pipe.live == live;
         if (neighbour.getBlock() instanceof SteamValveBlock) return true;
         BlockEntity entity = neighbour.hasBlockEntity() ? level.getBlockEntity(pos) : null;
-        return entity instanceof SteamPort port ? port.joins(live, side.getOpposite()) : !live && entity instanceof WasteHeat.Taker;
+        return entity instanceof SteamPort port ? port.joins(live, side.getOpposite()) : !live && entity instanceof WasteHeat.Taker taker && !taker.discards();
     }
 
     @Override

@@ -1,33 +1,123 @@
 {
   "variants": {
-    "facing=north,running=false": {
+    "facing=north,rods=0,running=false": {
       "model": "trtr:block/resistance_furnace"
     },
-    "facing=east,running=false": {
+    "facing=east,rods=0,running=false": {
       "model": "trtr:block/resistance_furnace",
       "y": 90
     },
-    "facing=south,running=false": {
+    "facing=south,rods=0,running=false": {
       "model": "trtr:block/resistance_furnace",
       "y": 180
     },
-    "facing=west,running=false": {
+    "facing=west,rods=0,running=false": {
       "model": "trtr:block/resistance_furnace",
       "y": 270
     },
-    "facing=north,running=true": {
+    "facing=north,rods=0,running=true": {
       "model": "trtr:block/resistance_furnace_running"
     },
-    "facing=east,running=true": {
+    "facing=east,rods=0,running=true": {
       "model": "trtr:block/resistance_furnace_running",
       "y": 90
     },
-    "facing=south,running=true": {
+    "facing=south,rods=0,running=true": {
       "model": "trtr:block/resistance_furnace_running",
       "y": 180
     },
-    "facing=west,running=true": {
+    "facing=west,rods=0,running=true": {
       "model": "trtr:block/resistance_furnace_running",
+      "y": 270
+    },
+    "facing=north,rods=1,running=false": {
+      "model": "trtr:block/resistance_furnace_rods1"
+    },
+    "facing=east,rods=1,running=false": {
+      "model": "trtr:block/resistance_furnace_rods1",
+      "y": 90
+    },
+    "facing=south,rods=1,running=false": {
+      "model": "trtr:block/resistance_furnace_rods1",
+      "y": 180
+    },
+    "facing=west,rods=1,running=false": {
+      "model": "trtr:block/resistance_furnace_rods1",
+      "y": 270
+    },
+    "facing=north,rods=1,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods1"
+    },
+    "facing=east,rods=1,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods1",
+      "y": 90
+    },
+    "facing=south,rods=1,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods1",
+      "y": 180
+    },
+    "facing=west,rods=1,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods1",
+      "y": 270
+    },
+    "facing=north,rods=2,running=false": {
+      "model": "trtr:block/resistance_furnace_rods2"
+    },
+    "facing=east,rods=2,running=false": {
+      "model": "trtr:block/resistance_furnace_rods2",
+      "y": 90
+    },
+    "facing=south,rods=2,running=false": {
+      "model": "trtr:block/resistance_furnace_rods2",
+      "y": 180
+    },
+    "facing=west,rods=2,running=false": {
+      "model": "trtr:block/resistance_furnace_rods2",
+      "y": 270
+    },
+    "facing=north,rods=2,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods2"
+    },
+    "facing=east,rods=2,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods2",
+      "y": 90
+    },
+    "facing=south,rods=2,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods2",
+      "y": 180
+    },
+    "facing=west,rods=2,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods2",
+      "y": 270
+    },
+    "facing=north,rods=3,running=false": {
+      "model": "trtr:block/resistance_furnace_rods3"
+    },
+    "facing=east,rods=3,running=false": {
+      "model": "trtr:block/resistance_furnace_rods3",
+      "y": 90
+    },
+    "facing=south,rods=3,running=false": {
+      "model": "trtr:block/resistance_furnace_rods3",
+      "y": 180
+    },
+    "facing=west,rods=3,running=false": {
+      "model": "trtr:block/resistance_furnace_rods3",
+      "y": 270
+    },
+    "facing=north,rods=3,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods3"
+    },
+    "facing=east,rods=3,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods3",
+      "y": 90
+    },
+    "facing=south,rods=3,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods3",
+      "y": 180
+    },
+    "facing=west,rods=3,running=true": {
+      "model": "trtr:block/resistance_furnace_running_rods3",
       "y": 270
     }
   }

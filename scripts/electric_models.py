@@ -446,14 +446,20 @@ def molten_cells():
 def furnaces():
     for running in (False, True):
         state, glow = ('_running', 13) if running else ('', 0)
-        m = Model('resistance_furnace' + state, base='resistance_furnace', particle='side')
-        m.box((0, 0, 1), (16, 16, 16), {'n': 'front', 's': 'back', '*': 'side', 'u': 'top', 'd': 'bottom'})
-        for a, b in (((3, 4, 0), (13, 6, 1)), ((3, 12, 0), (13, 14, 1)), ((3, 6, 0), (5, 12, 1)), ((11, 6, 0), (13, 12, 1))):
-            m.box(a, b, 'door')
-        m.box((5, 6, 0.9), (11, 12, 1), 'window' + state, only='n', glow=glow)
-        m.bar((13, 8, 0), (14, 10, 1), 'brass')
-        m.box((5, 6, 0.4), (11, 12, 0.5), 'mica', only='n', layer='translucent')
-        m.write()
+        for step, ends in enumerate((0, 2, 4, 7)):
+            # Graphite heating rods: their copper-capped ends stand in a row under the door, none, a few, more, a full row.
+            m = Model('resistance_furnace' + state + (f'_rods{step}' if step else ''), base='resistance_furnace', particle='side')
+            m.box((0, 0, 1), (16, 16, 16), {'n': 'front', 's': 'back', '*': 'side', 'u': 'top', 'd': 'bottom'})
+            for a, b in (((3, 4, 0), (13, 6, 1)), ((3, 12, 0), (13, 14, 1)), ((3, 6, 0), (5, 12, 1)), ((11, 6, 0), (13, 12, 1))):
+                m.box(a, b, 'door')
+            m.box((5, 6, 0.9), (11, 12, 1), 'window' + state, only='n', glow=glow)
+            m.bar((13, 8, 0), (14, 10, 1), 'brass')
+            m.box((5, 6, 0.4), (11, 12, 0.5), 'mica', only='n', layer='translucent')
+            for i in range(ends):
+                x = 8 + (i - (ends - 1) / 2) * 1.9 - 0.6
+                m.bar((x, 0.8, 0), (x + 1.2, 2.2, 1), 'graphite')
+                m.bar((x - 0.2, 2.2, 0.2), (x + 1.4, 3.2, 1), 'copper')
+            m.write()
 
         m = Model('arc_furnace' + state, base='arc_furnace', particle='side')
         for x in (3, 11):  # rockers
@@ -474,8 +480,9 @@ def furnaces():
             m.bar((x, 12, z), (x + 2, 16, z + 2), 'graphite')
             m.bar((x - 0.5, 14, z - 0.5), (x + 2.5, 15, z + 2.5), 'copper')
         m.write()
-    for name in ('resistance_furnace', 'arc_furnace'):
-        block_states(name, {'running=false': name, 'running=true': name + '_running'})
+    block_states('resistance_furnace', {f'rods={step},running={running}': 'resistance_furnace' + ('_running' if running == 'true' else '') + (f'_rods{step}' if step else '')
+                                        for step in range(4) for running in ('false', 'true')})
+    block_states('arc_furnace', {'running=false': 'arc_furnace', 'running=true': 'arc_furnace_running'})
 
 
 CONNECTED = {'overhead_wire', 'busbar'}

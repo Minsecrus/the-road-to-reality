@@ -84,6 +84,11 @@ public final class SodaRules {
     public static final double AMMONIA_LOSS_FRACTION = SOLVAY_MAKEUP_AMMONIA_PER_10 / SOLVAY_SALT_PER_10;
     /** 碳化塔的温度上限：高于 310 K 碳酸氢钠不析出。 */
     public static final double CARBONATION_MAX_K = 310;
+    /**
+     * 吸进一摩尔 CO2 放多少热，J：NaCl + NH3 + CO2 + H2O → NaHCO3 + NH4Cl，溶着的按水溶液的生成焓算（CRC）。
+     * 一塔浓卤水吃饱要热上一百度，所以真的索尔维塔下半截全是冷却管。
+     */
+    public static final double CARBONATION_J_PER_MOL = 84_000;
     /** 碳化塔每秒处理的 CO2 mol。 */
     public static final double CARBONATION_MOL_PER_SECOND = 2;
 

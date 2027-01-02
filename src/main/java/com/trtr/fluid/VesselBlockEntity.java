@@ -554,13 +554,10 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
 
     /** 一秒里从壁和液面散掉的热：水越多越耐凉；四周贴着保温砖、保温板，那几面就散得少。 */
     public double lossWattsPerK() {
-        double own = kind().lossWattsPerK() * com.trtr.heat.Lagging.bare(level, worldPosition, solution.temperatureK());
-        // A cell standing over the vessel circulates its liquor and cools it through its own walls.
-        return level.getBlockEntity(worldPosition.above()) instanceof LiquidPort.Gate ? own + CELL_W_PER_K : own;
+        // Under a cell the vessel is the cell's own box, lid on.
+        double own = level.getBlockEntity(worldPosition.above()) instanceof LiquidPort.Gate ? com.trtr.process.CellVoltage.CELL_W_PER_K : kind().lossWattsPerK();
+        return own * com.trtr.heat.Lagging.bare(level, worldPosition, solution.temperatureK());
     }
-
-    /** 一格大小的电解槽，槽壁和极板每热 1 K 散多少瓦。 */
-    private static final double CELL_W_PER_K = 60;
 
     @Override
     public double keptEachSecond() {

@@ -412,6 +412,10 @@ public final class ClientCheck {
             planWater(steps);
             return;
         }
+        if (HEAT) {
+            planHeat(steps);
+            return;
+        }
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
     }
 
@@ -768,6 +772,7 @@ public final class ClientCheck {
         planCare(plan);
         planSteel(plan);
         planWater(plan);
+        planHeat(plan);
         plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
 
         // 田里看得出的毛病（docs/020“看得见”）：真的耕地上种着熟麦子，每样毛病一块、好的一块；一头壮牛、一头瘦牛。俯拍一张。
@@ -1404,6 +1409,47 @@ public final class ClientCheck {
             minecraft.setScreen(HOLD);
             HOLD.show("", List.of());
         }));
+    }
+
+    private static final boolean HEAT = "heat".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
+
+    /** 一幅摆拍：搭好，站好，等 ticks 刻，拍。 */
+    private static void scene(List<Step> plan, String file, String title, int ticks, java.util.function.Consumer<ServerLevel> build, double x, double up, double z, float yaw, float pitch, String caption) {
+        plan.add(onServer(title, server -> {
+            clearStage(server.overworld());
+            server.tickRateManager().setFrozen(false);
+            build.accept(server.overworld());
+            camera(server, x, floorY + up, z, yaw, pitch);
+        }));
+        plan.add(act("name it", () -> HOLD.show(title, List.of())));
+        plan.add(waitTicks(ticks));
+        plan.addAll(shot(file, "scene", "heat", array(caption)));
+    }
+
+    /** 汽和热（docs/059）：积水撞响的汽管，暖气片，蓄汽器和减压阀、换热器，陶窑三座，电阻炉四台，冷却塔。 */
+    private static void planHeat(List<Step> plan) {
+        scene(plan, "heat_main_hammering.png", "exhaust main with water in the dip", 90, level -> HeatScenes.hammering(level, new BlockPos(4, floorY + 2, 8)), 7.5, 4.2, 13.5, 180, 24,
+                "west to east: copper boiler, bare exhaust pipe with a sag in it, two radiators; the sag is flooded, so now and then a spit of water and a wisp of steam leave the joints");
+        scene(plan, "heat_radiators.png", "radiators and a drying rack", 60, level -> HeatScenes.warmRoom(level, new BlockPos(4, floorY + 2, 7)), 8.5, 3.8, 12.2, 180, 18,
+                "copper boiler, stop valve, lagged exhaust pipe, three radiators with a drying rack over the middle one, a steam trap at the far end over an iron tank");
+        scene(plan, "heat_accumulator.png", "accumulator, reducing valve, calorifier", 40, level -> HeatScenes.store(level, new BlockPos(4, floorY + 1, 7)), 8.5, 3.4, 12.4, 180, 20,
+                "steel boiler, thin live pipe bare and then lagged, the accumulator in front of it, a reducing valve, wide exhaust pipe, a calorifier with a water pipe through it");
+        scene(plan, "heat_kilns.png", "three kilns", 120, level -> HeatScenes.kilns(level, new BlockPos(5, floorY + 1, 8)), 8.5, 3.6, 13.0, 180, 18,
+                "west to east: kiln under a recuperator and a damper; kiln whose walls have slumped and cracked; kiln lagged on three sides with insulating bricks");
+        scene(plan, "heat_rod_furnaces.png", "resistance furnaces with 0, 4, 16 and 8 graphite rods", 6, level -> HeatScenes.rods(level, new BlockPos(5, floorY + 1, 8)), 8.5, 3.0, 12.4, 180, 18,
+                "west to east: no rods; four; sixteen, at work; eight, lagged with insulating bricks. The rods show as a row of copper-capped ends under the door");
+        com.trtr.heat.CoolingTower[] tower = new com.trtr.heat.CoolingTower[1];
+        scene(plan, "heat_cooling_tower_idle.png", "cooling tower, idle", 10, level -> tower[0] = HeatScenes.tower(level, new BlockPos(7, floorY + 1, 7)), 8.0, 4.6, 15.5, 180, 12, "a tower two square and three high over a pool, with nothing to do");
+        for (int second = 0; second < 4; second++) {
+            plan.add(onServer("heat to the tower", server -> HeatScenes.heat(tower[0])));
+            plan.add(waitTicks(20));
+        }
+        plan.addAll(shot("heat_cooling_tower.png", "scene", "heat", array("the same with half a megawatt to get rid of: wet slats, a plume off the top")));
+        plan.add(onServer("clear the heat away", server -> {
+            clearStage(server.overworld());
+            server.tickRateManager().setFrozen(true);
+        }));
+        plan.add(act("name nothing", () -> HOLD.show("", List.of())));
     }
 
     /** 客户端画的和它自己说的对不对得上：快的是慢的五倍，两张之间转过的角度正是这几刻该转的。 */

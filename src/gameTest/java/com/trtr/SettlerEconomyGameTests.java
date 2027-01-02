@@ -229,6 +229,23 @@ public class SettlerEconomyGameTests {
         helper.assertTrue(stored(helper, SettlerModule.COIN.get()) > 0 && settlement.people().count() + stored(helper, SettlerModule.COIN.get()) == 64,
                 "The coins are back in the store, not one more or less: " + stored(helper, SettlerModule.COIN.get()));
         helper.assertTrue(settlement.credit() == credit, "and the traders owe nothing for it");
+        // A radiator gives the houses a day's heat: that much less wood goes on the hearth (docs/059).
+        net.minecraft.core.BlockPos warm = new net.minecraft.core.BlockPos(2, 2, 6);
+        helper.setBlock(warm, com.trtr.heat.HeatModule.RADIATOR.get());
+        com.trtr.heat.SteamDevices.Radiator radiator = helper.getBlockEntity(warm);
+        double cold = com.trtr.fluid.Atmosphere.meanK(level, settlement.center()), needed = com.trtr.process.HouseholdRules.warmthMegajoules(cold) * SettlerRules.MARKET_POPULATION;
+        int[] burnt = new int[3];
+        stock(helper, new ItemStack(com.trtr.TRTRItems.FIREWOOD.get(), 64), new ItemStack(com.trtr.TRTRItems.FIREWOOD.get(), 64), new ItemStack(com.trtr.TRTRItems.FIREWOOD.get(), 64));
+        for (int share = 0; share < 3; share++) {
+            settlement.people().put(new ItemStack(SettlerModule.COIN.get(), 64));
+            int had = stored(helper, com.trtr.TRTRItems.FIREWOOD.get());
+            // Heat off the hot side stays in the room, where a hearth sends most of its own up the chimney.
+            radiator.delivered(false, needed * 1e6 * 0.15 * share / 2, 1.4);
+            radiator.stepSecond();
+            Growth.household(level, settlement, survey, SettlerRules.MARKET_POPULATION);
+            burnt[share] = had - stored(helper, com.trtr.TRTRItems.FIREWOOD.get());
+        }
+        helper.assertTrue(needed <= 0 || burnt[0] > 2 && burnt[2] <= 1 && Math.abs(burnt[1] - burnt[0] / 2.0) <= 2, "No heat, half of it, all of it: " + burnt[0] + ", " + burnt[1] + ", " + burnt[2] + " pieces of wood for " + needed + " MJ");
         // The saved data keeps both purses, and the goods a player has put up for sale at the stall.
         ItemStack ore = Compositions.with(Items.RAW_COPPER, Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CHALCOCITE, 2));
         settlement.postOrder(new Settlement.Order(stranger.getUUID(), ore, 1.5));

@@ -2,7 +2,6 @@ package com.trtr.process;
 
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidSubstances;
-import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.process.Electrolysis.Process;
@@ -17,7 +16,8 @@ import com.trtr.process.Electrolysis.Process;
  *
  * 014 电解表里的"实际槽压"是设计点的值：1000 A（各槽的最大档）、电解液够浓。电流小一档，电流密度小，
  * 溶液电阻上的压降跟着小，同一条 110 V 母线上能多串几只槽，每 mol 产品的耗电就低；电解液稀了电阻大，
- * 压降大，串得少，热也多。I²R 全部变成电解液的热：设计点比环境高 40 K，电阻大三倍就烧开。
+ * 压降大，串得少，热也多。I²R 全部变成电解液的热，由盖着盖的槽体散掉（{@link #CELL_W_PER_K}）：食盐槽在设计点比环境高 40 K，
+ * 正是真的氯碱槽的六十来度，电阻大三倍就烧开。
  *
  * <pre>
  *              分解电压  设计槽压  极距 m   极板 m²  参考电导率 S/m  载流离子（参考浓度 mol/L）
@@ -36,8 +36,11 @@ public final class CellVoltage {
     public static final double DESIGN_AMPERES = 1000;
     /** 电解液再稀，电导率也不低于参考值的这个比例（纯水也有一点杂质离子）。 */
     public static final double MIN_CONDUCTIVITY_FACTOR = 0.02;
-    /** 设计点（1000 A、参考浓度）电解液比环境高出的温度，K。 */
-    public static final double DESIGN_RISE_K = 40;
+    /**
+     * 一格大小、盖着盖的槽，连同底下装电解液的容器，每热 1 K 散几瓦：两三平方米的壁，衬着橡胶、水泥，每平方米十瓦上下。
+     * 敞口的缸散得多一倍，可是电解槽的氯气、氢气要收，敞不得。
+     */
+    public static final double CELL_W_PER_K = 30;
     public static final double WATER_HEAT_J_PER_G_K = Solutions.SPECIFIC_HEAT;
     public static final double WATER_VAPORISATION_J_PER_G = Solutions.VAPORISATION_J_PER_MB;
 
@@ -118,16 +121,14 @@ public final class CellVoltage {
         return amperes * amperes * ohm(process, molPerL);
     }
 
-    /** 一直这样通电，电解液最后比环境高多少 K：设计点 40 K，随 I²R 变。 */
+    /** 一直这样通电，电解液最后比环境高多少 K：热进来多少，就要散出去多少。 */
     public static double steadyRiseK(Process process, double amperes, double molPerL) {
-        return DESIGN_RISE_K * heatWatts(process, amperes, molPerL) / (DESIGN_AMPERES * DESIGN_AMPERES * referenceOhm(process));
+        return heatWatts(process, amperes, molPerL) / CELL_W_PER_K;
     }
 
-    /**
-     * 通一秒电给电解液加的温度，K。容器自己每秒向环境靠近 {@link Heat#COOLING_RATE}，两边平衡在 {@link #steadyRiseK}。
-     */
-    public static double warmingPerSecondK(Process process, double amperes, double molPerL) {
-        return steadyRiseK(process, amperes, molPerL) * Heat.COOLING_RATE / (1 - Heat.COOLING_RATE);
+    /** 通一秒电给电解液加的温度，K：进去的是 I²R 那么多焦耳，缸大就热得慢。散掉的那一份由容器自己算。 */
+    private static double warmingK(Process process, Solution electrolyte, double amperes) {
+        return heatWatts(process, amperes, carrier(process, electrolyte)) / (electrolyte.massG() * WATER_HEAT_J_PER_G_K);
     }
 
     /** 电解液已经到沸点，多出来的 excessK 的热把水烧开跑掉：返回蒸发的水，mB。 */
@@ -138,7 +139,7 @@ public final class CellVoltage {
     /** 通一秒电之后的电解液：升温；到了沸点，多出来的热把水蒸走（溶质留下，电解液越烧越浓）。 */
     public static Solution warm(Process process, Solution electrolyte, double amperes) {
         if (amperes <= 0 || electrolyte.isEmpty() || process.molten()) return electrolyte;
-        double next = electrolyte.temperatureK() + warmingPerSecondK(process, amperes, carrier(process, electrolyte));
+        double next = electrolyte.temperatureK() + warmingK(process, electrolyte, amperes);
         if (next <= Solutions.BOILING_K) return electrolyte.atTemperature(next);
         double boiled = Math.min(electrolyte.waterMb(), boilOffMb(electrolyte.massG(), next - Solutions.BOILING_K));
         return electrolyte.withWater(electrolyte.waterMb() - boiled).atTemperature(Solutions.BOILING_K);

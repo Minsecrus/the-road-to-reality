@@ -132,6 +132,23 @@ public class SteamGameTests {
         helper.assertTrue(stays > 0 && stays < 400_000 + 2 * pipes, "What was put in is in the water, in the room, in the coil or off the pipes: " + given + " = " + gained + " + " + room + " + " + stays);
         helper.assertTrue(radiator.collect() == 0 && RoomHeater.around(helper.getLevel(), helper.absolutePos(pumpAt), 4).contains(radiator), "Counted once");
 
+        // Well water out of limestone scales its tubes, by the lime that is in it; a jar of dilute acid takes the scale off again.
+        Solution river = com.trtr.process.WaterQuality.season(Solution.water(100).atTemperature(300), com.trtr.process.WaterQuality.ground(1)), once = river;
+        var lime = com.trtr.chem.WaterChemistry.CALCIUM_BICARBONATE;
+        double left = 0;
+        for (int second = 0; second < 8000; second++) {
+            calorifier.takeHeat(400_000, 384);
+            once = calorifier.through(river);
+            calorifier.passed(river, once);
+            left += once.solutes().amountOf(lime);
+        }
+        helper.assertTrue(left < 8000 * river.solutes().amountOf(lime) - 0.5 && calorifier.clean() < 0.9, "The lime is in the tubes, not in the water: " + calorifier.clean());
+        helper.assertTrue(com.trtr.upkeep.Upkeep.due(calorifier) != null == calorifier.clean() <= 0.7, "It asks to be cleaned when it is thick enough: " + calorifier.clean());
+        var acid = new ItemStack(com.trtr.fluid.FluidModule.item(VesselKind.GLAZED_JAR));
+        com.trtr.fluid.FluidItems.setContent(acid, Solution.of(250, com.trtr.chem.FluidSubstances.HYDROCHLORIC_ACID, 20));
+        calorifier.use(TestPlayers.mock(helper), net.minecraft.world.InteractionHand.MAIN_HAND, acid);
+        helper.assertTrue(calorifier.clean() > 0.999 && com.trtr.fluid.FluidItems.content(acid).solutes().amountOf(com.trtr.chem.FluidSubstances.CALCIUM_CHLORIDE) > 0.5, "The acid has it all, as chloride");
+
         // the accumulator: steam goes in as hot water and comes out as steam
         SteamDevices.Accumulator store = place(helper, new BlockPos(7, 2, 5), HeatModule.ACCUMULATOR.get());
         store.fill(Solution.water(45_000).atTemperature(373));
@@ -154,6 +171,68 @@ public class SteamGameTests {
             back += out;
         }
         helper.assertTrue(Math.abs(back / put - 1) < 0.05 && Math.abs(store.waterMb() - water) < 300, "and it gives back what it was given: " + back + " of " + put + ", " + store.waterMb() + " mB");
+        helper.succeed();
+    }
+
+    /** 摆拍搭得起来，也真的是那个样子：积水的管子报修，裂了的窑报修，糊好就不报；塔把冷凝器的热带走，水不够它蒸的就只剩风。 */
+    @GameTest(template = "empty", timeoutTicks = 800)
+    public static void floodsCracksAndTowersSayWhatTheyAre(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos dip = com.trtr.clientcheck.HeatScenes.hammering(level, helper.absolutePos(new BlockPos(0, 3, 0)));
+        com.trtr.clientcheck.HeatScenes.warmRoom(level, helper.absolutePos(new BlockPos(0, 3, 3)));
+        com.trtr.clientcheck.HeatScenes.store(level, helper.absolutePos(new BlockPos(0, 2, 7)));
+        com.trtr.block.entity.KilnBlockEntity cracked = com.trtr.clientcheck.HeatScenes.kilns(level, helper.absolutePos(new BlockPos(0, 2, 11)));
+        com.trtr.clientcheck.HeatScenes.rods(level, helper.absolutePos(new BlockPos(0, 6, 11)));
+        com.trtr.heat.CoolingTower tower = com.trtr.clientcheck.HeatScenes.tower(level, helper.absolutePos(new BlockPos(11, 2, 2)));
+        helper.assertTrue(helper.getBlockState(new BlockPos(4, 6, 11)).getValue(com.trtr.electric.RodFurnaceBlock.RODS) == 3, "Sixteen rods fill the row under the door");
+        helper.startSequence().thenExecuteAfter(45, () -> {
+            com.trtr.upkeep.Fault wet = com.trtr.upkeep.Upkeep.due(level.getBlockEntity(helper.absolutePos(new BlockPos(0, 3, 0))));
+            helper.assertTrue(wet != null && wet.kind().equals("steam.wet") && SteamMains.water(level, dip) > 0.5, "The boiler hears the water in its main: " + wet);
+            SteamMains.flood(level, dip, 1);
+        }).thenExecuteAfter(45, () -> {
+            com.trtr.upkeep.Fault full = com.trtr.upkeep.Upkeep.due(level.getBlockEntity(helper.absolutePos(new BlockPos(0, 3, 0))));
+            helper.assertTrue(full != null && full.kind().equals("steam.blocked") && full.urgency() == com.trtr.upkeep.Fault.Urgency.STOPPED, "Full to the brim nothing passes: " + full);
+            helper.assertTrue(SteamMains.atm(level, helper.absolutePos(new BlockPos(7, 3, 0))) < 0.5, "and the far end is cold");
+            com.trtr.upkeep.Fault kiln = com.trtr.upkeep.Upkeep.due(cracked);
+            helper.assertTrue(kiln != null && kiln.kind().equals("kiln") && kiln.spares().getFirst().count() == 3, "Three lumps of clay for that kiln: " + kiln);
+            cracked.furnace().extinguish();
+            cracked.furnace().cool(cracked.stepParams(), 20_000);
+            for (int lump = 0; lump < 3; lump++) helper.assertTrue(cracked.patch(), "It is cool enough to daub");
+            helper.assertTrue(com.trtr.upkeep.Upkeep.due(cracked) == null, "and then it is whole");
+        }).thenExecuteAfter(25, () -> {
+            double wetBulb = com.trtr.fluid.Atmosphere.wetBulbK(level, tower.getBlockPos());
+            double taken = tower.takeHeat(1e9, 333);
+            helper.assertTrue(taken > 500_000 && taken < 6e6 && tower.takeHeat(1e9, 333) < 1, "Two metres square and three high gets rid of a turbine's heat, once a second: " + taken);
+            helper.assertTrue(tower.takeHeat(1000, wetBulb - 1) == 0, "but nothing below the wet bulb");
+        }).thenExecuteAfter(20, () -> {
+            double evaporated = tower.evaporating() * Solutions.VAPORISATION_J_PER_MB;
+            helper.assertTrue(evaporated > 0.7 * tower.watts() && evaporated < tower.watts(), "Most of it goes off in the vapour, the rest warms the wind: " + evaporated + " of " + tower.watts());
+            for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(11, 2, 2)), helper.absolutePos(new BlockPos(12, 2, 3)))) level.setBlock(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        }).thenExecuteAfter(125, () -> {
+            double dry = tower.takeHeat(1e9, 333);
+            helper.assertTrue(dry > 10_000 && dry < 400_000, "Without water it is only a draughty box: " + dry);
+        }).thenSucceed();
+    }
+
+    /** 一千安的食盐槽热到六十来度就停住，和真的一样；盐水稀了，电阻大，才烧得开。 */
+    @GameTest(template = "empty")
+    public static void aBrineCellRunsHotAndDoesNotBoil(GameTestHelper helper) {
+        BlockPos at = new BlockPos(3, 2, 3);
+        VesselBlockEntity vat = place(helper, at, FluidModule.block(VesselKind.STONEWARE_VAT));
+        place(helper, at.above(), ElectricModule.DIAPHRAGM_CELL.get());
+        double around = com.trtr.fluid.Atmosphere.ambientK(helper.getLevel(), helper.absolutePos(at));
+        var brine = com.trtr.process.Electrolysis.Process.DIAPHRAGM;
+        for (double molPerL : new double[] {5, 1}) {
+            vat.setSolution(Solution.of(3000, com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE, 3 * molPerL).atTemperature(around));
+            for (int second = 0; second < 3000; second++) {
+                vat.setSolution(com.trtr.process.CellVoltage.warm(brine, vat.solution(), 1000));
+                vat.stepSecond();
+            }
+            double rise = vat.solution().temperatureK() - around;
+            if (molPerL > 2) helper.assertTrue(rise > 30 && rise < 50 && Math.abs(rise - com.trtr.process.CellVoltage.steadyRiseK(brine, 1000, molPerL)) < 5 && vat.solution().waterMb() > 2990,
+                    "Hot and steady: " + rise + " K over the room, " + vat.solution().waterMb() + " mB of water");
+            else helper.assertTrue(vat.solution().waterMb() < 2900, "Weak brine boils: " + vat.solution());
+        }
         helper.succeed();
     }
 }

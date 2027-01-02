@@ -15,6 +15,11 @@ public final class WasteHeat {
     public interface Taker {
         /** 有一股 kelvin 度的热，这一秒至多给 joules；返回收下的。热只往低处走：比它还热的不收。 */
         double takeHeat(double joules, double kelvin);
+
+        /** 收了热只是扔掉（冷却塔）：不要的热可以给它，值钱的乏汽不送去，乏汽管也不接它。 */
+        default boolean discards() {
+            return false;
+        }
     }
 
     /** at 这台设备这一秒有 joules 的热不要了，这股热有 kelvin 度。返回派上用场的那一份；其余进了水或空气。 */
@@ -34,6 +39,22 @@ public final class WasteHeat {
             if (level.isLoaded(next) && level.getBlockEntity(next) instanceof Taker taker) left -= taker.takeHeat(left, kelvin);
         }
         return joules - left;
+    }
+
+    /**
+     * 把 at 这台设备里 kelvin 度的东西凉一凉：壁后面有凉的东西接着就凉得快——挨着的河、池，冷却塔，装着凉水的缸。
+     * capacity 是它的热容，J/K，wattsPerK 是这面壁传热的本事。返回带走的焦耳；没有东西接就是 0，只好自己慢慢散。
+     */
+    public static double chill(ServerLevel level, BlockPos at, double kelvin, double capacity, double wattsPerK) {
+        double reach = capacity * (1 - Math.exp(-wattsPerK / capacity));
+        BlockPos water = Waters.beside(level, at);
+        double waterK = water == null ? Double.NaN : Waters.temperatureK(level, water);
+        if (water != null && waterK < kelvin) {
+            double joules = reach * (kelvin - waterK);
+            Waters.heat(level, water, joules);
+            return joules;
+        }
+        return offer(level, at, reach * Math.max(0, kelvin - com.trtr.fluid.Atmosphere.wetBulbK(level, at)), kelvin);
     }
 
     private WasteHeat() {}
