@@ -416,6 +416,10 @@ public final class ClientCheck {
             planHeat(steps);
             return;
         }
+        if (SCREENS) {
+            planBathsAndCells(steps);
+            return;
+        }
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
     }
 
@@ -1412,6 +1416,7 @@ public final class ClientCheck {
     }
 
     private static final boolean HEAT = "heat".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
+    private static final boolean SCREENS = "screens".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
 
     /** 一幅摆拍：搭好，站好，等 ticks 刻，拍。 */
     private static void scene(List<Step> plan, String file, String title, int ticks, java.util.function.Consumer<ServerLevel> build, double x, double up, double z, float yaw, float pitch, String caption) {
@@ -2144,12 +2149,39 @@ public final class ClientCheck {
         for (int i = 2; i <= 2 + chimney; i++) level.setBlock(core.above(i), i == 2 ? wall : com.trtr.lime.LimeModule.REFRACTORY_BRICKS.get().defaultBlockState(), 3);
     }
 
+    /** 七格见方的石墨堆，九孔装满，六根控制棒，一台风机；控制台在装料面旁边。 */
+    private static void pileOf(ServerLevel level, BlockPos corner) {
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(6, 6, 6))) {
+            int x = pos.getX() - corner.getX(), y = pos.getY() - corner.getY(), z = pos.getZ() - corner.getZ();
+            level.setBlock(pos, x % 2 == 1 && y % 2 == 1 ? com.trtr.reactor.ReactorModule.FUEL_CHANNEL.get().defaultBlockState().setValue(com.trtr.reactor.FuelChannelBlock.AXIS, net.minecraft.core.Direction.Axis.Z)
+                    : (x == 2 || x == 4) && z % 2 == 1 ? com.trtr.reactor.ReactorModule.ROD_CHANNEL.get().defaultBlockState() : com.trtr.reactor.ReactorModule.NUCLEAR_GRAPHITE.get().defaultBlockState(), 2);
+        }
+        for (int x : new int[] {2, 4}) for (int z : new int[] {1, 3, 5}) {
+            level.setBlock(corner.offset(x, 7, z), com.trtr.reactor.ReactorModule.ROD_DRIVE.get().defaultBlockState(), 3);
+            level.setBlock(corner.offset(x, 8, z), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        }
+        ItemStack slug = com.trtr.reactor.Fuel.INSPECTED.on(new ItemStack(com.trtr.reactor.ReactorModule.METAL_SLUG.get()));
+        for (int x = 1; x < 7; x += 2) for (int y = 1; y < 7; y += 2) for (int i = 0; i < 28; i++) {
+            com.trtr.reactor.FuelChannelBlock.push(level, corner.offset(x, y, 0), net.minecraft.core.Direction.SOUTH, slug.copy());
+        }
+        level.setBlock(corner.offset(7, 0, 3), com.trtr.reactor.ReactorModule.CIRCULATOR.get().defaultBlockState(), 3);
+        level.setBlock(corner.offset(-1, 0, 0), com.trtr.reactor.ReactorModule.CONSOLE.get().defaultBlockState(), 3);
+    }
+
+    /** 有电的一秒：提棒机、风机、控制台。 */
+    private static void pileSecond(ServerLevel level, BlockPos corner, com.trtr.reactor.PileConsoleBlockEntity console) {
+        var line = new com.trtr.network.ElectricSettlement.Result(60_000, 20_000, 0, 0, 1);
+        for (int x : new int[] {2, 4}) for (int z : new int[] {1, 3, 5}) if (level.getBlockEntity(corner.offset(x, 7, z)) instanceof com.trtr.electric.ElectricBlockEntity drive) drive.settled(line, 1, 0);
+        if (level.getBlockEntity(corner.offset(7, 0, 3)) instanceof com.trtr.electric.ElectricBlockEntity fan) fan.settled(line, 1, 0);
+        console.settled(line, 1, 0);
+    }
+
     /** 石灰竖窑、四种炼钢炉、电解槽：装料、正炼、该出了；电解槽有一张正捏着电流那道推子。 */
     private static void planBathsAndCells(List<Step> plan) {
         Minecraft minecraft = Minecraft.getInstance();
         BlockPos[] spot = new BlockPos[1];
         net.minecraft.core.Direction north = net.minecraft.core.Direction.NORTH;
-        for (String stage : new String[] {"lime_loading", "lime_going", "converter_charged", "converter_blowing", "converter_tap", "puddling_stirring", "open_hearth_boiling", "arc_melting", "cell_copper", "cell_brine", "cell_aluminium"}) {
+        for (String stage : new String[] {"lime_loading", "lime_going", "converter_charged", "converter_blowing", "converter_tap", "puddling_stirring", "open_hearth_boiling", "arc_melting", "cell_copper", "cell_brine", "cell_aluminium", "column_running", "pile_running"}) {
             String machine = stage.substring(0, stage.lastIndexOf('_')), moment = stage.substring(stage.lastIndexOf('_') + 1);
             plan.add(onServer("a screen: " + stage, server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -2246,6 +2278,27 @@ public final class ClientCheck {
                         player.getInventory().setItem(9, new ItemStack(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get()));
                         com.trtr.scene.BathMenu.open(player, arc);
                     }
+                    case "column" -> {
+                        level.setBlock(at, com.trtr.semiconductor.SemiconductorModule.RECTIFYING_COLUMN.get().defaultBlockState(), 3);
+                        for (int i = 1; i <= 3; i++) level.setBlock(at.above(i), com.trtr.semiconductor.SemiconductorModule.COLUMN_SECTION.get().defaultBlockState(), 3);
+                        if (!(level.getBlockEntity(at) instanceof com.trtr.semiconductor.RectifyingColumnBlockEntity column)) return;
+                        column.fill(com.trtr.chem.Oils.of(com.trtr.chem.Mixture.of(293, com.trtr.semiconductor.SemiconductorSubstances.TRICHLOROSILANE, 20)));
+                        for (int i = 0; i < 8; i++) column.insertItem(new ItemStack(com.trtr.semiconductor.SemiconductorModule.REAGENT_BOTTLE.get()), false);
+                        for (int second = 0; second < 1200 && column.filled().size() < 2; second++) {
+                            column.supply(1);
+                            column.stepSecond();
+                        }
+                        column.useEmpty(player);
+                    }
+                    case "pile" -> {
+                        pileOf(level, at.offset(-3, 0, -2));
+                        if (!(level.getBlockEntity(at.offset(-4, 0, -2)) instanceof com.trtr.reactor.PileConsoleBlockEntity console)) return;
+                        console.setSource(true);
+                        console.survey();
+                        for (int step = 0; step < 5; step++) console.change(1);
+                        for (int second = 0; second < 1500; second++) pileSecond(level, at.offset(-3, 0, -2), console);
+                        com.trtr.scene.PileMenu.open(player, console);
+                    }
                     default -> {
                         var block = switch (moment) {
                             case "copper" -> com.trtr.electric.ElectricModule.COPPER_REFINING_CELL;
@@ -2281,7 +2334,8 @@ public final class ClientCheck {
                 }
             }));
             plan.add(await("the screen of " + stage, () -> minecraft.screen instanceof com.trtr.scene.client.LimeScreen || minecraft.screen instanceof com.trtr.scene.client.BathScreen
-                    || minecraft.screen instanceof com.trtr.scene.client.CellScreen, 20 * 20));
+                    || minecraft.screen instanceof com.trtr.scene.client.CellScreen || minecraft.screen instanceof com.trtr.scene.client.RectifyScreen
+                    || minecraft.screen instanceof com.trtr.scene.client.PileScreen, 20 * 20));
             plan.add(act("point at what matters", () -> {
                 var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) minecraft.screen;
                 int left = (screen.width - com.trtr.scene.SceneCanvas.WIDTH) / 2, top = screen.getGuiTop();
@@ -2298,6 +2352,13 @@ public final class ClientCheck {
                 }
             }));
             plan.add(waitTicks(20)); // the trials run on a worker thread
+            if (machine.equals("pile")) { // no line feeds it here, so it is fed by hand, or it lets go of its rods
+                plan.add(onServer("keep the current on", server -> {
+                    ServerLevel level = server.getPlayerList().getPlayers().getFirst().serverLevel();
+                    if (level.getBlockEntity(spot[0].offset(-4, 0, -2)) instanceof com.trtr.reactor.PileConsoleBlockEntity console) for (int second = 0; second < 300; second++) pileSecond(level, spot[0].offset(-3, 0, -2), console);
+                }));
+                plan.add(waitTicks(8));
+            }
             if (machine.equals("converter") && !moment.equals("charged")) {
                 plan.add(onServer("keep the blast on", server -> {
                     if (moment.equals("blowing") && server.getPlayerList().getPlayers().getFirst().serverLevel().getBlockEntity(spot[0].above()) instanceof com.trtr.ironworks.ConverterBlockEntity vessel) vessel.blow(1);
@@ -2315,6 +2376,7 @@ public final class ClientCheck {
         plan.add(onServer("clear the steelworks away", server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             player.getInventory().clearContent();
+            for (BlockPos pos : BlockPos.betweenClosed(spot[0].offset(-4, 0, -2), spot[0].offset(4, 8, 4))) player.serverLevel().removeBlockEntity(pos); // or the slugs roll out, hot as they are
             for (BlockPos pos : BlockPos.betweenClosed(spot[0].offset(-4, -4, -2), spot[0].offset(4, 14, 4))) {
                 if (!player.serverLevel().getBlockState(pos).isAir()) player.serverLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
             }

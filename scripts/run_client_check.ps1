@@ -30,6 +30,8 @@ param(
     [switch]$Water,
     # Only steam and heat (docs/059): a flooded main, radiators, the accumulator, kilns, heating rods, the cooling tower.
     [switch]$Heat,
+    # Only the cut-open screens of the lime kiln, the steel furnaces, the cells, the rectifying column and the reactor.
+    [switch]$Screens,
     # Instead: put that recipe viewer on the classpath and photograph every category of the mod in it.
     [ValidateSet('', 'jei', 'emi')][string]$Viewer = ''
 )
@@ -73,7 +75,7 @@ foreach ($stale in 'screenshots', 'client-check-manifest.json', 'console.log', '
 }
 
 # The client reads its mode from the environment, which the launcher and the client inherit.
-$env:TRTR_CLIENT_CHECK_MODE = if ($Showcase) { 'showcase' } elseif ($Turning) { 'turning' } elseif ($Yards) { 'yards' } elseif ($Care) { 'care' } elseif ($Steel) { 'steel' } elseif ($Water) { 'water' } elseif ($Heat) { 'heat' } else { $Viewer }
+$env:TRTR_CLIENT_CHECK_MODE = if ($Showcase) { 'showcase' } elseif ($Turning) { 'turning' } elseif ($Yards) { 'yards' } elseif ($Care) { 'care' } elseif ($Steel) { 'steel' } elseif ($Water) { 'water' } elseif ($Heat) { 'heat' } elseif ($Screens) { 'screens' } else { $Viewer }
 Write-Host "== client on a hidden desktop (timeout $TimeoutSeconds s)"
 $summary = & $shell -NoProfile -File $launcher -CommandLine $commandLine -WorkingDirectory $gameDir `
     -TimeoutSeconds $TimeoutSeconds -OutputFile (Join-Path $gameDir 'console.log')
