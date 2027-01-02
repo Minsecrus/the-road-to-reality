@@ -17,7 +17,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * 营造匠（docs/021 职业表）：守着工程牌，照测绘图一块一块地砌。料从仓库领，缺的那样先放下，砌砌得了的。镇上别处塌了、烧了，
@@ -87,10 +86,17 @@ public final class BuilderJob extends Profession {
     private record Footing(BlockPos at, int scaffolds) {}
 
     private static Footing footing(ServerLevel level, BlockPos cell) {
-        int ground = cell.getY();
-        for (BlockPos near : new BlockPos[] {cell.north(2), cell.south(2), cell.east(2), cell.west(2)}) {
-            ground = Math.min(ground, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.getX(), near.getZ()));
+        int[] grounds = new int[4];
+        for (int side = 0; side < 4; side++) {
+            BlockPos near = cell.relative(net.minecraft.core.Direction.from2DDataValue(side), 2);
+            // Down from the cell itself, not from the sky: he may be at work under a roof.
+            BlockPos.MutableBlockPos foot = near.mutable();
+            while (foot.getY() > level.getMinBuildHeight() && level.getBlockState(foot.below()).getCollisionShape(level, foot.below()).isEmpty()) foot.move(net.minecraft.core.Direction.DOWN);
+            grounds[side] = Math.min(cell.getY(), foot.getY());
         }
+        // The second lowest: a wall has open ground on two sides of it, and one deep hole nearby is no matter.
+        java.util.Arrays.sort(grounds);
+        int ground = grounds[1];
         int high = cell.getY() - ground;
         return high <= ARM ? new Footing(cell, 0) : new Footing(new BlockPos(cell.getX(), ground + ARM - 1, cell.getZ()), high - ARM);
     }

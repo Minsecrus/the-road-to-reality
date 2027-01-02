@@ -400,6 +400,10 @@ public final class ClientCheck {
             planTown(steps);
             return;
         }
+        if (STEEL) {
+            planSteel(steps);
+            return;
+        }
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
     }
 
@@ -753,6 +757,7 @@ public final class ClientCheck {
         planTurning(plan);
         planYards(plan);
         planTown(plan);
+        planSteel(plan);
         plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
 
         // 田里看得出的毛病（docs/020“看得见”）：真的耕地上种着熟麦子，每样毛病一块、好的一块；一头壮牛、一头瘦牛。俯拍一张。
@@ -1118,6 +1123,84 @@ public final class ClientCheck {
         plan.addAll(shot("belt_slipping.png", "scene", "power", array("petrol engine, belt slipping and smoking, a jaw crusher it cannot start")));
         plan.add(onServer("clear the shafts away", server -> clearStage(server.overworld())));
         plan.add(act("no labels", () -> HOLD.show("", List.of())));
+    }
+
+    /** TRTR_CLIENT_CHECK_MODE=steel：只拍钢和釉这一组。 */
+    private static final boolean STEEL = "steel".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
+
+    /** 钢和釉（docs/012 釉、docs/014 钢锭与连铸）：连铸机拉着、漏了，落锤，罐子，砂轮的火花，最后是试片、锭头、锻模的物品表和提示框。 */
+    private static void planSteel(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        for (String stage : new String[] {"drawing", "broken_out"}) {
+            boolean hurried = stage.equals("broken_out");
+            plan.add(onServer("a strand caster, " + stage, server -> {
+                ServerLevel level = server.overworld();
+                server.tickRateManager().setFrozen(false);
+                clearStage(level);
+                BlockPos foot = new BlockPos(8, floorY + 1, 8);
+                if (hurried) for (int side = -1; side <= 1; side += 2) level.setBlock(foot.offset(side, 0, 1), Blocks.OAK_PLANKS.defaultBlockState(), PLACE_FLAGS);
+                SteelScenes.strand(level, foot, hurried);
+                camera(server, foot.getX() + 3.4, foot.getY() + 4.4, foot.getZ() + 6.4, 153, 18);
+            }));
+            plan.add(act("name it", () -> HOLD.show("strand caster, " + stage.replace('_', ' '), List.of())));
+            plan.add(waitTicks(hurried ? 12 : 6)); // the shower of sparks is over in a second
+            plan.addAll(shot("steel_strand_" + stage + ".png", "scene", "steel", array("strand caster, three lengths of rolls, " + stage.replace('_', ' '))));
+        }
+        plan.add(onServer("drop hammers", server -> {
+            ServerLevel level = server.overworld();
+            clearStage(level);
+            BlockPos at = new BlockPos(7, floorY + 1, 8);
+            SteelScenes.hammers(level, at);
+            camera(server, at.getX() + 1.5, at.getY() + 2.2, at.getZ() + 4.2, 180, 22);
+        }));
+        plan.add(act("name them", () -> HOLD.show("board drop hammers: at work, and waiting with a die in", List.of())));
+        plan.add(waitTicks(8));
+        plan.addAll(shot("steel_drop_hammers.png", "scene", "steel", array("drop hammer at work (west), idle with its die in (east)")));
+
+        List<String> names = new ArrayList<>();
+        BlockPos row = new BlockPos(4, floorY + 1, 8);
+        plan.add(onServer("jars and tanks", server -> {
+            ServerLevel level = server.overworld();
+            clearStage(level);
+            names.addAll(SteelScenes.jars(level, row));
+            camera(server, row.getX() + 4.5, row.getY() + 3.2, row.getZ() + 5.6, 180, 26);
+        }));
+        plan.add(act("name the jars", () -> {
+            List<Label> labels = new ArrayList<>();
+            for (int i = 0; i < names.size(); i++) labels.add(new Label(new Vec3(row.getX() + 2 * i + 0.5, row.getY() - 0.02, row.getZ() + 1.45), List.of(names.get(i).split(", "))));
+            HOLD.show("glaze and enamel", labels);
+        }));
+        plan.add(waitTicks(8));
+        plan.addAll(shot("steel_glaze_and_enamel.png", "scene", "steel", array("west to east: " + "glazed jar sound, crazed, flaked; enamelled tank sound, chipped")));
+
+        plan.add(onServer("a grindstone", server -> {
+            ServerLevel level = server.overworld();
+            clearStage(level);
+            BlockPos at = new BlockPos(8, floorY + 2, 8);
+            SteelScenes.wheel(level, at);
+            camera(server, at.getX() + 0.5, at.getY() + 1.4, at.getZ() + 3.6, 180, 14);
+        }));
+        plan.add(act("name the sparks", () -> HOLD.show("one per cent of carbon on the wheel", List.of())));
+        plan.add(waitTicks(10));
+        plan.add(onServer("strike sparks", server -> com.trtr.steel.Scrap.spark(server.overworld(), new BlockPos(8, floorY + 2, 8), server.getPlayerList().getPlayers().getFirst(), SteelScenes.toolSteel())));
+        plan.add(waitTicks(2));
+        plan.addAll(shot("steel_sparks.png", "scene", "steel", array("tool steel against a grindstone: a bundle of white lines and many forks")));
+        plan.add(onServer("clear the steel away", server -> {
+            clearStage(server.overworld());
+            server.tickRateManager().setFrozen(true);
+        }));
+        plan.add(act("open the pieces", () -> {
+            List<Cell> cells = new ArrayList<>();
+            SteelScenes.pieces().forEach(piece -> cells.add(new Cell(piece.getKey(), piece.getValue())));
+            minecraft.setScreen(new ItemSheetScreen("glazes on tiles and pots, ingot heads, dies, threads, scrap", cells));
+        }));
+        plan.addAll(shot("steel_items.png", "items", "steel", array("glazed tiles: ash, lead, salt on sand, grog and flint; bare tiles; crocks and jars; bar and ingot head; dies; hot tops; taps, adapter; tinplate, red-short plate")));
+        plan.add(act("open the tooltips", () -> minecraft.setScreen(new TooltipSheetScreen("steel tooltips", SteelScenes.told()))));
+        plan.addAll(shot("steel_tooltips.png", "screen", "tooltips", array("ingot head, forging die, pipe adapter, red-short plate")));
+        plan.add(act("back to the world", () -> {
+            minecraft.setScreen(HOLD);
+            HOLD.show("", List.of());
+        }));
     }
 
     /** 客户端画的和它自己说的对不对得上：快的是慢的五倍，两张之间转过的角度正是这几刻该转的。 */

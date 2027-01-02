@@ -44,6 +44,13 @@ public class DrawingItem extends Item {
             return Rotation.values()[Math.floorMod(turns, 4)];
         }
 
+        /** 写着这张图的一张纸，图角放在 at，转 turns 个直角。 */
+        public ItemStack on(BlockPos at, int turns) {
+            ItemStack paper = new ItemStack(TownModule.DRAWING.get());
+            paper.set(TownModule.SHEET.get(), placed(at, turns));
+            return paper;
+        }
+
         /** 同一张图，图角放到 at，转 turns 个直角。 */
         public Sheet placed(BlockPos at, int turns) {
             return new Sheet(id, Optional.empty(), at, turns, count, wide, tall, deep);

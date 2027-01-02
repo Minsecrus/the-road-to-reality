@@ -119,7 +119,7 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     private boolean add(ItemStack stack) {
         if (!structureValid()) return false;
-        Mixture piece = IronworksModule.ironCharge(stack);
+        Mixture piece = com.trtr.steel.Scrap.charge(stack);
         if (piece == null) {
             Mixture mixture = Compositions.of(stack);
             if (IronworksModule.isCoke(stack) || mixture.isEmpty()) return false;
@@ -132,7 +132,7 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
                 return false;
             }
         }
-        if (Steelmaking.ironMol(bath) + IronProperties.ironMol(piece) > CAPACITY_FE_MOL + 1e-6) {
+        if (!com.trtr.steel.Scrap.fits(bath, piece, CAPACITY_FE_MOL)) {
             return false;
         }
         bath = bath.plusAll(piece);
@@ -144,7 +144,7 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         furnace.takeBurnt(FurnaceFuel.COKE, Integer.MAX_VALUE);
         furnace.takeBurnt(FurnaceFuel.COAL, Integer.MAX_VALUE);
         if (Steelmaking.ironMol(bath) > 0 && hot()) {
-            bath = Steelmaking.openHearthSecond(bath.atTemperature(furnace.temperature()), lining());
+            bath = com.trtr.steel.Scrap.fume(level, worldPosition, Steelmaking.openHearthSecond(bath.atTemperature(furnace.temperature()), lining()));
             seconds++;
         }
     }
@@ -169,8 +169,13 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     }
 
     @Override
+    public Component refusal(ItemStack stack) {
+        return com.trtr.steel.Scrap.refusal(stack);
+    }
+
+    @Override
     public boolean accepts(ItemStack stack) {
-        if (stack.is(IronworksModule.SAMPLING_SPOON.get()) || IronworksModule.ironCharge(stack) != null) return true;
+        if (stack.is(IronworksModule.SAMPLING_SPOON.get()) || com.trtr.steel.Scrap.charge(stack) != null) return true;
         if (IronworksModule.isCoke(stack)) return false;
         Mixture mixture = Compositions.of(stack);
         return mixture.amountOf(TRTRSubstances.HEMATITE) > 0

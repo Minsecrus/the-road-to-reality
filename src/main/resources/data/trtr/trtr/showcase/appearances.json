@@ -5766,6 +5766,16 @@
     "trtr:stamp_mill[facing=east,running=true]",
     "trtr:stamp_mill[facing=east,running=false]"
   ],
+  "trtr:standpipe": [
+    "trtr:standpipe[facing=north,wet=true]",
+    "trtr:standpipe[facing=north,wet=false]",
+    "trtr:standpipe[facing=south,wet=true]",
+    "trtr:standpipe[facing=south,wet=false]",
+    "trtr:standpipe[facing=west,wet=true]",
+    "trtr:standpipe[facing=west,wet=false]",
+    "trtr:standpipe[facing=east,wet=true]",
+    "trtr:standpipe[facing=east,wet=false]"
+  ],
   "trtr:steam_turbine": [
     "trtr:steam_turbine[facing=north,running=true]",
     "trtr:steam_turbine[facing=north,running=false]",
@@ -5887,12 +5897,10 @@
     "trtr:storage_shelf[facing=east]"
   ],
   "trtr:strand_guide": [
-    "trtr:strand_guide[running=true]",
-    "trtr:strand_guide[running=false]"
+    "trtr:strand_guide[running=true]"
   ],
   "trtr:strand_mould": [
-    "trtr:strand_mould[running=true]",
-    "trtr:strand_mould[running=false]"
+    "trtr:strand_mould[running=true]"
   ],
   "trtr:strand_rolls": [
     "trtr:strand_rolls[facing=north,running=true]",
@@ -6129,6 +6137,12 @@
     "trtr:tower_crossarm[insulators=8,turn=1]",
     "trtr:tower_crossarm[insulators=8,turn=2]",
     "trtr:tower_crossarm[insulators=8,turn=3]"
+  ],
+  "trtr:town_board": [
+    "trtr:town_board[facing=north]",
+    "trtr:town_board[facing=south]",
+    "trtr:town_board[facing=west]",
+    "trtr:town_board[facing=east]"
   ],
   "trtr:transformer_coil": [
     "trtr:transformer_coil[facing=north,fill=0]",
@@ -6654,6 +6668,12 @@
     "trtr:woodworking_bench[facing=south]",
     "trtr:woodworking_bench[facing=west]",
     "trtr:woodworking_bench[facing=east]"
+  ],
+  "trtr:works_board": [
+    "trtr:works_board[facing=north]",
+    "trtr:works_board[facing=south]",
+    "trtr:works_board[facing=west]",
+    "trtr:works_board[facing=east]"
   ],
   "trtr:xray_apparatus": [
     "trtr:xray_apparatus[facing=north,show=0]",

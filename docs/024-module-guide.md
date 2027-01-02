@@ -72,7 +72,10 @@ public final class BronzeModule {
 | 炼出钢水的设备出钢 | `steel.Tapping.into(level, 炉口旁的格子, 钢水, K)`：有钢包先进包，返回没地方去的；剩下的交给 `IronworksModule.steelBars`，锭头、气孔它会管 |
 | 趁热吃钢条的机器 | 实现 `steel.HotStock`，连铸机直接推进去 |
 | 淋在红热东西上的水 | `fluid.Cooling.available / take` |
-| 两格管路拧不拧得上 | `steel.Threading.joined(level, 这格, 那格)`；没有螺纹的（法兰、承插口）总接得上 |
+| 两格管路拧不拧得上 | `steel.Threading.joined(level, 这格, 那格)`；没有螺纹的（法兰、承插口）总接得上。继承 `fluid.ConnectedBlock` 的管件自动问；要认螺纹，方块实体用 `steel.ThreadedBlockEntity`，掉落表抄上 `trtr:thread` |
+| 一件东西里有什么金属、能不能回炉 | `steel.Scrap.metal(物品)`、`Scrap.charge(物品)`；池子里的锌用 `Scrap.fume` 放掉 |
+| 热着加工会不会裂 | `forge.Workpieces.hotShortness(物品)`，硫、铜、锡都算在里面；规则在 `process.Residuals` |
+| 蹭得出火花的砂轮 | 方块标签 `trtr:spark_wheels` |
 | 模锻得出的新零件 | `steel.Dies`：锻打成品（`Forging.Product`）不用焊合的自动就有 |
 | 铸件里的空洞 | `ironworks.Castings.flaw(物品)`；受多大力裂多快写在 `process.Soundness` |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |

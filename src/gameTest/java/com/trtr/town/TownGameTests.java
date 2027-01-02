@@ -201,6 +201,22 @@ public class TownGameTests {
         board.look();
         helper.assertTrue(board.gaps().isEmpty() && helper.getBlockState(home.offset(1, 1, 0)).is(Blocks.OAK_DOOR), "Mended, both halves of the door: " + board.lines());
 
+        // ---- a chimney higher than he can reach: not without scaffolding, and that comes down again
+        BlockPos shaft = new BlockPos(14, 2, 2), chimney = new BlockPos(3, 2, 12);
+        for (int y = 0; y < 8; y++) helper.setBlock(shaft.above(y), Blocks.STONE_BRICKS);
+        board.hang(DrawingItem.sheet(DrawingItem.draw(level, helper.absolutePos(shaft), helper.absolutePos(shaft.above(7)))).on(helper.absolutePos(chimney), 0));
+        stock(helper, new ItemStack(Items.STONE_BRICKS, 8));
+        work(helper, builder);
+        int reached = 0;
+        while (helper.getBlockState(chimney.above(reached)).is(Blocks.STONE_BRICKS)) reached++;
+        helper.assertTrue(reached > 3 && reached < 8, "He stops where his arms end: " + reached);
+        stock(helper, new ItemStack(Items.SCAFFOLDING, 6));
+        board.look();
+        work(helper, builder);
+        board.look();
+        helper.assertTrue(helper.getBlockState(chimney.above(7)).is(Blocks.STONE_BRICKS) && board.gaps().isEmpty(), "With scaffolding he tops it out: " + board.lines());
+        helper.assertTrue(stored(helper, Items.SCAFFOLDING) + builder.carried(stack -> stack.is(Items.SCAFFOLDING)) == 6, "and the scaffolding is none the less for it");
+
         // ---- pulled down on purpose: a blank sheet says so
         helper.setBlock(home.offset(2, 1, 2), Blocks.AIR);
         board.look();
