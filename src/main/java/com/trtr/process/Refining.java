@@ -57,16 +57,18 @@ public final class Refining {
      * @param basic    碱性的衬里：渣里留得住石灰，磷、硫才有地方去。硅砖衬里的渣总是被硅石喂饱的
      * @param through  风从钢水里头穿过去。钢里溶着多少氧就由碳说了算，碳多的时候磷一点不肯走，要等碳烧完再吹，这就是后吹；
      *                 静着的池子，渣底下那一层由渣说了算，碳还高着磷就进渣了
+     * @param brisk    碳到这么多以上，氧来多少烧多少；再低，碳就来不及凑到氧跟前，慢下来，多的氧去烧铁，重量 %。看供氧和搅拌哪个快：
+     *                 转炉搅得凶，平炉的氧来得慢，都到半个百分点上下；电弧炉拿管子往静静的池子里吹，早早就开始烧铁，所以渣早早就黑，磷去得也早
      */
-    public record Hearth(double settling, boolean basic, boolean through) {
-        public static final Hearth ARC = new Hearth(45, true, false);
+    public record Hearth(double settling, boolean basic, boolean through, double brisk) {
+        public static final Hearth ARC = new Hearth(45, true, false, 1);
 
         public static Hearth converter(boolean basic) {
-            return new Hearth(5, basic, true);
+            return new Hearth(5, basic, true, 0.5);
         }
 
         public static Hearth open(boolean basic) {
-            return new Hearth(60, basic, false);
+            return new Hearth(60, basic, false, 0.5);
         }
 
         double settles() {
@@ -79,14 +81,15 @@ public final class Refining {
         }
     }
 
-    /** 碳到这么多以上，渣里的氧化铁有多少吃多少；再低就一点一点慢下来，重量 %。 */
-    private static final double BRISK_CARBON = 0.5;
     /** 碳从渣里夺硅，不管搅得多凶都慢：硅石又稠又粘。 */
     private static final double REDUCES = 1 - Math.exp(-1 / 120.0);
     /** 渣里的氧化铁每占 1%，铬在渣里比在钢里浓这么多倍（碱性渣，一千六百度上下；0.2～0.4）。 */
     private static final double CHROMIUM_PER_OXIDE = 0.3;
-    /** 渣里的石灰化得开这么多（重量 %），再多的是一块块浮着的。 */
-    private static final double DISSOLVED_LIME = 50;
+    /**
+     * 渣里的石灰最多化得开这么多（重量 %），再多的是一块块浮着的：氧化铁少的渣，两千度上下的液相到这里为止（CaO–SiO2 相图）。
+     * 不封顶的话，{@link #phosphorusShare} 外推出去会有上万倍，真渣只有几十到几百。
+     */
+    private static final double DISSOLVED_LIME = 65;
     /** 石灰加到这里渣就饱和了，再加也只是一块块浮着，碱度不再往上走。 */
     private static final double SATURATED = 0.80;
 
@@ -273,7 +276,7 @@ public final class Refining {
 
         // Carbon only meets the iron oxide where slag and steel touch, and the less carbon there is the slower it goes: so a heat blown low has a black slag.
         double above = carbonAbove(pool, kelvin, pressure);
-        double carbon = Math.min(above, pool.has(WUSTITE) * pool.settles * Math.min(1, IronProperties.carbonPercent(pool.now) / BRISK_CARBON));
+        double carbon = Math.min(above, pool.has(WUSTITE) * pool.settles * Math.min(1, IronProperties.carbonPercent(pool.now) / pool.hearth.brisk()));
         pool.reduceIron(carbon);
         double chromiaBurnt = Math.min((above - carbon) / 3, pool.has(CHROMIA) * pool.settles);
         pool.add(CHROMIA, -chromiaBurnt);
