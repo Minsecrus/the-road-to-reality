@@ -146,6 +146,37 @@ def leak_core() -> Image.Image:
     return img
 
 
+def load_switch() -> Image.Image:
+    """A frequency scale, red at the left where it lets go and green at the right where it comes back; the setting plate under it."""
+    img = front('load_switch')
+    rect(img, 2, 2, 13, 10, GREY['6'])
+    rect(img, 3, 3, 12, 9, CARD)
+    for k in range(9):
+        angle = math.radians(56 - 14 * k)
+        dots(img, NEEDLE if k < 4 else (79, 164, 92, 255) if k > 5 else MARK, (int(8 - 5.2 * math.sin(angle)), int(9.4 - 5.2 * math.cos(angle))))
+    for step in range(5):
+        dots(img, MARK, (int(7.6 + step * 0.5), 8 - step))
+    return img
+
+
+def energy_meter() -> Image.Image:
+    """Under glass: the register above, the edge of the aluminium disc turning below, a black mark on it."""
+    img = plate(GREY, 'energy_meter')
+    rect(img, 2, 1, 13, 14, (44, 40, 42, 255))
+    rect(img, 3, 2, 12, 13, (228, 222, 206, 255))
+    rect(img, 4, 4, 11, 6, (34, 32, 36, 255))
+    for x in (5, 7, 9):
+        rect(img, x, 4, x, 6, (232, 228, 214, 255))
+    dots(img, NEEDLE, (11, 5))
+    rect(img, 3, 9, 12, 10, (174, 182, 188, 255))
+    rect(img, 3, 9, 12, 9, (222, 228, 232, 255))
+    rect(img, 5, 9, 6, 10, (30, 30, 34, 255))
+    rect(img, 7, 7, 8, 8, P['M'])
+    rect(img, 7, 11, 8, 12, P['M'])
+    dots(img, P['H'], (3, 13), (12, 13))
+    return img
+
+
 def insulation_tester() -> Image.Image:
     """A dark wooden box with a scale under glass and a crank at the side, two leads."""
     key = {'.': (0, 0, 0, 0), 'k': K, 'w': (118, 74, 46, 255), 'W': (150, 98, 60, 255), 'd': (84, 52, 34, 255), 'c': CARD, 's': MARK, 'n': NEEDLE,
@@ -175,7 +206,7 @@ def blocks() -> dict[str, Image.Image]:
         found[f'lens_{name}'] = lens(colour, False)
         found[f'lens_{name}_lit'] = lens(colour, True)
     return {**found, 'wall_side': plate(ENAMEL, 'wall_side'), 'wall_lamp': lamp_plate(), 'wall_button': lamp_plate(), 'wall_setter': setter(), 'event_recorder': events(),
-            'mimic_panel': mimic(), 'relay_case': relay_case(), 'leak_core': leak_core()}
+            'mimic_panel': mimic(), 'relay_case': relay_case(), 'leak_core': leak_core(), 'load_switch': load_switch(), 'energy_meter': energy_meter()}
 
 
 def strips(still: dict[str, Image.Image]) -> dict[str, Image.Image]:

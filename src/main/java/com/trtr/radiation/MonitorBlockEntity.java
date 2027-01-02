@@ -22,7 +22,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 固定式辐射监测仪：一只计数管常年开着，接电网，停了电用盒里那节干电池。没到定值时给一路红石信号，
  * 过了定值响铃、断掉信号；没电同样断。把控制棒的电接在这路信号后面，出了事、断了线都会自己落棒。
  */
-public class MonitorBlockEntity extends ElectricBlockEntity implements DryCells.Holder {
+public class MonitorBlockEntity extends ElectricBlockEntity implements DryCells.Holder, com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.FITTING;
+    }
+
     public enum Kind { MONITOR }
 
     public static final double WATTS = 10;

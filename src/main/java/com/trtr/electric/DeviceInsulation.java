@@ -21,6 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
@@ -184,6 +186,36 @@ public final class DeviceInsulation {
         CompoundTag skin = tag.getCompound("insulation_state");
         rules.restore(skin.getDouble("damp"), skin.getDouble("aged"), skin.getDouble("warmth"), new State(0, 0, skin.getInt("damage")).kind());
         since = skin.contains("since") ? skin.getLong("since") : -1;
+    }
+
+    /** 里头烧坏了的，拿导线就地重绕：穿了一点用一段，烧成炭的用两段。这一下用得上返回 true。 */
+    public boolean rewound(Level level, BlockPos pos, Player player, ItemStack held) {
+        if (rules.sound() || !held.is(ElectricModule.OVERHEAD_WIRE.asItem())) return false;
+        int lengths = lengths();
+        if (held.getCount() < lengths && !player.hasInfiniteMaterials()) {
+            player.displayClientMessage(needsWire(), true);
+            return true;
+        }
+        held.consume(lengths, player);
+        rules.rewind();
+        level.blockEntityChanged(pos);
+        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.WOOL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.2F);
+        player.displayClientMessage(Component.translatable("message.trtr.insulation.rewound"), true);
+        return true;
+    }
+
+    private int lengths() {
+        return rules.damage() == Insulation.Damage.BURNT ? 2 : 1;
+    }
+
+    /** 坏成什么样，要几段导线。 */
+    public Component needsWire() {
+        return before(Component.translatable("message.trtr.insulation.needs_wire", lengths()));
+    }
+
+    /** 坏了的绕组跟着掉下来的物品走。 */
+    public void drop(java.util.List<ItemStack> drops, net.minecraft.world.level.block.Block block) {
+        carried().ifPresent(state -> drops.stream().filter(stack -> stack.is(block.asItem())).forEach(stack -> stack.set(ElectricModule.INSULATION_STATE.get(), state)));
     }
 
     /** 新的、干的不写：拆下来的新机器照样叠得起来。记到一成为止，用旧了的也叠得起来。 */

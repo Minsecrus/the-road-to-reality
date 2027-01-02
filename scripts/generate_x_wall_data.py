@@ -30,6 +30,12 @@ shaped('leakage_relay', ['IWI', 'WRW', 'IWI'], {'I': 'iron_plate', 'W': 'magnet_
 unlock('leakage_relay', 'relay')
 shaped('earth_electrode', ['W', 'C', 'I'], {'W': 'overhead_wire', 'C': 'minecraft:copper_ingot', 'I': 'minecraft:iron_ingot'})
 unlock('earth_electrode', 'overhead_wire')
+# A tuned reed or a potential coil to feel the line, a clockwork to wait, and a contactor for the two of them to work.
+shaped('load_switch', ['GKG', 'RCR', 'III'], {'G': 'minecraft:glass_pane', 'K': 'minecraft:clock', 'R': 'relay', 'C': 'contactor', 'I': 'iron_plate'})
+unlock('load_switch', 'relay')
+# Thomson's meter, 1889: a little motor that the current itself turns, geared to a counter.
+shaped('energy_meter', ['GGG', 'WMW', 'PRP'], {'G': 'minecraft:glass', 'W': 'overhead_wire', 'M': 'cut_gear', 'P': '#minecraft:planks', 'R': '#trtr:insulators'})
+unlock('energy_meter', 'ammeter')
 # A hand-cranked magneto and a moving-coil meter in one wooden box.
 shaped('insulation_tester', ['PAP', 'WGW', 'PBP'], {'P': '#minecraft:planks', 'A': 'ammeter', 'W': 'overhead_wire', 'G': 'cut_gear', 'B': 'wrought_iron_bar'})
 unlock('insulation_tester', 'ammeter')
@@ -109,6 +115,34 @@ model.write('leakage_relay')
 facing_states('leakage_relay', {'': 'leakage_relay'})
 block_item_model('leakage_relay')
 
+# ---- the load switch: dial on the face, lugs at either hand, the blade on top lying in its jaws or standing open
+def load_switch(opened):
+    model = Model(SIDE)
+    model.box(1, 0, 1, 15, 11, 15, SIDE, n=('control/load_switch', WHOLE))
+    for x0, x1 in ((0, 1), (15, 16)):
+        model.box(x0, 4, 6, x1, 8, 10, COPPER, hide='e' if x0 == 0 else 'w')
+    for x in (3, 11.5):  # the jaws
+        model.box(x, 11, 6.5, x + 1.5, 13.5, 7.25, BRASS, hide='d').box(x, 11, 8.75, x + 1.5, 13.5, 9.5, BRASS, hide='d')
+    model.box(2.5, 12, 7.3, 13.5, 12.8, 8.7, COPPER, rot=('z', -22.5, (12.5, 12.4, 8)) if opened else None)
+    model.box(7, 11, 6.25, 9, 11.75, 9.75, BLACK, hide='d')
+    return model
+
+
+for opened in (False, True):
+    load_switch(opened).write('load_switch' + '_open' * opened)
+facing_states('load_switch', {f'open={str(opened).lower()}': 'load_switch' + '_open' * opened for opened in (False, True)})
+block_item_model('load_switch')
+
+# ---- the energy meter: a glazed case on a board, both lines through it
+model = Model('current_relay')
+model.box(1, 0, 3, 15, 2, 14, 'current_relay').box(2, 2, 11, 14, 14, 13.5, 'current_relay')
+model.box(3, 2, 5, 13, 13.5, 11, 'trim:black', n=('control/energy_meter', WHOLE))
+for x in (0, 14):
+    model.box(x, 7, 8, x + 2, 9, 10, COPPER)
+model.write('energy_meter')
+facing_states('energy_meter', {'': 'energy_meter'})
+block_item_model('energy_meter')
+
 # ---- the earth electrode: what shows of it above the ground, the clamp and the strap
 model = Model('fire/copper')
 model.cyl('y', 8, 8, 1, 0, 9, 'fire/copper', cap=STEEL)
@@ -119,7 +153,7 @@ facing_states('earth_electrode', {'': 'earth_electrode'})
 block_item_model('earth_electrode')
 item_model('insulation_tester')
 
-ALL = PANELS + ['auxiliary_relay', 'leakage_relay', 'earth_electrode']
+ALL = PANELS + ['auxiliary_relay', 'leakage_relay', 'earth_electrode', 'load_switch', 'energy_meter']
 for name in ALL:
     drops_self(name)
 tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in ALL], 'minecraft')
@@ -157,6 +191,35 @@ lang({
     'tooltip.trtr.earth_electrode': ('打进土里，挨着导线：这张网上的机器外壳就都接了地，漏了电不咬人。湿黏土最好，干沙、石头上不管用，几根并起来更好',
                                      'Driven into the ground beside a wire it earths the frame of every machine on that net, and a leak no longer bites. Wet clay is best, dry sand '
                                      'and rock are no use, and several together are better'),
+    'block.trtr.load_switch': ('减载开关', 'Load Switch'),
+    'tooltip.trtr.load_switch': ('串在一路负载前头，电从左右两头走。电不够了按整定的先后断开，电够了等够时间再合上。点开挑一级用户还是三级用户；蹲下空手直接扳。顶上的触点断开时合上，'
+                                 '背面接仪表线，那头按着就不让合',
+                                 'In front of one load, the line in at one hand and out at the other. When there is not enough to go round it lets go in its turn, and when there is it waits its time and comes back. Open it to choose the grade; '
+                                 'sneak-use throws it by hand. The contact on top closes when it is open; an instrument wire at the back holds it off'),
+    'message.trtr.load_switch.closed': ('合着，%s', 'Closed, %s'), 'message.trtr.load_switch.held': ('有人在远处按着不让合，%s', 'Held off from elsewhere, %s'),
+    'message.trtr.load_switch.off': ('拉开了，%s', 'Thrown off, %s'), 'message.trtr.load_switch.waits_for_hand': ('断了，等人来合，%s', 'Open until somebody closes it, %s'),
+    'message.trtr.load_switch.counting': ('够了，再站稳 %2$s 秒就合（%1$s）', 'Enough again: closes in %2$s s if it lasts (%1$s)'), 'message.trtr.load_switch.waiting': ('断着，等电够（%s）', 'Open, waiting for there to be enough (%s)'),
+    'message.trtr.flag.shed': ('电不够，先让出来', 'not enough to go round'),
+    'menu.trtr.control.thresholds': ('断和合的两只针', 'The two pointers'), 'menu.trtr.control.thresholds_hint': ('黑针掉过红针就断，回到绿针上面、站够时间才合。交流看频率，直流看电压', 'Past the red one it opens; above the green one, and staying there long enough, it closes again. Frequency on alternating current, volts on direct'),
+    'menu.trtr.control.grade': ('几级用户', 'Grade'),
+    'menu.trtr.control.grade.first': ('一级 · 死保', 'First: to the last'), 'menu.trtr.control.grade.second': ('二级 · 要紧', 'Second'), 'menu.trtr.control.grade.third': ('三级 · 先让', 'Third: goes early'),
+    'menu.trtr.control.grade.spare': ('四级 · 有富余才开', 'Spare power only'), 'menu.trtr.control.grade.own': ('自己拨的', 'Set by hand'),
+    'menu.trtr.control.grade_hint.first': ('水泵、医馆、冷库：停一会儿就出大事。点一下换一级', 'Pumps, infirmary, cold store: harm is done within minutes. Click for the next grade'),
+    'menu.trtr.control.grade_hint.second': ('住家的灯、关键的机器。点一下换一级', 'Lamps at home, machines that matter. Click for the next grade'),
+    'menu.trtr.control.grade_hint.third': ('车间、电炉：停了只是晚点出活。点一下换一级', 'Workshops and furnaces: stopped, they are only late. Click for the next grade'),
+    'menu.trtr.control.grade_hint.spare': ('抽水蓄能、充电、电解：电厂有余力才开。点一下换一级', 'Pumping up a reservoir, charging, electrolysis: only while the station has power to spare. Click for the next grade'),
+    'menu.trtr.control.grade_hint.own': ('两只针和旋钮都是自己定的。点一下换成现成的一级', 'Pointers and knob are your own. Click for a ready-made grade'),
+    'menu.trtr.control.wait': ('站稳多久才合', 'How long it must last'), 'menu.trtr.control.wait_hint': ('几路错开，别一起合上来：电动机一起起步，总闸又要跳', 'Keep the branches apart: if all the motors start at once the main breaker goes again'),
+    'menu.trtr.control.reclose': ('合闸按钮', 'Closing button'), 'menu.trtr.control.reclose_hint': ('不等了，现在就合', 'Closes it now without waiting'),
+    'menu.trtr.control.lever': ('扳手', 'Lever'), 'menu.trtr.control.lever_hint.0': ('断开：不让它自己合。检修的时候推到这里', 'Off: it will not close by itself. Put it here while you work on the line'),
+    'menu.trtr.control.lever_hint.1': ('自动：不够就断，够了就合', 'Automatic: opens when short, closes when there is enough'), 'menu.trtr.control.lever_hint.2': ('断了就停着，等人来按合闸按钮', 'Opens by itself but waits for somebody to press the button'),
+    'block.trtr.energy_meter': ('电度表', 'Energy Meter'),
+    'tooltip.trtr.energy_meter': ('串在一路上，记它用了多少电、最大多少、停过多久。蹲下空手抄完归零。变送器、表头读得到', 'In a branch, it counts what the branch has used, the most it drew and how long it went short. Sneak-use with an empty hand to take the reading and start again. Transmitters and panel meters can read it'),
+    'message.trtr.energy_meter': ('用了 %s MJ · 最大 %s W · 没供上 %s 分钟', '%s MJ used · %s W at most · short for %s minutes'), 'message.trtr.energy_meter.noted': ('用了 %s MJ', '%s MJ used'), 'message.trtr.energy_meter.zeroed': ('抄下 %s MJ，归零了', 'Read at %s MJ and set back to nought'),
+    'instrument.trtr.energy': ('电度表', 'Energy meter'),
+    'message.trtr.dynamo.flashed': ('拿干电池碰了一下磁场绕组，铁芯又有磁了', 'Touched the field winding with a dry cell: the iron has its magnetism again'), 'message.trtr.dynamo.has_field': ('铁芯里有剩磁，不用起励', 'The iron still has its magnetism: no need'),
+    'sense.trtr.machine.unmagnetised': ('转得够快，可是没有电：剩磁让短路洗掉了，拿干电池碰一下', 'fast enough, yet no current: a short has wiped the magnetism out of the iron; touch it with a dry cell'),
+    'message.trtr.insulation.needs_wire': ('拿 %s 段导线重绕', 'rewind it with %s lengths of wire'), 'message.trtr.insulation.rewound': ('重绕好了', 'Rewound'),
     'item.trtr.insulation_tester': ('摇表', 'Insulation Tester'),
     'tooltip.trtr.insulation_tester': ('拉了闸再摇：量绕组和电缆对地漏不漏。连着的一片并在一起量，要找坏的就拆开一段一段摇。搭在接地极上量接地电阻',
                                        'Open the switch first, then crank: it tells how well windings and cables are insulated from earth. All that is joined is measured together, so '

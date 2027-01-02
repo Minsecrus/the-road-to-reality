@@ -122,6 +122,14 @@ RIGS = {
                       'Water runs from the high tank through a hand valve into the low one. The transmitter on it sends the level down the grey wire, with the '
                       'controller and the recorder in one loop; the red wire from the top of the controller takes the opening back to the actuator on the valve. '
                       'Touch the wires with the test leads from the chest to see volts and milliamps; dig out one length and see what the chart does, and where the valve stays'),
+    'black_start': ('自己养活自己的电厂', 'A station that lives on its own current',
+                    '锅炉的给水泵用的就是这座电厂自己发的电。每一路前头一只减载开关：水泵和左边那盏灯是一级，住家二级，电炉三级，最右边是有富余才开的飞轮机组。'
+                    '扳下离合器边上的拉杆，发电机脱开，全黑，只剩飞轮带着的那盏灯还亮几分钟；扳回去，看哪一路先回来、各等多久。'
+                    '锅炉要是烧干了，合上左边的闸刀，蓄电池带着水泵先把水灌进去，再拉开闸刀、点火。点开减载开关可以改谁先让',
+                    'The boiler is fed by a pump that runs on the very current the station makes. Each branch has a load switch: the pump and the lamp at the left are first grade, the homes second, '
+                    'the furnace third, and the flywheel set at the far right runs on spare power only. Throw the lever by the clutch and the alternator is let go: everything is dark but the lamp on the '
+                    'flywheel, which burns for some minutes more. Throw it back and see which branch returns first and how long each one waits. Should the boiler have run dry, close the knife switch at the '
+                    'left so that the battery fills it, open it again and light the fire. Open a load switch to change who goes first'),
     'control_room': ('控制室', 'The control room',
                      '三台电动机各有一只 60 A 的熔断器，总闸整定 200 A，旁边的漏电继电器也能叫它跳。右边一面屏：红灯是三只熔断器，黄灯是漏电，表头看母线电压，绿按钮开停第三台。'
                      '中间那台的绕组烧穿过，闸刀拉着：合上它，看只有它那一路断，屏上哪盏灯先闪，再翻开事件记录仪看先后。摇表、熔丝和一台好的电动机在补给箱里',

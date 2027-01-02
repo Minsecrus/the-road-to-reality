@@ -141,6 +141,8 @@ public final class ElectricModule {
 
     /** 漏电继电器：量来去两根线的电流差多少。 */
     public static final DeferredBlock<ElectricBlock> LEAKAGE_RELAY = conductor("leakage_relay", ConductorBlockEntity.Kind.LEAKAGE, METER_SHAPE, false);
+    /** 电度表：一路用了多少电、最大多少、停过多久。 */
+    public static final DeferredBlock<ElectricBlock> ENERGY_METER = conductor("energy_meter", ConductorBlockEntity.Kind.ENERGY, METER_SHAPE, false);
     public static final DeferredBlock<ElectricBlock> EARTH_ELECTRODE = electric("earth_electrode", EarthElectrodeBlockEntity.Kind.EARTH_ELECTRODE,
             Block.box(5, 0, 5, 11, 9, 11), EarthElectrodeBlockEntity::new);
     /** 摇表：量绝缘电阻和接地电阻。 */
@@ -198,7 +200,7 @@ public final class ElectricModule {
     // —— 方块实体 ——
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConductorBlockEntity>> CONDUCTOR_ENTITY =
             entity("electric_conductor", ConductorBlockEntity::new, OVERHEAD_WIRE, BUSBAR, KNIFE_SWITCH, FUSE_BOX, AMMETER, VOLTMETER,
-                    CURRENT_RELAY, CONTACTOR, LEAKAGE_RELAY);
+                    CURRENT_RELAY, CONTACTOR, LEAKAGE_RELAY, ENERGY_METER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EarthElectrodeBlockEntity>> EARTH_ELECTRODE_ENTITY =
             entity("earth_electrode", EarthElectrodeBlockEntity::new, EARTH_ELECTRODE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBlockEntity>> BATTERY_ENTITY =
@@ -244,7 +246,7 @@ public final class ElectricModule {
             "downs_cell", "magnesium_cell", "hall_heroult_cell", "plating_bath", "resistance_furnace", "arc_furnace",
             "telegraph", "incandescent_lamp", "arc_lamp", "draw_plate", "fuse_link", "green_electrode", "graphite_electrode",
             "anode_slime", "air_filled_lamp", "mercury_vacuum_pump", "filament_pack", "dry_cell", "spent_dry_cell",
-            "alternator", "induction_motor", "transformer_coil", "mercury_rectifier", "capacitor_bank", "synchroscope", "leakage_relay", "earth_electrode");
+            "alternator", "induction_motor", "transformer_coil", "mercury_rectifier", "capacitor_bank", "synchroscope", "leakage_relay", "earth_electrode", "energy_meter");
 
     public static void init(IEventBus modBus) {
         ElectricSubstances.all();

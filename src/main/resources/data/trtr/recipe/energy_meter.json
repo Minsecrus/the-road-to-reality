@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "WMW",
+    "PRP"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "M": {
+      "item": "trtr:cut_gear"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "R": {
+      "tag": "trtr:insulators"
+    }
+  },
+  "result": {
+    "id": "trtr:energy_meter",
+    "count": 1
+  }
+}

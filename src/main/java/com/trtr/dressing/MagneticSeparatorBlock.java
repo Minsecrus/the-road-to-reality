@@ -53,6 +53,13 @@ public class MagneticSeparatorBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        java.util.List<ItemStack> drops = super.getDrops(state, params);
+        if (params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY) instanceof MagneticSeparatorBlockEntity magnet) magnet.skin().drop(drops, this);
+        return drops;
+    }
+
+    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new MagneticSeparatorBlockEntity(pos, state);
     }
@@ -67,6 +74,7 @@ public class MagneticSeparatorBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MagneticSeparatorBlockEntity magnet && magnet.skin().rewound(level, pos, player, stack)) return ItemInteractionResult.CONSUME;
         if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof MagneticSeparatorBlockEntity separator)
                 || !separator.accepts(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -84,6 +92,7 @@ public class MagneticSeparatorBlock extends Block implements EntityBlock {
         }
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MagneticSeparatorBlockEntity separator) {
             separator.takeOut(player);
+            if (!separator.working()) player.displayClientMessage(separator.skin().needsWire(), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

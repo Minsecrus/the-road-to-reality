@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class InsulatedCableBlockEntity extends ConductorBlockEntity implements Insulated {
     private String insulation = "natural_rubber";
-    private DeviceInsulation skin = new DeviceInsulation(Insulation.Kind.RUBBER);
 
     public InsulatedCableBlockEntity(BlockPos pos, BlockState state) {
         super(PolymerModule.INSULATED_CABLE_ENTITY.get(), pos, state);
@@ -43,8 +42,8 @@ public class InsulatedCableBlockEntity extends ConductorBlockEntity implements I
     }
 
     @Override
-    public DeviceInsulation skin() {
-        return skin;
+    protected Insulation.Kind insulatedAs() {
+        return Insulation.Kind.RUBBER;
     }
 
     @Override
@@ -53,15 +52,13 @@ public class InsulatedCableBlockEntity extends ConductorBlockEntity implements I
     }
 
     @Override
-    public void leaking(double amperes, double earthOhms) {
-        super.leaking(amperes, earthOhms);
-        skin.earthed(earthOhms);
+    protected double strain(double ratio, double amperes) {
+        return amperes / rated();
     }
 
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
         super.work(result, ratio, amperes);
-        skin.settled(level, worldPosition, result, amperes / rated());
         int cracks = skin.rules().bare() ? 2 : skin.rules().aged() > CRAZED ? 1 : 0;
         if (getBlockState().getValue(CableBlock.CRACKS) != cracks) level.setBlock(worldPosition, getBlockState().setValue(CableBlock.CRACKS, cracks), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
     }
@@ -92,14 +89,13 @@ public class InsulatedCableBlockEntity extends ConductorBlockEntity implements I
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("insulation", insulation);
-        skin.save(tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("insulation")) wrap(tag.getString("insulation"));
-        skin.load(tag);
+        skin.load(tag); // once more, into the sheath it turned out to have
     }
 
     @Override
