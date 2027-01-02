@@ -268,7 +268,7 @@ public class NumericControllerBlockEntity extends ControllerBlockEntity implemen
         }
         MachineToolBlockEntity machine = machine();
         double form = raw.withScrew(numeric.screw(raw.screw())).form();
-        return new MachineToolBlockEntity.Cut(Size.of(Math.min(numeric.spare(machine == null ? 0 : machine.dullness(), memory.fitted(), random.nextGaussian()), left - form / 2), form), false);
+        return new MachineToolBlockEntity.Cut(Size.of(Math.min(Numeric.lot(numeric.spare(machine == null ? 0 : machine.dullness(), memory.fitted(), random.nextGaussian())), left - form / 2), form), false);
     }
 
     @Override

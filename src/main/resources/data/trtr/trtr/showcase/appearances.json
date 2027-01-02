@@ -4553,6 +4553,16 @@
   "trtr:nuclear_graphite": [
     "trtr:nuclear_graphite"
   ],
+  "trtr:numeric_controller": [
+    "trtr:numeric_controller[facing=north,running=true]",
+    "trtr:numeric_controller[facing=north,running=false]",
+    "trtr:numeric_controller[facing=south,running=true]",
+    "trtr:numeric_controller[facing=south,running=false]",
+    "trtr:numeric_controller[facing=west,running=true]",
+    "trtr:numeric_controller[facing=west,running=false]",
+    "trtr:numeric_controller[facing=east,running=true]",
+    "trtr:numeric_controller[facing=east,running=false]"
+  ],
   "trtr:oil_burner": [
     "trtr:oil_burner[facing=north]",
     "trtr:oil_burner[facing=south]",
@@ -5571,6 +5581,16 @@
     "trtr:roast_heap[lit=true]",
     "trtr:roast_heap[lit=false]"
   ],
+  "trtr:robot_arm": [
+    "trtr:robot_arm[facing=north,running=true]",
+    "trtr:robot_arm[facing=north,running=false]",
+    "trtr:robot_arm[facing=south,running=true]",
+    "trtr:robot_arm[facing=south,running=false]",
+    "trtr:robot_arm[facing=west,running=true]",
+    "trtr:robot_arm[facing=west,running=false]",
+    "trtr:robot_arm[facing=east,running=true]",
+    "trtr:robot_arm[facing=east,running=false]"
+  ],
   "trtr:rock_salt": [
     "trtr:rock_salt"
   ],
@@ -6324,6 +6344,16 @@
     "trtr:stamp_mill[facing=east,running=true]",
     "trtr:stamp_mill[facing=east,running=false]"
   ],
+  "trtr:standpipe": [
+    "trtr:standpipe[facing=north,wet=true]",
+    "trtr:standpipe[facing=north,wet=false]",
+    "trtr:standpipe[facing=south,wet=true]",
+    "trtr:standpipe[facing=south,wet=false]",
+    "trtr:standpipe[facing=west,wet=true]",
+    "trtr:standpipe[facing=west,wet=false]",
+    "trtr:standpipe[facing=east,wet=true]",
+    "trtr:standpipe[facing=east,wet=false]"
+  ],
   "trtr:steam_accumulator": [
     "trtr:steam_accumulator[facing=north,lit=true]",
     "trtr:steam_accumulator[facing=south,lit=true]",
@@ -6957,6 +6987,12 @@
     "trtr:tower_crossarm[insulators=8,turn=2]",
     "trtr:tower_crossarm[insulators=8,turn=3]"
   ],
+  "trtr:town_board": [
+    "trtr:town_board[facing=north]",
+    "trtr:town_board[facing=south]",
+    "trtr:town_board[facing=west]",
+    "trtr:town_board[facing=east]"
+  ],
   "trtr:transformer_coil": [
     "trtr:transformer_coil[facing=north,fill=0]",
     "trtr:transformer_coil[facing=north,fill=1]",
@@ -7501,6 +7537,12 @@
     "trtr:woodworking_bench[facing=south]",
     "trtr:woodworking_bench[facing=west]",
     "trtr:woodworking_bench[facing=east]"
+  ],
+  "trtr:works_board": [
+    "trtr:works_board[facing=north]",
+    "trtr:works_board[facing=south]",
+    "trtr:works_board[facing=west]",
+    "trtr:works_board[facing=east]"
   ],
   "trtr:xray_apparatus": [
     "trtr:xray_apparatus[facing=north,show=0]",

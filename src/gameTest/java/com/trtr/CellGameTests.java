@@ -132,6 +132,9 @@ public class CellGameTests {
                 ItemStack shaft = done.getItem(slot);
                 if (shaft.is(IronworksModule.STEEL_SHAFT.get())) helper.assertTrue(Math.abs(Parts.size(shaft).spare()) < 60, "All on size, nothing left on for safety: " + Parts.size(shaft));
             }
+            java.util.Set<com.trtr.process.Size> sizes = new java.util.HashSet<>();
+            for (int slot = 0; slot < done.getContainerSize(); slot++) if (done.getItem(slot).is(IronworksModule.STEEL_SHAFT.get())) sizes.add(Parts.size(done.getItem(slot)));
+            helper.assertTrue(sizes.stream().allMatch(size -> size.spare() % 20 == 0), "Sizes fall into lots that stack: " + sizes);
             helper.assertTrue(!cabinet.needsHand() && !cabinet.attend(), "The tape is done: going round again is not the machinist's to decide");
             // The lights go out. Without a battery-backed memory nobody knows where the tool stands when they come back.
             cabinet.start();

@@ -30,6 +30,10 @@ class NumericTest {
         assertEquals(fresh, axis.spare(1, true, 0), 1, "With a register counting the seconds a hard tool's wear is made good");
         assertTrue(axis.spare(0.1, true, 0) < fresh - 40, "but it only guesses: on a tool that wears otherwise the size runs the other way");
 
+        java.util.Random random = new java.util.Random(7);
+        long lots = java.util.stream.IntStream.range(0, 500).mapToDouble(piece -> Numeric.lot(axis.spare(0, false, random.nextGaussian()))).distinct().count();
+        assertTrue(lots <= 4, "Five hundred alike pieces lie in a few piles, not in five hundred: " + lots);
+
         assertEquals(60, axis.screw(60), 1e-9);
         axis.survey(60, 0);
         assertTrue(axis.screw(60) < 10 && axis.screw(90) > 25, "A surveyed screw is allowed for, until it has worn since");
