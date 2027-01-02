@@ -46,6 +46,37 @@ class SteelAndGlazeTest {
     }
 
     @Test
+    void scrapLeavesItsCopperAndLosesItsChromium() {
+        Mixture clean = Steelmaking.pig(1000, 0.3, 0.1, 0.4, 0);
+        double copper = clean.totalMass() * 0.006 / Element.CU.atomicMass(), tin = clean.totalMass() * 0.001 / Element.SN.atomicMass();
+        Mixture coppery = clean.plus(com.trtr.chem.TRTRSubstances.COPPER, copper), tinned = clean.plus(com.trtr.chem.TRTRSubstances.TIN, tin);
+        assertEquals(0, Residuals.redShort(clean));
+        assertTrue(Residuals.redShort(coppery) > 0.1 && Residuals.redShort(tinned) > 0.1, "six parts of copper in a thousand, or one of tin, and it cracks in the rolls");
+        double nickel = clean.totalMass() * 0.004 / Element.NI.atomicMass();
+        assertEquals(0, Residuals.redShort(coppery.plus(com.trtr.chem.TRTRSubstances.byId("nickel"), nickel)), "nickel holds the copper in solution");
+        assertEquals(0, Residuals.redShort(coppery.plusAll(clean)), "and as much clean iron again thins it out");
+
+        Mixture bath = coppery.plus(com.trtr.chem.ElectricSubstances.CHROMIUM, 20).plus(com.trtr.chem.TRTRSubstances.byId("nickel"), 10);
+        Mixture done = bath;
+        for (int second = 0; second < 600; second++) done = Steelmaking.openHearthSecond(done, com.trtr.multiblock.Cell.Lining.BASIC);
+        assertTrue(done.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM) < 1 && Math.abs(2 * done.amountOf(com.trtr.chem.SynthesisSubstances.CHROMIA) + done.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM) - 20) < 1e-6,
+                "the open hearth burns the chromium into the slag: " + done.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM));
+        assertTrue(Math.abs(done.amountOf(com.trtr.chem.TRTRSubstances.COPPER) - copper) < 1e-9 && Math.abs(done.amountOf(com.trtr.chem.TRTRSubstances.byId("nickel")) - 10) < 1e-9, "and leaves copper and nickel where they are");
+
+        Mixture blown = bath;
+        for (int second = 0; second < 200; second++) blown = Steelmaking.blowSecond(blown, com.trtr.multiblock.Cell.Lining.ACIDIC, Steelmaking.blowOxygen(blown, 1));
+        assertTrue(blown.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM) < 1e-6 && Math.abs(blown.amountOf(com.trtr.chem.TRTRSubstances.COPPER) - copper) < 1e-9, "and so does the converter");
+
+        assertEquals(Residuals.Stream.BURSTING, Residuals.stream(Steelmaking.pig(10, 1, 0.1, 0.3, 0)));
+        assertEquals(Residuals.Stream.CAST, Residuals.stream(Steelmaking.pig(10, 3.5, 2, 0.3, 0)));
+        assertEquals(Residuals.Stream.NONE, Residuals.stream(Mixture.of(300, com.trtr.chem.TRTRSubstances.COPPER, 10)));
+        assertTrue(Residuals.Sign.CHROMIUM.in(bath) && Residuals.stream(coppery) == Residuals.stream(clean), "copper does not show in the sparks");
+        assertTrue(Residuals.pull(clean) == Residuals.Pull.STRONG && Residuals.pull(Mixture.of(300, com.trtr.chem.TRTRSubstances.COPPER, 10)) == Residuals.Pull.NONE
+                && Residuals.pull(Steelmaking.pig(10, 1.2, 0.2, 13, 0)) == Residuals.Pull.NONE, "nor does a magnet take manganese steel");
+        assertTrue(SteelCasting.heads(clean, 100, true) == 8 && SteelCasting.heads(clean, 100) == 18, "a hot top saves ten bars in a hundred");
+    }
+
+    @Test
     void anIngotLosesItsHeadAndAStrandOnlyItsEnds() {
         Mixture quiet = Steelmaking.pig(1000, 0.2, 0.3, 0.5, 0), blown = Steelmaking.pig(1000, 0.1, 0, 0, 0).plus(IronworksChemistry.WUSTITE, 8);
         assertEquals(0, SteelCasting.boil(quiet));

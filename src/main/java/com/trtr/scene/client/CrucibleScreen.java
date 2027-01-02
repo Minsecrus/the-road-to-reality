@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.trtr.TRTRItems;
-import com.trtr.block.Bellows;
-import com.trtr.block.BellowsBlock;
 import com.trtr.block.FirewoodStackBlock;
 import com.trtr.block.entity.CastingDies;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
@@ -64,8 +62,8 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
     private int planned = -1, seen = -1, fuel, refusals;
     private final int[] setting = new int[CastingDies.COUNT];
     private final long[] pouredAt = new long[CastingDies.COUNT];
-    private long plannedAt, pumpedAt, bagAt, flareAt, askedAt, flashedAt;
-    private Bellows.Bag bag = Bellows.Bag.FULL;
+    private long plannedAt, pumpedAt, flareAt, askedAt, flashedAt;
+    private final BellowsView bag = new BellowsView();
     private int flashed = -1;
     private boolean pumping;
 
@@ -136,30 +134,8 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         List<Die> dies = new ArrayList<>();
         for (int i = 0; i < CastingDies.COUNT; i++) dies.add(die(i, now));
         BlockState bellows = menu.bellows();
-        return new CrucibleScene.View(kelvin, pot, hearth, blower(bellows), sunk(bellows, now), wantsBlast() && blower(bellows) != CrucibleScene.Blower.SHAFT,
+        return new CrucibleScene.View(kelvin, pot, hearth, BellowsView.blower(bellows), bag.sunk(bellows, now), wantsBlast() && BellowsView.blower(bellows) != CrucibleScene.Blower.SHAFT,
                 model.blastSeconds() > 0 ? plan.blownK() : plan.stillK(), plan.needK(), dies);
-    }
-
-    private static CrucibleScene.Blower blower(@Nullable BlockState bellows) {
-        return bellows == null ? CrucibleScene.Blower.NONE : !(bellows.getBlock() instanceof BellowsBlock) ? CrucibleScene.Blower.SHAFT
-                : bellows.getValue(BellowsBlock.TREADLE) ? CrucibleScene.Blower.TREADLE : CrucibleScene.Blower.HAND;
-    }
-
-    /** 皮囊瘪了几成：跟着世界里那只风箱的方块状态走，谁在压都一样；每一步之间按它停留的时长补间。 */
-    private double sunk(@Nullable BlockState bellows, long now) {
-        if (bellows == null) return 0;
-        Bellows.Bag at = bellows.getValue(Bellows.BAG);
-        if (at != bag) {
-            bag = at;
-            bagAt = now;
-        }
-        double through = Math.clamp((now - bagAt) / (50.0 * Math.max(1, ((Bellows) bellows.getBlock()).beat(bellows, at))), 0, 1);
-        return switch (at) {
-            case FULL -> 0;
-            case SINKING -> through;
-            case FLAT -> 1;
-            case FILLING -> 1 - through;
-        };
     }
 
     /** 火已经烧到光烧炭的头了，还够不着：该压风箱了。 */
@@ -224,7 +200,7 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         CrucibleFurnaceBlockEntity furnace = furnace();
         boolean open = menu.lidOpen();
         List<Part> parts = new ArrayList<>();
-        CrucibleScene.Blower blower = blower(menu.bellows());
+        CrucibleScene.Blower blower = BellowsView.blower(menu.bellows());
         if (blower != CrucibleScene.Blower.NONE) {
             parts.add(new Part(CrucibleMenu.BELLOWS, 12, 30, 112, 108, title("bellows")).noting(text("bellows." + blower.name().toLowerCase(java.util.Locale.ROOT))));
         }

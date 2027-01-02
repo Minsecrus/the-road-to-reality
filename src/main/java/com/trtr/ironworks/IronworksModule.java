@@ -363,6 +363,27 @@ public final class IronworksModule {
     }
 
     /** 一摊铁水凝成的生铁：整锭的零头摊进每一锭里，一点不丢。 */
+    /** 炉料拆成一块块的东西：炉子拆了，料柱掉在地上，都还装得回去。烧掉一截的那一批，零头的焦不算一块。 */
+    public static List<ItemStack> burden(com.trtr.process.BlastFurnaceRules.Burden batch) {
+        List<ItemStack> out = new java.util.ArrayList<>();
+        int lumps = (int) Math.max(1, Math.round(batch.ore().totalMoles() / com.trtr.process.BlastFurnaceRules.standardOre().totalMoles()));
+        if (batch.ore().totalMoles() > 0.01) {
+            ItemStack ore = Compositions.with(com.trtr.TRTRItems.CRUSHED_ORE.get(), batch.ore().scaled(1.0 / lumps));
+            ore.setCount(lumps);
+            out.add(ore);
+        }
+        double carbon = batch.coke().amountOf(TRTRSubstances.CARBON);
+        boolean ashes = batch.coke().totalMoles() > carbon + 1e-6; // charcoal leaves none
+        ItemStack fuel = new ItemStack(ashes ? COKE.get() : net.minecraft.world.item.Items.CHARCOAL);
+        int pieces = (int) Math.floor(carbon / Compositions.of(fuel).amountOf(TRTRSubstances.CARBON) + 1e-6);
+        for (; pieces > 0; pieces -= fuel.getMaxStackSize()) out.add(fuel.copyWithCount(Math.min(pieces, fuel.getMaxStackSize())));
+        Mixture stone = com.trtr.process.LimeRules.limestone();
+        int stones = (int) Math.floor(batch.flux().amountOf(TRTRSubstances.CALCIUM_CARBONATE) / stone.amountOf(TRTRSubstances.CALCIUM_CARBONATE) + 1e-6);
+        if (stones > 0) out.add(new ItemStack(com.trtr.lime.LimeModule.LIMESTONE_ITEM.get(), stones));
+        else if (batch.flux().totalMoles() > 0.01) out.add(com.trtr.bloomery.BloomeryModule.withComposition(com.trtr.bloomery.BloomeryModule.LIME_FLUX.get(), batch.flux()));
+        return out;
+    }
+
     public static List<ItemStack> pigs(Mixture metal) {
         double iron = IronProperties.ironMol(metal);
         return iron < 1e-3 ? List.of() : pieces(metal, Math.max(1, (int) Math.floor(iron / Steelmaking.INGOT_FE_MOL + 1e-9)), IronworksModule::pigIngot);
@@ -472,6 +493,11 @@ public final class IronworksModule {
      * 碳和合金差一点就是另一种钢，所以照原样平分，不取档；不足一根的余料是最后一块碎铁。ambientK 是它们凉下来时周围的气温。
      */
     public static List<ItemStack> steelBars(Mixture steel, double temperatureK, long gameTime, double ambientK) {
+        return steelBars(steel, temperatureK, gameTime, ambientK, false);
+    }
+
+    /** 同上；hotTop 锭模上加了保温帽。 */
+    public static List<ItemStack> steelBars(Mixture steel, double temperatureK, long gameTime, double ambientK, boolean hotTop) {
         List<ItemStack> bars = new ArrayList<>();
         double iron = IronProperties.ironMol(steel);
         int count = (int) Math.floor(iron / Steelmaking.INGOT_FE_MOL + 1e-9);
@@ -485,7 +511,7 @@ public final class IronworksModule {
         if (count <= 0) {
             return bars;
         }
-        int heads = com.trtr.process.SteelCasting.heads(each, count);
+        int heads = com.trtr.process.SteelCasting.heads(each, count, hotTop);
         for (int left = count - heads; left > 0; left -= 64) bars.add(steelBar(each, com.trtr.process.SteelCasting.body(each), Math.min(64, left), temperatureK, gameTime, ambientK));
         for (int left = heads; left > 0; left -= 64) bars.add(steelBar(each, com.trtr.process.SteelCasting.head(), Math.min(64, left), temperatureK, gameTime, ambientK));
         return bars;

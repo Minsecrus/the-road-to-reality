@@ -171,6 +171,12 @@ public final class SteelGameTests {
         }
         helper.assertTrue(bars == 40 && heads == 7 && Math.abs(mass - killed.totalMass()) < 2, "Cast as ingots seven of forty are heads: " + heads + " of " + bars + ", " + mass + " g of " + killed.totalMass());
 
+        // With hot tops on the moulds half of that is saved, and the bricks wear.
+        ladle.fitHotTops(new ItemStack(SteelModule.HOT_TOPS.get()));
+        ladle.pour(killed, kelvin);
+        int topped = ladle.cast().stream().filter(stack -> Castings.flaw(stack).shrink() > 0).mapToInt(ItemStack::getCount).sum();
+        helper.assertTrue(topped == 3 && ladle.hotTops().getDamageValue() == 4, "Three heads of forty under hot tops: " + topped + ", " + ladle.hotTops());
+
         // The same steel through the mould, into the mill that stands in front of it.
         helper.setBlock(foot.north(), IronworksModule.ROLLING_MILL.get());
         RollingMillBlockEntity mill = helper.getBlockEntity(foot.north());
@@ -290,7 +296,36 @@ public final class SteelGameTests {
             BlockState seen = level.getBlockState(helper.absolutePos(new BlockPos(2, 3, 1)));
             helper.assertTrue(joined == (low.volumeMb() > 1) && joined == seen.getValue(com.trtr.fluid.ConnectedBlock.SIDES.get(Direction.EAST)), (joined ? "Through the adapter it runs: " : "Strange threads do not screw up: ") + low.volumeMb() + seen);
         }
+        // Gas pipes and valves take a thread too; those without one, as in every old world, join anything.
+        ItemStack gas = new ItemStack(FluidModule.GAS_PIPE.get()), ownGas = craft(level, ours.copy(), tube.copy(), gas.copy()), theirGas = craft(level, theirs.copy(), gas.copy());
+        helper.assertTrue(ownGas.getCount() == 3 && com.trtr.steel.Threading.threads(ownGas).equals(List.of(0)) && com.trtr.steel.Threading.threads(theirGas).equals(List.of(200)), "Cut from a tube after a pattern, or a thread on an old one");
+        ItemStack[] line = {ownGas, theirGas, gas};
+        for (int i = 0; i < 3; i++) {
+            BlockPos from = helper.absolutePos(new BlockPos(1, 2, 3 + i)), to = from.east();
+            lay(level, from, FluidModule.GAS_PIPE.get(), ownGas);
+            lay(level, to, FluidModule.GAS_PIPE.get(), line[i]);
+            boolean joins = i != 1;
+            helper.assertTrue(joins == level.getBlockState(from).getValue(com.trtr.fluid.ConnectedBlock.SIDES.get(Direction.EAST)) && joins == com.trtr.steel.Threading.joined(level, from, to), "Gas pipe " + i + " joins: " + joins);
+            level.removeBlock(from, false);
+            level.removeBlock(to, false);
+        }
+        ItemStack valve = craft(level, ours.copy(), new ItemStack(FluidModule.VALVE.get()));
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 3));
+        lay(level, at, FluidModule.VALVE.get(), new ItemStack(FluidModule.VALVE.get()));
+        int flanged = com.trtr.fluid.ValveBlock.maxHead(level, at);
+        level.removeBlock(at, false);
+        lay(level, at, FluidModule.VALVE.get(), valve);
+        helper.assertTrue(com.trtr.fluid.ValveBlock.maxHead(level, at) > flanged, "A screwed valve stands more head than a flanged one");
+        level.removeBlock(at, false);
+        level.setBlockAndUpdate(at, FluidModule.VALVE.get().defaultBlockState()); // as an old world has it: nobody noted the joint
+        helper.assertTrue(com.trtr.fluid.ValveBlock.maxHead(level, at) > com.trtr.fluid.ValveBlock.maxHead(valve), "A valve of an old world never bursts where it stood");
         helper.succeed();
+    }
+
+    private static void lay(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.Block block, ItemStack stack) {
+        level.setBlockAndUpdate(pos, block.defaultBlockState());
+        level.getBlockEntity(pos).applyComponentsFromItemStack(stack);
+        block.setPlacedBy(level, pos, level.getBlockState(pos), null, stack);
     }
 
     private static void lay(GameTestHelper helper, BlockPos at, ItemStack pipe) {
@@ -299,6 +334,76 @@ public final class SteelGameTests {
         level.setBlockAndUpdate(pos, SteelModule.SCREWED_PIPE.get().defaultBlockState());
         level.getBlockEntity(pos).applyComponentsFromItemStack(pipe);
         SteelModule.SCREWED_PIPE.get().setPlacedBy(level, pos, level.getBlockState(pos), null, pipe);
+    }
+
+    /** 废钢一路分过来：磁选机把铜挑出去，罐头盒先退锡；没分的混进炉里，轧的时候裂。每一克都还在。 */
+    @GameTest(template = "empty")
+    public static void unsortedScrapCracksInTheRolls(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // A tin can is an iron plate still, with its tin on it; the furnace would take both.
+        ItemStack plate = Workpieces.convert(Workpieces.barOf(Steelmaking.pig(10, 0.2, 0, 0.3, 0)), ForgeModule.IRON_PLATE.get(), 1);
+        ItemStack tinned = com.trtr.steel.Scrap.tinned(plate, new ItemStack(com.trtr.life.Provisions.TINPLATE.get()), Mixture.of(600, TRTRSubstances.TIN, 0.5));
+        ItemStack cans = craft(level, tinned.copy(), tinned.copy(), new ItemStack(com.trtr.leadsilver.LeadSilverModule.SOLDER.get()));
+        helper.assertTrue(cans.is(com.trtr.life.Provisions.TIN_CAN.get()) && Math.abs(Compositions.of(cans).amountOf(TRTRSubstances.TIN) * cans.getCount() - 1) < 1e-3, "Two plates' tin in six cans: " + Compositions.of(cans));
+        helper.assertTrue(com.trtr.steel.Scrap.charge(tinned).amountOf(TRTRSubstances.TIN) > 0.4 && com.trtr.steel.Scrap.charge(new ItemStack(Items.COPPER_INGOT)) != null && com.trtr.steel.Scrap.charge(new ItemStack(Items.IRON_INGOT)) != null
+                && com.trtr.steel.Scrap.charge(new ItemStack(IronworksModule.ROLLING_MILL.get())) == null && com.trtr.steel.Scrap.charge(new ItemStack(Items.STICK)) == null, "Tinplate and copper go in as they are, whole machines and sticks do not");
+
+        ItemStack axe = new ItemStack(Items.IRON_AXE);
+        Workpieces.setComposition(axe, Compositions.of(plate));
+        helper.assertTrue(com.trtr.steel.Scrap.charge(axe) == null && com.trtr.steel.Scrap.refusal(axe) != null && com.trtr.steel.Scrap.refusal(tinned) == null, "A good axe stays in the hand, and it says why");
+        axe.setDamageValue(axe.getMaxDamage() - 1);
+        helper.assertTrue(com.trtr.steel.Scrap.charge(axe) != null && com.trtr.steel.Scrap.refusal(axe) == null, "Worn out it is scrap");
+
+        // Boiled in hot lye the iron comes out clean, and acid brings the tin down as ore.
+        VesselBlockEntity vat = vessel(helper, new BlockPos(1, 2, 1), VesselKind.STONEWARE_VAT, ItemStack.EMPTY);
+        vat.setSolution(Solution.of(1000, FluidSubstances.SODIUM_HYDROXIDE, 4).atTemperature(360));
+        var player = TestPlayers.survivor(helper, "detinner");
+        ItemStack held = tinned.copyWithCount(3);
+        helper.assertTrue(com.trtr.steel.Scrap.detin(player, vat, held) != null && held.isEmpty(), "Three plates are stripped");
+        ItemStack bare = player.getInventory().getItem(0);
+        helper.assertTrue(bare.is(ForgeModule.IRON_PLATE.get()) && bare.getCount() == 3 && Compositions.of(bare).amountOf(TRTRSubstances.TIN) == 0
+                && Math.abs(vat.solution().solutes().amountOf(com.trtr.chem.TinChemistry.SODIUM_STANNATE) - 1.5) < 1e-3, "clean iron, and the tin is in the lye: " + vat.solution());
+        vat.setSolution(vat.solution().withSolutes(vat.solution().solutes().plus(FluidSubstances.HYDROCHLORIC_ACID, 6)));
+        for (int second = 0; second < 30; second++) VesselBlockEntity.serverTick(level, vat.getBlockPos(), vat.getBlockState(), vat);
+        vat.stepSecond();
+        double oxide = vat.sediment().amountOf(com.trtr.chem.BronzeSubstances.CASSITERITE) + vat.solution().suspended().amountOf(com.trtr.chem.BronzeSubstances.CASSITERITE);
+        helper.assertTrue(Math.abs(oxide - 1.5) < 1e-3, "Acid throws it down as tin oxide: " + oxide);
+
+        // The magnet: a mixed feed parts into two chests.
+        BlockPos at = new BlockPos(4, 2, 1);
+        helper.setBlock(at, com.trtr.dressing.DressingModule.MAGNETIC_SEPARATOR.get()); // faces north: its left is the east
+        helper.setBlock(at.east(), Blocks.CHEST);
+        helper.setBlock(at.west(), Blocks.CHEST);
+        com.trtr.dressing.MagneticSeparatorBlockEntity magnet = helper.getBlockEntity(at);
+        ItemStack copper = new ItemStack(Items.COPPER_INGOT, 2), iron = Workpieces.barOf(Steelmaking.pig(10, 0.3, 0.1, 0.4, 0)).copyWithCount(2);
+        for (ItemStack feed : List.of(copper, iron)) {
+            helper.assertTrue(magnet.insertItem(0, feed.copy(), false).isEmpty(), "It takes " + feed);
+            for (int second = 0; second < 6; second++) {
+                magnet.settled(null, 1, 0);
+                magnet.stepSecond();
+            }
+        }
+        var left = (net.minecraft.world.Container) helper.getBlockEntity(at.east());
+        var right = (net.minecraft.world.Container) helper.getBlockEntity(at.west());
+        helper.assertTrue(left.countItem(ForgeModule.WROUGHT_IRON_BAR.get()) == 2 && left.countItem(Items.COPPER_INGOT) == 0 && right.countItem(Items.COPPER_INGOT) == 2, "Iron to the left, copper to the right");
+
+        // And what it costs not to sort: six parts of copper in a thousand.
+        Mixture clean = Steelmaking.pig(10, 0.2, 0.1, 0.4, 0);
+        for (boolean dirty : new boolean[] {false, true}) {
+            ItemStack bars = Workpieces.barOf(dirty ? clean.plus(TRTRSubstances.COPPER, clean.totalMass() * 0.007 / 63.546) : clean).copyWithCount(40);
+            Workpieces.setTemperature(bars, 1450, level.getGameTime());
+            BlockPos there = new BlockPos(dirty ? 2 : 5, 2, 4);
+            helper.setBlock(there, IronworksModule.ROLLING_MILL.get());
+            RollingMillBlockEntity mill = helper.getBlockEntity(there);
+            mill.addRoll(new ItemStack(IronworksModule.MILL_ROLL.get()));
+            mill.addRoll(new ItemStack(IronworksModule.MILL_ROLL.get()));
+            mill.insert(bars);
+            for (int second = 0; second < 130; second++) mill.settled(PowerSettlement.Result.turning(1));
+            int plates = mill.output().getCount(), scrap = 0;
+            for (ItemEntity lying : level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(helper.absolutePos(there)).inflate(1))) if (lying.getItem().is(ForgeModule.IRON_SCRAP.get())) scrap += lying.getItem().getCount();
+            helper.assertTrue(plates + scrap == 40 && (dirty ? scrap >= 2 && plates >= 10 : scrap == 0), (dirty ? "Coppery steel cracks: " : "Clean steel rolls: ") + plates + " plates, " + scrap + " cracked");
+        }
+        helper.succeed();
     }
 
     /** 有孔的齿坯刨出来的齿轮，装上机器照样转，转着转着崩了牙；换上锻的就没事。 */
@@ -323,6 +428,21 @@ public final class SteelGameTests {
             }
             helper.assertTrue(hollow ? seconds > 600 && seconds < 7200 && rolls.bearingFeel().equals("broken_gear") : seconds == 7200, (hollow ? "It strips: " : "It runs on: ") + seconds + " s, " + rolls.bearingFeel());
         }
+        helper.succeed();
+    }
+
+    /** 真客户端拍的那几处摆设，在这里先搭一遍。 */
+    @GameTest(template = "empty")
+    public static void theScenesForThePhotographsStand(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 2));
+        StrandRollsBlockEntity drawing = com.trtr.clientcheck.SteelScenes.strand(level, at, false), leaked = com.trtr.clientcheck.SteelScenes.strand(level, at.east(4), true);
+        helper.assertTrue(!drawing.leaked() && level.getBlockState(at.above()).getValue(com.trtr.block.RunningState.RUNNING) && leaked.leaked()
+                && level.getBlockState(at.east(4).above()).getValue(com.trtr.steel.StrandPartBlock.CLOGGED), "One strand glows, the other is clogged with what broke out");
+        helper.assertTrue(com.trtr.clientcheck.SteelScenes.jars(level, at.south(3)).size() == 5 && level.getBlockState(at.south(3).east(2)).getValue(com.trtr.fluid.GlazedJarBlock.GLAZE) == com.trtr.fluid.GlazedJarBlock.Glaze.CRAZED
+                && level.getBlockState(at.south(3).east(8)).getValue(com.trtr.fluid.EnamelledTankBlock.CHIPPED), "The jars show their glaze and the tank its chips");
+        com.trtr.clientcheck.SteelScenes.hammers(level, at.south(5));
+        helper.assertTrue(com.trtr.clientcheck.SteelScenes.pieces().size() > 20, "and the sheet of pieces is full");
         helper.succeed();
     }
 

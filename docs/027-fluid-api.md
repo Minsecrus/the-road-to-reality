@@ -159,7 +159,7 @@ int Atmosphere.afflict(level, player)          // 对一个玩家结算一次毒
 | 经过 | 效果 |
 |---|---|
 | `flue` 烟道 | 每格截下一部分常温下是固体的成分（As₂O₃、ZnO、PbO 这类升华物和粉尘），空手右键清扫成 `trtr:crystals` |
-| `gas_pipe` 气管 | 只是通路 |
+| `gas_pipe` 气管 | 只是通路；螺纹对不上的两节之间过不去 |
 | 相邻的 `absorption_tower` | 全部进塔 |
 | 相邻的 `gas_holder` 储气柜 | 装到常压，多余的继续走 |
 | 相邻的、实现了 `GasReceiver` 的方块实体 | `receiveGas` 收下一部分，剩下的继续走。这是唯一的收气接口 |

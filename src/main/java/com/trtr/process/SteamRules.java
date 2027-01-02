@@ -193,15 +193,52 @@ public final class SteamRules {
         private double lastDraw;
         private double scale;
         /** 锅里的水溶着多少要结垢的钙，mol。 */
-        private double calcium;
+        private double calcium, feedHardness;
         private boolean safetyValve;
         private boolean lit;
         private int drySeconds;
         private double vented;
         private boolean heated;
+        /** 上一整秒里机器取走的汽，和送回来的冷凝水。 */
+        private double drawnJoules, returnedMb, returning;
 
         public Boiler(BoilerTier tier) {
             this.tier = tier;
+        }
+
+        /** 原样抄一份：试算（{@link BoilerTrial}）从此刻接着往下推，不动真的那座。 */
+        public Boiler copy() {
+            Boiler out = new Boiler(tier);
+            out.restore(waterMb, steamJoules, gasJoules, fireWatts, scale, false, safetyValve, lit, drySeconds);
+            out.recall(calcium);
+            out.feedHardness = feedHardness;
+            out.recall(grate, waterK);
+            out.followWatts = followWatts;
+            out.lastDraw = lastDraw;
+            out.heated = heated;
+            out.drawnJoules = drawnJoules;
+            out.returnedMb = returnedMb;
+            return out;
+        }
+
+        /** 上一秒机器从这里取走多少汽，J。 */
+        public double drawnJoules() { return drawnJoules; }
+
+        /** 再取一遍上一秒那么多的汽，冷凝水照样回锅：试算里机器还照现在这样转着。 */
+        void drawAgain(double joules, double condensateMb) {
+            double taken = Math.min(joules, steamJoules);
+            steamJoules -= taken;
+            lastDraw += taken;
+            if (joules > 0) takeIn(condensateMb * taken / joules, 0, CONDENSATE_K);
+        }
+
+        /** 上一秒送回来多少冷凝水，mB。 */
+        public double returnedMb() { return returnedMb; }
+
+        /** 界面里读回来的那一份：机器上一秒取了多少汽、还了多少水，存档里没有这两项。 */
+        public void recallDraw(double joules, double condensateMb) {
+            drawnJoules = joules;
+            returnedMb = condensateMb;
         }
 
         public BoilerTier tier() { return tier; }
@@ -245,8 +282,16 @@ public final class SteamRules {
             return addWater(mb, soft ? 0 : WaterQuality.usualHardness(), kelvin);
         }
 
-        /** 加一批水，hardness 是它的硬度，mol/L。 */
+        /** 加一批给水，hardness 是它的硬度，mol/L。 */
         public double addWater(double mb, double hardness, double kelvin) {
+            if (mb > 0) feedHardness = hardness;
+            return takeIn(mb, hardness, kelvin);
+        }
+
+        /** 最近加的给水有多硬，mol/L：试算里接着这样加。 */
+        public double feedHardness() { return feedHardness; }
+
+        private double takeIn(double mb, double hardness, double kelvin) {
             double taken = Math.max(0, Math.min(mb, WATER_CAPACITY_MB - waterMb));
             if (taken > 0) {
                 waterK = (waterMb * waterK + taken * kelvin) / (waterMb + taken);
@@ -352,6 +397,9 @@ public final class SteamRules {
         /** 烧一秒。返回这一步是否出事。 */
         public Failure step(double ambientK) {
             vented = 0;
+            drawnJoules = lastDraw;
+            returnedMb = returning;
+            returning = 0;
             flueGas = Mixture.empty(ambientK);
             if (lit && fuelJoules() <= 0) {
                 extinguish();
@@ -412,7 +460,7 @@ public final class SteamRules {
             double taken = Math.min(wanted, steamJoules);
             steamJoules -= taken;
             lastDraw += taken;
-            addWater(taken / Solutions.VAPORISATION_J_PER_MB * engine.condensateReturn(), true, CONDENSATE_K);
+            returning += takeIn(taken / Solutions.VAPORISATION_J_PER_MB * engine.condensateReturn(), 0, CONDENSATE_K);
             return taken / wanted;
         }
 

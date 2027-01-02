@@ -22,6 +22,7 @@ import com.trtr.geology.GeoOres;
 import com.trtr.lime.FurnaceCoreBlock;
 import com.trtr.lime.LimeModule;
 import com.trtr.process.BloomeryRules;
+import com.trtr.process.BloomeryTrial;
 import com.trtr.process.ChargeSheetRules;
 import com.trtr.process.Ores;
 import com.trtr.process.geo.OreType;
@@ -29,6 +30,9 @@ import com.trtr.settler.ChargeSheet;
 import com.trtr.settler.ChargeSheets;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.SettlerModule;
+import com.trtr.scene.BloomeryMenu;
+import com.trtr.scene.BloomeryState;
+import com.trtr.scene.ScenePayloads;
 import com.trtr.settler.SmelterJob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,6 +40,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -407,6 +412,73 @@ public class BloomeryGameTests {
         ItemStack magnetised = KilnRecipes.result(packed, 900);
         helper.assertTrue(magnetised == null || !magnetised.is(BloomeryModule.ROASTED_IRON_ORE.get()),
                 "A reducing pack is not roasted to hematite here");
+        helper.succeed();
+    }
+
+    private static void touch(ServerPlayer player, int part, int button, ItemStack carried) {
+        BloomeryMenu menu = (BloomeryMenu) player.containerMenu;
+        menu.setCarried(carried);
+        menu.act(player, new ScenePayloads.Act(menu.containerId, part, button, false, 0, new byte[0]));
+        menu.broadcastChanges();
+    }
+
+    /** From an empty furnace to a bloom in the tongs with nothing but the screen, and the trial said beforehand what would come out. */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void aBloomIsMadeFromTheScreen(GameTestHelper helper) {
+        BloomeryBlockEntity furnace = standard(helper, 4);
+        ServerPlayer player = TestPlayers.survivor(helper, "bloomery-screen");
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 1, 1))));
+        player.getInventory().setItem(20, new ItemStack(Items.TORCH));
+        player.getInventory().setItem(21, new ItemStack(ForgeModule.WOODEN_TONGS.get()));
+        player.getInventory().setItem(22, new ItemStack(Items.STICK));
+        helper.assertTrue(furnace.open(player) && player.containerMenu instanceof BloomeryMenu, "An empty hand opens the furnace");
+        BloomeryMenu menu = (BloomeryMenu) player.containerMenu;
+
+        BloomeryTrial.Plan warming = null;
+        ItemStack charcoal = new ItemStack(Items.CHARCOAL, 64), ore = roastedOre(helper).copyWithCount(64);
+        touch(player, BloomeryMenu.COLUMN, 1, charcoal);
+        helper.assertTrue(furnace.shaft().layers().getFirst().fuel() == 1 && charcoal.getCount() == 63, "The right button puts in one piece");
+        for (int guard = 0; guard < 8 && (warming = menu.bloomery().trial()).charcoal() > 0; guard++) touch(player, BloomeryMenu.COLUMN, 0, charcoal);
+        helper.assertTrue(warming.state() == BloomeryTrial.State.HEATING && warming.charcoal() == 0, "Charcoal enough to warm the furnace: " + warming);
+        for (int i = 0; i < 2; i++) touch(player, BloomeryMenu.COLUMN, 0, charcoal);
+        touch(player, BloomeryMenu.HEARTH, 0, ItemStack.EMPTY);
+        helper.assertTrue(furnace.isLit(), "Lit with the torch that is carried");
+        for (int second = 0; second < 400 && furnace.temperature() < 1050; second++) furnace.stepSecond();
+        while (furnace.shaft().layerCount() < 15) {
+            touch(player, BloomeryMenu.COLUMN, 0, charcoal);
+            touch(player, BloomeryMenu.COLUMN, 0, ore);
+        }
+        helper.assertTrue(furnace.shaft().layers().getLast().fuel() == 2 && furnace.shaft().layers().getLast().ore() == 2, "The left button fills the layer");
+
+        // What the client reads back is the same furnace, and the trial run on it tells what this one will do.
+        BloomeryTrial.Plan plan = BloomeryState.read(menu.bloomery().write()).trial();
+        helper.assertTrue(plan.state() == BloomeryTrial.State.GOOD && plan.firstTap() > 0, "A good bloom is foretold: " + plan);
+        int seconds = 0;
+        for (; seconds < 900 && furnace.shaft().layerCount() > 0; seconds++) {
+            if (seconds % 5 == 0) {
+                helper.setBlock(BELLOWS, helper.getBlockState(BELLOWS).setValue(com.trtr.block.Bellows.BAG, com.trtr.block.Bellows.Bag.FULL));
+                touch(player, BloomeryMenu.BELLOWS, 0, ItemStack.EMPTY);
+            }
+            furnace.stepSecond();
+            if (furnace.shaft().slagLevel() >= BloomeryTrial.TAP_AT && furnace.temperature() >= BloomeryRules.SLAG_FREEZE_K) {
+                touch(player, BloomeryMenu.NOTCH, 0, ItemStack.EMPTY);
+                helper.assertTrue(furnace.shaft().slag().isEmpty(), "The slag runs out at a prod with the stick");
+            }
+        }
+        helper.assertTrue(Math.abs(seconds - plan.seconds()) <= 15, "The burden takes as long as foretold: " + seconds + " s, " + plan);
+        double iron = furnace.shaft().bloomIronMol();
+        helper.assertTrue(Math.abs(iron - plan.ironMol()) < 0.03 * plan.ironMol(), "and gives the iron foretold: " + iron + ", " + plan);
+
+        touch(player, BloomeryMenu.HEARTH, 0, ItemStack.EMPTY);
+        helper.assertTrue(furnace.hasBloom(), "The bloom stays behind the shut door");
+        touch(player, BloomeryMenu.DOOR, 0, ItemStack.EMPTY);
+        helper.assertBlockProperty(DOOR, FurnaceDoorBlock.OPEN, true);
+        touch(player, BloomeryMenu.HEARTH, 0, ItemStack.EMPTY);
+        ItemStack tongs = player.getInventory().getItem(21);
+        helper.assertTrue(!furnace.hasBloom() && com.trtr.forge.TongsItem.held(tongs).is(ForgeModule.IRON_BLOOM.get()), "The hot bloom is in the tongs: " + tongs);
+        touch(player, BloomeryMenu.DOOR, 0, ItemStack.EMPTY);
+        helper.assertBlockProperty(DOOR, FurnaceDoorBlock.OPEN, false);
+        player.closeContainer();
         helper.succeed();
     }
 }

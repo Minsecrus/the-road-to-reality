@@ -30,7 +30,7 @@ import com.trtr.TRTR;
 import com.trtr.TRTRCreativeTabs;
 import com.trtr.TRTRItems;
 import com.trtr.check.RegistryDump;
-import com.trtr.client.KnappingScreen;
+import com.trtr.scene.client.KnappingScreen;
 import com.trtr.clientcheck.CheckScreens.Cell;
 import com.trtr.clientcheck.CheckScreens.HoldScreen;
 import com.trtr.clientcheck.CheckScreens.ItemSheetScreen;
@@ -395,6 +395,10 @@ public final class ClientCheck {
             planTurning(steps);
             return;
         }
+        if (STEEL) {
+            planSteel(steps);
+            return;
+        }
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
     }
 
@@ -746,6 +750,7 @@ public final class ClientCheck {
             for (int i = 0; i < com.trtr.arms.ArmsModule.SUITS.size(); i++) minecraft.level.removeEntity(FIRST_MODEL - i, Entity.RemovalReason.DISCARDED);
         }));
         planTurning(plan);
+        planSteel(plan);
         plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
 
         // 田里看得出的毛病（docs/020“看得见”）：真的耕地上种着熟麦子，每样毛病一块、好的一块；一头壮牛、一头瘦牛。俯拍一张。
@@ -1113,6 +1118,84 @@ public final class ClientCheck {
         plan.add(act("no labels", () -> HOLD.show("", List.of())));
     }
 
+    /** TRTR_CLIENT_CHECK_MODE=steel：只拍钢和釉这一组。 */
+    private static final boolean STEEL = "steel".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
+
+    /** 钢和釉（docs/012 釉、docs/014 钢锭与连铸）：连铸机拉着、漏了，落锤，罐子，砂轮的火花，最后是试片、锭头、锻模的物品表和提示框。 */
+    private static void planSteel(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        for (String stage : new String[] {"drawing", "broken_out"}) {
+            boolean hurried = stage.equals("broken_out");
+            plan.add(onServer("a strand caster, " + stage, server -> {
+                ServerLevel level = server.overworld();
+                server.tickRateManager().setFrozen(false);
+                clearStage(level);
+                BlockPos foot = new BlockPos(8, floorY + 1, 8);
+                if (hurried) for (int side = -1; side <= 1; side += 2) level.setBlock(foot.offset(side, 0, 1), Blocks.OAK_PLANKS.defaultBlockState(), PLACE_FLAGS);
+                SteelScenes.strand(level, foot, hurried);
+                camera(server, foot.getX() + 3.4, foot.getY() + 4.4, foot.getZ() + 6.4, 153, 18);
+            }));
+            plan.add(act("name it", () -> HOLD.show("strand caster, " + stage.replace('_', ' '), List.of())));
+            plan.add(waitTicks(hurried ? 12 : 6)); // the shower of sparks is over in a second
+            plan.addAll(shot("steel_strand_" + stage + ".png", "scene", "steel", array("strand caster, three lengths of rolls, " + stage.replace('_', ' '))));
+        }
+        plan.add(onServer("drop hammers", server -> {
+            ServerLevel level = server.overworld();
+            clearStage(level);
+            BlockPos at = new BlockPos(7, floorY + 1, 8);
+            SteelScenes.hammers(level, at);
+            camera(server, at.getX() + 1.5, at.getY() + 2.2, at.getZ() + 4.2, 180, 22);
+        }));
+        plan.add(act("name them", () -> HOLD.show("board drop hammers: at work, and waiting with a die in", List.of())));
+        plan.add(waitTicks(8));
+        plan.addAll(shot("steel_drop_hammers.png", "scene", "steel", array("drop hammer at work (west), idle with its die in (east)")));
+
+        List<String> names = new ArrayList<>();
+        BlockPos row = new BlockPos(4, floorY + 1, 8);
+        plan.add(onServer("jars and tanks", server -> {
+            ServerLevel level = server.overworld();
+            clearStage(level);
+            names.addAll(SteelScenes.jars(level, row));
+            camera(server, row.getX() + 4.5, row.getY() + 3.2, row.getZ() + 5.6, 180, 26);
+        }));
+        plan.add(act("name the jars", () -> {
+            List<Label> labels = new ArrayList<>();
+            for (int i = 0; i < names.size(); i++) labels.add(new Label(new Vec3(row.getX() + 2 * i + 0.5, row.getY() - 0.02, row.getZ() + 1.45), List.of(names.get(i).split(", "))));
+            HOLD.show("glaze and enamel", labels);
+        }));
+        plan.add(waitTicks(8));
+        plan.addAll(shot("steel_glaze_and_enamel.png", "scene", "steel", array("west to east: " + "glazed jar sound, crazed, flaked; enamelled tank sound, chipped")));
+
+        plan.add(onServer("a grindstone", server -> {
+            ServerLevel level = server.overworld();
+            clearStage(level);
+            BlockPos at = new BlockPos(8, floorY + 2, 8);
+            SteelScenes.wheel(level, at);
+            camera(server, at.getX() + 0.5, at.getY() + 1.4, at.getZ() + 3.6, 180, 14);
+        }));
+        plan.add(act("name the sparks", () -> HOLD.show("one per cent of carbon on the wheel", List.of())));
+        plan.add(waitTicks(10));
+        plan.add(onServer("strike sparks", server -> com.trtr.steel.Scrap.spark(server.overworld(), new BlockPos(8, floorY + 2, 8), server.getPlayerList().getPlayers().getFirst(), SteelScenes.toolSteel())));
+        plan.add(waitTicks(2));
+        plan.addAll(shot("steel_sparks.png", "scene", "steel", array("tool steel against a grindstone: a bundle of white lines and many forks")));
+        plan.add(onServer("clear the steel away", server -> {
+            clearStage(server.overworld());
+            server.tickRateManager().setFrozen(true);
+        }));
+        plan.add(act("open the pieces", () -> {
+            List<Cell> cells = new ArrayList<>();
+            SteelScenes.pieces().forEach(piece -> cells.add(new Cell(piece.getKey(), piece.getValue())));
+            minecraft.setScreen(new ItemSheetScreen("glazes on tiles and pots, ingot heads, dies, threads, scrap", cells));
+        }));
+        plan.addAll(shot("steel_items.png", "items", "steel", array("glazed tiles: ash, lead, salt on sand, grog and flint; bare tiles; crocks and jars; bar and ingot head; dies; hot tops; taps, adapter; tinplate, red-short plate")));
+        plan.add(act("open the tooltips", () -> minecraft.setScreen(new TooltipSheetScreen("steel tooltips", SteelScenes.told()))));
+        plan.addAll(shot("steel_tooltips.png", "screen", "tooltips", array("ingot head, forging die, pipe adapter, red-short plate")));
+        plan.add(act("back to the world", () -> {
+            minecraft.setScreen(HOLD);
+            HOLD.show("", List.of());
+        }));
+    }
+
     /** 客户端画的和它自己说的对不对得上：快的是慢的五倍，两张之间转过的角度正是这几刻该转的。 */
     private static void compareTurning(int shot) {
         BlockPos[] parts = {slowWheel, fastPulley};
@@ -1149,15 +1232,13 @@ public final class ClientCheck {
         }));
         plan.add(await("knapping screen", () -> minecraft.screen instanceof KnappingScreen, 20 * 20));
         plan.addAll(shot("screen_knapping_1.png", "screen", "core", array("KnappingScreen, untouched flint")));
-        plan.add(act("chip three cells", () -> {
-            if (minecraft.screen instanceof KnappingScreen screen && minecraft.gameMode != null) {
-                for (int cellIndex : new int[] {0, 4, 20}) {
-                    minecraft.gameMode.handleInventoryButtonClick(screen.getMenu().containerId, cellIndex);
-                }
-            }
+        plan.add(act("knock three corners off", () -> {
+            int cell = com.trtr.scene.KnapScene.CELL, x = com.trtr.scene.KnapScene.STONE_X + cell / 2, y = com.trtr.scene.KnapScene.STONE_Y + cell / 2;
+            for (int[] corner : new int[][] {{0, 0}, {4, 0}, {0, 4}}) dragInScene(x + corner[0] * cell, y + corner[1] * cell, x + corner[0] * cell, y + corner[1] * cell);
         }));
-        plan.add(waitTicks(10));
-        plan.addAll(shot("screen_knapping_2.png", "screen", "core", array("KnappingScreen after chipping cells 0, 4 and 20")));
+        plan.add(await("the server took them off", () -> minecraft.screen instanceof KnappingScreen screen && Integer.bitCount(screen.getMenu().mask()) == 22, 20 * 20));
+        plan.add(waitTicks(5));
+        plan.addAll(shot("screen_knapping_2.png", "screen", "core", array("KnappingScreen, three corners knocked off, pointing at the last")));
         plan.add(act("close the knapping screen", () -> {
             if (minecraft.player != null) minecraft.player.closeContainer();
         }));
@@ -1334,6 +1415,7 @@ public final class ClientCheck {
         plan.add(waitTicks(5));
 
         planKiln(plan);
+        planShafts(plan);
         planCircuits(plan);
 
         // 进度树：把模组的进度全部授予，每个标签页一张。
@@ -1517,6 +1599,156 @@ public final class ClientCheck {
             }));
             plan.add(waitTicks(3));
         }
+    }
+
+    /** 一圈砖围起来的竖井，底也铺上；half 是内膛的半边。 */
+    private static void shaftOf(ServerLevel level, BlockPos bottom, int half, int height, net.minecraft.world.level.block.state.BlockState wall) {
+        for (int dx = -half - 1; dx <= half + 1; dx++) for (int dz = -half - 1; dz <= half + 1; dz++) for (int dy = -1; dy <= height + 1; dy++) {
+            boolean inside = Math.abs(dx) <= half && Math.abs(dz) <= half;
+            level.setBlock(bottom.offset(dx, dy, dz), dy < 0 || !inside && dy < height ? wall : Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
+    /** 块炼炉、高炉、锅炉的界面，每台三个时刻：刚装料（拿着料，看得见虚影）、正烧着、要动手了。 */
+    private static void planShafts(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        BlockPos[] spot = new BlockPos[1];
+        net.minecraft.core.Direction north = net.minecraft.core.Direction.NORTH, south = net.minecraft.core.Direction.SOUTH, west = net.minecraft.core.Direction.WEST, east = net.minecraft.core.Direction.EAST;
+        for (String stage : new String[] {"bloomery_loading", "bloomery_running", "bloomery_done", "blast_charging", "blast_running", "blast_tapping", "boiler_bare", "boiler_running", "boiler_low"}) {
+            String machine = stage.substring(0, stage.indexOf('_')), moment = stage.substring(stage.indexOf('_') + 1);
+            plan.add(onServer("a screen: " + stage, server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                ServerLevel level = player.serverLevel();
+                player.getInventory().clearContent();
+                if (spot[0] == null) spot[0] = player.blockPosition().offset(0, 3, 4);
+                BlockPos at = spot[0];
+                var coal = com.trtr.process.FurnaceFuel.COAL;
+                ItemStack charcoal = new ItemStack(Items.CHARCOAL, 64), coke = new ItemStack(com.trtr.ironworks.IronworksModule.COKE.get(), 64);
+                player.getInventory().add(new ItemStack(Items.TORCH));
+                switch (machine) {
+                    case "bloomery" -> {
+                        if (moment.equals("loading")) {
+                            shaftOf(level, at, 0, 4, com.trtr.lime.LimeModule.MORTARED_BRICKS.get().defaultBlockState().setValue(com.trtr.multiblock.MasonryTags.CURED, true));
+                            level.setBlock(at.north(), com.trtr.bloomery.BloomeryModule.TAP_HOLE.get().defaultBlockState().setValue(com.trtr.lime.FurnaceCoreBlock.FACING, north), 3);
+                            level.setBlock(at.south(), com.trtr.bloomery.BloomeryModule.TUYERE.get().defaultBlockState().setValue(com.trtr.bloomery.TuyereBlock.FACING, south), 3);
+                            level.setBlock(at.west(), com.trtr.bloomery.BloomeryModule.DOOR.get().defaultBlockState().setValue(com.trtr.bloomery.FurnaceDoorBlock.FACING, west), 3);
+                            level.setBlock(at.south(2), com.trtr.TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(com.trtr.block.BellowsBlock.FACING, north), 3);
+                        }
+                        if (!(level.getBlockEntity(at.north()) instanceof com.trtr.bloomery.BloomeryBlockEntity furnace)) return;
+                        ItemStack ore = new ItemStack(com.trtr.bloomery.BloomeryModule.ROASTED_IRON_ORE.get(), 32);
+                        if (moment.equals("loading")) {
+                            for (int i = 0; i < 8; i++) furnace.charge(charcoal);
+                            furnace.ignite();
+                            for (int second = 0; second < 150; second++) furnace.stepSecond();
+                            for (int layer = 0; layer < 6; layer++) {
+                                for (int i = 0; i < 2; i++) furnace.charge(charcoal);
+                                for (int i = 0; i < (layer == 5 ? 0 : 2); i++) furnace.charge(ore);
+                            }
+                        } else {
+                            while (furnace.charge(charcoal) && furnace.charge(charcoal) && furnace.charge(ore) && furnace.charge(ore));
+                            for (int second = 0; second < 1500 && (moment.equals("running") ? furnace.shaft().slagLevel() < com.trtr.process.BloomeryTrial.TAP_AT : furnace.shaft().layerCount() > 0); second++) {
+                                if (second % 5 == 0) furnace.blow(at.south(), com.trtr.process.FurnaceModel.STROKE_MOL, Double.NaN);
+                                if (moment.equals("done") && furnace.shaft().slagLevel() > com.trtr.process.BloomeryTrial.TAP_AT) furnace.tap(player);
+                                furnace.stepSecond();
+                            }
+                            if (moment.equals("done")) com.trtr.bloomery.FurnaceDoorBlock.swing(level, at.west(), level.getBlockState(at.west()));
+                        }
+                        player.getInventory().setItem(9, ore.copyWithCount(20));
+                        player.getInventory().setItem(10, charcoal.copyWithCount(20));
+                        player.getInventory().setItem(11, new ItemStack(com.trtr.forge.ForgeModule.WOODEN_TONGS.get()));
+                        player.getInventory().setItem(12, new ItemStack(Items.STICK, 3));
+                        furnace.open(player);
+                    }
+                    case "blast" -> {
+                        BlockPos core = at.offset(0, -1, 2);
+                        if (moment.equals("charging")) {
+                            shaftOf(level, core.above(), 1, 7, com.trtr.lime.LimeModule.MORTARED_REFRACTORY_BRICKS.get().defaultBlockState().setValue(com.trtr.multiblock.MasonryTags.CURED, true));
+                            level.setBlock(core, com.trtr.ironworks.IronworksModule.BLAST_FURNACE_HEARTH.get().defaultBlockState(), 3);
+                            level.setBlock(core.offset(2, 1, 0), com.trtr.ironworks.IronworksModule.BLAST_TUYERE.get().defaultBlockState().setValue(com.trtr.ironworks.FurnacePartBlock.FACING, east), 3);
+                            level.setBlock(core.offset(0, 1, -2), com.trtr.ironworks.IronworksModule.IRON_TAP_HOLE.get().defaultBlockState().setValue(com.trtr.ironworks.FurnacePartBlock.FACING, north), 3);
+                            level.setBlock(core.offset(-2, 1, 0), com.trtr.ironworks.IronworksModule.SLAG_NOTCH.get().defaultBlockState().setValue(com.trtr.ironworks.FurnacePartBlock.FACING, west), 3);
+                            level.setBlock(core.above(8), com.trtr.ironworks.IronworksModule.CHARGING_BELL.get().defaultBlockState(), 3);
+                        }
+                        if (!(level.getBlockEntity(core) instanceof com.trtr.ironworks.BlastFurnaceBlockEntity furnace)) return;
+                        ItemStack ore = com.trtr.geology.GeoOres.chunk(com.trtr.process.geo.OreType.HEMATITE, com.trtr.process.Ores.Grade.MEDIUM);
+                        ItemStack stone = new ItemStack(com.trtr.lime.LimeModule.LIMESTONE_ITEM.get(), 16);
+                        if (moment.equals("charging")) furnace.charge(coke.copyWithCount(28), null);
+                        for (int round = 0; round < (moment.equals("charging") ? 4 : 2); round++) {
+                            furnace.charge(ore.copyWithCount(2), null);
+                            furnace.charge(coke.copyWithCount(24), null);
+                            furnace.charge(stone.copyWithCount(2), null);
+                        }
+                        if (moment.equals("charging")) furnace.charge(ore.copyWithCount(2), null);
+                        else if (!furnace.isLit()) furnace.ignite();
+                        for (int second = 0; second < 900 && !moment.equals("charging") && furnace.hearthIronMol() < (moment.equals("running") ? 120 : 320); second++) {
+                            if (furnace.column().size() < 4) for (ItemStack each : new ItemStack[] {ore.copyWithCount(2), coke.copyWithCount(24), stone.copyWithCount(2)}) furnace.charge(each, null);
+                            if (furnace.slagPieces() > 15) furnace.drawSlag(64);
+                            furnace.blast(1, 293);
+                            furnace.stepSecond();
+                        }
+                        furnace.blast(1, 293);
+                        player.getInventory().setItem(9, ore.copyWithCount(8));
+                        player.getInventory().setItem(10, coke);
+                        player.getInventory().setItem(11, stone);
+                        com.trtr.scene.BlastMenu.open(player, furnace, core);
+                    }
+                    default -> {
+                        BlockPos pos = at.offset(0, -1, 0);
+                        boolean iron = moment.equals("running");
+                        if (!moment.equals("low")) level.setBlock(pos, (iron ? com.trtr.ironworks.IronworksModule.IRON_BOILER : com.trtr.ironworks.IronworksModule.COPPER_BOILER).get().defaultBlockState(), 3);
+                        if (!(level.getBlockEntity(pos) instanceof com.trtr.ironworks.BoilerBlockEntity boiler)) return;
+                        player.getInventory().setItem(9, new ItemStack(com.trtr.ironworks.IronworksModule.SAFETY_VALVE.get()));
+                        player.getInventory().setItem(10, new ItemStack(com.trtr.ironworks.IronworksModule.WATER_GAUGE.get()));
+                        player.getInventory().setItem(11, new ItemStack(Items.WATER_BUCKET));
+                        player.getInventory().setItem(12, new ItemStack(com.trtr.multiblock.FurnaceBlockEntity.itemOf(coal), 64));
+                        if (!moment.equals("bare")) {
+                            for (var part : List.of(com.trtr.ironworks.IronworksModule.SAFETY_VALVE, com.trtr.ironworks.IronworksModule.WATER_GAUGE, com.trtr.ironworks.IronworksModule.PRESSURE_GAUGE)) {
+                                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(part.get()));
+                                boiler.use(player, InteractionHand.MAIN_HAND, player.getMainHandItem());
+                            }
+                            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                            if (iron) boiler.fitFeedPump();
+                            boiler.boiler().addWater(iron ? 14_000 : 1_800, false);
+                            for (int i = 0; i < 14; i++) boiler.boiler().addFuel(coal);
+                            boiler.boiler().ignite();
+                            for (int second = 0; second < (iron ? 90 : 12); second++) {
+                                boiler.stepSecond();
+                                boiler.boiler().draw(iron ? com.trtr.process.SteamRules.Engine.HIGH_PRESSURE : com.trtr.process.SteamRules.Engine.ATMOSPHERIC, .8);
+                            }
+                        }
+                        com.trtr.scene.BoilerMenu.open(player, pos);
+                    }
+                }
+            }));
+            plan.add(await("the screen of " + stage, () -> minecraft.screen instanceof com.trtr.scene.client.BloomeryScreen || minecraft.screen instanceof com.trtr.scene.client.BlastScreen
+                    || minecraft.screen instanceof com.trtr.scene.client.BoilerScreen, 20 * 20));
+            plan.add(act("point at what matters", () -> {
+                // At the ore carried while loading, so that the layer it would make shows; else at the part that wants a hand.
+                int left = (minecraft.screen.width - com.trtr.scene.SceneCanvas.WIDTH) / 2, top = ((net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) minecraft.screen).getGuiTop();
+                if (moment.equals("loading") || moment.equals("charging") || moment.equals("bare")) {
+                    var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) minecraft.screen;
+                    var slot = screen.getMenu().getSlot(moment.equals("charging") ? 1 : 0);
+                    pointAt(screen.getGuiLeft() + slot.x + 8, screen.getGuiTop() + slot.y + 8);
+                } else if (moment.equals("done")) {
+                    pointAt(left + 173, top + 128);
+                } else {
+                    pointAt(0, 0);
+                }
+            }));
+            plan.add(waitTicks(15));
+            plan.addAll(shot("screen_" + stage + ".png", "screen", "scene", array("The " + machine + " screen, " + moment)));
+            plan.add(act("close it", () -> {
+                if (minecraft.player != null) minecraft.player.closeContainer();
+                pointAt(0, 0);
+            }));
+            plan.add(waitTicks(3));
+        }
+        plan.add(onServer("clear the furnaces away", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.getInventory().clearContent();
+            for (BlockPos pos : BlockPos.betweenClosed(spot[0].offset(-4, -2, -2), spot[0].offset(4, 9, 6))) player.serverLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        }));
+        plan.add(waitTicks(5));
     }
 
     /** 记下来，不从玩家的位置推：居民会把人挤开。 */
