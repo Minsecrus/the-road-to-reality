@@ -50,7 +50,8 @@ class CellTrialTest {
         // Joule: the same brine, the same minute, so the two warm up as the squares of their currents.
         double slow = gentle.moments().get(1).kelvin() - 293, fast = hard.moments().get(1).kelvin() - 293;
         assertEquals(Math.pow(1000 / 300.0, 2), fast / slow, 0.05, hard + " " + gentle);
-        assertTrue(hard.now().volts() > gentle.now().volts() + 15, hard + " " + gentle);
+        // Ohm: what is over and above the parting of the salt goes as the current.
+        assertEquals(1000 / 300.0, (hard.now().volts() - hard.now().useful()) / (gentle.now().volts() - gentle.now().useful()), 1e-9, hard + " " + gentle);
         assertEquals(End.GOES_ON, gentle.end());
         assertEquals(End.SPENT, hard.end());
         assertEquals(End.TOO_MANY_VOLTS, CellTrial.plan(brine, liquor(1, FluidSubstances.SODIUM_CHLORIDE), at(1000, 20)).end());
@@ -64,7 +65,9 @@ class CellTrialTest {
         ElectrolyticCell mercury = new ElectrolyticCell(Process.MERCURY_CELL, 1);
         mercury.setMercury(10);
         Plan row = CellTrial.plan(mercury, strong, cooled(1000, 20)), longer = CellTrial.plan(mercury, strong, cooled(1000, 24));
-        assertTrue(row.end() == End.SPENT && row.last().volts() > row.now().volts() + 10, row.toString());
+        assertTrue(row.end() == End.SPENT && row.last().strength() < row.now().strength(), row.toString());
+        // and the resistance as one over the strength of the brine
+        assertEquals((row.now().volts() - row.now().useful()) * row.now().strength(), (row.last().volts() - row.last().useful()) * row.last().strength(), 1e-6, row.toString());
         assertTrue(longer.end() == End.TOO_MANY_VOLTS && longer.seconds() > 60 && longer.seconds() < row.seconds(), longer.toString());
         assertEquals(longer.seconds(), run(mercury.copy(), new Solution[] {strong}, cooled(1000, 24)));
 

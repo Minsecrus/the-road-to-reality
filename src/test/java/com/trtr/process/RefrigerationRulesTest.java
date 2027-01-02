@@ -57,7 +57,10 @@ class RefrigerationRulesTest {
             insulated = Refrigeration.roomStep(insulated, 0, Refrigeration.leakWatts(30, 0, insulated, Heat.AMBIENT_K), 10, floor);
             plain = Refrigeration.roomStep(plain, 0, Refrigeration.leakWatts(0, 30, plain, Heat.AMBIENT_K), 10, floor);
         }
-        assertTrue(plain > insulated + 2, "the uninsulated store warms up first: " + plain + " vs " + insulated);
+        // Newton: what is left of the cold dies away exponentially, at a pace that goes as the walls leak.
+        double leaks = Refrigeration.leakWatts(0, 30, 280, 290) / Refrigeration.leakWatts(30, 0, 280, 290);
+        double faster = Math.log((Heat.AMBIENT_K - inside) / (Heat.AMBIENT_K - plain)) / Math.log((Heat.AMBIENT_K - inside) / (Heat.AMBIENT_K - insulated));
+        assertEquals(leaks, faster, 0.02 * leaks, "the uninsulated store warms up first: " + plain + " vs " + insulated);
         assertTrue(insulated < Heat.AMBIENT_K, "but neither is back to the ambient yet");
     }
 

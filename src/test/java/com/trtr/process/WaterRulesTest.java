@@ -125,13 +125,18 @@ class WaterRulesTest {
     void aBigRiverDoesNotHideAFactory() {
         WaterLedger river = new WaterLedger(new Straight()); // ten cubic metres a second
         int day = PollutionRules.TICKS_PER_DAY;
+        double halfway = 0;
         for (long now = 0; now < 10 * day; now += 200) { // a fortieth of a mole a second of blue liquor
             river.put(2, Solution.of(1000, Mixture.of(Heat.AMBIENT_K, FluidSubstances.COPPER_SULFATE, 0.25), Heat.AMBIENT_K), 0, 0, false, now);
+            if (now == 5 * day) halfway = river.read(2, now).solids().amountOf(FluidSubstances.COPPER_SULFATE);
         }
         double copper = river.read(2, 10 * day).solids().amountOf(FluidSubstances.COPPER_SULFATE);
         assertTrue(copper > 30 && copper < 0.3 * 0.6 * 0.25 * 1200, "Ten days of it lie in the bed: " + copper);
         assertTrue(PollutionRules.severity(PollutionRules.tailingsUnits(copper, copper), PollutionRules.WATER_ONSET, PollutionRules.WATER_FULL) > 0.5, "enough to hurt the fishing");
-        assertTrue(river.read(2, 22 * day).solids().totalMoles() > 0.45 * copper, "and half of it is still there twelve days after they stop");
+        double left = river.read(2, 22 * day).solids().totalMoles(), rate = Math.log(copper / left) / 12;
+        assertTrue(left > 0.45 * copper, "and half of it is still there twelve days after they stop");
+        // So much a day comes in and a fixed share goes: the same share that it dies away by afterwards says how it built up.
+        assertEquals((1 - Math.exp(-10 * rate)) / (1 - Math.exp(-5 * rate)), copper / halfway, 0.02 * copper / halfway, "ten days against five");
         double gone = river.remove(2, WaterLedger::heavy, (dissolved, solids) -> solids.totalMoles(), 10, 22 * day);
         assertEquals(10, gone, 1e-9, "unless somebody takes it out");
 

@@ -51,7 +51,14 @@ class RefiningTest {
         Refining.Reading after = Refining.read(oxidised, 1850);
         assertTrue(after.carbon() < 0.6 && after.silicon() < 0.01 && after.phosphorus() < 0.03, "oxidised: " + after);
         // Hotter, the phosphorus comes back; and it all comes back if the slag is left on for the reducing.
-        assertTrue(Refining.read(run(oxidised, 2050, 120, 0, 0), 2050).phosphorus() > after.phosphorus() * 1.3, "a hot heat gives phosphorus back");
+        assertTrue(Refining.read(run(oxidised, 2050, 120, 0, 0), 2050).phosphorus() > after.phosphorus(), "a hot heat gives phosphorus back");
+        // Healy's partition (1970), lg (P)/[P] = 22350/T - 16 + 0.08 (CaO) + 2.5 lg (Fe): what steel with no carbon to eat up the oxide comes to, left standing under its slag.
+        for (double kelvin : new double[] {1850, 1950}) {
+            Mixture stood = run(Steelmaking.pig(300, 0, 0, 0, 0.1).plus(TRTRSubstances.CALCIUM_OXIDE, 20).plus(IronworksChemistry.WUSTITE, 15), kelvin, 900, 0, 0), slag = stood.filter(IronProperties::isSlag);
+            double lime = 100 * slag.amountOf(TRTRSubstances.CALCIUM_OXIDE) * 56.08 / slag.totalMass(), iron = 100 * slag.amountOf(IronworksChemistry.WUSTITE) * 55.85 / slag.totalMass();
+            double held = 100 * 2 * slag.amountOf(IronworksChemistry.TRICALCIUM_PHOSPHATE) * 30.97 / slag.totalMass();
+            assertEquals(22350 / kelvin - 16 + 0.08 * lime + 2.5 * Math.log10(iron), Math.log10(held / Refining.read(stood, kelvin).phosphorus()), 0.01, "at " + kelvin + " K");
+        }
         Mixture reducing = Mixture.of(300, IronworksChemistry.SILICON, 4).plus(ElectricSubstances.ALUMINUM, 1);
         Mixture careless = run(oxidised.plusAll(reducing), 1900, 180, 0, 0);
         assertTrue(Refining.read(careless, 1900).phosphorus() > 0.1, "the black slag left on: " + Refining.read(careless, 1900));

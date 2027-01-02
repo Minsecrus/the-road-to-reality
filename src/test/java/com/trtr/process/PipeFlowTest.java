@@ -61,6 +61,10 @@ class PipeFlowTest {
         double cold = PipeFlow.airHead(0) - PipeFlow.vapourHead(288), hot = PipeFlow.airHead(0) - PipeFlow.vapourHead(353), high = PipeFlow.airHead(200) - PipeFlow.vapourHead(288);
         assertEquals(1, PipeFlow.suction(cold - 7), 1e-9, "Seven blocks of suction go");
         assertEquals(0, PipeFlow.suction(cold - 11), 1e-9, "eleven never will");
-        assertTrue(hot < 6 && high < cold - 1, "Hot water and thin air lift less: " + cold + ", " + hot + ", " + high);
+        // Steam tables: 1.69 kPa at 14.85 °C, 47.1 kPa at 79.85 °C; standard atmosphere: 0.866 of an atmosphere at 1200 m, which is 200 blocks.
+        assertEquals(1690 / 9810.0, PipeFlow.vapourHead(288), 0.01 * 1690 / 9810, "Cold water");
+        assertEquals(47_100 / 9810.0, PipeFlow.vapourHead(353), 0.02 * 47_100 / 9810, "Hot water lifts less");
+        assertEquals(0.866, PipeFlow.airHead(200) / PipeFlow.airHead(0), 0.005, "and thin air");
+        assertTrue(hot < cold && high < cold);
     }
 }

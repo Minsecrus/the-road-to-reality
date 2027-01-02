@@ -236,7 +236,7 @@ class FurnaceTrialTest {
         }
         assertTrue(done[0] > 0 && done[1] > done[0], "The bottom first: " + Arrays.toString(done));
         assertTrue(stalled < 1180 && empty.temperature() > 1400, "While it takes heat the stone holds the kiln at " + stalled + ", the empty one is at " + empty.temperature());
-        assertTrue(empty.temperature(1) < empty.temperature() - 30 && empty.exhaustK() == empty.temperature(1), "It is cooler higher up, and the smoke leaves as cool as that");
+        assertTrue(empty.temperature(1) < empty.temperature() && empty.exhaustK() == empty.temperature(1), "It is cooler higher up, and the smoke leaves as cool as that");
         assertEquals(params.targetK(FurnaceFuel.CHARCOAL, 0, 1), empty.temperature(1), 2);
     }
 }

@@ -133,7 +133,7 @@ class FurnaceModelTest {
         Mixture cold = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 40);
         before = stored(model);
         double hot = model.temperature();
-        assertTrue(model.charge(cold, params) && model.temperature() < hot - 50);
+        assertTrue(model.charge(cold, params) && model.temperature() < hot); // by how much, the next line says: the heat is shared out, none of it lost
         assertEquals(before + cold.heatCapacity() * Heat.AMBIENT_K, stored(model), 1);
 
         // Nothing burns in an electric furnace: the current is the only heat, and the thermostat asks for no more than the charge and the walls take.

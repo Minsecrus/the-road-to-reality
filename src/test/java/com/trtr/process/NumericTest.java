@@ -25,10 +25,10 @@ class NumericTest {
 
         axis.touch(MachineTools.Measuring.MICROMETER, 0, 1);
         double fresh = axis.spare(0, false, 0), blunt = axis.spare(1, false, 0);
-        assertTrue(Math.abs(fresh) < 20 && blunt - fresh > 50, "A worn edge draws back and leaves more on: " + fresh + ", then " + blunt);
+        assertTrue(Math.abs(fresh) < 20 && Math.abs(blunt - fresh - 2 * 300 * Math.tan(Math.toRadians(6))) < 1e-9, "A worn edge draws back and leaves more on: " + fresh + ", then " + blunt);
         for (int second = 0; second < Wear.EDGE_SECONDS; second++) axis.second();
         assertEquals(fresh, axis.spare(1, true, 0), 1, "With a register counting the seconds a hard tool's wear is made good");
-        assertTrue(axis.spare(0.1, true, 0) < fresh - 40, "but it only guesses: on a tool that wears otherwise the size runs the other way");
+        assertEquals(fresh - 0.9 * (blunt - fresh), axis.spare(0.1, true, 0), 1, "but it only guesses: on a tool that wears otherwise the size runs the other way");
 
         java.util.Random random = new java.util.Random(7);
         long lots = java.util.stream.IntStream.range(0, 500).mapToDouble(piece -> Numeric.lot(axis.spare(0, false, random.nextGaussian()))).distinct().count();
