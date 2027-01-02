@@ -50,7 +50,7 @@ public class WorksBoardBlock extends FacingBlock implements EntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof WorksBoardBlockEntity board)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (stack.is(TownModule.DRAWING.get())) {
-            if (!level.isClientSide()) player.displayClientMessage(board.hang(stack), true);
+            if (level instanceof ServerLevel server) player.displayClientMessage(board.allows(server, player, stack) ? board.hang(stack) : Component.translatable("message.trtr.works.not_yours"), true);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         if (level.isClientSide()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -69,6 +69,10 @@ public class WorksBoardBlock extends FacingBlock implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof WorksBoardBlockEntity board)) return InteractionResult.SUCCESS;
         if (player.isSecondaryUseActive()) {
+            if (!board.allows((ServerLevel) level, player, ItemStack.EMPTY)) {
+                player.displayClientMessage(Component.translatable("message.trtr.works.not_yours"), true);
+                return InteractionResult.CONSUME;
+            }
             Component taken = board.takeDown();
             player.displayClientMessage(taken == null ? Component.translatable("message.trtr.works.empty") : Component.translatable("message.trtr.works.taken", taken), true);
         } else {

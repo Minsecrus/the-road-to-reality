@@ -169,6 +169,7 @@ lang({
     'message.trtr.works.blank': ('这张是空白的，先去量一座房子', 'This one is blank: measure a building first'),
     'message.trtr.works.redrawn': ('完工的都照现在的样子重画了，少掉的不再补', 'What is finished has been drawn again as it stands; what is gone stays gone'),
     'message.trtr.works.lost': ('这张图的底稿不在这个世界里', 'The original of this drawing is not in this world'),
+    'message.trtr.works.not_yours': ('牌子或者工地在别人的聚落里', 'The board, or the site, lies in a settlement you do not manage'),
     'message.trtr.works.empty': ('牌子上没有图', 'There is no drawing on the board'),
     'message.trtr.works.taken': ('摘下了 %s', 'Taken down: %s'),
     'message.trtr.works.given': ('交进仓库：%s ×%s', 'Into the store: %s ×%s'),

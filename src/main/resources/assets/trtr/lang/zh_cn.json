@@ -7128,6 +7128,11 @@
   "message.trtr.fitter_cannot_stop": "%s 停不下要修的机器：给它的轴上装一只离合器，旁边立一根拉杆",
   "message.trtr.fitter_cannot_start": "%s 修好了，可是发动机盘不着：看看油和水",
   "message.trtr.steam_engine.shut": "停汽阀关着，潜行空手右键打开",
+<<<<<<< HEAD
+=======
+  "message.trtr.miner_fire_in_the_hole": "%s 喊：放炮了！退到 %s 格以外他才点火",
+  "message.trtr.miner_waits_for": "%s 点不了炮：%s 一直在炮眼边上（%s, %s, %s），走不开",
+>>>>>>> feat/first-workshop
   "item.trtr.hot_tops": "保温帽",
   "tooltip.trtr.hot_tops": "右键搁到钢包上。浇锭时扣在锭模口，锭头切得少一半多；不管连铸",
   "message.trtr.ladle_hot_tops": " · 保温帽还够浇 %s 根",
@@ -7156,6 +7161,7 @@
   "substance.trtr.sodium_stannate": "锡酸钠",
   "reaction.trtr.detinning": "热碱水把铁皮上的锡咬下来了",
   "reaction.trtr.stannate_hydrochloric": "锡酸钠遇盐酸沉出白泥似的氧化锡",
+<<<<<<< HEAD
   "reaction.trtr.stannate_sulfuric": "锡酸钠遇硫酸沉出白泥似的氧化锡",
   "message.trtr.miner_fire_in_the_hole": "%s 喊：放炮了！退到 %s 格以外他才点火",
   "message.trtr.miner_waits_for": "%s 点不了炮：%s 一直在炮眼边上（%s, %s, %s），走不开",
@@ -7297,4 +7303,7 @@
   "showcase.trtr.rig.repair_shop.hint": "锯的轴瓦旷了，咯噔响\n维修工扳开离合器，换瓦、敲正、上油，再合上；备件在桶里\n空手右键检修牌看哪里有毛病",
   "showcase.trtr.rig.town_works": "公用水龙头与工程牌",
   "showcase.trtr.rig.town_works.hint": "高处的陶缸经管子给水龙头上水\n工程牌上挂着两期：左边的小屋塌了一角，营造匠先去补，再照同一张图在右边起第二座；料在桶里，缺什么写在牌子上"
+=======
+  "reaction.trtr.stannate_sulfuric": "锡酸钠遇硫酸沉出白泥似的氧化锡"
+>>>>>>> feat/first-workshop
 }

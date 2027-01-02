@@ -125,6 +125,14 @@ public class WorksBoardBlockEntity extends BlockEntity implements Notice {
 
     // ---- 挂图、摘图
 
+    /** 牌子是自家的，图落的地方也不在别人家的地界里。 */
+    boolean allows(ServerLevel server, Player player, ItemStack sheet) {
+        Settlement owner = owner(server);
+        DrawingItem.Sheet paper = DrawingItem.sheet(sheet);
+        Settlement there = paper.id() == 0 ? null : SettlementData.get(server).at(paper.at());
+        return (owner == null || owner.canManage(player)) && (there == null || there.canManage(player));
+    }
+
     public Component hang(ItemStack sheet) {
         DrawingItem.Sheet paper = DrawingItem.sheet(sheet);
         ServerLevel server = (ServerLevel) level;
