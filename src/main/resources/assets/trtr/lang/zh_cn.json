@@ -7412,5 +7412,16 @@
   "sign.trtr.kiln": "窑身软了，裂了纹",
   "job.trtr.trap": "在最低的那一格上装一只疏水器",
   "job.trtr.trap_seat": "换一只铜阀芯",
-  "job.trtr.daub": "凉透了拿夹砂陶泥糊上"
+  "job.trtr.daub": "凉透了拿夹砂陶泥糊上",
+  "block.trtr.cooling_tower": "冷却塔",
+  "tooltip.trtr.cooling_tower": "木板条的塔，往上摞、往旁边拼都算一座。底下踩着水，挨着它的机器、穿过它的水管就凉得下来，最凉到湿球温度",
+  "message.trtr.cooling_tower.working": "水淋着，盘管里 %s，一秒蒸掉 %s 毫桶",
+  "message.trtr.cooling_tower.idle": "水在脚下，没有热来 · %s",
+  "message.trtr.cooling_tower.dry": "脚下没有水，只剩风在吹 · %s",
+  "message.trtr.cooling_tower.stifled": "不透风：塔顶和塔脚四周要敞着",
+  "message.trtr.steam_engine.vacuum": " · 冷凝器够凉，多出 %s%% 的力",
+  "message.trtr.calorifier.scaled": " · 管里结了垢",
+  "message.trtr.calorifier.caked": " · 管里结满了垢，灌稀盐酸",
+  "sign.trtr.calorifier.scaled": "换热器管里结了垢，水烧不热",
+  "job.trtr.descale_tubes": "灌一罐稀盐酸"
 }

@@ -36,5 +36,21 @@ public final class WasteHeat {
         return joules - left;
     }
 
+    /**
+     * 把 at 这台设备里 kelvin 度的东西凉一凉：壁后面有凉的东西接着就凉得快——挨着的河、池，冷却塔，装着凉水的缸。
+     * capacity 是它的热容，J/K，wattsPerK 是这面壁传热的本事。返回带走的焦耳；没有东西接就是 0，只好自己慢慢散。
+     */
+    public static double chill(ServerLevel level, BlockPos at, double kelvin, double capacity, double wattsPerK) {
+        double reach = capacity * (1 - Math.exp(-wattsPerK / capacity));
+        BlockPos water = Waters.beside(level, at);
+        double waterK = water == null ? Double.NaN : Waters.temperatureK(level, water);
+        if (water != null && waterK < kelvin) {
+            double joules = reach * (kelvin - waterK);
+            Waters.heat(level, water, joules);
+            return joules;
+        }
+        return offer(level, at, reach * Math.max(0, kelvin - com.trtr.fluid.Atmosphere.wetBulbK(level, at)), kelvin);
+    }
+
     private WasteHeat() {}
 }

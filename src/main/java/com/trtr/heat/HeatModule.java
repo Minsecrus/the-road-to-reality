@@ -91,13 +91,16 @@ public final class HeatModule {
     public static final DeferredBlock<SteamDeviceBlock.Inline> CALORIFIER = piece("calorifier", () -> new SteamDeviceBlock.Inline(iron(), Block.box(0, 2, 2, 16, 14, 14), SteamDevices.Calorifier::new));
     public static final DeferredBlock<SteamDeviceBlock.Inline> RADIATOR = piece("cast_iron_radiator", () -> new SteamDeviceBlock.Inline(iron(), Block.box(0, 0, 9, 16, 14, 15), SteamDevices.Radiator::new));
     public static final DeferredBlock<SteamDeviceBlock> ACCUMULATOR = piece("steam_accumulator", () -> new SteamDeviceBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), SteamDevices.Accumulator::new));
+    public static final DeferredBlock<SteamDeviceBlock.Inline> COOLING_TOWER = piece("cooling_tower", () -> new SteamDeviceBlock.Inline(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).noOcclusion(), Block.box(0, 0, 0, 16, 16, 16), CoolingTower::new));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoolingTower>> COOLING_TOWER_ENTITY = entity("cooling_tower", CoolingTower::new, COOLING_TOWER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamDevices.Trap>> STEAM_TRAP_ENTITY = entity("steam_trap", SteamDevices.Trap::new, STEAM_TRAP);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamDevices.Reducer>> REDUCING_VALVE_ENTITY = entity("reducing_valve", SteamDevices.Reducer::new, REDUCING_VALVE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamDevices.Calorifier>> CALORIFIER_ENTITY = entity("calorifier", SteamDevices.Calorifier::new, CALORIFIER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamDevices.Radiator>> RADIATOR_ENTITY = entity("cast_iron_radiator", SteamDevices.Radiator::new, RADIATOR);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamDevices.Accumulator>> ACCUMULATOR_ENTITY = entity("steam_accumulator", SteamDevices.Accumulator::new, ACCUMULATOR);
 
-    private static final Set<String> HINTS = Set.of("steam_pipe", "exhaust_pipe", "steam_valve", "steam_trap", "reducing_valve", "calorifier", "cast_iron_radiator", "steam_accumulator",
+    private static final Set<String> HINTS = Set.of("steam_pipe", "exhaust_pipe", "steam_valve", "steam_trap", "reducing_valve", "calorifier", "cast_iron_radiator", "steam_accumulator", "cooling_tower",
             "green_firewood", "green_firewood_stack", "recuperator", "raw_insulating_brick", "insulating_bricks");
 
     public static void init(IEventBus modBus) {

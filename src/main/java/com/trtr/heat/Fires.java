@@ -162,10 +162,26 @@ public final class Fires {
     public static double warm(Level level, BlockPos pos, double kelvin, Mixture load, double vessel, double ceilingK) {
         Flame flame = under(level, pos);
         double around = Atmosphere.ambientK(level, pos);
+        double capacity = vessel + load.heatCapacity();
         if (flame == null || flame.kelvin() <= kelvin) {
-            return Heat.step(kelvin, flame == null ? around : Math.max(around, flame.kelvin()));
+            return cool(level, pos, kelvin, capacity, Flame.LOSS_W_PER_K, flame == null ? around : Math.max(around, flame.kelvin()));
         }
-        return flame.warm(load, vessel, kelvin, Math.min(ceilingK, Heat.step(kelvin, flame.kelvin())), around);
+        double reached = kelvin + (flame.kelvin() - kelvin) * (1 - Math.exp(-POT_W_PER_K / capacity));
+        return flame.warm(load, vessel, kelvin, Math.min(ceilingK, reached), around);
+    }
+
+    /**
+     * 没有火烧着的一格设备过一秒以后几度：里外一共 capacity J/K，每比 aroundK 热 1 K 散 wattsPerK，贴着保温砖的几面散得少。
+     * 装得越多凉得越慢；冷的东西回暖也是它。
+     */
+    public static double cool(Level level, BlockPos pos, double kelvin, double capacity, double wattsPerK, double aroundK) {
+        return aroundK + (kelvin - aroundK) * kept(level, pos, kelvin, capacity, wattsPerK);
+    }
+
+    /** 过一秒，比周围热的那一截还剩几成；没人的时候（{@link Away.Cools}）也照它凉。 */
+    public static double kept(Level level, BlockPos pos, double kelvin, double capacity, double wattsPerK) {
+        double loss = wattsPerK * Lagging.bare(level, pos, kelvin);
+        return capacity / (capacity + loss);
     }
 
     private Fires() {}

@@ -161,10 +161,10 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
      */
     public double strength() {
         Engine engine = engine();
-        double atm = supplyAtm(), full = engine.worth(atm, engine.exhaustK());
+        double atm = supplyAtm(), full = engine.worth(atm, condenserK());
         if (extracted <= 0 || steamed <= 0) return engine.admits(atm) * full;
         double share = Math.min(1, extracted / steamed);
-        return engine.admits(atm) * (full * (1 - share) + share * engine.worth(atm, Math.max(engine.exhaustK(), com.trtr.process.Steam.saturationK(exhaustAtm))));
+        return engine.admits(atm) * (full * (1 - share) + share * engine.worth(atm, Math.max(condenserK(), com.trtr.process.Steam.saturationK(exhaustAtm))));
     }
 
     /** 上一秒送进乏汽管供热的汽，W。 */
@@ -202,8 +202,35 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
 
     /** 没人要的乏汽：有冷凝器的让冷却水带走，没有的排进空气。 */
     private void vent(ServerLevel server) {
-        if (exhaust > 0) com.trtr.heat.WasteHeat.shed(server, worldPosition, exhaust, engine().condensateReturn() > 0 ? SteamRules.CONDENSATE_K : com.trtr.process.Solutions.BOILING_K);
+        if (exhaust > 0) {
+            double used = com.trtr.heat.WasteHeat.shed(server, worldPosition, exhaust, condenserK());
+            if (engine().condensateReturn() > 0) condense(server, used >= 0.98 * exhaust);
+        }
         exhaust = 0;
+    }
+
+    /** 冷凝器里的汽多热，K。乏汽凝得掉它就往下凉，凝不掉汽就积起来，又热回去；凉到哪里停，看接热的那一头多凉。 */
+    private double condenser = SteamRules.CONDENSATE_K;
+
+    /** 冷凝器再好，里外也要差这么多度，热才过得去。 */
+    private static final double APPROACH_K = 8;
+
+    private double condenserK() {
+        return engine().condensateReturn() > 0 ? condenser : engine().exhaustK();
+    }
+
+    private void condense(ServerLevel server, boolean swallowed) {
+        if (!swallowed) {
+            BlockPos water = com.trtr.water.Waters.beside(server, worldPosition);
+            swallowed = water != null && com.trtr.water.Waters.temperatureK(server, water) + APPROACH_K < condenser;
+        }
+        // With nothing to carry it off the engine is no worse than it was built: a fan of its own, and sixty degrees.
+        condenser = Math.clamp(condenser + (swallowed ? -0.5 : 1), SteamRules.COLDEST_CONDENSER_K, SteamRules.CONDENSATE_K);
+    }
+
+    /** 测点：冷凝器的真空，用排汽的温度说。 */
+    public double exhaustK() {
+        return condenserK();
     }
 
     /** 离锅炉远的机器，冷凝器里的水从水管送回去。 */
@@ -383,6 +410,8 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         player.displayClientMessage(Component.translatable("message.trtr.steam_engine.status",
                 Component.translatable("message.trtr.steam_engine." + stopped),
                 Component.empty().append(governing()).append(" · ").append(status())
+                        .append(engine().condensateReturn() > 0 && condenser < SteamRules.CONDENSATE_K - 5 ? Component.translatable("message.trtr.steam_engine.vacuum",
+                                Math.round(100 * (engine().worth(1 + engine().gaugeAtm(), condenser) - 1))) : Component.empty())
                         .append(extracted > 1 ? Component.translatable("message.trtr.steam_engine.heating", Math.round(extracted / 1000)) : Component.empty())
                         .append(kept() < LEAKS ? Component.translatable("message.trtr.steam_engine.leaks", Component.translatable(
                                 "message.trtr.steam_engine.leaks." + (kept() < 0.2 ? "all" : kept() < 0.6 ? "much" : "some"))) : Component.empty())), true);
@@ -416,6 +445,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         tag.putDouble("inlet_atm", inletAtm);
         tag.putDouble("exhaust", exhaust);
         tag.putDouble("hotwell", hotwell);
+        tag.putDouble("condenser", condenser);
     }
 
     @Override
@@ -428,5 +458,6 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         inletAtm = tag.getDouble("inlet_atm");
         exhaust = tag.getDouble("exhaust");
         hotwell = tag.getDouble("hotwell");
+        if (tag.contains("condenser")) condenser = tag.getDouble("condenser");
     }
 }

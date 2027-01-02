@@ -153,10 +153,12 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
 
     private void cool() {
         boolean cold = coldStore();
-        double cool = MedicineRules.COOL_K_PER_SECOND * (cold ? MedicineRules.COLD_STORE_FACTOR : 1);
+        double capacity = Fires.BODY_J_PER_K + com.trtr.process.Solutions.heatCapacity(broth);
         // 旁边有冷源时再热的天也凉得到能接种的温度；没有冷源就只能凉到气温，盛夏的中午要等到傍晚。
         double floor = cold ? Math.min(Heat.AMBIENT_K, Atmosphere.liquorK(level, worldPosition)) : Atmosphere.liquorK(level, worldPosition);
-        broth = broth.atTemperature(Math.max(floor, broth.temperatureK() - cool));
+        double kelvin = Fires.cool(level, worldPosition, broth.temperatureK(), capacity, MedicineRules.SHELL_W_PER_K + (cold ? MedicineRules.JACKET_W_PER_K : 0), floor);
+        if (!cold && level instanceof net.minecraft.server.level.ServerLevel server) kelvin -= com.trtr.heat.WasteHeat.chill(server, worldPosition, kelvin, capacity, MedicineRules.JACKET_W_PER_K) / capacity;
+        broth = broth.atTemperature(Math.max(floor, kelvin));
     }
 
     private void grow(double fire) {

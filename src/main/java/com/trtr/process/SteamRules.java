@@ -135,9 +135,9 @@ public final class SteamRules {
             return Math.max(0, Math.min(1, atm / (1 + gaugeAtm)));
         }
 
-        /** 同样一份汽，进来时 atm、出去时 exhaustK，做得出额定功的几成。汽压低了、排汽热了，机器都没劲。 */
+        /** 同样一份汽，进来时 atm、出去时 exhaustK，做得出额定功的几成。汽压低了、排汽热了，机器都没劲；冷凝器比额定的六十度还凉，真空更高，就不止一成。 */
         public double worth(double atm, double exhaustK) {
-            return Math.min(1, Steam.work(Steam.saturationK(Math.min(atm, 1 + gaugeAtm)), exhaustK) / Steam.work(Steam.saturationK(1 + gaugeAtm), exhaustK()));
+            return (Steam.work(Steam.saturationK(Math.min(atm, 1 + gaugeAtm)), exhaustK) / Steam.work(Steam.saturationK(1 + gaugeAtm), exhaustK()));
         }
 
         /** 汽轮机只带发电机。 */
@@ -157,6 +157,8 @@ public final class SteamRules {
     public static final double WATER_CAPACITY_MB = 20_000;
     /** 冷凝器里凝回来的水约六十度。 */
     public static final double CONDENSATE_K = 333;
+    /** 真空再高，抽气泵抽不过漏进来的空气：约二十九度，二十五分之一个大气压。 */
+    public static final double COLDEST_CONDENSER_K = 302;
     /** 烧锅炉送的空气比理论量多四成；碳里有百分之三没烧透，成一氧化碳。 */
     private static final double EXCESS_AIR = 1.4, MONOXIDE = 0.03;
     /** 汽包存多少秒的汽。 */

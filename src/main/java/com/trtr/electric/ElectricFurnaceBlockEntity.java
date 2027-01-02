@@ -208,6 +208,12 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     }
 
     @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
+    }
+
+    @Override
     protected double bare() {
         return com.trtr.heat.Lagging.bare(level, worldPosition, temperature());
     }

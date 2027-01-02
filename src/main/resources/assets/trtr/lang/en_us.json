@@ -7412,5 +7412,16 @@
   "sign.trtr.kiln": "the walls of the kiln have softened and cracked",
   "job.trtr.trap": "set a steam trap at its lowest point",
   "job.trtr.trap_seat": "fit a new copper seat",
-  "job.trtr.daub": "let it cool and daub it with tempered clay"
+  "job.trtr.daub": "let it cool and daub it with tempered clay",
+  "block.trtr.cooling_tower": "Cooling Tower",
+  "tooltip.trtr.cooling_tower": "A tower of wooden slats: stack it and set it side by side, it is all one. With water under it, the machine beside it and the pipe through it are cooled, down to the wet bulb",
+  "message.trtr.cooling_tower.working": "Water runs down it; in the coil %s; %s mB a second goes off as vapour",
+  "message.trtr.cooling_tower.idle": "Water at its foot, no heat comes · %s",
+  "message.trtr.cooling_tower.dry": "No water at its foot, only the wind · %s",
+  "message.trtr.cooling_tower.stifled": "It gets no air: its top and the sides of its foot must be open",
+  "message.trtr.steam_engine.vacuum": " · a cold condenser gives it %s%% more",
+  "message.trtr.calorifier.scaled": " · scale in its tubes",
+  "message.trtr.calorifier.caked": " · its tubes are caked with scale: pour in dilute acid",
+  "sign.trtr.calorifier.scaled": "there is scale in the calorifier, and the water comes out cool",
+  "job.trtr.descale_tubes": "pour in a jar of dilute acid"
 }

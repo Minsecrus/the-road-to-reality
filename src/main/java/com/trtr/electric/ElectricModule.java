@@ -179,8 +179,7 @@ public final class ElectricModule {
     public static final DeferredBlock<ElectricBlock> PLATING_BATH = cell("plating_bath", CellBlockEntity.Kind.PLATING);
 
     // —— 电热 ——
-    public static final DeferredBlock<ElectricBlock> RESISTANCE_FURNACE = hot("resistance_furnace",
-            ElectricFurnaceBlockEntity.Kind.RESISTANCE, ElectricFurnaceBlockEntity::new, 9);
+    public static final DeferredBlock<ElectricBlock> RESISTANCE_FURNACE = withItem("resistance_furnace", () -> new RodFurnaceBlock(metal(), ElectricFurnaceBlockEntity.Kind.RESISTANCE, FULL, 9));
     public static final DeferredBlock<ElectricBlock> ARC_FURNACE = hot("arc_furnace",
             ElectricFurnaceBlockEntity.Kind.ARC, ElectricFurnaceBlockEntity::new, 13);
 

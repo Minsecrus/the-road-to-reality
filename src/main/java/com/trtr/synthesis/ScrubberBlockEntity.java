@@ -183,7 +183,10 @@ public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasRece
             send(pass.exhaust());
         }
         if (!solution.isEmpty()) {
-            solution = solution.atTemperature(Heat.step(solution.temperatureK(), Atmosphere.liquorK(level, worldPosition)));
+            double capacity = Solutions.heatCapacity(solution) + com.trtr.heat.Fires.BODY_J_PER_K;
+            double kelvin = com.trtr.heat.Fires.cool(level, worldPosition, solution.temperatureK(), capacity, SHELL_W_PER_K, Atmosphere.liquorK(level, worldPosition));
+            if (level instanceof net.minecraft.server.level.ServerLevel server) kelvin -= com.trtr.heat.WasteHeat.chill(server, worldPosition, kelvin, capacity, TUBES_W_PER_K) / capacity;
+            solution = solution.atTemperature(kelvin);
             Mixture suspended = solution.suspended();
             if (!suspended.isEmpty()) {
                 Mixture down = suspended.totalMoles() < 1e-3 ? suspended : suspended.scaled(SETTLE_FRACTION);
@@ -200,6 +203,14 @@ public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasRece
             corrodeMinute();
         }
         com.trtr.fluid.FluidTransport.push(this);
+    }
+
+    /** 塔身自己散的，和挨着凉水时塔底盘管带走的，W/K。 */
+    private static final double SHELL_W_PER_K = 60, TUBES_W_PER_K = 400;
+
+    @Override
+    public double keptEachSecond() {
+        return com.trtr.heat.Fires.kept(level, worldPosition, solution.temperatureK(), Solutions.heatCapacity(solution) + com.trtr.heat.Fires.BODY_J_PER_K, SHELL_W_PER_K);
     }
 
     /** 一分钟的腐蚀；测试可以直接调用。 */

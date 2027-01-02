@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from model_kit.pipes import OPPOSITE, collar, pipe, runs, sleeve, tube
-from model_kit.world import FACING_ANY, apply, block_item, block_model, cuboid, display, facing_state, multipart, round_solid
+from model_kit.world import FACING_ANY, FACING_FLAT, apply, block_item, block_model, cuboid, display, facing_state, multipart, round_solid, variants
 from trtr_gen import block_item_model, block_loot, drops_self, item_model, lang, pool, shaped, shapeless, state_is, tag, unlock, write
 
 # ---- insulating bricks: chopped grass in the fireclay burns out and leaves the brick full of holes
@@ -92,6 +92,18 @@ block_model('steam_accumulator', [*[cuboid(a, b, {'all': 'side', 'north': 'end',
             {'side': 'steam_accumulator_side', 'end': 'steam_accumulator_end'})
 facing_state('steam_accumulator')
 
+# ---- cooling tower: a square of louvres, open at the top; the slats run with water while it works. The coil comes out east and west.
+for wet in ('', '_wet'):
+    block_model('cooling_tower' + wet, [cuboid([0, 0, 0], [16, 16, 16], {'side': 'side', 'end': 'top'}),
+                                        *[cuboid([x, 5, 5], [x + 0.5, 11, 11], 'pipe', uv={'all': [8, 8, 14, 14]}) for x in (-0.25, 15.75)]],
+                {'side': 'cooling_tower_side' + wet, 'top': 'cooling_tower_top', 'pipe': 'cast_iron_pipe'})
+variants('cooling_tower', {f'facing={facing},lit={lit}': ('cooling_tower' + ('_wet' if lit == 'true' else ''), turn) for facing, turn in FACING_FLAT.items() for lit in ('false', 'true')})
+block_item('cooling_tower')
+drops_self('cooling_tower')
+tag('block', 'mineable/axe', ['trtr:cooling_tower'], 'minecraft')
+shaped('cooling_tower', ['SSS', 'SPS', 'SSS'], {'S': '#minecraft:wooden_slabs', 'P': 'cast_iron_pipe'}, count=2)
+unlock('cooling_tower', 'cast_iron_pipe')
+
 DEVICES = ['steam_trap', 'reducing_valve', 'calorifier', 'cast_iron_radiator', 'steam_accumulator']
 for name in DEVICES:
     block_item(name)
@@ -134,6 +146,15 @@ lang({
     'message.trtr.steam_pipe.wet': (' · 里面积了水，咣咣响', ' · water in it, banging'), 'message.trtr.steam_pipe.blocked': (' · 让水堵死了', ' · blocked with water'),
     'message.trtr.steam_valve.open': ('汽阀开了', 'The steam valve is open'), 'message.trtr.steam_valve.shut': ('汽阀关死了', 'The steam valve is shut'),
     'message.trtr.steam_trap.dry': ('没有水来', 'No water has come'), 'message.trtr.steam_trap.draining': ('在放水，滚烫的', 'Letting water out, scalding hot'),
+    'block.trtr.cooling_tower': ('冷却塔', 'Cooling Tower'),
+    'tooltip.trtr.cooling_tower': ('木板条的塔，往上摞、往旁边拼都算一座。底下踩着水，挨着它的机器、穿过它的水管就凉得下来，最凉到湿球温度', 'A tower of wooden slats: stack it and set it side by side, it is all one. With water under it, the machine beside it and the pipe through it are cooled, down to the wet bulb'),
+    'message.trtr.cooling_tower.working': ('水淋着，盘管里 %s，一秒蒸掉 %s 毫桶', 'Water runs down it; in the coil %s; %s mB a second goes off as vapour'),
+    'message.trtr.cooling_tower.idle': ('水在脚下，没有热来 · %s', 'Water at its foot, no heat comes · %s'),
+    'message.trtr.cooling_tower.dry': ('脚下没有水，只剩风在吹 · %s', 'No water at its foot, only the wind · %s'),
+    'message.trtr.cooling_tower.stifled': ('不透风：塔顶和塔脚四周要敞着', 'It gets no air: its top and the sides of its foot must be open'),
+    'message.trtr.steam_engine.vacuum': (' · 冷凝器够凉，多出 %s%% 的力', ' · a cold condenser gives it %s%% more'),
+    'message.trtr.calorifier.scaled': (' · 管里结了垢', ' · scale in its tubes'), 'message.trtr.calorifier.caked': (' · 管里结满了垢，灌稀盐酸', ' · its tubes are caked with scale: pour in dilute acid'),
+    'sign.trtr.calorifier.scaled': ('换热器管里结了垢，水烧不热', 'there is scale in the calorifier, and the water comes out cool'), 'job.trtr.descale_tubes': ('灌一罐稀盐酸', 'pour in a jar of dilute acid'),
     'message.trtr.steam_trap.leaks': ('关不严了，汽跟着水往外跑；拿一锭铜右键换阀芯', 'It no longer shuts, and steam goes out with the water; fit a new seat with a copper ingot'),
     'sign.trtr.steam.wet': ('汽管里积了水，咣咣响', 'there is water in the steam main, and it bangs'), 'sign.trtr.steam.blocked': ('汽管让水堵死了', 'the steam main is blocked with water'),
     'sign.trtr.steam.trap_worn': ('疏水器的阀座冲薄了', 'the seat of the steam trap is getting worn'), 'sign.trtr.steam.trap_leaks': ('疏水器关不严，直冒汽', 'the steam trap does not shut and blows steam'),

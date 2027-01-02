@@ -135,7 +135,43 @@ def machines() -> None:
     save('block/steam_accumulator_end', rivets(sheet((58, 62, 70), (150, 156, 166), 26), rows=(1, 13), columns=(1, 13), step=3))
 
 
+def cooling_tower() -> None:
+    """Louvres of sawn larch, each overlapping the next, with the dark of the packing between them."""
+    boards = sheet((96, 70, 44), (190, 150, 104), 31)
+    for y in range(16):
+        for x in range(16):
+            row = y % 4
+            if row == 3:
+                boards.putpixel((x, y), (34, 30, 26, 255))
+            elif row == 0:
+                shade(boards, x, y, 1.15)
+            elif row == 2:
+                shade(boards, x, y, 0.82)
+    for x in (0, 15):  # corner posts
+        for y in range(16):
+            r, g, b, a = sheet((96, 70, 44), (190, 150, 104), 33).getpixel((x, y))
+            boards.putpixel((x, y), (round(r * 0.9), round(g * 0.9), round(b * 0.9), 255))
+    save('block/cooling_tower_side', boards)
+    wet = boards.copy()
+    dice = random.Random(41)
+    for y in range(16):
+        for x in range(1, 15):
+            if y % 4 == 3 and dice.random() < 0.6:
+                wet.putpixel((x, y), (120, 160, 190, 255))
+            else:
+                shade(wet, x, y, 0.86)
+    save('block/cooling_tower_side_wet', wet)
+    top = Image.new('RGBA', (16, 16), (26, 24, 22, 255))
+    wood = sheet((110, 82, 54), (196, 158, 112), 35)
+    for i in range(16):
+        for j in range(16):
+            if i % 3 == 0 or j in (0, 15) or i in (0, 15):
+                top.putpixel((i, j), wood.getpixel((i, j)))
+    save('block/cooling_tower_top', top)
+
+
 if __name__ == '__main__':
+    cooling_tower()
     insulating()
     pipes()
     machines()

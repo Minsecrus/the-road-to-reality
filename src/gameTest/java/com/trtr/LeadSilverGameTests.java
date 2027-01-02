@@ -140,7 +140,7 @@ public class LeadSilverGameTests {
         helper.assertTrue(pan.contents().amountOf(LEAD) < 16 - EPS, "Roasting takes air and time");
         use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
         helper.assertTrue(player.getInventory().isEmpty(), "Nothing to ladle before there is an ingot's worth of metal");
-        for (int i = 0; i < 120; i++) pan.stepSecond();
+        for (int i = 0; i < 300; i++) pan.stepSecond();
         near(helper, com.trtr.heat.Fires.CAMPFIRE_K, pan.temperature(), 60, "A campfire keeps the pan dull red");
         near(helper, 16, pan.contents().amountOf(LEAD), EPS, "All the galena is roasted and reduced");
         near(helper, 0.04, pan.contents().amountOf(SILVER), EPS, "The silver went into the lead");

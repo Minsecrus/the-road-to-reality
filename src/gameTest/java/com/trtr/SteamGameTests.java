@@ -156,4 +156,44 @@ public class SteamGameTests {
         helper.assertTrue(Math.abs(back / put - 1) < 0.05 && Math.abs(store.waterMb() - water) < 300, "and it gives back what it was given: " + back + " of " + put + ", " + store.waterMb() + " mB");
         helper.succeed();
     }
+
+    /** 摆拍搭得起来，也真的是那个样子：积水的管子报修，裂了的窑报修，糊好就不报；塔把冷凝器的热带走，水不够它蒸的就只剩风。 */
+    @GameTest(template = "empty", timeoutTicks = 800)
+    public static void floodsCracksAndTowersSayWhatTheyAre(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos dip = com.trtr.clientcheck.HeatScenes.hammering(level, helper.absolutePos(new BlockPos(0, 3, 0)));
+        com.trtr.clientcheck.HeatScenes.warmRoom(level, helper.absolutePos(new BlockPos(0, 3, 3)));
+        com.trtr.clientcheck.HeatScenes.store(level, helper.absolutePos(new BlockPos(0, 2, 7)));
+        com.trtr.block.entity.KilnBlockEntity cracked = com.trtr.clientcheck.HeatScenes.kilns(level, helper.absolutePos(new BlockPos(0, 2, 11)));
+        com.trtr.clientcheck.HeatScenes.rods(level, helper.absolutePos(new BlockPos(0, 6, 11)));
+        com.trtr.heat.CoolingTower tower = com.trtr.clientcheck.HeatScenes.tower(level, helper.absolutePos(new BlockPos(11, 2, 2)));
+        helper.assertTrue(helper.getBlockState(new BlockPos(4, 6, 11)).getValue(com.trtr.electric.RodFurnaceBlock.RODS) == 3, "Sixteen rods fill the row under the door");
+        helper.startSequence().thenExecuteAfter(45, () -> {
+            com.trtr.upkeep.Fault wet = com.trtr.upkeep.Upkeep.due(level.getBlockEntity(helper.absolutePos(new BlockPos(0, 3, 0))));
+            helper.assertTrue(wet != null && wet.kind().equals("steam.wet") && SteamMains.water(level, dip) > 0.5, "The boiler hears the water in its main: " + wet);
+            SteamMains.flood(level, dip, 1);
+        }).thenExecuteAfter(45, () -> {
+            com.trtr.upkeep.Fault full = com.trtr.upkeep.Upkeep.due(level.getBlockEntity(helper.absolutePos(new BlockPos(0, 3, 0))));
+            helper.assertTrue(full != null && full.kind().equals("steam.blocked") && full.urgency() == com.trtr.upkeep.Fault.Urgency.STOPPED, "Full to the brim nothing passes: " + full);
+            helper.assertTrue(SteamMains.atm(level, helper.absolutePos(new BlockPos(7, 3, 0))) < 0.5, "and the far end is cold");
+            com.trtr.upkeep.Fault kiln = com.trtr.upkeep.Upkeep.due(cracked);
+            helper.assertTrue(kiln != null && kiln.kind().equals("kiln") && kiln.spares().getFirst().count() == 3, "Three lumps of clay for that kiln: " + kiln);
+            cracked.furnace().extinguish();
+            cracked.furnace().cool(cracked.stepParams(), 20_000);
+            for (int lump = 0; lump < 3; lump++) helper.assertTrue(cracked.patch(), "It is cool enough to daub");
+            helper.assertTrue(com.trtr.upkeep.Upkeep.due(cracked) == null, "and then it is whole");
+        }).thenExecuteAfter(25, () -> {
+            double wetBulb = com.trtr.fluid.Atmosphere.wetBulbK(level, tower.getBlockPos());
+            double taken = tower.takeHeat(1e9, 333);
+            helper.assertTrue(taken > 500_000 && taken < 3e6 && tower.takeHeat(1e9, 333) < 1, "Two metres square and three high gets rid of a turbine's heat, once a second: " + taken);
+            helper.assertTrue(tower.takeHeat(1000, wetBulb - 1) == 0, "but nothing below the wet bulb");
+        }).thenExecuteAfter(25, () -> {
+            double evaporated = tower.evaporating() * Solutions.VAPORISATION_J_PER_MB;
+            helper.assertTrue(evaporated > 0.7 * tower.watts() && evaporated < tower.watts(), "Most of it goes off in the vapour, the rest warms the wind: " + evaporated + " of " + tower.watts());
+            for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(11, 2, 2)), helper.absolutePos(new BlockPos(12, 2, 3)))) level.setBlock(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        }).thenExecuteAfter(125, () -> {
+            double dry = tower.takeHeat(1e9, 333);
+            helper.assertTrue(dry > 10_000 && dry < 400_000, "Without water it is only a draughty box: " + dry);
+        }).thenSucceed();
+    }
 }

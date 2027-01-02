@@ -355,6 +355,14 @@ public final class SteamDevices {
         private static final double WATTS_PER_K = 2000;
         /** 管外面存得下多少热，J：水多起来之前先备着。 */
         private static final double HOLDS = 400_000;
+        /**
+         * 管子里结了 1 mol 碳酸钙，约四十微米厚，传热多隔这么多，K/W。真的水垢约是它的五六分之一：和锅炉一样，一般的河水满流一天一夜就隔掉一半
+         * （为玩而定，{@link com.trtr.process.SteamRules#SCALE_PER_SECOND}）。
+         */
+        private static final double SCALE_K_PER_W = 1.4e-4;
+        /** 水热过这里，溶着的碳酸氢钙开始往管壁上结；再热 SPAN_K 结掉一半。 */
+        private static final double SCALES_FROM_K = 325, SPAN_K = 50;
+        private double scale;
         private double held, shellK = Heat.AMBIENT_K, outK = Heat.AMBIENT_K, passed;
         private double drunk;
 
@@ -409,15 +417,26 @@ public final class SteamDevices {
 
         @Override
         public double metres() {
-            return 4;
+            return 4 * (1 + scale / 5);
+        }
+
+        /** 结了多厚：传热的本事剩几成。 */
+        public double clean() {
+            return 1 / (1 + WATTS_PER_K * SCALE_K_PER_W * scale);
+        }
+
+        /** 这份水热到 kelvin，一路上在管子里结下多少，mol。转着圈的水里钙只结一回，总添新水才一直结。 */
+        private static double settles(Solution liquid, double kelvin) {
+            return 0.5 * liquid.solutes().amountOf(com.trtr.chem.WaterChemistry.CALCIUM_BICARBONATE) * Math.clamp((kelvin - SCALES_FROM_K) / SPAN_K, 0, 1);
         }
 
         @Override
         public Solution through(Solution liquid) {
             double capacity = Solutions.heatCapacity(liquid), in = liquid.temperatureK();
             if (capacity <= 0 || held <= 0 || shellK <= in) return liquid;
-            double wanted = capacity * (shellK - in) * (1 - Math.exp(-WATTS_PER_K / capacity));
-            return liquid.atTemperature(in + Math.min(wanted, held) / capacity);
+            double wanted = capacity * (shellK - in) * (1 - Math.exp(-WATTS_PER_K * clean() / capacity)), out = in + Math.min(wanted, held) / capacity;
+            double settled = settles(liquid, out);
+            return (settled <= 0 ? liquid : liquid.plusSolute(com.trtr.chem.WaterChemistry.CALCIUM_BICARBONATE, -settled)).atTemperature(out);
         }
 
         @Override
@@ -426,6 +445,35 @@ public final class SteamDevices {
             held = Math.max(0, held - taken);
             drunk += taken;
             outK = after.temperatureK();
+            scale += before.solutes().amountOf(com.trtr.chem.WaterChemistry.CALCIUM_BICARBONATE) - after.solutes().amountOf(com.trtr.chem.WaterChemistry.CALCIUM_BICARBONATE);
+        }
+
+        /** 灌一罐稀盐酸，垢就溶了：CaCO₃ + 2HCl → CaCl₂ + CO₂ + H₂O。酸用掉多少算多少。 */
+        @Override
+        public boolean wants(ItemStack held) {
+            return scale > 1e-3 && com.trtr.ironworks.BoilerBlockEntity.descales(held);
+        }
+
+        @Override
+        public void use(Player player, InteractionHand hand, ItemStack held) {
+            if (!wants(held)) return;
+            Solution acid = com.trtr.fluid.FluidItems.content(held);
+            double dissolved = Math.min(scale, acid.solutes().amountOf(com.trtr.chem.FluidSubstances.HYDROCHLORIC_ACID) / 2);
+            scale -= dissolved;
+            com.trtr.fluid.FluidItems.setContent(held, acid.plusSolute(com.trtr.chem.FluidSubstances.HYDROCHLORIC_ACID, -2 * dissolved).plusSolute(com.trtr.chem.FluidSubstances.CALCIUM_CHLORIDE, dissolved));
+            level.playSound(null, worldPosition, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.7F, 1.2F);
+            setChanged();
+            useEmpty(player);
+        }
+
+        @Override
+        @Nullable
+        public Fault due() {
+            Fault flooded = super.due();
+            if (clean() > 0.7) return flooded;
+            Fault.Spare acid = new Fault.Spare(com.trtr.ironworks.BoilerBlockEntity::descales, new ItemStack(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.GLAZED_JAR)), 1);
+            return Serviced.worse(flooded, Fault.of(this, "calorifier.scaled", "descale_tubes", clean() < 0.4 ? Fault.Urgency.BAD : Fault.Urgency.SOON, Fault.First.NOTHING, 500, java.util.List.of(acid),
+                    who -> who.click(worldPosition, acid.part())));
         }
 
         @Override
@@ -442,20 +490,23 @@ public final class SteamDevices {
 
         @Override
         public void useEmpty(Player player) {
-            player.displayClientMessage(passed > 1 ? Component.translatable("message.trtr.calorifier.working", Senses.heat(this, outK))
-                    : Component.translatable("message.trtr.calorifier." + (held > 1 ? "no_water" : "no_steam")), true);
+            player.displayClientMessage((passed > 1 ? Component.translatable("message.trtr.calorifier.working", Senses.heat(this, outK))
+                    : Component.translatable("message.trtr.calorifier." + (held > 1 ? "no_water" : "no_steam")))
+                    .append(clean() < 0.9 ? Component.translatable("message.trtr.calorifier." + (clean() < 0.4 ? "caked" : "scaled")) : Component.empty()), true);
         }
 
         @Override
         protected void save(CompoundTag tag) {
             tag.putDouble("held", held);
             tag.putDouble("shell", shellK);
+            tag.putDouble("scale", scale);
         }
 
         @Override
         protected void load(CompoundTag tag) {
             held = tag.getDouble("held");
             if (tag.contains("shell")) shellK = tag.getDouble("shell");
+            scale = tag.getDouble("scale");
         }
     }
 

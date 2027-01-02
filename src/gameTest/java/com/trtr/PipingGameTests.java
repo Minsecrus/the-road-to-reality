@@ -364,6 +364,8 @@ public class PipingGameTests {
         }
         helper.setBlock(absorberPos.below(), FluidModule.CERAMIC_PIPE.get());
         com.trtr.chemworks.CarbonatingTowerBlockEntity tower = put(helper, towerPos, ChemWorksModule.CARBONATING_TOWER.get());
+        // It makes its own heat, and lays nothing down above 310 K: cold water stands against its tubes.
+        vessel(helper, towerPos.south(), VesselKind.LARGE_BARREL).setSolution(Solution.water(8000).atTemperature(285));
         HopperBlockEntity crop = hopper(helper, cropHopper, Direction.SOUTH);
         net.minecraft.world.level.block.entity.ChestBlockEntity chest = put(helper, chestPos, Blocks.CHEST);
         // CO2：两只储气柜贴着碳化塔旁的一节气管，红石开着

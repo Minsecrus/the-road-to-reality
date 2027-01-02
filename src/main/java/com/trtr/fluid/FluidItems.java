@@ -77,13 +77,17 @@ public final class FluidItems {
         double cold = Math.max(ambientK, com.trtr.chem.Heat.AMBIENT_K);
         if (held == null || held.temperatureK() <= com.trtr.chem.Heat.AMBIENT_K) return false;
         double temperature = held.temperatureK();
-        for (int i = 0; i < seconds; i++) temperature = com.trtr.chem.Heat.step(temperature, ambientK);
+        double heat = com.trtr.process.Solutions.heatCapacity(held.toSolution()) + CUP_J_PER_K, loss = VesselKind.lossWattsPerK(capacity(stack));
+        temperature = ambientK + (temperature - ambientK) * Math.pow(heat / (heat + loss), seconds);
         boolean cooled = temperature < cold + 2;
         com.trtr.process.Solutions.Separation crop = com.trtr.process.Solutions.chill(held.toSolution(), cooled ? cold : temperature);
         Solution left = crop.solution().withSuspended(crop.solution().suspended().plusAll(crop.solids()));
         setContent(stack, cooled ? left.atTemperature(com.trtr.chem.Heat.AMBIENT_K) : left);
         return true;
     }
+
+    /** 罐子自己的陶、铁，J/K。 */
+    private static final double CUP_J_PER_K = 300;
 
     /** 一件晶体物品：成分就是这批固体，名字取其中最多的那种物质。 */
     public static ItemStack crystals(Mixture solids) {

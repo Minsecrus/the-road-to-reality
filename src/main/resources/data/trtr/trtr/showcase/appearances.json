@@ -5522,14 +5522,7 @@
     "trtr:repair_board[facing=east]"
   ],
   "trtr:resistance_furnace": [
-    "trtr:resistance_furnace[facing=north,running=true]",
-    "trtr:resistance_furnace[facing=north,running=false]",
-    "trtr:resistance_furnace[facing=south,running=true]",
-    "trtr:resistance_furnace[facing=south,running=false]",
-    "trtr:resistance_furnace[facing=west,running=true]",
-    "trtr:resistance_furnace[facing=west,running=false]",
-    "trtr:resistance_furnace[facing=east,running=true]",
-    "trtr:resistance_furnace[facing=east,running=false]"
+    "trtr:resistance_furnace[facing=north,running=true]"
   ],
   "trtr:resting_sieve": [
     "trtr:resting_sieve[silt=0,waterlogged=false]",

@@ -31,9 +31,8 @@ public final class MedicineRules {
     /** 灭菌：下面生火把料液烧到这个温度，保这么多秒（真实是 121 ℃ 蒸汽 20 min；这里按常压沸水记）。 */
     public static final double STERILISE_K = 373;
     public static final int STERILISE_SECONDS = 60;
-    /** 撤火之后每秒降几度；旁边有冷库快几倍。 */
-    public static final double COOL_K_PER_SECOND = 1.0;
-    public static final double COLD_STORE_FACTOR = 3;
+    /** 撤火之后罐壁自己散多少热；罐身的夹套里走凉水、走冷盐水（挨着河、池、冷却塔、冷库）时另外带走多少，W/K。 */
+    public static final double SHELL_W_PER_K = 60, JACKET_W_PER_K = 400;
     /** 冷到这个温度才能接种：再热一点霉就烫死了。 */
     public static final double SEED_K = 303;
     /** 长菌的温度窗口（真实 24～25 ℃，这里给一档余量）。 */

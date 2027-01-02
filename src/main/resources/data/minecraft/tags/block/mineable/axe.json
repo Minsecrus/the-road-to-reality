@@ -110,6 +110,7 @@
     "trtr:token_post",
     "trtr:yard_board",
     "trtr:repair_board",
-    "trtr:derrick_crane"
+    "trtr:derrick_crane",
+    "trtr:cooling_tower"
   ]
 }

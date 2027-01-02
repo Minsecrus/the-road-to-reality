@@ -80,7 +80,7 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
         com.trtr.process.Flame flame = Fires.under(level, worldPosition);
         fireK = flame == null ? Double.NaN : flame.kelvin();
         if (flame == null) {
-            pot = pot.atTemperature(Heat.step(pot.temperatureK(), Atmosphere.ambientK(level, worldPosition)));
+            pot = pot.atTemperature(Fires.warm(level, worldPosition, pot.temperatureK(), pot.solutes(), Fires.BODY_J_PER_K + Solutions.SPECIFIC_HEAT * pot.waterMb(), Double.POSITIVE_INFINITY));
             setChanged();
             if (outflowMb() > 1e-6) FluidTransport.push(this);
             return;

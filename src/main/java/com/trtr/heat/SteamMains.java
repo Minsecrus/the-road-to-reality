@@ -382,6 +382,9 @@ public final class SteamMains {
             if (pool.full() > BANGS && moving > 0 && level.random.nextInt(4) == 0) {
                 BlockPos at = pool.cells.get(level.random.nextInt(pool.cells.size()));
                 Cues.sound(level, at, SensoryCues.Sound.HAMMER);
+                // Every blow opens the joints a hair: a spit of water and a wisp of steam.
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, at.getX() + 0.5, at.getY() + 0.7, at.getZ() + 0.5, 3, 0.35, 0.1, 0.35, 0.02);
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.DRIPPING_WATER, at.getX() + 0.5, at.getY() + 0.25, at.getZ() + 0.5, 5, 0.35, 0.02, 0.35, 0);
             }
         }
     }
@@ -420,6 +423,15 @@ public final class SteamMains {
         Main main = main(level, cell);
         int index = main == null ? -1 : main.cells.indexOf(cell);
         return index < 0 || !main.low[index] ? 0 : main.pools.get(main.pool[index]).full();
+    }
+
+    /** 往 cell 那处低洼里灌水，灌到 share 成：测试、摆拍里不用等一个钟头的凝水。 */
+    public static void flood(ServerLevel level, BlockPos cell, double share) {
+        Main main = main(level, cell);
+        if (main == null) return;
+        Pool pool = main.pools.get(main.pool[main.cells.indexOf(cell)]);
+        pool.water = share * pool.room;
+        Water.of(level).put(pool.cells.getFirst(), pool.water);
     }
 
     /** 连着 cell 的整张网里积着多少凝水，mB。 */
