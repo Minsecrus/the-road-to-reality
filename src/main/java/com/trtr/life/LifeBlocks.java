@@ -613,8 +613,15 @@ public final class LifeBlocks {
                 say(player, "pot_cooking");
             } else if (vat.a() == 0) {
                 if (all(vat, LifeModule.RAW_FAT)) {
+                    // 熬出来的就是下锅的那些脂，水走掉了，一点不多。牛脂、猪脂一锅熬的，熬出来的是一锅混的。
+                    com.trtr.chem.Mixture fat = com.trtr.chem.Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+                    for (ItemStack raw : vat.items()) {
+                        fat = fat.plusAll(com.trtr.chem.Fats.in(com.trtr.component.Compositions.of(raw)).scaled(raw.getCount()));
+                    }
                     vat.clear();
-                    KnappingMenu.give(player, new ItemStack(LifeModule.TALLOW.get(), count));
+                    ItemStack rendered = Tallow.of(LifeModule.TALLOW.get(), fat.scaled(1.0 / count));
+                    rendered.setCount(count);
+                    KnappingMenu.give(player, rendered);
                 } else {
                     say(player, "pot_needs_water");
                 }
@@ -1103,14 +1110,16 @@ public final class LifeBlocks {
             int fill = state.getValue(FILL);
             int kind = kindOf(stack);
             // 开了头就得用同一种料织完
-            if (fill >= BATCH || kind < 0 || (fill > 0 && kind != state.getValue(KIND))) {
+            // 榨油一格要装一把籽：十二件籽才榨得出一件油那么多（life.Tallow.PRESSED_MOL）；织机照旧一格一件。
+            int each = this == LifeModule.OIL_PRESS.get() ? Tallow.SEEDS_PER_FILL : 1;
+            if (fill >= BATCH || kind < 0 || (fill > 0 && kind != state.getValue(KIND)) || stack.getCount() < each) {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             if (!allowed(player, level, pos)) {
                 return ItemInteractionResult.FAIL;
             }
             if (!level.isClientSide()) {
-                stack.consume(1, player);
+                stack.consume(each, player);
                 level.setBlock(pos, state.setValue(FILL, fill + 1).setValue(KIND, kind), 3);
                 level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.5F, 1.2F);
             }
@@ -1135,15 +1144,20 @@ public final class LifeBlocks {
             if (!state.is(newState.getBlock()) && state.getValue(FILL) > 0) {
                 int kind = state.getValue(KIND);
                 Item loaded = kind == 0 ? input.get() : WEAVES.get(kind - 1).input().get();
-                Block.popResource(level, pos, new ItemStack(loaded, state.getValue(FILL)));
+                int each = this == LifeModule.OIL_PRESS.get() ? Tallow.SEEDS_PER_FILL : 1;
+                Block.popResource(level, pos, new ItemStack(loaded, state.getValue(FILL) * each));
             }
             super.onRemove(state, level, pos, newState, moved);
         }
     }
 
-    /** 油灯：添一份动物脂或植物油，亮一个游戏日。 */
+    /**
+     * 油灯：添一份动物脂或植物油，烧完为止。亮多久不是写死的，是那份油的热量除以灯的功率
+     * （{@link Tallow#lampTicks}）：一件牛油正好一天，别的油按它自己有多少。
+     */
     public static final class OilLampBlock extends SmallBlock {
         public static final BooleanProperty LIT = BlockStateProperties.LIT;
+        /** 没记成分的油（旧存档、别的模组的）按一天。 */
         public static final int BURN_TICKS = 24000;
 
         public OilLampBlock(Properties properties) {
@@ -1167,9 +1181,10 @@ public final class LifeBlocks {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             if (!level.isClientSide()) {
+                int ticks = Tallow.lampTicks(stack);
                 stack.consume(1, player);
                 level.setBlock(pos, state.setValue(LIT, true), 3);
-                level.scheduleTick(pos, this, BURN_TICKS);
+                level.scheduleTick(pos, this, Math.max(1, ticks));
             }
             return itemDone(level);
         }

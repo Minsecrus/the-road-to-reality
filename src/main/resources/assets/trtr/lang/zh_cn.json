@@ -1335,8 +1335,8 @@
   "tooltip.trtr.hand_loom": "放四份线，空手取布",
   "tooltip.trtr.filter_cloth": "过滤、压滤、布袋除尘的消耗品",
   "tooltip.trtr.raw_fat": "放进不加水的陶釜里熬成动物脂",
-  "tooltip.trtr.oil_press": "放四份亚麻籽，空手取油",
-  "tooltip.trtr.oil_lamp": "添一份动物脂或植物油，亮一天",
+  "tooltip.trtr.oil_press": "一格装三件油籽，装满四格，空手取油：十二件籽里的油才够一件",
+  "tooltip.trtr.oil_lamp": "添一份动物脂或植物油，烧完为止：一件牛油亮一整天",
   "tooltip.trtr.tanned_leather": "用它缝的皮具寿命是三倍",
   "block.trtr.ventilation_furnace": "通风炉",
   "block.trtr.mine_fan": "矿井风机",
@@ -7380,5 +7380,12 @@
   "showcase.trtr.rig.canal_lock": "船闸",
   "showcase.trtr.rig.canal_lock.hint": "驳船停在闸室里\n蹲下右键右边的门提起小闸，水漏进来，船浮起来，漏平了右键开门",
   "showcase.trtr.rig.black_start": "自己养活自己的电厂",
-  "showcase.trtr.rig.black_start.hint": "锅炉的给水泵用的就是这座电厂自己发的电\n每一路前头一只减载开关：水泵和左边那盏灯是一级，住家二级，电炉三级，最右边是有富余才开的飞轮机组\n扳下离合器边上的拉杆，发电机脱开，全黑，只剩飞轮带着的那盏灯还亮几分钟；扳回去，看哪一路先回来、各等多久\n锅炉要是烧干了，合上左边的闸刀，蓄电池带着水泵先把水灌进去，再拉开闸刀、点火\n点开减载开关可以改谁先让"
+  "showcase.trtr.rig.black_start.hint": "锅炉的给水泵用的就是这座电厂自己发的电\n每一路前头一只减载开关：水泵和左边那盏灯是一级，住家二级，电炉三级，最右边是有富余才开的飞轮机组\n扳下离合器边上的拉杆，发电机脱开，全黑，只剩飞轮带着的那盏灯还亮几分钟；扳回去，看哪一路先回来、各等多久\n锅炉要是烧干了，合上左边的闸刀，蓄电池带着水泵先把水灌进去，再拉开闸刀、点火\n点开减载开关可以改谁先让",
+  "substance.trtr.tristearin": "三硬脂酸甘油酯",
+  "substance.trtr.tripalmitin": "三棕榈酸甘油酯",
+  "substance.trtr.triolein": "三油酸甘油酯",
+  "substance.trtr.glycerol": "甘油",
+  "substance.trtr.sodium_stearate": "硬脂酸钠",
+  "substance.trtr.potassium_stearate": "硬脂酸钾",
+  "substance.trtr.calcium_stearate": "硬脂酸钙"
 }

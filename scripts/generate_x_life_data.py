@@ -1009,8 +1009,8 @@ TOOLTIPS = {
     'hand_loom': ('放四份线，空手取布', 'Four threads in, one cloth out'),
     'filter_cloth': ('过滤、压滤、布袋除尘的消耗品', 'Consumed by filters, filter presses and bag houses'),
     'raw_fat': ('放进不加水的陶釜里熬成动物脂', 'Render it in a dry clay pot over a fire'),
-    'oil_press': ('放四份亚麻籽，空手取油', 'Four measures of flax seed in, one of oil out'),
-    'oil_lamp': ('添一份动物脂或植物油，亮一天', 'One measure of tallow or oil burns for a day'),
+    'oil_press': ('一格装三件油籽，装满四格，空手取油：十二件籽里的油才够一件', 'Three oil seeds to a slot and four slots to a pressing, then take the oil by hand: twelve seeds hold one measure of oil'),
+    'oil_lamp': ('添一份动物脂或植物油，烧完为止：一件牛油亮一整天', 'One measure of tallow or oil, and it burns until the oil is gone: a measure of tallow lasts a whole day'),
     'tanned_leather': ('用它缝的皮具寿命是三倍', 'Gear sewn from it lasts three times as long'),
 }
 GAP_TOOLTIPS = {

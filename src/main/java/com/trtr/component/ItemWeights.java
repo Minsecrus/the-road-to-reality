@@ -95,7 +95,8 @@ public final class ItemWeights {
                 "hydraulic_mortar", "hydraulic_lime", "peat");
         named(0.3, "refractory_brick", "silica_brick", "dolomite_brick",
                 "magnesia_brick", "fireclay_ball", "chamotte", "tanned_leather", "tawed_leather", "canvas", "asbestos_cloth", "alum");
-        named(0.2, "cloth", "raw_fat", "tallow", "plant_oil", "horn", "bark", "resin", "pitch_glue", "wood_tar", "leather_apron", "leather_gloves", "stone_bead");
+        // 油脂不在这里：生脂、牛油、植物油的重量由它们的甘油三酯算（life.Tallow、chem.Fats），一本账。
+        named(0.2, "cloth", "horn", "bark", "resin", "pitch_glue", "wood_tar", "leather_apron", "leather_gloves", "stone_bead");
         named(0.05, "pliant_twig", "flint_shard", "flint_blade", "spear_point", "arrowhead", "asbestos_fibre", "thread", "withe", "sinew",
                 "charcoal_powder", "ochre", "bone_needle", "bone_awl", "glass_tube", "glass_lens", "paraffin_wax");
         // 陶器：几团黏土的份量，小罐半公斤，水缸两公斤。

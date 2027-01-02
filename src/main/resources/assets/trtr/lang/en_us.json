@@ -1335,8 +1335,8 @@
   "tooltip.trtr.hand_loom": "Four threads in, one cloth out",
   "tooltip.trtr.filter_cloth": "Consumed by filters, filter presses and bag houses",
   "tooltip.trtr.raw_fat": "Render it in a dry clay pot over a fire",
-  "tooltip.trtr.oil_press": "Four measures of flax seed in, one of oil out",
-  "tooltip.trtr.oil_lamp": "One measure of tallow or oil burns for a day",
+  "tooltip.trtr.oil_press": "Three oil seeds to a slot and four slots to a pressing, then take the oil by hand: twelve seeds hold one measure of oil",
+  "tooltip.trtr.oil_lamp": "One measure of tallow or oil, and it burns until the oil is gone: a measure of tallow lasts a whole day",
   "tooltip.trtr.tanned_leather": "Gear sewn from it lasts three times as long",
   "block.trtr.ventilation_furnace": "Ventilation Furnace",
   "block.trtr.mine_fan": "Mine Fan",
@@ -7380,5 +7380,12 @@
   "showcase.trtr.rig.canal_lock": "Canal lock",
   "showcase.trtr.rig.canal_lock.hint": "The barge lies in the chamber\nSneak-use the right-hand gate to draw its paddles; the water runs in and lifts her; when it is level, open the gate",
   "showcase.trtr.rig.black_start": "A station that lives on its own current",
-  "showcase.trtr.rig.black_start.hint": "The boiler is fed by a pump that runs on the very current the station makes\nEach branch has a load switch: the pump and the lamp at the left are first grade, the homes second, the furnace third, and the flywheel set at the far right runs on spare power only\nThrow the lever by the clutch and the alternator is let go: everything is dark but the lamp on the flywheel, which burns for some minutes more\nThrow it back and see which branch returns first and how long each one waits\nShould the boiler have run dry, close the knife switch at the left so that the battery fills it, open it again and light the fire\nOpen a load switch to change who goes first"
+  "showcase.trtr.rig.black_start.hint": "The boiler is fed by a pump that runs on the very current the station makes\nEach branch has a load switch: the pump and the lamp at the left are first grade, the homes second, the furnace third, and the flywheel set at the far right runs on spare power only\nThrow the lever by the clutch and the alternator is let go: everything is dark but the lamp on the flywheel, which burns for some minutes more\nThrow it back and see which branch returns first and how long each one waits\nShould the boiler have run dry, close the knife switch at the left so that the battery fills it, open it again and light the fire\nOpen a load switch to change who goes first",
+  "substance.trtr.tristearin": "Tristearin",
+  "substance.trtr.tripalmitin": "Tripalmitin",
+  "substance.trtr.triolein": "Triolein",
+  "substance.trtr.glycerol": "Glycerol",
+  "substance.trtr.sodium_stearate": "Sodium Stearate",
+  "substance.trtr.potassium_stearate": "Potassium Stearate",
+  "substance.trtr.calcium_stearate": "Calcium Stearate"
 }

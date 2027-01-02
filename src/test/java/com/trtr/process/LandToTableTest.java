@@ -1,5 +1,10 @@
 package com.trtr.process;
 
+import com.trtr.chem.Fats;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Oils;
+import com.trtr.chem.Substance;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -129,5 +134,32 @@ class LandToTableTest {
         double back = Fishery.grow(Fishery.FISH_KG, lean, 4, 1);
         assertTrue(back > 0.9 * lean, "four years and the stock is back: " + back);
         assertEquals(Fishery.grow(Fishery.grow(1, lean, 0.4, 1), lean, 0.6, 1), Fishery.grow(1, lean, 1, 1), 1e-9, "away or at home");
+    }
+
+    /** 油脂只有一本账：重量、体积、热量都从甘油三酯算，一件牛油点一盏灯正好一天，一副轴承正好抹得满，榨油不凭空长重量。 */
+    @Test
+    void oneMeasureOfFatIsOneLedger() {
+        Mixture tallow = Mixture.of(Heat.AMBIENT_K, Fats.TRISTEARIN, Fats.ITEM_MOL);
+        Mixture oil = Mixture.of(Heat.AMBIENT_K, Fats.TRIOLEIN, Fats.ITEM_MOL);
+        // 重量由成分算，不另写一张表：一件在 0.2 kg 上下，和别的一件东西一个量级。
+        double kg = tallow.totalMass() / 1000;
+        assertEquals(0.223, kg, 0.005, "a lump of suet");
+        // 发热量和食物里的脂肪是同一个数：每公斤 37 MJ，合每克九千卡。
+        for (Substance fat : new Substance[] {Fats.TRISTEARIN, Fats.TRIPALMITIN, Fats.TRIOLEIN}) {
+            Mixture one = Mixture.of(Heat.AMBIENT_K, fat, 1);
+            assertEquals(37e6, Oils.joules(one) / (one.totalMass() / 1000), 1.5e6, fat.id());
+        }
+        // 一盏灯一件油，亮一整天；抹轴承一件正好一副（Oiling.OIL_MB 的五倍，够一串）。
+        assertEquals(24, Fats.lampHours(tallow), 1.5, "a lamp burns a day");
+        assertEquals(240, Fats.millilitres(tallow), 20, "a measure of fat in millilitres");
+        assertTrue(Fats.millilitres(tallow) >= Oiling.OIL_MB, "enough to fill a bearing");
+        // 榨油：十二件油籽含的油，和榨出来的一件一样多，不多出重量。
+        double seedKg = com.trtr.life.Tallow.SEEDS_PER_FILL * 4 * 0.05;
+        assertTrue(seedKg * Fats.SEED_OIL_SHARE >= oil.totalMass() / 1000, "the seeds hold at least what comes out");
+        // 猪油比牛油软：熔点低，所以一块板油摸上去不一样。
+        assertTrue(Fats.TRIPALMITIN.meltK() < Fats.TRISTEARIN.meltK() && Fats.TRIOLEIN.meltK() < 293, "lard is soft, oil is liquid");
+        // 矿物油撑得开油膜，油脂不撑：分得出来，靠的是成分，不是物品是哪一件。
+        assertFalse(Fats.mineral(tallow));
+        assertTrue(Fats.mineral(Mixture.of(Heat.AMBIENT_K, Oils.HEXADECANE, 1)));
     }
 }

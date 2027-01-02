@@ -228,7 +228,12 @@ public final class LifeEvents {
                 || entity instanceof Hoglin || entity instanceof PolarBear;
         if (large) drop(event, LifeModule.SINEW.get(), 1 + level.random.nextInt(2));
         if (entity instanceof Cow && level.random.nextBoolean()) drop(event, LifeModule.HORN.get(), 1);
-        if (fatty) drop(event, LifeModule.RAW_FAT.get(), 1);
+        // 猪的是猪油（三棕榈酸甘油酯，熔点低些，所以软），牛羊的是牛羊脂：差别在成分里，熬出来的牛油也跟着带。
+        if (fatty) {
+            boolean pork = entity instanceof Pig || entity instanceof Hoglin;
+            event.getDrops().add(new ItemEntity(level, entity.getX(), entity.getY(), entity.getZ(),
+                    Tallow.of(LifeModule.RAW_FAT.get(), Tallow.rawFat(pork ? com.trtr.chem.Fats.TRIPALMITIN : com.trtr.chem.Fats.TRISTEARIN))));
+        }
     }
 
     private static void drop(LivingDropsEvent event, Item item, int count) {

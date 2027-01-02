@@ -196,4 +196,12 @@ lang({
     'message.trtr.crock_vinegar': ('酸了：拿玻璃瓶舀出醋来', 'Gone sour: draw the vinegar with glass bottles'),
     'message.trtr.crock_milk': ('奶还在凝，放一天一夜', 'The milk is still setting: a day and a night'),
     'message.trtr.oven_needs_flour': ('一个面包要%s件面粉', 'A loaf takes %s measures of flour'),
+    # Fats are substances now (chem.Fats): one ledger for what a measure of fat weighs, burns and saponifies into.
+    'substance.trtr.tristearin': ('三硬脂酸甘油酯', 'Tristearin'),
+    'substance.trtr.tripalmitin': ('三棕榈酸甘油酯', 'Tripalmitin'),
+    'substance.trtr.triolein': ('三油酸甘油酯', 'Triolein'),
+    'substance.trtr.glycerol': ('甘油', 'Glycerol'),
+    'substance.trtr.sodium_stearate': ('硬脂酸钠', 'Sodium Stearate'),
+    'substance.trtr.potassium_stearate': ('硬脂酸钾', 'Potassium Stearate'),
+    'substance.trtr.calcium_stearate': ('硬脂酸钙', 'Calcium Stearate'),
 })

@@ -83,6 +83,7 @@ public final class LifeWorks {
 
     public static void init(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
+        Tallow.init();
         // A starter has to be kept alive; the ale keeps for its alcohol, as cheese does for its salt.
         Perishables.register(YEAST, com.trtr.process.Freshness.Kind.FRESH);
         Perishables.register(WHEY, com.trtr.process.Freshness.Kind.FRESH);
