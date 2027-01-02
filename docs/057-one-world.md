@@ -68,6 +68,8 @@
 | `steel.Tapping`、`steel.HotStock` | 成形 | 炼钢炉、电弧炉，轧机、落锤 |
 | `network.PowerNode` | 力 | 水轮、风车、蒸汽机、电动机和所有工作机 |
 | `process.Wear`、`power.Journal`、`process.Muscle` | 力 | 一切会磨的东西，一切要上油的机器，一切靠人和牲口使劲的活 |
+| `process.Torsion`、`network.ShaftSway`、`process.Vibration` | 力 | 一切接在轴上的东西：惯量、硬度、一转推几下自己报，抖多厉害只有这一份 |
+| `process.Packing` | 力 | 一切有活塞的机器：漏多少、换什么 |
 | `upkeep.Upkeep.due`、`upkeep.Serviced` | 力、人与货 | 一切会坏、要人修的东西自己说毛病、备件和修法；检修牌、维修工、机工、司炉、听棒都只问这里 |
 | `process.Vibration` | 力 | 听棒、变送器、记录仪 |
 | `settler.Stockroom.want / cards`、`settler.Store.room` | 人与货 | 缺料要补的设备和工人；往仓库里卸货的 |

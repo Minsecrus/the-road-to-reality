@@ -778,6 +778,8 @@ t = {
  'sense.trtr.packing.air.all': ('气全从活塞边上回去了', 'the air all goes back past the piston'),
  'sense.trtr.packing.water.some': ('活塞边上漏水', 'water leaks back past the piston'), 'sense.trtr.packing.water.much': ('水从活塞边上往回漏一大半', 'most of the water runs back past the piston'),
  'sense.trtr.packing.water.all': ('水全漏回去了', 'the water all runs back'),
+ 'tooltip.trtr.shaft_numbers': ('一格扭过一弧度要 %s kN·m · 惯量 %s kg·m²', '%s kN·m a radian for each block · inertia %s kg·m²'),
+ 'tooltip.trtr.pulses': ('活塞一转推 %s 下', 'its pistons push %s times a turn'),
  'sense.trtr.shaft.shudders': ('整根轴一阵阵地哆嗦，正踩在临界转速上', 'the whole shaft shudders: it runs at its critical speed'),
  'sense.trtr.gears.thin': ('齿磨薄了，哗啦哗啦响', 'the cogs are worn thin and rattle'),
  'tooltip.trtr.worn.teeth': ('齿磨薄了', 'The cogs are worn thin'), 'tooltip.trtr.worn.packing': ('活塞填料磨薄了', 'The piston packing is worn'),

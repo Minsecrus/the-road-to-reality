@@ -7234,5 +7234,7 @@
   "job.trtr.belt": "挂一条新的",
   "job.trtr.die": "换一副一样的",
   "job.trtr.electrode": "接一根电极",
-  "job.trtr.screw": "换一根准的"
+  "job.trtr.screw": "换一根准的",
+  "tooltip.trtr.shaft_numbers": "一格扭过一弧度要 %s kN·m · 惯量 %s kg·m²",
+  "tooltip.trtr.pulses": "活塞一转推 %s 下"
 }

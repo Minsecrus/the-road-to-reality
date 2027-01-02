@@ -395,6 +395,10 @@ public final class ClientCheck {
             planTurning(steps);
             return;
         }
+        if (CARE) {
+            planCare(steps);
+            return;
+        }
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
     }
 
@@ -746,6 +750,7 @@ public final class ClientCheck {
             for (int i = 0; i < com.trtr.arms.ArmsModule.SUITS.size(); i++) minecraft.level.removeEntity(FIRST_MODEL - i, Entity.RemovalReason.DISCARDED);
         }));
         planTurning(plan);
+        planCare(plan);
         plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
 
         // 田里看得出的毛病（docs/020“看得见”）：真的耕地上种着熟麦子，每样毛病一块、好的一块；一头壮牛、一头瘦牛。俯拍一张。
@@ -1062,6 +1067,57 @@ public final class ClientCheck {
      * 世界先冻住，每张之间正好走三刻，所以三张照片里转了多少、快慢差不差五倍，量得出来。再来一张：二十千瓦的汽油机带着一台
      * 塞满料的破碎机，带不动，皮带在轮子上打滑冒烟。
      */
+    // ---- 检修（docs/018）：run_client_check.ps1 -Care 只拍这一组；平常的全套里也有。黄牌在货场那一组里。
+
+    private static final boolean CARE = "care".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
+
+    private static void planCare(List<Step> plan) {
+        BlockPos[] at = new BlockPos[1];
+        plan.add(onServer("a workshop where all is sound", server -> {
+            server.tickRateManager().setFrozen(false);
+            clearStage(server.overworld());
+            at[0] = new BlockPos(6, floorY + 1, 6);
+            CareScenes.workshop(server.overworld(), at[0]);
+            camera(server, at[0].getX() + 0.5, at[0].getY() + 1.9, at[0].getZ() + 4.2, 180, 8);
+        }));
+        plan.add(act("no labels", () -> HOLD.show("", List.of())));
+        plan.add(waitTicks(40));
+        plan.addAll(shot("repair_board_sound.png", "scene", "upkeep", array("the slate in green: all sound")));
+        plan.add(onServer("the lathe knocks, and the store is empty", server -> {
+            String wrong = CareScenes.knocks(server.overworld());
+            if (wrong != null) problem("scene", "the repair board", wrong);
+        }));
+        plan.add(waitTicks(30));
+        plan.addAll(shot("repair_board_wanting.png", "scene", "upkeep", array("the slate in red: a bush is wanted and not in store")));
+        plan.add(onServer("spares for the fitter", server -> {
+            CareScenes.spares(server.overworld());
+            camera(server, at[0].getX() - 0.4, at[0].getY() + 1.9, at[0].getZ() + 3.6, 165, 12);
+        }));
+        plan.add(waitTicks(200)); // he walks over, and a new hand takes forty seconds over it
+        plan.addAll(shot("fitter_at_work.png", "scene", "upkeep", array("the fitter changing the bush of a lathe")));
+        plan.add(waitTicks(700));
+        plan.add(onServer("is it mended", server -> {
+            String wrong = CareScenes.mended(server.overworld());
+            if (wrong != null) problem("scene", "the fitter", wrong);
+            CareScenes.disband(server.overworld());
+            clearStage(server.overworld());
+            wrong = CareScenes.oilers(server.overworld(), at[0]);
+            if (wrong != null) problem("scene", "the oilers", wrong);
+            camera(server, at[0].getX() + 3.5, at[0].getY() + 1.8, at[0].getZ() + 4.6, 180, 12);
+        }));
+        plan.add(waitTicks(30));
+        plan.addAll(shot("drip_oilers.png", "scene", "power", array("drip oilers: empty, nearly empty, half full, nearly full")));
+        plan.add(onServer("flanges", server -> {
+            clearStage(server.overworld());
+            String wrong = CareScenes.flanges(server.overworld(), at[0], server.getPlayerList().getPlayers().getFirst());
+            if (wrong != null) problem("scene", "the flanges", wrong);
+            camera(server, at[0].getX() + 4, at[0].getY() + 2.0, at[0].getZ() + 4.4, 180, 10);
+        }));
+        plan.add(waitTicks(30));
+        plan.addAll(shot("shaft_flanges.png", "scene", "power", array("flanges, below: bolted, nails for shear pins, the nails gone; above: collars of leather, of rubber")));
+        plan.add(onServer("clear it all away", server -> clearStage(server.overworld())));
+    }
+
     private static void planTurning(List<Step> plan) {
         Minecraft minecraft = Minecraft.getInstance();
         plan.add(onServer("a wheel, gears, a belt and two machines", server -> {

@@ -204,6 +204,8 @@ public final class BronzeModule {
 | 新皮带拉得动多少 | `PulleyBlockEntity.registerBelt(物品 id, N)`，物品另加标签 `trtr:drive_belts` |
 | 会磨的东西 | 规律只在 `process.Wear`：滑动 `rubbed`，啃料 `ground`，炉衬 `brick`；机器自己只记失去了多少。刀刃钝了写 `forge.Workpieces.setWear`，有尺寸的零件磨松了直接改它的尺寸 `fit.Parts.sized` |
 | 接轴机器的轴承：上油、磨损、拆修 | 继承 `MechanicalBlockEntity` 就有（`journal()`）。泵和气缸覆写 `leaks()`，松了就少出活；自己有油底壳的覆写 `sump()`。铁机器换得上的瓦加标签 `trtr:bearing_shells`，滚动的再加 `trtr:rolling_bearings` |
+| 活塞一下一下推着轴的机器 | 覆写 `pulses()`，给出一转推几下的那几档（`process.Torsion` 里有四冲程、单作用、双作用、双曲柄四种现成的）；轴系共振、物品提示、听棒的敲击声都从这里来。大转子覆写 `inertia()`，特别软、特别硬的部件覆写 `stiffness()` |
+| 有活塞的机器 | 覆写 `piston()`，给出 `process.Packing.Duty`：缝里漏得多快、每秒正经送多少、多热、出厂塞的是哪一种。磨损、漏、换填料、检修牌都在基类；`leaks()` 为真的自动少出活，自己算汽耗的读 `kept()`。漏的不是气就覆写 `leaking()` |
 | 机器自己会抖（锤、单缸机） | 覆写 `beat()`，合轴跳几毫米；听棒和振动测点（`Quantity.VIBRATION`）都从 `MechanicalBlockEntity.heard()` 来 |
 | 直流电机的电刷 | 继承 `WoundMachineBlockEntity`，`commutated()` 返回 true，每秒调 `wearBrushes()`，`brushesSpent()` 时断电 |
 | 靠人推、牲口拉的东西走多快、费多少饭 | `process.Muscle.Beast.paceAgainst(阻力)`，乘 `Muscle.STRIDE` 是格每秒；功换疲劳用 `Muscle.exhaustion`；哪种动物是哪种牲口问 `SourceBlockEntity.beast(实体)` |

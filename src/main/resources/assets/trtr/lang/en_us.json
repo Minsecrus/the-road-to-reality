@@ -7234,5 +7234,7 @@
   "job.trtr.belt": "hang a new one",
   "job.trtr.die": "fit another like it",
   "job.trtr.electrode": "add an electrode",
-  "job.trtr.screw": "fit a truer one"
+  "job.trtr.screw": "fit a truer one",
+  "tooltip.trtr.shaft_numbers": "%s kN·m a radian for each block · inertia %s kg·m²",
+  "tooltip.trtr.pulses": "its pistons push %s times a turn"
 }

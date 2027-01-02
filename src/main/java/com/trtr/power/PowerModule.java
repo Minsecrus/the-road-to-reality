@@ -165,6 +165,7 @@ public final class PowerModule {
             if (id.getNamespace().equals(TRTR.MODID) && HINTS.contains(id.getPath())) {
                 event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
             }
+            event.getToolTip().addAll(ShaftNumbers.of(event.getItemStack().getItem()));
             Journal.Worn worn = event.getItemStack().get(WORN.get());
             if (worn != null) event.getToolTip().addAll(worn.describe());
         });
