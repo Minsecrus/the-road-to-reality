@@ -127,6 +127,15 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
     // ---- 部件和说明
 
     @Override
+    protected int next() {
+        BlastState state = menu.blast();
+        if (state.frozen() && !state.lit()) return BlastMenu.HEARTH;
+        if (state.hearth().column().isEmpty() || plan().bed() > 0) return BlastMenu.COLUMN;
+        if (state.state().equals("slag_bound")) return BlastMenu.NOTCH;
+        return state.tuyeres() == 0 || state.ratio() <= 0 ? BlastMenu.BLAST : state.lit() ? -1 : BlastMenu.HEARTH;
+    }
+
+    @Override
     protected List<Part> parts() {
         BlastState state = menu.blast();
         BlastTrial.Plan plan = plan();

@@ -5,6 +5,7 @@ import com.trtr.electric.ElectricBlockEntity;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.process.CurrentLoop;
 import com.trtr.signal.SignalLines;
+import com.trtr.process.PileControl;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -25,8 +26,6 @@ public class RodDriveBlockEntity extends ElectricBlockEntity implements com.trtr
     public enum Kind { ROD_DRIVE }
 
     public static final double WATTS = 60;
-    /** 每秒提起、放下、掉落全长的几成。 */
-    static final double RAISE = 0.004, LOWER = 0.02, FALL = 0.5;
     private static final int LISTEN_TICKS = 60;
 
     private double withdrawn;
@@ -65,7 +64,7 @@ public class RodDriveBlockEntity extends ElectricBlockEntity implements com.trtr
     }
 
     /** 信号说提到几成；0 是不准提。 */
-    private double told() {
+    public double told() {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return 0;
         SignalLines lines = SignalLines.get(server);
         Direction facing = getBlockState().getValue(RodDriveBlock.FACING);
@@ -90,9 +89,8 @@ public class RodDriveBlockEntity extends ElectricBlockEntity implements com.trtr
         boolean now = ratio > 0.5 && result.demand() > 0 && goal > 0;
         if (permitted && !now && withdrawn > 0) level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.6F);
         permitted = now;
-        double change = !now ? -FALL : level.getGameTime() - commandedAt < LISTEN_TICKS ? command
-                : Math.max(-LOWER, Math.min(RAISE, goal - withdrawn));
-        double next = Math.max(0, Math.min(now ? goal : 1, withdrawn + change));
+        double change = level.getGameTime() - commandedAt < LISTEN_TICKS ? command : Math.clamp(goal - withdrawn, -PileControl.LOWER, PileControl.RAISE);
+        double next = PileControl.moved(withdrawn, change, now ? goal : 0);
         if (next != withdrawn) {
             withdrawn = next;
             setChanged();

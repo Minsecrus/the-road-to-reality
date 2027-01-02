@@ -201,6 +201,13 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
     // ---- 部件和说明
 
     @Override
+    protected int next() {
+        KilnState state = menu.kiln();
+        if (state.load().stream().allMatch(ItemStack::isEmpty)) return 0;
+        return trial().plan().missing() > 0 || !state.furnace().isLit() && trial().plan().state() != FurnaceTrial.State.IDLE ? KilnMenu.FIRE : -1;
+    }
+
+    @Override
     protected List<Part> parts() {
         KilnState state = menu.kiln();
         KilnBlockEntity.Trial trial = trial();

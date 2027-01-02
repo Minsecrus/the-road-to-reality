@@ -41,6 +41,7 @@ public class PileConsoleBlock extends ElectricBlock {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof PileConsoleBlockEntity console) {
             console.ensureElectricJoined();
             int part = part(state, pos, hit);
+            if (part == 0 && !player.isShiftKeyDown() && com.trtr.scene.PileMenu.open(player, console)) return InteractionResult.CONSUME;
             if (player.isShiftKeyDown()) console.scram();
             else console.change(part);
             if (part != 0 || player.isShiftKeyDown()) {

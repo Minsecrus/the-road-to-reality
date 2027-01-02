@@ -227,6 +227,14 @@ public final class PileRules {
             return rate > 1e-5 ? 1 / rate : Double.POSITIVE_INFINITY;
         }
 
+        public Core copy() {
+            Core out = new Core();
+            out.load(save());
+            out.reactivity = reactivity;
+            out.rate = rate;
+            return out;
+        }
+
         public double[] save() {
             double[] all = new double[6 + decay.length];
             all[0] = watts;
@@ -249,6 +257,25 @@ public final class PileRules {
         }
     }
 
+    /** 氙此刻吃掉的中子，和燃料热了以后少掉的，都按 k 算，和 {@link #rodWorth} 一个单位。 */
+    public static double xenonWorth(double xenon) {
+        return XENON_FULL * xenon;
+    }
+
+    public static double heatWorth(double fuelK) {
+        return TEMPERATURE * (fuelK - 293);
+    }
+
+    // ---- 风机和它吹的锅炉
+
+    /** 风机全速时每 K 温差带走多少瓦：燃料比锅水热两百度，就够一口水管锅炉、一台汽轮机。 */
+    public static final double BLOWER_WATTS_PER_K = 4_500;
+
+    /** 锅炉上一秒收得下几成：送去 joules 只收了 accepted，气就热着回来，下一秒带走的跟着少；收得完就慢慢恢复。 */
+    public static double taken(double taken, double joules, double accepted) {
+        return Math.clamp(accepted >= joules * 0.999 ? taken * 1.5 + 0.05 : taken * accepted / joules, 0.02, 1);
+    }
+
     /**
      * 过一秒。
      *
@@ -266,7 +293,7 @@ public final class PileRules {
         core.xenon = Math.max(0, core.xenon);
         core.iodine += (flux - core.iodine) * (1 - Math.exp(-IODINE_PER_SECOND));
 
-        double k = lattice.cold() - rodWorth(inserted, lattice.blocks()) - XENON_FULL * core.xenon - TEMPERATURE * (core.fuelK - 293);
+        double k = lattice.cold() - rodWorth(inserted, lattice.blocks()) - xenonWorth(core.xenon) - heatWorth(core.fuelK);
         core.reactivity = k <= 0.01 ? -99 : (k - 1) / k;
         double before = core.watts;
         double feed = lattice.slugs() == 0 ? 0 : (source ? SOURCE_WATTS : SPONTANEOUS_WATTS) * DELAYED;

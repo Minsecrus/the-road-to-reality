@@ -142,6 +142,16 @@ public final class BloomeryScreen extends SceneScreen<BloomeryMenu> {
     // ---- 部件和说明
 
     @Override
+    protected int next() {
+        BloomeryState state = menu.bloomery();
+        if (state.shaft().hasBloom()) return state.doorOpen() ? BloomeryMenu.HEARTH : BloomeryMenu.DOOR;
+        if (state.shaft().choked()) return BloomeryMenu.NOTCH;
+        if (state.shaft().burdenCarbonMol() <= 0) return BloomeryMenu.COLUMN;
+        if (state.bellows().stream().allMatch(java.util.Optional::isEmpty)) return BloomeryMenu.BELLOWS;
+        return plan().charcoal() > 0 ? BloomeryMenu.COLUMN : state.furnace().isLit() ? -1 : BloomeryMenu.HEARTH;
+    }
+
+    @Override
     protected List<Part> parts() {
         BloomeryState state = menu.bloomery();
         BloomeryTrial.Plan plan = plan();

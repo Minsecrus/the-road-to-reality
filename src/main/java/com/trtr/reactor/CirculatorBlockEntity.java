@@ -4,6 +4,7 @@ import com.trtr.electric.ElectricBlockEntity;
 import com.trtr.ironworks.BoilerBlockEntity;
 import com.trtr.block.Looks;
 import com.trtr.network.ElectricSettlement;
+import com.trtr.process.PileRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -18,8 +19,6 @@ public class CirculatorBlockEntity extends ElectricBlockEntity implements com.tr
 
     /** 风机功率约是带走热量的百分之一多：科尔德霍尔一座堆送 180 MW 的热，风机要 5 MW。 */
     public static final double WATTS = 12_000;
-    /** 全速时每 K 温差带走多少瓦：燃料比锅水热两百度，就够一口水管锅炉、一台汽轮机。 */
-    public static final double WATTS_PER_K = 4_500;
 
     private double speed;
     /** 锅炉上一秒收下了几成。 */
@@ -41,7 +40,16 @@ public class CirculatorBlockEntity extends ElectricBlockEntity implements com.tr
         Looks.show(this, Looks.RUNNING, speed > 0.1);
     }
 
-    BoilerBlockEntity boiler() {
+    /** 转到全速的几成。 */
+    public double speed() {
+        return speed;
+    }
+
+    public double taken() {
+        return taken;
+    }
+
+    public BoilerBlockEntity boiler() {
         for (Direction side : Direction.values()) {
             BlockPos next = worldPosition.relative(side);
             if (level.isLoaded(next) && level.getBlockEntity(next) instanceof BoilerBlockEntity boiler) return boiler;
@@ -51,7 +59,7 @@ public class CirculatorBlockEntity extends ElectricBlockEntity implements com.tr
 
     /** 此刻每 K 温差带走多少 W；风机停了，气就不走。 */
     double wattsPerK() {
-        return WATTS_PER_K * speed * taken;
+        return PileRules.BLOWER_WATTS_PER_K * speed * taken;
     }
 
     double coldK() {
@@ -69,7 +77,7 @@ public class CirculatorBlockEntity extends ElectricBlockEntity implements com.tr
         }
         double accepted = boiler.boiler().heat(joules);
         boiler.setChanged();
-        taken = Math.max(0.02, Math.min(1, accepted >= joules * 0.999 ? taken * 1.5 + 0.05 : taken * accepted / joules));
+        taken = PileRules.taken(taken, joules, accepted);
         return accepted;
     }
 

@@ -56,13 +56,13 @@ public class RectifyingColumnBlockEntity extends LabBlockEntity implements Liqui
     }
 
     /** 釜里要蒸的是哪一种；都没有返回 null。 */
-    private Substance product() {
+    public Substance product() {
         double silane = pot.amountOf(TRICHLOROSILANE);
         double germane = pot.amountOf(GERMANIUM_TETRACHLORIDE);
         return silane <= 1e-6 && germane <= 1e-6 ? null : silane >= germane ? TRICHLOROSILANE : GERMANIUM_TETRACHLORIDE;
     }
 
-    private static double bottleMol(Substance product) {
+    public static double bottleMol(Substance product) {
         return product == TRICHLOROSILANE ? Lab.SILANE_BOTTLE_MOL : Lab.GERMANE_BOTTLE_MOL;
     }
 
@@ -76,7 +76,7 @@ public class RectifyingColumnBlockEntity extends LabBlockEntity implements Liqui
     }
 
     /** 这一釜还能收多少主馏分。 */
-    private double heartLeft() {
+    public double heartLeft() {
         Substance product = product();
         return product == null ? 0 : Math.min(pot.amountOf(product), Chlorosilanes.HEART * charged - drawn);
     }
@@ -95,22 +95,28 @@ public class RectifyingColumnBlockEntity extends LabBlockEntity implements Liqui
         return !pot.isEmpty();
     }
 
+    public static Trace crude(Substance product) {
+        return product == GERMANIUM_TETRACHLORIDE ? Chlorosilanes.CRUDE_GERMANE : Chlorosilanes.CRUDE_SILANE;
+    }
+
+    public static double heatPerMol(Substance product) {
+        return product == TRICHLOROSILANE ? SILANE_HEAT : GERMANE_HEAT;
+    }
+
     /** 收到的主馏分做成晶体以后，每立方厘米里会有多少杂质。 */
     public Trace quality() {
         Substance product = product();
         if (product == null) return Trace.NONE;
-        boolean germanium = product == GERMANIUM_TETRACHLORIDE;
-        Trace crude = germanium ? Chlorosilanes.CRUDE_GERMANE : Chlorosilanes.CRUDE_SILANE;
-        return Chlorosilanes.distilled(crude, product.boilK(), sections(), Chlorosilanes.REFLUX[reflux]);
+        return Chlorosilanes.distilled(crude(product), product.boilK(), sections(), Chlorosilanes.REFLUX[reflux]);
     }
 
     @Override
     public void stepSecond() {
         Substance product = product();
-        heat(product == null ? com.trtr.fluid.Atmosphere.ambientK(level, worldPosition) : product.boilK());
-        if (product != null && powered() && temperature >= product.boilK() - 1) {
-            double heat = product == TRICHLOROSILANE ? SILANE_HEAT : GERMANE_HEAT;
-            double mol = Math.min(heartLeft(), WATTS * ratio / heat / (Chlorosilanes.REFLUX[reflux] + 1));
+        double boiling = product == null ? com.trtr.fluid.Atmosphere.ambientK(level, worldPosition) : Chlorosilanes.boilK(pot);
+        heat(boiling);
+        if (product != null && powered() && temperature >= boiling - 1) {
+            double mol = Math.min(heartLeft(), Chlorosilanes.collected(WATTS * ratio, heatPerMol(product), Chlorosilanes.REFLUX[reflux]));
             double bottle = bottleMol(product);
             if (receiver <= 0 && bottles > 0) {
                 bottles--;
@@ -174,8 +180,43 @@ public class RectifyingColumnBlockEntity extends LabBlockEntity implements Liqui
         player.displayClientMessage(status(), true);
     }
 
+    public Mixture pot() {
+        return pot;
+    }
+
+    public int reflux() {
+        return reflux;
+    }
+
+    public int bottles() {
+        return bottles;
+    }
+
+    /** 正接着的那一瓶满了几成；没在接是 0。 */
+    public double receiving() {
+        Substance product = product();
+        return product == null ? 0 : receiver / bottleMol(product);
+    }
+
+    public List<ItemStack> filled() {
+        return filled;
+    }
+
+    public double powerRatio() {
+        return ratio;
+    }
+
+    /** 取走接满的瓶子；没有返回 false。 */
+    public boolean collect(Player player) {
+        if (filled.isEmpty()) return false;
+        giveAll(player, filled);
+        setChanged();
+        return true;
+    }
+
     @Override
     public void useEmpty(Player player) {
+        if (com.trtr.scene.RectifyMenu.open(player, this)) return;
         if (!filled.isEmpty()) giveAll(player, filled);
         super.useEmpty(player);
     }
