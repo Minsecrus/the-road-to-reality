@@ -47,9 +47,9 @@ class RefiningTest {
         assertTrue(Refining.isSteel(scrap, 1850) && !Refining.isSteel(scrap, 1600) && !Refining.isSteel(scrap.plus(ElectricSubstances.CHROMITE, 20), 1850), "ore in it, or not yet melted: that is smelting");
 
         // Lime in, oxygen on: carbon and phosphorus go, sulfur hardly.
-        Mixture oxidised = run(run(scrap.plus(TRTRSubstances.CALCIUM_OXIDE, 20), 1850, 30, 0.2, 0), 1850, 60, 0, 0);
+        Mixture oxidised = run(run(scrap.plus(TRTRSubstances.CALCIUM_OXIDE, 20), 1850, 50, 0.2, 0), 1850, 40, 0, 0);
         Refining.Reading after = Refining.read(oxidised, 1850);
-        assertTrue(after.carbon() < 0.6 && after.silicon() < 0.01 && after.phosphorus() < 0.03, "oxidised: " + after);
+        assertTrue(after.carbon() < 0.6 && after.silicon() < 0.01 && after.phosphorus() < 0.04, "oxidised: " + after);
         // Hotter, the phosphorus comes back; and it all comes back if the slag is left on for the reducing.
         assertTrue(Refining.read(run(oxidised, 2050, 120, 0, 0), 2050).phosphorus() > after.phosphorus() * 1.3, "a hot heat gives phosphorus back");
         Mixture reducing = Mixture.of(300, IronworksChemistry.SILICON, 4).plus(ElectricSubstances.ALUMINUM, 1);
@@ -58,7 +58,7 @@ class RefiningTest {
         // Raked off and limed afresh, the white slag takes the sulfur, and the steel comes out killed.
         Mixture clean = run(raked(oxidised).plus(TRTRSubstances.CALCIUM_OXIDE, 12).plusAll(reducing), 1900, 180, 0, 0);
         Refining.Reading white = Refining.read(clean, 1900);
-        assertTrue(white.slag() == Refining.SlagColour.WHITE && white.sulfur() < 0.01 && white.phosphorus() < 0.03, "under a white slag: " + white);
+        assertTrue(white.slag() == Refining.SlagColour.WHITE && white.sulfur() < 0.01 && white.phosphorus() < 0.04, "under a white slag: " + white);
         assertEquals(0, SteelCasting.boil(Refining.steel(clean, 1900)), "no oxygen left to boil with");
         assertEquals(1, clean.amountOf(TRTRSubstances.COPPER), 1e-9, "copper minds none of it");
 

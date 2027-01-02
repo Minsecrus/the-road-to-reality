@@ -86,7 +86,7 @@ class IronworksRulesTest {
         assertTrue(BlastFurnaceRules.stoveBlastK(stoves[onBlast]) < 320);
     }
 
-    /** 转炉和平炉里只有碳（和吹进来的氧）进出；带石灰的碱性衬把磷全数送进渣，酸性衬一点也留不住。 */
+    /** 转炉和平炉里只有碳（和吹进来的氧）进出；带石灰的碱性衬把磷大半送进渣，酸性衬一点也留不住。 */
     @Test
     void steelmakingLosesOnlyCarbon() {
         Mixture pig = Steelmaking.pig(1000, 3.8, 0.6, 1.0, 1.8).plus(IronworksChemistry.VANADIUM, 2);
@@ -114,8 +114,8 @@ class IronworksRulesTest {
             assertTrue(Steelmaking.oxidePercent(treated) < Steelmaking.oxidePercent(bath));
             Mixture slag = Steelmaking.slag(bath);
             Atoms.assertConserved(Atoms.of(bath), Atoms.of(Steelmaking.steel(bath), slag), "tapping, " + lining);
-            assertEquals(lining == Cell.Lining.BASIC ? 2 * pig.amountOf(IronworksChemistry.PHOSPHORUS) : 0,
-                    slag.amountOf(IronworksChemistry.TRICALCIUM_PHOSPHATE), 1e-5, "phosphate slag, " + lining);
+            double slagged = slag.amountOf(IronworksChemistry.TRICALCIUM_PHOSPHATE) / (2 * pig.amountOf(IronworksChemistry.PHOSPHORUS));
+            assertTrue(lining == Cell.Lining.BASIC ? slagged > 0.85 : slagged == 0, "phosphate slag, " + lining + ": " + slagged);
         }
     }
 

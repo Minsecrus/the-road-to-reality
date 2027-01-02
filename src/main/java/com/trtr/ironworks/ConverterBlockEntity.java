@@ -80,7 +80,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     }
 
     public Phase phase() {
-        return Steelmaking.phase(bath, lining());
+        return Steelmaking.phase(bath, lining(), temperature());
     }
 
     public int blownSeconds() {
@@ -240,7 +240,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         blastTick = level.getGameTime();
         Mixture before = bath;
         Phase was = phase();
-        bath = com.trtr.steel.Scrap.fume(level, worldPosition, Steelmaking.blowSecond(bath, lining(), Steelmaking.blowOxygen(bath, ratio)));
+        bath = com.trtr.steel.Scrap.fume(level, worldPosition, Steelmaking.blowSecond(bath, lining(), Steelmaking.blowOxygen(bath, ratio), temperature()));
         blownSeconds++;
         liningWear += Steelmaking.liningAttack(bath, lining(), before) * 1000 / Math.max(1, Steelmaking.ironMol(bath));
         DeviceBlock.setLit(level, worldPosition, true);

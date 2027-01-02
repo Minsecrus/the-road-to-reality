@@ -45,19 +45,50 @@ import com.trtr.chem.SynthesisSubstances;
  * </pre>
  *
  * 顺序不用另外规定，错了自己会吃亏：铬铁加早了，先烧的是铬；氧化渣不扒就去还原，磷全回来。
+ *
+ * <p>转炉、平炉、电弧炉走的是同一条律，长短都从三样不同里出来（{@link Hearth}）：搅得多凶，氧从哪里来，衬里留不留得住石灰。
  */
 public final class Refining {
     /**
-     * 渣和钢之间的差距多少秒缩到三分之一。真的炉子里靠弧和沸腾搅着，五到十分钟；这里和转炉一样，冶炼的时间压缩十倍上下。
+     * 一种炉子。
+     *
+     * @param settling 渣和钢之间的差距多少秒缩到三分之一：真的炉子里，风从钢水里吹过去的几十秒，弧和沸腾搅着的五到十分钟，
+     *                 平炉只有自己冒的泡在搅，要半个多小时。冶炼的时间都压缩十倍上下
+     * @param basic    碱性的衬里：渣里留得住石灰，磷、硫才有地方去。硅砖衬里的渣总是被硅石喂饱的
+     * @param through  风从钢水里头穿过去。钢里溶着多少氧就由碳说了算，碳多的时候磷一点不肯走，要等碳烧完再吹，这就是后吹；
+     *                 静着的池子，渣底下那一层由渣说了算，碳还高着磷就进渣了
      */
-    public static final double SETTLING_SECONDS = 45;
-    /** 溶在钢水里的硅、铬碰上氧化铁，比渣和钢的交换快几倍：一边沸腾一边烧。 */
-    private static final double BOILING_SECONDS = 15;
+    public record Hearth(double settling, boolean basic, boolean through) {
+        public static final Hearth ARC = new Hearth(45, true, false);
+
+        public static Hearth converter(boolean basic) {
+            return new Hearth(5, basic, true);
+        }
+
+        public static Hearth open(boolean basic) {
+            return new Hearth(90, basic, false);
+        }
+
+        double settles() {
+            return 1 - Math.exp(-1 / settling);
+        }
+
+        /** 溶在钢水里的硅、铬碰上氧化铁，比渣和钢的交换快几倍：一边沸腾一边烧。 */
+        double boils() {
+            return 1 - Math.exp(-3 / settling);
+        }
+    }
+
     /** 碳到这么多以上，渣里的氧化铁有多少吃多少；再低就一点一点慢下来，重量 %。 */
-    private static final double BRISK_CARBON = 1;
+    private static final double BRISK_CARBON = 0.5;
+    /** 碳从渣里夺硅，不管搅得多凶都慢：硅石又稠又粘。 */
+    private static final double REDUCES = 1 - Math.exp(-1 / 120.0);
+    /** 渣里的氧化铁每占 1%，铬在渣里比在钢里浓这么多倍（碱性渣，一千六百度上下；0.2～0.4）。 */
+    private static final double CHROMIUM_PER_OXIDE = 0.3;
+    /** 渣里的石灰化得开这么多（重量 %），再多的是一块块浮着的。 */
+    private static final double DISSOLVED_LIME = 50;
     /** 石灰加到这里渣就饱和了，再加也只是一块块浮着，碱度不再往上走。 */
     private static final double SATURATED = 0.80;
-    private static final double SETTLES = 1 - Math.exp(-1 / SETTLING_SECONDS), BOILS = 1 - Math.exp(-1 / BOILING_SECONDS);
 
     private static final Substance ALUMINUM = ElectricSubstances.ALUMINUM, ALUMINA = ElectricSubstances.ALUMINA;
     private static final Substance CHROMIUM = ElectricSubstances.CHROMIUM, CHROMIA = SynthesisSubstances.CHROMIA;
@@ -84,11 +115,16 @@ public final class Refining {
 
     /** 正在改的那一份炉料。 */
     private static final class Pool {
+        final Hearth hearth;
+        final double settles, boils;
         Mixture now;
         double monoxide;
 
-        Pool(Mixture now) {
+        Pool(Mixture now, Hearth hearth) {
             this.now = now;
+            this.hearth = hearth;
+            settles = hearth.settles();
+            boils = hearth.boils();
         }
 
         double has(Substance substance) {
@@ -112,7 +148,12 @@ public final class Refining {
      * @param blown  氧枪这一秒吹进来的气：氧，和掺在里面的氩
      */
     public static Second second(Mixture contents, double kelvin, Mixture blown) {
-        Pool pool = new Pool(dissolved(contents));
+        return second(contents, kelvin, blown, Hearth.ARC);
+    }
+
+    /** 同上，哪种炉子。 */
+    public static Second second(Mixture contents, double kelvin, Mixture blown, Hearth hearth) {
+        Pool pool = new Pool(dissolved(contents), hearth);
         double oxygen = 2 * blown.amountOf(OXYGEN), inert = blown.totalMoles() - blown.amountOf(OXYGEN);
         // What bubbles through the steel: undiluted carbon monoxide, or the same thinned by argon.
         double pressure = oxygen + inert <= 1e-9 || inert <= 0 ? 1 : Math.clamp(oxygen / (oxygen + inert), 0.02, 1);
@@ -121,6 +162,19 @@ public final class Refining {
         settle(pool, kelvin);
         Mixture gas = blown.plus(OXYGEN, -blown.amountOf(OXYGEN)).plus(CARBON_MONOXIDE, pool.monoxide);
         return new Second(pool.now, gas);
+    }
+
+    /**
+     * 平炉的氧从炉火里来：火焰在渣面上扫过去，把渣里的铁氧化，渣再把氧带给底下的钢。给得再多，渣里的氧化铁到这个份额也就和火焰平衡了
+     * （平炉出钢前的渣，氧化铁约占三成），所以碳越低，炼得越慢。
+     */
+    private static final double FLAME_OXIDE = 0.35;
+
+    /** 炉火这一秒给渣添 most 这么多氧（mol 氧原子）至多；渣里的氧化铁已经多了就少添。 */
+    public static Mixture scorched(Mixture bath, double most) {
+        Mixture slag = dissolved(bath);
+        double oxygen = Math.min(slag.amountOf(IRON), most * Math.max(0, 1 - ironOxide(slag) / FLAME_OXIDE));
+        return slag.plus(IRON, -oxygen).plus(WUSTITE, oxygen);
     }
 
     /** 炉膛里的一池钢精炼一秒：料换成这一秒以后的，烧掉的热进炉子的账，要吸的从炉子里取。返回冒出来的气。 */
@@ -198,7 +252,7 @@ public final class Refining {
         pool.add(ALUMINUM, -used);
         pool.add(ALUMINA, used / 2);
 
-        double silicon = pool.has(SILICON) * BOILS;
+        double silicon = pool.has(SILICON) * pool.boils;
         double iron = Math.min(pool.has(WUSTITE), 2 * silicon);
         pool.reduceIron(iron);
         double chromia = Math.min(pool.has(CHROMIA), (2 * silicon - iron) / 3);
@@ -208,7 +262,7 @@ public final class Refining {
         pool.add(SILICON, -burnt);
         pool.add(SILICA, burnt);
 
-        double vanadium = Math.min(pool.has(VANADIUM) * BOILS, pool.has(WUSTITE) / 2);
+        double vanadium = Math.min(pool.has(VANADIUM) * pool.boils, pool.has(WUSTITE) / 2);
         pool.add(VANADIUM, -vanadium);
         pool.add(WUSTITE, -2 * vanadium); // FeO.V2O3: three of the four irons come back
         pool.add(IRON, 1.5 * vanadium);
@@ -216,15 +270,15 @@ public final class Refining {
 
         // Carbon only meets the iron oxide where slag and steel touch, and the less carbon there is the slower it goes: so a heat blown low has a black slag.
         double above = carbonAbove(pool, kelvin, pressure);
-        double carbon = Math.min(above, pool.has(WUSTITE) * SETTLES * Math.min(1, IronProperties.carbonPercent(pool.now) / BRISK_CARBON));
+        double carbon = Math.min(above, pool.has(WUSTITE) * pool.settles * Math.min(1, IronProperties.carbonPercent(pool.now) / BRISK_CARBON));
         pool.reduceIron(carbon);
-        double chromiaBurnt = Math.min((above - carbon) / 3, pool.has(CHROMIA) * SETTLES);
+        double chromiaBurnt = Math.min((above - carbon) / 3, pool.has(CHROMIA) * pool.settles);
         pool.add(CHROMIA, -chromiaBurnt);
         pool.add(CHROMIUM, 2 * chromiaBurnt);
         pool.add(CARBON, -carbon - 3 * chromiaBurnt);
         pool.monoxide += carbon + 3 * chromiaBurnt;
         if (above <= 0) { // the chromium guards the carbon now: what iron oxide is left burns chromium
-            double chromium = Math.min(pool.has(CHROMIUM) * BOILS, pool.has(WUSTITE) * 2 / 3);
+            double chromium = Math.min(pool.has(CHROMIUM) * pool.boils, pool.has(WUSTITE) * 2 / 3);
             pool.add(CHROMIUM, -chromium);
             pool.add(CHROMIA, chromium / 2);
             pool.reduceIron(1.5 * chromium);
@@ -234,7 +288,7 @@ public final class Refining {
         // SiO2 + 2C = Si + 2CO, lg K = 15.54 - 27774/T. Lime ties the silica up, and then there is none for the carbon to take.
         double steel = IronProperties.metalPart(pool.now).totalMass(), percent = IronProperties.carbonPercent(pool.now);
         double most = Math.pow(10, 15.54 - 27774 / kelvin) * percent * percent * freeSilica(pool.now) * steel / 100 / Element.SI.atomicMass();
-        double raised = Math.min(Math.min(pool.has(SILICA), pool.has(CARBON) / 2), Math.max(0, most - pool.has(SILICON))) * SETTLES;
+        double raised = Math.min(Math.min(pool.has(SILICA), pool.has(CARBON) / 2), Math.max(0, most - pool.has(SILICON))) * REDUCES;
         pool.add(SILICA, -raised);
         pool.add(CARBON, -2 * raised);
         pool.add(SILICON, raised);
@@ -272,12 +326,31 @@ public final class Refining {
         return oxygen <= 1e-9 ? 0.48 : sum / oxygen;
     }
 
-    /** 磷在渣里是钢里的多少倍，按重量：lg L = 22350/T − 16 + 0.08(%CaO) + 2.5 lg(%Fe)（Healy 1970）。没有石灰就留不住。 */
+    /**
+     * 磷在渣里是钢里的多少倍，按重量：lg L = 22350/T − 16 + 0.08(%CaO) + 2.5 lg(%Fe)。没有石灰就留不住。%Fe 是渣里的总铁，
+     * 这里渣里的铁都已化成氧化铁。出处：G. Healy, A new look at phosphorus distribution, Journal of the Iron and Steel Institute
+     * 208 (1970) 664–668；Broseghini 等 2018（REM – International Engineering Journal 71(2)，doi 10.1590/0370-44672016710072）式 4 引了原式。
+     */
     public static double phosphorusShare(Mixture bath, double kelvin) {
+        return phosphorusShare(bath, kelvin, false);
+    }
+
+    /** 这一炉渣、这么烫，吹下去钢里的磷最低到多少，重量 %。 */
+    public static double phosphorusLeft(Mixture bath, double kelvin) {
+        double steel = IronProperties.metalPart(bath).totalMass(), slag = bath.filter(IronProperties::isSlag).totalMass();
+        double all = (4 * bath.amountOf(PHOSPHORUS) + 2 * bath.amountOf(TRICALCIUM_PHOSPHATE)) * Element.P.atomicMass();
+        return steel <= 0 ? 0 : 100 * all / (steel + phosphorusShare(bath, kelvin, true) * slag);
+    }
+
+    private static double phosphorusShare(Mixture bath, double kelvin, boolean through) {
         Mixture slag = bath.filter(IronProperties::isSlag);
-        double lime = 100 * bath.amountOf(CALCIUM_OXIDE) * CALCIUM_OXIDE.molarMass() / Math.max(1e-9, slag.totalMass());
+        double lime = 100 * (bath.amountOf(CALCIUM_OXIDE) + 3 * bath.amountOf(TRICALCIUM_PHOSPHATE)) * CALCIUM_OXIDE.molarMass() / Math.max(1e-9, slag.totalMass());
         double iron = 100 * bath.amountOf(WUSTITE) * Element.FE.atomicMass() / Math.max(1e-9, slag.totalMass());
-        return lime < 1 ? 0 : Math.pow(10, 22350 / kelvin - 16 + 0.08 * lime + 2.5 * Math.log10(Math.max(0.05, iron)));
+        if (through) { // [C][O] = 0.0025 by weight per cent: the slag that oxygen would answer to
+            double oxygen = 0.0025 / Math.max(0.01, IronProperties.carbonPercent(bath));
+            iron = Math.min(iron, 100 * oxygen / saturated(kelvin) * IRON_IN_WUSTITE);
+        }
+        return lime < 1 ? 0 : Math.pow(10, 22350 / kelvin - 16 + 0.08 * Math.min(DISSOLVED_LIME, lime) + 2.5 * Math.log10(Math.max(0.05, iron)));
     }
 
     /**
@@ -293,13 +366,22 @@ public final class Refining {
 
     /** 渣底下的钢水里溶着多少氧，重量 %：纯氧化铁渣底下最多溶这么多（lg = 2.604 − 6150/T），渣里氧化铁少就少。 */
     private static double dissolvedOxygen(Mixture bath, double kelvin) {
-        return Math.clamp(1.5 * ironOxide(bath), 0.003, 1) * Math.pow(10, 2.604 - 6150 / kelvin);
+        return Math.clamp(1.5 * ironOxide(bath), 0.003, 1) * saturated(kelvin);
     }
+
+    /** 纯氧化铁渣底下的铁溶着多少氧，重量 %。 */
+    private static double saturated(double kelvin) {
+        return Math.pow(10, 2.604 - 6150 / kelvin);
+    }
+
+    private static final double IRON_IN_WUSTITE = Element.FE.atomicMass() / WUSTITE.molarMass();
 
     /** 出钢的那一份：金属，连着溶在里面的氧（记作 FeO）。氧多的钢浇下去还冒泡，所以还原得不干净的炉子出的是沸腾钢。 */
     public static Mixture steel(Mixture contents, double kelvin) {
         Mixture metal = IronProperties.metalPart(contents);
         double oxide = dissolvedOxygen(contents, kelvin) / 100 * metal.totalMass() / Element.O.atomicMass();
+        // What is left of manganese, silicon and aluminium in the steel has hold of the oxygen.
+        oxide *= Math.clamp(1 - metal.weightPercent(Element.MN) / 0.25 - metal.weightPercent(Element.SI) / 0.1 - metal.weightPercent(Element.AL) / 0.03, 0, 1);
         return metal.plus(WUSTITE, Math.min(contents.amountOf(WUSTITE), oxide));
     }
 
@@ -314,15 +396,28 @@ public final class Refining {
         // Manganese: lg K = 6440/T - 2.95 for FeO + Mn = MnO + Fe, the manganese by weight per cent.
         double ratio = Math.pow(10, 6440 / kelvin - 2.95) * pool.has(WUSTITE) * 100 * Element.MN.atomicMass() / steel;
         double manganese = pool.has(MANGANESE) + pool.has(MANGANOUS_OXIDE);
-        double burnt = Math.min((pool.has(MANGANESE) - manganese / (1 + ratio)) * SETTLES, pool.has(WUSTITE));
+        double burnt = Math.min((pool.has(MANGANESE) - manganese / (1 + ratio)) * pool.settles, pool.has(WUSTITE));
         pool.add(MANGANESE, -burnt);
         pool.add(MANGANOUS_OXIDE, burnt);
         pool.reduceIron(burnt);
         saw(IronworksChemistry.MANGANESE_DEOXIDATION, burnt);
 
+        // 2Cr + 3FeO = Cr2O3 + 3Fe, either way, where a quiet slag lies on the steel: about a third of the iron oxide's own per cent.
+        if (!pool.hearth.through()) {
+            double oxide = 100 * pool.has(WUSTITE) * WUSTITE.molarMass() / slag, chromia = pool.has(CHROMIA);
+            double chromium = (inSlag(pool.has(CHROMIUM) + 2 * chromia, CHROMIUM_PER_OXIDE * oxide, steel, slag) - 2 * chromia) * pool.settles;
+            chromium = Math.max(-2 * chromia, Math.min(chromium, Math.min(pool.has(CHROMIUM), pool.has(WUSTITE) * 2 / 3)));
+            if (chromium > 0 || pool.has(ALUMINUM) + pool.has(SILICON) > 0) {
+                pool.add(CHROMIUM, -chromium);
+                pool.add(CHROMIA, chromium / 2);
+                pool.reduceIron(1.5 * chromium);
+                saw(ElectricReactions.CHROMIUM_BLOW, chromium);
+            }
+        }
+
         // 2P + 5FeO + 3CaO = Ca3(PO4)2 + 5Fe, either way.
         double phosphate = pool.has(TRICALCIUM_PHOSPHATE), phosphorus = 4 * pool.has(PHOSPHORUS) + 2 * phosphate;
-        double tied = (inSlag(phosphorus, phosphorusShare(pool.now, kelvin), steel, slag) / 2 - phosphate) * SETTLES;
+        double tied = (inSlag(phosphorus, pool.hearth.basic() ? phosphorusShare(pool.now, kelvin, pool.hearth.through()) : 0, steel, slag) / 2 - phosphate) * pool.settles;
         tied = Math.max(-phosphate, Math.min(tied, Math.min(pool.has(CALCIUM_OXIDE) / 3, pool.has(WUSTITE) / 5)));
         pool.add(TRICALCIUM_PHOSPHATE, tied);
         pool.add(PHOSPHORUS, -tied / 2);
@@ -332,7 +427,7 @@ public final class Refining {
 
         // FeS + CaO = CaS + FeO, either way.
         double sulfide = pool.has(CALCIUM_SULFIDE), sulfur = pool.has(TROILITE) + sulfide;
-        double moved = (inSlag(sulfur, sulfurShare(pool.now, kelvin), steel, slag) - sulfide) * SETTLES;
+        double moved = (inSlag(sulfur, pool.hearth.basic() ? sulfurShare(pool.now, kelvin) : 0, steel, slag) - sulfide) * pool.settles;
         moved = Math.max(Math.max(-sulfide, -pool.has(WUSTITE)), Math.min(moved, Math.min(pool.has(TROILITE), pool.has(CALCIUM_OXIDE))));
         pool.add(TROILITE, -moved);
         pool.add(CALCIUM_OXIDE, -moved);
