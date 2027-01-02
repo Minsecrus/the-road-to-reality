@@ -182,6 +182,11 @@ public final class CoolingTower extends BlockEntity implements Device, WasteHeat
     }
 
     @Override
+    public boolean discards() {
+        return true;
+    }
+
+    @Override
     public PipeFlow.Bore bore() {
         return COIL;
     }

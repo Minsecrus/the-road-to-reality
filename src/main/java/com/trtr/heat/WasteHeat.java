@@ -15,6 +15,11 @@ public final class WasteHeat {
     public interface Taker {
         /** 有一股 kelvin 度的热，这一秒至多给 joules；返回收下的。热只往低处走：比它还热的不收。 */
         double takeHeat(double joules, double kelvin);
+
+        /** 收了热只是扔掉（冷却塔）：不要的热可以给它，值钱的乏汽不送去，乏汽管也不接它。 */
+        default boolean discards() {
+            return false;
+        }
     }
 
     /** at 这台设备这一秒有 joules 的热不要了，这股热有 kelvin 度。返回派上用场的那一份；其余进了水或空气。 */
