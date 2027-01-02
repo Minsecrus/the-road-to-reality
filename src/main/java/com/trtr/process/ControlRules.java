@@ -99,7 +99,9 @@ public final class ControlRules {
         /** 左面收到的红石强度大于等于这个数。 */
         INPUT,
         /** 不等：设好输出就走下一步。 */
-        ALWAYS;
+        ALWAYS,
+        /** 不等，只看一眼寄存器：数够了走它指的那一步，不够就走下一行。要存储板。 */
+        REACHED;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -120,7 +122,7 @@ public final class ControlRules {
             case ABOVE -> !Double.isNaN(reading) && reading >= value;
             case BELOW -> !Double.isNaN(reading) && reading <= value;
             case INPUT -> inputs.length > 0 && inputs[0] >= value;
-            case ALWAYS -> true;
+            case ALWAYS, REACHED -> true;
         };
     }
 

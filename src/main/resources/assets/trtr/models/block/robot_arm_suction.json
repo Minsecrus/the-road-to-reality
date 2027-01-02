@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/fire/cast_iron_ribbed",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [7.627, 7.1, 9], "to": [8.373, 8.9, 11], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 0.746, 1.8]}, "south": {"texture": "#trim", "uv": [0, 0, 0.746, 1.8]}, "up": {"texture": "#trim", "uv": [0, 0, 0.746, 2]}, "down": {"texture": "#trim", "uv": [0, 0, 0.746, 2]}}},
+    {"from": [7.1, 7.627, 9.02], "to": [8.9, 8.373, 10.98], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 1.8, 0.746]}, "south": {"texture": "#trim", "uv": [0, 0, 1.8, 0.746]}, "east": {"texture": "#trim", "uv": [0, 0, 1.96, 0.746]}, "west": {"texture": "#trim", "uv": [0, 0, 1.96, 0.746]}}},
+    {"from": [7.627, 7.1, 9.04], "to": [8.373, 8.9, 10.96], "rotation": {"origin": [8, 8, 10], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#trim", "uv": [0, 0, 0.746, 1.8]}, "south": {"texture": "#trim", "uv": [0, 0, 0.746, 1.8]}, "up": {"texture": "#trim", "uv": [0, 0, 0.746, 1.92]}, "down": {"texture": "#trim", "uv": [0, 0, 0.746, 1.92]}}},
+    {"from": [7.1, 7.627, 9.06], "to": [8.9, 8.373, 10.94], "rotation": {"origin": [8, 8, 10], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#trim", "uv": [0, 0, 1.8, 0.746]}, "south": {"texture": "#trim", "uv": [0, 0, 1.8, 0.746]}, "east": {"texture": "#trim", "uv": [0, 0, 1.88, 0.746]}, "west": {"texture": "#trim", "uv": [0, 0, 1.88, 0.746]}}},
+    {"from": [7.172, 6, 11], "to": [8.828, 10, 12.25], "faces": {"north": {"texture": "#trim", "uv": [0, 8, 1.657, 12]}, "south": {"texture": "#trim", "uv": [0, 8, 1.657, 12]}, "up": {"texture": "#trim", "uv": [0, 8, 1.657, 9.25]}, "down": {"texture": "#trim", "uv": [0, 8, 1.657, 9.25]}}},
+    {"from": [6, 7.172, 11.02], "to": [10, 8.828, 12.23], "faces": {"north": {"texture": "#trim", "uv": [0, 8, 4, 9.657]}, "south": {"texture": "#trim", "uv": [0, 8, 4, 9.657]}, "east": {"texture": "#trim", "uv": [0, 8, 1.21, 9.657]}, "west": {"texture": "#trim", "uv": [0, 8, 1.21, 9.657]}}},
+    {"from": [7.172, 6, 11.04], "to": [8.828, 10, 12.21], "rotation": {"origin": [8, 8, 11.625], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#trim", "uv": [0, 8, 1.657, 12]}, "south": {"texture": "#trim", "uv": [0, 8, 1.657, 12]}, "up": {"texture": "#trim", "uv": [0, 8, 1.657, 9.17]}, "down": {"texture": "#trim", "uv": [0, 8, 1.657, 9.17]}}},
+    {"from": [6, 7.172, 11.06], "to": [10, 8.828, 12.19], "rotation": {"origin": [8, 8, 11.625], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#trim", "uv": [0, 8, 4, 9.657]}, "south": {"texture": "#trim", "uv": [0, 8, 4, 9.657]}, "east": {"texture": "#trim", "uv": [0, 8, 1.13, 9.657]}, "west": {"texture": "#trim", "uv": [0, 8, 1.13, 9.657]}}},
+    {"from": [6.675, 4.8, 12.25], "to": [9.325, 11.2, 14], "faces": {"north": {"texture": "#trim", "uv": [0, 8, 2.651, 12]}, "south": {"texture": "#trim", "uv": [0, 8, 2.651, 12]}, "up": {"texture": "#trim", "uv": [0, 8, 2.651, 9.75]}, "down": {"texture": "#trim", "uv": [0, 8, 2.651, 9.75]}}},
+    {"from": [4.8, 6.675, 12.27], "to": [11.2, 9.325, 13.98], "faces": {"north": {"texture": "#trim", "uv": [0, 8, 4, 10.651]}, "south": {"texture": "#trim", "uv": [0, 8, 4, 10.651]}, "east": {"texture": "#trim", "uv": [0, 8, 1.71, 10.651]}, "west": {"texture": "#trim", "uv": [0, 8, 1.71, 10.651]}}},
+    {"from": [6.675, 4.8, 12.29], "to": [9.325, 11.2, 13.96], "rotation": {"origin": [8, 8, 13.125], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#trim", "uv": [0, 8, 2.651, 12]}, "south": {"texture": "#trim", "uv": [0, 8, 2.651, 12]}, "up": {"texture": "#trim", "uv": [0, 8, 2.651, 9.67]}, "down": {"texture": "#trim", "uv": [0, 8, 2.651, 9.67]}}},
+    {"from": [4.8, 6.675, 12.31], "to": [11.2, 9.325, 13.94], "rotation": {"origin": [8, 8, 13.125], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#trim", "uv": [0, 8, 4, 10.651]}, "south": {"texture": "#trim", "uv": [0, 8, 4, 10.651]}, "east": {"texture": "#trim", "uv": [0, 8, 1.63, 10.651]}, "west": {"texture": "#trim", "uv": [0, 8, 1.63, 10.651]}}}
+  ]
+}

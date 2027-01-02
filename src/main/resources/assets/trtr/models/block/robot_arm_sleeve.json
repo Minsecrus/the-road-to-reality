@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/fire/cast_iron_ribbed",
+    "trim": "trtr:block/fire/trim",
+    "cast_iron_ribbed": "trtr:block/fire/cast_iron_ribbed"
+  },
+  "elements": [
+    {"from": [6, 6, -8], "to": [10, 10, 8], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 4, 4]}, "south": {"texture": "#trim", "uv": [0, 0, 4, 4]}, "east": {"texture": "#trim", "uv": [0, 0, 4, 4]}, "west": {"texture": "#trim", "uv": [0, 0, 4, 4]}, "up": {"texture": "#trim", "uv": [0, 0, 4, 4]}, "down": {"texture": "#trim", "uv": [0, 0, 4, 4]}}},
+    {"from": [5.75, 5.75, 6.75], "to": [10.25, 10.25, 7.75], "faces": {"north": {"texture": "#cast_iron_ribbed"}, "south": {"texture": "#cast_iron_ribbed"}, "east": {"texture": "#cast_iron_ribbed"}, "west": {"texture": "#cast_iron_ribbed"}, "up": {"texture": "#cast_iron_ribbed"}, "down": {"texture": "#cast_iron_ribbed"}}}
+  ]
+}

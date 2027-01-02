@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/control/robot_paint",
+    "robot_paint": "trtr:block/control/robot_paint",
+    "cast_iron_ribbed": "trtr:block/fire/cast_iron_ribbed",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [5.5, 17.5, 0], "to": [10.5, 22.5, 20], "faces": {"north": {"texture": "#robot_paint", "uv": [5.5, 9.5, 10.5, 14.5], "cullface": "north"}, "south": {"texture": "#robot_paint", "uv": [5.5, 9.5, 10.5, 14.5]}, "east": {"texture": "#robot_paint", "uv": [0, 9.5, 16, 14.5]}, "west": {"texture": "#robot_paint", "uv": [0, 9.5, 16, 14.5]}, "up": {"texture": "#robot_paint", "uv": [5.5, 0, 10.5, 16]}, "down": {"texture": "#robot_paint", "uv": [5.5, 0, 10.5, 16]}}},
+    {"from": [5, 17, 18.5], "to": [11, 23, 19.5], "faces": {"north": {"texture": "#cast_iron_ribbed", "uv": [5, 9, 11, 15]}, "south": {"texture": "#cast_iron_ribbed", "uv": [5, 9, 11, 15]}, "east": {"texture": "#cast_iron_ribbed", "uv": [12.5, 9, 13.5, 15]}, "west": {"texture": "#cast_iron_ribbed", "uv": [2.5, 9, 3.5, 15]}, "up": {"texture": "#cast_iron_ribbed", "uv": [5, 2.5, 11, 3.5]}, "down": {"texture": "#cast_iron_ribbed", "uv": [5, 12.5, 11, 13.5]}}},
+    {"from": [6.5, 22.5, 2], "to": [9.5, 24, 9], "faces": {"north": {"texture": "#trim", "uv": [0, 8, 3, 9.5]}, "south": {"texture": "#trim", "uv": [0, 8, 3, 9.5]}, "east": {"texture": "#trim", "uv": [0, 8, 4, 9.5]}, "west": {"texture": "#trim", "uv": [0, 8, 4, 9.5]}, "up": {"texture": "#trim", "uv": [0, 8, 3, 12]}}}
+  ]
+}

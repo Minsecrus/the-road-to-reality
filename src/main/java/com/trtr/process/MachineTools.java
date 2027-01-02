@@ -60,6 +60,11 @@ public final class MachineTools {
             this.time = time;
         }
 
+        /** 量一次差多少，微米。 */
+        public double error() {
+            return error;
+        }
+
         /** 每件要多花的时间，占加工时间的比例：停车、擦净、量、读数；量规套一下就知道。 */
         public double time() {
             return time;

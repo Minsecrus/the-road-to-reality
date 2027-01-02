@@ -22,6 +22,7 @@ public final class ControlClient {
         event.register(ControlModule.WALL_METER_MENU.get(), MeterScreen::new);
         event.register(ControlModule.EVENTS_MENU.get(), EventsScreen::new);
         event.register(ControlModule.LOAD_SWITCH_MENU.get(), LoadSwitchScreen::new);
+        event.register(ControlModule.NUMERIC_MENU.get(), NumericScreen::new);
     }
 
     @SubscribeEvent
@@ -31,6 +32,12 @@ public final class ControlClient {
         event.registerBlockEntityRenderer(ControlModule.WALL_BUTTON_ENTITY.get(), WallRenderer::new);
         event.registerBlockEntityRenderer(ControlModule.WALL_SETTER_ENTITY.get(), WallRenderer::new);
         event.registerBlockEntityRenderer(ControlModule.EVENT_RECORDER_ENTITY.get(), WallRenderer::new);
+        event.registerBlockEntityRenderer(ControlModule.ROBOT_ARM_ENTITY.get(), ArmRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerModels(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+        for (var part : ArmRenderer.parts()) event.register(part);
     }
 
     /** 摊开一张撕下来的记录纸；other 是另一只手里那张，没有就是 null。 */

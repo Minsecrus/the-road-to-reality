@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    " F ",
+    "RRR"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_pipe"
+    },
+    "F": {
+      "item": "trtr:brass_fitting"
+    },
+    "R": {
+      "item": "trtr:rubber_sheet"
+    }
+  },
+  "result": {
+    "id": "trtr:suction_gripper",
+    "count": 1
+  }
+}

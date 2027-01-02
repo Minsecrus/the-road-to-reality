@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/control/robot_paint",
+    "trim": "trtr:block/fire/trim",
+    "robot_paint": "trtr:block/control/robot_paint"
+  },
+  "elements": [
+    {"from": [5.929, 16, 3], "to": [10.071, 17.5, 13], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 4, 1.5]}, "south": {"texture": "#trim", "uv": [0, 0, 4, 1.5]}, "up": {"texture": "#trim", "uv": [0, 0, 4, 4]}, "down": {"texture": "#trim", "uv": [0, 0, 4, 4]}}},
+    {"from": [3, 16.02, 5.929], "to": [13, 17.48, 10.071], "faces": {"east": {"texture": "#trim", "uv": [0, 0, 4, 1.46]}, "west": {"texture": "#trim", "uv": [0, 0, 4, 1.46]}, "up": {"texture": "#trim", "uv": [0, 0, 4, 4]}, "down": {"texture": "#trim", "uv": [0, 0, 4, 4]}}},
+    {"from": [5.929, 16.04, 3], "to": [10.071, 17.46, 13], "rotation": {"origin": [8, 16.75, 8], "axis": "y", "angle": 45}, "faces": {"north": {"texture": "#trim", "uv": [0, 0, 4, 1.42]}, "south": {"texture": "#trim", "uv": [0, 0, 4, 1.42]}, "up": {"texture": "#trim", "uv": [0, 0, 4, 4]}, "down": {"texture": "#trim", "uv": [0, 0, 4, 4]}}},
+    {"from": [3, 16.06, 5.929], "to": [13, 17.44, 10.071], "rotation": {"origin": [8, 16.75, 8], "axis": "y", "angle": 45}, "faces": {"east": {"texture": "#trim", "uv": [0, 0, 4, 1.38]}, "west": {"texture": "#trim", "uv": [0, 0, 4, 1.38]}, "up": {"texture": "#trim", "uv": [0, 0, 4, 4]}, "down": {"texture": "#trim", "uv": [0, 0, 4, 4]}}},
+    {"from": [3.5, 17.5, 5], "to": [5.25, 23, 11], "faces": {"north": {"texture": "#robot_paint", "uv": [10.75, 9, 12.5, 14.5]}, "south": {"texture": "#robot_paint", "uv": [3.5, 9, 5.25, 14.5]}, "east": {"texture": "#robot_paint", "uv": [5, 9, 11, 14.5]}, "west": {"texture": "#robot_paint", "uv": [5, 9, 11, 14.5]}, "up": {"texture": "#robot_paint"}}},
+    {"from": [10.75, 17.5, 5], "to": [12.5, 23, 11], "faces": {"north": {"texture": "#robot_paint", "uv": [3.5, 9, 5.25, 14.5]}, "south": {"texture": "#robot_paint", "uv": [10.75, 9, 12.5, 14.5]}, "east": {"texture": "#robot_paint", "uv": [5, 9, 11, 14.5]}, "west": {"texture": "#robot_paint", "uv": [5, 9, 11, 14.5]}, "up": {"texture": "#robot_paint"}}},
+    {"from": [3, 19.379, 6.5], "to": [13, 20.621, 9.5], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 4, 1.243]}, "south": {"texture": "#trim", "uv": [0, 0, 4, 1.243]}, "east": {"texture": "#trim", "uv": [0, 0, 3, 1.243]}, "west": {"texture": "#trim", "uv": [0, 0, 3, 1.243]}}},
+    {"from": [3.02, 18.5, 7.379], "to": [12.98, 21.5, 8.621], "faces": {"east": {"texture": "#trim", "uv": [0, 0, 1.243, 3]}, "west": {"texture": "#trim", "uv": [0, 0, 1.243, 3]}, "up": {"texture": "#trim", "uv": [0, 0, 4, 1.243]}, "down": {"texture": "#trim", "uv": [0, 0, 4, 1.243]}}},
+    {"from": [3.04, 19.379, 6.5], "to": [12.96, 20.621, 9.5], "rotation": {"origin": [8, 20, 8], "axis": "x", "angle": 45}, "faces": {"north": {"texture": "#trim", "uv": [0, 0, 4, 1.243]}, "south": {"texture": "#trim", "uv": [0, 0, 4, 1.243]}, "east": {"texture": "#trim", "uv": [0, 0, 3, 1.243]}, "west": {"texture": "#trim", "uv": [0, 0, 3, 1.243]}}},
+    {"from": [3.06, 18.5, 7.379], "to": [12.94, 21.5, 8.621], "rotation": {"origin": [8, 20, 8], "axis": "x", "angle": 45}, "faces": {"east": {"texture": "#trim", "uv": [0, 0, 1.243, 3]}, "west": {"texture": "#trim", "uv": [0, 0, 1.243, 3]}, "up": {"texture": "#trim", "uv": [0, 0, 4, 1.243]}, "down": {"texture": "#trim", "uv": [0, 0, 4, 1.243]}}}
+  ]
+}

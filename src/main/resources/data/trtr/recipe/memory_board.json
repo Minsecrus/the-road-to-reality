@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:printed_circuit_board"
+    },
+    {
+      "item": "trtr:integrated_circuit"
+    },
+    {
+      "item": "trtr:integrated_circuit"
+    },
+    {
+      "item": "trtr:integrated_circuit"
+    },
+    {
+      "item": "trtr:integrated_circuit"
+    },
+    {
+      "item": "trtr:brass_fitting"
+    }
+  ],
+  "result": {
+    "id": "trtr:memory_board",
+    "count": 1
+  }
+}
