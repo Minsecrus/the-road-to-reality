@@ -165,11 +165,21 @@ public final class Exposure {
         if (stage == Stage.SEVERE) body.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, true, false));
     }
 
-    /** 在挂着医馆牌、有顶的屋里。 */
+    /** 在医馆里：头上有顶，旁边的医馆牌算数（有顶、亮着，和夜里治病同一条规矩）。 */
     public static boolean nursed(ServerLevel level, LivingEntity body) {
-        BlockPos at = body.blockPosition();
-        return !level.canSeeSky(at.above()) && BlockPos.findClosestMatch(at, INFIRMARY_RANGE, 3,
-                pos -> level.isLoaded(pos) && level.getBlockState(pos).is(SettlerModule.INFIRMARY_SIGN.get())).isPresent();
+        return !level.canSeeSky(body.blockPosition().above()) && sign(level, body, true).isPresent();
+    }
+
+    private static java.util.Optional<BlockPos> sign(ServerLevel level, LivingEntity body, boolean works) {
+        return BlockPos.findClosestMatch(body.blockPosition(), INFIRMARY_RANGE, 3, pos -> level.isLoaded(pos) && level.getBlockState(pos).is(SettlerModule.INFIRMARY_SIGN.get())
+                && (!works || com.trtr.settler.Facilities.lacking(level, pos).isEmpty()));
+    }
+
+    /** {@link #nursed} 为假时说给用药的人听：他在露天，旁边没有医馆牌，还是牌子缺什么。 */
+    public static Component notNursed(ServerLevel level, LivingEntity body) {
+        Component why = sign(level, body, true).isPresent() ? Component.translatable("message.trtr.infirmary.outdoors")
+                : sign(level, body, false).map(pos -> com.trtr.settler.Facilities.explain(level, pos)).orElseGet(() -> Component.translatable("message.trtr.infirmary.none"));
+        return Component.translatable("message.trtr.infirmary.cannot", body.getName(), why);
     }
 
     // ---- 剂量限值（剂量员发的徽章）

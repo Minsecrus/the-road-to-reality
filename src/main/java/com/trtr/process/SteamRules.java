@@ -210,6 +210,7 @@ public final class SteamRules {
             out.heated = heated;
             out.drawnJoules = drawnJoules;
             out.returnedMb = returnedMb;
+            out.blown = blown;
             return out;
         }
 
@@ -252,6 +253,16 @@ public final class SteamRules {
         /** 有没有风机在吹。 */
         public boolean blown() {
             return lit && blown > 0;
+        }
+
+        /** 上一秒吹进来多少，mol：试算里风机照这样接着吹。 */
+        public double blownMol() {
+            return lit ? blown : 0;
+        }
+
+        /** 界面上那一份：上一秒的风量照服务端说的记。 */
+        public void recallDraught(double mol) {
+            blown = mol;
         }
 
         /** 风机往炉排下面送风。烟囱自己抽得进来的那些不算在内。 */
@@ -406,6 +417,7 @@ public final class SteamRules {
             if (!lit) {
                 fireWatts = 0;
                 followWatts = 0;
+                draught = blown = 0;
                 lastDraw = 0;
                 if (!heated) { // 熄火后汽慢慢凉下去，水跟着凉
                     double condensed = steamJoules * 0.02;

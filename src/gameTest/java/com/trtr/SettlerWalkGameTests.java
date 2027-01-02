@@ -51,6 +51,7 @@ import com.trtr.process.SteamRules;
 import com.trtr.rockbreak.DrillHoleBlockEntity;
 import com.trtr.rockbreak.RockBreakModule;
 import com.trtr.settler.BlueprintItem;
+import com.trtr.settler.Facilities;
 import com.trtr.settler.FlagBlock;
 import com.trtr.settler.Mastery;
 import com.trtr.settler.MineFlagBlock;
@@ -613,6 +614,18 @@ public class SettlerWalkGameTests {
             helper.assertTrue(one.offWorkDays() == 1, "Hurt: two days off, one of them over: " + one.offWorkDays());
             BlockPos infirmary = at(9, 20);
             BlockPos school = at(6, 20);
+            // A sign that does not count says what it wants, one thing at a time, and the day's reckoning knows of it.
+            BlockPos dark = at(2, 11);
+            helper.setBlock(dark, SettlerModule.INFIRMARY_SIGN.get());
+            java.util.function.Supplier<String> lacks = () -> Facilities.lacking(level, helper.absolutePos(dark)).stream()
+                    .map(line -> ((net.minecraft.network.chat.contents.TranslatableContents) line.getContents()).getKey()).collect(java.util.stream.Collectors.joining(" "));
+            helper.assertTrue(lacks.get().equals("message.trtr.sign.no_roof message.trtr.sign.dark"), "Out in the open and unlit: " + lacks.get());
+            helper.setBlock(dark.above(2), Blocks.OAK_PLANKS);
+            helper.assertTrue(lacks.get().equals("message.trtr.sign.dark"), "Under a roof it only wants a torch: " + lacks.get());
+            Facilities.Survey unlit = Facilities.survey(level, settlement);
+            helper.assertTrue(!unlit.infirmary() && unlit.idle().size() == 1 && Facilities.idleSigns(level, unlit).size() == 1, "and it is no infirmary until then");
+            helper.setBlock(dark, Blocks.AIR);
+            helper.setBlock(dark.above(2), Blocks.AIR);
             helper.setBlock(infirmary, SettlerModule.INFIRMARY_SIGN.get());
             helper.setBlock(infirmary.above(2), Blocks.OAK_PLANKS);
             pass.accept(1);
