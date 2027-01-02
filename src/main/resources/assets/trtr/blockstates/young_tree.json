@@ -1,0 +1,67 @@
+{
+  "variants": {
+    "size=1,wood=oak": {
+      "model": "trtr:block/young_tree_oak_1"
+    },
+    "size=2,wood=oak": {
+      "model": "trtr:block/young_tree_oak_2"
+    },
+    "size=3,wood=oak": {
+      "model": "trtr:block/young_tree_oak_3"
+    },
+    "size=1,wood=birch": {
+      "model": "trtr:block/young_tree_birch_1"
+    },
+    "size=2,wood=birch": {
+      "model": "trtr:block/young_tree_birch_2"
+    },
+    "size=3,wood=birch": {
+      "model": "trtr:block/young_tree_birch_3"
+    },
+    "size=1,wood=spruce": {
+      "model": "trtr:block/young_tree_spruce_1"
+    },
+    "size=2,wood=spruce": {
+      "model": "trtr:block/young_tree_spruce_2"
+    },
+    "size=3,wood=spruce": {
+      "model": "trtr:block/young_tree_spruce_3"
+    },
+    "size=1,wood=jungle": {
+      "model": "trtr:block/young_tree_jungle_1"
+    },
+    "size=2,wood=jungle": {
+      "model": "trtr:block/young_tree_jungle_2"
+    },
+    "size=3,wood=jungle": {
+      "model": "trtr:block/young_tree_jungle_3"
+    },
+    "size=1,wood=acacia": {
+      "model": "trtr:block/young_tree_acacia_1"
+    },
+    "size=2,wood=acacia": {
+      "model": "trtr:block/young_tree_acacia_2"
+    },
+    "size=3,wood=acacia": {
+      "model": "trtr:block/young_tree_acacia_3"
+    },
+    "size=1,wood=cherry": {
+      "model": "trtr:block/young_tree_cherry_1"
+    },
+    "size=2,wood=cherry": {
+      "model": "trtr:block/young_tree_cherry_2"
+    },
+    "size=3,wood=cherry": {
+      "model": "trtr:block/young_tree_cherry_3"
+    },
+    "size=1,wood=mangrove": {
+      "model": "trtr:block/young_tree_mangrove_1"
+    },
+    "size=2,wood=mangrove": {
+      "model": "trtr:block/young_tree_mangrove_2"
+    },
+    "size=3,wood=mangrove": {
+      "model": "trtr:block/young_tree_mangrove_3"
+    }
+  }
+}

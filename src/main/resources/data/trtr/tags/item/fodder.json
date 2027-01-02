@@ -29,6 +29,8 @@
     "trtr:gourd",
     "trtr:hay_bale",
     "trtr:bran",
-    "trtr:middlings"
+    "trtr:middlings",
+    "trtr:spent_grain",
+    "trtr:whey"
   ]
 }

@@ -1,0 +1,73 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/brewing_crock"
+      }
+    },
+    {
+      "when": {
+        "content": "water"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_water"
+      }
+    },
+    {
+      "when": {
+        "content": "mash"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_mash"
+      }
+    },
+    {
+      "when": {
+        "content": "ale"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_ale"
+      }
+    },
+    {
+      "when": {
+        "content": "vinegar"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_vinegar"
+      }
+    },
+    {
+      "when": {
+        "content": "milk"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_milk"
+      }
+    },
+    {
+      "when": {
+        "content": "cheese"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_cheese"
+      }
+    },
+    {
+      "when": {
+        "content": "rot"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_rot"
+      }
+    },
+    {
+      "when": {
+        "running": "true"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_bubbles"
+      }
+    }
+  ]
+}

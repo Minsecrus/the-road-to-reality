@@ -11,6 +11,8 @@ ITEMS = {
     'white_flour': ('白面', 'White Flour'),
     'middlings': ('次粉', 'Middlings'),
     'bran': ('麸皮', 'Bran'),
+    'ale': ('麦酒', 'Ale'), 'vinegar': ('醋', 'Vinegar'), 'yeast': ('酵母', 'Yeast'), 'spent_grain': ('酒糟', 'Spent Grain'),
+    'whey': ('乳清', 'Whey'),
 }
 for name in ITEMS:
     item_model(name)
@@ -87,11 +89,55 @@ write('assets/trtr/blockstates/coppice_stool.json', {'variants': {
 # What a stool gives is dropped by the block itself (life.CoppiceStoolBlock): the shoots by their age, the stump as firewood.
 block_loot('coppice_stool', [])
 
+# ---------------------------------------------------------------- young trees: a stem as tall as its years, the sapling's own leaves
+YOUNG = {'oak': 'oak', 'birch': 'birch', 'spruce': 'spruce', 'jungle': 'jungle', 'acacia': 'acacia', 'cherry': 'cherry', 'mangrove': 'mangrove'}
+for wood in YOUNG:
+    sapling = 'mangrove_propagule' if wood == 'mangrove' else f'{wood}_sapling'
+    for size in (1, 2, 3):
+        stem_top, crown = {1: (0, (2, 20)), 2: (10, (6, 28)), 3: (16, (10, 32))}[size]
+        spread = 5 + size * 1.5
+        elements = []
+        if stem_top:
+            elements.append({'from': [7, 0, 7], 'to': [9, stem_top, 9], 'faces': {
+                **{face: {'uv': [7, 0, 9, stem_top], 'texture': '#bark'} for face in ('north', 'south', 'east', 'west')},
+                'down': {'uv': [7, 7, 9, 9], 'texture': '#bark', 'cullface': 'down'}}})
+        for angle in (45, -45):
+            elements.append({'from': [8 - spread, crown[0], 8], 'to': [8 + spread, crown[1], 8], 'shade': False,
+                             'rotation': {'origin': [8, 8, 8], 'axis': 'y', 'angle': angle, 'rescale': True},
+                             'faces': {'north': {'uv': [0, 0, 16, 16], 'texture': '#leaves'}, 'south': {'uv': [0, 0, 16, 16], 'texture': '#leaves'}}})
+        write(f'assets/trtr/models/block/young_tree_{wood}_{size}.json', {
+            'parent': 'minecraft:block/block', 'render_type': CUTOUT, 'ambientocclusion': False,
+            'textures': {'bark': f'minecraft:block/{wood}_log', 'leaves': f'minecraft:block/{sapling}', 'particle': f'minecraft:block/{sapling}'},
+            'elements': elements})
+write('assets/trtr/blockstates/young_tree.json', {'variants': {
+    f'size={size},wood={wood}': {'model': f'trtr:block/young_tree_{wood}_{size}'} for wood in YOUNG for size in (1, 2, 3)}})
+block_loot('young_tree', [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:' + ('mangrove_propagule' if wood == 'mangrove' else f'{wood}_sapling')}],
+                           'conditions': [{'condition': 'minecraft:block_state_property', 'block': 'trtr:young_tree', 'properties': {'wood': wood}}]}
+                          for wood in YOUNG])
+
+# ---------------------------------------------------------------- brewing crock: a stoneware body, what is in it on top, bubbles while it works
+CROCK_BODY = [cuboid([2, 0, 2], [14, 13, 14], {'side': 'side', 'down': 'side', 'up': 'inner'}), cuboid([3, 13, 3], [13, 14, 13], {'side': 'side', 'up': 'inner'})]
+block_model('brewing_crock', CROCK_BODY, {'side': 'brewing_crock_side', 'inner': 'brewing_crock_inner'})
+CONTENTS = ['water', 'mash', 'ale', 'vinegar', 'milk', 'cheese', 'rot']
+for content in CONTENTS:
+    block_model(f'brewing_crock_{content}', [cuboid([3.5, 11, 3.5], [12.5, 12.5, 12.5], {'up': 'top'})], {'top': f'brewing_crock_{content}'})
+block_model('brewing_crock_bubbles', [cuboid([3.5, 12.6, 3.5], [12.5, 12.7, 12.5], {'up': 'top'})], {'top': 'brewing_crock_bubbles'}, render_type=CUTOUT)
+multipart('brewing_crock', [('brewing_crock', {}, None), *[(f'brewing_crock_{content}', {}, {'content': content}) for content in CONTENTS],
+                            ('brewing_crock_bubbles', {}, {'running': 'true'})])
+block_item('brewing_crock')
+drops_self('brewing_crock')
+shapeless('brewing_crock', ['crock', '#minecraft:planks'])
+unlock('brewing_crock', 'crock')
+tag('block', 'mineable/pickaxe', ['trtr:brewing_crock'], 'minecraft')
+tag('block', 'mineable/axe', ['trtr:young_tree'], 'minecraft')
+
 # ---------------------------------------------------------------- food and fodder
 write('data/trtr/recipe/flatbread_from_white_flour.json', {'type': 'trtr:tainted_cooking', 'category': 'food',
                                                            'ingredient': {'item': 'trtr:white_flour'}, 'result': {'id': 'trtr:flatbread'},
                                                            'experience': 0.1, 'cookingtime': 600})
-tag('item', 'fodder', ['trtr:bran', 'trtr:middlings'])
+tag('item', 'fodder', ['trtr:bran', 'trtr:middlings', 'trtr:spent_grain', 'trtr:whey'])
+# Thrown into a pond they rot away and feed the water (life.Fisheries): the Chinese fishpond and the monastery carp pond.
+tag('item', 'pond_feed', ['trtr:manure', 'trtr:bran', 'trtr:middlings', 'trtr:spent_grain', 'trtr:plant_fiber'])
 tag('item', 'fermenter_feed', ['trtr:middlings', 'trtr:white_flour'])
 
 # ---------------------------------------------------------------- glazing: what lets the sun into a glasshouse
@@ -109,6 +155,14 @@ write('data/trtr/trtr/economy/life_grown.json', {'values': {}, 'routes': [
     {'id': 'bolting', 'output': 'trtr:white_flour', 'count': 72, 'inputs': {'trtr:flour': 81}, 'hours': 2, 'fuel': {}, 'min_level': 0},
     {'id': 'bolting_middlings', 'output': 'trtr:middlings', 'count': 10, 'inputs': {'trtr:flour': 10}, 'hours': 0.2, 'fuel': {}, 'min_level': 0},
     {'id': 'bolting_bran', 'output': 'trtr:bran', 'count': 18, 'inputs': {'trtr:flour': 9}, 'hours': 0.2, 'fuel': {}, 'min_level': 0},
+    # A crock of ale: two barley and the firewood to boil them; the grain and the yeast come out of the same crock.
+    {'id': 'brewing', 'output': 'trtr:ale', 'count': 2, 'inputs': {'trtr:barley': 2, 'minecraft:glass_bottle': 2}, 'hours': 0.5,
+     'fuel': {'trtr:firewood': 1}, 'min_level': 0},
+    {'id': 'souring', 'output': 'trtr:vinegar', 'count': 2, 'inputs': {'trtr:barley': 2, 'minecraft:glass_bottle': 2}, 'hours': 0.5, 'fuel': {}, 'min_level': 0},
+    {'id': 'brewing_grain', 'output': 'trtr:spent_grain', 'count': 1, 'inputs': {'trtr:barley': 1}, 'hours': 0.1, 'fuel': {}, 'min_level': 0},
+    {'id': 'brewing_yeast', 'output': 'trtr:yeast', 'count': 1, 'inputs': {'trtr:barley': 0.2}, 'hours': 0.1, 'fuel': {}, 'min_level': 0},
+    {'id': 'cheesemaking', 'output': 'trtr:cheese', 'count': 1, 'inputs': {'minecraft:milk_bucket': 3, 'trtr:salt': 1}, 'hours': 1, 'fuel': {}, 'min_level': 0},
+    {'id': 'cheesemaking_whey', 'output': 'trtr:whey', 'count': 1, 'inputs': {'minecraft:milk_bucket': 1}, 'hours': 0.1, 'fuel': {}, 'min_level': 0},
 ]})
 
 lang({
@@ -127,5 +181,19 @@ lang({
     'tooltip.trtr.bran': ('麦皮，一百件全麦粉出十八件。麦子里的磷钾一半在这里，喂牲口，粪还田', 'The husk of the grain, eighteen to a hundred of wholemeal. Half the phosphorus and potash of the wheat is here: feed it, and the dung goes back to the field'),
     'message.trtr.bolter_full': ('箱子满了', 'The chest is full'),
     'message.trtr.bolter_needs_cloth': ('筛筒上没蒙布，什么也分不开', 'There is no cloth on the reel: nothing parts'),
+    'block.trtr.brewing_crock': ('酿缸', 'Brewing Crock'), 'block.trtr.young_tree': ('小树', 'Young Tree'),
+    'tooltip.trtr.brewing_crock': ('酒：一升水、两件大麦，底下生火煮开，撤火，投酵母，凉处放几天，拿玻璃瓶舀。奶酪：缸先装水烧开倒掉，四桶奶、一份盐，兑上一点乳清，放一天一夜。用过的缸要再烫',
+                                   'Ale: a litre of water and two barley, boiled over a fire; take the fire away, pitch yeast, leave it somewhere cool for some days, draw it with glass bottles. '
+                                   'Cheese: boil water in the crock and pour it out first; four buckets of milk, a measure of salt, a little whey, a day and a night. Scald the crock again after use'),
+    'tooltip.trtr.ale': ('煮过的麦汁发的，比生水干净。能放三十天', 'Made of boiled wort: cleaner than raw water. Keeps thirty days'),
+    'tooltip.trtr.vinegar': ('杂菌占了上风的一缸酒', 'A crock of ale the wrong germs won'),
+    'tooltip.trtr.yeast': ('上一缸留下的，投进下一缸就发得又快又干净。三天里要用掉', 'Kept from the last crock: pitched into the next it starts fast and clean. Use it within three days'),
+    'tooltip.trtr.spent_grain': ('酿过酒的麦子：喂牲口，丢进鱼塘养鱼', 'Barley after brewing: feed it to stock, or throw it in a fishpond'),
+    'tooltip.trtr.whey': ('做奶酪剩下的：兑进下一缸当老汤，或者喂猪。三天里要用掉', 'Left from cheese: a little in the next crock starts it, or feed it to pigs. Use it within three days'),
+    'message.trtr.crock_water': ('水还没烧开', 'The water has not boiled'),
+    'message.trtr.crock_mash': ('生火煮开，撤了火才开始发', 'Boil it over a fire; it starts once the fire is taken away'),
+    'message.trtr.crock_ale': ('还在发，或者拿玻璃瓶来舀', 'Still working, or bring glass bottles'),
+    'message.trtr.crock_vinegar': ('酸了：拿玻璃瓶舀出醋来', 'Gone sour: draw the vinegar with glass bottles'),
+    'message.trtr.crock_milk': ('奶还在凝，放一天一夜', 'The milk is still setting: a day and a night'),
     'message.trtr.oven_needs_flour': ('一个面包要%s件面粉', 'A loaf takes %s measures of flour'),
 })

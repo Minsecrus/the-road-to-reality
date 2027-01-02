@@ -214,8 +214,15 @@ public final class Woodland {
             event.setCanceled(true);
             return;
         }
-        double years = (now - stand.born()) / Forestry.YEAR_TICKS;
-        if (years < Forestry.saplingYears(species(state)) || giant(level, pos, state) && years < Forestry.GIANT_YEARS) event.setCanceled(true);
+        double years = (now - stand.born()) / Forestry.YEAR_TICKS, toTree = Forestry.saplingYears(species(state));
+        boolean giant = giant(level, pos, state);
+        if (years < toTree || giant && years < Forestry.GIANT_YEARS) event.setCanceled(true);
+        // Past its first years a single sapling is a young tree, as tall as its age; four in a square wait as saplings for the giant.
+        YoungTreeBlock.Wood wood = YoungTreeBlock.Wood.of(state);
+        if (event.isCanceled() && !giant && wood != null && YoungTreeBlock.size(years, toTree) > 0) {
+            level.setBlock(pos, LifeWorks.YOUNG_TREE.get().defaultBlockState().setValue(YoungTreeBlock.WOOD, wood)
+                    .setValue(YoungTreeBlock.SIZE, YoungTreeBlock.size(years, toTree)), 3);
+        }
     }
 
     /** 四棵同种的树苗挨成一方，长出来是一棵大树。 */

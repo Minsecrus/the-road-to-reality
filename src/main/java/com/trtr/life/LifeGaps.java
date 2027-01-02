@@ -262,7 +262,7 @@ public final class LifeGaps {
         return level.getBiome(pos).is(BiomeTags.IS_RIVER) ? Items.SALMON : Items.COD;
     }
 
-    /** 鱼梁：木桩插在流水里（四邻要有流动的水），鱼自己进来，至多攒 4 条，空手收。 */
+    /** 鱼梁：木桩插在水里，鱼自己进来，至多攒 4 条，空手收。 */
     public static final class FishWeirBlock extends Block {
         public static final IntegerProperty FISH = IntegerProperty.create("fish", 0, 4);
         /** 每个随机刻进一条鱼的概率（约 4～5 分钟一条），再乘水体的鱼量。 */
@@ -291,10 +291,17 @@ public final class LifeGaps {
             return false;
         }
 
+        /**
+         * 鱼从这片水里来，打走一条少一条（{@link Fisheries}）：鱼多的水一会儿一条，打得狠了、水太脏太热、翻了塘，就难得进来。
+         * 插在流水里、插在塘里都行。
+         */
         @Override
         protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-            if (state.getValue(FISH) < 4 && inStream(level, pos)
-                    && random.nextDouble() < CHANCE * com.trtr.environment.Pollution.fishFactor(level, pos)) {
+            BlockPos water = Fisheries.water(level, pos);
+            if (state.getValue(FISH) >= 4 || water == null) return;
+            double kg = Fisheries.settle(level, water);
+            if (random.nextDouble() < CHANCE * Fisheries.catchChance(kg)) {
+                Fisheries.take(level, water);
                 level.setBlock(pos, state.setValue(FISH, state.getValue(FISH) + 1), 3);
             }
         }
@@ -302,8 +309,10 @@ public final class LifeGaps {
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             int fish = state.getValue(FISH);
-            if (fish > 0 && !level.isClientSide()) {
-                KnappingMenu.give(player, com.trtr.environment.MercuryTaint.fromWater(new ItemStack(fishOf(level, pos), fish), level, pos));
+            if (fish > 0 && level instanceof ServerLevel server) {
+                BlockPos water = Fisheries.water(server, pos);
+                Item kind = water == null ? fishOf(level, pos) : Fisheries.fish(server, water);
+                KnappingMenu.give(player, com.trtr.environment.MercuryTaint.fromWater(new ItemStack(kind, fish), level, pos));
                 level.setBlock(pos, state.setValue(FISH, 0), 3);
             }
             return fish > 0 ? InteractionResult.sidedSuccess(level.isClientSide()) : InteractionResult.PASS;
