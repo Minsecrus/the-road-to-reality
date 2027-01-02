@@ -111,6 +111,12 @@ public class TreatmentBlock extends Block implements EntityBlock, InlineDevice.H
         super.onRemove(state, level, pos, next, moved);
     }
 
+    /** 上面敞着口，不往四周压一圈整块的暗影。 */
+    @Override
+    protected float getShadeBrightness(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return 1;
+    }
+
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
