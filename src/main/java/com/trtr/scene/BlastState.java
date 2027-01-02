@@ -35,7 +35,7 @@ public record BlastState(BlastHearth hearth, BlastTrial.Setup setup, double basi
         boolean read = reading.kind() != Describing.FireKind.COLOUR, slag = furnace.hearthSlag().totalMoles() > 1e-6;
         return new BlastState(furnace.hearth(), new BlastTrial.Setup(furnace.blastNow(), furnace.blastK(), furnace.height(), furnace.params().bodyJoulesPerK(), furnace.ambientK()),
                 slag ? furnace.lastResult().basicity() : Double.NaN, furnace.stateKey(), furnace.tuyereCount(), bell != null, tap != null, furnace.part(FurnacePartBlock.Part.SLAG_NOTCH) != null,
-                bell != null && furnace.getLevel().getBlockState(bell).getValue(FurnacePartBlock.LIT), refusal == null ? Component.empty() : refusal,
+                bell != null && furnace.getLevel().getBlockState(bell).getOptionalValue(FurnacePartBlock.LIT).orElse(false), refusal == null ? Component.empty() : refusal,
                 bell != null && near(viewer, bell), near(viewer, furnace.getBlockPos()), read ? reading.lowK() : 0, read ? reading.highK() : 0);
     }
 

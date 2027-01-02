@@ -57,6 +57,15 @@ public final class HaulageModule {
     public static final DeferredItem<Locomotive.LocomotiveItem> STEAM_LOCOMOTIVE_ITEM = TRTRItems.ITEMS.registerItem("steam_locomotive",
             properties -> new Locomotive.LocomotiveItem(properties, SteamLocomotive::onRail), new Item.Properties().stacksTo(1));
 
+    // —— 铁路 ——
+    /** 路签架：单线区间两头各一座。 */
+    public static final net.neoforged.neoforge.registries.DeferredBlock<TokenPostBlock> TOKEN_POST = com.trtr.TRTRBlocks.BLOCKS.register("token_post",
+            () -> new TokenPostBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                    .strength(1.5F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().randomTicks()));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> TOKEN_POST_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(TOKEN_POST);
+    /** 闸具：装在矿车上。 */
+    public static final DeferredItem<Brakes.Gear> BRAKE_GEAR = TRTRItems.ITEMS.registerItem("brake_gear", Brakes.Gear::new, new Item.Properties().durability(1000));
+
     private static final java.util.Set<String> HINTS = java.util.Set.of("ox_cart", "steam_locomotive");
 
     public static void init(IEventBus modBus) {

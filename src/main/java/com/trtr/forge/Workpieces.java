@@ -345,11 +345,9 @@ public final class Workpieces {
                 : IronProperties.miningSpeed(family(stack), hardness(stack));
     }
 
-    /** 每一锤的热脆开裂概率。 */
+    /** 每一锤的热脆开裂概率：硫、铜、锡。 */
     public static double hotShortness(ItemStack stack) {
-        Mixture mixture = Compositions.of(stack);
-        return IronProperties.hotShortness(IronProperties.metalWeightPercent(mixture, Element.S),
-                IronProperties.metalWeightPercent(mixture, Element.MN));
+        return com.trtr.process.Residuals.redShort(Compositions.of(stack));
     }
 
     public static String appearance(ItemStack stack) {

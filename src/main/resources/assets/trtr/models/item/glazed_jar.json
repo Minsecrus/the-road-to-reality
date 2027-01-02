@@ -93,5 +93,19 @@
         0.6
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:glaze": 0.5
+      },
+      "model": "trtr:item/glazed_jar_crazed"
+    },
+    {
+      "predicate": {
+        "trtr:glaze": 1
+      },
+      "model": "trtr:item/glazed_jar_flaked"
+    }
+  ]
 }

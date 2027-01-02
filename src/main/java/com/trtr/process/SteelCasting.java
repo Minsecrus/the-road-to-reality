@@ -18,6 +18,8 @@ import com.trtr.chem.Mixture;
 public final class SteelCasting {
     /** 镇静钢、沸腾到底的钢，锭头要切掉几成。没有保温帽的镇静钢锭切 15～20%，沸腾钢 5% 上下（Campbell，1900 年代的厂里的数）。 */
     public static final double KILLED_CROP = 0.18, RIMMED_CROP = 0.05;
+    /** 加了保温帽的：帽子里的钢水最后才凝，一直往下补，缩管短得多（Hadfield，1910 年前后，镇静钢锭只切 7～9%）。 */
+    public static final double KILLED_HOT_TOP = 0.08, RIMMED_HOT_TOP = 0.03;
     /** 锭头那一截里缩管占体积的百分数。 */
     public static final double PIPE_VOIDS = 8;
     /** 沸腾钢身上的气孔，体积 %。 */
@@ -34,14 +36,19 @@ public final class SteelCasting {
         return Math.min(1, Steelmaking.oxidePercent(steel) / BOILING_OXIDE);
     }
 
-    /** 浇成钢锭，锭头占几成。 */
-    public static double crop(Mixture steel) {
-        return KILLED_CROP + (RIMMED_CROP - KILLED_CROP) * boil(steel);
+    /** 浇成钢锭，锭头占几成；hotTop 锭模上加了保温帽。 */
+    public static double crop(Mixture steel, boolean hotTop) {
+        double killed = hotTop ? KILLED_HOT_TOP : KILLED_CROP, rimmed = hotTop ? RIMMED_HOT_TOP : RIMMED_CROP;
+        return killed + (rimmed - killed) * boil(steel);
     }
 
     /** bars 根的一炉里，几根是锭头。再小的锭也有头。 */
     public static int heads(Mixture steel, int bars) {
-        return bars <= 0 ? 0 : (int) Math.clamp(Math.round(crop(steel) * bars), 1, bars);
+        return heads(steel, bars, false);
+    }
+
+    public static int heads(Mixture steel, int bars, boolean hotTop) {
+        return bars <= 0 ? 0 : (int) Math.clamp(Math.round(crop(steel, hotTop) * bars), 1, bars);
     }
 
     public static Flaw head() {

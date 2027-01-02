@@ -114,7 +114,10 @@ public final class BloomeryScreen extends SceneScreen<BloomeryMenu> {
 
     private BlockState bellows(int index) {
         var at = menu.bloomery().bellows().get(index);
-        return at.isEmpty() || minecraft == null || minecraft.level == null ? null : minecraft.level.getBlockState(at.get());
+        if (at.isEmpty() || minecraft == null || minecraft.level == null) return null;
+        // Where it stands comes from the server; this world may not have it yet, or no longer.
+        BlockState block = minecraft.level.getBlockState(at.get());
+        return block.getBlock() instanceof com.trtr.block.Bellows ? block : null;
     }
 
     @Override

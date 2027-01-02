@@ -162,7 +162,7 @@ public final class Assembly {
     }
 
     /** 这台机器有几副轴瓦，要换就一起换；直接转在机架上的镶一副进去。 */
-    static int bushings(List<ItemStack> parts) {
+    public static int bushings(List<ItemStack> parts) {
         return Math.max(1, parts.stream().filter(part -> Parts.feature(part) == Feature.SEAT).mapToInt(ItemStack::getCount).sum());
     }
 

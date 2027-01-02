@@ -5871,12 +5871,10 @@
     "trtr:storage_shelf[facing=east]"
   ],
   "trtr:strand_guide": [
-    "trtr:strand_guide[running=true]",
-    "trtr:strand_guide[running=false]"
+    "trtr:strand_guide[running=true]"
   ],
   "trtr:strand_mould": [
-    "trtr:strand_mould[running=true]",
-    "trtr:strand_mould[running=false]"
+    "trtr:strand_mould[running=true]"
   ],
   "trtr:strand_rolls": [
     "trtr:strand_rolls[facing=north,running=true]",

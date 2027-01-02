@@ -1,7 +1,7 @@
 package com.trtr.process;
 
 import com.trtr.chem.Heat;
-import com.trtr.chem.IronProperties;
+import com.trtr.chem.LeadSilverSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.multiblock.Cell;
 
@@ -31,19 +31,19 @@ public final class OpenHearthBath {
         bath = now;
     }
 
-    public boolean fits(Mixture piece) {
-        return Steelmaking.ironMol(bath) + IronProperties.ironMol(piece) <= CAPACITY_FE_MOL + 1e-6;
-    }
-
     /** 料化平了没有：够热才炼得动，也才倒得出。 */
     public static boolean hot(double furnaceK) {
         return furnaceK >= Steelmaking.OPEN_HEARTH_MIN_K;
     }
 
-    public void second(double furnaceK, Cell.Lining lining) {
-        if (Steelmaking.ironMol(bath) <= 0 || !hot(furnaceK)) return;
+    /** 走一秒，返回废钢带进来的锌沸腾跑掉了多少，mol。 */
+    public double second(double furnaceK, Cell.Lining lining) {
+        if (Steelmaking.ironMol(bath) <= 0 || !hot(furnaceK)) return 0;
         bath = Steelmaking.openHearthSecond(bath.atTemperature(furnaceK), lining);
+        double zinc = Steelmaking.zincFume(bath);
+        if (zinc > 0) bath = bath.plus(LeadSilverSubstances.ZINC, -zinc);
         seconds++;
+        return zinc;
     }
 
     public void clear() {

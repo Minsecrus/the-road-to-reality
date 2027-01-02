@@ -156,6 +156,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         if (second == ConverterBath.Second.IDLE || second == ConverterBath.Second.WASTED) return;
         blastTick = level.getGameTime();
         blastRatio = Math.clamp(ratio, 0, 1);
+        com.trtr.steel.Scrap.smoke(level, worldPosition, inside.fumed());
         DeviceBlock.setLit(level, worldPosition, !frozen());
         Phase now = phase();
         if (second != ConverterBath.Second.MELTING && now != was && level instanceof ServerLevel server) {
@@ -228,13 +229,13 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         for (int left = lumps; left > 0; left -= 64) throwOut(out, lump.copyWithCount(Math.min(64, left)));
     }
 
-    /** 往炉里加这一摞：冷生铁装得下几件装几件，镜铁一块一块加，焦炭、石灰整摞倒。返回用掉几件。界面的试算先往抄出来的那份里加。 */
+    /** 往炉里加这一摞：冷生铁、废钢装得下几件装几件，镜铁一块一块加，焦炭、石灰整摞倒。返回用掉几件。界面的试算先往抄出来的那份里加。 */
     public static int add(ConverterBath inside, ItemStack held) {
-        if (inside.frozen()) return 0;
-        if (held.is(IronworksModule.PIG_IRON_ITEM.get())) {
-            Mixture each = IronworksModule.ironCharge(held);
+        if (inside.frozen() || com.trtr.steel.Scrap.refusal(held) != null) return 0;
+        Mixture each = held.is(IronworksModule.SPIEGELEISEN.get()) ? null : com.trtr.steel.Scrap.ironCharge(held);
+        if (each != null) { // cold pig, or scrap to keep a hot blow down
             int taken = 0;
-            while (each != null && taken < held.getCount() && inside.room() >= IronProperties.ironMol(each) - 1e-6 && inside.chargeCold(each) > 0) taken++;
+            while (taken < held.getCount() && inside.room() >= IronProperties.ironMol(each) - 1e-6 && inside.chargeCold(each) > 0) taken++;
             return taken;
         }
         if (IronworksModule.isCoke(held)) {
@@ -277,7 +278,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     @Override
     public boolean wants(ItemStack held) {
         return isLiningBrick(held) || held.is(IronworksModule.SAMPLING_SPOON.get()) || held.is(IronworksModule.SPIEGELEISEN.get()) || limeMol(held) > 0
-                || held.is(IronworksModule.PIG_IRON_ITEM.get()) || IronworksModule.isCoke(held);
+                || IronworksModule.isCoke(held) || com.trtr.steel.Scrap.ironCharge(held) != null || com.trtr.steel.Scrap.refusal(held) != null;
     }
 
     @Override
@@ -302,6 +303,11 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
             if (!blowing()) inside.setBath(Samples.scoop(player, this, bath(), hasCharge()));
             else player.displayClientMessage(Component.translatable("message.trtr.sample.blowing"), true);
             setChanged();
+            return;
+        }
+        Component refusal = com.trtr.steel.Scrap.refusal(held);
+        if (refusal != null) {
+            player.displayClientMessage(refusal, true);
             return;
         }
         held.consume(add(inside, held), player);

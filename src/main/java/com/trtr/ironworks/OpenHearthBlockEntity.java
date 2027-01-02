@@ -128,7 +128,7 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     /** 装一件料，装不下、不收的返回 false。界面的试算先往抄出来的那份里装。 */
     public static boolean add(OpenHearthBath inside, ItemStack stack) {
-        Mixture piece = IronworksModule.ironCharge(stack);
+        Mixture piece = com.trtr.steel.Scrap.charge(stack);
         if (piece == null) {
             Mixture mixture = Compositions.of(stack);
             if (IronworksModule.isCoke(stack) || mixture.isEmpty()) return false;
@@ -141,7 +141,7 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
                 return false;
             }
         }
-        if (!inside.fits(piece)) return false;
+        if (!com.trtr.steel.Scrap.fits(inside.bath(), piece, CAPACITY_FE_MOL)) return false;
         inside.setBath(inside.bath().plusAll(piece));
         return true;
     }
@@ -150,7 +150,7 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     protected void process() {
         furnace.takeBurnt(FurnaceFuel.COKE, Integer.MAX_VALUE);
         furnace.takeBurnt(FurnaceFuel.COAL, Integer.MAX_VALUE);
-        inside.second(furnace.temperature(), lining());
+        com.trtr.steel.Scrap.smoke(level, worldPosition, inside.second(furnace.temperature(), lining()));
     }
 
     /** 出钢：炉门边上挨着钢包就流进包里，装不下的和没有包的浇成钢锭。 */
@@ -178,8 +178,13 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     }
 
     @Override
+    public Component refusal(ItemStack stack) {
+        return com.trtr.steel.Scrap.refusal(stack);
+    }
+
+    @Override
     public boolean accepts(ItemStack stack) {
-        if (stack.is(IronworksModule.SAMPLING_SPOON.get()) || IronworksModule.ironCharge(stack) != null) return true;
+        if (stack.is(IronworksModule.SAMPLING_SPOON.get()) || com.trtr.steel.Scrap.charge(stack) != null) return true;
         if (IronworksModule.isCoke(stack)) return false;
         Mixture mixture = Compositions.of(stack);
         return mixture.amountOf(TRTRSubstances.HEMATITE) > 0

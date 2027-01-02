@@ -2,6 +2,7 @@ package com.trtr.process;
 
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronProperties;
+import com.trtr.chem.LeadSilverSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.multiblock.Cell;
@@ -24,6 +25,7 @@ public final class ConverterBath {
     private double wear;
     private int blown;
     private boolean frozen;
+    private double fumed;
 
     /** 吹的这一秒：没东西可吹；风白吹了；焦炭在化冷料；铁水在吹；炉衬吃穿了。 */
     public enum Second { IDLE, WASTED, MELTING, BLOWN, THROUGH }
@@ -78,6 +80,11 @@ public final class ConverterBath {
 
     public Phase phase(Cell.Lining lining) {
         return Steelmaking.phase(bath, lining);
+    }
+
+    /** 刚过的这一秒里，废钢带进来的锌沸腾跑掉了多少，mol。 */
+    public double fumed() {
+        return fumed;
     }
 
     /** 炉衬还剩几成。 */
@@ -146,12 +153,15 @@ public final class ConverterBath {
 
     /** 鼓风机吹一秒，ratio 是额定风量的几成。 */
     public Second second(double ratio, Cell.Lining lining) {
+        fumed = 0;
         if (frozen) return Second.IDLE;
         Second melting = meltSecond(ratio);
         if (melting != null) return melting;
         if (!hasCharge()) return Second.IDLE;
         Mixture before = bath;
         bath = Steelmaking.blowSecond(bath, lining, Steelmaking.blowOxygen(bath, ratio));
+        fumed = Steelmaking.zincFume(bath);
+        if (fumed > 0) bath = bath.plus(LeadSilverSubstances.ZINC, -fumed);
         blown++;
         wear += Steelmaking.liningAttack(bath, lining, before) * 1000 / Math.max(1, Steelmaking.ironMol(bath));
         if (wear >= Steelmaking.CONVERTER_LINING_MOL) return Second.THROUGH;

@@ -57,24 +57,25 @@ class SteelTrialTest {
     @Test
     void theLadleSetsAndTheCasterRunsDryWhenTheyWereSaidTo() {
         Mixture steel = Steelmaking.steel(Steelmaking.recarburise(Steelmaking.pig(1000, .2, 0, 0, 0), Steelmaking.spiegel().scaled(3)));
-        LadleTrial.Plan still = LadleTrial.plan(steel, 1900, true, NONE, 293, null, 293);
+        LadleTrial.Plan still = LadleTrial.plan(steel, 1900, true, NONE, 293, false, null, 293);
         double kelvin = 1900;
         int seconds = 0;
         for (; Thermite.molten(steel, kelvin); seconds++) kelvin = Thermite.ladleSecond(kelvin, steel.totalMoles(), 293);
         assertEquals(seconds, still.runs());
         assertTrue(still.runs() > 20 && still.casts() < 0 && still.heads() > 0 && still.heads() < still.bars() / 3, still.toString());
-        assertEquals(0, LadleTrial.plan(steel, 1700, true, NONE, 293, null, 293).runs(), "below its melting point it sets as it runs in");
-        assertEquals(steel.totalMoles(), LadleTrial.plan(steel, 1900, false, NONE, 293, null, 293).left(), 1e-9, "no ladle: on the floor");
+        assertTrue(LadleTrial.plan(steel, 1900, true, NONE, 293, true, null, 293).heads() < still.heads(), "hot tops shorten the heads");
+        assertEquals(0, LadleTrial.plan(steel, 1700, true, NONE, 293, false, null, 293).runs(), "below its melting point it sets as it runs in");
+        assertEquals(steel.totalMoles(), LadleTrial.plan(steel, 1900, false, NONE, 293, false, null, 293).left(), 1e-9, "no ladle: on the floor");
 
         // Slow enough for two guides, a converter heat does not all come down; as fast as five can hold it does; a hair faster it breaks out.
         double top = SteelCasting.fastest(5, SteelCasting.superheat(steel, 1900), 1);
-        LadleTrial.Plan slow = LadleTrial.plan(steel, 1900, true, NONE, 293, new Caster(2, .10, 1), 293), fast = LadleTrial.plan(steel, 1900, true, NONE, 293, new Caster(5, .99 * top, 1), 293);
+        LadleTrial.Plan slow = LadleTrial.plan(steel, 1900, true, NONE, 293, false, new Caster(2, .10, 1), 293), fast = LadleTrial.plan(steel, 1900, true, NONE, 293, false, new Caster(5, .99 * top, 1), 293);
         assertTrue(slow.stuck() > 50 && !slow.leaks() && slow.casts() < slow.runs(), slow.toString());
         assertTrue(fast.stuck() < 1e-6 && !fast.leaks() && fast.casts() < slow.casts(), fast.toString());
-        assertTrue(LadleTrial.plan(steel, 1900, true, NONE, 293, new Caster(5, 1.02 * top, 1), 293).leaks());
+        assertTrue(LadleTrial.plan(steel, 1900, true, NONE, 293, false, new Caster(5, 1.02 * top, 1), 293).leaks());
         // Steel straight from the blow still boils in the mould.
         Mixture wild = Steelmaking.pig(1000, .1, 0, 0, 0).plus(com.trtr.chem.IronworksChemistry.WUSTITE, 12);
-        assertEquals(SteelCasting.Strand.THIN, LadleTrial.plan(Steelmaking.steel(wild), 1900, true, NONE, 293, new Caster(2, .10, 1), 293).strand());
+        assertEquals(SteelCasting.Strand.THIN, LadleTrial.plan(Steelmaking.steel(wild), 1900, true, NONE, 293, false, new Caster(2, .10, 1), 293).strand());
     }
 
     @Test

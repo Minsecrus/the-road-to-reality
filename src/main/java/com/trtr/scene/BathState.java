@@ -44,14 +44,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * @param stoves   贴着平炉的蓄热室有几座
  * @param electrode 电弧炉的电极还烧得几秒
  * @param lining   转炉炉衬还剩几成
- * @param ladle    出钢口接着钢包；held 是包里原有的，heldK 是它的温度
+ * @param ladle    出钢口接着钢包；held 是包里原有的，heldK 是它的温度，hotTops 是包边搁着保温帽
  * @param caster   钢包底下的连铸机，没有是 null
  * @param lowK     手边的仪器读出的温度，没有仪器是 0
  */
-public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolean on, boolean pours, int stoves, int electrode, double lining, boolean ladle, Mixture held, double heldK,
+public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolean on, boolean pours, int stoves, int electrode, double lining, boolean ladle, Mixture held, double heldK, boolean hotTops,
         LadleTrial.Caster caster, double ambientK, int lowK, int highK) {
     private static final Mixture NOTHING = Mixture.empty(Heat.AMBIENT_K);
-    public static final BathState NONE = new BathState(Kind.CONVERTER, new SteelTrial.Converter(new ConverterBath(), 1, Cell.Lining.ACIDIC), false, false, false, 0, 0, 1, false, NOTHING, Heat.AMBIENT_K, null,
+    public static final BathState NONE = new BathState(Kind.CONVERTER, new SteelTrial.Converter(new ConverterBath(), 1, Cell.Lining.ACIDIC), false, false, false, 0, 0, 1, false, NOTHING, Heat.AMBIENT_K, false, null,
             Heat.AMBIENT_K, 0, 0);
 
     public static Kind kindOf(BlockEntity furnace) {
@@ -105,7 +105,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
         for (BlockPos at : places) if (ladle == null && level.isLoaded(at) && level.getBlockEntity(at) instanceof LadleBlockEntity found) ladle = found;
         Describing.FireReading reading = com.trtr.knowledge.Senses.fire(viewer, kelvin);
         boolean read = reading.kind() != Describing.FireKind.COLOUR;
-        return new BathState(kindOf(furnace), bath, working, on, pours, stoves, electrode, lining, ladle != null, ladle == null ? NOTHING : ladle.melt(), ladle == null ? ambient : ladle.temperatureK(),
+        return new BathState(kindOf(furnace), bath, working, on, pours, stoves, electrode, lining, ladle != null, ladle == null ? NOTHING : ladle.melt(), ladle == null ? ambient : ladle.temperatureK(), ladle != null && !ladle.hotTops().isEmpty(),
                 ladle == null ? null : StrandRollsBlockEntity.under(level, ladle.getBlockPos()), ambient, read ? reading.lowK() : 0, read ? reading.highK() : 0);
     }
 
@@ -146,6 +146,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
         tag.putBoolean("ladle", ladle);
         tag.put("held", MixtureNbt.write(held));
         tag.putDouble("held_k", heldK);
+        tag.putBoolean("hot_tops", hotTops);
         if (caster != null) {
             tag.putInt("guides", caster.guides());
             tag.putDouble("speed", caster.speed());
@@ -191,7 +192,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
             case ARC -> new SteelTrial.Arc(furnace, params.reactions(ElectricHeat.ARC.reactions()).build(), tag.getDouble("rated"), tag.getDouble("set"), tag.getDouble("ratio"), tag.getInt("electrode"));
         };
         return new BathState(kind, bath, tag.getBoolean("working"), tag.getBoolean("on"), tag.getBoolean("pours"), tag.getInt("stoves"), tag.getInt("electrode"), tag.getDouble("lining_left"),
-                tag.getBoolean("ladle"), MixtureNbt.read(tag.getCompound("held")), tag.getDouble("held_k"),
+                tag.getBoolean("ladle"), MixtureNbt.read(tag.getCompound("held")), tag.getDouble("held_k"), tag.getBoolean("hot_tops"),
                 tag.contains("guides") ? new LadleTrial.Caster(tag.getInt("guides"), tag.getDouble("speed"), tag.getDouble("water")) : null, tag.getDouble("ambient"), tag.getInt("low"), tag.getInt("high"));
     }
 
@@ -218,7 +219,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
 
     /** 倒出来以后会怎样。 */
     public LadleTrial.Plan ladle(SteelTrial.Moment moment) {
-        return LadleTrial.plan(moment.steel(), moment.kelvin(), ladle, held, heldK, caster, ambientK);
+        return LadleTrial.plan(moment.steel(), moment.kelvin(), ladle, held, heldK, hotTops, caster, ambientK);
     }
 
     /** 把拿着的这一摞先加进去的样子：加多少、怎么加和真的一样；加不进去返回自己。 */
@@ -240,6 +241,6 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
             }
             default -> false;
         };
-        return added ? new BathState(kind, more, working, on, pours, stoves, electrode, lining, ladle, held, heldK, caster, ambientK, lowK, highK) : this;
+        return added ? new BathState(kind, more, working, on, pours, stoves, electrode, lining, ladle, held, heldK, hotTops, caster, ambientK, lowK, highK) : this;
     }
 }

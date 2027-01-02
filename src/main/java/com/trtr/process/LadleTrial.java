@@ -27,10 +27,10 @@ public final class LadleTrial {
         }
     }
 
-    /** caster 没有就给 null；hasLadle 为假是没放钢包，全浇成钢条。 */
-    public static Plan plan(Mixture steel, double kelvin, boolean hasLadle, Mixture held, double heldK, Caster caster, double ambientK) {
+    /** caster 没有就给 null；hasLadle 为假是没放钢包，全浇成钢条。hotTops 是包边搁着保温帽，在包里浇锭锭头就短。 */
+    public static Plan plan(Mixture steel, double kelvin, boolean hasLadle, Mixture held, double heldK, boolean hotTops, Caster caster, double ambientK) {
         double total = steel.totalMoles(), poured = hasLadle ? Math.min(total, Math.max(0, Thermite.LADLE_CAPACITY_MOL - held.totalMoles())) : 0;
-        int bars = (int) Math.floor(Steelmaking.ironMol(steel) / Steelmaking.INGOT_FE_MOL + 1e-9), heads = SteelCasting.heads(steel, bars);
+        int bars = (int) Math.floor(Steelmaking.ironMol(steel) / Steelmaking.INGOT_FE_MOL + 1e-9), heads = SteelCasting.heads(steel, bars, hasLadle && hotTops);
         if (poured <= 0) return new Plan(0, total, hasLadle ? held.totalMoles() : 0, kelvin, 0, -1, 0, null, bars, heads);
         Mixture added = steel.scaled(poured / total), melt = held.plusAll(added);
         double mixed = Thermite.merged(held, heldK, added, kelvin);

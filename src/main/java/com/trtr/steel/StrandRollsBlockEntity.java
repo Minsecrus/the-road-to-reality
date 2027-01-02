@@ -218,7 +218,8 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
     private void show(Line line, boolean hot) {
         for (BlockPos at = worldPosition.above(); at.getY() <= line.mould().getY(); at = at.above()) {
             BlockState part = level.getBlockState(at);
-            if (part.hasProperty(RunningState.RUNNING) && part.getValue(RunningState.RUNNING) != hot) level.setBlock(at, part.setValue(RunningState.RUNNING, hot), 2);
+            BlockState now = part.hasProperty(StrandPartBlock.CLOGGED) ? part.setValue(RunningState.RUNNING, hot).setValue(StrandPartBlock.CLOGGED, !skull.isEmpty()) : part;
+            if (now != part) level.setBlock(at, now, 2);
         }
     }
 
@@ -288,6 +289,7 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
         } else if (!skull.isEmpty() && level.getGameTime() - leakedAt >= COOLS_TICKS) {
             IronworksModule.skulls(skull).forEach(piece -> KnappingMenu.give(player, piece));
             skull = Mixture.empty(Heat.AMBIENT_K);
+            if (line() instanceof Line line) show(line, false);
             level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.6F, 1.4F);
             setChanged();
         }
