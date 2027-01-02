@@ -132,6 +132,16 @@ public final class CellScreen extends SceneScreen<CellMenu> {
     // ---- 部件和说明
 
     @Override
+    protected int next() {
+        if (menu.cell() == CellState.NONE) return -1;
+        return switch (plan().end()) {
+            case NOT_READY -> CellMenu.TANK;
+            case TOO_MANY_VOLTS, COLD -> CellState.CURRENT;
+            default -> -1;
+        };
+    }
+
+    @Override
     protected List<Part> parts() {
         CellState state = shown();
         CellTrial.Plan plan = plan();

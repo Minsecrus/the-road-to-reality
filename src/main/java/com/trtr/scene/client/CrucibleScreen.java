@@ -195,6 +195,14 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
     // ---- 部位
 
     @Override
+    protected int next() {
+        CrucibleFurnaceBlockEntity furnace = furnace();
+        if (furnace.cracked()) return -1;
+        if (furnace.crucible().isEmpty()) return menu.lidOpen() ? CrucibleMenu.POT : CrucibleMenu.LID;
+        return furnace.isLit() ? -1 : CrucibleMenu.COALS;
+    }
+
+    @Override
     protected List<Part> parts() {
         sync();
         CrucibleFurnaceBlockEntity furnace = furnace();

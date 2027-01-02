@@ -54,6 +54,11 @@ public final class KnappingScreen extends SceneScreen<KnappingMenu> {
     // ---- 部位
 
     @Override
+    protected int next() {
+        return !menu.hasMaterial() ? KnappingMenu.STONE : menu.scrap() ? KnappingMenu.CHIPS : -1;
+    }
+
+    @Override
     protected List<Part> parts() {
         List<Part> parts = new ArrayList<>();
         List<KnappingMenu.Shape> shapes = KnappingMenu.shapes();

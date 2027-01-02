@@ -29,6 +29,15 @@ public final class RectifyScreen extends SceneScreen<RectifyMenu> {
     }
 
     @Override
+    protected int next() {
+        RectifyState state = menu.column();
+        if (state.full() > 0) return RectifyMenu.RECEIVER;
+        if (state.sections() == 0) return RectifyMenu.COLUMN;
+        if (state.heart() <= 1e-6) return RectifyMenu.POT;
+        return state.bottles() == 0 && state.receiving() <= 0 ? RectifyMenu.RECEIVER : -1;
+    }
+
+    @Override
     protected List<Part> parts() {
         RectifyState state = menu.column();
         if (menu.refusals() != refusals) {

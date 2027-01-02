@@ -28,7 +28,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * <ul>
  * <li>物品格和放着物品的部位，悬停弹名称；别的部位只亮四角，不弹字。
  * <li>拿着东西，或者指着格子里的东西，能放它的部位亮起四角。
- * <li>按住查看键才解释指着的那一处，按下 Shift 收起解释。
+ * <li>按住查看键才解释指着的那一处，按下 Shift 收起解释。什么也没指着，就解释眼下该先动的那一处（{@link #next}），它的四角也自己亮。
  * </ul>
  * 逻辑画面最小 320×240：能操作的都画在中间 320 里（两边各留 {@link #MARGIN}），窄窗口只裁掉墙和地板。
  */
@@ -174,6 +174,20 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         return (net.minecraft.Util.getMillis() - openedAt) / 1000.0;
     }
 
+    /**
+     * 这会儿该先动哪一处（部位号），没有非动不可的是 −1。手空着、鼠标没指着什么的时候，那一处的四角自己一明一暗；
+     * 这时按住查看键，说的就是它。第一次打开的人从那里下手。
+     */
+    protected int next() {
+        return -1;
+    }
+
+    private Part nextPart() {
+        if (!menu.getCarried().isEmpty() || pressed != null || hoveredSlot != null && hoveredSlot.hasItem()) return null;
+        int id = next();
+        return id < 0 ? null : parts.stream().filter(part -> part.id() == id).findFirst().orElse(null);
+    }
+
     // ---- 版面
 
     private int packColumns() {
@@ -264,6 +278,8 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         for (Part part : parts) {
             if (part == hovered || part == pressed || part.id() == bumped && now < bumpedUntil || !candidate.isEmpty() && part.accepts().test(candidate)) corners(graphics, part);
         }
+        Part next = hovered == null ? nextPart() : null;
+        if (next != null && (SceneKeys.inspecting() || seconds() % 1.6 < 0.8)) corners(graphics, next);
         graphics.pose().popPose();
         graphics.disableScissor();
         pack(graphics);
@@ -318,14 +334,15 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
             else graphics.renderTooltip(font, stack.getHoverName(), mouseX, mouseY);
             return;
         }
-        if (hovered == null || pressed != null) return;
+        Part part = hovered == null && asked ? nextPart() : hovered;
+        if (part == null || pressed != null) return;
         if (!asked) {
-            if (!hovered.item().isEmpty() && menu.getCarried().isEmpty()) graphics.renderTooltip(font, hovered.item().getHoverName(), mouseX, mouseY);
+            if (!part.item().isEmpty() && menu.getCarried().isEmpty()) graphics.renderTooltip(font, part.item().getHoverName(), mouseX, mouseY);
             return;
         }
         List<FormattedCharSequence> lines = new ArrayList<>();
-        lines.add((hovered.item().isEmpty() ? hovered.title() : hovered.item().getHoverName()).getVisualOrderText());
-        for (Component line : hovered.note()) lines.addAll(font.split(line.copy().withStyle(ChatFormatting.GRAY), 190));
+        lines.add((part.item().isEmpty() ? part.title() : part.item().getHoverName()).getVisualOrderText());
+        for (Component line : part.note()) lines.addAll(font.split(line.copy().withStyle(ChatFormatting.GRAY), 190));
         graphics.renderTooltip(font, lines, mouseX, mouseY);
     }
 

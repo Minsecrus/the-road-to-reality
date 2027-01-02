@@ -82,6 +82,14 @@ public final class BoilerScreen extends SceneScreen<BoilerMenu> {
     // ---- 部件和说明
 
     @Override
+    protected int next() {
+        Boiler boiler = boiler().boiler();
+        if (boiler.waterMb() <= 1e-6) return BoilerMenu.WATER;
+        if (danger()) return BoilerMenu.VALVE;
+        return boiler.lit() ? -1 : BoilerMenu.GRATE;
+    }
+
+    @Override
     protected List<Part> parts() {
         BoilerBlockEntity at = boiler();
         Boiler boiler = at.boiler();

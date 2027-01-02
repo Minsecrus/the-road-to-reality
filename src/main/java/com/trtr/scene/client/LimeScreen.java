@@ -192,6 +192,15 @@ public final class LimeScreen extends SceneScreen<LimeMenu> {
     // ---- 部件和说明
 
     @Override
+    protected int next() {
+        LimeState state = menu.lime();
+        boolean empty = state.column().pieces().isEmpty() && state.shelf().stream().allMatch(ItemStack::isEmpty);
+        if (!state.drawn().isEmpty() && empty) return LimeMenu.LIME;
+        if (empty) return state.capacity() > 0 ? LimeMenu.COLUMN : 0;
+        return state.furnace().isLit() ? -1 : state.column().stones() > 0 && !state.fuelled() ? LimeMenu.COLUMN : LimeMenu.FIRE;
+    }
+
+    @Override
     protected List<Part> parts() {
         LimeState state = menu.lime();
         LimeTrial.Plan plan = plan();

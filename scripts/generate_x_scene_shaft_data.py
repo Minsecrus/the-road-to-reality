@@ -139,7 +139,7 @@ words('scene.trtr.boiler.', {
     'valve.none': ('没装。机器忽然停下，汽没处去，锅会炸', 'Not fitted. If the engine stops of a sudden the steam has nowhere to go and the boiler bursts'),
     'valve.danger': ('没装，而且照现在这么大的火，机器一停就要炸。快装上', 'Not fitted, and with this much fire it bursts as soon as the engine stops. Fit one now'),
     'glass': ('水位计', 'Water gauge'),
-    'glass.fitted': ('玻璃管里的水和锅里一样高。白虚线以下给水泵开始抽，红虚线以下就危险', 'The water stands as high in the glass as in the boiler. Below the white dots the feed pump cuts in; below the red ones it is dangerous'),
+    'glass.fitted': ('和锅里一样高。白虚线以下给水泵开始抽，红虚线以下就危险', 'It stands as high as in the drum. Below the white dots the feed pump starts; below the red it is dangerous'),
     'glass.none': ('没装。水快没了也看不见', 'Not fitted: nothing shows that the water is running out'),
     'pump': ('给水泵', 'Feed pump'),
     'pump.none': ('没装。装上它，锅炉挨着水就自己抽', 'Not fitted. With one, a boiler beside water fills itself'),
@@ -186,7 +186,7 @@ words('scene.trtr.lime_kiln.', {
     'slot.stone': ('石灰岩放架子上要停火才取得出来；从右边窑口码下去，边烧边出灰', 'Limestone on a shelf waits for the kiln to stop. Laid in at the mouth on the right, it comes out as lime while the kiln burns'),
 
     'column': ('窑口和料柱', 'Mouth and burden'),
-    'column.empty': ('石灰岩和炭从窑口一件件码下去，一块石头配两块炭。石头一路往下走，烧透了落到窑底', 'Limestone and charcoal go in at the mouth, two of charcoal to a stone. The stone works its way down and drops out at the foot when it is burnt through'),
+    'column.empty': ('从窑口一件件码：一块石灰岩配两块炭。边往下走边烧，烧透了落到窑底', 'Lay it in at the mouth, two pieces of charcoal to each limestone. It burns as it goes down and falls through at the bottom'),
     'column.cold': ('这座窑这样烧，到不了石灰岩分解的火候。看看风门，或者把窑膛砌高', 'Like this the kiln never gets hot enough to burn limestone. Look to the damper, or build the shaft higher'),
     'column.short': ('还缺 %s 块木炭。添够了，约 %s 烧透', '%s more charcoal. With that it is burnt through in about %s'),
     'column.ready': ('炭够了，点着以后约 %s 全落下来', 'Enough charcoal: lit now, it is all down in about %s'),
@@ -216,7 +216,7 @@ words('scene.trtr.lime_kiln.', {
     'bellows.note': ('压着风烧得快，也更热', 'The blast burns it faster, and hotter'),
 
     'scale': ('火色标尺 · %s', 'Fire colours · %s'),
-    'scale.lime': ('左边的尖标：石灰岩从这里起分解。分解时一直吃热，火色就停在这一带', 'The mark on the left: limestone breaks down from here. It takes in heat as it does, so the colour stays about there'),
+    'scale.lime': ('左边的尖标：石灰岩从这里起分解，火色也就停在这一带', 'The pointer: limestone breaks up from here, and the heat stays about there while it does'),
     'scale.ware': ('左边的尖标：架子上的东西要的火色', 'The mark on the left: what the ware on the shelves needs'),
     'scale.tiers': ('标的是火膛那一层；越往上越凉', 'This is the lowest storey; it is cooler higher up'),
 
@@ -422,10 +422,10 @@ words('scene.trtr.cell.', {
 
     'bus': ('这一排槽分掉的电压', 'What the row takes of the line'),
     'bus.row': ('串着 %s 块，照现在的电流和浓度，110 伏串得下 %s 块', '%s cells in the row. At this current and strength 110 volts carries %s'),
-    'bus.over': ('串着 %s 块，只串得下 %s 块：电压不够，一点电也通不过。调小电流，把液加浓，或者拆掉几块', '%s cells in the row and room for only %s: not enough voltage, and nothing gets through. Less current, a stronger liquor, or fewer cells'),
+    'bus.over': ('串着 %s 块，电压只够 %s 块，一点电也通不过。调小电流、把液加浓，或者拆几块', '%s in the row and volts for only %s: no current passes at all. Less current, stronger liquor, or take some out'),
     'bus.dead': ('线上没电，画的是接上电以后', 'The line is dead: this is how it would be with power'),
     'bus.short': ('电不够，整排按比例减了电流', 'Not enough power: the whole row runs at a part of its current'),
-    'bus.colours': ('蓝的是真用来分解的，红的是电流挤过电解液变成的热。电流越大、液越稀，红的越长', 'Blue takes the stuff apart. Red is current forcing its way through the liquor, and turns to heat: more of it the greater the current and the weaker the liquor'),
+    'bus.colours': ('蓝的用来分解，红的变成了热。电流越大、液越稀，红的越长', 'Blue does the work, red turns to heat. More current or weaker liquor makes the red longer'),
     'bus.waste': ('斜纹那一截没有槽去用，白白耗在变阻器上。再接几块', 'The hatched part is used by no cell and burnt in the rheostat. Add cells'),
 
     'tank.copper_refining': ('铜精炼槽', 'Copper refining cell'),
@@ -454,13 +454,13 @@ words('scene.trtr.cell.', {
 
     'current': ('电流', 'Current'),
     'current.meter': ('电流表：%s', 'Ammeter: %s'),
-    'current.note': ('拖着看，松手就换，一整排一起换。滚轮也行。电流大出得快，液也热得快，一排串得下的槽就少', 'Drag to look, let go to set it, for the whole row; the wheel does it too. More current makes more, heats the liquor more, and leaves room for fewer cells'),
+    'current.note': ('拖着看，松手整排一起换。电流大出得快，也热得快，串得下的槽少', 'Drag to see; let go and the whole row changes over. More current makes more and heats more, and fewer cells fit the line'),
 
     'heat': ('槽温', 'Heat'),
     'heat.now': ('此刻%s', 'Now %s'),
     'heat.wet': ('顶上那道线是烧开。虚框是照这样下去会到的地方', 'The line at the top is boiling. The dotted box is where it is going'),
     'heat.boils': ('照这样会烧开，水一直往外跑。电流小些，或者液浓些', 'It is going to boil and lose its water. Less current, or stronger liquor'),
-    'heat.molten': ('过了那道线才化得开。它靠自己的电流保温：电流不到额定的一半就慢慢冻住', 'It melts above the line, and is kept so by its own current: below half the rating it slowly freezes'),
+    'heat.molten': ('过了那道线才化得开。电流不到额定的一半，它就慢慢冻住', 'Beyond that line it is molten. Below half the rated current it slowly freezes'),
 
     'strength': ('浓度', 'Strength'),
     'strength.wet': ('越稀电阻越大，同样的电流要的电压越高，热也越多', 'The weaker it is the more it resists: more volts for the same current, and more heat'),

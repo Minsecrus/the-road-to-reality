@@ -276,6 +276,18 @@ public final class BathScreen extends SceneScreen<BathMenu> {
     // ---- 部件和说明
 
     @Override
+    protected int next() {
+        BathState state = menu.bath();
+        Stage stage = state.bath().now().stage();
+        if (state == BathState.NONE) return -1;
+        if (stage == Stage.EMPTY || state.kind() == Kind.ARC && state.electrode() <= 0) return BathMenu.POOL;
+        if (stage == Stage.FROZEN || wasDue && state.pours()) return BathMenu.TAP;
+        if (state.grate() != null && (missing() > 0 || !state.furnace().isLit())) return BathMenu.GRATE;
+        if (state.kind() == Kind.ARC && (!state.on() || wasDue)) return BathMenu.LEVER;
+        return state.kind() == Kind.PUDDLING && !state.working() && stage != Stage.SOLID ? BathMenu.POOL : -1;
+    }
+
+    @Override
     protected List<Part> parts() {
         BathState state = menu.bath();
         SteelTrial.Plan plan = plan();

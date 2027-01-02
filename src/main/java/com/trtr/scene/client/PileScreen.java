@@ -109,6 +109,16 @@ public final class PileScreen extends SceneScreen<PileMenu> {
     // ---- 部件和说明
 
     @Override
+    protected int next() {
+        PileState state = menu.pile();
+        if (state.empty() || state.pile().lattice().cold() <= 1) return PileMenu.PILE;
+        if (!state.pile().powered()) return PileMenu.POWER;
+        if (state.pile().fans().stream().allMatch(fan -> fan.speed() <= .05 || fan.boiler() != null && fan.boiler().waterMb() <= 1e-6)) return PileMenu.FAN;
+        if (!state.pile().source()) return PileMenu.PORT;
+        return state.pile().tripped() ? PileMenu.SCRAM : state.setting() == 0 ? PileMenu.SETTING : -1;
+    }
+
+    @Override
     protected List<Part> parts() {
         PileState state = menu.pile();
         PileTrial.Pile pile = state.pile();

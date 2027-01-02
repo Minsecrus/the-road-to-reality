@@ -89,6 +89,11 @@ public final class MoldScreen extends SceneScreen<MoldMenu> {
     // ---- 部位
 
     @Override
+    protected int next() {
+        return !menu.hasBlank() || clay.fit(menu.outline()).good() ? MoldMenu.CLAY : -1;
+    }
+
+    @Override
     protected List<Part> parts() {
         List<Part> parts = new ArrayList<>();
         for (int i = 0; i < STYLES.size(); i++) {
