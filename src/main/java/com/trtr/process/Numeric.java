@@ -114,6 +114,14 @@ public final class Numeric {
         return seat + axis + offset + worn - guessed + REPEAT * Math.clamp(luck, -2, 2);
     }
 
+    /**
+     * 归到同一批的尺寸：相差不到它自己散开的那么多的，分开记没有意思，千分尺上也就一两格。不归拢，件件都差一两个微米，没有两件叠得到一起。
+     */
+    public static double lot(double spare) {
+        double step = com.trtr.measure.Gauges.nice(2 * REPEAT);
+        return Math.round(spare / step) * step;
+    }
+
     /** 过了 passes 遍的纸带，这一遍读错的机会。带上有校验孔，读错了它知道，停下来，不会切错。 */
     public static double misreads(int passes) {
         return Math.min(1, 0.5 * Math.pow(passes / TAPE_LIFE, 6));
