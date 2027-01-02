@@ -207,6 +207,33 @@ public final class Growth {
         };
     }
 
+    /**
+     * 居民洗手（life.Soapworks.Hygiene）：仓库里有好肥皂（不腻）且镇上有水时，全镇按当天水硬度折算的皂量洗手。
+     * 硬水耗皂更多（Saponification.soapGrams）。返回今天洗上皂没有。
+     */
+    static boolean wash(ServerLevel level, Settlement settlement, int residents, boolean hasWater) {
+        if (!hasWater || residents <= 0) return false;
+        Store store = settlement.store(level);
+        java.util.function.Predicate<ItemStack> goodSoap = stack -> stack.is(com.trtr.life.Soapworks.SOAP.get())
+                && !com.trtr.process.Saponification.greasy(com.trtr.component.Compositions.of(stack));
+        if (!store.has(goodSoap)) return false;
+        double hardness = com.trtr.life.Soapworks.hardness(level, settlement.center());
+        double cakes = com.trtr.process.Saponification.soapGrams(residents * com.trtr.life.Soapworks.Hygiene.WASH_LITRES, hardness)
+                / com.trtr.life.Soapworks.SOAP_GRAMS;
+        double due = settlement.soapDebt() + cakes;
+        int whole = (int) Math.floor(due + 1e-9);
+        if (whole > 0) {
+            int taken = store.take(goodSoap, whole).stream().mapToInt(ItemStack::getCount).sum();
+            due -= taken;
+            if (taken < whole) {
+                settlement.setSoapDebt(Math.min(due, 1));
+                return false;
+            }
+        }
+        settlement.setSoapDebt(due);
+        return true;
+    }
+
     private record Ware(ItemStack stack, double worth, double rate) {}
 
     /** 仓库里顶得上这一项的东西里最省钱的一件；没有返回 null。 */

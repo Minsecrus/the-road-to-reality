@@ -21,10 +21,10 @@ def steel(item, grade, tempered=False):
     return {'type': 'trtr:steel_stock', 'item': ident(item), 'grade': grade, **({'tempered': True} if tempered else {})}
 
 
-def portioned(name, parts, output=None, count=1):
+def portioned(name, parts, output=None, count=1, carry=False):
     write(f'data/trtr/recipe/{name}.json', {'type': 'trtr:portioned', 'category': 'misc', 'ingredients': [
         part if isinstance(part, dict) else {'tag': part[1:]} if part.startswith('#') else {'item': ident(part)} for part in parts],
-        'result': {'id': ident(output or name), 'count': count}})
+        'result': {'id': ident(output or name), 'count': count}, **({'carry': True} if carry else {})})
 
 
 def assembled(name, pattern, key, count=1):
@@ -74,6 +74,9 @@ shaped('carbide_pickaxe', ['THT', 'BFB', ' K '], {'T': 'carbide_tip', 'H': steel
 shaped('carbide_sword', ['TTT', 'BHF', ' K '], {'T': 'carbide_tip', 'H': steel('iron_sword_head', 'steel'), 'B': BRASS, 'F': 'borax', 'K': STICK})
 # Reaction-bonded silicon carbide: the resin and the soot give the carbon, the silicon melts into it.
 portioned('green_ceramic_plate', [holds('silicon_carbide', 5), holds('silicon', 1), 'carbon_black', 'bakelite_resin', 'pressing_mold'])
+# Industrial ceramic wear bushings: pressed with the same mould from alumina or silicon carbide, then sintered in the resistance furnace.
+portioned('raw_ceramic_bushing_alumina', [holds('alumina', 4), 'minecraft:clay_ball', 'pressing_mold'], output='raw_ceramic_bushing', carry=True)
+portioned('raw_ceramic_bushing_sic', [holds('silicon', 1), holds('silicon_carbide', 4), 'carbon_black', 'bakelite_resin', 'minecraft:clay_ball', 'pressing_mold'], output='raw_ceramic_bushing', carry=True)
 shaped('chainsaw', ['SMC', 'PIH', ' NN'], {'S': 'spark_plug', 'M': 'magneto', 'C': 'carburettor', 'P': 'engine_piston', 'I': 'iron_plate',
                                           'H': steel('iron_saw_head', 'high_speed', True), 'N': 'iron_chain'})
 write('data/trtr/recipe/dismantling.json', {'type': 'trtr:dismantling', 'category': 'misc'})
@@ -81,6 +84,7 @@ for recipe, first in {'copper_sword': 'copper_sword_head', 'iron_sword': 'iron_s
                       'boarded_shield': 'barrel_hoop', 'compound_crossbow': 'iron_crossbow', 'iron_wire': 'draw_plate', 'dismantling': 'iron_sword',
                       'combat_helmet': 'ceramic_plate', 'nylon_vest': 'polyethylene', 'plate_vest': 'ceramic_plate', 'aramid_leggings': 'ceramic_plate', 'aramid_boots': 'ceramic_plate',
                       'carbide_blank': 'pressed_metal_bar', 'carbide_pickaxe': 'carbide_tip', 'carbide_sword': 'carbide_tip', 'green_ceramic_plate': 'bakelite_resin',
+                      'raw_ceramic_bushing_alumina': 'pressing_mold', 'raw_ceramic_bushing_sic': 'pressing_mold',
                       'chainsaw': 'engine_piston', **{name: 'cloth' for name in SUITS['quilted']}, **{name: 'copper_plate_head' for name in SUITS['bronze']},
                       **{name: 'iron_wire' for name in SUITS['mail']}, 'plate_helmet': 'iron_helmet_bowl', 'plate_cuirass': 'iron_breastplate',
                       'plate_leggings': 'iron_cuisses', 'plate_boots': 'iron_sabatons'}.items():
@@ -99,7 +103,7 @@ for part in ('sword_head', 'spear_head', 'crossbow_head', 'helmet_bowl', 'breast
     item_looks(f'iron_{part}', 'steel', {0.5: f'steel_{part}'})
 for name in SUITS['bronze']:
     item_looks(name, 'copper', {1: name.replace('bronze', 'copper')})
-for name in [*SUITS['quilted'], *SUITS['mail'], *SUITS['plate'], *SUITS['composite'], 'nylon_vest', 'carbide_blank', 'carbide_tip', 'green_ceramic_plate', 'ceramic_plate']:
+for name in [*SUITS['quilted'], *SUITS['mail'], *SUITS['plate'], *SUITS['composite'], 'nylon_vest', 'carbide_blank', 'carbide_tip', 'green_ceramic_plate', 'ceramic_plate', 'raw_ceramic_bushing', 'ceramic_bushing']:
     item_model(name)
 for name in ('carbide_pickaxe', 'carbide_sword', 'chainsaw'):
     item_model(name, parent=HANDHELD)
@@ -179,7 +183,8 @@ write('data/trtr/trtr/economy/arms.json', {
                *[route(f'copper_{name}_head', 1, {'minecraft:copper_ingot': 2, f'{name}_mold': 0.125}, 0.3, 1, 2) for name in ('sword', 'plate')],
                *[route(name, 1, {'wrought_iron_bar': bars}, 0.5, 2) for name, bars in BARS.items()],
                *[route(name, 1, {'iron_plate': 1}, 0.7, 2) for name in ('iron_helmet_bowl', 'iron_breastplate', 'iron_cuisses', 'iron_sabatons')],
-               route('carbide_tip', 1, {'carbide_blank': 1}, 0.2, level=8), route('ceramic_plate', 1, {'green_ceramic_plate': 1}, 0.5, level=8)]})
+               route('carbide_tip', 1, {'carbide_blank': 1}, 0.2, level=8), route('ceramic_plate', 1, {'green_ceramic_plate': 1}, 0.5, level=8),
+               route('ceramic_bushing', 1, {'raw_ceramic_bushing': 1}, 0.5, level=8)]})
 
 # ---- notebook nodes
 NODES = {
@@ -246,6 +251,7 @@ T.update({
     'item.trtr.carbide_blank': ('硬质合金坯', 'Pressed Carbide Tips'), 'item.trtr.carbide_tip': ('硬质合金刀头', 'Cemented Carbide Tips'),
     'item.trtr.carbide_pickaxe': ('硬质合金镐', 'Carbide Pickaxe'), 'item.trtr.carbide_sword': ('硬质合金刃剑', 'Carbide-Edged Sword'),
     'item.trtr.green_ceramic_plate': ('碳化硅板坯', 'Green Silicon Carbide Plate'), 'item.trtr.ceramic_plate': ('碳化硅插板', 'Silicon Carbide Plate'),
+    'item.trtr.raw_ceramic_bushing': ('陶瓷轴套坯', 'Green Ceramic Bushing'), 'item.trtr.ceramic_bushing': ('工业陶瓷轴套', 'Ceramic Wear Bushing'),
     'item.trtr.chainsaw': ('油锯', 'Petrol Chainsaw'),
     'substance.trtr.tungsten_carbide': ('碳化钨', 'Tungsten carbide'), 'reaction.trtr.tungsten_carburisation': ('钨粉渗碳', 'Carburising tungsten'),
     'temper.trtr.secondary': ('560 ℃，二次硬化', 'at 560 °C, secondary-hardened'), 'temper.trtr.toughened': ('水韧，不用回火', 'water-toughened, needs no tempering'),
@@ -268,6 +274,8 @@ T.update({
     'tooltip.trtr.carbide_tip': ('用黄铜和硼砂钎焊在钢的镐头、剑条上', 'Brazed with brass and borax onto a steel pick head or blade'),
     'tooltip.trtr.green_ceramic_plate': ('电阻炉里自己烧到 1750 K，保温一分钟', 'A resistance furnace takes it to 1750 K by itself and holds a minute'),
     'tooltip.trtr.ceramic_plate': ('两块插进芳纶背心；不会碎，不用换', 'Two go into an aramid vest; they do not crack or need replacing'),
+    'tooltip.trtr.raw_ceramic_bushing': ('压模压制的氧化铝或碳化硅轴套坯，进电阻炉烧到 1750 K 烧结', 'Pressed alumina or silicon carbide bushing blank; sinters in a resistance furnace at 1750 K'),
+    'tooltip.trtr.ceramic_bushing': ('装在泵和机械轴承里的陶瓷耐磨件，比铜硬十几倍；硬轴套配软轴会磨轴，宜配淬硬钢轴', 'Ceramic wear bushing for pumps and machine journals, far harder than copper; pair with a hardened steel shaft or it wears the shaft down'),
     'tooltip.trtr.chainsaw': ('对着装汽油的容器右键灌油，或把油罐拿在另一只手；锯断树脚整棵树倒下，潜行只锯一段',
                               'Use on a vessel of petrol to fill, or hold the can in the other hand; cut the foot and the whole tree falls, sneak for one log'),
     'tooltip.trtr.sword_mold': ('在范坯上刻出来，或拿剑条、铜剑往上压', 'Carve it in a mold blank, or press a cast blade or a copper sword into one'), 'tooltip.trtr.plate_mold': ('在范坯上刻出来，或拿木碗、甲片往上压', 'Carve it in a mold blank, or press a wooden bowl or a cast plate into one'),

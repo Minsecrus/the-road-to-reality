@@ -651,7 +651,7 @@ WOODEN = ['wooden_shaft', 'gearbox', 'camshaft', 'clutch', 'pulley', 'flywheel',
           'chain_pump', 'winch', 'woodworking_bench', 'barrel']
 STONY = ['iron_shaft', 'millstone']
 # What goes into an iron machine in place of its worn-out brass: a turned bush, or a ground bearing that rolls.
-tag('item', 'bearing_shells', ['trtr:turned_bushing', 'trtr:bearing'])
+tag('item', 'bearing_shells', ['trtr:turned_bushing', 'trtr:bearing', 'trtr:ceramic_bushing'])
 tag('item', 'rolling_bearings', ['trtr:bearing'])
 for name in WOODEN + STONY:
     drops_self(name)

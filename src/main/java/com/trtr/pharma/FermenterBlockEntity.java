@@ -116,8 +116,9 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
         return false;
     }
 
-    /** 贴着罐身的水，当冷却夹套用。 */
+    /** 贴着罐身的水或淋着水的冷却塔，当冷却夹套用。 */
     public boolean waterJacket() {
+        if (com.trtr.heat.CoolingTower.beside(level, worldPosition) != null) return true;
         BlockPos water = com.trtr.water.Waters.beside(level, worldPosition);
         return water != null && (!(level instanceof net.minecraft.server.level.ServerLevel server)
                 || com.trtr.water.Waters.temperatureK(server, water) <= MedicineRules.GROW_K + 5);
@@ -180,12 +181,23 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
             spoil();
             return;
         }
-        if (!cold && !waterJacket()) {
-            broth = broth.atTemperature(MedicineRules.warmedK(++warmSeconds));
-        } else {
+        double capacity = Fires.BODY_J_PER_K + com.trtr.process.Solutions.heatCapacity(broth);
+        double around = Atmosphere.liquorK(level, worldPosition);
+        double kelvin = broth.temperatureK() + MedicineRules.METABOLIC_WATTS / capacity;
+        if (cold) {
             warmSeconds = 0;
-            broth = broth.atTemperature(MedicineRules.cooledK(cold));
+            // 冷库夹套走冷盐水、罐壁对空气散热：两者一起把代谢热拉在最适温区。
+            double shell = Fires.cool(level, worldPosition, kelvin, capacity, MedicineRules.SHELL_W_PER_K, around);
+            double jacket = Fires.cool(level, worldPosition, kelvin, capacity, MedicineRules.JACKET_W_PER_K, MedicineRules.COLD_JACKET_K);
+            kelvin = kelvin - (kelvin - shell) - (kelvin - jacket);
+        } else {
+            kelvin = Fires.cool(level, worldPosition, kelvin, capacity, MedicineRules.SHELL_W_PER_K, around);
+            double chilled = level instanceof ServerLevel server
+                    ? com.trtr.heat.WasteHeat.chill(server, worldPosition, kelvin, capacity, MedicineRules.JACKET_W_PER_K) : 0;
+            kelvin -= chilled / capacity;
+            warmSeconds = chilled > 0 ? 0 : warmSeconds + 1;
         }
+        broth = broth.atTemperature(kelvin);
         // 超过霉长得动的最高温度，霉就烫死了，罐里剩下的全是杂菌：这一炉废了。
         if (broth.temperatureK() >= MedicineRules.MOULD.maxK()) {
             spoil();

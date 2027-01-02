@@ -55,6 +55,14 @@ public class TownBoardBlockEntity extends BlockEntity implements Notice {
             }
             int fires = FireWatch.burning(server, settlement).size();
             if (fires > 0) now.add(1, new Supplies.Line(Component.translatable("town.trtr.fire", fires), 2));
+            com.trtr.water.Waters.Outlook water = com.trtr.water.Waters.outlook(server, settlement.center());
+            FloodWatch.check(server, settlement, water);
+            if (com.trtr.water.Waters.flooded(server, settlement.center()) || water != null && water.stage() >= 0) {
+                double over = water == null ? 1 : Math.max(0.1, water.stage());
+                now.add(1, new Supplies.Line(Component.translatable("town.trtr.flood_now", String.format(java.util.Locale.ROOT, "%.1f", over)), 2));
+            } else if (water != null && Double.isFinite(water.seconds())) {
+                now.add(1, new Supplies.Line(Component.translatable("town.trtr.flood_coming", Math.max(1, Math.round(water.seconds() / 60))), 1));
+            }
         }
         if (now.equals(lines)) return;
         lines = now;

@@ -124,9 +124,10 @@ public final class FoodEvents {
             long today = Perishables.today(player.level());
             // 还能放几天按手里这地方的气温说：同一块肉，雪地里放得久，丛林里放不住。
             double pace = Freshness.rate(com.trtr.fluid.Atmosphere.meanK(player.level(), player.blockPosition()));
+            boolean drug = stack.getItem() instanceof com.trtr.pharma.DrugItem;
             lines.add(Freshness.spoiled(kind, made, today)
-                    ? Component.translatable("tooltip.trtr.spoiled").withStyle(ChatFormatting.RED)
-                    : Component.translatable("tooltip.trtr.fresh_days", Math.round(Freshness.daysLeft(kind, made, today) / pace))
+                    ? Component.translatable(drug ? "tooltip.trtr.drug_expired" : "tooltip.trtr.spoiled").withStyle(ChatFormatting.RED)
+                    : Component.translatable(drug ? "tooltip.trtr.drug_days" : "tooltip.trtr.fresh_days", Math.round(Freshness.daysLeft(kind, made, today) / pace))
                             .withStyle(ChatFormatting.GRAY));
         }
         if (stack.getItem() instanceof LifeItems.WaterVesselItem vessel) {

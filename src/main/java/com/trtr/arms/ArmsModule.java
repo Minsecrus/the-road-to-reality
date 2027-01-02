@@ -89,11 +89,13 @@ public final class ArmsModule {
     public static final DeferredItem<SteelCrossbowItem.Compound> COMPOUND_CROSSBOW = I.register("compound_crossbow",
             () -> new SteelCrossbowItem.Compound(new Item.Properties()));
 
-    // ---- 硬质合金、陶瓷插板
+    // ---- 硬质合金、工业陶瓷（插板、泵/机械用陶瓷轴套）
     public static final DeferredItem<Item> CARBIDE_BLANK = I.registerItem("carbide_blank", Item::new);
     public static final DeferredItem<Item> CARBIDE_TIP = I.registerItem("carbide_tip", Item::new);
     public static final DeferredItem<Item> GREEN_CERAMIC_PLATE = I.registerItem("green_ceramic_plate", Item::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CERAMIC_PLATE = I.registerItem("ceramic_plate", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> RAW_CERAMIC_BUSHING = I.registerItem("raw_ceramic_bushing", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> CERAMIC_BUSHING = I.registerItem("ceramic_bushing", Item::new, new Item.Properties().stacksTo(16));
 
     public static final Tier CARBIDE_TIER = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, ArmsRules.CARBIDE_LIFE, (float) ArmsRules.CARBIDE_SPEED, 5, 20,
             () -> Ingredient.EMPTY);
@@ -144,6 +146,7 @@ public final class ArmsModule {
         com.trtr.knowledge.Notebook.registerReactions(ArmsChemistry.all());
         SinteringBottleBlockEntity.registerBlank(new SinteringBottleBlockEntity.Blank(CARBIDE_BLANK, CARBIDE_TIP, CARBIDE_SINTER_K, CARBIDE_SINTER_WATTS));
         ElectricFurnaceBlockEntity.registerFiring(GREEN_CERAMIC_PLATE, CERAMIC_FIRING_K, CERAMIC_PLATE);
+        ElectricFurnaceBlockEntity.registerFiring(RAW_CERAMIC_BUSHING, CERAMIC_FIRING_K, CERAMIC_BUSHING);
     }
 
     private static Mixture defaultComposition(ItemStack stack) {
@@ -156,6 +159,9 @@ public final class ArmsModule {
                     .plus(IronworksChemistry.SILICON, PLATE_CARBON_MOL);
         }
         if (stack.is(CERAMIC_PLATE.get())) return Mixture.of(t, LateChemSubstances.SILICON_CARBIDE, PLATE_CARBIDE_MOL + PLATE_CARBON_MOL);
+        if (stack.is(RAW_CERAMIC_BUSHING.get()) || stack.is(CERAMIC_BUSHING.get())) {
+            return Mixture.of(t, com.trtr.chem.ElectricSubstances.ALUMINA, 4);
+        }
         // A coil of wire is a third of a bar; the suits weigh what their recipes put in.
         if (stack.is(IRON_WIRE.get())) return Workpieces.wroughtIron(Forging.BAR_MOL / 3);
         return null;

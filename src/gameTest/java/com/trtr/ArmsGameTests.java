@@ -280,4 +280,72 @@ public class ArmsGameTests {
         helper.assertTrue(hoe.getDamageValue() == 9, "Nine squares, nine points of wear");
         helper.succeed();
     }
+
+    /** 工业陶瓷：氧化铝与碳化硅压坯在电阻炉烧结为耐磨轴套，瓷瓶坯同炉可烧；刚玉和碳化硅同为磨床磨料。 */
+    @GameTest(template = "empty")
+    public static void industrialCeramicsPressSinterAndGrind(GameTestHelper helper) {
+        ItemStack mold = new ItemStack(com.trtr.vacuum.VacuumModule.PRESSING_MOLD.get());
+        ItemStack aluminaGrit = FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, com.trtr.chem.ElectricSubstances.ALUMINA, 5));
+        ItemStack sicGrit = FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, com.trtr.chem.LateChemSubstances.SILICON_CARBIDE, 5));
+        ItemStack rawAl = craft(helper, 3, aluminaGrit.copy(), new ItemStack(Items.CLAY_BALL), mold);
+        helper.assertTrue(rawAl.is(ArmsModule.RAW_CERAMIC_BUSHING.get())
+                && Compositions.of(rawAl).amountOf(com.trtr.chem.ElectricSubstances.ALUMINA) >= 3.9, "Alumina green bushing carries alumina");
+        ItemStack rawSic = craft(helper, 3,
+                FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, com.trtr.chem.IronworksChemistry.SILICON, 2)),
+                sicGrit.copy(), new ItemStack(com.trtr.polymer.PolymerModule.CARBON_BLACK.get()),
+                new ItemStack(com.trtr.organic.OrganicModule.BAKELITE_RESIN.get()), new ItemStack(Items.CLAY_BALL), mold);
+        helper.assertTrue(rawSic.is(ArmsModule.RAW_CERAMIC_BUSHING.get())
+                && Compositions.of(rawSic).amountOf(com.trtr.chem.LateChemSubstances.SILICON_CARBIDE) >= 3.9, "SiC green bushing carries SiC");
+
+        helper.setBlock(AT, com.trtr.electric.ElectricModule.RESISTANCE_FURNACE.get());
+        ElectricFurnaceBlockEntity furnace = (ElectricFurnaceBlockEntity) helper.getBlockEntity(AT);
+        helper.assertTrue(furnace.insert(rawAl), "Furnace accepts alumina bushing blank");
+        furnace.setOn(true);
+        for (int s = 0; s < 900 && furnace.outputs().isEmpty(); s++) {
+            furnace.supply(1);
+            furnace.stepSecond();
+        }
+        ItemStack alBushing = furnace.outputs().getFirst();
+        helper.assertTrue(alBushing.is(ArmsModule.CERAMIC_BUSHING.get())
+                && com.trtr.fit.Parts.feature(alBushing) == com.trtr.fit.Parts.Feature.SEAT
+                && alBushing.is(com.trtr.power.Journal.SHELLS)
+                && com.trtr.fit.Parts.hardness(alBushing) >= 15.0, "Sintered alumina bushing: hardness " + com.trtr.fit.Parts.hardness(alBushing));
+
+        helper.setBlock(AT.east(), com.trtr.electric.ElectricModule.RESISTANCE_FURNACE.get());
+        ElectricFurnaceBlockEntity sicFurnace = (ElectricFurnaceBlockEntity) helper.getBlockEntity(AT.east());
+        helper.assertTrue(sicFurnace.insert(rawSic), "Furnace accepts SiC bushing blank");
+        sicFurnace.setOn(true);
+        for (int s = 0; s < 900 && sicFurnace.outputs().isEmpty(); s++) {
+            sicFurnace.supply(1);
+            sicFurnace.stepSecond();
+        }
+        ItemStack sicBushing = sicFurnace.outputs().getFirst();
+        helper.assertTrue(sicBushing.is(ArmsModule.CERAMIC_BUSHING.get())
+                && com.trtr.fit.Parts.hardness(sicBushing) > com.trtr.fit.Parts.hardness(alBushing),
+                "SiC bushing (" + com.trtr.fit.Parts.hardness(sicBushing) + ") harder than alumina (" + com.trtr.fit.Parts.hardness(alBushing) + ")");
+
+        // 瓷瓶坯也能用同一台电阻炉烧结。
+        helper.setBlock(AT.west(), com.trtr.electric.ElectricModule.RESISTANCE_FURNACE.get());
+        ElectricFurnaceBlockEntity porcelain = (ElectricFurnaceBlockEntity) helper.getBlockEntity(AT.west());
+        helper.assertTrue(porcelain.insert(new ItemStack(com.trtr.electric.ElectricModule.RAW_PORCELAIN_INSULATOR.get())), "Same furnace accepts porcelain insulator");
+        porcelain.setOn(true);
+        for (int s = 0; s < 900 && porcelain.outputs().isEmpty(); s++) {
+            porcelain.supply(1);
+            porcelain.stepSecond();
+        }
+        helper.assertTrue(!porcelain.outputs().isEmpty() && porcelain.outputs().getFirst().is(com.trtr.electric.ElectricModule.PORCELAIN_INSULATOR.get()), "Porcelain insulator fired");
+
+        // 磨床既认刚玉（氧化铝）也认碳化硅。
+        helper.setBlock(AT.south(), com.trtr.ironworks.IronworksModule.GRINDER.get());
+        com.trtr.ironworks.MachineToolBlockEntity grinder = (com.trtr.ironworks.MachineToolBlockEntity) helper.getBlockEntity(AT.south());
+        helper.assertTrue(grinder.isCutter(aluminaGrit) && grinder.isCutter(sicGrit), "Grinder accepts both alumina and SiC grit");
+        grinder.installCutter(aluminaGrit.copy());
+        double alSpeed = grinder.cuttingSpeed();
+        grinder.installCutter(sicGrit.copy());
+        double sicSpeed = grinder.cuttingSpeed();
+        helper.assertTrue(Math.abs(alSpeed - com.trtr.ironworks.MachineToolBlockEntity.ALUMINA_SPEED) < 1e-6
+                && Math.abs(sicSpeed - com.trtr.ironworks.MachineToolBlockEntity.CARBORUNDUM_SPEED) < 1e-6,
+                "Grinding speeds: alumina " + alSpeed + ", SiC " + sicSpeed);
+        helper.succeed();
+    }
 }

@@ -76,6 +76,10 @@ public class DrugItem extends Item {
         if (level.isClientSide()) {
             return InteractionResultHolder.sidedSuccess(held, true);
         }
+        if (com.trtr.life.Perishables.spoiled(held, level)) {
+            player.displayClientMessage(Component.translatable("message.trtr.drug_expired"), true);
+            return InteractionResultHolder.pass(held);
+        }
         String outcome = take(player);
         player.displayClientMessage(Component.translatable("message.trtr." + kind.key() + "." + outcome), true);
         if (!outcome.equals("done") && !outcome.equals("gastric")) {
@@ -134,6 +138,10 @@ public class DrugItem extends Item {
             return InteractionResult.PASS;
         }
         if (player.level() instanceof ServerLevel level) {
+            if (com.trtr.life.Perishables.spoiled(stack, level)) {
+                player.displayClientMessage(Component.translatable("message.trtr.drug_expired"), true);
+                return InteractionResult.sidedSuccess(false);
+            }
             String outcome = dose(level, settler);
             player.displayClientMessage(outcome.equals("not_infirmary") ? Exposure.notNursed(level, settler)
                     : Component.translatable("message.trtr." + kind.key() + ".settler." + outcome, settler.getName()), true);

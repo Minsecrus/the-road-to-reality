@@ -392,11 +392,16 @@ public final class Electrolysis {
                 run.electronMol(process.electrons()));
     }
 
-    /** 熔盐槽靠自己的电流保温：电流不到额定的一半就慢慢冻住。目标温度比工作温度高 50 K。 */
+    /** 熔盐槽的焦耳热平衡：热源是 I²R（{@link CellVoltage#heatWatts}），壳体按额定电流维持工作温度以上 50 K 散热；电流不足时散失大于发热量，熔体慢慢冻住。 */
     public static double potTemperature(Process process, double temperatureK, double ratio, double ambientK) {
-        double hot = process.operatingK() + 50;
-        double target = ambientK + (hot - ambientK) * Math.min(1, Math.max(0, ratio) / 0.5);
-        return Heat.step(temperatureK, target);
+        if (!process.molten()) return ambientK;
+        double fullWatts = CellVoltage.heatWatts(process, CellVoltage.DESIGN_AMPERES, 0);
+        double r = Math.max(0, Math.min(1, ratio));
+        double inWatts = fullWatts * r * r;
+        double ua = fullWatts / (process.operatingK() + 50 - Heat.AMBIENT_K);
+        double capacity = ua * 50.0;
+        double eq = ambientK + inWatts / ua;
+        return eq + (temperatureK - eq) * Math.exp(-ua / capacity);
     }
 
     private Electrolysis() {}

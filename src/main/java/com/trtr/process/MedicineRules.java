@@ -42,8 +42,12 @@ public final class MedicineRules {
     public static final int GROW_SECONDS = 240;
     /** 只有水套的罐子，罐里比冷库边上热这么多度：夏天的河水凉不到二十四度。 */
     public static final double WATER_JACKET_K = 301;
-    /** 代谢放的热：没有冷源时每秒升几度。 */
+    /** 代谢放的热：没有冷源时每秒升几度（旧值，供参考）。 */
     public static final double METABOLIC_K_PER_SECOND = 0.2;
+    /** 代谢放热功率，W：淀粉呼吸放热折算到压缩后的炉期；无冷源时壳体散热压不住，罐温升破霉菌上限。 */
+    public static final double METABOLIC_WATTS = 2400;
+    /** 冷库夹套的冷盐水温度，K：加上代谢放热后罐内正好稳在 297 K 上下。 */
+    public static final double COLD_JACKET_K = 291;
     /** 找冷库找多远（格）。 */
     public static final int COLD_RANGE = 2;
 

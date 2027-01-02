@@ -115,6 +115,8 @@ public class SettlerEntity extends PathfinderMob {
     private static final long UNSETTLED = Long.MIN_VALUE / 2;
     /** 上次算的时候有带顶的床。 */
     private boolean housed = true;
+    /** 上回打肥皂洗手是第几天；没洗过的很久以前。和玩家走同一条菌数律（life.Soapworks.Hygiene）。 */
+    private double washedDay = -1000;
     /** 活动范围眼下围着厂里，不是聚落；不存档。 */
     private boolean camping;
     private int selectedOffer;
@@ -230,6 +232,7 @@ public class SettlerEntity extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new SettlerNavigation.Door(this));
         goalSelector.addGoal(1, new LeaveFumesGoal(this));
+        goalSelector.addGoal(1, new Habits.FleeFlood(this));
         goalSelector.addGoal(1, new Habits.Douse(this));
         goalSelector.addGoal(2, new Habits.FetchWater(this));
         goalSelector.addGoal(2, new Habits.Rest(this));
@@ -563,6 +566,16 @@ public class SettlerEntity extends PathfinderMob {
     /** 今天病倒了：当晚起停工养病。 */
     void fallIll() {
         poisonedToday = true;
+    }
+
+    /** 手上这会儿有多少菌（life.Soapworks.Hygiene，和玩家同一本账）。 */
+    public double germs() {
+        return com.trtr.life.Soapworks.Hygiene.germs(com.trtr.life.Soapworks.Hygiene.today(level()) - washedDay);
+    }
+
+    /** 打了肥皂洗手。 */
+    public void wash(ServerLevel server) {
+        washedDay = com.trtr.life.Soapworks.Hygiene.today(server);
     }
 
     /** 主人不在的日子里没人走：断粮、不满都停在离开的前一天，等他回来过一个黎明再说。返回本来是不是该走了。 */
@@ -1019,6 +1032,7 @@ public class SettlerEntity extends PathfinderMob {
         tag.putBoolean("arriving", arriving);
         tag.putLong("drank_day", drankDay);
         tag.putInt("dry_days", dryDays);
+        tag.putDouble("washed_day", washedDay);
         tag.putByte("plight", (byte) ((thirsty ? 1 : 0) | (cold ? 2 : 0) | (dark ? 4 : 0)));
         if (isTrader()) {
             ListTag goods = new ListTag();
@@ -1065,6 +1079,7 @@ public class SettlerEntity extends PathfinderMob {
         arriving = tag.getBoolean("arriving");
         drankDay = tag.contains("drank_day") ? tag.getLong("drank_day") : UNSETTLED;
         dryDays = tag.getInt("dry_days");
+        washedDay = tag.contains("washed_day") ? tag.getDouble("washed_day") : -1000;
         byte troubles = tag.getByte("plight");
         thirsty = (troubles & 1) != 0;
         cold = (troubles & 2) != 0;

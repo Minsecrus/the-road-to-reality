@@ -187,6 +187,7 @@ public final class Settlements {
         int waiting = springs ? (int) present.stream().filter(resident -> resident.settledDay() < day && !resident.drankOn(day - 1)).count() : 0;
         int served = waiting == 0 ? 0 : (int) Math.round(places.fetch(level, waiting * TownRules.WATER_MB) / TownRules.WATER_MB);
         boolean freezing = !household.warm() && com.trtr.fluid.Atmosphere.meanK(level, settlement.center()) < TownRules.COLD_SICK_K;
+        boolean soapDay = Growth.wash(level, settlement, present.size(), survey.water() || springs);
         int parched = 0;
         // A candle out of the store, or a lamp by the beds.
         boolean lit = household.lit() || survey.beds() > 0 && 2 * survey.litBeds() >= survey.beds();
@@ -201,8 +202,11 @@ public final class Settlements {
                 continue;
             }
             settled++;
-            // 井水（docs/021 水井）：脏水每天放倒一部分人，汞一天天攒着。
-            boolean sick = resident.drinkWell(level, survey.foulWater() && (index + day) % SettlerRules.FOUL_WATER_SHARE == 0,
+            // 井水（docs/021 水井）：脏水每天放倒一部分人，汞一天天攒着。打肥皂洗手（life.Soapworks.Hygiene）让水媒传病减半。
+            if (soapDay) resident.wash(level);
+            int foulShare = com.trtr.life.Soapworks.Hygiene.clean(resident.germs())
+                    ? 2 * SettlerRules.FOUL_WATER_SHARE : SettlerRules.FOUL_WATER_SHARE;
+            boolean sick = resident.drinkWell(level, survey.foulWater() && (index + day) % foulShare == 0,
                     survey.mercury(), away != null);
             // 脏了的地方也一样：烟尘、酸雨每天放倒一部分人，不是所有人一起倒下。
             if (polluted && !sick && (index + day) % SettlerRules.FOUL_AIR_SHARE == 0) resident.fallIll();

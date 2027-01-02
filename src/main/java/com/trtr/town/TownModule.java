@@ -60,6 +60,7 @@ public final class TownModule {
     public static void init(IEventBus modBus) {
         Professions.register(new BuilderJob());
         Stakes.bootstrap();
+        FloodWatch.register();
     }
 
     private TownModule() {}

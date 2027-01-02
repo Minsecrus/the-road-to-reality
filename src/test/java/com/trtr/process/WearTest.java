@@ -109,4 +109,16 @@ class WearTest {
         }
         assertTrue(together > 10 && apart == 0, "Opposite followers: " + together + " strokes together on two lobes, " + apart + " on one");
     }
+
+    @Test
+    void industrialCeramicsAreHarderThanSteelAndShiftWearToSoftShafts() {
+        var alumina = com.trtr.chem.Mixture.of(293, com.trtr.chem.ElectricSubstances.ALUMINA, 4);
+        var sic = com.trtr.chem.Mixture.of(293, com.trtr.chem.LateChemSubstances.SILICON_CARBIDE, 4);
+        assertTrue(Wear.ceramic(alumina) && Wear.ceramic(sic));
+        double hAl = Wear.hardness(alumina), hSic = Wear.hardness(sic);
+        assertTrue(hSic > hAl && hAl > 6, "SiC " + hSic + " > Al2O3 " + hAl + " > quenched steel 6");
+        double relAl = Wear.pascals(hAl) / Wear.pascals(Wear.COPPER);
+        double softShaft = Fits.fromJournal(relAl, 2), hardShaft = Fits.fromJournal(relAl, 8);
+        assertTrue(softShaft > hardShaft && softShaft > 0.8, "Ceramic sleeve wears soft shaft (" + softShaft + ") faster than hardened steel (" + hardShaft + ")");
+    }
 }

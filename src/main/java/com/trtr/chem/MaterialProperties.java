@@ -96,6 +96,15 @@ public final class MaterialProperties {
         return oxides <= 0 ? 0 : 1.08 * sum / oxides / 3 * 10;
     }
 
+    /**
+     * 玻璃耐急冷急热的温差上限（Hasselman 热震参数 R = σ(1 − ν) / (E · α)，K）：
+     * 玻璃抗拉强度约 50 MPa、弹性模量 70 GPa、泊松比 0.22；钠钙玻璃约 60 K，硼硅玻璃约 130～150 K。
+     */
+    public static double glassThermalShockK(Mixture glass) {
+        double alpha = glassExpansion(glass);
+        return alpha <= 0 ? 0 : 50e6 * (1 - 0.22) / (70e9 * alpha * 1e-6);
+    }
+
     /** 每 mol 元素合几克氧化物；每 1% 重量给体胀添多少，1e-7/K。 */
     private record Oxide(Element element, double grams, double expansion) {}
 

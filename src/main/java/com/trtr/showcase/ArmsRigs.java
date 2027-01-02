@@ -102,9 +102,9 @@ final class ArmsRigs {
             rig.check(!furnace.inputs().isEmpty(), "the furnace did not take the plates");
             rig.chain(1, 6, rig.solid(com.trtr.chem.SynthesisSubstances.TUNGSTEN, 5), rig.solid(com.trtr.chem.ArmsChemistry.TUNGSTEN_CARBIDE, 5), rig.stack("carbide_blank"), rig.stack("carbide_tip"),
                     rig.stack("carbide_pickaxe"));
-            rig.chain(7, 6, "green_ceramic_plate", "ceramic_plate", "plate_vest");
+            rig.chain(7, 6, "green_ceramic_plate", "ceramic_plate", "plate_vest", "raw_ceramic_bushing", "ceramic_bushing");
             rig.supply(rig.solid(com.trtr.chem.ArmsChemistry.TUNGSTEN_CARBIDE, 5));
-            for (String part : new String[] {"carbide_blank", "green_ceramic_plate"}) rig.supply(part, 8);
+            for (String part : new String[] {"carbide_blank", "green_ceramic_plate", "raw_ceramic_bushing"}) rig.supply(part, 8);
             rig.supply("pressing_mold", 1);
         });
     }

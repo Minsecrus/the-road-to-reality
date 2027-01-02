@@ -239,6 +239,29 @@ public final class CoolingTower extends BlockEntity implements Device, WasteHeat
         return body == null ? 0 : body().lastWater;
     }
 
+    /** 塔里此刻降得到的底温：有水淋着是湿球温度，干塔是气温。 */
+    public double sinkK() {
+        Body tower = body();
+        return tower.wet ? tower.wetBulbK : tower.airK;
+    }
+
+    /** 塔通着风、脚下有水：正在靠蒸发降温。 */
+    public boolean wet() {
+        Body tower = body();
+        return tower.wet && tower.shape.plan() > 0 && tower.shape.inlets() > 0;
+    }
+
+    /** 紧挨着 pos、正在淋水通风的冷却塔；没有返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public static CoolingTower beside(net.minecraft.world.level.Level level, BlockPos pos) {
+        if (level == null) return null;
+        for (Direction side : Direction.values()) {
+            BlockPos next = pos.relative(side);
+            if (level.isLoaded(next) && level.getBlockEntity(next) instanceof CoolingTower tower && tower.wet()) return tower;
+        }
+        return null;
+    }
+
     /** 管子里的水出来几度；没接管子是塔里的湿球温度。 */
     @Override
     public double measuredK() {

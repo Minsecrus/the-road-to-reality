@@ -743,12 +743,27 @@ final class MidRigs {
             rig.vessel(2, 2, 3, "large_barrel", com.trtr.chem.Oils.of(com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K, com.trtr.chem.PetroleumSubstances.ICOSANE, 5)));
             rig.set(1, 0, 4, "treadle_lathe[facing=north]");
             rig.use(1, 0, 4, new ItemStack(Items.COPPER_INGOT), UP);
-            rig.chain(0, 6, "crude_lead_screw", "lead_screw", "precision_lead_screw", "rough_cylinder", "bored_cylinder", "gear_blank", "cut_gear",
-                    "machine_frame", "machined_frame", "turned_bushing");
+            // Try-fit bench between a chest of shafts and a chest of bushings: right-click to sample twelve pairs at random.
+            rig.set(5, 0, 4, "trial_bench[facing=north]");
+            rig.set(4, 0, 4, "minecraft:chest[facing=north]");
+            rig.set(6, 0, 4, "minecraft:chest[facing=north]");
+            if (rig.stage.level.getBlockEntity(rig.p(4, 0, 4)) instanceof net.minecraft.world.Container shafts) {
+                shafts.setItem(0, rig.stack("steel_shaft", 16));
+            }
+            if (rig.stage.level.getBlockEntity(rig.p(6, 0, 4)) instanceof net.minecraft.world.Container seats) {
+                seats.setItem(0, rig.stack("turned_bushing", 16));
+            }
+            ItemStack jig = rig.stack("fixture");
+            jig.set(com.trtr.fit.FitModule.HOLDS.get(), "trtr:steel_shaft");
+            rig.chain(0, 6, rig.stack("crude_lead_screw"), rig.stack("lead_screw"), rig.stack("precision_lead_screw"), rig.stack("rough_cylinder"),
+                    rig.stack("bored_cylinder"), rig.stack("gear_blank"), rig.stack("cut_gear"), rig.stack("machine_frame"), rig.stack("machined_frame"),
+                    rig.stack("turned_bushing"), rig.stack("steel_spring"), jig.copy());
             rig.supply("limit_gauge", 1);
             rig.supply("micrometer", 1);
             rig.supply("iron_file", 1);
             rig.supply("listening_rod", 1);
+            rig.supply(jig);
+            rig.supply("steel_spring", 4);
             rig.supply("crude_lead_screw", 2);
             rig.supply("rough_cylinder", 4);
             rig.supply("gear_blank", 8);

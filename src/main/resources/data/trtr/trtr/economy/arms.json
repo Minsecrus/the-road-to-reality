@@ -187,6 +187,16 @@
       },
       "hours": 0.5,
       "min_level": 8
+    },
+    {
+      "id": "arms_ceramic_bushing",
+      "output": "trtr:ceramic_bushing",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_ceramic_bushing": 1
+      },
+      "hours": 0.5,
+      "min_level": 8
     }
   ]
 }

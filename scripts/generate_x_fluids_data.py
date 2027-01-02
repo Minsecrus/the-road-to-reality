@@ -418,6 +418,11 @@ for tool, names in TOOLS.items():
             block_loot(name, [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
                 'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
                     'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:plating']}]}]}])
+        elif name == 'retort':
+            # A glass retort keeps the composition of the glass it was blown from (soda-lime vs borosilicate).
+            block_loot(name, [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
+                'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
+                    'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:composition']}]}]}])
         else:
             drops_self(name)
 
@@ -537,6 +542,8 @@ t = {
  'message.trtr.patch.not_metal': ('这种壁补不了，只能换', 'A wall like this cannot be patched, only replaced'),
  'message.trtr.patch.wrong_metal': ('另一只手里拿同样的金属来补', 'Hold some of the same metal in the other hand'),
  'message.trtr.acid_spatter': ('酸液喷溅！应把酸倒进水里', 'The acid spatters! Pour acid into water, never water into acid'),
+ 'message.trtr.retort_thermal_shock': ('曲颈甑受不住冷热骤变，炸裂了', 'The glass retort cracked from thermal shock'),
+ 'tooltip.trtr.retort_glass': ('玻璃壁，耐急冷急热约 %s K', 'Glass wall, stands about %s K of thermal shock'),
  'message.trtr.flue_clean': ('烟道里是干净的', 'The flue is clean'),
  'message.trtr.gas_holder': ('钟罩升到 %s 成', 'The bell stands at %s tenths'),
  'message.trtr.gas_sulfur_dioxide': ('呛人的硫磺味，咳个不停', 'A choking smell of burning sulfur'),

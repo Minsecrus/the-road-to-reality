@@ -207,6 +207,11 @@ public final class ClayModule {
         if (enamel != null && !stack.is(UNFIRED_ENAMELLED_TANK.get()) && !enamel.sound()) {
             lines.add(Component.translatable("tooltip.trtr.enamel." + (enamel.seamed() ? "seamed" : enamel.left() <= 0 ? "eaten" : enamel.fit().key())).withStyle(ChatFormatting.DARK_RED));
         }
+        if (stack.is(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.RETORT)) && stack.has(com.trtr.TRTRComponents.COMPOSITION.get())) {
+            com.trtr.chem.Mixture glass = com.trtr.component.Compositions.of(stack);
+            double shock = com.trtr.chem.MaterialProperties.glassThermalShockK(glass);
+            if (shock > 0) lines.add(Component.translatable("tooltip.trtr.retort_glass", Math.round(shock)).withStyle(ChatFormatting.DARK_AQUA));
+        }
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         if (stack.is(RAW_TEST_TILE.get()) || stack.is(TEST_TILE.get()) || stack.is(POTTERS_WHEEL_ITEM.get()) || stack.is(ENAMEL_SLIP.get()) || stack.is(UNFIRED_ENAMELLED_TANK.get())) {
             lines.add(Component.translatable("tooltip.trtr." + path).withStyle(ChatFormatting.GRAY));

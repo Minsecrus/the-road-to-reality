@@ -113,17 +113,19 @@ public final class PileTrial {
         }
     }
 
+    /** 试算工况：照现状、失冷（风机停）、甩负荷（汽轮机跳闸不再取汽）。 */
+    private enum Mode { NORMAL, LOSS_OF_COOLING, LOSS_OF_LOAD }
+
     /** 正在往后推的那一份。 */
     private static final class Run {
-        private final boolean cooled;
+        private final Mode mode;
         private final double ambientK;
         private final double[] drawn, returned, water;
         private Pile pile;
         private String why = "";
 
-        /** cooled 为假：风机这会儿就停，锅炉里的水这会儿就没了。 */
-        Run(Pile now, double ambientK, boolean cooled) {
-            this.cooled = cooled;
+        Run(Pile now, double ambientK, Mode mode) {
+            this.mode = mode;
             this.ambientK = ambientK;
             pile = new Pile(now.core.copy(), now.lattice, now.rods, now.fans.stream().map(Fan::copy).toList(), now.source, now.powered, now.target, now.tripped);
             drawn = now.fans.stream().mapToDouble(fan -> fan.boiler == null ? 0 : fan.boiler.drawnJoules()).toArray();
@@ -132,6 +134,7 @@ public final class PileTrial {
         }
 
         void second() {
+            boolean cooled = mode != Mode.LOSS_OF_COOLING;
             PileRules.Core core = pile.core;
             double change = PileControl.order(core, pile.target, !pile.tripped && pile.powered);
             pile = new Pile(core, pile.lattice, pile.rods.stream().map(rod -> new Rod(PileControl.moved(rod.withdrawn, change, rod.goal), rod.reach, rod.goal)).toList(), pile.fans, pile.source, pile.powered, pile.target, pile.tripped);
@@ -146,8 +149,9 @@ public final class PileTrial {
                 fan.deliver(pull <= 0 ? 0 : Math.min(heat, fan.wattsPerK() * Math.max(0, core.fuelK - fan.coldK(ambientK))));
                 if (fan.boiler == null) continue;
                 fan.boiler.step(ambientK);
-                fan.boiler.drawAgain(drawn[i], returned[i]);
-                if (fan.fed) fan.boiler.addWater(water[i] - fan.boiler.waterMb(), fan.boiler.feedHardness(), fan.boiler.waterK());
+                if (mode != Mode.LOSS_OF_LOAD) fan.boiler.drawAgain(drawn[i], returned[i]);
+                // 补给水来自水池，温度是环境温度 ambientK，而不是锅里已经烧开的水。
+                if (fan.fed) fan.boiler.addWater(water[i] - fan.boiler.waterMb(), fan.boiler.feedHardness(), ambientK);
             }
             String reason = pile.powered && !pile.tripped ? PileControl.trips(core, pile.target) : "";
             if (reason.isEmpty()) return;
@@ -157,7 +161,17 @@ public final class PileTrial {
     }
 
     public static Plan plan(Pile now, double ambientK, boolean cooled) {
-        Run run = new Run(now, ambientK, cooled);
+        return run(now, ambientK, cooled ? Mode.NORMAL : Mode.LOSS_OF_COOLING);
+    }
+
+    /** 汽轮机甩负荷：风机照转，但锅炉不再往外送汽（也没有冷凝水回锅）。 */
+    public static Plan planLoadLoss(Pile now, double ambientK) {
+        return run(now, ambientK, Mode.LOSS_OF_LOAD);
+    }
+
+    private static Plan run(Pile now, double ambientK, Mode mode) {
+        Run run = new Run(now, ambientK, mode);
+        boolean cooled = mode != Mode.LOSS_OF_COOLING;
         int trips = -1, breaks = -1, dry = -1;
         double whole = 1;
         List<Moment> moments = new ArrayList<>(List.of(moment(run.pile, 0)));
@@ -179,7 +193,7 @@ public final class PileTrial {
 
     /** 照现在这样过 seconds 秒以后的那座堆。 */
     public static Pile after(Pile now, double ambientK, int seconds) {
-        Run run = new Run(now, ambientK, true);
+        Run run = new Run(now, ambientK, Mode.NORMAL);
         for (int second = 0; second < seconds; second++) run.second();
         return run.pile;
     }

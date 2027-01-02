@@ -367,6 +367,27 @@ public class LandToTableGameTests {
         helper.assertTrue(level.getBlockState(stage.east(10)).getValue(CoppiceStoolBlock.SHOOTS) == 2, "and the stools show their years");
         helper.assertTrue(com.trtr.clientcheck.LifeScenes.crocks(level, helper.absolutePos(new BlockPos(1, 2, 9))).size() == 9, "The crocks stand");
         helper.assertTrue(com.trtr.clientcheck.LifeScenes.glasshouse(level, helper.absolutePos(new BlockPos(1, 2, 12))).size() == 3, "The glasshouse stands");
+
+        // 盐析过头提示、洪水泡坏箱中干粮/干草与居民洗手卫生。
+        vat.addSolids(com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K, com.trtr.chem.Fats.SODIUM_OLEATE, 2)
+                .plus(com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE, 3));
+        helper.assertTrue(com.trtr.life.Soapworks.oversalted(vat.sediment()), "Excess salt mixed with soap sediment is detected");
+
+        ItemStack hay = new ItemStack(Items.HAY_BLOCK, 3);
+        ItemStack soakedHay = com.trtr.life.Perishables.soak(level, hay);
+        helper.assertTrue(soakedHay.is(LifeModule.MOULDY_HAY_ITEM.get()) && soakedHay.getCount() == 3, "Flood turns hay mouldy: " + soakedHay);
+        ItemStack flour = new ItemStack(LifeModule.FLOUR.get(), 4);
+        helper.assertTrue(com.trtr.life.Perishables.kind(flour) == null, "Dry flour keeps indefinitely before wetting");
+        com.trtr.life.Perishables.soak(level, flour);
+        helper.assertTrue(com.trtr.life.Perishables.kind(flour) == com.trtr.process.Freshness.Kind.FRESH
+                && flour.has(LifeModule.MADE_DAY.get()), "Soaked flour starts decaying");
+        ItemStack beef = new ItemStack(Items.BEEF, 2);
+        com.trtr.life.Perishables.soak(level, beef);
+        helper.assertTrue(com.trtr.life.Perishables.spoiled(beef, level), "Soaked fresh meat spoils immediately");
+
+        helper.assertTrue(com.trtr.life.Soapworks.Hygiene.clean(com.trtr.life.Soapworks.Hygiene.germs(0))
+                && !com.trtr.life.Soapworks.Hygiene.clean(com.trtr.life.Soapworks.Hygiene.germs(5)),
+                "Freshly washed settler is clean, unwashed after 5 days is not");
         helper.succeed();
     }
 }

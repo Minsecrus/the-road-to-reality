@@ -8130,5 +8130,19 @@
   "showcase.trtr.rig.town_works": "公用水龙头与工程牌",
   "showcase.trtr.rig.town_works.hint": "高处的陶缸经管子给水龙头上水\n工程牌上挂着两期：左边的小屋塌了一角，营造匠先去补，再照同一张图在右边起第二座；料在桶里，缺什么写在牌子上",
   "showcase.trtr.rig.machining_cell": "没有人的小车间",
-  "showcase.trtr.rig.machining_cell.hint": "机械手从左边的桶里取一根钢条，放进车床，等车好了取出来，放进右边的桶\n车床背后的数控柜照纸带车轴，四根一轮；旁边的控制器数着，每四根亮一回灯\n拿千分尺量一根桶里的轴，再把数控柜上的刀补拨一格，看后面的轴跟着变\n别走近机械手那一圈：它看不见人\n在它转身的路上搁一块石头，看它撞歪，再拿补给箱里的示教盒点它找正；也可以拿示教盒重新教它"
+  "showcase.trtr.rig.machining_cell.hint": "机械手从左边的桶里取一根钢条，放进车床，等车好了取出来，放进右边的桶\n车床背后的数控柜照纸带车轴，四根一轮；旁边的控制器数着，每四根亮一回灯\n拿千分尺量一根桶里的轴，再把数控柜上的刀补拨一格，看后面的轴跟着变\n别走近机械手那一圈：它看不见人\n在它转身的路上搁一块石头，看它撞歪，再拿补给箱里的示教盒点它找正；也可以拿示教盒重新教它",
+  "item.trtr.raw_ceramic_bushing": "陶瓷轴套坯",
+  "item.trtr.ceramic_bushing": "工业陶瓷轴套",
+  "tooltip.trtr.raw_ceramic_bushing": "压模压制的氧化铝或碳化硅轴套坯，进电阻炉烧到 1750 K 烧结",
+  "tooltip.trtr.ceramic_bushing": "装在泵和机械轴承里的陶瓷耐磨件，比铜硬十几倍；硬轴套配软轴会磨轴，宜配淬硬钢轴",
+  "message.trtr.retort_thermal_shock": "曲颈甑受不住冷热骤变，炸裂了",
+  "tooltip.trtr.retort_glass": "玻璃壁，耐急冷急热约 %s K",
+  "message.trtr.vessel_oversalted_soap": "盐撒过了头，皂粒埋在盐里：添点清水把盐化开再捞",
+  "message.trtr.drug_expired": "这剂药失效了：放太久没冷着，药力散尽了",
+  "tooltip.trtr.drug_expired": "已失效",
+  "tooltip.trtr.drug_days": "药效约剩 %s 天",
+  "town.trtr.flood_now": "发水了：河水高出岸 %s 格",
+  "town.trtr.flood_coming": "河水上涨：约 %s 分钟后漫岸",
+  "message.trtr.town_flood": "发水了！%s, %s 一带河水漫岸，居民正往高处躲，低处的存粮会受潮",
+  "message.trtr.town_flood_coming": "河水在涨，照这雨势约 %s 分钟后漫岸"
 }

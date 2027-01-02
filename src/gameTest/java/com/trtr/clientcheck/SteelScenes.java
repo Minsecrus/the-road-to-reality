@@ -157,6 +157,12 @@ public final class SteelScenes {
         cells.add(java.util.Map.entry(Threading.with(new ItemStack(SteelModule.SCREWED_PIPE.get()), List.of(0, 120)), "adapter"));
         cells.add(java.util.Map.entry(new ItemStack(Provisions.TINPLATE.get()), "tinplate"));
         cells.add(java.util.Map.entry(redShortPlate(), "red-short plate"));
+        ItemStack fixture = new ItemStack(com.trtr.fit.FitModule.FIXTURE.get());
+        fixture.set(com.trtr.fit.FitModule.HOLDS.get(), "trtr:steel_shaft");
+        cells.add(java.util.Map.entry(fixture, "fixture"));
+        cells.add(java.util.Map.entry(new ItemStack(IronworksModule.STEEL_SPRING.get()), "steel spring"));
+        cells.add(java.util.Map.entry(new ItemStack(com.trtr.arms.ArmsModule.RAW_CERAMIC_BUSHING.get()), "green ceramic bushing"));
+        cells.add(java.util.Map.entry(new ItemStack(com.trtr.arms.ArmsModule.CERAMIC_BUSHING.get()), "ceramic bushing"));
         return cells;
     }
 

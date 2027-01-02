@@ -175,6 +175,8 @@ CERAMIC = ramp((112, 120, 128), (84, 92, 100), (62, 69, 77), (45, 51, 58), (32, 
 GREEN_CERAMIC = ramp((168, 160, 146), (142, 134, 122), (118, 110, 100), (92, 86, 78), (68, 62, 58))
 TILE = ('', '..11111111', '..12222222233', '..12222222234', '..12122222234', '..12122222234', '..12222222234', '..12222222234', '..12222222234', '..12222222134', '..12222221234', '..12222222234', '...122222234',
         '....1222234', '.....33344')
+BUSHING = ('', '', '.....111111', '...112222223', '..12233443223', '..12345554324', '..12355555324', '..12234443224', '..12222222234', '..11222222334', '..11222222344', '..12222222344', '...122222344',
+           '....2333445')
 PICK = ('', '....hhhhhh', '..hhlllllllhh', '.hllmmmmmmlllh', '.hmd......HLmmh', '.hd......HLM.dh', '.h......HLM...h', '.......HLM', '......HLM', '.....HLM', '....HLM', '...HLM', '..HLM', '.HLM', '.LM')
 SAW = {**ramp((232, 238, 244), (178, 186, 196), (122, 130, 142), (82, 88, 100), (52, 56, 66)), 'r': (222, 72, 44, 255), 'R': (176, 46, 32, 255), 'q': (122, 30, 26, 255), 'o': (250, 150, 96, 255),
        'x': (44, 46, 52, 255), 'X': (74, 78, 86, 255), 't': (236, 200, 96, 255)}
@@ -186,7 +188,8 @@ def works() -> Look:
     pick = draw(tool('steel'), *PICK)
     ends = ((1, 3), (1, 4), (1, 5), (1, 6), (2, 3), (14, 4), (14, 5), (14, 6), (13, 3))
     return {'carbide_blank': draw(GREEN, *TIPS), 'carbide_tip': draw(CARBIDE, *TIPS), 'carbide_pickaxe': carbide_edged(pick, tuple(at for at in ends if pick.getpixel(at) != (0, 0, 0, 255) and pick.getpixel(at)[3])),
-            'green_ceramic_plate': draw(GREEN_CERAMIC, *TILE), 'ceramic_plate': draw(CERAMIC, *TILE), 'chainsaw': draw(SAW, *CHAINSAW)}
+            'green_ceramic_plate': draw(GREEN_CERAMIC, *TILE), 'ceramic_plate': draw(CERAMIC, *TILE),
+            'raw_ceramic_bushing': draw(GREEN_CERAMIC, *BUSHING), 'ceramic_bushing': draw(CERAMIC, *BUSHING), 'chainsaw': draw(SAW, *CHAINSAW)}
 
 
 # ---------------------------------------------------------------------------------------------------- armour as items

@@ -76,6 +76,8 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
     private boolean cropTaken;
     /** 容器壁上的镀层（电气模块 trtr:plating 组件的值，process.Plating.Metal 的 id）；没镀过是 null。 */
     private String plating;
+    /** 玻璃曲颈甑的玻璃成分（由曲颈甑物品带过来）；砖砌/陶甑为空。 */
+    private Mixture glass = Mixture.empty(Heat.AMBIENT_K);
 
     /** 蚀穿的容器把液体漏到地上时的回调（docs/018 污染）。 */
     @FunctionalInterface
@@ -290,10 +292,16 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         return coatHolds() ? MaterialCompatibility.Rating.OK : MaterialCompatibility.rating(wall(), solution);
     }
 
-    /** 此刻贴着液体的是什么：瓷剥了的搪瓷罐露着铁，釉裂了的陶罐会渗。 */
+    /** 此刻贴着液体的是什么：瓷剥了的搪瓷罐露着铁，釉裂了的陶罐会渗，玻璃曲颈甑按玻璃成分定。 */
     @Override
     public MaterialCompatibility.Material wall() {
+        if (kind() == VesselKind.RETORT && !glass.isEmpty()) return com.trtr.clay.Glazing.glassWall(glass);
         return com.trtr.clay.Glazing.wall(kind(), components());
+    }
+
+    /** 玻璃曲颈甑的玻璃成分；不是玻璃做的返回空。 */
+    public Mixture glass() {
+        return glass;
     }
 
     /** 壁上的镀层；没有返回 null。 */
@@ -360,6 +368,21 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         // 标称常温的意思是没记温度：清水就是当地的河水、井水那么凉，凉透了的溶液和这里的空气一样。
         if (part.temperatureK() == Heat.AMBIENT_K) {
             part = part.atTemperature(com.trtr.process.WaterQuality.fresh(part) ? Atmosphere.waterK(level, worldPosition) : Atmosphere.liquorK(level, worldPosition));
+        }
+        // 玻璃曲颈甑遇到超过热震上限的温差会炸裂（钠钙约 60 K，硼硅约 130～150 K）。
+        if (kind() == VesselKind.RETORT && !glass.isEmpty()) {
+            double wallK = solution.isEmpty() && solution.temperatureK() == Heat.AMBIENT_K
+                    ? Atmosphere.liquorK(level, worldPosition) : solution.temperatureK();
+            double shockK = com.trtr.chem.MaterialProperties.glassThermalShockK(glass);
+            if (shockK > 0 && Math.abs(part.temperatureK() - wallK) > shockK) {
+                damage(Corrosion.FULL_INTEGRITY);
+                if (level instanceof ServerLevel server) {
+                    server.playSound(null, worldPosition, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    for (Player player : server.getEntitiesOfClass(Player.class, new AABB(worldPosition).inflate(8))) {
+                        player.displayClientMessage(Component.translatable("message.trtr.retort_thermal_shock"), true);
+                    }
+                }
+            }
         }
         Solutions.Mixed mixed = Solutions.mix(solution, part, FluidReactions.AQUEOUS);
         solution = mixed.solution();
@@ -841,6 +864,9 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         if (!sediment.isEmpty()) {
             text.append(" · ").append(Component.translatable("message.trtr.vessel_sediment",
                     String.format(java.util.Locale.ROOT, "%.2f", sediment.totalMoles())));
+            if (com.trtr.life.Soapworks.oversalted(sediment)) {
+                text.append(" · ").append(Component.translatable("message.trtr.vessel_oversalted_soap"));
+            }
         }
         if (integrity <= 0) {
             text.append(" · ").append(Component.translatable("message.trtr.vessel_pierced"));
@@ -886,6 +912,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         tag.putInt("cloth", cloth);
         tag.putBoolean("crop_taken", cropTaken);
         if (plating != null) tag.putString("plating", plating);
+        if (!glass.isEmpty()) tag.put("glass", MixtureNbt.write(glass));
     }
 
     @Override
@@ -899,6 +926,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         cloth = tag.getInt("cloth");
         cropTaken = tag.getBoolean("crop_taken");
         plating = tag.contains("plating") ? tag.getString("plating") : null;
+        glass = tag.contains("glass") ? MixtureNbt.read(tag.getCompound("glass")) : Mixture.empty(Heat.AMBIENT_K);
     }
 
     @Override
@@ -909,6 +937,11 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             solution = content.toSolution();
         }
         plating = input.get(com.trtr.electric.ElectricModule.PLATING.get());
+        Composition comp = input.get(com.trtr.TRTRComponents.COMPOSITION.get());
+        if (comp != null && kind() == VesselKind.RETORT) {
+            Mixture mix = comp.toMixture();
+            if (mix.weightPercent(com.trtr.chem.Element.SI) > 0) glass = mix;
+        }
     }
 
     @Override
@@ -921,12 +954,16 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         if (plating != null) {
             builder.set(com.trtr.electric.ElectricModule.PLATING.get(), plating);
         }
+        if (!glass.isEmpty()) {
+            builder.set(com.trtr.TRTRComponents.COMPOSITION.get(), Composition.of(glass));
+        }
     }
 
     @Override
     public void removeComponentsFromTag(CompoundTag tag) {
         tag.remove("solution");
         tag.remove("plating");
+        tag.remove("glass");
     }
 
     /** 沉淀换算成一件晶体物品；没有沉淀返回空。 */
@@ -939,6 +976,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         Portions portions = portions(sediment, limit);
         if (!portions.stack().isEmpty()) {
             sediment = portions.left();
+            if (level != null) com.trtr.life.Perishables.stamp(portions.stack(), level);
             setChanged();
             return portions.stack();
         }

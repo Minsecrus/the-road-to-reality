@@ -609,7 +609,8 @@ public final class IronworksModule {
             case SCREW_LATHE -> List.of(STEEL_SHAFT.get(), STEEL_SPRING.get(), TURNED_BUSHING.get(), LEAD_SCREW.get(), com.trtr.steel.SteelModule.TAPS_AND_DIES.get());
             case BORING_MILL -> List.of(BORED_CYLINDER.get(), OrdnanceModule.CANNON_BARREL.get());
             case PLANER -> List.of(CUT_GEAR.get(), MACHINED_FRAME.get(), com.trtr.steel.SteelModule.FORGING_DIE.get());
-            case GRINDER -> List.of(BEARING.get(), VALVE_GEAR.get(), STEEL_SHAFT.get(), TURNED_BUSHING.get(), LEAD_SCREW.get(), CUT_GEAR.get());
+            case GRINDER -> List.of(BEARING.get(), VALVE_GEAR.get(), STEEL_SHAFT.get(), TURNED_BUSHING.get(),
+                    com.trtr.arms.ArmsModule.CERAMIC_BUSHING.get(), LEAD_SCREW.get(), CUT_GEAR.get());
         };
     }
 

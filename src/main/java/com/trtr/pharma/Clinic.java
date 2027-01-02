@@ -24,9 +24,9 @@ public final class Clinic {
         }
         Store store = settlement.store(level);
         boolean penicillin = left >= MedicineRules.PENICILLIN_MIN_DAYS
-                && !store.take(stack -> stack.is(PharmaModule.PENICILLIN.get()), 1).isEmpty();
+                && !store.take(stack -> stack.is(PharmaModule.PENICILLIN.get()) && !com.trtr.life.Perishables.spoiled(stack, level), 1).isEmpty();
         boolean sulfanilamide = !penicillin
-                && !store.take(stack -> stack.is(PharmaModule.SULFANILAMIDE.get()), 1).isEmpty();
+                && !store.take(stack -> stack.is(PharmaModule.SULFANILAMIDE.get()) && !com.trtr.life.Perishables.spoiled(stack, level), 1).isEmpty();
         int after = MedicineRules.afterTreatment(left, sulfanilamide, penicillin);
         settler.setOffWorkDays(after);
         return left - after;

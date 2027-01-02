@@ -184,7 +184,15 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         if (kind() != Kind.RESISTANCE || inputs.isEmpty() || graphitising() || acheson()) return null;
         for (Firing firing : FIRINGS) {
             if (inputs.stream().allMatch(stack -> stack.is(firing.green().get()))) {
-                return new Soak(charge -> true, firing.kelvin(), charge -> new ItemStack(firing.fired().get(), inputs.stream().mapToInt(ItemStack::getCount).sum()));
+                int count = inputs.stream().mapToInt(ItemStack::getCount).sum();
+                boolean carry = inputs.stream().anyMatch(stack -> stack.has(com.trtr.TRTRComponents.COMPOSITION.get()));
+                return new Soak(charge -> true, firing.kelvin(), charge -> {
+                    ItemStack made = new ItemStack(firing.fired().get(), count);
+                    if (carry && !charge.isEmpty()) {
+                        made.set(com.trtr.TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(charge.scaled(1.0 / count)));
+                    }
+                    return made;
+                });
             }
         }
         Mixture all = chargeMixture();
@@ -489,7 +497,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
 
     private boolean accepts(ItemStack held) {
         if (kind() == Kind.RESISTANCE) {
-            if (held.is(ElectricModule.ANODE_SLIME.get()) || held.is(ElectricModule.GREEN_ELECTRODE.get()) || held.is(ElectricModule.GRAPHITE_ELECTRODE.get())) return true;
+            if (held.is(ElectricModule.ANODE_SLIME.get()) || held.is(ElectricModule.GREEN_ELECTRODE.get()) || held.is(ElectricModule.GRAPHITE_ELECTRODE.get())
+                    || FIRINGS.stream().anyMatch(firing -> held.is(firing.green().get()))) return true;
             // Acheson charge: anything that is mostly silica or mostly carbon (sand, quartz, coke, charcoal).
             Mixture mixture = Compositions.of(held);
             if (mixture.isEmpty() || held.isDamageableItem() || com.trtr.fluid.FluidItems.capacity(held) > 0) return false;

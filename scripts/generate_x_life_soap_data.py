@@ -23,6 +23,7 @@ lang({
     'message.trtr.soap_caustic': ('碱放多了：这块皂辣手', 'Too much lye went in: this cake burns'),
     'message.trtr.soap_greasy': ('碱放少了：这块皂发腻，打不起泡', 'Too little lye went in: this cake is greasy and will not lather'),
     'message.trtr.soap_hard_water': ('水太硬，洗这一回要 %s 块皂', 'The water is hard: this washing takes %s cakes of soap'),
+    'message.trtr.vessel_oversalted_soap': ('盐撒过了头，皂粒埋在盐里：添点清水把盐化开再捞', 'too much salt: the soap curds are buried in salt crystals — add a little water to dissolve the salt first'),
     'sense.trtr.soap.good': ('滑而不腻，舌尖不辣', 'Slick, not greasy, and no bite on the tongue'),
     'sense.trtr.soap.caustic': ('舌尖一舔就辣：游离碱多了', 'It bites the tongue: too much free alkali'),
     'sense.trtr.soap.greasy': ('手上发黏：油没皂化完', 'It leaves the hands sticky: the fat never saponified'),

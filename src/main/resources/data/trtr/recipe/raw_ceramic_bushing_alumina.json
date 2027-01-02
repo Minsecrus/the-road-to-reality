@@ -1,0 +1,23 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "alumina",
+      "mol": 4,
+      "share": 0.9
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "trtr:pressing_mold"
+    }
+  ],
+  "result": {
+    "id": "trtr:raw_ceramic_bushing",
+    "count": 1
+  },
+  "carry": true
+}

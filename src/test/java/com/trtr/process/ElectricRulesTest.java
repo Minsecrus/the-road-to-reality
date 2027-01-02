@@ -91,4 +91,19 @@ class ElectricRulesTest {
                     Atoms.of(step.bath(), step.gas(), mix(metal, step.metal())), process.toString());
         }
     }
+
+    @Test
+    void moltenPotTemperatureFollowsJouleHeatBalance() {
+        double ambient = Heat.AMBIENT_K;
+        double full = ambient, half = ambient;
+        for (int second = 0; second < 600; second++) {
+            full = Electrolysis.potTemperature(Process.HALL_HEROULT, full, 1.0, ambient);
+            half = Electrolysis.potTemperature(Process.HALL_HEROULT, half, 0.5, ambient);
+        }
+        double ratedRise = Process.HALL_HEROULT.operatingK() + 50 - ambient;
+        assertEquals(ambient + ratedRise, full, 0.5, "Rated current holds 50 K superheat: " + full);
+        // I^2 R: halving the current quarters the Joule heat, so steady-state rise is one quarter and the bath freezes.
+        assertEquals(ambient + 0.25 * ratedRise, half, 0.5, "Half current gives a quarter of the rise: " + half);
+        assertTrue(half < Process.HALL_HEROULT.operatingK(), "Half current lets the pot freeze: " + half);
+    }
 }

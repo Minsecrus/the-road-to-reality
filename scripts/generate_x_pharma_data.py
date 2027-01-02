@@ -203,6 +203,9 @@ lang({
     'message.trtr.penicillin.settler.healthy': ('%s 没病没伤', '%s is neither sick nor hurt'),
     'message.trtr.penicillin.settler.again': ('%s 今天已经打过一针了', '%s has had a shot today'),
     'message.trtr.penicillin.settler.done': ('%s 好了，明天就能上工', '%s is well; he is back at work tomorrow'),
+    'message.trtr.drug_expired': ('这剂药失效了：放太久没冷着，药力散尽了', 'This medicine has lost its strength: kept too long without cold'),
+    'tooltip.trtr.drug_expired': ('已失效', 'Expired'),
+    'tooltip.trtr.drug_days': ('药效约剩 %s 天', 'Keeps about %s days'),
 })
 
 print('Medicine generated.')

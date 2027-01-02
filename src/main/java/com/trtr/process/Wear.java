@@ -36,8 +36,22 @@ public final class Wear {
         return 1e9 * Math.pow(2, hardness - 3);
     }
 
-    /** 这份金属此刻多硬，级。铜合金、生铁、钢各按各的公式。 */
+    /** 工程陶瓷（氧化铝、碳化硅）：共价/离子键，压痕硬度远高于钢。 */
+    public static boolean ceramic(Mixture material) {
+        double total = material.totalMass();
+        if (total <= 0) return false;
+        double alumina = material.amountOf(com.trtr.chem.ElectricSubstances.ALUMINA) * com.trtr.chem.ElectricSubstances.ALUMINA.molarMass();
+        double sic = material.amountOf(com.trtr.chem.LateChemSubstances.SILICON_CARBIDE) * com.trtr.chem.LateChemSubstances.SILICON_CARBIDE.molarMass();
+        return alumina + sic >= 0.5 * total;
+    }
+
+    /** 这份材料此刻多硬，级。工程陶瓷（碳化硅 7.5 级 ≈ 23 GPa、氧化铝 7.0 级 ≈ 16 GPa）、铜合金、生铁、钢各按各的公式。 */
     public static double hardness(Mixture metal) {
+        if (ceramic(metal)) {
+            double total = metal.totalMass();
+            double sic = metal.amountOf(com.trtr.chem.LateChemSubstances.SILICON_CARBIDE) * com.trtr.chem.LateChemSubstances.SILICON_CARBIDE.molarMass();
+            return total > 0 && sic >= 0.5 * total ? 7.5 : 7.0;
+        }
         if (metal.weightPercent(Element.FE) < 50) return CopperAlloy.hardness(metal, 0);
         return IronProperties.carbonPercent(metal) >= JawPlates.CAST_IRON_CARBON ? CastIron.HARDNESS
                 : AlloySteel.hardness(metal, IronProperties.Treatment.NONE, 0);

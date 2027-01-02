@@ -33,7 +33,8 @@ public final class Parts {
     @Nullable
     public static Feature feature(ItemStack stack) {
         if (stack.is(IronworksModule.STEEL_SHAFT.get())) return Feature.JOURNAL;
-        if (stack.is(IronworksModule.TURNED_BUSHING.get()) || stack.is(IronworksModule.BEARING.get())) return Feature.SEAT;
+        if (stack.is(IronworksModule.TURNED_BUSHING.get()) || stack.is(IronworksModule.BEARING.get())
+                || stack.is(com.trtr.arms.ArmsModule.CERAMIC_BUSHING.get())) return Feature.SEAT;
         if (stack.is(IronworksModule.MACHINED_FRAME.get())) return Feature.FRAME;
         if (stack.is(IronworksModule.ROUGH_CYLINDER.get()) || stack.is(IronworksModule.BORED_CYLINDER.get())) return Feature.CYLINDER;
         if (stack.is(IronworksModule.CUT_GEAR.get())) return Feature.GEAR;
@@ -55,6 +56,7 @@ public final class Parts {
         if (stack.is(IronworksModule.BORED_CYLINDER.get())) return 125;
         if (stack.is(IronworksModule.LEAD_SCREW.get())) return 80;
         if (stack.is(FitModule.LIMIT_GAUGE.get())) return 20; // filed by hand, as Hall's were at Harpers Ferry
+        if (stack.is(com.trtr.arms.ArmsModule.CERAMIC_BUSHING.get())) return 40;
         if (stack.is(IronworksModule.BEARING.get()) || stack.is(IronworksModule.VALVE_GEAR.get())) return 5;
         return 32;
     }

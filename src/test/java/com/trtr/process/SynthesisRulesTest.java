@@ -108,4 +108,16 @@ class SynthesisRulesTest {
             Atoms.assertConserved(Atoms.of(charge), Atoms.of(fired.metal(), fired.slag()), "thermite " + charge);
         }
     }
+
+    @Test
+    void ammoniaCondensingScalesWithCoolantTemperature() {
+        assertEquals(AmmoniaLoop.WATER_COOLED_MOL, AmmoniaLoop.condensingMol(0, Heat.AMBIENT_K), 1e-9);
+        assertEquals(AmmoniaLoop.AIR_COOLED_MOL, AmmoniaLoop.condensingMol(0, AmmoniaLoop.COOLANT_MAX_K), 1e-9);
+        assertEquals(AmmoniaLoop.AIR_COOLED_MOL, AmmoniaLoop.condensingMol(0, Double.NaN), 1e-9);
+        double coldTower = AmmoniaLoop.condensingMol(0, 283);
+        double warmPond = AmmoniaLoop.condensingMol(0, 303);
+        assertTrue(coldTower > AmmoniaLoop.WATER_COOLED_MOL && warmPond < AmmoniaLoop.WATER_COOLED_MOL && warmPond > AmmoniaLoop.AIR_COOLED_MOL,
+                "Cold tower " + coldTower + ", ambient " + AmmoniaLoop.WATER_COOLED_MOL + ", warm pond " + warmPond);
+        assertEquals(AmmoniaLoop.REFRIGERATED_MOL, AmmoniaLoop.condensingMol(1.0, 283), 1e-9);
+    }
 }

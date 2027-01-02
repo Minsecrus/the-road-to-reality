@@ -124,6 +124,88 @@ final class Habits {
         }
     }
 
+    /**
+     * 河水漫上来、或者照眼下的雨很快要漫岸：离开低处，往镇里高一点的干地去，等水退了再回来。
+     */
+    static final class FleeFlood extends Errand {
+        private static final int SEARCH = 16, CLIMB = 8;
+        @Nullable
+        private BlockPos refuge;
+
+        FleeFlood(SettlerEntity settler) {
+            super(settler);
+        }
+
+        @Override
+        public boolean canUse() {
+            ServerLevel level = awake();
+            if (level == null || !settler.settlement().contains(settler.blockPosition())) return false;
+            if (!com.trtr.town.FloodWatch.threatened(level, settler.blockPosition())) return false;
+            refuge = highGround(level, settler.blockPosition(), settler.settlement());
+            if (refuge == null) {
+                restUntil = settler.tickCount + 100;
+                return false;
+            }
+            return true;
+        }
+
+        @Nullable
+        private static BlockPos highGround(ServerLevel level, BlockPos from, Settlement settlement) {
+            BlockPos best = null;
+            double bestScore = Double.NEGATIVE_INFINITY;
+            int minY = from.getY() + 1, maxY = from.getY() + CLIMB;
+            for (int dx = -SEARCH; dx <= SEARCH; dx++) {
+                for (int dz = -SEARCH; dz <= SEARCH; dz++) {
+                    if (dx * dx + dz * dz > SEARCH * SEARCH) continue;
+                    int x = from.getX() + dx, z = from.getZ() + dz;
+                    for (int y = maxY; y >= minY; y--) {
+                        BlockPos pos = new BlockPos(x, y, z);
+                        if (!level.isLoaded(pos) || !settlement.contains(pos)) continue;
+                        if (com.trtr.water.Waters.flooded(level, pos)) continue;
+                        if (!level.getBlockState(pos.below()).blocksMotion() || !level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) continue;
+                        double score = (y - from.getY()) * 4.0 - Math.sqrt(dx * dx + dz * dz);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            best = pos;
+                        }
+                        break;
+                    }
+                }
+            }
+            return best;
+        }
+
+        @Override
+        public void start() {
+            if (settler.isSleeping()) settler.stopSleeping();
+            reach.start(refuge);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return refuge != null && settler.level() instanceof ServerLevel level
+                    && (com.trtr.town.FloodWatch.threatened(level, settler.blockPosition()) || !reach.arrived());
+        }
+
+        @Override
+        public void tick() {
+            if (refuge == null) return;
+            if (!reach.arrived()) {
+                if (!reach.step()) {
+                    refuge = null;
+                    restUntil = settler.tickCount + 100;
+                }
+            } else {
+                settler.getNavigation().stop();
+                if (settler.tickCount % 40 == 0 && settler.level() instanceof ServerLevel level
+                        && !com.trtr.town.FloodWatch.threatened(level, settler.blockPosition())
+                        && !com.trtr.water.Waters.flooded(level, settler.settlement().center())) {
+                    refuge = null;
+                }
+            }
+        }
+    }
+
     /** 一天提一桶水：井、水龙头、溪边，离得远就多走几步。打不上来就提着空桶等。 */
     static final class FetchWater extends Errand {
         @Nullable

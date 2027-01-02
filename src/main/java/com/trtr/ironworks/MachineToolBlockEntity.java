@@ -319,23 +319,32 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity implements com
         return cutter;
     }
 
-    /** 磨床换上碳化硅砂轮要的磨料，mol；磨得比原装的石砂轮快三倍（docs/017 碳化硅磨料 9.5）。 */
+    /** 磨床换上碳化硅或氧化铝砂轮要的磨料，mol；碳化硅（摩氏 9.5）快三倍，刚玉/氧化铝（摩氏 9.0）快 2.2 倍。 */
     public static final double WHEEL_GRIT_MOL = 5;
     public static final double CARBORUNDUM_SPEED = 3;
+    public static final double ALUMINA_SPEED = 2.2;
 
-    /** 能装进这台机床的刀具：磨床认一份碳化硅，其余认锻打出来的凿头。 */
+    /** 能装进这台机床的刀具：磨床认一份碳化硅或氧化铝磨料，其余认锻打出来的凿头。 */
     public boolean isCutter(ItemStack stack) {
         return tool() == Tool.GRINDER ? isGrit(stack) : com.trtr.forge.ToolKind.ofHead(stack) == com.trtr.forge.ToolKind.CHISEL;
     }
 
-    private static boolean isGrit(ItemStack stack) {
-        return stack.is(com.trtr.fluid.FluidModule.CRYSTALS.get())
-                && com.trtr.component.Compositions.of(stack).amountOf(com.trtr.chem.LateChemSubstances.SILICON_CARBIDE) >= WHEEL_GRIT_MOL;
+    /** 磨料砂轮对应的磨削倍率：碳化硅 3×，刚玉（氧化铝）2.2×，石砂轮 1×。 */
+    public static double gritSpeed(ItemStack stack) {
+        if (!stack.is(com.trtr.fluid.FluidModule.CRYSTALS.get())) return 1.0;
+        com.trtr.chem.Mixture grit = com.trtr.component.Compositions.of(stack);
+        if (grit.amountOf(com.trtr.chem.LateChemSubstances.SILICON_CARBIDE) >= WHEEL_GRIT_MOL) return CARBORUNDUM_SPEED;
+        if (grit.amountOf(com.trtr.chem.ElectricSubstances.ALUMINA) >= WHEEL_GRIT_MOL) return ALUMINA_SPEED;
+        return 1.0;
     }
 
-    /** 切削速度的倍数：由刀具的钢决定，高速钢 ×3；磨床看有没有碳化硅砂轮。刀越钝越快不起来，钝透了和不装刀一样。 */
+    private static boolean isGrit(ItemStack stack) {
+        return gritSpeed(stack) > 1.0;
+    }
+
+    /** 切削速度的倍数：由刀具的钢决定，高速钢 ×3；磨床看有没有碳化硅或氧化铝砂轮。刀越钝越快不起来，钝透了和不装刀一样。 */
     public double cuttingSpeed() {
-        double keen = tool() == Tool.GRINDER ? isGrit(cutter) ? CARBORUNDUM_SPEED : 1.0
+        double keen = tool() == Tool.GRINDER ? gritSpeed(cutter)
                 : cutter.isEmpty() ? 1.0 : com.trtr.chem.AlloySteel.cuttingSpeedFactor(com.trtr.component.Compositions.of(cutter));
         return 1 + (keen - 1) * (1 - dull);
     }

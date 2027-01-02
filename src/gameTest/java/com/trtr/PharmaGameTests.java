@@ -252,4 +252,71 @@ public class PharmaGameTests {
         helper.assertTrue(vat.broth().solutes().amountOf(ChemWorksSubstances.AMMONIUM_SULFATE) > 0,
                 "The nitrogen went in: " + vat.broth().solutes().asMap());
     }
+
+    /** 药效保质期：青霉素常温一个月失效，玩家和医馆都拒用过期药，新鲜药照常起效；冷却塔也能给发酵罐降温长成青霉素。 */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void medicineExpiresInWarmthAndCoolingTowerChillsFermenter(GameTestHelper helper) {
+        var level = helper.getLevel();
+        ItemStack fresh = new ItemStack(PharmaModule.PENICILLIN.get());
+        com.trtr.life.Perishables.stamp(fresh, level);
+        helper.assertTrue(!com.trtr.life.Perishables.spoiled(fresh, level)
+                && com.trtr.life.Perishables.daysLeft(fresh, com.trtr.life.Perishables.today(level)) >= 25, "Fresh penicillin is active");
+
+        ItemStack expired = fresh.copy();
+        expired.set(com.trtr.life.LifeModule.MADE_DAY.get(), com.trtr.life.Perishables.today(level) - 45);
+        helper.assertTrue(com.trtr.life.Perishables.spoiled(expired, level), "45-day warm penicillin is expired");
+
+        // 受伤玩家吃过期青霉素被拒且不消耗；新鲜的照常生效。
+        ServerPlayer injured = TestPlayers.survivor(helper, "pharma-patient");
+        injured.setHealth(6.0F);
+        injured.setItemInHand(InteractionHand.MAIN_HAND, expired.copy());
+        var rejected = expired.getItem().use(level, injured, InteractionHand.MAIN_HAND);
+        helper.assertTrue(!rejected.getResult().consumesAction() && injured.getMainHandItem().getCount() == 1, "Expired penicillin is refused");
+        injured.setItemInHand(InteractionHand.MAIN_HAND, fresh.copy());
+        var taken = fresh.getItem().use(level, injured, InteractionHand.MAIN_HAND);
+        helper.assertTrue(taken.getResult().consumesAction(), "Fresh penicillin is accepted");
+        injured.discard();
+
+        // 医馆跳过过期青霉素，只用新鲜的。
+        SettlerGameTests.floor(helper, Blocks.STONE);
+        var owner = SettlerGameTests.player(helper, "clinic-owner");
+        var settlement = SettlerGameTests.settlement(helper, owner);
+        var patient = SettlerGameTests.settler(helper, settlement);
+        patient.setOffWorkDays(3);
+        SettlerGameTests.stock(helper, expired.copy());
+        helper.assertTrue(com.trtr.pharma.Clinic.treat(level, patient, true) == 0 && patient.offWorkDays() == 3, "Clinic skips expired medicine");
+        SettlerGameTests.stock(helper, fresh.copy());
+        helper.assertTrue(com.trtr.pharma.Clinic.treat(level, patient, true) == 3 && patient.offWorkDays() == 0, "Clinic uses fresh penicillin");
+
+        // 发酵罐紧挨湿冷却塔：冷却塔经 WasteHeat.chill 接走代谢热，罐温不破上限并长出青霉素。
+        ServerPlayer brewer = TestPlayers.mock(helper);
+        BlockPos vatPos = new BlockPos(5, 2, 5);
+        BlockPos towerBase = vatPos.east();
+        helper.setBlock(towerBase.below(), Blocks.WATER);
+        helper.setBlock(towerBase, com.trtr.heat.HeatModule.COOLING_TOWER.get());
+        helper.setBlock(towerBase.above(), com.trtr.heat.HeatModule.COOLING_TOWER.get());
+        com.trtr.heat.CoolingTower tower = helper.getBlockEntity(towerBase);
+        tower.stepSecond();
+        helper.setBlock(vatPos, PharmaModule.FERMENTER.get());
+        FermenterBlockEntity vat = helper.getBlockEntity(vatPos);
+        helper.assertTrue(vat.waterJacket() && !vat.coldStore(), "Wet cooling tower counts as jacket cooling");
+        charge(helper, vat, brewer);
+        helper.setBlock(vatPos.below(), Blocks.CAMPFIRE);
+        for (int i = 0; i < 300 && vat.phase() != FermenterBlockEntity.Phase.STERILE; i++) vat.stepSecond();
+        helper.setBlock(vatPos.below(), Blocks.STONE);
+        for (int i = 0; i < 200 && vat.broth().temperatureK() > MedicineRules.SEED_K; i++) {
+            vat.stepSecond();
+            tower.stepSecond();
+        }
+        vat.use(brewer, InteractionHand.MAIN_HAND, new ItemStack(PharmaModule.MOULD_CULTURE.get()));
+        double evaporated = 0;
+        for (int i = 0; i < 4 * MedicineRules.GROW_SECONDS && vat.phase() == FermenterBlockEntity.Phase.GROWING; i++) {
+            vat.stepSecond();
+            tower.stepSecond();
+            evaporated += tower.evaporating();
+        }
+        helper.assertTrue(vat.phase() == FermenterBlockEntity.Phase.DONE && evaporated > 0,
+                "Cooling tower kept the fermenter cool (" + vat.phase() + ") and evaporated " + evaporated + " mB");
+        SettlerGameTests.finish(helper, settlement);
+    }
 }

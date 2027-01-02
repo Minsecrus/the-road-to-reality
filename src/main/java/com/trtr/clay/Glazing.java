@@ -72,11 +72,23 @@ public final class Glazing {
 
     // ---- 容器的壁
 
-    /** 此刻贴着液体的是什么：搪瓷剥了露出铁，釉裂了的罐子和素陶一样渗。 */
+    /** 玻璃曲颈甑的壁材：含硼不少于 1%（重量）为硼硅玻璃，否则为普通玻璃。 */
+    public static Material glassWall(Mixture glass) {
+        return glass.weightPercent(Element.B) >= 1.0 ? Material.BOROSILICATE : Material.GLASS;
+    }
+
+    /** 此刻贴着液体的是什么：搪瓷剥了露出铁，釉裂了的罐子和素陶一样渗，玻璃曲颈甑按成分定普通玻璃或硼硅玻璃。 */
     public static Material wall(VesselKind kind, DataComponentMap components) {
         if (kind == VesselKind.ENAMELLED_TANK) {
             Enamel enamel = components.get(ClayModule.ENAMEL.get());
             return enamel == null || enamel.sound() ? kind.material() : Material.IRON;
+        }
+        if (kind == VesselKind.RETORT) {
+            com.trtr.component.Composition comp = components.get(com.trtr.TRTRComponents.COMPOSITION.get());
+            if (comp != null) {
+                Mixture mix = comp.toMixture();
+                if (mix.weightPercent(Element.SI) > 0) return glassWall(mix);
+            }
         }
         return kind == VesselKind.GLAZED_JAR && jar(components) != Fit.SOUND ? Material.EARTHENWARE : kind.material();
     }
@@ -123,6 +135,13 @@ public final class Glazing {
                 }
             }
             made.set(ClayModule.ENAMEL.get(), new Enamel(tenths(slips == 0 ? Fusing.glass(GlassRules.GlassType.POTASH_LIME) : glass / slips), tenths(shell), seamed, THICKNESS));
+        } else if (made.is(com.trtr.fluid.FluidModule.item(VesselKind.RETORT))) {
+            for (ItemStack stack : input.items()) {
+                if (stack.is(LimeModule.GLASS_RETORT.get()) && stack.has(com.trtr.TRTRComponents.COMPOSITION.get())) {
+                    made.set(com.trtr.TRTRComponents.COMPOSITION.get(), stack.get(com.trtr.TRTRComponents.COMPOSITION.get()));
+                    break;
+                }
+            }
         }
     }
 

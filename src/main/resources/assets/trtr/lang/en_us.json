@@ -8130,5 +8130,19 @@
   "showcase.trtr.rig.town_works": "Standpipe and works board",
   "showcase.trtr.rig.town_works.hint": "A vat on a stand feeds the tap by pipe\nTwo stages hang on the works board: a corner of the hut on the left has come down and the builder mends that first, then he puts up a second from the same drawing on the right\nHis stuff is in the barrel, and the board says what is short",
   "showcase.trtr.rig.machining_cell": "A cell with nobody in it",
-  "showcase.trtr.rig.machining_cell.hint": "The arm takes a steel bar from the barrel at the left, puts it in the lathe, waits for the shaft and puts it in the barrel at the right\nThe cabinet at the back of the lathe turns shafts by the tape, four to a round, and the controller beside it counts them and lights the lamp at every fourth\nMeasure a finished shaft with the micrometer, turn the tool offset a notch and see the next ones follow\nKeep out of the ring the arm swings in: it sees nobody\nLay a block of stone in its way and it is knocked crooked; true it with the pendant from the chest, or teach it afresh"
+  "showcase.trtr.rig.machining_cell.hint": "The arm takes a steel bar from the barrel at the left, puts it in the lathe, waits for the shaft and puts it in the barrel at the right\nThe cabinet at the back of the lathe turns shafts by the tape, four to a round, and the controller beside it counts them and lights the lamp at every fourth\nMeasure a finished shaft with the micrometer, turn the tool offset a notch and see the next ones follow\nKeep out of the ring the arm swings in: it sees nobody\nLay a block of stone in its way and it is knocked crooked; true it with the pendant from the chest, or teach it afresh",
+  "item.trtr.raw_ceramic_bushing": "Green Ceramic Bushing",
+  "item.trtr.ceramic_bushing": "Ceramic Wear Bushing",
+  "tooltip.trtr.raw_ceramic_bushing": "Pressed alumina or silicon carbide bushing blank; sinters in a resistance furnace at 1750 K",
+  "tooltip.trtr.ceramic_bushing": "Ceramic wear bushing for pumps and machine journals, far harder than copper; pair with a hardened steel shaft or it wears the shaft down",
+  "message.trtr.retort_thermal_shock": "The glass retort cracked from thermal shock",
+  "tooltip.trtr.retort_glass": "Glass wall, stands about %s K of thermal shock",
+  "message.trtr.vessel_oversalted_soap": "too much salt: the soap curds are buried in salt crystals — add a little water to dissolve the salt first",
+  "message.trtr.drug_expired": "This medicine has lost its strength: kept too long without cold",
+  "tooltip.trtr.drug_expired": "Expired",
+  "tooltip.trtr.drug_days": "Keeps about %s days",
+  "town.trtr.flood_now": "Flood: river %s blocks over the bank",
+  "town.trtr.flood_coming": "River rising: over the bank in %s min",
+  "message.trtr.town_flood": "Flood! The river is over its banks near %s, %s: settlers are making for higher ground, and grain stored low will get damp",
+  "message.trtr.town_flood_coming": "The river is rising: at this rain it will top the bank in about %s min"
 }

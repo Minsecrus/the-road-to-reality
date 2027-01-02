@@ -8,7 +8,7 @@ from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, tag
 
 # ---- what goes where. A cylinder out of the sand fits the engine as well as a bored one does; how much steam it holds is another matter.
 tag('item', 'cylinders', ['trtr:bored_cylinder', 'trtr:rough_cylinder'])
-tag('item', 'journal_bearings', ['trtr:turned_bushing', 'trtr:bearing'])
+tag('item', 'journal_bearings', ['trtr:turned_bushing', 'trtr:bearing', 'trtr:ceramic_bushing'])
 
 write('data/trtr/recipe/gauge_filing.json', {'type': 'trtr:gauge_filing', 'category': 'misc'})
 write('data/trtr/recipe/fixture.json', {'type': 'trtr:fixture', 'category': 'misc'})

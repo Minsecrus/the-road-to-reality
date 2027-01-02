@@ -126,6 +126,11 @@ public final class PharmaModule {
         VesselBlockEntity.registerSolidForm(PharmaSubstances.PENICILLIN, PENICILLIN, PENICILLIN_MOL);
         Compositions.registerDefault(PharmaModule::defaultComposition);
 
+        // 药的保存期（docs/050、docs/020）：青霉素常温下容易水解失效（30 天，进冷库十倍），阿司匹林较稳（120 天），磺胺粉最耐放（200 天）。
+        com.trtr.life.Perishables.register(PENICILLIN, com.trtr.process.Freshness.Kind.DRIED);
+        com.trtr.life.Perishables.register(ASPIRIN, com.trtr.process.Freshness.Kind.SALTED);
+        com.trtr.life.Perishables.register(SULFANILAMIDE, com.trtr.process.Freshness.Kind.POTTED);
+
         // 医馆：有药就真的治（process.MedicineRules）。
         com.trtr.settler.SettlerEntity.registerNightCare(Clinic::treat);
 

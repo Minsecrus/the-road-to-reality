@@ -30,7 +30,7 @@ public class AmmoniaCondenserBlockEntity extends MechanicalBlockEntity {
     public double condense(double ammonia) {
         ensureJoined();
         offered = ammonia;
-        condensed = Math.min(ammonia, AmmoniaLoop.condensingMol(running, coolant() != null));
+        condensed = Math.min(ammonia, AmmoniaLoop.condensingMol(running, coolantK()));
         if (level instanceof net.minecraft.server.level.ServerLevel server) {
             // Whatever the ammonia and the refrigerator give off goes to whoever can use it, to that water, or to the air.
             com.trtr.heat.WasteHeat.shed(server, worldPosition, condensed * AmmoniaLoop.CONDENSATION_J_PER_MOL + running * AmmoniaLoop.REFRIGERATION_WATTS, COOLANT_LEAVES_K);
@@ -38,15 +38,19 @@ public class AmmoniaCondenserBlockEntity extends MechanicalBlockEntity {
         return condensed;
     }
 
-    /** 挨着的、还凉得下东西的水；池子小，水晒热了就帮不上忙。 */
-    private BlockPos coolant() {
+    /** 挨着的、还凉得下东西的冷却塔或水；池子小，水晒热了就帮不上忙。没有返回 NaN。 */
+    private double coolantK() {
+        com.trtr.heat.CoolingTower tower = com.trtr.heat.CoolingTower.beside(level, worldPosition);
+        if (tower != null && tower.sinkK() <= AmmoniaLoop.COOLANT_MAX_K) return tower.sinkK();
         BlockPos water = com.trtr.water.Waters.beside(level, worldPosition);
-        return water == null || level instanceof net.minecraft.server.level.ServerLevel server
-                && com.trtr.water.Waters.temperatureK(server, water) > AmmoniaLoop.COOLANT_MAX_K ? null : water;
+        if (water == null) return Double.NaN;
+        double kelvin = level instanceof net.minecraft.server.level.ServerLevel server
+                ? com.trtr.water.Waters.temperatureK(server, water) : com.trtr.chem.Heat.AMBIENT_K;
+        return kelvin > AmmoniaLoop.COOLANT_MAX_K ? Double.NaN : kelvin;
     }
 
     private boolean watered() {
-        return coolant() != null;
+        return !Double.isNaN(coolantK());
     }
 
     @Override

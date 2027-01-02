@@ -109,6 +109,8 @@ lang({
     'town.trtr.power_out': ('电：%s 处没有电，最要紧的是%s：%s', 'Power: out in %s places, worst at the %s: %s'),
     'town.trtr.plight': ('%s 人%s', '%s %s'),
     'town.trtr.fire': ('着火了：%s 处', 'Fire: %s places'),
+    'town.trtr.flood_now': ('发水了：河水高出岸 %s 格', 'Flood: river %s blocks over the bank'),
+    'town.trtr.flood_coming': ('河水上涨：约 %s 分钟后漫岸', 'River rising: over the bank in %s min'),
     'town.trtr.repair': ('塌了 %s 块（%s），%s', '%s blocks gone (%s); %s'),
     'town.trtr.repair_ready': ('料齐了，正在补', 'the stuff is there, being mended'),
     'town.trtr.repair_lacks': ('缺%s ×%s', 'short of %s ×%s'),
@@ -120,6 +122,8 @@ lang({
     'message.trtr.water_foul_tap': ('%s, %s 的水龙头里出来的水不能喝，%s 人喝病了。查查管子里混进了什么', 'What comes out of the standpipe at %s, %s is not fit to drink: %s people are ill. See what has got into the pipe'),
     'message.trtr.settler_left_thirsty': ('%s 三天没水喝，走了', '%s has gone three days without water and left'),
     'message.trtr.town_fire': ('着火了！%s, %s, %s。有水的话大家会提着桶去', 'Fire! At %s, %s, %s. If there is water they will go with their pails'),
+    'message.trtr.town_flood': ('发水了！%s, %s 一带河水漫岸，居民正往高处躲，低处的存粮会受潮', 'Flood! The river is over its banks near %s, %s: settlers are making for higher ground, and grain stored low will get damp'),
+    'message.trtr.town_flood_coming': ('河水在涨，照这雨势约 %s 分钟后漫岸', 'The river is rising: at this rain it will top the bank in about %s min'),
 
     'message.trtr.load_switch.behind': ('后面最要紧的：%s，%s', 'The most that hangs on it: %s, %s'),
     'stake.trtr.life': ('性命交关', 'lives hang on it'), 'stake.trtr.work': ('活会断', 'work stops'), 'stake.trtr.comfort': ('日子难过', 'life is harder'), 'stake.trtr.later': ('晚一天也行', 'it can wait'),

@@ -38,4 +38,15 @@ class GlassRulesTest {
         assertRecipeMatches("glass_batch_soda_quartz", GlassRules.sodaBatch(true));
         assertRecipeMatches("glass_batch_limeless", GlassRules.limelessBatch());
     }
+
+    @Test
+    void borosilicateStandsFarMoreThermalShockThanSodaLime() {
+        double soda = com.trtr.chem.MaterialProperties.glassThermalShockK(GlassRules.sodaBatch(true));
+        double boro = com.trtr.chem.MaterialProperties.glassThermalShockK(GlassRules.borosilicateBatch());
+        // Hasselman R = sigma * (1 - nu) / (E * alpha): inverse of thermal expansion.
+        assertEquals(com.trtr.chem.MaterialProperties.glassExpansion(GlassRules.sodaBatch(true))
+                / com.trtr.chem.MaterialProperties.glassExpansion(GlassRules.borosilicateBatch()), boro / soda, 1e-9);
+        org.junit.jupiter.api.Assertions.assertTrue(soda > 40 && soda < 80, "Soda-lime cracks on boiling water (80 K jump): " + soda);
+        org.junit.jupiter.api.Assertions.assertTrue(boro > 110, "Borosilicate survives boiling water (80 K jump): " + boro);
+    }
 }

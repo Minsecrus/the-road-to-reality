@@ -95,12 +95,24 @@ public abstract class LabBlockEntity extends SynthesisBlockEntity implements Ele
         return powered();
     }
 
-    /** 往 target 升温；电不够，温升按比例少；没有活就凉下来。 */
+    /** 管式/钟罩式实验电炉壳体散热 W/K 与炉膛热容 J/K。 */
+    private static final double SHELL_W_PER_K = 3.5;
+    private static final double CHAMBER_J_PER_K = 100.0;
+
+    /** 往 target 升温：焦耳输入 = 额定功率 × 供电比例，恒温器到设定温度收手；炉壁散热受保温层（{@link com.trtr.heat.Lagging}）影响。 */
     protected void heat(double target) {
         double around = Atmosphere.ambientK(level, worldPosition);
-        double reach = powered() ? around + (target - around) * Math.min(1, ratio) : around;
-        temperature = Heat.step(temperature, reach);
-        if (Math.abs(reach - temperature) < 3) temperature = reach;
+        double ua = SHELL_W_PER_K * com.trtr.heat.Lagging.bare(level, worldPosition, temperature);
+        double decay = Math.exp(-ua / CHAMBER_J_PER_K);
+        double available = powered() ? watts() * Math.min(1, ratio) : 0;
+        if (temperature <= target) {
+            double eq = around + available / ua;
+            double next = eq + (temperature - eq) * decay;
+            temperature = Math.min(target, next);
+        } else {
+            double next = around + (temperature - around) * decay;
+            temperature = next < target && available >= ua * (target - around) ? target : next;
+        }
     }
 
     // —— 危险 ——

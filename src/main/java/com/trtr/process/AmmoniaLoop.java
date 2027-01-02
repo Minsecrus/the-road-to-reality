@@ -122,7 +122,15 @@ public final class AmmoniaLoop {
      * @param refrigeration 冷冻机得到的功率比例 0～1
      */
     public static double condensingMol(double refrigeration, boolean water) {
-        return Math.max(water ? WATER_COOLED_MOL : AIR_COOLED_MOL, REFRIGERATED_MOL * Math.min(1, refrigeration));
+        return condensingMol(refrigeration, water ? Heat.AMBIENT_K : Double.NaN);
+    }
+
+    /** 同上，按实际冷却水或冷却塔的底温（K）算：越凉温差越大、凝得越快，热过 {@link #COOLANT_MAX_K} 退回空冷。 */
+    public static double condensingMol(double refrigeration, double coolantK) {
+        double cooled = Double.isNaN(coolantK) || coolantK >= COOLANT_MAX_K
+                ? AIR_COOLED_MOL
+                : AIR_COOLED_MOL + (WATER_COOLED_MOL - AIR_COOLED_MOL) * (COOLANT_MAX_K - coolantK) / (COOLANT_MAX_K - Heat.AMBIENT_K);
+        return Math.max(cooled, REFRIGERATED_MOL * Math.min(1, refrigeration));
     }
 
     /** 这一秒壳体受不受氢蚀。 */

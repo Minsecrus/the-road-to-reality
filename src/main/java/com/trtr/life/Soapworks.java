@@ -61,6 +61,13 @@ public final class Soapworks {
         return Fats.soapIn(sediment).totalMoles() > sediment.totalMoles() / 2;
     }
 
+    /** 盐撒过了头：锅底有皂粒，却叫多出来的盐埋住了，空手刮出来的是杂晶不是肥皂。 */
+    public static boolean oversalted(Mixture sediment) {
+        return !Fats.soapIn(sediment).isEmpty()
+                && sediment.amountOf(com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE) > 1e-6
+                && !soapy(sediment);
+    }
+
     public static void init(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
         Fats.bootstrap();
@@ -101,11 +108,19 @@ public final class Soapworks {
         /** 干这么多天活，手就脏回原样。 */
         public static final double DIRTY_IN_DAYS = 1;
 
+        /** 上回洗手过了 days 天，手上这会儿有多少菌。玩家和居民共用同一条律。 */
+        public static double germs(double daysSinceWashed) {
+            return Math.clamp(WASHED + Math.max(0, daysSinceWashed) / DIRTY_IN_DAYS * (Culture.DIRTY - WASHED), WASHED, Culture.DIRTY);
+        }
+
         /** 手上这会儿有多少菌：上回洗到现在，一天里从洗净涨回脏。 */
         public static double germs(net.minecraft.world.entity.player.Player player) {
-            double washed = player.getData(WASHED_DAY.get());
-            double days = today(player.level()) - washed;
-            return Math.clamp(WASHED + days / DIRTY_IN_DAYS * (Culture.DIRTY - WASHED), WASHED, Culture.DIRTY);
+            return germs(today(player.level()) - player.getData(WASHED_DAY.get()));
+        }
+
+        /** 洗干净了没有。 */
+        public static boolean clean(double germs) {
+            return germs <= (WASHED + Culture.DIRTY) / 2;
         }
 
         /** 洗了手。 */
@@ -113,7 +128,7 @@ public final class Soapworks {
             player.setData(WASHED_DAY.get(), today(player.level()));
         }
 
-        private static double today(net.minecraft.world.level.Level level) {
+        public static double today(net.minecraft.world.level.Level level) {
             return level.getDayTime() / (double) com.trtr.process.Freshness.TICKS_PER_DAY;
         }
 

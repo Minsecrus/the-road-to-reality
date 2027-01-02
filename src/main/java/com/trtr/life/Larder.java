@@ -131,15 +131,61 @@ public final class Larder {
         }
     }
 
-    /** 看一遍这只箱子、柜子、机器里的食物。 */
+    /** 看一遍这只箱子、柜子、机器里的食物。泡在洪水里的箱子，里面的干粮和食物一起受潮。 */
     public static void visit(ServerLevel level, BlockEntity holder) {
         Shelves shelves = shelves(level, holder);
         if (shelves == null) return;
+        boolean changed = false;
+        if (Perishables.flooded(level, holder.getBlockPos())) changed = soak(level, shelves);
         if (holder instanceof AbstractFurnaceBlockEntity && holder.getBlockState().getOptionalValue(BlockStateProperties.LIT).orElse(false)) {
             hotFromTheFire(level, shelves);
         }
         boolean cellar = holder.getBlockState().getBlock() instanceof Cellar;
-        if (age(level, holder.getPersistentData(), shelves, holder, holder.getBlockPos(), cellar)) holder.setChanged();
+        if (age(level, holder.getPersistentData(), shelves, holder, holder.getBlockPos(), cellar) || changed) holder.setChanged();
+    }
+
+    /** 泡了漫岸的水：箱子、背篓里的干草发霉，存粮受潮，敞着的食物泡坏。 */
+    private static boolean soak(ServerLevel level, Shelves shelves) {
+        boolean changed = false;
+        for (int slot = 0; slot < shelves.size(); slot++) {
+            ItemStack stack = shelves.get(slot);
+            if (stack.isEmpty()) continue;
+            ItemStack after = soakStack(level, stack);
+            if (after != null) {
+                shelves.touched(slot, after);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /** 泡一件；有变动返回改后的物品栈，没动返回 null。 */
+    private static ItemStack soakStack(ServerLevel level, ItemStack stack) {
+        long before = Perishables.madeDay(stack);
+        boolean nested = repackReplace(stack, item -> soakStack(level, item));
+        ItemStack after = Perishables.soak(level, stack);
+        if (after != stack) return after;
+        return nested || Perishables.madeDay(stack) != before ? stack : null;
+    }
+
+    /** 背篓、潜影盒里被替换掉的物品（如干草泡成发霉干草）原槽写回。 */
+    private static boolean repackReplace(ItemStack box, java.util.function.UnaryOperator<ItemStack> change) {
+        ItemContainerContents contents = box.get(DataComponents.CONTAINER);
+        if (contents == null) return false;
+        NonNullList<ItemStack> items = NonNullList.withSize(contents.getSlots(), ItemStack.EMPTY);
+        contents.copyInto(items);
+        boolean changed = false;
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack item = items.get(i);
+            if (item.isEmpty()) continue;
+            ItemStack after = change.apply(item);
+            if (after != null) {
+                items.set(i, after);
+                changed = true;
+            }
+        }
+        if (changed) box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
+        return changed;
     }
 
     private static void visit(ServerLevel level, Entity entity) {
@@ -295,6 +341,7 @@ public final class Larder {
 
                 @Override
                 public void touched(int slot, ItemStack stack) {
+                    if (container.getItem(slot) != stack) container.setItem(slot, stack);
                     container.setChanged();
                 }
             };

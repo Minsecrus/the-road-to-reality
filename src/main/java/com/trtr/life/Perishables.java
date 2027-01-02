@@ -56,11 +56,42 @@ public final class Perishables {
         return map;
     }
 
-    /** 保质期类别；不会坏的返回 null。 */
+    /** 保质期类别；不会坏的返回 null。干粮、面粉平时不坏，泡了洪水（记上制作日）以后三天发霉。 */
     public static Freshness.Kind kind(ItemStack stack) {
-        Freshness.Kind kind = stack.isEmpty() ? null : table().get(stack.getItem());
+        if (stack.isEmpty()) return null;
+        Freshness.Kind kind = table().get(stack.getItem());
+        if (kind == null) return dryStore(stack) && stack.has(LifeModule.MADE_DAY.get()) ? Freshness.Kind.FRESH : null;
         com.trtr.process.Fusing.Fit glaze = kind == Freshness.Kind.POTTED ? com.trtr.clay.Glazing.fit(stack) : null;
         return glaze == null || glaze == com.trtr.process.Fusing.Fit.SOUND ? kind : Freshness.Kind.POTTED_LEAKY;
+    }
+
+    /** 平时能放很久、唯独怕受潮的粮食和干货。 */
+    public static boolean dryStore(ItemStack stack) {
+        return stack.is(LifeGaps.GRAIN) || stack.is(LifeModule.FLOUR.get()) || stack.is(Items.BREAD);
+    }
+
+    /** 这只箱子、货架此刻泡在漫岸的洪水里。 */
+    public static boolean flooded(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+        return com.trtr.water.Waters.flooded(level, pos);
+    }
+
+    /**
+     * 泡了水：干草直接发霉；干粮、面粉、面包受潮，三天里不吃不晒就坏；敞着的易腐品泡了脏水立刻变坏
+     * （封得严实的釉陶罐、罐头水进不去，不算）。返回换下来的物品；没动返回原栈。
+     */
+    public static ItemStack soak(net.minecraft.server.level.ServerLevel level, ItemStack stack) {
+        if (stack.isEmpty()) return stack;
+        if (stack.is(Items.HAY_BLOCK)) return new ItemStack(LifeModule.MOULDY_HAY_ITEM.get(), stack.getCount());
+        long today = today(level);
+        if (dryStore(stack)) {
+            if (!stack.has(LifeModule.MADE_DAY.get())) stack.set(LifeModule.MADE_DAY.get(), today);
+            return stack;
+        }
+        Freshness.Kind kind = kind(stack);
+        if (kind == null || kind == Freshness.Kind.POTTED) return stack; // sound glazed crock keeps floodwater out
+        long spoiled = today - kind.shelfLifeDays() - 1;
+        if (!stack.has(LifeModule.MADE_DAY.get()) || madeDay(stack) > spoiled) stack.set(LifeModule.MADE_DAY.get(), spoiled);
+        return stack;
     }
 
     /** 全部会坏的食物。 */

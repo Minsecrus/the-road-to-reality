@@ -49,6 +49,8 @@ public final class Settlement {
     private double credit;
     private int foodBuffer;
     private double saltDebt;
+    /** 居民洗手累计用掉的肥皂块数（按 Saponification.soapGrams 与水硬度折算）。 */
+    private double soapDebt;
     private double wagePool;
     private int moralePenalty;
     /** 外人（不在授权名单里的玩家）在这个聚落的集市、行商那里各自的账。 */
@@ -232,6 +234,14 @@ public final class Settlement {
     }
 
     // ---- 过日子的用度（Growth）
+
+    double soapDebt() {
+        return soapDebt;
+    }
+
+    void setSoapDebt(double debt) {
+        soapDebt = debt;
+    }
 
     double used(Need need) {
         return used.getOrDefault(need, 0.0);
@@ -697,6 +707,7 @@ public final class Settlement {
         CompoundTag worn = new CompoundTag();
         this.used.forEach((need, value) -> worn.putDouble(need.key(), value));
         tag.put("used", worn);
+        if (soapDebt != 0) tag.putDouble("soap_debt", soapDebt);
         tag.putBoolean("market", market);
         tag.put("people", people.save(registries));
         ListTag known = new ListTag();
@@ -813,6 +824,7 @@ public final class Settlement {
             if (value != 0) settlement.used.put(need, value);
         }
         settlement.market = tag.getBoolean("market");
+        settlement.soapDebt = tag.getDouble("soap_debt");
         settlement.people.load(tag.getList("people", Tag.TAG_COMPOUND), registries);
         ListTag known = tag.getList("ties", Tag.TAG_COMPOUND);
         if (tag.contains("town")) known.add(tag.copy()); // from a save with one neighbour only: it stood in the settlement's own tag

@@ -196,4 +196,45 @@ public class HeatGameTests {
                 "and a kiln of river clay slumps in it, while the plain one stands");
         helper.succeed();
     }
+
+    /** 玻璃曲颈甑热震（钠钙炸裂、硼硅扛住）与冷却塔直连氨冷器。 */
+    @GameTest(template = "empty")
+    public static void glassRetortThermalShockAndCoolingTowerAmmoniaCondenser(GameTestHelper helper) {
+        BlockPos sodaPos = new BlockPos(2, 2, 2), boroPos = new BlockPos(4, 2, 2);
+        ItemStack sodaRetort = new ItemStack(FluidModule.item(VesselKind.RETORT));
+        sodaRetort.set(TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(com.trtr.process.GlassRules.sodaBatch(true)));
+        ItemStack boroRetort = new ItemStack(FluidModule.item(VesselKind.RETORT));
+        boroRetort.set(TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(com.trtr.process.GlassRules.borosilicateBatch()));
+        helper.setBlock(sodaPos, FluidModule.block(VesselKind.RETORT));
+        helper.setBlock(boroPos, FluidModule.block(VesselKind.RETORT));
+        VesselBlockEntity soda = helper.getBlockEntity(sodaPos), boro = helper.getBlockEntity(boroPos);
+        soda.applyComponentsFromItemStack(sodaRetort);
+        boro.applyComponentsFromItemStack(boroRetort);
+        helper.assertTrue(soda.wall() == com.trtr.process.MaterialCompatibility.Material.GLASS
+                && boro.wall() == com.trtr.process.MaterialCompatibility.Material.BOROSILICATE,
+                "Walls follow glass composition: " + soda.wall() + " / " + boro.wall());
+        Solution boiling = Solution.water(400).atTemperature(373);
+        soda.fill(boiling);
+        boro.fill(boiling);
+        helper.assertTrue(soda.integrity() == 0 && boro.integrity() == com.trtr.process.Corrosion.FULL_INTEGRITY,
+                "Boiling water cracks soda-lime (" + soda.integrity() + ") but borosilicate survives (" + boro.integrity() + ")");
+
+        // 冷却塔挨着氨冷器：比空冷多凝氨，并接走冷凝热。
+        BlockPos airPos = new BlockPos(2, 2, 5), towerCond = new BlockPos(5, 2, 5), towerPos = towerCond.east();
+        helper.setBlock(airPos, com.trtr.synthesis.SynthesisModule.AMMONIA_CONDENSER.get());
+        helper.setBlock(towerCond, com.trtr.synthesis.SynthesisModule.AMMONIA_CONDENSER.get());
+        helper.setBlock(towerPos.below(), Blocks.WATER);
+        helper.setBlock(towerPos, HeatModule.COOLING_TOWER.get());
+        helper.setBlock(towerPos.above(), HeatModule.COOLING_TOWER.get());
+        com.trtr.heat.CoolingTower tower = helper.getBlockEntity(towerPos);
+        tower.stepSecond();
+        com.trtr.synthesis.AmmoniaCondenserBlockEntity air = helper.getBlockEntity(airPos);
+        com.trtr.synthesis.AmmoniaCondenserBlockEntity cooled = helper.getBlockEntity(towerCond);
+        double byAir = air.condense(1.0);
+        double byTower = cooled.condense(1.0);
+        tower.stepSecond();
+        helper.assertTrue(byTower > byAir && tower.watts() > 0,
+                "Cooling tower condenses more ammonia (" + byTower + " > " + byAir + ") and takes " + tower.watts() + " W");
+        helper.succeed();
+    }
 }

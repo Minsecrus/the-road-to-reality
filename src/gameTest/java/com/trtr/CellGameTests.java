@@ -216,4 +216,58 @@ public class CellGameTests {
         helper.assertTrue(cabinet.registers().blank() && cabinet.at() == 0, "No battery, and the next cut wipes it clean");
         helper.succeed();
     }
+
+    /** 机工看守数控车床：从仓库取毛坯、装丝杠千分尺和高速钢刀，回零、对刀、启动，量过成品后把车好的轴交回仓库。 */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aMachinistAttendsACncLathe(GameTestHelper helper) {
+        SettlerGameTests.floor(helper, Blocks.STONE);
+        var level = helper.getLevel();
+        var owner = SettlerGameTests.player(helper, "cnc-owner");
+        var settlement = SettlerGameTests.settlement(helper, owner);
+        SettlerGameTests.civ(helper, 10);
+        com.trtr.settler.Mastery.grant(level, owner.getUUID(), "machinist");
+
+        BlockPos battery = new BlockPos(2, 2, 4), motorPos = new BlockPos(3, 2, 4), lathePos = new BlockPos(4, 2, 4), cabinetPos = new BlockPos(4, 2, 5);
+        BatteryBlockEntity mains = place(helper, battery, ElectricModule.LEAD_ACID_BATTERY.get().defaultBlockState());
+        mains.fill();
+        bar(helper, 3, 1, 4);
+        bar(helper, 2, 1, 4);
+        bar(helper, 4, 1, 4);
+        bar(helper, 4, 1, 5);
+        place(helper, motorPos, ElectricModule.ELECTRIC_MOTOR.get().defaultBlockState().setValue(MachineBlock.FACING, turned(helper, Direction.EAST)));
+        MachineToolBlockEntity lathe = place(helper, lathePos, IronworksModule.SCREW_LATHE.get().defaultBlockState());
+        NumericControllerBlockEntity cabinet = place(helper, cabinetPos,
+                ControlModule.NUMERIC_CONTROLLER.get().defaultBlockState().setValue(ControlBlock.FACING, turned(helper, Direction.SOUTH)));
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(2, 1, 4), new BlockPos(4, 2, 5))) {
+            var entity = level.getBlockEntity(helper.absolutePos(pos));
+            if (entity instanceof MechanicalBlockEntity machine) machine.rejoinNetwork();
+            if (entity instanceof ElectricEndpoint endpoint) endpoint.refreshElectricLinks();
+        }
+        cabinet.load(new Tape(List.of(new Tape.Line(IronworksModule.STEEL_SHAFT.get(), 2)), 0).on(new ItemStack(ControlModule.PUNCHED_TAPE.get())));
+
+        ItemStack blanks = new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), 6);
+        Workpieces.setComposition(blanks, Compositions.of(new ItemStack(IronworksModule.STEEL_SHAFT.get())).scaled(1 / MachineTools.SHAFT_KEPT));
+        Workpieces.setCarbon(blanks, Profile.uniform(0.45));
+        Workpieces.setSlag(blanks, 0);
+        SettlerGameTests.stock(helper, blanks, new ItemStack(IronworksModule.PRECISION_LEAD_SCREW.get()),
+                new ItemStack(KnowledgeModule.MICROMETER.get()), keen());
+
+        var machinist = SettlerGameTests.settler(helper, settlement);
+        helper.assertTrue(SettlerGameTests.assign(helper, owner, machinist, lathePos) == null, "Assigned machinist to CNC lathe");
+        helper.assertTrue(cabinet.guides(helper.absolutePos(lathePos)) && !cabinet.numeric().homed(), "Unattended CNC starts unhomed");
+
+        for (int second = 0; second < 400 && SettlerGameTests.stored(helper, IronworksModule.STEEL_SHAFT.get()) < 2; second++) {
+            mains.setStoredJoules(mains.capacityJoules());
+            ElectricNetwork.settle(level, helper.absolutePos(battery));
+            com.trtr.power.MechanicalNetwork.settle(level, helper.absolutePos(motorPos));
+            if (second % 2 == 0) {
+                for (int step = 0; step < 6 && machinist.workStep(); step++) { }
+            }
+        }
+        for (int step = 0; step < 12 && machinist.workStep(); step++) { }
+        int made = SettlerGameTests.stored(helper, IronworksModule.STEEL_SHAFT.get());
+        helper.assertTrue(made == 2, "Machinist attended CNC lathe to finish 2 shafts: " + made + " / " + cabinet.status().getString() + " / " + lathe.status().getString());
+        helper.assertTrue(cabinet.numeric().homed() && !cabinet.running(), "Cabinet homed and stopped cleanly when tape finished");
+        SettlerGameTests.finish(helper, settlement);
+    }
 }

@@ -168,7 +168,7 @@ public final class MachinistJob extends Profession {
     private static final double WORTH_CHANGING = 1.25;
 
     private static double speed(MachineToolBlockEntity tool, ItemStack cutter) {
-        double keen = tool.tool() == MachineTools.Tool.GRINDER ? MachineToolBlockEntity.CARBORUNDUM_SPEED
+        double keen = tool.tool() == MachineTools.Tool.GRINDER ? MachineToolBlockEntity.gritSpeed(cutter)
                 : com.trtr.chem.AlloySteel.cuttingSpeedFactor(com.trtr.component.Compositions.of(cutter));
         return 1 + (keen - 1) * (1 - Workpieces.wear(cutter));
     }

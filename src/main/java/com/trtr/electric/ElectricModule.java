@@ -266,6 +266,8 @@ public final class ElectricModule {
                 return temperatureK < PORCELAIN_K ? null : new ItemStack(PORCELAIN_INSULATOR.get(), stack.getCount());
             }
         });
+        // 工业陶瓷统一烧结：瓷瓶坯也可与碳化硅、氧化铝陶瓷坯一样在电阻炉中烧结。
+        ElectricFurnaceBlockEntity.registerFiring(RAW_PORCELAIN_INSULATOR, PORCELAIN_K, PORCELAIN_INSULATOR);
         KilnRecipes.register(new KilnRecipes.Rule() {
             @Override
             public boolean accepts(ItemStack stack) {

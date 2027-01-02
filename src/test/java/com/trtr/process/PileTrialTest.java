@@ -43,5 +43,11 @@ class PileTrialTest {
         Plan off = PileTrial.plan(hard.set(0), 293, true);
         double now = off.at(0).xenon(), most = off.moments().stream().mapToDouble(PileTrial.Moment::xenon).max().orElse(0);
         assertTrue(most > 1.1 * now && off.moments().getLast().xenon() < .2 * now, "xenon " + now + ", at most " + most + ", at last " + off.moments().getLast().xenon());
+
+        // Turbine load loss: blowers keep turning, but steam draw stops, so the boiler stops taking full heat and the core warms up.
+        Plan loadLost = PileTrial.planLoadLoss(up, 293);
+        double steadyPeak = goes.moments().stream().mapToDouble(PileTrial.Moment::fuelK).max().orElse(0);
+        double loadLossPeak = loadLost.moments().stream().mapToDouble(PileTrial.Moment::fuelK).max().orElse(0);
+        assertTrue(loadLossPeak > steadyPeak + 40, "Load loss warms the core above steady running: steady " + steadyPeak + " K, load loss " + loadLossPeak + " K");
     }
 }

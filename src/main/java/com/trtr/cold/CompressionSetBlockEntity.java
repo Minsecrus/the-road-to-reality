@@ -116,29 +116,39 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
     }
 
     /**
-     * 冷凝温度随当地的水温、气温走（{@link Refrigeration#condensingK}）：贴着水最低，水一天里不冷不热，取昼夜平均；
+     * 冷凝温度随当地的水温、冷却塔湿球温度或气温走（{@link Refrigeration#condensingK}）：贴着水或湿冷却塔最低；
      * 露天靠空气，封在不通风的屋里热排不出去，更高。
      */
     private double condenserTemperature(BlockPos condenser) {
         if (!(level instanceof ServerLevel server)) {
             return Refrigeration.AIR_COOLED_K;
         }
+        boolean towerGone = condenserTower != null && (condenserTower.isRemoved() || !condenserTower.wet());
         // 比较写成"到时间了没有"，不写成减法：没查过时的哨兵值一减就溢出，那样它永远不会再查。
-        if (level.getGameTime() >= condenserChecked + SEAL_CHECK_TICKS) {
+        if (towerGone || level.getGameTime() >= condenserChecked + SEAL_CHECK_TICKS) {
             condenserChecked = level.getGameTime();
             condenserMildK = surroundings(server, condenser);
         }
-        condenserK = Refrigeration.condensingK(condenserMildK, condenserMildK == Refrigeration.WATER_COOLED_K
-                && condenserWater != null ? com.trtr.water.Waters.temperatureK(server, condenserWater) : Atmosphere.naturalK(level, condenser));
+        double coolantK = condenserMildK == Refrigeration.WATER_COOLED_K
+                ? condenserTower != null ? condenserTower.sinkK()
+                        : condenserWater != null ? com.trtr.water.Waters.temperatureK(server, condenserWater) : Atmosphere.naturalK(level, condenser)
+                : Atmosphere.naturalK(level, condenser);
+        condenserK = Refrigeration.condensingK(condenserMildK, coolantK);
         return condenserK;
     }
 
-    /** 冷凝器挨着的水：搬出来的热进到那里，池子小了水会越来越热。 */
+    /** 冷凝器挨着的水或冷却塔：搬出来的热进到那里。 */
     private BlockPos condenserWater;
+    private com.trtr.heat.CoolingTower condenserTower;
 
-    /** 冷凝器靠什么散热：水、流动的空气、还是闷在屋里。 */
+    /** 冷凝器靠什么散热：湿冷却塔、水、流动的空气、还是闷在屋里。 */
     private double surroundings(ServerLevel server, BlockPos condenser) {
         BlockPos vent = null;
+        condenserTower = com.trtr.heat.CoolingTower.beside(level, condenser);
+        if (condenserTower != null) {
+            condenserWater = null;
+            return Refrigeration.WATER_COOLED_K;
+        }
         condenserWater = com.trtr.water.Waters.beside(level, condenser);
         if (condenserWater != null) {
             return Refrigeration.WATER_COOLED_K;
