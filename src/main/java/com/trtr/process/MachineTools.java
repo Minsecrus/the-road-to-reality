@@ -163,7 +163,7 @@ public final class MachineTools {
      * 铸好孔的气缸和机架只刮掉表皮，炮管从实心铸件里镗出膛来，齿槽占去齿坯的一小半圆周，轴承是一段轴切开磨出来的。
      */
     public static final double SHAFT_KEPT = 0.85, SCREW_KEPT = 0.7, BUSHING_KEPT = 0.5, CYLINDER_KEPT = 0.9, FRAME_KEPT = 0.93,
-            BARREL_KEPT = 0.75, GEAR_KEPT = 0.8, BEARING_KEPT = 0.6, VALVE_KEPT = 0.7, DIE_KEPT = 0.8;
+            BARREL_KEPT = 0.75, GEAR_KEPT = 0.8, BEARING_KEPT = 0.6, VALVE_KEPT = 0.7, DIE_KEPT = 0.8, SPRING_KEPT = 0.95; // a spring is wound on the lathe, and only its two ends are faced
     /** 车过的零件再磨一刀、镗过的缸再镗一刀、钝了的刀磨快，只去掉一层皮。 */
     public static final double FINISHING_KEPT = 0.98;
     /** 车一件轴套夹上这么多 mol 的铜料，大块的先锯下这一截。 */

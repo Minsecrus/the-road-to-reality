@@ -7391,5 +7391,8 @@
   "message.trtr.trial_bench.filing": "要装上一共得锉 %s 把",
   "message.trtr.machine_tool.fixture": "有夹具",
   "message.trtr.machine_tool.wrong_fixture": "夹具不是这样活的",
-  "message.trtr.machine_tool.first_piece": "首件做好了，量一量、试一试，空手右键放行"
+  "message.trtr.machine_tool.first_piece": "首件做好了，量一量、试一试，空手右键放行",
+  "item.trtr.steel_spring": "钢弹簧",
+  "tooltip.trtr.steel_spring": "绕好时是软的，要烧红、淬火，再回到蓝。没淬的一压就塌，没回火的压几下就断。拼机车用；拿着右键机车换上",
+  "message.trtr.locomotive.sagged": "弹簧塌了，安全阀早早放汽，压力上不去：换一只淬过火、回到蓝的"
 }

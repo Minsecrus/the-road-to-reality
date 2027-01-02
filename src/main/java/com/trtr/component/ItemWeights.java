@@ -105,7 +105,7 @@ public final class ItemWeights {
         named(2, "crock", "stoneware_vat", "bell_mold");
         // 轧出来、车出来的钢件：一锭 0.56 kg。
         named(1.1, "angle_iron", "cut_gear", "bearing");
-        named(2.8, "steel_rail", "i_beam", "steel_shaft", "bored_cylinder");
+        named(2.8, "steel_rail", "i_beam", "steel_shaft", "steel_spring", "bored_cylinder");
         // 木工台上下的料：一块木板 0.32 kg。
         named(0.3, "wheel_spoke", "wheel_paddle", "barrel_stave", "wooden_milk_bucket");
         named(1, "wooden_gear", "wooden_shaft", "bellows_beam", "gypsum_powder", "superphosphate", "thomas_phosphate");

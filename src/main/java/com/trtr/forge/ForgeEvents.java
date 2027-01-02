@@ -191,7 +191,7 @@ public final class ForgeEvents {
         }
         if (shift && !Workpieces.isBloom(stack) && !stack.is(ForgeModule.IRON_SCRAP.get())) {
             net.minecraft.network.chat.MutableComponent uses = Component.empty();
-            double surface = Workpieces.hardness(stack), core = surface - IronProperties.hardness(profile.surface(), treatment, worked) + IronProperties.hardness(profile.core(), treatment, worked);
+            double surface = Workpieces.hardness(stack), core = Workpieces.coreHardness(stack);
             for (com.trtr.process.SteelUse use : com.trtr.process.SteelUse.values()) {
                 if (!use.suits(surface, core, Workpieces.toughness(stack, false), treatment.hardened(), profile.mean())) continue;
                 if (!uses.getSiblings().isEmpty()) uses.append(Component.translatable("steel_use.trtr.and"));

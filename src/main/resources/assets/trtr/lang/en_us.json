@@ -7391,5 +7391,8 @@
   "message.trtr.trial_bench.filing": "%s strokes of the file to get them all in",
   "message.trtr.machine_tool.fixture": "work held in its fixture",
   "message.trtr.machine_tool.wrong_fixture": "the fixture is for another part",
-  "message.trtr.machine_tool.first_piece": "the first piece is done: measure it, try it, and use an empty hand to let the rest go on"
+  "message.trtr.machine_tool.first_piece": "the first piece is done: measure it, try it, and use an empty hand to let the rest go on",
+  "item.trtr.steel_spring": "Steel Spring",
+  "tooltip.trtr.steel_spring": "Soft as it is wound: heat it red, quench it, then temper it to blue. Left soft it sags under load, left hard it snaps. For building a locomotive, or to change the one in it",
+  "message.trtr.locomotive.sagged": "its spring has sagged and the safety valve blows early, so it makes no pressure: fit one hardened and tempered blue"
 }

@@ -10,13 +10,35 @@ import random
 
 from PIL import Image
 
-from paint_textures import BLOCK, ITEM, K, save
+from paint_textures import BLOCK, ITEM, K, paint, rows, save
 
 SIDE = 16
 CLEAR = (0, 0, 0, 0)
 # the net of cracks in a crazed glaze, and the patches where a glaze has sprung off
 NET = [(4, 5), (5, 6), (6, 6), (7, 5), (8, 4), (6, 7), (6, 8), (7, 9), (8, 10), (9, 9), (10, 8), (11, 8), (9, 11), (9, 12), (5, 9), (4, 10), (10, 6), (11, 5), (10, 7), (5, 11)]
 OFF = [(3, 3), (4, 3), (5, 3), (3, 4), (4, 4), (3, 5), (10, 10), (11, 10), (12, 10), (11, 11), (12, 11), (12, 12), (11, 12), (10, 12), (7, 8), (8, 8), (7, 9), (8, 7)]
+
+
+# an open coil standing on its end
+SPRING = rows(
+    "....kkkkkkkk....",
+    "...khhlllllmk...",
+    "...kkkkkkkddk...",
+    "...kddkkkkkkk...",
+    "...khhlllllmk...",
+    "...kkkkkkkddk...",
+    "...kddkkkkkkk...",
+    "...khhlllllmk...",
+    "...kkkkkkkddk...",
+    "...kddkkkkkkk...",
+    "...khhlllllmk...",
+    "...kkkkkkkddk...",
+    "...kddkkkkkkk...",
+    "...khhlllllmk...",
+    "....kkkkkkkk....",
+    "................",
+)
+SPRUNG = {'k': K, 'h': (232, 236, 240, 255), 'l': (188, 196, 206, 255), 'm': (138, 146, 158, 255), 'd': (84, 92, 106, 255)}
 
 
 def glaze(fit: int) -> Image.Image:
@@ -204,6 +226,7 @@ if __name__ == '__main__':
     save(jar_side(2), BLOCK / 'glazed_jar_side_flaked.png')
     save(hot_tops(), ITEM / 'hot_tops.png')
     save(taps(), ITEM / 'taps_and_dies.png')
+    save(paint(SPRUNG, SPRING), ITEM / 'steel_spring.png')
     save(pipe(), BLOCK / 'screwed_pipe.png')
     for fit in range(3):
         save(glaze(fit), ITEM / f'tile/glaze_{fit}.png')

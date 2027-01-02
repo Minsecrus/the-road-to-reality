@@ -89,7 +89,11 @@ icon: trtr:back_basket
 
 <Recipe id="trtr:steam_locomotive" />
 
-要先能铆锅炉、做高压蒸汽机，见“蒸汽”。铁轨和 <Item id="trtr:wooden_rail" /> 都能跑，木轨上只有一半速度。
+要先能铆锅炉、做高压蒸汽机，见“蒸汽”。
+
+**弹簧要淬过火。** <Item id="trtr:steel_spring" /> 在车床上拿中碳以上的钢条绕，绕好时是软的。烧红，淬火，再回到蓝，才撑得住。拿软的装上去，它一压就塌，安全阀早早放汽，压力上不去，爬坡没劲，状态行会说。拿一只好的右键机车就换上，旧的还你。
+
+铁轨和 <Item id="trtr:wooden_rail" /> 都能跑，木轨上只有一半速度。
 
 **开动：**
 

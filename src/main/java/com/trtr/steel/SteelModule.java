@@ -141,7 +141,8 @@ public final class SteelModule {
         }
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         if (stack.is(DIE_BLANK.get()) || stack.is(FORGING_DIE.get()) || stack.is(STRAND_MOULD_ITEM.get()) || stack.is(STRAND_GUIDE_ITEM.get()) || stack.is(STRAND_ROLLS_ITEM.get())
-                || stack.is(DROP_HAMMER_ITEM.get()) || stack.is(HOT_TOPS.get()) || stack.is(TAPS_AND_DIES.get()) || stack.is(SCREWED_PIPE_ITEM.get())) {
+                || stack.is(DROP_HAMMER_ITEM.get()) || stack.is(HOT_TOPS.get()) || stack.is(TAPS_AND_DIES.get()) || stack.is(SCREWED_PIPE_ITEM.get())
+                || stack.is(com.trtr.ironworks.IronworksModule.STEEL_SPRING.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr." + path).withStyle(ChatFormatting.GRAY));
         }
     }

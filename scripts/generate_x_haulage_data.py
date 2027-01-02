@@ -147,7 +147,7 @@ m.box((2, 9, 26), (14, 16, 27), Boards('mech_oak_boards', 'x'))
 m.box((2, 9, 23.4), (14, 14, 26), 'mech_black_sand', faces={'north': Boards('mech_oak_boards', 'x')})  # coal
 m.save()
 item_view('steam_locomotive', 'haulage_steam_locomotive', gui_scale=0.36, gui_shift=(0.4, -1.4, 0), hand=0.28, ground=0.28)
-shaped('steam_locomotive', ['VB', 'EM'], {'V': 'safety_valve', 'B': 'iron_boiler', 'E': 'high_pressure_engine', 'M': 'minecraft:minecart'})
+shaped('steam_locomotive', ['SVB', ' EM'], {'S': 'steel_spring', 'V': 'safety_valve', 'B': 'iron_boiler', 'E': 'high_pressure_engine', 'M': 'minecraft:minecart'})
 unlock('steam_locomotive', 'iron_boiler')
 
 lang({

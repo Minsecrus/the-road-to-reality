@@ -259,6 +259,8 @@ public final class IronworksModule {
     public static final DeferredItem<Item> CRUDE_LEAD_SCREW = item("crude_lead_screw");
     public static final DeferredItem<Item> LEAD_SCREW = item("lead_screw");
     public static final DeferredItem<Item> PRECISION_LEAD_SCREW = item("precision_lead_screw");
+    /** 螺旋弹簧：车床上绕成，绕完是软的，要淬火、回到蓝才撑得住（process.SteelUse#spring）。 */
+    public static final DeferredItem<Item> STEEL_SPRING = TRTRItems.ITEMS.registerItem("steel_spring", com.trtr.forge.TreatedPart::new);
     public static final DeferredItem<Item> STEEL_SHAFT = TRTRItems.ITEMS.registerItem("steel_shaft", com.trtr.forge.TreatedPart::new);
     public static final DeferredItem<Item> BORED_CYLINDER = item("bored_cylinder");
     public static final DeferredItem<Item> CUT_GEAR = TRTRItems.ITEMS.registerItem("cut_gear", com.trtr.forge.TreatedPart::new);
@@ -345,6 +347,7 @@ public final class IronworksModule {
         // 没有记录的零件（旧存档、行商）：从没有记录的毛坯上切下来就是这个样子。
         if (stack.is(TURNED_BUSHING.get())) return Compositions.plainCopper(MachineTools.BUSHING_KEPT * MachineTools.BUSHING_MOL);
         if (isScrew(stack)) return Workpieces.wroughtIron(MachineTools.SCREW_KEPT * Compositions.INGOT_MOL);
+        if (stack.is(STEEL_SPRING.get())) return mediumSteel().scaled(MachineTools.SPRING_KEPT);
         if (stack.is(STEEL_SHAFT.get())) return mediumSteel().scaled(MachineTools.SHAFT_KEPT);
         if (stack.is(BEARING.get())) return mediumSteel().scaled(MachineTools.SHAFT_KEPT * MachineTools.BEARING_KEPT);
         if (stack.is(VALVE_GEAR.get())) return mediumSteel().scaled(MachineTools.VALVE_KEPT);
@@ -568,6 +571,7 @@ public final class IronworksModule {
                 if (Workpieces.isBar(input)) jobs.add(new Job(tool == MachineTools.Tool.SCREW_LATHE ? LEAD_SCREW.get() : CRUDE_LEAD_SCREW.get(), MachineTools.SCREW_KEPT));
                 // A shaft is bent at every turn, and the threads of slag in wrought iron are where it cracks: melted steel only.
                 if (steel) jobs.add(new Job(STEEL_SHAFT.get(), MachineTools.SHAFT_KEPT));
+                if (steel) jobs.add(new Job(STEEL_SPRING.get(), MachineTools.SPRING_KEPT));
                 // The lathe cuts its own lead screw's pitch on them: every shop its own thread, until the screws are true.
                 if (steel && tool == MachineTools.Tool.SCREW_LATHE) jobs.add(new Job(com.trtr.steel.SteelModule.TAPS_AND_DIES.get(), MachineTools.SCREW_KEPT));
             }
@@ -591,6 +595,11 @@ public final class IronworksModule {
             }
         }
         return jobs;
+    }
+
+    /** 这只弹簧撑得住几成的劲。没有记录的（行商、旧存档）当作淬得正好。 */
+    public static double springHolds(ItemStack spring) {
+        return !spring.has(com.trtr.TRTRComponents.COMPOSITION.get()) ? 1 : com.trtr.process.SteelUse.spring(Workpieces.coreHardness(spring), Workpieces.toughness(spring, false));
     }
 
     /** 挑 wanted 那样活；没挑，或者这件毛坯做不了它，就是第一样。什么都做不了返回 null。 */

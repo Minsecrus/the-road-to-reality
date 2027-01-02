@@ -2,10 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "VB",
-    "EM"
+    "SVB",
+    " EM"
   ],
   "key": {
+    "S": {
+      "item": "trtr:steel_spring"
+    },
     "V": {
       "item": "trtr:safety_valve"
     },

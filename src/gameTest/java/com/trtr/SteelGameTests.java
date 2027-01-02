@@ -497,6 +497,57 @@ public final class SteelGameTests {
         return Workpieces.quench(hot, com.trtr.chem.IronProperties.Quench.OIL, now, luck).stack();
     }
 
+    /** 机车的弹簧：车床上绕的是软的，装上去阀早早放汽，攒不起压力；淬火、回到蓝的才撑得住，存档、拆下再放都还是那一只。 */
+    @GameTest(template = "empty")
+    public static void aLocomotiveNeedsATemperedSpring(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ItemStack bar = Workpieces.barOf(com.trtr.process.Steelmaking.pig(10, 0.65, 0.2, 0.6, 0));
+        var job = IronworksModule.job(com.trtr.process.MachineTools.Tool.SCREW_LATHE, bar, IronworksModule.STEEL_SPRING.get());
+        ItemStack soft = IronworksModule.machining(com.trtr.process.MachineTools.Tool.SCREW_LATHE, bar, job.part(), com.trtr.process.Size.of(0, 50)).part();
+        ItemStack red = soft.copy();
+        Workpieces.setTemperature(red, 1100, level.getGameTime());
+        ItemStack hard = Workpieces.quench(red, com.trtr.chem.IronProperties.Quench.OIL, level.getGameTime(), net.minecraft.util.RandomSource.create(5)).stack();
+        ItemStack blue = tempered(hard, 590);
+        double slack = IronworksModule.springHolds(soft), brittle = IronworksModule.springHolds(hard), good = IronworksModule.springHolds(blue);
+        helper.assertTrue(slack < 0.7 && brittle < 0.8 && good > 0.95, "Soft it sags, glass-hard it snaps, blue it holds: " + slack + ", " + brittle + ", " + good);
+
+        ItemStack made = MatterGameTests.craft(level, 3, 2, List.of(soft, new ItemStack(IronworksModule.SAFETY_VALVE.get()), new ItemStack(IronworksModule.IRON_BOILER.get()),
+                ItemStack.EMPTY, new ItemStack(IronworksModule.HIGH_PRESSURE_ENGINE.get()), new ItemStack(Items.MINECART)));
+        BlockPos rail = new BlockPos(3, 2, 3);
+        helper.setBlock(rail.below(), Blocks.STONE);
+        helper.setBlock(rail, Blocks.RAIL);
+        var player = TestPlayers.mock(helper);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, made);
+        made.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(helper.absolutePos(rail).getCenter(), net.minecraft.core.Direction.UP, helper.absolutePos(rail), false)));
+        var engine = level.getEntitiesOfClass(com.trtr.haulage.SteamLocomotive.class, new net.minecraft.world.phys.AABB(helper.absolutePos(rail)).inflate(1)).getFirst();
+        double low = pressure(engine);
+        net.minecraft.nbt.CompoundTag saved = engine.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        engine.discard();
+        engine = new com.trtr.haulage.SteamLocomotive(com.trtr.haulage.HaulageModule.STEAM_LOCOMOTIVE.get(), level);
+        engine.load(saved);
+        helper.assertTrue(Math.abs(pressure(engine) - low) < 1e-6, "The same spring after loading");
+        ItemStack old = engine.fitSpring(blue);
+        double high = pressure(engine);
+        helper.assertTrue(ItemStack.isSameItemSameComponents(old, soft) && low < 0.75 * high && high > 0.95 * engine.boiler().tier().ratedGaugeAtm(), "It blows off early on a soft spring: " + low + " against " + high);
+        player.getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    /** 烧到安全阀放汽，锅里是几个大气压。 */
+    private static double pressure(com.trtr.haulage.SteamLocomotive engine) {
+        engine.boiler().addWater(20000, true);
+        engine.boiler().addFuel(com.trtr.process.FurnaceFuel.COAL);
+        engine.boiler().ignite();
+        double top = 0;
+        for (int second = 0; second < 600; second++) {
+            if (engine.boiler().fuelJoules() < 1e7) engine.boiler().addFuel(com.trtr.process.FurnaceFuel.COAL);
+            engine.boiler().step(293);
+            top = engine.boiler().gaugeAtm();
+        }
+        return top;
+    }
+
     private static ItemStack tempered(ItemStack hard, double kelvin) {
         ItemStack warm = hard.copy();
         Workpieces.setTreatment(warm, Workpieces.treatment(warm).heatedTo(kelvin));

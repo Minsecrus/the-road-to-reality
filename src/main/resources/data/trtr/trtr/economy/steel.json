@@ -31,6 +31,16 @@
       "min_level": 8
     },
     {
+      "id": "steel_spring",
+      "output": "trtr:steel_spring",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 1
+      },
+      "hours": 1.5,
+      "min_level": 8
+    },
+    {
       "id": "fixture",
       "output": "trtr:fixture",
       "count": 1,
