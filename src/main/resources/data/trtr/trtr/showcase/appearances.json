@@ -510,6 +510,24 @@
   "trtr:brattice": [
     "trtr:brattice"
   ],
+  "trtr:brewing_crock": [
+    "trtr:brewing_crock[content=empty,running=true]",
+    "trtr:brewing_crock[content=empty,running=false]",
+    "trtr:brewing_crock[content=water,running=true]",
+    "trtr:brewing_crock[content=water,running=false]",
+    "trtr:brewing_crock[content=mash,running=true]",
+    "trtr:brewing_crock[content=mash,running=false]",
+    "trtr:brewing_crock[content=ale,running=true]",
+    "trtr:brewing_crock[content=ale,running=false]",
+    "trtr:brewing_crock[content=vinegar,running=true]",
+    "trtr:brewing_crock[content=vinegar,running=false]",
+    "trtr:brewing_crock[content=milk,running=true]",
+    "trtr:brewing_crock[content=milk,running=false]",
+    "trtr:brewing_crock[content=cheese,running=true]",
+    "trtr:brewing_crock[content=cheese,running=false]",
+    "trtr:brewing_crock[content=rot,running=true]",
+    "trtr:brewing_crock[content=rot,running=false]"
+  ],
   "trtr:brick_oven": [
     "trtr:brick_oven[baked=true,facing=north,lit=true,loaves=0,measured=true,white=true]",
     "trtr:brick_oven[baked=true,facing=north,lit=true,loaves=1,measured=true,white=true]",
@@ -1764,6 +1782,12 @@
     "trtr:drill_hole[facing=down,lit=false,tamped=true]",
     "trtr:drill_hole[facing=down,lit=false,tamped=false]"
   ],
+  "trtr:drip_oiler": [
+    "trtr:drip_oiler[oil=0]",
+    "trtr:drip_oiler[oil=1]",
+    "trtr:drip_oiler[oil=2]",
+    "trtr:drip_oiler[oil=3]"
+  ],
   "trtr:drop_hammer": [
     "trtr:drop_hammer[facing=north,running=true]",
     "trtr:drop_hammer[facing=north,running=false]",
@@ -1894,6 +1918,12 @@
     "trtr:enamelled_tank[chipped=false,fill=2,liquid=lye]",
     "trtr:enamelled_tank[chipped=false,fill=2,liquid=oil]",
     "trtr:enamelled_tank[chipped=false,fill=2,liquid=crude]"
+  ],
+  "trtr:energy_meter": [
+    "trtr:energy_meter[down=true,east=true,facing=north,north=true,south=true,up=true,west=true]",
+    "trtr:energy_meter[down=true,east=true,facing=south,north=true,south=true,up=true,west=true]",
+    "trtr:energy_meter[down=true,east=true,facing=west,north=true,south=true,up=true,west=true]",
+    "trtr:energy_meter[down=true,east=true,facing=east,north=true,south=true,up=true,west=true]"
   ],
   "trtr:etching_sink": [
     "trtr:etching_sink[facing=north,fitted=true,running=true]",
@@ -3752,6 +3782,16 @@
   "trtr:lined_irrigation_channel": [
     "trtr:lined_irrigation_channel[reach=0]",
     "trtr:lined_irrigation_channel[reach=1]"
+  ],
+  "trtr:load_switch": [
+    "trtr:load_switch[facing=north,open=true]",
+    "trtr:load_switch[facing=north,open=false]",
+    "trtr:load_switch[facing=south,open=true]",
+    "trtr:load_switch[facing=south,open=false]",
+    "trtr:load_switch[facing=west,open=true]",
+    "trtr:load_switch[facing=west,open=false]",
+    "trtr:load_switch[facing=east,open=true]",
+    "trtr:load_switch[facing=east,open=false]"
   ],
   "trtr:lock_gate": [
     "trtr:lock_gate[axis=x,high=true,low=true,open=true,paddle=true,powered=true,waterlogged=false]",
@@ -6767,6 +6807,29 @@
     "trtr:yard_board[facing=west,loading=false]",
     "trtr:yard_board[facing=east,loading=true]",
     "trtr:yard_board[facing=east,loading=false]"
+  ],
+  "trtr:young_tree": [
+    "trtr:young_tree[size=1,wood=oak]",
+    "trtr:young_tree[size=1,wood=birch]",
+    "trtr:young_tree[size=1,wood=spruce]",
+    "trtr:young_tree[size=1,wood=jungle]",
+    "trtr:young_tree[size=1,wood=acacia]",
+    "trtr:young_tree[size=1,wood=cherry]",
+    "trtr:young_tree[size=1,wood=mangrove]",
+    "trtr:young_tree[size=2,wood=oak]",
+    "trtr:young_tree[size=2,wood=birch]",
+    "trtr:young_tree[size=2,wood=spruce]",
+    "trtr:young_tree[size=2,wood=jungle]",
+    "trtr:young_tree[size=2,wood=acacia]",
+    "trtr:young_tree[size=2,wood=cherry]",
+    "trtr:young_tree[size=2,wood=mangrove]",
+    "trtr:young_tree[size=3,wood=oak]",
+    "trtr:young_tree[size=3,wood=birch]",
+    "trtr:young_tree[size=3,wood=spruce]",
+    "trtr:young_tree[size=3,wood=jungle]",
+    "trtr:young_tree[size=3,wood=acacia]",
+    "trtr:young_tree[size=3,wood=cherry]",
+    "trtr:young_tree[size=3,wood=mangrove]"
   ],
   "trtr:zinc_electrowinning_cell": [
     "trtr:zinc_electrowinning_cell[facing=north]",
