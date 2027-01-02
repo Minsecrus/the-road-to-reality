@@ -1,6 +1,9 @@
 package com.trtr.process;
 
 import com.trtr.chem.Fats;
+import com.trtr.chem.FluidSubstances;
+import com.trtr.chem.Solubility;
+import com.trtr.chem.Solution;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Oils;
@@ -161,5 +164,57 @@ class LandToTableTest {
         // 矿物油撑得开油膜，油脂不撑：分得出来，靠的是成分，不是物品是哪一件。
         assertFalse(Fats.mineral(tallow));
         assertTrue(Fats.mineral(Mixture.of(Heat.AMBIENT_K, Oils.HEXADECANE, 1)));
+    }
+
+    /** 一锅皂：要火候，碱要配准，撒盐才出皂粒；甘油留在废液里，前后一两不差。 */
+    @Test
+    void aKettleOfSoapNeedsHeatTheRightLyeAndASprinkleOfSalt() {
+        double fat = Fats.ITEM_MOL, boiling = 373;
+        Mixture charge = Mixture.of(boiling, Fats.TRISTEARIN, fat).plus(FluidSubstances.SODIUM_HYDROXIDE, 3 * fat);
+        double put = charge.totalMass();
+        // 烧开的一锅，煮够 Saponification.BOIL_HOURS 个钟头就透了；温吞的那一锅还没动静。
+        Solutions.Separation hot = boil(Solution.of(1000, charge, boiling), Saponification.BOIL_HOURS);
+        Solutions.Separation cold = boil(Solution.of(1000, charge.atTemperature(300), 300), Saponification.BOIL_HOURS);
+        Mixture made = hot.solution().solutes().plusAll(hot.solids());
+        assertTrue(Fats.in(made).totalMoles() < 0.1 * fat, "boiled through: " + Fats.in(made).totalMoles());
+        assertTrue(Fats.in(cold.solution().solutes()).totalMoles() > 0.9 * fat, "a cold kettle does nothing");
+        double left = Fats.in(made).totalMoles();
+        assertEquals(3 * fat, Fats.soapIn(made).totalMoles() + 3 * left, 1e-9, "three of soap to one of fat");
+        assertEquals(fat - left, made.amountOf(Fats.GLYCEROL), 1e-9, "and one of glycerol, which stays in the spent lye");
+        assertEquals(put, made.totalMass(), 1e-6, "nothing made, nothing lost");
+
+        // 盐析：没撒盐的时候热水化得下皂，撒了盐水就占住了，皂粒结出来。
+        assertTrue(hot.solids().totalMoles() < 1e-9, "hot and unsalted, the soap is still in the liquor");
+        Solution salted = hot.solution().withSolutes(hot.solution().solutes()
+                .plus(FluidSubstances.SODIUM_CHLORIDE, Solubility.maxMoles(FluidSubstances.SODIUM_CHLORIDE, 1000, boiling)));
+        Mixture curd = Saponification.grain(salted, Mixture.empty(boiling)).solids();
+        assertTrue(Fats.soapIn(curd).totalMoles() > 0.95 * Fats.soapIn(made).totalMoles(), "salted out: " + curd);
+
+        // 碱多了裹在皂粒里，烧手；碱少了没皂化的油跟着皂走，发腻。
+        Mixture tooMuch = Mixture.of(boiling, Fats.TRISTEARIN, fat).plus(FluidSubstances.SODIUM_HYDROXIDE, 6 * fat);
+        Mixture tooLittle = Mixture.of(boiling, Fats.TRISTEARIN, fat).plus(FluidSubstances.SODIUM_HYDROXIDE, fat);
+        assertTrue(Saponification.caustic(grainedFrom(tooMuch)), "too much lye burns");
+        assertTrue(Saponification.greasy(grainedFrom(tooLittle)), "too little lye leaves it greasy");
+        assertFalse(Saponification.caustic(grainedFrom(charge)) || Saponification.greasy(grainedFrom(charge)), "measured right");
+
+        // 硬水里钙先把皂夺走：石灰岩地方洗一回要多花皂。
+        assertTrue(Saponification.soapGrams(20, 2.5e-3) > 1.5 * Saponification.soapGrams(20, WaterQuality.usualHardness()),
+                "hard water eats soap");
+    }
+
+    private static Solutions.Separation boil(Solution kettle, double hours) {
+        Solutions.Separation state = new Solutions.Separation(kettle, Mixture.empty(kettle.temperatureK()));
+        for (int second = 0; second < hours * MedicineRules.SECONDS_PER_HOUR; second++) {
+            state = Saponification.step(state.solution(), state.solids(), 1);
+        }
+        return state;
+    }
+
+    /** 煮透以后撒盐捞出来的那一摊。 */
+    private static Mixture grainedFrom(Mixture charge) {
+        Solutions.Separation boiled = boil(Solution.of(1000, charge, 373), 3 * Saponification.BOIL_HOURS);
+        Solution salted = boiled.solution().withSolutes(boiled.solution().solutes()
+                .plus(FluidSubstances.SODIUM_CHLORIDE, Solubility.maxMoles(FluidSubstances.SODIUM_CHLORIDE, 1000, 373)));
+        return Saponification.grain(salted, boiled.solids()).solids();
     }
 }

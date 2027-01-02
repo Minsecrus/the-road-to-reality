@@ -28,14 +28,18 @@ public final class Fats {
     /** 甘油 C3H8O3：皂化的另一半产物，和水混溶，所以留在废液里，不跟着皂走。 */
     public static final Substance GLYCEROL = s("glycerol", "C3H8O3", 291, 563, 0xf2f2ea, 1.261);
 
-    // ---- 皂（脂肪酸盐）
+    // ---- 皂（脂肪酸盐）：一种油脂配一种脂肪酸，所以三种油脂各有各的皂，重量一两不差
 
-    /** 硬脂酸钠：烧碱做的硬皂，冷水里几乎不溶，所以成得了块、盐析得出来。 */
+    /** 硬脂酸钠：牛羊脂加烧碱做的硬皂，冷水里几乎不溶，所以成得了块、盐析得出来。 */
     public static final Substance SODIUM_STEARATE = s("sodium_stearate", "C18H35NaO2", 518, NA, 0xf0ece0, 1.02);
+    /** 棕榈酸钠：猪脂加烧碱。 */
+    public static final Substance SODIUM_PALMITATE = s("sodium_palmitate", "C16H31NaO2", 543, NA, 0xf2eee2, 1.06);
+    /** 油酸钠：植物油加烧碱，比前两种软。 */
+    public static final Substance SODIUM_OLEATE = s("sodium_oleate", "C18H33NaO2", 505, NA, 0xf0ead6, 1.10);
     /** 硬脂酸钾：钾碱（草木灰）做的软皂，溶得多，所以是一缸糊，装桶不成块。 */
     public static final Substance POTASSIUM_STEARATE = s("potassium_stearate", "C18H35KO2", 478, NA, 0xeee8d4, 1.03);
-    /** 硬脂酸钙：硬水里钙把皂夺走结成的垢，不溶，没有去污的本事（石灰皂）。 */
-    public static final Substance CALCIUM_STEARATE = s("calcium_stearate", "C36H70CaO4", 428, NA, 0xf6f6f2, 1.08);
+    public static final Substance POTASSIUM_PALMITATE = s("potassium_palmitate", "C16H31KO2", 462, NA, 0xf0ecdc, 1.07);
+    public static final Substance POTASSIUM_OLEATE = s("potassium_oleate", "C18H33KO2", 506, NA, 0xeee6d0, 1.09);
 
     private static Substance s(String id, String formula, double meltK, double boilK, int colour, double density) {
         return TRTRSubstances.defineIfAbsent(id, formula, meltK, boilK, colour, density);
@@ -68,9 +72,18 @@ public final class Fats {
         return substance.equals(TRISTEARIN) || substance.equals(TRIPALMITIN) || substance.equals(TRIOLEIN);
     }
 
+    /** 皂：钠皂硬，钾皂软。 */
+    public static final List<Substance> HARD_SOAPS = List.of(SODIUM_STEARATE, SODIUM_PALMITATE, SODIUM_OLEATE);
+    public static final List<Substance> SOFT_SOAPS = List.of(POTASSIUM_STEARATE, POTASSIUM_PALMITATE, POTASSIUM_OLEATE);
+
     /** 这样东西是皂。 */
     public static boolean soap(Substance substance) {
-        return substance.equals(SODIUM_STEARATE) || substance.equals(POTASSIUM_STEARATE);
+        return HARD_SOAPS.contains(substance) || SOFT_SOAPS.contains(substance);
+    }
+
+    /** 一份料里的皂。 */
+    public static Mixture soapIn(Mixture mixture) {
+        return mixture.filter(Fats::soap);
     }
 
     /** 一份料里的油脂。 */
@@ -95,18 +108,23 @@ public final class Fats {
     }
 
     public static List<Substance> all() {
-        return List.of(TRISTEARIN, TRIPALMITIN, TRIOLEIN, GLYCEROL, SODIUM_STEARATE, POTASSIUM_STEARATE, CALCIUM_STEARATE);
+        return List.of(TRISTEARIN, TRIPALMITIN, TRIOLEIN, GLYCEROL, SODIUM_STEARATE, SODIUM_PALMITATE, SODIUM_OLEATE,
+                POTASSIUM_STEARATE, POTASSIUM_PALMITATE, POTASSIUM_OLEATE);
     }
 
-    /**
-     * 溶解度（g/100 g 水，冷/热，手册值的量级）。皂热水里化得开、凉了结成冻，这是皂要趁热打、凉了成块的来历；
-     * 钾皂比钠皂溶得多，所以草木灰只做得出软皂。硬脂酸钙不登记：它不溶，就是硬水里那层垢。
+    /*
+     * 溶解度（g/100 g 水，冷/热，手册值的量级）。皂热水里化得开、凉了结成冻，这是皂要趁热打、凉了才成块的来历；
+     * 钾皂比钠皂溶得多，所以草木灰只做得出软皂，装不成块。同一族三种皂的溶解度差得不多，取一个数。
+     * 写在静态块里而不是 bootstrap 里：皂化是纯规则，单元测试里也要算得对，不能等模块登记。
      */
-    public static void bootstrap() {
+    static {
         Solubility.register(GLYCEROL, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
-        Solubility.register(SODIUM_STEARATE, 1, 25);
-        Solubility.register(POTASSIUM_STEARATE, 5, 60);
+        for (Substance soap : HARD_SOAPS) Solubility.register(soap, 1, 25);
+        for (Substance soap : SOFT_SOAPS) Solubility.register(soap, 5, 60);
     }
+
+    /** 模块 init 时调一次，确保这些物质登记进了 {@link TRTRSubstances}。 */
+    public static void bootstrap() {}
 
     private Fats() {}
 }

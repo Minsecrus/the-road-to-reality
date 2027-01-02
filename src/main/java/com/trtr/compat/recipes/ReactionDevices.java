@@ -81,6 +81,9 @@ final class ReactionDevices {
         at("block.trtr.etching_sink", "silicon_etching", "germanium_etching", "silica_etching", "germanium_hydrolysis");
         // 聚合物（docs/046）
         at("compat.trtr.site.vessel", "detinning");
+        // 制皂（docs/020）：炻缸里煮，火候和时间由 process.Saponification 推进
+        at("compat.trtr.site.vessel", "saponify_tallow_soda", "saponify_lard_soda", "saponify_oil_soda",
+                "saponify_tallow_potash", "saponify_lard_potash", "saponify_oil_potash");
         at("compat.trtr.site.vessel", "latex_coagulation");
         at("block.trtr.autoclave", "buna_polymerisation", "ethylene_polymerisation", "ethylene_runaway",
                 "vinyl_polymerisation", "tfe_polymerisation", "sbr_copolymerisation", "phillips_polymerisation",

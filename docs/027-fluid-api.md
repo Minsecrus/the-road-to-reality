@@ -61,6 +61,8 @@
 
 `FluidReactions.AQUEOUS` 是容器默认用的反应表。让容器里发生新反应，在模块 `init` 里调 `FluidReactions.append(Reaction)`：排在既有各条之后，条件窗口自带，不限于液态水的范围（盐饼、蒸氨这几条在水烧干后或热锅里才发生）。只在自己的设备里用的反应，另建一张 `ReactionRegistry`，把 `FluidReactions.all()` 放在前面，再直接调 `Solutions.react / mix`。
 
+`VesselBlockEntity.registerSlow(Slow)` 是另一条路：要靠火候和时间的变化（皂化一锅要煮几个钟头，见 [020](020-life-and-agriculture.md) 制皂）每秒调用一次，给出这一刻的液和底渣。瞬时的反应走 `FluidReactions.append`，不要把一条"慢反应"硬塞进反应表里用温度窗口凑。
+
 `Solutions.react` 的三条规则：反应放出的可溶气体（HCl、Cl₂、NH₃）只溶到饱和，多出来的冒出液面；溶解的气体从不结晶，由加热赶出；没有水的干锅里新生成的固体全部落底，不悬浮。
 
 ## 耐蚀

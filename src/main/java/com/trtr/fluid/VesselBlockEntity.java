@@ -114,6 +114,21 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         MIXED_FORMS.add(new MixedForm(test, item, molPerItem, standard));
     }
 
+    /** 容器里一秒走一步的慢变化（皂化；docs/020 制皂）：液和底渣都在这本账里，只是走得不快。 */
+    public interface Slow {
+        com.trtr.process.Solutions.Separation step(Solution liquor, Mixture sediment, double seconds);
+    }
+
+    private static final java.util.List<Slow> SLOW = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * 扩展点（docs/027「反应」）：登记一种在容器里慢慢走的变化。瞬时的反应走 {@code FluidReactions.append}；
+     * 要靠火候和时间的（皂化一锅要煮几个钟头）走这里，每秒调用一次。
+     */
+    public static void registerSlow(Slow slow) {
+        SLOW.add(slow);
+    }
+
     /** 甑上可以砌的精馏柱（有机模块；docs/038）。甑的蒸气从柱顶出去，柱越高馏分越纯（process.Fractionation）。 */
     private static final java.util.List<java.util.function.Predicate<BlockState>> COLUMNS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -480,6 +495,11 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             Solutions.Separation dissolved = Solutions.dissolve(
                     solution.withSuspended(Mixture.empty(solution.temperatureK())), solution.suspended());
             solution = dissolved.solution().withSuspended(dissolved.solids());
+        }
+        for (Slow slow : SLOW) {
+            Solutions.Separation after = slow.step(solution, sediment, 1);
+            solution = after.solution();
+            sediment = after.solids();
         }
         Solutions.Reacted reacted = Solutions.react(solution, sediment, FluidReactions.AQUEOUS);
         if (reacted.occurred()) {

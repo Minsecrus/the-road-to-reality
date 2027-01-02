@@ -5,6 +5,7 @@ import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.knowledge.KnowledgeModule;
 import com.trtr.process.Culture;
+import com.trtr.process.Saponification;
 import com.trtr.process.Freshness;
 import com.trtr.process.NotebookData.Stamp;
 import net.minecraft.core.BlockPos;
@@ -192,7 +193,8 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
             } else if (content == Content.MILK && batch == null && milk == MILK && stack.is(LifeModule.SALT.get())) {
                 stack.consume(1, player);
                 salted = true;
-                start(level, starter ? Culture.PITCHED : Culture.WILD, log(Culture.FRESH_MILK, dirty ? Culture.DIRTY : Culture.SCALDED));
+                start(level, starter ? Culture.PITCHED : Culture.WILD,
+                        log(Culture.FRESH_MILK, Math.max(dirty ? Culture.DIRTY : Culture.SCALDED, Soapworks.Hygiene.germs(player))));
             } else if (content == Content.MASH && !pitched && stack.is(LifeWorks.YEAST.get()) && !Perishables.spoiled(stack, level)) {
                 stack.consume(1, player);
                 pitched = true;
@@ -203,6 +205,16 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
                 bottles--;
                 KnappingMenu.give(player, product(level, new ItemStack(content == Content.ALE ? LifeWorks.ALE.get() : LifeWorks.VINEGAR.get())));
                 level.playSound(null, worldPosition, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.7F, 1.0F);
+            } else if (dirty && stack.is(Soapworks.SOAP.get()) && !Saponification.greasy(com.trtr.component.Compositions.of(stack))) {
+                // 刷缸：肥皂去掉的是同一个「脏」，和烫一遍一样，不用再烧一缸水（docs/020 制皂）。硬水里要多费一块皂。
+                int cakes = Soapworks.Hygiene.cakes(Soapworks.Hygiene.CROCK_LITRES, Soapworks.hardness(level, worldPosition));
+                if (stack.getCount() < cakes) {
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.trtr.soap_hard_water", cakes), true);
+                    return false;
+                }
+                stack.consume(cakes, player);
+                dirty = false;
+                level.playSound(null, worldPosition, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.7F, 1.3F);
             } else if (stack.is(KnowledgeModule.SAMPLE_TAG.get()) && !labelled) {
                 stack.consume(1, player);
                 labelled = true;
