@@ -169,11 +169,14 @@ public final class Refining {
      * （平炉出钢前的渣，氧化铁占三四成），所以碳越低，炼得越慢。
      */
     private static final double FLAME_OXIDE = 0.4;
+    /** 渣有钢水的这么重，才把池面盖严。 */
+    private static final double COVER = 0.03;
 
     /** 炉火这一秒给渣添 most 这么多氧（mol 氧原子）至多；渣里的氧化铁已经多了就少添。 */
     public static Mixture scorched(Mixture bath, double most) {
         Mixture slag = dissolved(bath);
-        double oxygen = Math.min(slag.amountOf(IRON), most * Math.max(0, 1 - ironOxide(slag) / FLAME_OXIDE));
+        double bare = 1 - Math.min(1, slag.filter(IronProperties::isSlag).totalMass() / (COVER * IronProperties.metalPart(slag).totalMass())); // where there is no slag the flame burns the steel itself
+        double oxygen = Math.min(slag.amountOf(IRON), most * Math.max(bare, 1 - ironOxide(slag) / FLAME_OXIDE));
         return slag.plus(IRON, -oxygen).plus(WUSTITE, oxygen);
     }
 
