@@ -340,20 +340,14 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return kind() == Kind.ARC && com.trtr.process.Refining.isSteel(furnace.contents(), temperature());
     }
 
-    /** 精炼一秒：氧怎么分、渣和钢怎么分。烧掉的放热，都算进炉子的账。 */
+    /** 精炼一秒，再把冒出来的气放掉。 */
     private void refine() {
-        Mixture before = furnace.contents().atTemperature(temperature());
-        com.trtr.process.Refining.Second after = com.trtr.process.Refining.second(before, temperature(), lance);
-        double joules = com.trtr.chem.Enthalpies.absorbed(before.plusAll(lance), after.bath().plusAll(after.gas()));
-        furnace.setContents(after.bath());
-        if (joules < 0) furnace.heat(-joules);
-        else furnace.draw(joules, Heat.AMBIENT_K);
-        if (!(level instanceof ServerLevel server) || after.gas().isEmpty()) return;
-        Mixture gas = after.gas().atTemperature(Heat.AMBIENT_K);
+        Mixture gas = com.trtr.process.Refining.second(furnace, lance).atTemperature(Heat.AMBIENT_K);
+        if (!(level instanceof ServerLevel server) || gas.isEmpty()) return;
         // The pipe at its side brings the oxygen: what boils off leaves by the roof.
         if (level.getGameTime() - lanced < 20 * 60) Atmosphere.releaseUp(server, worldPosition, gas);
         else Atmosphere.release(server, worldPosition, gas);
-        if (after.gas().amountOf(TRTRSubstances.CARBON_MONOXIDE) > 0.02) {
+        if (gas.amountOf(TRTRSubstances.CARBON_MONOXIDE) > 0.02) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, worldPosition.getX() + 0.5, worldPosition.getY() + 1.05, worldPosition.getZ() + 0.5, 3, 0.2, 0.1, 0.2, 0.02);
         }
     }

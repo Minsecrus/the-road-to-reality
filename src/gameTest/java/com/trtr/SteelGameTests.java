@@ -406,6 +406,153 @@ public final class SteelGameTests {
         helper.succeed();
     }
 
+    /** 一炉电弧炉钢照次序炼：吹氧、扒渣、白渣、最后加铬铁，出来是镇静的铬钢；炉子存了再读还接着炼。每一种料都对得上账。 */
+    @GameTest(template = "empty")
+    public static void anArcFurnaceHeatInItsOrder(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = new BlockPos(3, 2, 3);
+        helper.setBlock(at.below(), SynthesisModule.STEEL_LADLE.get());
+        helper.setBlock(at, com.trtr.electric.ElectricModule.ARC_FURNACE.get());
+        com.trtr.electric.ElectricFurnaceBlockEntity arc = helper.getBlockEntity(at);
+        arc.insert(new ItemStack(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get()));
+        Mixture charge = Steelmaking.pig(10, 0.9, 0.3, 0.5, 0.1).plus(TRTRSubstances.TROILITE, 0.015);
+        for (int i = 0; i < 25; i++) helper.assertTrue(arc.insert(Workpieces.barOf(charge)), "Scrap goes in");
+        Mixture oxygen = Mixture.of(300, TRTRSubstances.OXYGEN, 0.2);
+        helper.assertTrue(arc.receiveGas(oxygen).amountOf(TRTRSubstances.OXYGEN) == 0.2, "A cold furnace takes no oxygen");
+        arc.setSetpoint(1900);
+        arc.setOn(true);
+        for (int second = 0; second < 900 && !arc.fluid(); second++) step(arc);
+        helper.assertTrue(arc.fluid(), "It melts down: " + arc.temperature());
+        for (int i = 0; i < 2; i++) arc.insert(Compositions.with(LimeModule.QUICKLIME.get(), Mixture.of(300, TRTRSubstances.CALCIUM_OXIDE, 8)));
+        for (int second = 0; second < 300 && !arc.fluid(); second++) step(arc); // the cold lime has chilled it
+        for (int second = 0; second < 40; second++) {
+            helper.assertTrue(arc.receiveGas(oxygen).isEmpty(), "Molten it takes what the pipe brings");
+            step(arc);
+        }
+        for (int second = 0; second < 60; second++) step(arc);
+        var black = arc.reading();
+        helper.assertTrue(black.carbon() < 0.6 && black.phosphorus() < 0.05 && arc.receiveGas(Mixture.of(300, com.trtr.chem.IronworksChemistry.NITROGEN, 1)).totalMoles() > 0.9, "Oxidised: " + black);
+        double metal = com.trtr.chem.IronProperties.metalPart(arc.bath()).totalMoles(), slag = arc.bath().totalMoles() - metal;
+        double raked = arc.rakeSlag().stream().mapToDouble(stack -> Compositions.of(stack).totalMoles() * stack.getCount()).sum();
+        helper.assertTrue(Math.abs(raked + arc.bath().totalMoles() - metal - slag) < 0.05 && raked > 0.9 * slag, "What is raked off leaves the furnace: " + raked + " of " + slag);
+        reload(helper, arc);
+        arc.insert(Compositions.with(LimeModule.QUICKLIME.get(), Mixture.of(300, TRTRSubstances.CALCIUM_OXIDE, 8)));
+        arc.insert(com.trtr.electric.ElectricModule.metal(Mixture.of(300, IronworksChemistry.SILICON, 3).plus(TRTRSubstances.IRON, 1)));
+        for (int second = 0; second < 180; second++) step(arc);
+        var white = arc.reading();
+        helper.assertTrue(white.slag() == com.trtr.process.Refining.SlagColour.WHITE && white.sulfur() < black.sulfur() / 2 && white.phosphorus() < 0.05, "Under a white slag: " + white);
+        arc.insert(com.trtr.electric.ElectricModule.metal(Mixture.of(300, com.trtr.chem.ElectricSubstances.CHROMIUM, 4).plus(TRTRSubstances.IRON, 2)));
+        for (int second = 0; second < 60; second++) step(arc);
+        arc.setOn(false);
+        arc.tap();
+        LadleBlockEntity ladle = helper.getBlockEntity(at.below());
+        helper.assertTrue(ladle.molten() && ladle.melt().amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM) > 3.9 && ladle.melt().amountOf(TRTRSubstances.TROILITE) > 0 && SteelCasting.boil(ladle.melt()) == 0, "Killed chrome steel in the ladle, its last traces of sulfur with it: " + ladle.melt());
+        helper.succeed();
+    }
+
+    private static void step(com.trtr.electric.ElectricFurnaceBlockEntity arc) {
+        arc.supply(1);
+        arc.stepSecond();
+    }
+
+    /** 轴调质以后照样车得动、比退火的耐弯；齿轮渗碳淬火，翘了磨正；不回火的自己裂；烧过头的正火救得回来。 */
+    @GameTest(template = "empty")
+    public static void partsAreAsGoodAsTheirHeatTreatment(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        long now = level.getGameTime();
+        net.minecraft.util.RandomSource luck = net.minecraft.util.RandomSource.create(4);
+        ItemStack bar = Workpieces.barOf(Steelmaking.pig(10, 0.45, 0.3, 0.7, 0)), hard = quenched(bar, now, luck);
+        helper.assertTrue("too_hard".equals(IronworksModule.refusal(MachineTools.Tool.SCREW_LATHE, hard)) || Workpieces.hardness(hard) <= MachineTools.CUTTABLE, "Straight from the water the cutter will not have it");
+        ItemStack tough = tempered(hard, 700);
+        ItemStack shaft = IronworksModule.machining(MachineTools.Tool.SCREW_LATHE, tough, IronworksModule.STEEL_SHAFT.get(), new Size(0, 40)).part();
+        ItemStack plain = IronworksModule.machining(MachineTools.Tool.SCREW_LATHE, bar, IronworksModule.STEEL_SHAFT.get(), new Size(0, 40)).part();
+        helper.assertTrue(Workpieces.isPiece(shaft) && Workpieces.treatment(shaft).equals(Workpieces.treatment(tough)) && Workpieces.endurance(shaft) > 1.2 * Workpieces.endurance(plain)
+                && com.trtr.fit.Parts.hardness(shaft) > com.trtr.fit.Parts.hardness(plain), "A shaft keeps the treatment of its bar and stands more bending: " + Workpieces.endurance(shaft));
+
+        ItemStack gear = com.trtr.component.Compositions.with(IronworksModule.CUT_GEAR.get(), Steelmaking.pig(20, 0.12, 0.2, 0.5, 0));
+        Workpieces.setCarbon(gear, new com.trtr.process.Carburising.Profile(0.9, 0.12, false));
+        ItemStack cased = quenched(gear, now, luck);
+        helper.assertTrue(com.trtr.fit.Parts.size(cased).form() > com.trtr.fit.Parts.size(gear).form() + 10, "Quenching warps it: " + com.trtr.fit.Parts.size(cased));
+        ItemStack ground = IronworksModule.machining(MachineTools.Tool.GRINDER, cased, null, new Size(0, 10)).part();
+        helper.assertTrue(ground.is(IronworksModule.CUT_GEAR.get()) && com.trtr.fit.Parts.size(ground).form() == 10 && Workpieces.treatment(ground).hardened() && Workpieces.carbon(ground).surface() > 0.8, "Ground true again with its case on: " + ground);
+        helper.assertTrue(com.trtr.fit.Parts.weakness(ground) < 0.5, "Hard outside, tough inside, it holds");
+
+        ItemStack glass = quenched(Workpieces.convert(Workpieces.barOf(Steelmaking.pig(10, 0.8, 0.3, 0.7, 0)), IronworksModule.STEEL_SHAFT.get(), 1), now, luck);
+        helper.assertTrue(com.trtr.fit.Parts.weakness(glass) > 0.9, "Glass-hard it cracks of itself: " + com.trtr.fit.Parts.weakness(glass));
+        // Overheated, and put right by heating it once more to cherry red.
+        ItemStack burnt = bar.copy();
+        for (int second = 0; second < 90; second++) burnt = Workpieces.heatStep(burnt, 1440, now, 293);
+        burnt.remove(com.trtr.forge.ForgeComponents.TEMPERATURE.get());
+        helper.assertTrue(Workpieces.treatment(burnt).coarse() && Workpieces.appearance(burnt).equals("overheated") && Workpieces.toughness(burnt, false) < 0.7 * Workpieces.toughness(bar, false), "Overheated: " + burnt);
+        for (int second = 0; second < 90; second++) burnt = Workpieces.heatStep(burnt, 1150, now, 293);
+        burnt.remove(com.trtr.forge.ForgeComponents.TEMPERATURE.get());
+        helper.assertTrue(Workpieces.treatment(burnt).equals(com.trtr.chem.IronProperties.Treatment.NONE) && ItemStack.isSameItemSameComponents(burnt, bar), "Normalised it is the bar it was: " + burnt.getComponentsPatch());
+        helper.succeed();
+    }
+
+    private static ItemStack quenched(ItemStack piece, long now, net.minecraft.util.RandomSource luck) {
+        ItemStack hot = piece.copy();
+        Workpieces.setTemperature(hot, 1100, now);
+        return Workpieces.quench(hot, com.trtr.chem.IronProperties.Quench.OIL, now, luck).stack();
+    }
+
+    private static ItemStack tempered(ItemStack hard, double kelvin) {
+        ItemStack warm = hard.copy();
+        Workpieces.setTreatment(warm, Workpieces.treatment(warm).heatedTo(kelvin));
+        return warm;
+    }
+
+    /** 雇来的分拣工：从仓库领废料，碰磁铁、蹭砂轮，一类归一只箱子；没有空箱子就停下来说，不送回仓库。 */
+    @GameTest(template = "empty")
+    public static void aHiredSorterPartsTheScrap(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SettlerGameTests.civ(helper, 2);
+        SettlerGameTests.floor(helper, Blocks.STONE);
+        var owner = SettlerGameTests.player(helper, "scrap-owner");
+        var settlement = SettlerGameTests.settlement(helper, owner);
+        BlockPos store = SettlerGameTests.CHEST, wheel = new BlockPos(store.getX() <= 4 ? 8 : 0, 2, store.getZ() <= 4 ? 8 : 0);
+        int in = wheel.getX() == 8 ? -1 : 1, along = wheel.getZ() == 8 ? -1 : 1;
+        helper.setBlock(wheel, Blocks.GRINDSTONE);
+        BlockPos first = wheel.offset(in, 0, 0), second = wheel.offset(0, 0, along);
+        helper.setBlock(first, Blocks.CHEST);
+        ItemStack clean = IronworksModule.chips(Steelmaking.pig(5, 0.3, 0.1, 0.4, 0)).copyWithCount(20);
+        ItemStack stainless = IronworksModule.chips(Steelmaking.pig(5, 0.1, 0.3, 0.6, 0).plus(com.trtr.chem.ElectricSubstances.CHROMIUM, 1.4).plus(com.trtr.chem.ElectricSubstances.NICKEL, 0.7)).copyWithCount(6);
+        SettlerGameTests.stock(helper, clean.copy(), stainless.copy(), new ItemStack(com.trtr.dressing.DressingModule.HAND_LODESTONE.get()), new ItemStack(Items.BREAD, 3));
+        var job = com.trtr.settler.Professions.get(com.trtr.steel.ScrapSorterJob.ID);
+        var worker = SettlerGameTests.settler(helper, settlement);
+        helper.assertTrue(SettlerGameTests.assign(helper, owner, worker, wheel) != null, "Not before his master has struck a spark himself");
+        com.trtr.steel.Scrap.spark(level, helper.absolutePos(wheel), TestPlayers.survivor(helper, "sparks"), clean); // somebody else's sparks do not count
+        com.trtr.settler.Mastery.grant(level, owner.getUUID(), job.id());
+        var refusal = SettlerGameTests.assign(helper, owner, worker, wheel);
+        helper.assertTrue(refusal == null && worker.profession() == job, "He takes the grindstone: " + refusal);
+        work(job, worker, level, helper.absolutePos(wheel));
+        int iron = count(helper, first, clean) + count(helper, second, clean), nickel = count(helper, first, stainless);
+        helper.assertTrue((iron == 20) != (nickel == 6) && worker.carried(com.trtr.steel.Scrap::isRefuse) > 0 && !com.trtr.settler.Profession.reported(worker).isEmpty(),
+                "One chest takes one kind, and with no other he stands and says so: " + iron + " iron, " + nickel + " stainless");
+        helper.setBlock(second, Blocks.CHEST);
+        work(job, worker, level, helper.absolutePos(wheel));
+        boolean ironFirst = count(helper, first, clean) == 20;
+        helper.assertTrue(count(helper, ironFirst ? first : second, clean) == 20 && count(helper, ironFirst ? second : first, stainless) == 6 && worker.carried(com.trtr.steel.Scrap::isRefuse) == 0,
+                "A chest of iron and a chest of stainless, not a piece lost");
+        helper.assertTrue(SettlerGameTests.stored(helper, com.trtr.dressing.DressingModule.HAND_LODESTONE.get()) == 1 && SettlerGameTests.stored(helper, Items.BREAD) == 3, "The magnet is back on its shelf");
+        SettlerGameTests.finish(helper, settlement);
+    }
+
+    private static void work(com.trtr.settler.Profession job, com.trtr.settler.SettlerEntity worker, ServerLevel level, BlockPos station) {
+        for (int step = 0; step < 200; step++) {
+            var task = job.plan(worker, level, station);
+            if (task == null) return;
+            task.action().run();
+        }
+    }
+
+    private static int count(GameTestHelper helper, BlockPos at, ItemStack like) {
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof net.minecraft.world.Container box)) return 0;
+        int total = 0;
+        for (int slot = 0; slot < box.getContainerSize(); slot++) if (ItemStack.isSameItemSameComponents(box.getItem(slot), like)) total += box.getItem(slot).getCount();
+        return total;
+    }
+
     /** 有孔的齿坯刨出来的齿轮，装上机器照样转，转着转着崩了牙；换上锻的就没事。 */
     @GameTest(template = "empty")
     public static void aHollowGearStripsUnderLoad(GameTestHelper helper) {

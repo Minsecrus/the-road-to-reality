@@ -65,6 +65,8 @@
 | `ironworks.Castings.flaw`、`MechanicalBlockEntity.strainCylinder` | 成形 | 一切受力的铸件、锻轧件，探伤；齿轮、轴、机架在基类里自己裂 |
 | `process.Fusing`、`VesselBlockEntity.wall` | 成形 | 釉、搪瓷、电子管封接、装酸的罐子 |
 | `steel.Threading.joined` | 成形 | 液路、气路、阀门；以后别的管件 |
+| `steel.SteelBath.reading` | 成形 | 炼钢炉的界面、取样、记录 |
+| `Workpieces.endurance`、`fit.Parts.weakness / hardness` | 成形 | 轴、齿轮断不断，轴和瓦谁磨谁；磨多快、断了怎么办归力 |
 | `steel.Scrap.metal / charge`、`process.Residuals` | 成形 | 炼钢炉、磁选机、砂轮；一切热着锻、轧钢件的机器问 `Workpieces.hotShortness` |
 | `steel.Tapping`、`steel.HotStock` | 成形 | 炼钢炉、电弧炉，轧机、落锤 |
 | `network.PowerNode` | 力 | 水轮、风车、蒸汽机、电动机和所有工作机 |

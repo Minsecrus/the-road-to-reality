@@ -114,6 +114,17 @@ public final class Refining {
         return new Second(pool.now, gas);
     }
 
+    /** 炉膛里的一池钢精炼一秒：料换成这一秒以后的，烧掉的热进炉子的账，要吸的从炉子里取。返回冒出来的气。 */
+    public static Mixture second(FurnaceModel furnace, Mixture blown) {
+        Mixture before = furnace.contents().atTemperature(furnace.temperature());
+        Second after = second(before, furnace.temperature(), blown);
+        double joules = com.trtr.chem.Enthalpies.absorbed(before.plusAll(blown), after.bath().plusAll(after.gas()));
+        furnace.setContents(after.bath());
+        if (joules < 0) furnace.heat(-joules);
+        else furnace.draw(joules, com.trtr.chem.Heat.AMBIENT_K);
+        return after.gas();
+    }
+
     /** 铁橄榄石、矿石落进钢水里，化成渣里的氧化铁和硅石。 */
     private static Mixture dissolved(Mixture contents) {
         double fayalite = contents.amountOf(FAYALITE), iron = contents.amountOf(IRON);
