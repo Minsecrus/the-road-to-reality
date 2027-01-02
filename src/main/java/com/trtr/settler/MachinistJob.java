@@ -149,6 +149,11 @@ public final class MachinistJob extends Profession {
             if (gauge == null && tool.measure().isEmpty()) gauge = fit(worker, level, station, stack -> stack.is(KnowledgeModule.MICROMETER.get()));
             if (gauge != null) return gauge;
         }
+        // Something to hold the work true, if the shop has one for this job.
+        if (!tool.jigged()) {
+            Task fixture = fit(worker, level, station, tool::isFixtureForThis);
+            if (fixture != null) return fixture;
+        }
         // A faster cutter (high-speed steel; carborundum for the grinder).
         double cutting = tool.cutter().isEmpty() ? 1 : tool.cuttingSpeed();
         return fit(worker, level, station, stack -> tool.isCutter(stack) && speed(tool, stack) > WORTH_CHANGING * cutting);

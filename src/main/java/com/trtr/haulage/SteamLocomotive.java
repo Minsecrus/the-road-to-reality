@@ -49,6 +49,53 @@ public final class SteamLocomotive extends Locomotive {
         @Override public boolean isItemValid(int slot, ItemStack stack) { return bunker.isItemValid(slot, stack); }
     };
     private boolean steam;
+    /**
+     * 车架下、安全阀上的弹簧。机车一路颠，重锤压的阀一颠一跳，汽全跑了，所以从 1830 年代起机车的阀都拿弹簧压。
+     * 弹簧塌了，阀早早就放汽，锅里攒不起压力。
+     */
+    private ItemStack spring = ItemStack.EMPTY;
+
+    /** 拼机车时记下用的是哪只弹簧。 */
+    public static void sprung(ItemStack made, net.minecraft.world.item.crafting.CraftingInput input) {
+        if (!made.is(HaulageModule.STEAM_LOCOMOTIVE_ITEM.get())) return;
+        input.items().stream().filter(stack -> stack.is(com.trtr.ironworks.IronworksModule.STEEL_SPRING.get())).findFirst()
+                .ifPresent(stack -> made.set(HaulageModule.SPRING.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(stack.copyWithCount(1)))));
+    }
+
+    @Override
+    protected void builtAs(ItemStack made) {
+        net.minecraft.world.item.component.ItemContainerContents held = made.get(HaulageModule.SPRING.get());
+        fitSpring(held == null ? ItemStack.EMPTY : held.copyOne());
+    }
+
+    /** 换一只弹簧，旧的返回；空的是没有记录的老机车，当作弹簧正好。 */
+    public ItemStack fitSpring(ItemStack fresh) {
+        ItemStack old = spring;
+        spring = fresh;
+        boiler.springValve(com.trtr.ironworks.IronworksModule.springHolds(spring));
+        return old;
+    }
+
+    /** 弹簧撑不住了：压力上不去的缘故在这里。 */
+    private boolean sags() {
+        return com.trtr.ironworks.IronworksModule.springHolds(spring) < SAGS;
+    }
+
+    private static final double SAGS = 0.9;
+
+    @Override
+    public void destroy(Item dropped) {
+        if (spring.isEmpty()) {
+            super.destroy(dropped);
+            return;
+        }
+        kill();
+        if (!level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) return;
+        ItemStack engine = new ItemStack(dropped);
+        engine.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, getCustomName());
+        engine.set(HaulageModule.SPRING.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(spring)));
+        spawnAtLocation(engine);
+    }
 
     public SteamLocomotive(EntityType<? extends SteamLocomotive> type, Level level) {
         super(type, level);
@@ -94,6 +141,11 @@ public final class SteamLocomotive extends Locomotive {
             ItemStack left = held.copy();
             for (int slot = 0; slot < BUNKER; slot++) left = bunker.insertItem(slot, left, false);
             if (!player.hasInfiniteMaterials()) player.setItemInHand(hand, left);
+        } else if (held.is(com.trtr.ironworks.IronworksModule.STEEL_SPRING.get())) {
+            ItemStack old = fitSpring(held.copyWithCount(1));
+            held.consume(1, player);
+            if (!old.isEmpty()) com.trtr.crafting.KnappingMenu.give(player, old);
+            playSound(SoundEvents.CHAIN_PLACE, 1.0F, 1.2F);
         } else {
             return false;
         }
@@ -105,10 +157,11 @@ public final class SteamLocomotive extends Locomotive {
         int fuel = 0;
         for (int slot = 0; slot < BUNKER; slot++) fuel += bunker.getStackInSlot(slot).getCount();
         String gear = regulator() > 0 ? "forward" : regulator() < 0 ? "reverse" : "shut";
-        return Component.translatable("message.trtr.locomotive.status",
+        net.minecraft.network.chat.MutableComponent line = Component.translatable("message.trtr.locomotive.status",
                 Component.translatable(boiler.lit() ? "message.trtr.boiler.fired" : "message.trtr.boiler.cold"),
                 com.trtr.knowledge.Senses.atmText(level(), boiler.gaugeAtm(), boiler.tier().ratedGaugeAtm()), String.format(Locale.ROOT, "%.0f", boiler.waterFraction() * 100), fuel,
                 Component.translatable("message.trtr.locomotive." + gear));
+        return sags() ? line.append(" · ").append(Component.translatable("message.trtr.locomotive.sagged")) : line;
     }
 
     @Override
@@ -128,6 +181,9 @@ public final class SteamLocomotive extends Locomotive {
         if (boiler.lit()) stoke();
         boiler.step(com.trtr.fluid.Atmosphere.ambientK(level(), blockPosition()));
         if (level() instanceof net.minecraft.server.level.ServerLevel server) flue.second(server, blockPosition().above(2), boiler.flueGas());
+        if (boiler.vented() > 0 && sags() && level() instanceof net.minecraft.server.level.ServerLevel server) { // blowing off well short of its pressure
+            server.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 1.6, getZ(), 6, 0.1, 0.3, 0.1, 0.05);
+        }
         steam = boiler.canDrive(SteamRules.Engine.HIGH_PRESSURE);
         if (steam && regulator() != 0) {
             boiler.draw(SteamRules.Engine.HIGH_PRESSURE, Math.max(0.05, workJoules / SteamRules.Engine.HIGH_PRESSURE.watts()));
@@ -179,6 +235,7 @@ public final class SteamLocomotive extends Locomotive {
         tag.putDouble("WaterK", boiler.storedWaterK());
         tag.putDouble("Fire", boiler.fireWatts());
         tag.putBoolean("Lit", boiler.lit());
+        if (!spring.isEmpty()) tag.put("Spring", spring.save(registryAccess()));
         tag.put("Bunker", bunker.serializeNBT(registryAccess()));
     }
 
@@ -193,6 +250,7 @@ public final class SteamLocomotive extends Locomotive {
             boiler.recall(FurnaceFuel.COAL.made().scaled(tag.getDouble("Fuel") / FurnaceFuel.COAL.joules()),
                     tag.getDouble("Steam") > 0 ? com.trtr.process.Solutions.BOILING_K : com.trtr.chem.Heat.AMBIENT_K);
         }
+        fitSpring(ItemStack.parseOptional(registryAccess(), tag.getCompound("Spring")));
         bunker.deserializeNBT(registryAccess(), tag.getCompound("Bunker"));
         super.readAdditionalSaveData(tag);
     }

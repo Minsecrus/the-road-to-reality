@@ -59,6 +59,17 @@ public final class Parts {
         return 32;
     }
 
+    /** 这件量具自己偏了多少，微米：正的是照它做出来的东西偏大。量规偏的是锉的时候差的那一点；千分尺读数偏大，做出来就偏小。 */
+    public static double deviation(ItemStack measure) {
+        if (measure.is(FitModule.LIMIT_GAUGE.get())) return size(measure).spare();
+        return measure.is(com.trtr.knowledge.KnowledgeModule.MICROMETER.get()) ? -com.trtr.knowledge.InstrumentItem.zero(measure) : 0;
+    }
+
+    /** 尺寸偏大 microns 的一件，按余量算是多少：轴粗了是多留了料，孔大了是切多了。不讲究尺寸的零件是 0。 */
+    public static double spareOf(@Nullable Feature feature, double microns) {
+        return feature == null || !feature.mates() ? 0 : feature == Feature.JOURNAL ? microns : -microns;
+    }
+
     /** 写上尺寸；和没有记录的一样就不写，好和旧的叠在一起。 */
     public static ItemStack sized(ItemStack stack, Size size) {
         stack.remove(FitModule.SIZE.get());

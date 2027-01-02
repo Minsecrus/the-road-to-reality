@@ -57,9 +57,9 @@ class SteelAndGlazeTest {
         assertEquals(0, Residuals.redShort(coppery.plusAll(clean)), "and as much clean iron again thins it out");
 
         Mixture bath = coppery.plus(com.trtr.chem.ElectricSubstances.CHROMIUM, 20).plus(com.trtr.chem.TRTRSubstances.byId("nickel"), 10);
-        Mixture done = bath;
-        for (int second = 0; second < 600; second++) done = Steelmaking.openHearthSecond(done, com.trtr.multiblock.Cell.Lining.BASIC);
-        assertTrue(done.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM) < 1 && Math.abs(2 * done.amountOf(com.trtr.chem.SynthesisSubstances.CHROMIA) + done.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM) - 20) < 1e-6,
+        Mixture done = bath.plus(com.trtr.chem.TRTRSubstances.CALCIUM_OXIDE, 100);
+        for (int second = 0; second < 1200; second++) done = Steelmaking.openHearthSecond(done, com.trtr.multiblock.Cell.Lining.BASIC);
+        assertTrue(done.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM) < 15 && Math.abs(2 * done.amountOf(com.trtr.chem.SynthesisSubstances.CHROMIA) + done.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM) - 20) < 1e-6,
                 "the open hearth burns the chromium into the slag: " + done.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM));
         assertTrue(Math.abs(done.amountOf(com.trtr.chem.TRTRSubstances.COPPER) - copper) < 1e-9 && Math.abs(done.amountOf(com.trtr.chem.TRTRSubstances.byId("nickel")) - 10) < 1e-9, "and leaves copper and nickel where they are");
 

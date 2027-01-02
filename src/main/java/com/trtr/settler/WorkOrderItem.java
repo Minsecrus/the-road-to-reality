@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class WorkOrderItem extends Item {
     private static final String[] MACHINED = {"turned_bushing", "crude_lead_screw", "lead_screw", "precision_lead_screw",
-            "steel_shaft", "bored_cylinder", "cut_gear", "machined_frame", "bearing", "valve_gear"};
+            "steel_shaft", "steel_spring", "bored_cylinder", "cut_gear", "machined_frame", "bearing", "valve_gear"};
 
     public WorkOrderItem(Properties properties) {
         super(properties);

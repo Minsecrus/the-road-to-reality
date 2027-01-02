@@ -97,10 +97,47 @@ public final class FitModule {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GaugeFiling>> GAUGE_FILING =
             TRTRRecipes.SERIALIZERS.register("gauge_filing", () -> new SimpleCraftingRecipeSerializer<>(GaugeFiling::new));
 
-    /** 锉量规：一块熔炼过的钢轧的板，照着样件一点点锉出来；锉留下。 */
+    /** 夹具：为哪一种零件做的。歪多少记在它的尺寸上。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> HOLDS = TRTRComponents.COMPONENTS.registerComponentType("fixture",
+            builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredItem<Item> FIXTURE = TRTRItems.ITEMS.register("fixture", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<FixtureRecipe>> FIXTURE_MAKING =
+            TRTRRecipes.SERIALIZERS.register("fixture", () -> new SimpleCraftingRecipeSerializer<>(FixtureRecipe::new));
+    public static final net.neoforged.neoforge.registries.DeferredBlock<TrialBenchBlock> TRIAL_BENCH = com.trtr.TRTRBlocks.BLOCKS.register("trial_bench",
+            () -> new TrialBenchBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                    .strength(2).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> TRIAL_BENCH_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(TRIAL_BENCH);
+
+    /**
+     * 锉量规：一块熔炼过的钢轧的板，一点点锉出来；锉留下。手边有一副别的量规或者一把千分尺，就照着它锉，只差几微米；什么都没有，
+     * 照钢尺和卡钳锉，差一张纸上下，从此这家厂的尺寸就是它的尺寸。
+     */
     public static final class GaugeFiling extends ToolUseRecipe {
         /** 锉钢比锉熟铁费锉。 */
         private static final int WEAR = 8;
+        /** 照卡钳锉出来差多少、照着母规锉差多少，微米，标准差；分度取到 5。 */
+        private static final double BY_CALLIPERS = 50, COPIED = 4;
+
+        private static boolean isMaster(ItemStack stack) {
+            return stack.is(LIMIT_GAUGE.get()) || stack.is(com.trtr.knowledge.KnowledgeModule.MICROMETER.get());
+        }
+
+        private static ItemStack master(CraftingInput input) {
+            return input.items().stream().filter(GaugeFiling::isMaster).findFirst().orElse(ItemStack.EMPTY);
+        }
+
+        @Override
+        protected ItemStack[] parts(CraftingInput input) {
+            if (input.items().stream().filter(GaugeFiling::isMaster).count() > 1) return null;
+            return super.parts(CraftingInput.of(input.width(), input.height(), input.items().stream().map(stack -> isMaster(stack) ? ItemStack.EMPTY : stack).toList()));
+        }
+
+        @Override
+        public net.minecraft.core.NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
+            net.minecraft.core.NonNullList<ItemStack> left = super.getRemainingItems(input);
+            for (int slot = 0; slot < input.size(); slot++) if (isMaster(input.getItem(slot))) left.set(slot, input.getItem(slot).copyWithCount(1));
+            return left;
+        }
 
         public GaugeFiling(CraftingBookCategory category) {
             super(category);
@@ -116,7 +153,11 @@ public final class FitModule {
             if (parts == null) return ItemStack.EMPTY;
             ItemStack gauge = new ItemStack(LIMIT_GAUGE.get());
             gauge.set(TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(com.trtr.component.Compositions.of(parts[1])));
-            return gauge;
+            // How it turns out is settled by this very plate and this very file, so the grid shows what comes off the bench.
+            double luck = Math.clamp(new java.util.Random(31L * ItemStack.hashItemAndComponents(parts[1]) + parts[0].getDamageValue()).nextGaussian(), -2, 2);
+            ItemStack master = master(input);
+            double off = master.isEmpty() ? BY_CALLIPERS * luck : Parts.deviation(master) + COPIED * luck;
+            return Parts.sized(gauge, new Size((int) (5 * Math.round(off / 5)), Parts.size(gauge).form()));
         }
 
         @Override public RecipeSerializer<?> getSerializer() { return GAUGE_FILING.get(); }
@@ -154,7 +195,17 @@ public final class FitModule {
     private static void tooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         Player player = event.getEntity();
-        if (stack.is(LIMIT_GAUGE.get())) event.getToolTip().add(Component.translatable("tooltip.trtr.limit_gauge").withStyle(ChatFormatting.GRAY));
+        if (stack.is(LIMIT_GAUGE.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr.limit_gauge").withStyle(ChatFormatting.GRAY));
+            int off = Parts.size(stack).spare();
+            String read = off == 0 ? null : Senses.microns(player, Math.abs(off));
+            if (read != null) event.getToolTip().add(Component.translatable("sense.trtr.mm." + (off > 0 ? "gauge_over" : "gauge_under"), read).withStyle(ChatFormatting.DARK_AQUA));
+        }
+        if (stack.is(TRIAL_BENCH_ITEM.get())) event.getToolTip().add(Component.translatable("tooltip.trtr.trial_bench").withStyle(ChatFormatting.GRAY));
+        if (stack.is(FIXTURE.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr.fixture", held(stack) == null ? "?" : held(stack).getDescription()).append(millimetres(player, "fixture", Parts.size(stack).form()))
+                    .withStyle(ChatFormatting.GRAY));
+        }
         Feature feature = Parts.feature(stack);
         if (feature != null) {
             Size size = Parts.size(stack);
@@ -164,7 +215,7 @@ public final class FitModule {
             }
             event.getToolTip().add(line.withStyle(ChatFormatting.GRAY));
             if (feature.mates() && player != null && Descriptor.instruments(player).contains(Instrument.LIMIT_GAUGE)) {
-                event.getToolTip().add(Component.translatable("tooltip.trtr.gauge." + verdict(size)).withStyle(ChatFormatting.DARK_AQUA));
+                event.getToolTip().add(Component.translatable("tooltip.trtr.gauge." + verdict(size, Parts.spareOf(feature, carriedGauge(player)))).withStyle(ChatFormatting.DARK_AQUA));
             }
         }
         List<ItemStack> parts = Assembly.parts(stack);
@@ -189,8 +240,28 @@ public final class FitModule {
 
     /** 量规怎么说：过；还有料，再切；小了，没救；形状不行，换准的机床。 */
     public static String verdict(Size size) {
+        return verdict(size, 0);
+    }
+
+    /** 同上，量规自己偏了：照它合格的件，余量该是 nominal。 */
+    public static String verdict(Size size, double nominal) {
         if (!MachineTools.passes(size.form(), 0)) return "crooked";
-        return size.spare() > MachineTools.TOLERANCE / 2 ? "full" : size.spare() < -MachineTools.TOLERANCE / 2 ? "under" : "passes";
+        double off = size.spare() - nominal;
+        return off > MachineTools.TOLERANCE / 2 ? "full" : off < -MachineTools.TOLERANCE / 2 ? "under" : "passes";
+    }
+
+    /** 他身上那副量规偏了多少；没带是 0。 */
+    private static double carriedGauge(Player player) {
+        net.minecraft.world.Container carried = com.trtr.haulage.Carried.of(player);
+        for (int slot = 0; slot < carried.getContainerSize(); slot++) if (carried.getItem(slot).is(LIMIT_GAUGE.get())) return Parts.deviation(carried.getItem(slot));
+        return 0;
+    }
+
+    /** 这副夹具是夹什么零件用的；空白的返回 null。 */
+    @Nullable
+    public static Item held(ItemStack fixture) {
+        String part = fixture.get(HOLDS.get());
+        return part == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.tryParse(part)).orElse(null);
     }
 
     // ---- 锉、换瓦、拆

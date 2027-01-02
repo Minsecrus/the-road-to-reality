@@ -229,6 +229,8 @@ public final class SteamRules {
         /** 锅里的水溶着多少要结垢的钙，mol。 */
         private double calcium, feedHardness;
         private boolean safetyValve;
+        /** 压着安全阀的弹簧撑得住几成；压的是重锤就是 1。 */
+        private double valveHolds = 1;
         private boolean lit;
         private int drySeconds;
         private double vented;
@@ -244,6 +246,7 @@ public final class SteamRules {
         public Boiler copy() {
             Boiler out = new Boiler(tier);
             out.restore(waterMb, steamJoules, gasJoules, fireWatts, scale, false, safetyValve, lit, drySeconds);
+            out.valveHolds = valveHolds;
             out.recall(calcium);
             out.feedHardness = feedHardness;
             out.recall(grate, waterK);
@@ -405,6 +408,11 @@ public final class SteamRules {
             safetyValve = present;
         }
 
+        /** 弹簧压的安全阀：弹簧塌了几成，就提早几成放汽（{@link SteelUse#spring}）。 */
+        public void springValve(double holds) {
+            valveHolds = Math.clamp(holds, 0, 1);
+        }
+
         public boolean ignite() {
             if (lit || fuelJoules() <= 0) return false;
             lit = true;
@@ -513,7 +521,7 @@ public final class SteamRules {
                 scaleUp();
                 if (scale >= SCALE_LIMIT) return Failure.SCALE;
             }
-            double valveAt = drumJoules() * SAFETY_VALVE_FACTOR;
+            double valveAt = drumJoules() * SAFETY_VALVE_FACTOR * valveHolds;
             if (safetyValve && steamJoules > valveAt) {
                 vented = steamJoules - valveAt;
                 steamJoules = valveAt;

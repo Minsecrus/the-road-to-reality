@@ -78,7 +78,7 @@ class Model:
         self.ghosts: list[dict] = []  # after-images of moving parts, see ghost()
         self.ghost_textures: dict[str, str] = {}
         self.ghost_sheet: str | None = None
-        self.textures['particle'] = f'trtr:block/{particle}'
+        self.textures['particle'] = particle if ':' in particle else f'trtr:block/{particle}'
 
     # ---- textures
     def var(self, name: str) -> str:

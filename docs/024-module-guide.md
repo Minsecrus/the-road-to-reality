@@ -75,6 +75,7 @@ public final class BronzeModule {
 | 两格管路拧不拧得上 | `steel.Threading.joined(level, 这格, 那格)`；没有螺纹的（法兰、承插口）总接得上。继承 `fluid.ConnectedBlock` 的管件自动问；要认螺纹，方块实体用 `steel.ThreadedBlockEntity`，掉落表抄上 `trtr:thread` |
 | 一件东西里有什么金属、能不能回炉 | `steel.Scrap.metal(物品)`、`Scrap.charge(物品)`；池子里的锌用 `Scrap.fume` 放掉 |
 | 一池钢水的读数（冒泡、渣色、碳磷硫铬） | 炉子实现 `steel.SteelBath`，问 `reading()`；一秒里氧归谁、磷硫往哪边走归 `process.Refining` |
+| 量具、夹具自己偏多少 | `fit.Parts.deviation(量具)`，折成零件的余量用 `Parts.spareOf(配合, 微米)`；要上刨床、镗床找正的新零件加进 `fit.FixtureRecipe.held()` |
 | 一件钢多硬、多韧、多经弯 | `Workpieces.hardness / toughness / endurance(物品)`；零件扛着负载裂多快看 `fit.Parts.weakness` |
 | 钢件能进锻炉、淬火、回火 | 物品用 `forge.HotItem`；车好的零件用 `forge.TreatedPart`。从毛坯切出来的件自动带上毛坯的热处理 |
 | 这块钢适合做什么 | `process.SteelUse` 加一项，只读硬度和韧性 |

@@ -303,6 +303,14 @@ public final class Workpieces {
         return ToolKind.ofTool(stack) == ToolKind.SHOVEL && AlloySteel.isManganese(mixture) ? hardness + AlloySteel.IMPACT_HARDENING : hardness;
     }
 
+    /** 芯子多硬：渗过碳的外面硬、里面软，别的里外一样。 */
+    public static double coreHardness(ItemStack stack) {
+        Profile profile = carbon(stack);
+        Treatment treatment = treatment(stack);
+        int worked = Compositions.workHardening(stack);
+        return hardness(stack) - IronProperties.hardness(profile.surface(), treatment, worked) + IronProperties.hardness(profile.core(), treatment, worked);
+    }
+
     /** 韧性按芯部含碳算；泡钢未均匀化时按表面算并打折。cold：是否在寒冷处（冷脆）。 */
     public static double toughness(ItemStack stack, boolean cold) {
         Mixture mixture = Compositions.of(stack);

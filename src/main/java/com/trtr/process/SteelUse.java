@@ -29,6 +29,14 @@ public enum SteelUse {
         };
     }
 
+    /**
+     * 弹簧撑得住几成的劲：从里到外都在使劲，看芯子的硬度。没淬硬的一压就塌下去，回不来；淬了不回火的压几下就断，剩下的圈撑不住。
+     * 1 是淬火、回到蓝。
+     */
+    public static double spring(double core, double toughness) {
+        return Math.min(1, IronProperties.endurance(core) / IronProperties.endurance(6)) * Math.min(1, toughness / 0.8);
+    }
+
     public String key() {
         return name().toLowerCase(java.util.Locale.ROOT);
     }

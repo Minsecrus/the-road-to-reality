@@ -20,6 +20,7 @@ abstract class AssembledRecipeMixin {
         com.trtr.clay.Clays.shape(info.getReturnValue(), input);
         com.trtr.steel.Scrap.canned(info.getReturnValue(), input);
         com.trtr.clay.Glazing.mix(info.getReturnValue(), input);
+        com.trtr.haulage.SteamLocomotive.sprung(info.getReturnValue(), input);
         Assembly.record(info.getReturnValue(), input);
     }
 }

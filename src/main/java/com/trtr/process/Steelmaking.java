@@ -17,9 +17,10 @@ import com.trtr.multiblock.Cell;
  * 坩埚钢      每埚 3 锭          泡钢或熟铁 + 生铁配碳，完全熔化均匀；1850 K
  * 酸性转炉    每炉 100 锭，90 秒   Si、Mn、C 依次烧去，自热；磷去不掉
  * 碱性转炉    同上              白云石衬 + 石灰，后吹阶段磷进渣；渣是磷肥
- * 平炉        每炉 200 锭，10 分钟 生铁 + 废钢 + 矿石，慢而可控，可取样
+ * 平炉        每炉 200 锭，十几分钟 生铁 + 废钢 + 矿石，慢而可控，可取样
  * </pre>
  *
+ * 化平以后氧归谁、磷硫锰铬在渣里还是在钢里，三种炉子走同一条律（{@link Refining}）；这里只管各自的氧从哪来、多快、多热。
  * 熔池里碳记作单质 C，磷记作 P4，硫记作 FeS；钢水里溶的氧记作 FeO。
  */
 public final class Steelmaking {
@@ -55,11 +56,13 @@ public final class Steelmaking {
     /** 硅锰期里用在硅锰上的氧的份额；其余把铁烧成 FeO，碳期再被碳夺回。 */
     public static final double SILICON_PERIOD_SHARE = 0.7;
     public static final double END_CARBON_PERCENT = 0.1;
-    /** 钢水里溶的 FeO 超过这个质量百分数算过吹。 */
-    public static final double OVERBLOWN_OXIDE_PERCENT = 2.0;
-    /** 出钢时钢里最多留这么多 FeO（质量 %），其余浮进渣里。 */
-    public static final double RETAINED_OXIDE_PERCENT = 3.0;
+    /** 硅烧到这么少，火焰就从短红转成长白；磷还有这么多，后吹的浓烟就不散，重量 %。 */
+    private static final double QUIET_SILICON = 0.1, AFTERBLOW_PHOSPHORUS = 0.08;
+    /** 烧成 FeO 的铁超过钢水的这么多（重量 %），渣里三分之一以上又都是它：铁自己在烧了，棕烟。 */
+    public static final double OVERBLOWN_OXIDE_PERCENT = 3.0, OVERBLOWN_SLAG_PERCENT = 35;
     public static final double CHARGE_K = 1550;
+    /** 快吹完时的铁水，K。 */
+    public static final double BLOWN_K = 1870;
     public static final double HEAT_PER_SILICON_PERCENT = 100;
     public static final double HEAT_PER_CARBON_PERCENT = 50;
     public static final double HEAT_PER_PHOSPHORUS_PERCENT = 150;
@@ -71,10 +74,6 @@ public final class Steelmaking {
     public static final double OPEN_HEARTH_MIN_K = 1900;
     /** 平炉的炉顶是硅砖，一千七百度就软：熔池保持在这个温度以下。 */
     public static final double OPEN_HEARTH_ROOF_K = 1960;
-    public static final int OPEN_HEARTH_SECONDS = 600;
-    /** 标准配料（生铁、废钢各半，含碳约 2%）10 分钟降到 0.1%。 */
-    public static final double OPEN_HEARTH_CARBON_PER_SECOND = 1.9 / OPEN_HEARTH_SECONDS;
-    public static final double OPEN_HEARTH_PHOSPHORUS_PER_SECOND = 1.0 / OPEN_HEARTH_SECONDS;
 
     public enum Phase {
         /** 0～30 秒：短、暗红、多火星。 */
@@ -114,11 +113,6 @@ public final class Steelmaking {
         return oxide + metal <= 0 ? 0 : 100 * oxide / (oxide + metal);
     }
 
-    private static double carbonFloorMol(Mixture bath, double percent) {
-        double iron = ironMol(bath) * Element.FE.atomicMass();
-        return iron * percent / (100 - percent) / Element.C.atomicMass();
-    }
-
     // ---- converter
 
     /** 碱性炉衬且渣里有游离石灰，磷才留得住。 */
@@ -127,17 +121,22 @@ public final class Steelmaking {
     }
 
     public static Phase phase(Mixture bath, Cell.Lining lining) {
-        if (bath.amountOf(IronworksChemistry.SILICON) > 1e-6 || bath.amountOf(IronworksChemistry.MANGANESE) > 1e-6
-                || bath.amountOf(IronworksChemistry.VANADIUM) > 1e-6) {
+        return phase(bath, lining, BLOWN_K);
+    }
+
+    /** 看火焰、看烟，吹到哪一步了；池子越烫，磷越早就去不动了。 */
+    public static Phase phase(Mixture bath, Cell.Lining lining, double kelvin) {
+        double carbon = carbonPercent(bath);
+        if (carbon >= END_CARBON_PERCENT && percent(bath, Element.SI) > QUIET_SILICON) {
             return Phase.SILICON;
         }
-        if (carbonPercent(bath) >= END_CARBON_PERCENT) {
+        if (carbon >= END_CARBON_PERCENT) {
             return Phase.CARBON;
         }
-        if (holdsPhosphorus(bath, lining) && bath.amountOf(IronworksChemistry.PHOSPHORUS) > 1e-6) {
+        if (holdsPhosphorus(bath, lining) && percent(bath, Element.P) > Math.max(AFTERBLOW_PHOSPHORUS, 1.3 * Refining.phosphorusLeft(bath, kelvin))) {
             return Phase.AFTERBLOW;
         }
-        return oxidePercent(bath) > OVERBLOWN_OXIDE_PERCENT ? Phase.OVERBLOWN : Phase.END;
+        return oxidePercent(bath) > OVERBLOWN_OXIDE_PERCENT && Refining.read(bath, kelvin).ironOxide() > OVERBLOWN_SLAG_PERCENT ? Phase.OVERBLOWN : Phase.END;
     }
 
     /** 一秒吹进的 O2：按装入的铁量。 */
@@ -145,69 +144,18 @@ public final class Steelmaking {
         return ironMol(bath) * BLOW_O2_PER_FE * Math.max(0, Math.min(1, ratio));
     }
 
-    /** 吹一秒。CO 直接从炉口烧掉，不留在熔池里。 */
+    /** 吹一秒，不知道池子多热的时候照快吹完时的温度算。 */
     public static Mixture blowSecond(Mixture bath, Cell.Lining lining, double oxygen) {
-        Mixture out = bath;
-        double left = oxygen;
-        // silicon, manganese and vanadium first; part of the blast burns iron meanwhile
-        double silicon = out.amountOf(IronworksChemistry.SILICON);
-        double manganese = out.amountOf(IronworksChemistry.MANGANESE);
-        double vanadium = out.amountOf(IronworksChemistry.VANADIUM);
-        double aluminium = out.amountOf(com.trtr.chem.ElectricSubstances.ALUMINUM), chromium = out.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM); // what scrap brings
-        double want = silicon + manganese / 2 + vanadium + 0.75 * (aluminium + chromium);
-        if (want > 1e-9) {
-            double used = Math.min(want, left * SILICON_PERIOD_SHARE);
-            double share = used / want;
-            out = out.plus(IronworksChemistry.SILICON, -silicon * share).plus(TRTRSubstances.SILICA, silicon * share)
-                    .plus(IronworksChemistry.MANGANESE, -manganese * share)
-                    .plus(IronworksChemistry.MANGANOUS_OXIDE, manganese * share)
-                    .plus(IronworksChemistry.VANADIUM, -vanadium * share)
-                    .plus(TRTRSubstances.IRON, -vanadium * share / 2)
-                    .plus(IronworksChemistry.COULSONITE, vanadium * share / 2)
-                    .plus(com.trtr.chem.ElectricSubstances.ALUMINUM, -aluminium * share).plus(com.trtr.chem.ElectricSubstances.ALUMINA, aluminium * share / 2)
-                    .plus(com.trtr.chem.ElectricSubstances.CHROMIUM, -chromium * share).plus(com.trtr.chem.SynthesisSubstances.CHROMIA, chromium * share / 2);
-            if (vanadium * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.VANADIUM_BLOW);
-            if (silicon * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.SILICON_BLOW);
-            if (manganese * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.MANGANESE_BLOW);
-            double toIron = Math.min(left - used, used / SILICON_PERIOD_SHARE * (1 - SILICON_PERIOD_SHARE));
-            out = burnIron(out, toIron);
-            left -= used + toIron;
-            if (share < 1 - 1e-9) {
-                return out;
-            }
-        }
-        // carbon: first whatever FeO is there, then the blast
-        double floor = carbonFloorMol(out, 0.02);
-        double reducible = Math.min(out.amountOf(IronworksChemistry.WUSTITE),
-                Math.max(0, out.amountOf(TRTRSubstances.CARBON) - floor));
-        out = out.plus(IronworksChemistry.WUSTITE, -reducible).plus(TRTRSubstances.CARBON, -reducible)
-                .plus(TRTRSubstances.IRON, reducible);
-        if (reducible > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.DIRECT_REDUCTION);
-        double burnable = Math.max(0, out.amountOf(TRTRSubstances.CARBON) - floor);
-        double burnt = Math.min(burnable, 2 * left);
-        out = out.plus(TRTRSubstances.CARBON, -burnt);
-        left -= burnt / 2;
-        if (left <= 1e-9 || carbonPercent(out) >= END_CARBON_PERCENT) {
-            return out;
-        }
-        // afterblow: phosphorus into a basic slag
-        if (holdsPhosphorus(out, lining)) {
-            double phosphorus = out.amountOf(IronworksChemistry.PHOSPHORUS);
-            double oxidised = Math.min(phosphorus, Math.min(left / 5, out.amountOf(TRTRSubstances.CALCIUM_OXIDE) / 6));
-            out = out.plus(IronworksChemistry.PHOSPHORUS, -oxidised)
-                    .plus(TRTRSubstances.CALCIUM_OXIDE, -6 * oxidised)
-                    .plus(IronworksChemistry.TRICALCIUM_PHOSPHATE, 2 * oxidised);
-            if (oxidised > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.PHOSPHORUS_BLOW);
-            left -= 5 * oxidised;
-        }
-        // overblow: the iron itself burns
-        return burnIron(out, left);
+        return blowSecond(bath, lining, oxygen, BLOWN_K);
     }
 
-    private static Mixture burnIron(Mixture bath, double oxygen) {
-        double burnt = Math.min(bath.amountOf(TRTRSubstances.IRON), 2 * Math.max(0, oxygen));
-        if (burnt > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.IRON_BLOW);
-        return bath.plus(TRTRSubstances.IRON, -burnt).plus(IronworksChemistry.WUSTITE, burnt);
+    /**
+     * 吹一秒。氧归谁、磷和锰往哪边走都归 {@link Refining}；转炉和别的炉子不同在风从钢水里吹过去，搅得最凶，衬里留不留得住石灰看用什么砖。
+     * 一氧化碳从炉口烧掉，不留在熔池里。
+     */
+    public static Mixture blowSecond(Mixture bath, Cell.Lining lining, double oxygen, double kelvin) {
+        return Refining.second(bath, kelvin, Mixture.of(Heat.AMBIENT_K, TRTRSubstances.OXYGEN, Math.max(0, oxygen)),
+                Refining.Hearth.converter(lining == Cell.Lining.BASIC)).bath();
     }
 
     /** 吹完的炉温：装入 1550 K，烧掉的硅、碳、磷各自加热。 */
@@ -222,7 +170,8 @@ public final class Steelmaking {
     public static Mixture recarburise(Mixture bath, Mixture spiegel) {
         if (bath.amountOf(IronworksChemistry.WUSTITE) > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.MANGANESE_DEOXIDATION);
         Mixture out = bath.plusAll(spiegel);
-        double deoxidised = Math.min(out.amountOf(IronworksChemistry.WUSTITE), out.amountOf(IronworksChemistry.MANGANESE));
+        // The manganese goes after the oxygen in the steel; the slag keeps its own.
+        double deoxidised = Math.min(steel(bath).amountOf(IronworksChemistry.WUSTITE), out.amountOf(IronworksChemistry.MANGANESE));
         return out.plus(IronworksChemistry.WUSTITE, -deoxidised).plus(IronworksChemistry.MANGANESE, -deoxidised)
                 .plus(TRTRSubstances.IRON, deoxidised).plus(IronworksChemistry.MANGANOUS_OXIDE, deoxidised);
     }
@@ -236,13 +185,9 @@ public final class Steelmaking {
                 .plus(TRTRSubstances.CARBON, total * 0.05 / Element.C.atomicMass());
     }
 
-    /** 出钢：钢水（金属 + 留在钢里的 FeO）。 */
+    /** 出钢：钢水（金属 + 溶在钢里的 FeO）。 */
     public static Mixture steel(Mixture bath) {
-        Mixture metal = IronProperties.metalPart(bath);
-        double limit = metal.totalMass() * RETAINED_OXIDE_PERCENT / (100 - RETAINED_OXIDE_PERCENT)
-                / IronworksChemistry.WUSTITE.molarMass();
-        return metal.plus(IronworksChemistry.WUSTITE, Math.min(limit, bath.amountOf(IronworksChemistry.WUSTITE)))
-                .atTemperature(Heat.AMBIENT_K);
+        return Refining.steel(bath, BLOWN_K).atTemperature(Heat.AMBIENT_K);
     }
 
     /** 出钢：渣（熔池里钢水以外的部分）。 */
@@ -341,45 +286,17 @@ public final class Steelmaking {
 
     // ---- open hearth
 
+    /** 每 mol 铁每秒从炉火里得的氧，mol 氧原子。标准配料（生铁、废钢各半，含碳约 2%）头两分钟烧硅，十来分钟炼到 0.1%。 */
+    private static final double FLAME_O_PER_FE = 2.9e-4;
+
     /**
-     * 平炉一秒：硅锰先氧化（一分钟烧尽），碳每秒降 0.0032%；碱性炉底加了石灰时磷也慢慢进渣。
-     * 加进去的赤铁矿立刻与碳反应（Fe2O3 + 3C → 2Fe + 3CO），是加速脱碳的手段。
+     * 平炉一秒：炉火先氧化渣，渣再把氧带给底下的钢（{@link Refining#scorched}），别的和转炉、电弧炉一条律。加进去的赤铁矿化成渣里的氧化铁，
+     * 碳就掉得快。
      */
     public static Mixture openHearthSecond(Mixture bath, Cell.Lining lining) {
-        Mixture out = bath;
-        double ore = out.amountOf(TRTRSubstances.HEMATITE);
-        if (ore > 1e-9) {
-            double reacted = Math.min(ore, Math.max(0, out.amountOf(TRTRSubstances.CARBON) - carbonFloorMol(out, 0.02)) / 3);
-            out = out.plus(TRTRSubstances.HEMATITE, -reacted).plus(TRTRSubstances.CARBON, -3 * reacted)
-                    .plus(TRTRSubstances.IRON, 2 * reacted);
-        }
-        double silicon = out.amountOf(IronworksChemistry.SILICON);
-        double manganese = out.amountOf(IronworksChemistry.MANGANESE);
-        double siliconStep = Math.min(silicon, Math.max(silicon / 20, ironMol(out) * 5e-4));
-        double manganeseStep = Math.min(manganese, Math.max(manganese / 20, ironMol(out) * 2e-4));
-        out = out.plus(IronworksChemistry.SILICON, -siliconStep).plus(TRTRSubstances.SILICA, siliconStep)
-                .plus(IronworksChemistry.MANGANESE, -manganeseStep).plus(IronworksChemistry.MANGANOUS_OXIDE, manganeseStep);
-        double vanadium = out.amountOf(IronworksChemistry.VANADIUM);
-        double vanadiumStep = Math.min(vanadium, Math.max(vanadium / 20, ironMol(out) * 1e-4));
-        out = out.plus(IronworksChemistry.VANADIUM, -vanadiumStep).plus(TRTRSubstances.IRON, -vanadiumStep / 2)
-                .plus(IronworksChemistry.COULSONITE, vanadiumStep / 2);
-        // Aluminium goes at once; chromium burns slower than manganese, but it goes, and is worth nothing in the slag.
-        double aluminium = out.amountOf(com.trtr.chem.ElectricSubstances.ALUMINUM), chromium = out.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM);
-        double chromiumStep = Math.min(chromium, Math.max(chromium / 120, ironMol(out) * 2e-5));
-        out = out.plus(com.trtr.chem.ElectricSubstances.ALUMINUM, -aluminium).plus(com.trtr.chem.ElectricSubstances.ALUMINA, aluminium / 2)
-                .plus(com.trtr.chem.ElectricSubstances.CHROMIUM, -chromiumStep).plus(com.trtr.chem.SynthesisSubstances.CHROMIA, chromiumStep / 2);
-        double carbon = carbonPercent(out);
-        if (carbon > 0.02) {
-            out = IronProperties.withCarbonPercent(out, Math.max(0.02, carbon - OPEN_HEARTH_CARBON_PER_SECOND));
-        }
-        if (holdsPhosphorus(out, lining)) {
-            double phosphorus = out.amountOf(IronworksChemistry.PHOSPHORUS);
-            double step = Math.min(phosphorus, Math.min(out.amountOf(TRTRSubstances.CALCIUM_OXIDE) / 6,
-                    Math.max(phosphorus / 100, ironMol(out) * 1e-6)));
-            out = out.plus(IronworksChemistry.PHOSPHORUS, -step).plus(TRTRSubstances.CALCIUM_OXIDE, -6 * step)
-                    .plus(IronworksChemistry.TRICALCIUM_PHOSPHATE, 2 * step);
-        }
-        return out;
+        double kelvin = Math.max(bath.temperatureK(), OPEN_HEARTH_MIN_K);
+        return Refining.second(Refining.scorched(bath, ironMol(bath) * FLAME_O_PER_FE), kelvin, Mixture.empty(Heat.AMBIENT_K),
+                Refining.Hearth.open(lining == Cell.Lining.BASIC)).bath();
     }
 
     /** 炼钢的温度下锌早就沸腾了：这一秒从池子里冒出来的锌，出了炉门烧成一股白烟。 */

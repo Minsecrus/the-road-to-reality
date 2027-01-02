@@ -47,7 +47,23 @@ public final class MachineTools {
     private static final double SCREW_COPIED_GRINDING = 0.1;
 
     /** 误差从哪里来。 */
-    public enum Cause { BED, FEED, SPEED, SPINDLE }
+    public enum Cause { BED, FEED, SPEED, SPINDLE, HOLD }
+
+    /**
+     * 刨床、镗床上的料要先找正再夹：划了线，拿眼睛对，歪这么多；挂着千分尺的一点一点敲正，歪得少，微米。车床、磨床两头顶着，没有这一步。
+     */
+    public static final double BY_EYE = 60, CLOCKED = 15;
+    /** 划线、找正、夹紧，占加工时间的比例。有夹具的一搁一夹就是，不算时间。 */
+    public static final double SETTING_UP = 0.5;
+
+    public static boolean needsHolding(Tool tool) {
+        return tool == Tool.PLANER || tool == Tool.BORING_MILL;
+    }
+
+    /** 照着样件做出来的夹具歪多少：定位只靠三个面上的六个点，样件面上的高低大半碰不到。 */
+    public static double fixtureError(double sampleForm) {
+        return Math.max(4, sampleForm / 4);
+    }
 
     /** 拿什么量。卡钳和钢尺靠手感，差一两张纸；千分尺靠一根细丝杠（Palmer，1848）；量规不读数，只问过不过。 */
     public enum Measuring {
@@ -77,11 +93,16 @@ public final class MachineTools {
      * @param screw 走刀丝杠的误差，微米；没装是 NaN
      * @param speed 切削比这把刀合适的快几倍：轴转得快就大，刀好就小
      * @param play  主轴在轴承里最多晃多少，微米
+     * @param hold  料夹歪了多少，微米；不用找正的机床是 0
      */
-    public record Setup(Tool tool, double screw, double speed, double play) {
+    public record Setup(Tool tool, double screw, double speed, double play, double hold) {
+        public Setup(Tool tool, double screw, double speed, double play) {
+            this(tool, screw, speed, play, 0);
+        }
+
         /** 别的都不变，只把走刀丝杠的误差换成 screw：数控把量过的那些补掉以后剩下的。 */
         public Setup withScrew(double screw) {
-            return new Setup(tool, screw, speed, play);
+            return new Setup(tool, screw, speed, play, hold);
         }
 
         private double error(Cause cause) {
@@ -91,6 +112,7 @@ public final class MachineTools {
                 // The cutting force rises with the speed, and the tool springs away from it twice over.
                 case SPEED -> tool.chatter * speed * speed;
                 case SPINDLE -> Math.max(0, play - Fits.CLEARANCE) / 3;
+                case HOLD -> hold;
             };
         }
 
@@ -125,13 +147,21 @@ public final class MachineTools {
      * @param luck  标准正态分布里抽的一个数
      */
     public static Size cut(Setup setup, Measuring measuring, double left, double gauge, double luck) {
+        return cut(setup, measuring, left, gauge, luck, 0);
+    }
+
+    /**
+     * 同上，量具自己不准。bias 是照它切出来的件多留多少料，微米：量规大了，轴就粗、孔就大；千分尺的零点偏了，读的数就件件偏。
+     * 一家厂里用的是同一副，轴和孔一起偏，照样配得上；拿到别家去就未必。
+     */
+    public static Size cut(Setup setup, Measuring measuring, double left, double gauge, double luck, double bias) {
         double form = setup.form();
         // Every piece that goes the gauge is taken for the same piece; what does not go is cut again until it does.
-        if (measuring == Measuring.GAUGE && passes(form, gauge) && left >= form / 2) return Size.of(0, form);
+        if (measuring == Measuring.GAUGE && passes(form, gauge) && left >= form / 2) return Size.of(Math.min(bias, left - form / 2), form);
         double spread = Math.hypot(measuring.error, form / 3);
         double step = com.trtr.measure.Gauges.nice(spread / 2); // finer than he can measure, sizes are not told apart
         double aim = Math.max(0, 2 * spread - TOLERANCE / 2);
-        double spare = Math.round((aim + spread * Math.clamp(luck, -2, 2)) / step) * step;
+        double spare = Math.round((aim + spread * Math.clamp(luck, -2, 2)) / step) * step + bias;
         return Size.of(Math.min(spare, left - form / 2), form); // at least the high spots have to come off
     }
 
@@ -143,7 +173,7 @@ public final class MachineTools {
      * 铸好孔的气缸和机架只刮掉表皮，炮管从实心铸件里镗出膛来，齿槽占去齿坯的一小半圆周，轴承是一段轴切开磨出来的。
      */
     public static final double SHAFT_KEPT = 0.85, SCREW_KEPT = 0.7, BUSHING_KEPT = 0.5, CYLINDER_KEPT = 0.9, FRAME_KEPT = 0.93,
-            BARREL_KEPT = 0.75, GEAR_KEPT = 0.8, BEARING_KEPT = 0.6, VALVE_KEPT = 0.7, DIE_KEPT = 0.8;
+            BARREL_KEPT = 0.75, GEAR_KEPT = 0.8, BEARING_KEPT = 0.6, VALVE_KEPT = 0.7, DIE_KEPT = 0.8, SPRING_KEPT = 0.95; // a spring is wound on the lathe, and only its two ends are faced
     /** 车过的零件再磨一刀、镗过的缸再镗一刀、钝了的刀磨快，只去掉一层皮。 */
     public static final double FINISHING_KEPT = 0.98;
     /** 车一件轴套夹上这么多 mol 的铜料，大块的先锯下这一截。 */

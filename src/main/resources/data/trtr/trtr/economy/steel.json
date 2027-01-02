@@ -31,6 +31,27 @@
       "min_level": 8
     },
     {
+      "id": "steel_spring",
+      "output": "trtr:steel_spring",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 1
+      },
+      "hours": 1.5,
+      "min_level": 8
+    },
+    {
+      "id": "fixture",
+      "output": "trtr:fixture",
+      "count": 1,
+      "inputs": {
+        "trtr:iron_plate": 2,
+        "trtr:iron_nails": 1
+      },
+      "hours": 2,
+      "min_level": 8
+    },
+    {
       "id": "forging_die",
       "output": "trtr:forging_die",
       "count": 1,

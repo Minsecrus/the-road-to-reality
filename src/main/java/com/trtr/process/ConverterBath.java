@@ -79,7 +79,7 @@ public final class ConverterBath {
     }
 
     public Phase phase(Cell.Lining lining) {
-        return Steelmaking.phase(bath, lining);
+        return Steelmaking.phase(bath, lining, temperatureK());
     }
 
     /** 刚过的这一秒里，废钢带进来的锌沸腾跑掉了多少，mol。 */
@@ -159,7 +159,7 @@ public final class ConverterBath {
         if (melting != null) return melting;
         if (!hasCharge()) return Second.IDLE;
         Mixture before = bath;
-        bath = Steelmaking.blowSecond(bath, lining, Steelmaking.blowOxygen(bath, ratio));
+        bath = Steelmaking.blowSecond(bath, lining, Steelmaking.blowOxygen(bath, ratio), temperatureK());
         fumed = Steelmaking.zincFume(bath);
         if (fumed > 0) bath = bath.plus(LeadSilverSubstances.ZINC, -fumed);
         blown++;

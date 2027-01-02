@@ -205,6 +205,7 @@ grown('wrought_iron_bar', [{'predicate': {'trtr:steel': 1, 'trtr:piped': 1}, 'mo
 # ---- taps and dies, and the steel pipe they cut threads on: the cast iron pipe's shapes in another metal, with sockets
 write('data/trtr/recipe/threading.json', {'type': 'trtr:threading', 'category': 'misc'})
 item_model('taps_and_dies', parent='minecraft:item/handheld')
+item_model('steel_spring')
 BLOCKS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/trtr'
 for part in ('straight', 'arm', 'fitting'):
     shape = json.loads((BLOCKS / f'models/block/gas_pipe_{part}.json').read_text(encoding='utf-8'))
@@ -233,6 +234,8 @@ write('data/trtr/trtr/economy/steel.json', {'routes': [
     {'id': 'taps_and_dies', 'output': 'trtr:taps_and_dies', 'count': 1, 'inputs': {'trtr:wrought_iron_bar': 1}, 'hours': 1, 'min_level': 8},
     {'id': 'screwed_pipe', 'output': 'trtr:screwed_pipe', 'count': 1, 'inputs': {'trtr:iron_pipe': 1}, 'hours': 0.1, 'min_level': 8},
     {'id': 'die_blank', 'output': 'trtr:die_blank', 'count': 1, 'inputs': {'trtr:wrought_iron_bar': 4}, 'hours': 0.5, 'min_level': 8},
+    {'id': 'steel_spring', 'output': 'trtr:steel_spring', 'count': 1, 'inputs': {'trtr:wrought_iron_bar': 1}, 'hours': 1.5, 'min_level': 8},
+    {'id': 'fixture', 'output': 'trtr:fixture', 'count': 1, 'inputs': {'trtr:iron_plate': 2, 'trtr:iron_nails': 1}, 'hours': 2, 'min_level': 8},
     {'id': 'forging_die', 'output': 'trtr:forging_die', 'count': 1, 'inputs': {'trtr:die_blank': 1}, 'hours': 3, 'min_level': 8},
     {'id': 'enamelled_tank', 'output': 'trtr:enamelled_tank', 'count': 1, 'inputs': {'trtr:unfired_enamelled_tank': 1, 'minecraft:charcoal': 1}, 'hours': 0.3, 'min_level': 6}]})
 
@@ -267,6 +270,9 @@ lang({
     'message.trtr.strand.burnt': ('铜模烧穿了，拿 %s 块铜锭补', 'The copper mould is burnt through: mend it with %s copper ingots'),
     'message.trtr.drop_hammer.no_die': ('没装锻模', 'No die fitted'), 'message.trtr.drop_hammer.status': ('锻%s · 模还剩 %s%% · 坯 %s 根，一次 %s 根 · 锻件 %s', 'Forging %s · die %s%% left · bars %s, %s each · pieces %s'),
     'message.trtr.drop_hammer.too_few': (' · 坯不够一件', ' · too few bars'), 'message.trtr.drop_hammer.too_cold': (' · 坯凉了，烧热再来', ' · the bars are cold, heat them'), 'message.trtr.drop_hammer.blocked': (' · 先取走锻好的', ' · take away what is made'),
+    'item.trtr.steel_spring': ('钢弹簧', 'Steel Spring'),
+    'tooltip.trtr.steel_spring': ('绕好时是软的，要烧红、淬火，再回到蓝。没淬的一压就塌，没回火的压几下就断。拼机车用；拿着右键机车换上', 'Soft as it is wound: heat it red, quench it, then temper it to blue. Left soft it sags under load, left hard it snaps. For building a locomotive, or to change the one in it'),
+    'message.trtr.locomotive.sagged': ('弹簧塌了，安全阀早早放汽，压力上不去：换一只淬过火、回到蓝的', 'its spring has sagged and the safety valve blows early, so it makes no pressure: fit one hardened and tempered blue'),
     'item.trtr.taps_and_dies': ('丝锥板牙', 'Taps and Dies'), 'block.trtr.screwed_pipe': ('丝扣钢管', 'Screwed Steel Pipe'),
     'tooltip.trtr.taps_and_dies': ('和铁管合成丝扣管，再添一根气管当样子就出气管；和气管、阀门合成，给它车上螺纹；和好钢条合成，照着自己再攻一副；和别家螺纹的合成转接头', 'Craft with iron pipe to thread it, or with a gas pipe beside it as a pattern for gas pipes; with a gas pipe or a valve to cut a thread on it; with a bar of good steel for another set like itself; with a fitting of another thread for an adapter'),
     'tooltip.trtr.screwed_pipe': ('送水、碱、油。螺纹对得上才拧得到一起', 'For water, lye and oil. It joins only a pipe of the same thread'),

@@ -96,6 +96,9 @@ public abstract class Locomotive extends AbstractMinecart {
     /** 拿着东西右键：加煤加水、点火、起动。不是这车用的返回 false。 */
     protected abstract boolean serve(Player player, InteractionHand hand, ItemStack held);
 
+    /** 从物品放到轨道上：车上带着的零件记录跟过来。 */
+    protected void builtAs(ItemStack made) {}
+
     public abstract Component status();
 
     /** 客户端：冒烟。 */
@@ -658,6 +661,7 @@ public abstract class Locomotive extends AbstractMinecart {
             Locomotive engine = maker.onRail(level, pos, context.getRotation());
             ItemStack stack = context.getItemInHand();
             engine.setCustomName(stack.get(DataComponents.CUSTOM_NAME));
+            engine.builtAs(stack);
             level.addFreshEntity(engine);
             stack.consume(1, context.getPlayer());
             return InteractionResult.CONSUME;

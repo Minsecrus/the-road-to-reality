@@ -92,7 +92,7 @@ public class InstrumentItem extends Item {
     }
 
     /** 这件仪器的零点偏差。 */
-    static double zero(ItemStack held) {
+    public static double zero(ItemStack held) {
         return held.getOrDefault(KnowledgeModule.INSTRUMENT_ZERO.get(), 0.0);
     }
 
@@ -102,6 +102,11 @@ public class InstrumentItem extends Item {
             held.set(KnowledgeModule.INSTRUMENT_ZERO.get(), gauge.bias() * random.nextGaussian());
         }
         return zero(held);
+    }
+
+    /** 挂到机床上用：没用过的这时才定下零点差多少。 */
+    public static void settle(ItemStack held, net.minecraft.util.RandomSource random) {
+        if (held.getItem() instanceof InstrumentItem item) settleZero(held, gauge(item.instrument, held), random);
     }
 
     /** 这个人身上的那一件：先看手里，再翻随身的格子。没用过的到这时才定下零点差多少。 */
@@ -316,13 +321,14 @@ public class InstrumentItem extends Item {
         Gauge gauge = gauge(Instrument.MICROMETER, held);
         double zero = settleZero(held, gauge, random);
         if (part.is(com.trtr.fit.FitModule.LIMIT_GAUGE.get())) {
-            held.set(KnowledgeModule.INSTRUMENT_ZERO.get(), 0.0);
+            // Set to read nothing on the gauge: whatever the gauge is out by, the micrometer now is too.
+            held.set(KnowledgeModule.INSTRUMENT_ZERO.get(), -com.trtr.fit.Parts.deviation(part));
             return new Reading(PREFIX + "micrometer.zeroed", List.of());
         }
         com.trtr.process.Size size = com.trtr.fit.Parts.size(part);
         String form = Senses.millimetres(gauge.rounded(Math.max(0, size.form() + gauge.scatter() * random.nextGaussian())));
         if (!feature.mates()) return new Reading(PREFIX + "micrometer.form", List.of("#" + part.getDescriptionId(), form));
-        double off = gauge.rounded(size.spare() + zero + gauge.scatter() * random.nextGaussian());
+        double off = gauge.rounded(size.spare() + com.trtr.fit.Parts.spareOf(feature, zero) + gauge.scatter() * random.nextGaussian()); // it reads a bore large when it reads a shaft thick
         String way = feature == com.trtr.fit.Parts.Feature.JOURNAL == off >= 0 ? "over" : "under";
         return new Reading(PREFIX + "micrometer." + way, List.of("#" + part.getDescriptionId(), Senses.millimetres(Math.abs(off)), form));
     }
