@@ -54,6 +54,11 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     private Item wanted;
     private double progress;
     private long treadledUntil = Long.MIN_VALUE;
+    /** 夹具：料一搁就正，不用一件件找正。只夹得了一种零件。 */
+    private ItemStack fixture = ItemStack.EMPTY;
+    /** 换过刀、丝杠、量具、夹具或者换了活以后，还没有人看过头一件；头一件已经做出来，在等人看。 */
+    private boolean unproved = true, awaiting;
+
     /** 刀刃钝了几成，丝杠的牙磨松了多少微米；卸下来时写在那件东西上。 */
     private double dull, worn;
 
@@ -139,6 +144,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     /** 挑一样活来做；null 是随毛坯。 */
     public void choose(@org.jetbrains.annotations.Nullable Item part) {
+        if (wanted != part) changedSetup();
         wanted = part;
         setChanged();
     }
@@ -158,7 +164,66 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     /** 以 ratio 倍的额定转速切，这台机床是什么样子。钝刀子不是切是蹭，像快了一半。 */
     public MachineTools.Setup setup(double ratio) {
         return new MachineTools.Setup(tool(), screw.isEmpty() ? Double.NaN : screwForm(),
-                (tool().humanPowered() ? 1 : ratio) * (1 + 0.5 * dull), bearing() == null ? com.trtr.process.Fits.CLEARANCE : bearing().fit().play());
+                (tool().humanPowered() ? 1 : ratio) * (1 + 0.5 * dull), bearing() == null ? com.trtr.process.Fits.CLEARANCE : bearing().fit().play(), holding());
+    }
+
+    /** 料夹歪多少：有合用的夹具看夹具，没有就找正，挂着千分尺的找得准。 */
+    private double holding() {
+        if (!MachineTools.needsHolding(tool())) return 0;
+        return jigged() ? Parts.size(fixture).form() : measuring() == MachineTools.Measuring.MICROMETER ? MachineTools.CLOCKED : MachineTools.BY_EYE;
+    }
+
+    /** 挂着的夹具正好是这样活的。 */
+    public boolean jigged() {
+        IronworksModule.Job job = IronworksModule.job(tool(), input, wanted);
+        return job != null && !fixture.isEmpty() && com.trtr.fit.FitModule.held(fixture) == job.part();
+    }
+
+    public ItemStack fixture() {
+        return fixture;
+    }
+
+    /** 挂一副夹具（换下来的那副返回）；这台机床用不着的返回 null。 */
+    public ItemStack installFixture(ItemStack stack) {
+        if (!isFixture(stack)) return null;
+        ItemStack old = fixture;
+        fixture = stack.split(1);
+        changedSetup();
+        setChanged();
+        return old;
+    }
+
+    public boolean isFixture(ItemStack stack) {
+        return stack.is(com.trtr.fit.FitModule.FIXTURE.get()) && MachineTools.needsHolding(tool());
+    }
+
+    /** 仓库里这副夹具夹的正是床子上这样活。 */
+    public boolean isFixtureForThis(ItemStack stack) {
+        IronworksModule.Job job = IronworksModule.job(tool(), input, wanted);
+        return job != null && isFixture(stack) && com.trtr.fit.FitModule.held(stack) == job.part();
+    }
+
+    // ---- 首件
+
+    private void changedSetup() {
+        unproved = true;
+        awaiting = false;
+    }
+
+    /** 旁边扳着红石的，换过装备以后做完头一件就停，等人看过放行。 */
+    public boolean proving() {
+        return level != null && level.hasNeighborSignal(worldPosition);
+    }
+
+    /** 头一件做好了，在等人看。 */
+    public boolean awaitingInspection() {
+        return awaiting && proving();
+    }
+
+    /** 看过了，接着做。 */
+    public void release() {
+        unproved = awaiting = false;
+        setChanged();
     }
 
     /** 能走刀。 */
@@ -195,6 +260,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     public ItemStack installCutter(ItemStack stack) {
         if (!isCutter(stack)) return null;
         ItemStack old = unclamped();
+        changedSetup();
         cutter = stack.split(1);
         dull = Workpieces.wear(cutter);
         setChanged();
@@ -226,7 +292,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     }
 
     private boolean canWork() {
-        return feeds() && IronworksModule.job(tool(), input, wanted) != null;
+        return !awaitingInspection() && feeds() && IronworksModule.job(tool(), input, wanted) != null;
     }
 
     /** 做一件出来，用掉一件毛坯。 */
@@ -234,11 +300,17 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         IronworksModule.Job job = IronworksModule.job(tool(), input, wanted);
         boolean finishing = com.trtr.fit.Parts.feature(input) != null && input.is(job.part()) && com.trtr.fit.Parts.feature(input).mates();
         com.trtr.process.Size size = MachineTools.cut(setup(ratio), measuring(), finishing ? com.trtr.fit.Parts.size(input).spare() : Double.POSITIVE_INFINITY,
-                measuring() == MachineTools.Measuring.GAUGE ? com.trtr.fit.Parts.size(measure).form() : Double.NaN, level.getRandom().nextGaussian());
+                measuring() == MachineTools.Measuring.GAUGE ? com.trtr.fit.Parts.size(measure).form() : Double.NaN, level.getRandom().nextGaussian(),
+                Parts.spareOf(Parts.feature(new ItemStack(job.part())), Parts.deviation(measure)));
+        if (input.is(com.trtr.fit.FitModule.LIMIT_GAUGE.get())) { // a gauge ground true keeps its size, unless there is something to grind it to
+            size = new com.trtr.process.Size(measure.isEmpty() ? Parts.size(input).spare() : (int) (5 * Math.round(Parts.deviation(measure) / 5)), size.form());
+        }
         IronworksModule.Machined done = IronworksModule.machining(tool(), input, wanted, size);
         if (done.part().is(com.trtr.steel.SteelModule.TAPS_AND_DIES.get())) com.trtr.steel.Threading.mark(done.part(), screw);
         done.chips().forEach(bit -> pile(chips, bit));
         input.shrink(1);
+        awaiting = unproved && proving();
+        if (!proving()) unproved = false;
         pile(made, done.part());
         return done.part();
     }
@@ -274,7 +346,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     /** 做一件要多久：切的时间，加上停车量尺寸的。 */
     private double seconds() {
-        return MachineTools.SECONDS * (1 + measuring().time());
+        return MachineTools.SECONDS * (1 + measuring().time() + (MachineTools.needsHolding(tool()) && !jigged() ? MachineTools.SETTING_UP : 0));
     }
 
     /** 踩一下踏板。返回因此多转了几秒。 */
@@ -301,6 +373,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     public ItemStack installScrew(ItemStack stack) {
         if (!IronworksModule.isScrew(stack)) return null;
         ItemStack old = unscrewed();
+        changedSetup();
         screw = stack.split(1);
         setChanged();
         return old;
@@ -311,6 +384,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         if (!isMeasure(stack)) return null;
         ItemStack old = measure;
         measure = stack.split(1);
+        com.trtr.knowledge.InstrumentItem.settle(measure, level.getRandom());
+        changedSetup();
         setChanged();
         return old;
     }
@@ -333,7 +408,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public boolean wants(ItemStack held) {
-        return isCutter(held) || isMeasure(held) || IronworksModule.isScrew(held) || IronworksModule.job(tool(), held, wanted) != null
+        return isCutter(held) || isMeasure(held) || isFixture(held) || IronworksModule.isScrew(held) || IronworksModule.job(tool(), held, wanted) != null
                 || IronworksModule.refusal(tool(), held) != null;
     }
 
@@ -341,6 +416,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     public void use(Player player, InteractionHand hand, ItemStack held) {
         boolean work = IronworksModule.job(tool(), held, wanted) != null;
         ItemStack old = installCutter(held);
+        if (old == null) old = installFixture(held);
         if (old == null && !(work && !better(held, measure))) old = installMeasure(held);
         if (old == null && !(work && !screw.isEmpty() && Parts.size(held).form() >= screwForm())) old = installScrew(held);
         if (old != null) {
@@ -367,6 +443,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         } else if (!made.isEmpty() || !chips.isEmpty() && !canWork()) {
             while (!made.isEmpty()) KnappingMenu.give(player, takeOutput());
             takeChips().forEach(stack -> KnappingMenu.give(player, stack));
+        } else if (awaitingInspection()) {
+            release();
         } else if (tool().humanPowered() && canWork()) {
             player.causeFoodExhaustion(Muscle.exhaustion(Muscle.TREADING * treadle(), Muscle.Limb.LEGS));
         } else if (!input.isEmpty()) {
@@ -395,6 +473,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         net.minecraft.network.chat.MutableComponent line = Component.translatable("message.trtr.machine_tool.status", finish, part == null ? Component.translatable("message.trtr.machine_tool.nothing") : part.getDescription(),
                 input.getCount(), count, (int) Math.round(100 * progress / seconds()));
         if (dull >= BLUNT) line.append(" · ").append(Component.translatable("message.trtr.machine_tool." + (tool() == Tool.GRINDER ? "wheel_worn" : "blunt")));
+        if (MachineTools.needsHolding(tool()) && !fixture.isEmpty()) line.append(" · ").append(Component.translatable("message.trtr.machine_tool." + (jigged() || input.isEmpty() ? "fixture" : "wrong_fixture")));
+        if (awaitingInspection()) line.append(" · ").append(Component.translatable("message.trtr.machine_tool.first_piece"));
         return line.append(bearingNote());
     }
 
@@ -406,6 +486,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         drop(unscrewed());
         drop(unclamped());
         drop(measure);
+        drop(fixture);
+        fixture = ItemStack.EMPTY;
         takeChips().forEach(this::drop);
         measure = ItemStack.EMPTY;
         input = ItemStack.EMPTY;
@@ -416,6 +498,9 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         super.saveAdditional(tag, registries);
         if (!input.isEmpty()) tag.put("input", input.save(registries));
         if (!measure.isEmpty()) tag.put("measure", measure.save(registries));
+        if (!fixture.isEmpty()) tag.put("fixture", fixture.save(registries));
+        tag.putBoolean("unproved", unproved);
+        tag.putBoolean("awaiting", awaiting);
         if (wanted != null) tag.putString("wanted", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(wanted).toString());
         ListTag parts = new ListTag();
         made.forEach(stack -> parts.add(stack.save(registries)));
@@ -435,6 +520,9 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         super.loadAdditional(tag, registries);
         input = tag.contains("input") ? ItemStack.parseOptional(registries, tag.getCompound("input")) : ItemStack.EMPTY;
         measure = tag.contains("measure") ? ItemStack.parseOptional(registries, tag.getCompound("measure")) : ItemStack.EMPTY;
+        fixture = ItemStack.parseOptional(registries, tag.getCompound("fixture"));
+        unproved = tag.getBoolean("unproved");
+        awaiting = tag.getBoolean("awaiting");
         wanted = tag.contains("wanted") ? net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
                 net.minecraft.resources.ResourceLocation.tryParse(tag.getString("wanted"))).orElse(null) : null;
         made.clear();
