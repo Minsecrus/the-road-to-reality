@@ -117,7 +117,7 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
     private static final int LOOK_TICKS = 200;
 
     private boolean rained;
-    private long lookedAt = Long.MIN_VALUE;
+    private long lookedAt = Long.MIN_VALUE / 2; // halved: a difference from it must not run over
 
     @Override
     public double leakOhms() {

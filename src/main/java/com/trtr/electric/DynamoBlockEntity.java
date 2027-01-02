@@ -137,7 +137,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
     @Override
     public double demandWatts() {
-        return uncoupled() || !skin.sound() ? 0 : Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, rotor.lacking(wanted, IDLE_JOULES) / efficiency()));
+        return uncoupled() || !skin.sound() || brushesSpent() ? 0 : Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, rotor.lacking(wanted, IDLE_JOULES) / efficiency()));
     }
 
     /** 额定转速以上，调压器压着磁场，要多少发多少；以下磁场越来越弱，到临界转速全没了。 */
@@ -162,7 +162,13 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     }
 
     @Override
+    protected boolean commutated() {
+        return true;
+    }
+
+    @Override
     protected void work(double ratio) {
+        wearBrushes();
         shaftWatts = lastResult().watts();
         rotor.take(shaftWatts * efficiency());
         if (ratio < BUILDS_UP) rotor.stop(); // too slow to hold its field: what was still in it is heat
@@ -235,7 +241,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
     /** 开口要的话拿得出多少，W：轴上的动力源最多给得出的，减去别的机器和摩擦吃掉的；几台发电机在一根轴上就几台分，谁也不把全部当成自己的。 */
     private double capacityWatts() {
-        if (ratio() < BUILDS_UP || uncoupled() || !skin.sound()) return 0;
+        if (ratio() < BUILDS_UP || uncoupled() || !skin.sound() || brushesSpent()) return 0;
         PowerSettlement.Line shaft = lastResult().line();
         double theirs = 0;
         int machines = 0;

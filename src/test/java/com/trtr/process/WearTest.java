@@ -44,6 +44,46 @@ class WearTest {
         assertTrue(fresh.oilMb() - fresh.dripped(Make.METAL, Shafting.LINE, 0.9).oilMb() > 5 * (fresh.oilMb() - fresh.dripped(Make.METAL, Shafting.LINE, 0).oilMb()), "A slack bearing lets its oil run out");
     }
 
+    /** 一副好好上着油的铜瓦，从新用到穿：振动一路往上爬，离站在旁边听得见的咯噔响还早，纸上已经翻了几番。 */
+    @Test
+    void theChartClimbsLongBeforeTheKnock() {
+        Fits.Bearing bearing = new Fits.Bearing(new Fits.Running(Fits.CLEARANCE, 10), 0, 1, 293);
+        State oil = State.FRESH;
+        double began = Vibration.of(bearing.fit(), oil, 1, 0, Shafting.LINE).total(), before = began;
+        int quadrupled = -1, audible = -1, knocks = -1, through = -1;
+        for (int second = 0; second < 90 * DAY && through < 0; second++) {
+            if (oil.dryness() > 0) oil = oil.withOil(Oiling.OIL_MB, false);
+            bearing.second(Shafting.LINE, Shafting.MACHINE_DRAG, oil.rubbed(Make.METAL, Shafting.LINE, true, bearing.kelvin()), 293);
+            Vibration now = Vibration.of(bearing.fit(), oil, 1, 0, Shafting.LINE);
+            assertTrue(now.total() >= before - 1e-12, "It never gets better by itself");
+            before = now.total();
+            if (quadrupled < 0 && before > 4 * began) quadrupled = second;
+            if (audible < 0 && now.heard().contains(Vibration.Sound.KNOCK)) audible = second;
+            if (knocks < 0 && bearing.fit().play() > Fits.WORN_OUT / 2) knocks = second;
+            if (bearing.fit().play() >= Fits.WORN_OUT) through = second;
+        }
+        assertTrue(0 < quadrupled && quadrupled < audible && audible < knocks && knocks < through, "chart " + quadrupled + ", rod " + audible + ", bare ear " + knocks + ", worn through " + through);
+        assertTrue(through - audible > 2 * (through - knocks) && quadrupled < 0.7 * knocks, "The rod gives twice the warning the ear does, the chart more: " + quadrupled + ", " + audible + ", " + knocks + ", " + through);
+        // Next door it is heard at half the strength; a few shafts on, not at all.
+        Vibration bad = Vibration.of(bearing.fit(), oil, 1, 0, Shafting.LINE), next = Vibration.NONE.hearing(bad, 1);
+        assertEquals(bad.total() / 2, next.total(), 1e-9);
+        assertTrue(Vibration.NONE.hearing(bad, Vibration.earshot(bad.total())).total() <= Vibration.AUDIBLE);
+        assertEquals(Vibration.Sound.WOBBLE, Vibration.of(new Fits.Running(Fits.CLEARANCE, 0), oil.withOff(1), 1, 0, Shafting.LINE).heard().getFirst(), "Out of true it shakes, it does not knock");
+        assertEquals(Vibration.Sound.SCREECH, Vibration.of(new Fits.Running(Fits.CLEARANCE, 0), oil.withOil(0, false), 1, 0, Shafting.LINE).heard().getFirst());
+    }
+
+    /** 瓦越硬自己越耐磨，轴越吃亏；铜丝电刷几个钟头一副，石墨的用得久得多。 */
+    @Test
+    void aHardBrassSparesItselfAndEatsTheShaft() {
+        double steel = 3, soft = Fits.fromJournal(1, steel), hard = Fits.fromJournal(4, steel);
+        assertTrue(soft < 0.3 && hard > 0.5, "Of what is worn off a copper brass's pair " + soft + " is steel, of a hard one's " + hard);
+        Fits.Bearing bearing = new Fits.Bearing(new Fits.Running(Fits.CLEARANCE, 0), 0, 1, 293).wearing(soft, 0);
+        for (int second = 0; second < 5 * DAY; second++) bearing.second(Shafting.LINE, 1, State.FRESH.rubbed(Make.METAL, Shafting.LINE, true, 320), 293);
+        assertEquals(soft * (bearing.fit().gap() - Fits.CLEARANCE), bearing.thinned(), 1e-9, "The gap is what both have lost");
+        double copper = 1 / Wear.brush(false) / 3600, carbon = 1 / Wear.brush(true) / 3600;
+        assertTrue(copper > 2 && copper < 12 && carbon > 15 * copper, "Gauze brushes last " + copper + " hours, graphite " + carbon);
+    }
+
     @Test
     void aCamLiftsWhatItIsPaidFor() {
         double weight = MechanicalPower.TRIP_HAMMER_KG * MechanicalPower.GRAVITY;

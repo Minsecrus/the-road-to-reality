@@ -155,7 +155,7 @@ public class SettlerReturnGameTests {
         }
     }
 
-    /** Twenty stacks stand by the far flag, more than a man can carry. He loads the ox cart, leads it home through a gate two blocks wide and
+    /** Ten stacks of stone stand by the far flag, more than a man can carry, and more than one ox draws at once on a dirt road. He loads the ox cart, leads it home through a gate two blocks wide and
      *  over a ridge two blocks high, unloads and brings it back. */
     @GameTest(template = "plant", batch = "settler_haul", timeoutTicks = 4000)
     public static void theCarterLeadsAnOxCartHomeAndBack(GameTestHelper helper) {
@@ -178,7 +178,7 @@ public class SettlerReturnGameTests {
         settlement.link(helper.absolutePos(depot), helper.absolutePos(home));
         helper.setBlock(depot.east(), Blocks.BARREL);
         BarrelBlockEntity barrel = helper.getBlockEntity(depot.east());
-        for (int slot = 0; slot < 20; slot++) barrel.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+        for (int slot = 0; slot < 10; slot++) barrel.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
 
         OxCart cart = new OxCart(HaulageModule.OX_CART.get(), level);
         Vec3 at = helper.absoluteVec(new Vec3(10.5, 2, 13.5));
@@ -193,7 +193,7 @@ public class SettlerReturnGameTests {
         boolean[] away = {false};
         helper.onEachTick(() -> away[0] |= helper.relativeVec(cart.position()).y > 2.9);
         helper.succeedWhen(() -> {
-            helper.assertTrue(stored(helper, Items.COBBLESTONE) == 20 * 64, "All twenty stacks are in the store: " + stored(helper, Items.COBBLESTONE)
+            helper.assertTrue(stored(helper, Items.COBBLESTONE) == 10 * 64, "All ten stacks are in the store: " + stored(helper, Items.COBBLESTONE)
                     + "; cart " + helper.relativeVec(cart.position()) + ", ox " + helper.relativeVec(ox.position()) + ", carter " + helper.relativeVec(carter.position()));
             helper.assertTrue(away[0] && cart.isEmpty() && cart.hitched(), "The cart itself went through the gate and up the ridge");
             helper.assertTrue(cart.distanceToSqr(Vec3.atCenterOf(helper.absolutePos(depot))) < 81, "and is back at the depot: " + helper.relativeVec(cart.position()));

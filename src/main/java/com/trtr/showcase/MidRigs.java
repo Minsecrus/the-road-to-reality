@@ -669,6 +669,11 @@ final class MidRigs {
                 rig.bearing(x, 0, 2);
                 rig.set(x, 0, 3, tools[index] + "[facing=north]");
             }
+            // One barrel of oil beside the line: a pipe along over the tools, and a bottle to every third place, for the line and the tools both.
+            for (int x = 3; x <= 9; x++) rig.set(x, 2, 3, "ceramic_pipe");
+            for (int x = 3; x <= 9; x += 3) rig.set(x, 1, 3, "drip_oiler");
+            for (int y = 0; y <= 1; y++) rig.set(2, y, 3, "minecraft:oak_fence");
+            rig.vessel(2, 2, 3, "large_barrel", com.trtr.chem.Oils.of(com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K, com.trtr.chem.PetroleumSubstances.ICOSANE, 5)));
             rig.set(1, 0, 4, "treadle_lathe[facing=north]");
             rig.use(1, 0, 4, new ItemStack(Items.COPPER_INGOT), UP);
             rig.chain(0, 6, "crude_lead_screw", "lead_screw", "precision_lead_screw", "rough_cylinder", "bored_cylinder", "gear_blank", "cut_gear",
@@ -676,6 +681,7 @@ final class MidRigs {
             rig.supply("limit_gauge", 1);
             rig.supply("micrometer", 1);
             rig.supply("iron_file", 1);
+            rig.supply("listening_rod", 1);
             rig.supply("crude_lead_screw", 2);
             rig.supply("rough_cylinder", 4);
             rig.supply("gear_blank", 8);
