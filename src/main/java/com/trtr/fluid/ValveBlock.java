@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** 阀门（docs/018）：手动的停得住任意开度（{@link Hand}）；红石的有信号才开，只有开和关。关着时管路在这里断开。 */
-public class ValveBlock extends ConnectedBlock {
+public class ValveBlock extends ConnectedBlock implements net.minecraft.world.level.block.EntityBlock {
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
     /** 手轮（红石阀是执行器）装在第一个没接管的面上，从顶面数起；方块状态文件里的顺序与此相同。 */
@@ -36,6 +36,11 @@ public class ValveBlock extends ConnectedBlock {
     }
 
     @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new com.trtr.steel.ThreadedBlockEntity(pos, state);
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(OPEN);
@@ -44,6 +49,32 @@ public class ValveBlock extends ConnectedBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return super.getStateForPlacement(context).setValue(OPEN, redstone && context.getLevel().hasNeighborSignal(context.getClickedPos()));
+    }
+
+    /** 法兰接的铸铁阀承十个大气压（公称压力 1.0 兆帕）；丝扣的和丝扣钢管一样。 */
+    private static final int FLANGE_HEAD = 100;
+    private static final String FLANGED = "trtr_flanged";
+
+    /** 这只阀承得住多少格水头。 */
+    public static int maxHead(net.minecraft.world.item.ItemStack valve) {
+        return com.trtr.steel.Threading.threads(valve).isEmpty() ? FLANGE_HEAD : com.trtr.steel.Threading.MAX_HEAD;
+    }
+
+    /** 同上，装好的。旧存档里装好的没记是哪种接法，从前阀门不分承多少，照旧。 */
+    public static int maxHead(Level level, BlockPos pos) {
+        if (com.trtr.steel.Threading.threaded(level, pos)) return com.trtr.steel.Threading.MAX_HEAD;
+        var valve = level.getBlockEntity(pos);
+        return valve != null && valve.getPersistentData().getBoolean(FLANGED) ? FLANGE_HEAD : Integer.MAX_VALUE;
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.LivingEntity placer,
+            net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        var valve = level.getBlockEntity(pos);
+        if (level.isClientSide() || valve == null || com.trtr.steel.Threading.threaded(level, pos)) return;
+        valve.getPersistentData().putBoolean(FLANGED, true);
+        valve.setChanged();
     }
 
     /** 开着几成。电磁的只有全开和关死。 */
@@ -56,7 +87,7 @@ public class ValveBlock extends ConnectedBlock {
      * 手轮阀：右键拧到底，开和关来回换；蹲下右键一次拧四分之一圈，停在中间。电动执行机构贴上去，就停得住任意开度
      * （{@link com.trtr.control.Throttled}）。
      */
-    public static class Hand extends ValveBlock implements net.minecraft.world.level.block.EntityBlock {
+    public static class Hand extends ValveBlock {
         public Hand(Properties properties) {
             super(properties, false);
         }

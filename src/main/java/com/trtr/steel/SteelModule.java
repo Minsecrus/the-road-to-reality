@@ -6,6 +6,7 @@ import com.trtr.TRTRBlocks;
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
 import com.trtr.TRTRRecipes;
+import com.trtr.fluid.FluidModule;
 import com.trtr.forge.HotItem;
 import com.trtr.ironworks.FacingMachineBlock;
 import com.trtr.module.Module;
@@ -61,6 +62,8 @@ public final class SteelModule {
     /** 锻模刻的是什么（{@link Dies}）。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DIE = TRTRComponents.COMPONENTS.registerComponentType("die",
             builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    /** 保温帽：一圈耐火砖扣在锭模口上，里面的钢水最后凝，补得上下面的缩。浇十根用一回；真的砖衬保温帽用十来次，这里一炉顶好几只锭，所以一套管一炉多。 */
+    public static final DeferredItem<Item> HOT_TOPS = TRTRItems.ITEMS.registerItem("hot_tops", Item::new, new Item.Properties().durability(12));
     public static final DeferredItem<Item> DIE_BLANK = TRTRItems.ITEMS.registerItem("die_blank", Item::new, new Item.Properties().stacksTo(1));
     /** 锻模是一块钢，照样加热、淬火：淬硬了才经得起。 */
     public static final DeferredItem<HotItem> FORGING_DIE = TRTRItems.ITEMS.registerItem("forging_die", HotItem::new, new Item.Properties().durability(DieForging.DIE_LIFE));
@@ -73,13 +76,41 @@ public final class SteelModule {
     public static final DeferredItem<Item> TAPS_AND_DIES = TRTRItems.ITEMS.registerItem("taps_and_dies", Item::new, new Item.Properties().durability(ThreadingRecipe.USES));
     public static final DeferredBlock<ScrewedPipeBlock> SCREWED_PIPE = TRTRBlocks.BLOCKS.register("screwed_pipe", () -> new ScrewedPipeBlock(iron(), 80));
     public static final DeferredItem<BlockItem> SCREWED_PIPE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(SCREWED_PIPE);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ScrewedPipeBlockEntity>> SCREWED_PIPE_ENTITY =
-            TRTRBlockEntities.TYPES.register("screwed_pipe", () -> BlockEntityType.Builder.of(ScrewedPipeBlockEntity::new, SCREWED_PIPE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ThreadedBlockEntity>> THREADED_ENTITY = TRTRBlockEntities.TYPES.register("screwed_pipe",
+            () -> BlockEntityType.Builder.of(ThreadedBlockEntity::new, SCREWED_PIPE.get(), FluidModule.GAS_PIPE.get(), FluidModule.REDSTONE_VALVE.get()).build(null));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ThreadingRecipe>> THREADING =
             TRTRRecipes.SERIALIZERS.register("threading", () -> new SimpleCraftingRecipeSerializer<>(ThreadingRecipe::new));
 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ScrapMixingRecipe>> SCRAP_MIXING =
+            TRTRRecipes.SERIALIZERS.register("scrap_mixing", () -> new SimpleCraftingRecipeSerializer<>(ScrapMixingRecipe::new));
+    /** 蹲下拿着金属在上面蹭得出火花的。 */
+    public static final net.minecraft.tags.TagKey<Block> SPARK_WHEELS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "spark_wheels"));
+
     public static void init(IEventBus modBus) {
+        com.trtr.chem.TinChemistry.register();
+        com.trtr.component.Compositions.registerDefault(Scrap::usualTinplate);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, SteelModule::onUse);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, SteelModule::tooltip);
+    }
+
+    /** 蹲下拿着金属点砂轮，打火花；拿着镀锡铁点装热碱的容器，退锡。 */
+    private static void onUse(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        var player = event.getEntity();
+        var level = event.getLevel();
+        ItemStack held = event.getItemStack();
+        boolean done = false;
+        if (player.isSecondaryUseActive() && level.getBlockState(event.getPos()).is(SPARK_WHEELS)) {
+            done = Scrap.spark(level, event.getPos(), player, held);
+        } else if (level.getBlockEntity(event.getPos()) instanceof com.trtr.fluid.VesselBlockEntity vessel && level.mayInteract(player, event.getPos())) {
+            if (level.isClientSide()) return;
+            Component said = Scrap.detin(player, vessel, held);
+            if (said != null) player.displayClientMessage(said, true);
+            done = said != null;
+        }
+        if (!done) return;
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide()));
     }
 
     private static void tooltip(ItemTooltipEvent event) {
@@ -95,9 +126,12 @@ public final class SteelModule {
             }
             event.getToolTip().add(line.withStyle(ChatFormatting.GRAY));
         }
+        if (stack.is(FluidModule.VALVE.get().asItem()) || stack.is(FluidModule.REDSTONE_VALVE.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr.pipe.holds", com.trtr.fluid.ValveBlock.maxHead(stack)).withStyle(ChatFormatting.DARK_GRAY));
+        }
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         if (stack.is(DIE_BLANK.get()) || stack.is(FORGING_DIE.get()) || stack.is(STRAND_MOULD_ITEM.get()) || stack.is(STRAND_GUIDE_ITEM.get()) || stack.is(STRAND_ROLLS_ITEM.get())
-                || stack.is(DROP_HAMMER_ITEM.get()) || stack.is(TAPS_AND_DIES.get()) || stack.is(SCREWED_PIPE_ITEM.get())) {
+                || stack.is(DROP_HAMMER_ITEM.get()) || stack.is(HOT_TOPS.get()) || stack.is(TAPS_AND_DIES.get()) || stack.is(SCREWED_PIPE_ITEM.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr." + path).withStyle(ChatFormatting.GRAY));
         }
     }

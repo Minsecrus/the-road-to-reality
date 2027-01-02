@@ -165,6 +165,10 @@ public final class ForgeEvents {
                     Component.translatable("temper.trtr." + temper)).withStyle(ChatFormatting.AQUA));
         }
         lines.add(Component.translatable("tooltip.trtr.iron." + Workpieces.appearance(stack)).withStyle(ChatFormatting.GOLD));
+        // Copper left behind under the scale shows once the piece has been worked red.
+        if (!Workpieces.isBar(stack) && !Workpieces.isBloom(stack) && com.trtr.process.Residuals.copperExcess(Compositions.of(stack)) > 0) {
+            lines.add(Component.translatable("tooltip.trtr.iron.coppery").withStyle(ChatFormatting.GOLD));
+        }
         Profile profile = Workpieces.carbon(stack);
         if (profile.blister()) {
             lines.add(Component.translatable("tooltip.trtr.forge.blister").withStyle(ChatFormatting.GOLD));

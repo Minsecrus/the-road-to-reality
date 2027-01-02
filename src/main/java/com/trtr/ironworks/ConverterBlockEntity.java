@@ -108,7 +108,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         return frozen;
     }
 
-    /** 装一份冷生铁（成分已把渗碳体拆开）：返回收下的铁量，mol。凝死的炉子不收；铁水加冷料不超过容量。 */
+    /** 装一份冷生铁、废钢（成分已把渗碳体拆开）：返回收下的铁量，mol。凝死的炉子不收；铁水加冷料不超过容量。 */
     public double chargeCold(Mixture pig) {
         double room = CAPACITY_FE_MOL - Steelmaking.ironMol(bath) - coldIronMol();
         double available = IronProperties.ironMol(pig);
@@ -229,7 +229,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         blastTick = level.getGameTime();
         Mixture before = bath;
         Phase was = phase();
-        bath = Steelmaking.blowSecond(bath, lining(), Steelmaking.blowOxygen(bath, ratio));
+        bath = com.trtr.steel.Scrap.fume(level, worldPosition, Steelmaking.blowSecond(bath, lining(), Steelmaking.blowOxygen(bath, ratio)));
         blownSeconds++;
         liningWear += Steelmaking.liningAttack(bath, lining(), before) * 1000 / Math.max(1, Steelmaking.ironMol(bath));
         DeviceBlock.setLit(level, worldPosition, true);
@@ -340,7 +340,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     @Override
     public boolean wants(ItemStack held) {
         return isLiningBrick(held) || held.is(IronworksModule.SAMPLING_SPOON.get()) || held.is(IronworksModule.SPIEGELEISEN.get()) || limeMol(held) > 0
-                || held.is(IronworksModule.PIG_IRON_ITEM.get()) || IronworksModule.isCoke(held);
+                || IronworksModule.isCoke(held) || com.trtr.steel.Scrap.ironCharge(held) != null || com.trtr.steel.Scrap.refusal(held) != null;
     }
 
     @Override
@@ -367,11 +367,16 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
             setChanged();
             return;
         }
-        if (held.is(IronworksModule.PIG_IRON_ITEM.get())) {
-            // cold pig: as many of the stack as there is room for
-            Mixture each = IronworksModule.ironCharge(held);
+        Component refusal = com.trtr.steel.Scrap.refusal(held);
+        if (refusal != null) {
+            player.displayClientMessage(refusal, true);
+            return;
+        }
+        Mixture each = held.is(IronworksModule.SPIEGELEISEN.get()) ? null : com.trtr.steel.Scrap.ironCharge(held);
+        if (each != null) {
+            // cold pig, or scrap to keep a hot blow down: as many of the stack as there is room for
             int taken = 0;
-            while (each != null && taken < held.getCount()
+            while (taken < held.getCount()
                     && CAPACITY_FE_MOL - Steelmaking.ironMol(bath) - coldIronMol() >= IronProperties.ironMol(each) - 1e-6
                     && chargeCold(each) > 0) {
                 taken++;

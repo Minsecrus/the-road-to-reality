@@ -26,6 +26,8 @@ public class DropHammerBlockEntity extends MechanicalBlockEntity implements HotS
     private ItemStack die = ItemStack.EMPTY, input = ItemStack.EMPTY, output = ItemStack.EMPTY, flash = ItemStack.EMPTY;
     /** 手上这件已经挨了多少焦。 */
     private double joules;
+    /** 上一次有锻件裂开是什么时候。 */
+    private long split = Long.MIN_VALUE / 2;
 
     public DropHammerBlockEntity(BlockPos pos, BlockState state) {
         super(SteelModule.DROP_HAMMER_ENTITY.get(), pos, state);
@@ -83,8 +85,13 @@ public class DropHammerBlockEntity extends MechanicalBlockEntity implements HotS
         if (joules < needed) return;
         joules = 0;
         ItemStack[] made = Dies.forged(shape, input);
+        boolean cracked = level.getRandom().nextDouble() < Workpieces.hotShortness(input);
         input.shrink(shape.bars());
-        if (output.isEmpty()) output = made[0]; else output.grow(made[0].getCount());
+        if (cracked) {
+            drop(com.trtr.ironworks.IronworksModule.chips(com.trtr.component.Compositions.of(made[0]).scaled(made[0].getCount())));
+            split = level.getGameTime();
+            level.playSound(null, worldPosition, SoundEvents.ANVIL_BREAK, SoundSource.BLOCKS, 0.7F, 1.2F);
+        } else if (output.isEmpty()) output = made[0]; else output.grow(made[0].getCount());
         if (!flash.isEmpty() && ItemStack.isSameItemSameComponents(flash, made[1]) && flash.getCount() < flash.getMaxStackSize()) flash.grow(1);
         else {
             drop(flash);
@@ -176,6 +183,7 @@ public class DropHammerBlockEntity extends MechanicalBlockEntity implements HotS
         Dies.Shape shape = Dies.shape(die);
         if (shape == null) return Component.translatable("message.trtr.drop_hammer.no_die");
         return Component.translatable("message.trtr.drop_hammer.status", shape.item().getDescription(), 100 - 100 * die.getDamageValue() / DieForging.DIE_LIFE, input.getCount(), shape.bars(), output.getCount())
+                .append(level.getGameTime() - split < 20 * 30 ? Component.translatable("message.trtr.red_short") : Component.empty())
                 .append(why == null || why.equals("waiting") ? Component.empty() : Component.translatable("message.trtr.drop_hammer." + why));
     }
 

@@ -12,13 +12,18 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 气管（docs/018「气体」）。接气管、烟道、竖直方向的烟囱、储气柜、容器，以及收气或放气的设备。 */
-public class GasPipeBlock extends ConnectedBlock {
+public class GasPipeBlock extends ConnectedBlock implements net.minecraft.world.level.block.EntityBlock {
     /** 会往旁边的气管放气的设备（不实现 {@link GasReceiver} 的）：气管朝它们伸出一段。 */
     public static final TagKey<Block> OUTLETS = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "gas_outlets"));
 
     public GasPipeBlock(Properties properties) {
         super(properties, box(5, 5, 5, 11, 11, 11), side -> arm(side, 2.5));
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new com.trtr.steel.ThreadedBlockEntity(pos, state);
     }
 
     @Override

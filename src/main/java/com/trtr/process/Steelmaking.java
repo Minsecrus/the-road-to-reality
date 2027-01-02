@@ -153,7 +153,8 @@ public final class Steelmaking {
         double silicon = out.amountOf(IronworksChemistry.SILICON);
         double manganese = out.amountOf(IronworksChemistry.MANGANESE);
         double vanadium = out.amountOf(IronworksChemistry.VANADIUM);
-        double want = silicon + manganese / 2 + vanadium;
+        double aluminium = out.amountOf(com.trtr.chem.ElectricSubstances.ALUMINUM), chromium = out.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM); // what scrap brings
+        double want = silicon + manganese / 2 + vanadium + 0.75 * (aluminium + chromium);
         if (want > 1e-9) {
             double used = Math.min(want, left * SILICON_PERIOD_SHARE);
             double share = used / want;
@@ -162,7 +163,9 @@ public final class Steelmaking {
                     .plus(IronworksChemistry.MANGANOUS_OXIDE, manganese * share)
                     .plus(IronworksChemistry.VANADIUM, -vanadium * share)
                     .plus(TRTRSubstances.IRON, -vanadium * share / 2)
-                    .plus(IronworksChemistry.COULSONITE, vanadium * share / 2);
+                    .plus(IronworksChemistry.COULSONITE, vanadium * share / 2)
+                    .plus(com.trtr.chem.ElectricSubstances.ALUMINUM, -aluminium * share).plus(com.trtr.chem.ElectricSubstances.ALUMINA, aluminium * share / 2)
+                    .plus(com.trtr.chem.ElectricSubstances.CHROMIUM, -chromium * share).plus(com.trtr.chem.SynthesisSubstances.CHROMIA, chromium * share / 2);
             if (vanadium * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.VANADIUM_BLOW);
             if (silicon * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.SILICON_BLOW);
             if (manganese * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.MANGANESE_BLOW);
@@ -360,6 +363,11 @@ public final class Steelmaking {
         double vanadiumStep = Math.min(vanadium, Math.max(vanadium / 20, ironMol(out) * 1e-4));
         out = out.plus(IronworksChemistry.VANADIUM, -vanadiumStep).plus(TRTRSubstances.IRON, -vanadiumStep / 2)
                 .plus(IronworksChemistry.COULSONITE, vanadiumStep / 2);
+        // Aluminium goes at once; chromium burns slower than manganese, but it goes, and is worth nothing in the slag.
+        double aluminium = out.amountOf(com.trtr.chem.ElectricSubstances.ALUMINUM), chromium = out.amountOf(com.trtr.chem.ElectricSubstances.CHROMIUM);
+        double chromiumStep = Math.min(chromium, Math.max(chromium / 120, ironMol(out) * 2e-5));
+        out = out.plus(com.trtr.chem.ElectricSubstances.ALUMINUM, -aluminium).plus(com.trtr.chem.ElectricSubstances.ALUMINA, aluminium / 2)
+                .plus(com.trtr.chem.ElectricSubstances.CHROMIUM, -chromiumStep).plus(com.trtr.chem.SynthesisSubstances.CHROMIA, chromiumStep / 2);
         double carbon = carbonPercent(out);
         if (carbon > 0.02) {
             out = IronProperties.withCarbonPercent(out, Math.max(0.02, carbon - OPEN_HEARTH_CARBON_PER_SECOND));
@@ -372,6 +380,12 @@ public final class Steelmaking {
                     .plus(IronworksChemistry.TRICALCIUM_PHOSPHATE, 2 * step);
         }
         return out;
+    }
+
+    /** 炼钢的温度下锌早就沸腾了：这一秒从池子里冒出来的锌，出了炉门烧成一股白烟。 */
+    public static double zincFume(Mixture bath) {
+        double zinc = bath.amountOf(com.trtr.chem.LeadSilverSubstances.ZINC);
+        return zinc <= 0.01 ? zinc : zinc / 5;
     }
 
     /** 渣里的磷酸钙折成托马斯磷肥的份数：每份 1 mol Ca3(PO4)2。 */
