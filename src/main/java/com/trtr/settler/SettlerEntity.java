@@ -1158,10 +1158,39 @@ public class SettlerEntity extends PathfinderMob {
             setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
-        /** 人在里头，或者手上的活在里头。 */
+        /** 人在里头，手上的活在里头，或者正要往里头走。 */
         @Override
         public boolean canUse() {
-            return settler.inDanger(settler.blockPosition()) || settler.workstation != null && settler.inDanger(settler.workstation);
+            return settler.inDanger(settler.blockPosition()) || settler.workstation != null && settler.inDanger(settler.workstation) || crossing(settler.getNavigation().getPath(), settler.dangerRange);
+        }
+
+        /** 这条路剩下的一段，有没有离炮眼不到 range 格的。 */
+        private boolean crossing(@Nullable net.minecraft.world.level.pathfinder.Path path, double range) {
+            if (settler.danger == null || path == null || settler.level().getGameTime() >= settler.dangerUntil) return false;
+            for (int i = path.getNextNodeIndex(); i < path.getNodeCount(); i++) if (path.getNodePos(i).closerThan(settler.danger, range)) return true;
+            return false;
+        }
+
+        /** 已经离得够远、只差一两步的，宁可站住，也不从炮眼边上绕出去：再近这么多就是矿工眼里的“还在里头”。 */
+        private static final double EDGE = 1.5;
+        private static final int TRIES = 8;
+
+        /** 往外走的路里离炮眼最远的那条；没有一条好走的返回 null。 */
+        @Nullable
+        private net.minecraft.world.level.pathfinder.Path out() {
+            net.minecraft.world.level.pathfinder.Path best = null;
+            double now = Math.sqrt(settler.blockPosition().distSqr(settler.danger)), clear = now >= settler.dangerRange - EDGE ? now - 1 : 0;
+            for (int i = 0; i < TRIES && (best == null || clear < now - 1); i++) {
+                var away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(settler, FAR, 6, settler.danger.getCenter());
+                var path = away == null ? null : settler.getNavigation().createPath(away.x, away.y, away.z, 0);
+                if (path == null) continue;
+                double near = now;
+                for (int node = path.getNextNodeIndex(); node < path.getNodeCount(); node++) near = Math.min(near, Math.sqrt(path.getNodePos(node).distSqr(settler.danger)));
+                if (near < clear) continue;
+                clear = near;
+                best = path;
+            }
+            return best;
         }
 
         @Override
@@ -1182,8 +1211,9 @@ public class SettlerEntity extends PathfinderMob {
                 settler.getLookControl().setLookAt(settler.danger.getCenter());
             } else if (--again <= 0 || settler.getNavigation().isDone()) {
                 again = 40;
-                var away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(settler, FAR, 6, settler.danger.getCenter());
-                if (away != null) settler.getNavigation().moveTo(away.x, away.y, away.z, 1.3);
+                var path = out();
+                if (path != null) settler.getNavigation().moveTo(path, 1.3);
+                else settler.getNavigation().stop();
             }
         }
 
