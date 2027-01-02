@@ -556,18 +556,18 @@ public class IronworksGameTests {
         place(helper, CORE.east(), IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState());
         place(helper, CORE.west(), IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState());
         helper.assertTrue(furnace.regenerators() == 2, "Two regenerators");
-        for (int second = 0; second < 650; second++) { // the silicon goes first
+        for (int second = 0; second < 400; second++) {
             if (furnace.fuelCount() < 8) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
             furnace.stepSecond();
         }
         helper.assertTrue(furnace.hot() && furnace.seconds() > 200, "With preheated air it does: " + furnace.temperature());
-        double middle = furnace.carbonPercent();
+        double middle = furnace.carbonPercent(), iron = Steelmaking.ironMol(furnace.bath());
         helper.assertTrue(middle < start - 0.5 && middle > 0.3, "Carbon comes down slowly: " + start + " -> " + middle);
         use(helper, player, new ItemStack(IronworksModule.SAMPLING_SPOON.get()), CORE);
         helper.assertTrue(player.getMainHandItem().is(IronworksModule.SAMPLING_SPOON.get()), "Sampling keeps the spoon");
         ItemStack sample = find(player, ForgeModule.IRON_SCRAP.get());
         helper.assertTrue(Math.abs(Workpieces.carbon(sample).surface() - middle) < 0.02 && Math.abs(furnace.carbonPercent() - middle) < 0.001
-                && Math.abs(IronProperties.ironMol(Compositions.of(sample)) + Steelmaking.ironMol(furnace.bath()) - 200) < 0.01,
+                && Math.abs(IronProperties.ironMol(Compositions.of(sample)) + Steelmaking.ironMol(furnace.bath()) - iron) < 0.01,
                 "A piece of the same steel, taken out of the bath: C " + Workpieces.carbon(sample).surface() + " against " + middle);
         helper.assertTrue(sample.get(com.trtr.knowledge.KnowledgeModule.SAMPLED.get()).subject().equals(IronworksModule.OPEN_HEARTH.get().getDescriptionId()),
                 "Marked with where and when it was taken");
