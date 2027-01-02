@@ -88,8 +88,17 @@ final class WaterData extends SavedData {
     final Long2DoubleOpenHashMap poured = new Long2DoubleOpenHashMap();
     /** 登记过的泉眼：位置 → 每秒多少毫桶。 */
     final Long2DoubleOpenHashMap springs = new Long2DoubleOpenHashMap();
-    /** 这阵子下了多少雨，0～1：下着就涨，停了慢慢落。 */
-    double wetness = 0.16;
+    final FloodPlain floods = new FloodPlain();
+    /** 闸口下面冲出来的急流：挨着闸口的那一格 → 多急、多大。 */
+    final Long2ObjectOpenHashMap<Race> races = new Long2ObjectOpenHashMap<>();
+
+    /** speed m/s；flow mB/秒；到 until 那一刻为止没有再报，就是闸关了。 */
+    record Race(double speed, double flow, long until) {}
+
+    /** cell 那段河在 pos 一带天然带着什么。 */
+    com.trtr.process.WaterQuality.Raw silt(long cell, BlockPos pos) {
+        return com.trtr.process.WaterQuality.river(rivers.wet(cell, false), rivers.wet(cell, true), ground.limestone(pos));
+    }
 
     private WaterData(ServerLevel level) {
         rivers = new Rivers(level);
@@ -103,7 +112,10 @@ final class WaterData extends SavedData {
 
     static WaterData load(ServerLevel level, CompoundTag tag) {
         WaterData data = new WaterData(level);
-        if (tag.contains("wetness")) data.wetness = tag.getDouble("wetness");
+        ListTag storm = tag.getList("storm", Tag.TAG_DOUBLE);
+        if (!storm.isEmpty()) data.rivers.storm.restore(java.util.stream.IntStream.range(0, storm.size()).mapToDouble(storm::getDouble).toArray());
+        else if (tag.contains("wetness")) data.rivers.storm.restore(tag.getDouble("wetness")); // from when it rained everywhere at once
+        data.floods.load(tag.getList("floods", Tag.TAG_COMPOUND));
         readCells(tag.getList("cells", Tag.TAG_COMPOUND), data.ledger);
         readCells(tag.getList("pools", Tag.TAG_COMPOUND), data.pools);
         for (Tag each : tag.getList("uses", Tag.TAG_COMPOUND)) {
@@ -138,7 +150,10 @@ final class WaterData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putDouble("wetness", wetness);
+        ListTag storm = new ListTag();
+        for (double wet : rivers.storm.saved()) storm.add(net.minecraft.nbt.DoubleTag.valueOf(wet));
+        tag.put("storm", storm);
+        tag.put("floods", floods.save());
         tag.put("cells", writeCells(ledger));
         tag.put("pools", writeCells(pools));
         ListTag uses = new ListTag();

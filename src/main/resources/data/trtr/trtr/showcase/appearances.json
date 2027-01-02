@@ -5063,6 +5063,9 @@
     "trtr:rice[age=4]",
     "trtr:rice[age=7]"
   ],
+  "trtr:river_silt": [
+    "trtr:river_silt"
+  ],
   "trtr:roast_heap": [
     "trtr:roast_heap[lit=true]",
     "trtr:roast_heap[lit=false]"
@@ -6110,6 +6113,16 @@
   ],
   "trtr:thrift": [
     "trtr:thrift"
+  ],
+  "trtr:tide_gate": [
+    "trtr:tide_gate[facing=north,open=true,powered=true]",
+    "trtr:tide_gate[facing=north,open=false,powered=true]",
+    "trtr:tide_gate[facing=south,open=true,powered=true]",
+    "trtr:tide_gate[facing=south,open=false,powered=true]",
+    "trtr:tide_gate[facing=west,open=true,powered=true]",
+    "trtr:tide_gate[facing=west,open=false,powered=true]",
+    "trtr:tide_gate[facing=east,open=true,powered=true]",
+    "trtr:tide_gate[facing=east,open=false,powered=true]"
   ],
   "trtr:timber_prop": [
     "trtr:timber_prop[tarred=true]"

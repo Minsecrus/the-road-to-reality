@@ -190,7 +190,7 @@ final class Groundwater implements Aquifer.Land {
 
     @Override
     public double recharge(long cell) {
-        return land(cell).runoffMb * rivers.weather;
+        return land(cell).runoffMb * rivers.weather();
     }
 
     @Override

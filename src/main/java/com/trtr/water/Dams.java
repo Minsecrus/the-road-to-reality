@@ -92,6 +92,22 @@ final class Dams {
         long markUntil = Long.MIN_VALUE / 2;
         private Look look;
         long lookedAt = Long.MIN_VALUE / 2;
+        /** 水库的水面有多少格。 */
+        int area;
+        /** 沉下来、还不够一格的泥，kg；和沉成了淤泥的那些格，先沉的在前。 */
+        double silt;
+        final LongArrayList bed = new LongArrayList();
+        /** 清水从坝上下去，少带了这么多泥沙，kg：它要从下游的河床上拿回来。 */
+        double hungry;
+        /** 正在冲沙、还不够一格的，kg。 */
+        double flushed;
+        /** 这一秒里留下的泥，和来的泥的比。 */
+        private double caught;
+
+        /** 悬着的泥到了坝后沉得下几成。 */
+        double trapped() {
+            return caught;
+        }
 
         Dam(BlockPos gate, Direction facing) {
             this.gate = gate.immutable();
@@ -261,10 +277,105 @@ final class Dams {
         dam.spilling = Math.max(0, dam.inflow - dam.kept);
         if (dam.reach != WaterLedger.NOWHERE) data.ledger.use(key, dam.reach, dam.kept, now);
         if (here && now < dam.markUntil) mark(level, dam);
+        if (dam.reach != WaterLedger.NOWHERE && !dam.gone) silt(level, data, dam, seconds, now, here);
         if (here) {
             settle(level, dam);
             WeirBlock.show(level, dam.gate, dam.full() && dam.lifted == 0 && dam.spilling > 0);
         }
+    }
+
+    // ---- 泥沙
+
+    /** 冲刷坑最远到坝下这么多格；再往下，河自己慢慢又带上了泥。 */
+    private static final int SCOUR_REACH = 32, SCOUR_ASIDE = 12;
+    /** 一秒最多沉、冲这么多格；欠着的清水最多记这么多格，再多的在更下游拿了。 */
+    private static final int SILT_MOVES = 4, HUNGER_BLOCKS = 64;
+    /** 水往堰口收，越近越急，口子跟前这么多格以内存不住泥；坝也靠这里认得它拦的是哪条河。 */
+    private static final int FUNNEL = 2;
+    /** 原版的河槽这么深，格：冲刷从这里往下算。 */
+    private static final double CHANNEL = 5;
+
+    /**
+     * 河水慢下来，泥沙就沉在坝后；放下去的清水再从坝脚的河床上把它拿回来。来多少泥由水多浑定（{@link WaterData#silt}）。
+     * 闸提起来、水库放空的时候，河从淤泥上冲过去，又带走。
+     */
+    private void silt(ServerLevel level, WaterData data, Dam dam, double seconds, long now, boolean here) {
+        double turbid = data.silt(dam.reach, dam.gate).silt();
+        boolean empty = dam.volume < WaterScale.BLOCK_MB, drawn = dam.lifted > 0 && dam.high() < 1;
+        dam.caught = empty || drawn ? 0 : com.trtr.process.Sediment.trapped(dam.inflow, Math.max(1, dam.area));
+        if (!empty && !drawn && turbid > 0) {
+            double stays = com.trtr.process.Sediment.kept(turbid, dam.inflow, Math.max(1, dam.area)) * seconds;
+            dam.silt += stays;
+            dam.hungry = Math.min(HUNGER_BLOCKS * com.trtr.process.Sediment.BLOCK_KG, dam.hungry + stays);
+        }
+        if (!here) return; // the mud waits till somebody can see where it lies
+        for (int i = 0; i < SILT_MOVES && dam.silt >= com.trtr.process.Sediment.BLOCK_KG && lay(level, dam); i++) dam.silt -= com.trtr.process.Sediment.BLOCK_KG;
+        if (drawn && !dam.bed.isEmpty()) { // down to about its own level the river runs over the mud
+            double washed = com.trtr.process.Sediment.FLUSHED * dam.inflow / 1000 * seconds;
+            dam.flushed += washed;
+            long below = data.rivers.next(dam.reach);
+            // A kilogram to the cubic metre is a gram to the litre: the book of what is in the water counts in litres.
+            if (below != WaterLedger.NOWHERE) data.ledger.put(below, com.trtr.chem.Solution.EMPTY.withSuspended(com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K,
+                    com.trtr.chem.TRTRSubstances.KAOLINITE, washed / com.trtr.chem.TRTRSubstances.KAOLINITE.molarMass())), 0, 0, false, now);
+            for (int i = 0; i < SILT_MOVES && dam.flushed >= com.trtr.process.Sediment.BLOCK_KG && !dam.bed.isEmpty(); i++) {
+                dam.flushed -= com.trtr.process.Sediment.BLOCK_KG;
+                BlockPos mud = BlockPos.of(dam.bed.removeLong(dam.bed.size() - 1));
+                if (!level.isLoaded(mud) || !muddy(level.getBlockState(mud))) continue; // dug out already
+                level.setBlock(mud, mud.getY() <= dam.river ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                dam.lookedAt = Math.min(dam.lookedAt, now - LOOK_AGAIN_TICKS + 200);
+            }
+        }
+        double speed = WaterScale.speed(data.rivers.meanMb(dam.reach), dam.spilling);
+        for (int i = 0; i < SILT_MOVES && dam.hungry >= com.trtr.process.Sediment.BLOCK_KG; i++) if (scour(level, data, dam, speed)) dam.hungry -= com.trtr.process.Sediment.BLOCK_KG;
+    }
+
+    private static boolean muddy(BlockState state) {
+        return state.is(WaterModule.RIVER_SILT.get()) || state.is(Blocks.SAND);
+    }
+
+    /** 沉下一格：细泥往最深的地方去，从底下铺平；每七格里有一格是粗沙，留在水库的尾巴上。 */
+    private boolean lay(ServerLevel level, Dam dam) {
+        if (dam.held.isEmpty()) return false;
+        var random = level.random;
+        boolean sand = random.nextInt(7) == 0;
+        BlockPos best = null;
+        for (int i = 0; i < 8; i++) {
+            int from = sand ? dam.held.size() * 3 / 4 : 0;
+            BlockPos.MutableBlockPos at = BlockPos.of(dam.held.getLong(from + random.nextInt(dam.held.size() - from))).mutable();
+            if (!level.isLoaded(at) || !Standing.isWater(level, at) || Math.abs(at.getX() - dam.gate.getX()) + Math.abs(at.getZ() - dam.gate.getZ()) <= FUNNEL) continue;
+            while (Standing.isWater(level, at.below()) && level.getFluidState(at.below()).isSource()) at.move(Direction.DOWN);
+            if (!Standing.isWater(level, at.above()) || !level.getFluidState(at).isSource()) continue; // a hand's depth of water is left over it
+            if (best == null || at.getY() < best.getY()) best = at.immutable();
+        }
+        if (best == null) return false;
+        level.setBlock(best, sand ? Blocks.SAND.defaultBlockState() : WaterModule.RIVER_SILT.get().defaultBlockState(), Block.UPDATE_ALL);
+        dam.bed.add(best.asLong());
+        if (dam.index.contains(best.asLong())) dam.lookedAt = Math.min(dam.lookedAt, level.getGameTime() - LOOK_AGAIN_TICKS + 200);
+        return true;
+    }
+
+    /** 坝下冲掉一格：河床，偶尔是水边上的。石头冲不动，够深了水慢下来也不冲了。坝脚底下是沙的，也会这样被掏空。 */
+    private boolean scour(ServerLevel level, WaterData data, Dam dam, double speed) {
+        var random = level.random;
+        double far = random.nextDouble();
+        int ahead = 1 + (int) (far * far * SCOUR_REACH), aside = random.nextInt(2 * SCOUR_ASIDE + 1) - SCOUR_ASIDE;
+        BlockPos.MutableBlockPos at = new BlockPos(dam.gate.getX(), dam.river, dam.gate.getZ()).relative(dam.facing, ahead).relative(dam.facing.getClockWise(), aside).mutable();
+        if (!level.isLoaded(at) || !Standing.isWater(level, at) || Standing.living(level, data, at) == null) return false;
+        while (Standing.isWater(level, at.below())) at.move(Direction.DOWN);
+        BlockPos bed = random.nextInt(5) == 0 ? at.relative(Direction.Plane.HORIZONTAL.getRandomDirection(random)) : at.below();
+        var kind = bed(level.getBlockState(bed));
+        if (kind == com.trtr.process.Sediment.Bed.ROCK || dam.river - bed.getY() + 1 > kind.scoured(CHANNEL, speed)) return false;
+        level.setBlock(bed, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+        disturbed(bed);
+        return true;
+    }
+
+    private static com.trtr.process.Sediment.Bed bed(BlockState state) {
+        if (state.is(WaterModule.RIVER_SILT.get()) || state.is(Blocks.MUD)) return com.trtr.process.Sediment.Bed.SILT;
+        if (state.is(net.minecraft.tags.BlockTags.SAND)) return com.trtr.process.Sediment.Bed.SAND;
+        if (state.is(Blocks.CLAY)) return com.trtr.process.Sediment.Bed.CLAY;
+        if (state.is(Blocks.GRAVEL)) return com.trtr.process.Sediment.Bed.GRAVEL;
+        return state.is(net.minecraft.tags.BlockTags.DIRT) ? com.trtr.process.Sediment.Bed.EARTH : com.trtr.process.Sediment.Bed.ROCK;
     }
 
     /** 坝在河账上的名字。 */
@@ -548,6 +659,7 @@ final class Dams {
         dam.room = look.room;
         dam.layers = new int[Math.max(0, dam.gate.getY() - dam.river)];
         for (BlockPos pos : look.room) dam.layers[Math.max(0, pos.getY() - dam.river - 1)]++;
+        dam.area = java.util.Arrays.stream(dam.layers).max().orElse(0);
         for (int i = 1; i < dam.layers.length; i++) dam.layers[i] += dam.layers[i - 1];
 
         long[] before = standing.toLongArray();
@@ -586,6 +698,10 @@ final class Dams {
             entry.putInt("river", dam.river);
             entry.putLongArray("held", dam.held.toLongArray());
             entry.putDouble("kept", dam.kept);
+            entry.putInt("area", dam.area);
+            entry.putDouble("silt", dam.silt);
+            entry.putDouble("hungry", dam.hungry);
+            entry.putLongArray("bed", dam.bed.toLongArray());
             list.add(entry);
         }
         return list;
@@ -601,6 +717,10 @@ final class Dams {
             dam.gone = entry.getBoolean("gone");
             dam.river = entry.getInt("river");
             dam.kept = entry.getDouble("kept");
+            dam.area = entry.getInt("area");
+            dam.silt = entry.getDouble("silt");
+            dam.hungry = entry.getDouble("hungry");
+            dam.bed.addAll(LongArrayList.wrap(entry.getLongArray("bed")));
             dam.held.addAll(LongArrayList.wrap(entry.getLongArray("held")));
             dam.index.addAll(dam.held);
             dams.add(dam);

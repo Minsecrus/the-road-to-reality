@@ -171,15 +171,15 @@ public class LockGateBlock extends Block implements EntityBlock {
     }
 
     /** 门的一边：水面在哪（不满一层的按那一层满了几成算），水面有几格大（河、海是无穷大），从哪一格取。 */
-    private record Stand(Direction side, double level, double columns, BlockPos at) {}
+    record Stand(Direction side, double level, double columns, BlockPos at) {}
 
     /** 还要漏过去多少才平，mB。两边都不落的水（两段河），差一层就是漏不平。 */
-    private static double uneven(Stand a, Stand b) {
+    static double uneven(Stand a, Stand b) {
         double gap = Math.abs(a.level - b.level);
         return gap < 1e-9 ? 0 : gap * WaterScale.BLOCK_MB / (1 / a.columns + 1 / b.columns);
     }
 
-    private static Stand stand(ServerLevel level, List<BlockPos> gate, Direction side) {
+    static Stand stand(ServerLevel level, List<BlockPos> gate, Direction side) {
         for (BlockPos cell : gate) {
             BlockPos beside = cell.relative(side);
             if (!source(level, beside)) continue;
@@ -220,6 +220,7 @@ public class LockGateBlock extends Block implements EntityBlock {
         if (wanted <= 1e-6) return true;
         var water = Waters.draw(level, from, wanted, lowest);
         Waters.release(level, to, water, lowest);
+        for (BlockPos cell : gate) if (cell.getY() == lowest.getY()) Waters.jet(level, cell.relative(low.side), high.level - low.level, water.waterMb() / seconds / columns);
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, to.getX() + 0.5, low.level + 0.2, to.getZ() + 0.5, 12, 0.4, 0.1, 0.4, 0.1);
         if (level.getGameTime() % 40 < 20) level.playSound(null, to, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 0.8F, 0.8F);
         Waters.recheck(level);

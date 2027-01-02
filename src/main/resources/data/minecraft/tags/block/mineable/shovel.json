@@ -35,6 +35,7 @@
     "trtr:bulk_pile",
     "trtr:natural_asphalt",
     "trtr:gas_seep",
-    "trtr:drain_tile"
+    "trtr:drain_tile",
+    "trtr:river_silt"
   ]
 }

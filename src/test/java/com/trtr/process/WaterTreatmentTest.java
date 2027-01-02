@@ -32,8 +32,8 @@ class WaterTreatmentTest {
 
     @Test
     void natureSeasonsWaterAndTreatmentTakesItOut() {
-        Solution low = WaterQuality.season(Solution.water(1000), WaterQuality.river(0.16, 0));
-        Solution flood = WaterQuality.season(Solution.water(1000), WaterQuality.river(1, 0));
+        Solution low = WaterQuality.season(Solution.water(1000), WaterQuality.river(0.16, 0.16, 0));
+        Solution flood = WaterQuality.season(Solution.water(1000), WaterQuality.river(1, 1, 0));
         Solution well = WaterQuality.season(Solution.water(1000), WaterQuality.ground(1));
         assertTrue(low.suspended().isEmpty() && WaterQuality.turbidity(flood) > 0.5, "clear at low water, brown in flood");
         assertTrue(WaterQuality.hardness(flood) < WaterQuality.hardness(low) && WaterQuality.hardness(well) > 5 * WaterQuality.hardness(low), "a flood is softer, a limestone well far harder");
@@ -74,7 +74,7 @@ class WaterTreatmentTest {
     @Test
     void acidMineWaterTurnsToGypsumAndMetalSludge() {
         Solution sour = WaterQuality.season(Solution.of(10_000, Mixture.empty(Heat.AMBIENT_K).plus(FluidSubstances.SULFURIC_ACID, 0.5).plus(FluidSubstances.COPPER_SULFATE, 0.2)
-                .plus(ElectricSubstances.ZINC_SULFATE, 0.1).plus(FluidSubstances.FERROUS_SULFATE, 0.3), Heat.AMBIENT_K), WaterQuality.river(0.16, 0));
+                .plus(ElectricSubstances.ZINC_SULFATE, 0.1).plus(FluidSubstances.FERROUS_SULFATE, 0.3), Heat.AMBIENT_K), WaterQuality.river(0.16, 0.16, 0));
         WaterTreatment.Limed limed = WaterTreatment.lime(sour, 10);
         assertEquals(1.1, limed.lime(), 0.02, "as much lime as there is acid and metal, and no more");
         Atoms.assertConserved(Atoms.of(all(sour), Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CALCIUM_HYDROXIDE, limed.lime())), Atoms.of(all(limed.water()), limed.caught()), "liming", com.trtr.chem.Element.C, com.trtr.chem.Element.O);
