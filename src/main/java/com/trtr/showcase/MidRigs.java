@@ -273,7 +273,8 @@ final class MidRigs {
                 if (x != 1 || z != 6) rig.set(x, 5, z, glass);
                 if (wall) for (int y = 6; y <= 7; y++) rig.set(x, y, z, glass);
             }
-            for (int x = 1; x <= 3; x++) for (int z = 5; z <= 7; z++) for (int y = -2; y <= -1; y++) rig.water(x, y, z);
+            // One deep: a pump can only take the water down to its own mouth.
+            for (int x = 1; x <= 6; x++) for (int z = 5; z <= 7; z++) rig.water(x, -1, z);
             rig.set(0, 0, 6, "minecraft:lever[face=wall,facing=west,powered=true]");
         });
         add(Hall.FLUID, "still_and_pans", 11, 5, rig -> {

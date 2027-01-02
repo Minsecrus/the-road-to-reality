@@ -81,6 +81,11 @@ final class ShowcaseChecks {
             return "upper tank " + number(com.trtr.water.Waters.stored(level, o.offset(2, 6, 6)) / 1000) + " blocks of 18, spent " + number(set.spent()) + " J, given back " + number(set.returned())
                     + " J, turning at " + number(set.speed() * 30 / Math.PI) + " r/min";
         });
+        check(lines, level, Hall.SETTLER, "canal_lock", o -> {
+            double[] upper = com.trtr.water.Waters.gauge(level, o.offset(12, -1, 1)), chamber = com.trtr.water.Waters.gauge(level, o.offset(7, -1, 1)), lower = com.trtr.water.Waters.gauge(level, o.offset(2, -1, 1));
+            return "water stands at " + number(upper[0] - o.getY()) + " above, " + number(chamber[0] - o.getY()) + " in the chamber, " + number(lower[0] - o.getY()) + " below; barges "
+                    + level.getEntitiesOfClass(com.trtr.barge.BargeEntity.class, AABB.encapsulatingFullBlocks(o, o.offset(16, 3, 3)).inflate(1)).size();
+        });
         check(lines, level, Hall.MINEWORKS, "incline", o -> {
             List<String> carts = new ArrayList<>();
             for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, AABB.encapsulatingFullBlocks(o, o.offset(12, 8, 4)).inflate(1))) {
