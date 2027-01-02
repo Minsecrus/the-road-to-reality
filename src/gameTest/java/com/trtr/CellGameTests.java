@@ -73,6 +73,7 @@ public class CellGameTests {
 
     private static ItemStack keen() {
         ItemStack cutter = new ItemStack(ToolKind.CHISEL.head());
+        Workpieces.setCarbon(cutter, Profile.uniform(0.9)); // one of wrought iron takes no hardening, and is blunt within the first shaft
         Workpieces.setTreatment(cutter, new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.OIL, 500));
         return cutter;
     }
