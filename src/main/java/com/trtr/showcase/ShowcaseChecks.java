@@ -247,6 +247,9 @@ final class ShowcaseChecks {
         });
         check(lines, level, Hall.SETTLER, "repair_shop", o -> said(level, o.offset(5, 1, 1)) + "; the saw's bearing is "
                 + (level.getBlockEntity(o.offset(2, 0, 3)) instanceof com.trtr.power.MechanicalBlockEntity saw ? saw.bearingFeel() + ", speed " + number(saw.speed()) : "gone"));
+        check(lines, level, Hall.SETTLER, "settlement", o -> "the town board: " + said(level, o.offset(8, 0, 8)));
+        check(lines, level, Hall.SETTLER, "town_works", o -> said(level, o.offset(5, 0, 1)) + "; the tap holds "
+                + (level.getBlockEntity(o.offset(2, 0, 1)) instanceof com.trtr.town.StandpipeBlockEntity tap ? Math.round(tap.volume()) + " mB" : "gone"));
         check(lines, level, Hall.LIFE, "bolting_mill", o -> level.getBlockEntity(o.offset(3, 0, 3)) instanceof com.trtr.life.Bolter.Box box
                 ? box.reading() : "no bolting chest");
         check(lines, level, Hall.LIFE, "glasshouse", o -> {

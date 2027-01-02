@@ -215,7 +215,9 @@ final class Habits {
 
         private static boolean free(ServerLevel level, BlockPos bed) {
             BlockState state = level.isLoaded(bed) ? level.getBlockState(bed) : null;
-            return state != null && state.getBlock() instanceof BedBlock && !state.getValue(BedBlock.OCCUPIED);
+            if (state == null || !(state.getBlock() instanceof BedBlock) || state.getValue(BedBlock.OCCUPIED)) return false;
+            // The bed somebody of flesh and blood gets up from in the morning is his.
+            return level.getServer().getPlayerList().getPlayers().stream().noneMatch(player -> player.getRespawnPosition() != null && player.getRespawnPosition().distManhattan(bed) <= 1);
         }
 
         @Override

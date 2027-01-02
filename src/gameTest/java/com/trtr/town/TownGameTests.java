@@ -166,7 +166,7 @@ public class TownGameTests {
         board.hang(sheet);
         helper.assertTrue(board.gaps().isEmpty() && board.lines().toString().contains("works.trtr.sound"), "It stands as drawn: " + board.lines());
         // The second stage: the same house turned a quarter round, ten steps off, with soil where its corner goes.
-        sheet.set(TownModule.SHEET.get(), new DrawingItem.Sheet(DrawingItem.sheet(sheet).id(), java.util.Optional.empty(), helper.absolutePos(copy), 1, blocks, 3, 3, 3));
+        sheet.set(TownModule.SHEET.get(), DrawingItem.sheet(sheet).placed(helper.absolutePos(copy), 1));
         helper.setBlock(copy, Blocks.DIRT);
         board.hang(sheet);
         helper.assertTrue(board.gaps().size() == blocks && !board.damaged() && board.lacks(new ItemStack(Items.OAK_PLANKS)) == 14 && board.lacks(new ItemStack(Items.OAK_DOOR)) == 1,

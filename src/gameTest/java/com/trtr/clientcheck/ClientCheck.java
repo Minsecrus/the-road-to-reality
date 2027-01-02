@@ -397,6 +397,7 @@ public final class ClientCheck {
         }
         if (YARDS) {
             planYards(steps);
+            planTown(steps);
             return;
         }
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
@@ -751,6 +752,7 @@ public final class ClientCheck {
         }));
         planTurning(plan);
         planYards(plan);
+        planTown(plan);
         plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
 
         // 田里看得出的毛病（docs/020“看得见”）：真的耕地上种着熟麦子，每样毛病一块、好的一块；一头壮牛、一头瘦牛。俯拍一张。
@@ -1225,6 +1227,43 @@ public final class ClientCheck {
         plan.addAll(shot("derailed.png", "scene", "haulage", array("wagons thrown off the rails on either side, the engine stopped dead")));
         plan.add(onServer("clear the yard away", server -> clearStage(server.overworld())));
         plan.add(act("no labels", () -> HOLD.show("", List.of())));
+    }
+
+    /** 镇上的日子（docs/021）：告示牌上红的黄的，提着空桶的人，着火了提水来泼，照着工程牌补墙。 */
+    private static void planTown(List<Step> plan) {
+        BlockPos at = new BlockPos(6, floorY + 1, 6);
+        plan.add(onServer("a town whose well is dry", server -> {
+            server.tickRateManager().setFrozen(false);
+            clearStage(server.overworld());
+            server.overworld().setDayTime(1500);
+            TownScenes.dry(server.overworld(), at);
+            camera(server, at.getX() + 1.5, at.getY() + 2.4, at.getZ() + 4.6, 180, 14);
+        }));
+        plan.add(act("no labels", () -> HOLD.show("", List.of())));
+        plan.add(await("somebody to stand there with an empty pail", () -> TownScenes.holding(server(), Items.BUCKET), 20 * 40));
+        plan.add(waitTicks(110));
+        plan.add(act("what the board says", () -> note("town", "the town board", TownScenes.said(server(), at))));
+        plan.addAll(shot("town_board.png", "scene", "town", array("the town board, water in red; a settler at the dry well with an empty pail, one lying ill, pale")));
+
+        plan.add(onServer("the well fills and a wall burns", server -> TownScenes.fire(server.overworld())));
+        plan.add(await("somebody to come with a full pail", () -> TownScenes.holding(server(), Items.WATER_BUCKET), 20 * 60));
+        plan.addAll(shot("town_fire.png", "scene", "town", array("fire on a wooden wall, settlers running with pails")));
+        plan.add(await("the fire to be out", () -> TownScenes.out(server()), 20 * 120));
+        plan.addAll(shot("town_fire_out.png", "scene", "town", array("the fire is out, the wall still stands")));
+        plan.add(onServer("the town goes", server -> TownScenes.disband(server.overworld())));
+
+        plan.add(onServer("works in two stages", server -> {
+            clearStage(server.overworld());
+            TownScenes.works(server.overworld(), at);
+            camera(server, at.getX() + 1, at.getY() + 2.6, at.getZ() + 5.5, 180, 14);
+        }));
+        plan.add(await("the builder to be half way", () -> TownScenes.built(server(), at) > 9, 20 * 120));
+        plan.add(act("what the works board says", () -> note("town", "the works board", TownScenes.said(server(), at))));
+        plan.addAll(shot("works_board.png", "scene", "town", array("the works board with its writing, the finished hut to the left, the second going up to the right, the builder with a block in his hand")));
+        plan.add(onServer("clear the town away", server -> {
+            TownScenes.disband(server.overworld());
+            clearStage(server.overworld());
+        }));
     }
 
     // ---- 模组的界面

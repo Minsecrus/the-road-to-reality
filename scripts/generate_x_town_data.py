@@ -36,8 +36,8 @@ tag('block', 'liquid_ports', ['trtr:standpipe'])
 m = Shape('town_board', BOARDS, cutout=True)
 for x in (0, 14):
     m.beam((x, 0, 7), (x + 2, 32, 9), 'y', wood=DARK)
-m.box((2, 12, 6.5), (14, 22, 7.5), 'mech_dark_boards')
-m.box((2, 22, 6.5), (14, 31.4, 7.5), 'mech_dark_boards')
+m.box((0, 12, 6.5), (16, 22, 7), 'mech_dark_boards')
+m.box((0, 22, 6.5), (16, 31.4, 7), 'mech_dark_boards')
 m.box((0, 11.4, 6.2), (16, 12, 7.8), Beam(PALE, 'x'))
 for x in (-1, 8):
     m.box((x, 31.2, 4.6), (x + 9, 31.9, 11.4), Boards(BOARDS, 'z'))

@@ -125,19 +125,19 @@ public class RouteFlagBlock extends FlagBlock {
             return Component.translatable("message.trtr.route_end_gone");
         }
         SettlementData data = SettlementData.get(level);
-        Settlement settlement = null;
+        java.util.Set<Settlement> ours = new java.util.LinkedHashSet<>(); // a route between two settlements is in the books of both: a carter of either can take it
         boolean foreign = false;
         for (BlockPos end : new BlockPos[] {here, there}) {
             Settlement at = data.at(end);
-            if (at != null && at.canManage(player)) settlement = at;
+            if (at != null && at.canManage(player)) ours.add(at);
             // An end inside somebody else's settlement would let a carter empty their chests.
             foreign |= at != null && !at.canManage(player);
         }
-        if (settlement == null) settlement = data.nearestManaged(here, player);
-        if (settlement == null || foreign) {
+        if (ours.isEmpty() && data.nearestManaged(here, player) instanceof Settlement nearest) ours.add(nearest);
+        if (ours.isEmpty() || foreign) {
             return Component.translatable("message.trtr.route_not_yours");
         }
-        settlement.link(here, there);
+        ours.forEach(settlement -> settlement.link(here, there));
         Mastery.grant(level, player.getUUID(), Professions.CARTER.id());
         Mastery.grant(level, player.getUUID(), Professions.BOATMAN.id());
         return null;

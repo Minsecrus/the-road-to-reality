@@ -51,6 +51,13 @@ public final class YardClient {
     /** 牌面上的几行字：头两行按情形上色，其余是粉笔的白。写不下的行折过去。top、width、front 都按十六分之一格。 */
     private record NoticeRenderer<T extends BlockEntity & Notice>(Font font, float top, float width, float front) implements BlockEntityRenderer<T> {
         private static final float TEXT = 1 / 128F;
+
+        /** 高过一格的牌子，只看得见上半截时字也要在。 */
+        @Override
+        public net.minecraft.world.phys.AABB getRenderBoundingBox(T board) {
+            return new net.minecraft.world.phys.AABB(board.getBlockPos()).expandTowards(0, Math.max(0, top / 16 - 1), 0);
+        }
+
         @Override
         public void render(T board, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
             pose.pushPose();

@@ -57,7 +57,7 @@ public class WorksBoardBlock extends FacingBlock implements EntityBlock {
         int wanted = Math.min(stack.getCount(), board.lacks(stack));
         Settlement owner = wanted <= 0 ? null : board.owner((ServerLevel) level);
         if (owner == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        ItemStack given = stack.split(wanted), rest = owner.store((ServerLevel) level).insert(given);
+        ItemStack given = stack.split(wanted), rest = owner.storeNear((ServerLevel) level, pos).insert(given);
         int taken = wanted - rest.getCount();
         if (!rest.isEmpty()) com.trtr.haulage.Carried.give(player, rest);
         player.displayClientMessage(Component.translatable("message.trtr.works.given", given.getHoverName(), taken), true);

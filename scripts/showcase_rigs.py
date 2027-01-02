@@ -93,6 +93,8 @@ RIGS = {
                     'The train stands before the arm: somebody left a wagon on the single line. Push it out or take it away, the arm drops and the engine goes through by itself to the platform'),
     'repair_shop': ('维修班', 'Repair shop', '锯的轴瓦旷了，咯噔响。维修工扳开离合器，换瓦、敲正、上油，再合上；备件在桶里。空手右键检修牌看哪里有毛病',
                     'The bearing of the saw knocks. The fitter throws out the clutch, changes the shell, trues and greases it and throws it in again; his spares are in the barrel. An empty hand on the board reads what ails what'),
+    'town_works': ('公用水龙头与工程牌', 'Standpipe and works board', '高处的陶缸经管子给水龙头上水。工程牌上挂着两期：左边的小屋塌了一角，营造匠先去补，再照同一张图在右边起第二座；料在桶里，缺什么写在牌子上',
+                   'A vat on a stand feeds the tap by pipe. Two stages hang on the works board: a corner of the hut on the left has come down and the builder mends that first, then he puts up a second from the same drawing on the right. His stuff is in the barrel, and the board says what is short'),
     'barge': ('驳船', 'Barge', '解开系船柱上的绳，自己牵着沿岸走，或者拿拴绳牵一头牛再右键船，由牛拖', 'Cast off from the post and walk the bank with the line, or lead an ox here and use a lead on the barge to hitch it'),
     'steel_supports': ('钢支架', 'Steel supports', '一根工字钢横梁跨五格，撑住软岩顶板', 'One steel beam spans five blocks under a weak roof'),
     'hearth_roaster': ('多膛炉与废石堆', 'Hearth roaster and waste dump', '水轮带耙臂，漏斗喂硫化矿，烟气走烟囱；手选台挑出的废石堆在旁边', 'A wheel turns the rabble arms, a hopper feeds sulfide ore, the gas goes up the chimney; the sorting table piles its waste beside it'),

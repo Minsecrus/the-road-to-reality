@@ -20,7 +20,7 @@ param(
     [switch]$Showcase,
     # Only the turning shafts and the slipping belt (docs/018): four pictures.
     [switch]$Turning,
-    # Only the yards, the single line, a collision and the repair board (docs/018): ten pictures.
+    # Only the yards, the single line, a collision and the repair board (docs/018), and the town: its board, a fire, the works board (docs/021): fourteen pictures.
     [switch]$Yards,
     # Instead: put that recipe viewer on the classpath and photograph every category of the mod in it.
     [ValidateSet('', 'jei', 'emi')][string]$Viewer = ''

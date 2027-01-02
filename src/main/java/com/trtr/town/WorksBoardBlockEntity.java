@@ -125,7 +125,7 @@ public class WorksBoardBlockEntity extends BlockEntity implements Notice {
 
     // ---- 挂图、摘图
 
-    Component hang(ItemStack sheet) {
+    public Component hang(ItemStack sheet) {
         DrawingItem.Sheet paper = DrawingItem.sheet(sheet);
         ServerLevel server = (ServerLevel) level;
         if (paper.id() == 0) { // a blank one: what stands now is right, draw it again so
@@ -262,7 +262,7 @@ public class WorksBoardBlockEntity extends BlockEntity implements Notice {
         }
         Settlement owner = owner(server);
         Map<Item, Integer> short_ = new LinkedHashMap<>();
-        Store store = owner == null ? null : owner.store(server);
+        Store store = owner == null ? null : owner.storeNear(server, worldPosition);
         needed.forEach((item, count) -> {
             int left = count - (store == null ? 0 : store.count(stack -> stack.is(item)));
             if (left > 0) short_.put(item, left);

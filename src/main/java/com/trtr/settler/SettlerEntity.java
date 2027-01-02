@@ -216,6 +216,11 @@ public class SettlerEntity extends PathfinderMob {
         heldUntil = tickCount + ticks;
     }
 
+    /** 看得见他手里拿着什么。 */
+    public ItemStack held() {
+        return entityData.get(HELD);
+    }
+
     @Override
     public ItemStack getItemBySlot(net.minecraft.world.entity.EquipmentSlot slot) {
         return slot == net.minecraft.world.entity.EquipmentSlot.MAINHAND && level().isClientSide() ? entityData.get(HELD) : super.getItemBySlot(slot);
@@ -488,6 +493,7 @@ public class SettlerEntity extends PathfinderMob {
 
     public void setOffWorkDays(int days) {
         offWorkDays = Math.max(0, days);
+        showPlight();
     }
 
     /** 过夜时别人替病人做的事（药品模块的医馆用仓库里的药治病）：返回替他好掉的天数。 */
@@ -613,6 +619,13 @@ public class SettlerEntity extends PathfinderMob {
             injuredToday = true;
         }
         return hurt;
+    }
+
+    /** 走了的人不占着床。 */
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && isSleeping()) stopSleeping();
+        super.remove(reason);
     }
 
     @Override

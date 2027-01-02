@@ -442,6 +442,12 @@ public final class Settlement {
         return open != null ? open : new Store(level, this, null, new HashSet<>());
     }
 
+    /** 离 pos 最近的那处仓库：立在外头工地上的牌子用工地的。 */
+    public Store storeNear(ServerLevel level, BlockPos pos) {
+        List<Store> near = stores(level, pos, pos);
+        return near.isEmpty() ? store(level) : near.getFirst();
+    }
+
     /** flag 那面旗所在的那处仓库。 */
     Store store(ServerLevel level, @Nullable BlockPos flag) {
         return flag == null || contains(flag) ? store(level) : new Store(level, this, flag, new HashSet<>());

@@ -44,7 +44,8 @@ public class DrawingItem extends Item {
             return Rotation.values()[Math.floorMod(turns, 4)];
         }
 
-        private Sheet placed(BlockPos at, int turns) {
+        /** 同一张图，图角放到 at，转 turns 个直角。 */
+        public Sheet placed(BlockPos at, int turns) {
             return new Sheet(id, Optional.empty(), at, turns, count, wide, tall, deep);
         }
     }
@@ -53,7 +54,7 @@ public class DrawingItem extends Item {
         super(properties.stacksTo(1));
     }
 
-    static Sheet sheet(ItemStack stack) {
+    public static Sheet sheet(ItemStack stack) {
         return stack.getOrDefault(TownModule.SHEET.get(), Sheet.BLANK);
     }
 
@@ -62,7 +63,7 @@ public class DrawingItem extends Item {
     }
 
     /** 画一张：a、b 是对角。成了返回写好的纸。 */
-    static ItemStack draw(ServerLevel level, BlockPos a, BlockPos b) {
+    public static ItemStack draw(ServerLevel level, BlockPos a, BlockPos b) {
         Drawing drawing = Drawings.get(level.getServer()).draw(level, a, b);
         if (drawing == null) return ItemStack.EMPTY;
         ItemStack stack = new ItemStack(TownModule.DRAWING.get());

@@ -349,6 +349,7 @@ final class LateRigs {
             rig.set(16, 0, 8, "market_stall[facing=south]");
             rig.set(10, 0, 8, "infirmary_sign");
             rig.set(18, 0, 8, "school_sign");
+            rig.set(8, 0, 8, "town_board[facing=south]");
             // Twelve roofed beds in a longhouse walled with ashlar: with the watchmen's three, one for everybody.
             rig.shell(2, -1, 1, 20, 3, 5, rig.s("ashlar"), true);
             rig.set(14, 0, 5, Blocks.AIR);
