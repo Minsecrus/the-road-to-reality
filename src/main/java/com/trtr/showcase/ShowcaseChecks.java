@@ -187,6 +187,14 @@ final class ShowcaseChecks {
                     + "% water, " + number(boiler.boiler().gaugeAtm()) + " atm; homes have used " + number(meter.measuredJoules() / 1e6) + " MJ; flywheel holds " + Math.round(wheel.joules() / 1000) + " kJ, its lamp "
                     + value(level.getBlockState(o.offset(13, 0, 7)), "level");
         });
+        check(lines, level, Hall.AUTOMATION, "machining_cell", o -> {
+            var lathe = (com.trtr.ironworks.MachineToolBlockEntity) level.getBlockEntity(o.offset(7, 1, 4));
+            var cabinet = (com.trtr.control.NumericControllerBlockEntity) level.getBlockEntity(o.offset(7, 1, 5));
+            var counter = (com.trtr.control.SequencerBlockEntity) level.getBlockEntity(o.offset(8, 1, 5));
+            var arm = (com.trtr.control.RobotArmBlockEntity) level.getBlockEntity(o.offset(9, 1, 4));
+            return cabinet.status().getString() + "; tool " + Math.round(100 * lathe.dullness()) + "% worn; arm " + arm.status().getString() + "; counter at " + counter.registers().get(0) + "; "
+                    + (level.getBlockEntity(o.offset(10, 1, 5)) instanceof Container won ? count(won) : 0) + " in the barrel, " + (level.getBlockEntity(o.offset(9, 1, 2)) instanceof Container left ? count(left) : 0) + " bars left";
+        });
         check(lines, level, Hall.AUTOMATION, "held_temperature", o -> {
             var controller = (com.trtr.control.ProcessControllerBlockEntity) level.getBlockEntity(o.offset(6, 1, 4));
             var furnace = (com.trtr.electric.ElectricFurnaceBlockEntity) level.getBlockEntity(o.offset(5, 1, 4));

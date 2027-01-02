@@ -89,8 +89,8 @@ drops_self('robot_arm')
 tag('item', 'flat', ['trtr:iron_plate', 'trtr:copper_clad_board', 'trtr:printed_circuit_board', 'minecraft:glass_pane'])
 
 
-# ---- what a card is worth: a chip and a board, and it falls once chips are made in quantity
-write('data/trtr/trtr/economy/control.json', {'values': {'trtr:program_card': {'0': 90.0, '10': 20.0}}})
+# ---- what a card is worth: a chip and a board, and it falls once chips are made in quantity. A tape is a sheet of paper and the trouble of punching it
+write('data/trtr/trtr/economy/control.json', {'values': {'trtr:program_card': {'0': 90.0, '10': 20.0}, 'trtr:punched_tape': {'0': 3.0}}})
 
 
 # ---- models: a steel instrument case, front plate one step proud, cable glands down the sides

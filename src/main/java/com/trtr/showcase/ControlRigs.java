@@ -12,12 +12,15 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.control.ControlBlock;
 import com.trtr.control.ControlModule;
-import com.trtr.measure.Quantity;
+import com.trtr.control.NumericControllerBlockEntity;
 import com.trtr.control.ProcessControllerBlockEntity;
 import com.trtr.control.Program;
+import com.trtr.control.RobotArmBlockEntity;
 import com.trtr.control.SequencerBlockEntity;
+import com.trtr.control.Tape;
 import com.trtr.electric.ElectricFurnaceBlockEntity;
 import com.trtr.electric.ElectricModule;
+import com.trtr.measure.Quantity;
 import com.trtr.process.ControlRules;
 import com.trtr.process.ElectricHeat;
 import net.minecraft.core.Direction;
@@ -78,6 +81,8 @@ final class ControlRigs {
         add(Hall.AUTOMATION, "level_by_wire", 11, 5, ControlRigs::levelByWire);
         // Three motors behind three fuses, a main breaker behind them all, and the wall that watches them.
         add(Hall.AUTOMATION, "control_room", 15, 7, ControlRigs::controlRoom);
+        // Nobody in it: a tape says what, an arm feeds and clears, a register counts.
+        add(Hall.AUTOMATION, "machining_cell", 13, 7, ControlRigs::machiningCell);
         // A station that lives on its own current, and what it takes to bring it back.
         add(Hall.ELECTRIC, "black_start", 15, 8, ControlRigs::blackStart);
         // The same works run by a program card: charge, heat, hold, cool, over again, with nobody at it.
@@ -166,6 +171,72 @@ final class ControlRigs {
         rig.supply("dry_cell", 2);
         rig.supply("insulation_tester", 1);
         rig.supply(coal.copy(), new ItemStack(net.minecraft.world.item.Items.TORCH, 4));
+    }
+
+    /**
+     * Water turbine and dynamo; a screw lathe turned by its own motor with a numerical control at its back; an arm that takes bars from one barrel
+     * and puts shafts in the other; a programmable controller beside the cabinet that counts the pieces and lights a lamp at every fourth.
+     */
+    private static void machiningCell(Rig rig) {
+        rig.turbine(2, 1, 5);
+        rig.set(2, 0, 2, "iron_shaft[axis=z]");
+        rig.set(2, 0, 3, "dynamo");
+        for (int x = 3; x <= 9; x++) rig.wire(x, 0, 3, "busbar");
+        for (int x = 6; x <= 9; x++) rig.wire(x, 0, 4, "busbar");
+        for (int x = 7; x <= 8; x++) rig.wire(x, 0, 5, "busbar");
+        rig.set(6, 1, 4, "electric_motor[facing=east]");
+        rig.set(7, 1, 4, "screw_lathe[facing=north]");
+        com.trtr.ironworks.MachineToolBlockEntity lathe = rig.be(7, 1, 4);
+        lathe.installScrew(rig.stack("precision_lead_screw"));
+        lathe.installMeasure(rig.stack("micrometer"));
+        lathe.installCutter(keen());
+        rig.set(6, 0, 5, "minecraft:bricks");
+        rig.set(6, 1, 5, "minecraft:redstone_block"); // a standing order: round and round the tape
+        rig.set(7, 1, 5, "numeric_controller[facing=south]");
+        NumericControllerBlockEntity cabinet = rig.be(7, 1, 5);
+        cabinet.load(new Tape(List.of(new Tape.Line(com.trtr.ironworks.IronworksModule.STEEL_SHAFT.get(), 4)), 0).on(rig.stack("punched_tape")));
+        cabinet.remember(rig.stack("memory_board"), rig.stack("dry_cell"));
+        cabinet.home();
+        cabinet.touch();
+        cabinet.survey();
+        rig.set(8, 1, 5, "programmable_controller[facing=south]");
+        SequencerBlockEntity counter = rig.be(8, 1, 5);
+        counter.remember(rig.stack("memory_board"), rig.stack("dry_cell"));
+        counter.load(new Program(List.of(
+                new Program.Step(0b000, ControlRules.Test.INPUT, 8, 1),
+                new Program.Step(0b000, ControlRules.Test.WAIT, 7, 2, com.trtr.process.Registers.Op.COUNT, 0),
+                new Program.Step(0b000, ControlRules.Test.REACHED, 4, 4, com.trtr.process.Registers.Op.CLEAR, 0),
+                new Program.Step(0b000, ControlRules.Test.ALWAYS, 0, 0),
+                new Program.Step(0b001, ControlRules.Test.WAIT, 5, 0))).on(rig.stack("program_card")));
+        rig.set(8, 0, 6, "minecraft:bricks");
+        rig.set(8, 1, 6, "minecraft:redstone_lamp");
+        rig.set(9, 1, 4, "robot_arm");
+        rig.set(9, 0, 2, "minecraft:bricks");
+        rig.set(9, 1, 2, "minecraft:barrel[facing=up]");
+        ItemStack steel = com.trtr.forge.Workpieces.barOf(Compositions.of(rig.stack("steel_shaft")).scaled(1 / com.trtr.process.MachineTools.SHAFT_KEPT));
+        com.trtr.forge.Workpieces.setCarbon(steel, com.trtr.process.Carburising.Profile.uniform(0.45));
+        com.trtr.forge.Workpieces.setSlag(steel, 0);
+        for (int slot = 0; slot < 2; slot++) rig.<net.minecraft.world.level.block.entity.BarrelBlockEntity>be(9, 1, 2).setItem(slot, steel.copyWithCount(64));
+        rig.set(10, 0, 5, "minecraft:bricks");
+        rig.set(10, 1, 5, "minecraft:barrel[facing=up]");
+        RobotArmBlockEntity arm = rig.be(9, 1, 4);
+        arm.fit(rig.stack("jaw_gripper"));
+        arm.teach(List.of(new RobotArmBlockEntity.Move(new net.minecraft.core.BlockPos(0, 0, -2), Direction.UP, RobotArmBlockEntity.Act.GRAB),
+                new RobotArmBlockEntity.Move(new net.minecraft.core.BlockPos(-2, 0, 0), Direction.EAST, RobotArmBlockEntity.Act.PUT),
+                new RobotArmBlockEntity.Move(new net.minecraft.core.BlockPos(-2, 0, 0), Direction.EAST, RobotArmBlockEntity.Act.GRAB),
+                new RobotArmBlockEntity.Move(new net.minecraft.core.BlockPos(1, 0, 1), Direction.UP, RobotArmBlockEntity.Act.PUT)));
+        rig.supply("teach_pendant", 1);
+        rig.supply("suction_gripper", 1);
+        rig.supply("magnet_gripper", 1);
+        rig.supply("punched_tape", 1);
+        rig.supply("micrometer", 1);
+        rig.supply(keen(), new ItemStack(net.minecraft.world.item.Items.PAPER, 4), steel.copyWithCount(32));
+    }
+
+    private static ItemStack keen() {
+        ItemStack cutter = new ItemStack(com.trtr.forge.ToolKind.CHISEL.head());
+        com.trtr.forge.Workpieces.setTreatment(cutter, new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.OIL, 500));
+        return cutter;
     }
 
     private static void branch(Rig rig, int x, String facing, com.trtr.process.LoadShedding.Grade grade) {

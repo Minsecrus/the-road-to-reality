@@ -3,6 +3,9 @@
     "trtr:program_card": {
       "0": 90.0,
       "10": 20.0
+    },
+    "trtr:punched_tape": {
+      "0": 3.0
     }
   }
 }

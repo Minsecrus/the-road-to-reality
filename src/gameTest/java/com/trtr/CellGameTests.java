@@ -124,9 +124,8 @@ public class CellGameTests {
             lathe.installCutter(keen());
         }).thenExecuteAfter(40, () -> {
             helper.assertTrue(!cabinet.numeric().touched(), "It sees that the tool was changed");
-            cabinet.home();
-            cabinet.touch();
-            cabinet.start();
+            helper.assertTrue(cabinet.attend() && cabinet.numeric().homed() && cabinet.attend() && cabinet.numeric().touched() && cabinet.attend() && cabinet.running() && !cabinet.attend(),
+                    "Whoever minds it homes it, touches the tool off and starts it, one thing at a time");
         }).thenExecuteAfter(1400, () -> {
             helper.assertTrue(count(done, IronworksModule.STEEL_SHAFT.get()) == 3 && !cabinet.running(), "Three shafts as the tape says, and it stops: " + count(done, IronworksModule.STEEL_SHAFT.get()) + " " + cabinet.status().getString() + " / " + arm.status().getString());
             for (int slot = 0; slot < done.getContainerSize(); slot++) {

@@ -4094,6 +4094,16 @@
   "trtr:nuclear_graphite": [
     "trtr:nuclear_graphite"
   ],
+  "trtr:numeric_controller": [
+    "trtr:numeric_controller[facing=north,running=true]",
+    "trtr:numeric_controller[facing=north,running=false]",
+    "trtr:numeric_controller[facing=south,running=true]",
+    "trtr:numeric_controller[facing=south,running=false]",
+    "trtr:numeric_controller[facing=west,running=true]",
+    "trtr:numeric_controller[facing=west,running=false]",
+    "trtr:numeric_controller[facing=east,running=true]",
+    "trtr:numeric_controller[facing=east,running=false]"
+  ],
   "trtr:oil_burner": [
     "trtr:oil_burner[facing=north]",
     "trtr:oil_burner[facing=south]",
@@ -5042,6 +5052,16 @@
   "trtr:roast_heap": [
     "trtr:roast_heap[lit=true]",
     "trtr:roast_heap[lit=false]"
+  ],
+  "trtr:robot_arm": [
+    "trtr:robot_arm[facing=north,running=true]",
+    "trtr:robot_arm[facing=north,running=false]",
+    "trtr:robot_arm[facing=south,running=true]",
+    "trtr:robot_arm[facing=south,running=false]",
+    "trtr:robot_arm[facing=west,running=true]",
+    "trtr:robot_arm[facing=west,running=false]",
+    "trtr:robot_arm[facing=east,running=true]",
+    "trtr:robot_arm[facing=east,running=false]"
   ],
   "trtr:rock_salt": [
     "trtr:rock_salt"

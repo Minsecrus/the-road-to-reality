@@ -7290,5 +7290,7 @@
   "message.trtr.robot_arm.waits.let_go": " · it let go when the power went",
   "message.trtr.robot_arm.fault.blocked": "It ran into something and the gripper is bent. Clear the way and click it with the pendant to true it",
   "message.trtr.robot_arm.fault.struck": "It has struck somebody and stopped. Stand clear and click it with the pendant",
-  "message.trtr.robot_arm.struck_you": "The arm swept into you: it sees nobody. Fence it in"
+  "message.trtr.robot_arm.struck_you": "The arm swept into you: it sees nobody. Fence it in",
+  "showcase.trtr.rig.machining_cell": "A cell with nobody in it",
+  "showcase.trtr.rig.machining_cell.hint": "The arm takes a steel bar from the barrel at the left, puts it in the lathe, waits for the shaft and puts it in the barrel at the right\nThe cabinet at the back of the lathe turns shafts by the tape, four to a round, and the controller beside it counts them and lights the lamp at every fourth\nMeasure a finished shaft with the micrometer, turn the tool offset a notch and see the next ones follow\nKeep out of the ring the arm swings in: it sees nobody\nLay a block of stone in its way and it is knocked crooked; true it with the pendant from the chest, or teach it afresh"
 }

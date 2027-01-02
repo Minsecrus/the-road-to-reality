@@ -122,6 +122,13 @@ RIGS = {
                       'Water runs from the high tank through a hand valve into the low one. The transmitter on it sends the level down the grey wire, with the '
                       'controller and the recorder in one loop; the red wire from the top of the controller takes the opening back to the actuator on the valve. '
                       'Touch the wires with the test leads from the chest to see volts and milliamps; dig out one length and see what the chart does, and where the valve stays'),
+    'machining_cell': ('没有人的小车间', 'A cell with nobody in it',
+                       '机械手从左边的桶里取一根钢条，放进车床，等车好了取出来，放进右边的桶。车床背后的数控柜照纸带车轴，四根一轮；旁边的控制器数着，每四根亮一回灯。'
+                       '拿千分尺量一根桶里的轴，再把数控柜上的刀补拨一格，看后面的轴跟着变。别走近机械手那一圈：它看不见人。'
+                       '在它转身的路上搁一块石头，看它撞歪，再拿补给箱里的示教盒点它找正；也可以拿示教盒重新教它',
+                       'The arm takes a steel bar from the barrel at the left, puts it in the lathe, waits for the shaft and puts it in the barrel at the right. The cabinet at the back of the lathe turns shafts by '
+                       'the tape, four to a round, and the controller beside it counts them and lights the lamp at every fourth. Measure a finished shaft with the micrometer, turn the tool offset a notch and see '
+                       'the next ones follow. Keep out of the ring the arm swings in: it sees nobody. Lay a block of stone in its way and it is knocked crooked; true it with the pendant from the chest, or teach it afresh'),
     'black_start': ('自己养活自己的电厂', 'A station that lives on its own current',
                     '锅炉的给水泵用的就是这座电厂自己发的电。每一路前头一只减载开关：水泵和左边那盏灯是一级，住家二级，电炉三级，最右边是有富余才开的飞轮机组。'
                     '扳下离合器边上的拉杆，发电机脱开，全黑，只剩飞轮带着的那盏灯还亮几分钟；扳回去，看哪一路先回来、各等多久。'
