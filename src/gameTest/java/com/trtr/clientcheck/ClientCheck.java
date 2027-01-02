@@ -417,7 +417,10 @@ public final class ClientCheck {
             return;
         }
         if (SCREENS) {
+            planKiln(steps);
+            planShafts(steps);
             planBathsAndCells(steps);
+            planSignals(steps);
             return;
         }
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
@@ -1957,6 +1960,7 @@ public final class ClientCheck {
                 player.getInventory().clearContent();
                 player.getInventory().add(new ItemStack(TRTRItems.FIREWOOD.get(), 24));
                 player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.TORCH));
+                player.getInventory().setItem(20, new ItemStack(com.trtr.knowledge.KnowledgeModule.PYROMETER.get()));
                 if (!stage.equals("short_of_fuel")) {
                     level.setBlock(at.west(), com.trtr.furnacegear.FurnaceGearModule.DAMPER.get().defaultBlockState(), 3);
                     for (int cell = 1; cell <= 2; cell++) level.setBlock(at.above(cell), Blocks.BRICKS.defaultBlockState(), 3);
@@ -1985,6 +1989,7 @@ public final class ClientCheck {
                 plan.add(waitTicks(6));
             }
             plan.addAll(shot("screen_kiln_" + stage + ".png", "screen", "scene", array("KilnScreen, " + stage.replace('_', ' '))));
+            if (stage.equals("firing")) held(plan, "screen_kiln_firing", "scene");
             plan.add(act("close the kiln", () -> {
                 if (minecraft.player != null) minecraft.player.closeContainer();
             }));
@@ -2016,6 +2021,7 @@ public final class ClientCheck {
                 var coal = com.trtr.process.FurnaceFuel.COAL;
                 ItemStack charcoal = new ItemStack(Items.CHARCOAL, 64), coke = new ItemStack(com.trtr.ironworks.IronworksModule.COKE.get(), 64);
                 player.getInventory().add(new ItemStack(Items.TORCH));
+                player.getInventory().setItem(20, new ItemStack(com.trtr.knowledge.KnowledgeModule.PYROMETER.get()));
                 switch (machine) {
                     case "bloomery" -> {
                         if (moment.equals("loading")) {
@@ -2128,6 +2134,7 @@ public final class ClientCheck {
             }));
             plan.add(waitTicks(15));
             plan.addAll(shot("screen_" + stage + ".png", "screen", "scene", array("The " + machine + " screen, " + moment)));
+            if (moment.equals("running")) held(plan, "screen_" + stage, "scene");
             plan.add(act("close it", () -> {
                 if (minecraft.player != null) minecraft.player.closeContainer();
                 pointAt(0, 0);
@@ -2193,6 +2200,7 @@ public final class ClientCheck {
                 if (!sameAgain) for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -4, -2), at.offset(4, 14, 4))) if (!level.getBlockState(pos).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
                 ItemStack charcoal = new ItemStack(Items.CHARCOAL, 64), stone = new ItemStack(com.trtr.lime.LimeModule.LIMESTONE_ITEM.get(), 32), pig = new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get(), 64);
                 player.getInventory().add(new ItemStack(Items.TORCH));
+                player.getInventory().setItem(20, new ItemStack(com.trtr.knowledge.KnowledgeModule.PYROMETER.get()));
                 switch (machine) {
                     case "lime" -> {
                         if (!sameAgain) {
@@ -2366,6 +2374,7 @@ public final class ClientCheck {
                 plan.add(waitTicks(8));
             }
             plan.addAll(shot("screen_" + stage + ".png", "screen", "scene", array("The " + machine + " screen, " + moment)));
+            if (java.util.Set.of("going", "melting", "running").contains(moment)) held(plan, "screen_" + stage, "scene");
             plan.add(act("close it", () -> {
                 if (moment.equals("brine") && minecraft.screen != null) minecraft.screen.mouseReleased(0, 0, 0);
                 if (minecraft.player != null) minecraft.player.closeContainer();
@@ -2584,6 +2593,14 @@ public final class ClientCheck {
         planSignals(plan);
     }
 
+    /** 按着查看键再拍一张：表盘和标尺旁边写出读数。 */
+    private static void held(List<Step> plan, String file, String module) {
+        plan.add(act("hold the key", () -> com.trtr.scene.client.SceneKeys.hold(true)));
+        plan.add(waitTicks(3));
+        plan.addAll(shot(file + "_held.png", "screen", module, array(file + ", the inspection key held down")));
+        plan.add(act("let it go", () -> com.trtr.scene.client.SceneKeys.hold(false)));
+    }
+
     /** 走线的仪表：长图记录仪、变送器的铭牌（量程写得最长的那一种），和两张叠着看的记录纸。 */
     private static void planSignals(List<Step> plan) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -2592,6 +2609,13 @@ public final class ClientCheck {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 BlockPos at = player.blockPosition().above(3);
                 var level = player.serverLevel();
+                if (!plate && !(level.getBlockEntity(at.west()) instanceof com.trtr.electric.ElectricFurnaceBlockEntity)) {
+                    level.setBlock(at.west(), com.trtr.electric.ElectricModule.RESISTANCE_FURNACE.get().defaultBlockState(), 3);
+                    if (level.getBlockEntity(at.west()) instanceof com.trtr.electric.ElectricFurnaceBlockEntity furnace) {
+                        furnace.setSetpoint(com.trtr.process.ElectricHeat.RESISTANCE_MAX_K);
+                        furnace.setOn(true);
+                    }
+                }
                 level.setBlock(at, (plate ? com.trtr.control.ControlModule.TRANSMITTER.get().defaultBlockState().setValue(com.trtr.control.MountedBlock.FACING, net.minecraft.core.Direction.WEST)
                         : com.trtr.control.ControlModule.CHART_RECORDER.get().defaultBlockState().setValue(com.trtr.control.ControlBlock.FACING, net.minecraft.core.Direction.EAST)), 3);
                 if (level.getBlockEntity(at) instanceof com.trtr.control.RecorderBlockEntity recorder && level.getBlockEntity(at.west()) instanceof com.trtr.electric.ElectricFurnaceBlockEntity furnace) {
@@ -2612,8 +2636,25 @@ public final class ClientCheck {
             plan.add(waitTicks(40));
             plan.addAll(shot(plate ? "screen_transmitter.png" : "screen_recorder.png", "screen", "control",
                     array(plate ? "HeadScreen of a transmitter with the longest scale there is" : "RecorderScreen: a furnace heated and let go")));
+            if (plate) held(plan, "screen_transmitter", "control");
             plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
         }
+        plan.add(onServer("open an actuator on a valve two fifths open", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            BlockPos at = player.blockPosition().above(3);
+            var level = player.serverLevel();
+            level.setBlock(at.west(), com.trtr.fluid.FluidModule.VALVE.get().defaultBlockState(), 3);
+            level.setBlock(at, com.trtr.control.ControlModule.POSITIONER.get().defaultBlockState().setValue(com.trtr.control.ControlBlock.FACING, net.minecraft.core.Direction.EAST), 3);
+            if (level.getBlockEntity(at) instanceof com.trtr.control.PositionerBlockEntity actuator && actuator.target() != null) {
+                actuator.target().setOpening(.42);
+                com.trtr.control.ControlMenu.open(player, actuator);
+            }
+        }));
+        plan.add(await("the actuator's screen", () -> minecraft.screen instanceof com.trtr.control.client.HeadScreen, 20 * 10));
+        plan.add(waitTicks(30));
+        plan.addAll(shot("screen_actuator.png", "screen", "control", array("HeadScreen of an actuator on a valve two fifths open")));
+        held(plan, "screen_actuator", "control");
+        plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
         planWall(plan);
         plan.add(act("lay one chart over another", () -> com.trtr.control.client.ControlClient.read(strip(1, false), strip(2, true))));
         plan.add(waitTicks(10));

@@ -30,7 +30,7 @@ param(
     [switch]$Water,
     # Only steam and heat (docs/059): a flooded main, radiators, the accumulator, kilns, heating rods, the cooling tower.
     [switch]$Heat,
-    # Only the cut-open screens of the lime kiln, the steel furnaces, the cells, the rectifying column and the reactor.
+    # Only the cut-open screens of the furnaces, the boiler, the cells, the rectifying column and the reactor, and the dials of the control room.
     [switch]$Screens,
     # Instead: put that recipe viewer on the classpath and photograph every category of the mod in it.
     [ValidateSet('', 'jei', 'emi')][string]$Viewer = ''

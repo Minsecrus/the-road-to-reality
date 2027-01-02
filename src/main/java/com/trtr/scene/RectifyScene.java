@@ -127,7 +127,7 @@ public final class RectifyScene {
         if (faint) c.faded(.55, draw); else draw.run();
     }
 
-    private static double scaleY(double kelvin) {
+    public static double scaleY(double kelvin) {
         return SCALE_Y + SCALE_H - Math.clamp((kelvin - 285) / 75, 0, 1) * SCALE_H;
     }
 

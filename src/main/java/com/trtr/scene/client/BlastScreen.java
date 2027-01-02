@@ -109,10 +109,7 @@ public final class BlastScreen extends SceneScreen<BlastMenu> {
         int ingots = (int) Math.round(plan.ironMol() / BlastFurnaceRules.INGOT_FE_MOL), held = (int) (state.hearth().ironMol() / BlastFurnaceRules.INGOT_FE_MOL);
         if (ingots > 0) count(graphics, ingots, BlastScene.PANEL_X + BlastScene.PANEL_W - 4, BlastScene.PIG_Y + BlastScene.PANEL_H - 3, false);
         if (held > 0) count(graphics, held, BlastScene.MIDDLE - 12, BlastScene.BED, false);
-        if (state.highK() > 0) {
-            String reading = state.lowK() == state.highK() ? state.lowK() + " K" : state.lowK() + "–" + state.highK() + " K";
-            graphics.drawString(font, reading, BlastScene.SCALE_X + 4 - font.width(reading) / 2, BlastScene.SCALE_BOTTOM + 3, 0xFFFFF5DA, true);
-        }
+        if (state.highK() > 0) reading(graphics, degrees(state.lowK(), state.highK()), BlastScene.SCALE_X + 4, BlastScene.SCALE_BOTTOM + 3);
     }
 
     private int lacking(GuiGraphics graphics, ItemStack what, int number, int x) {

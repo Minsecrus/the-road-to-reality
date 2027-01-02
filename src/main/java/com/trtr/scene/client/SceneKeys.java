@@ -22,8 +22,16 @@ public final class SceneKeys {
         event.register(INSPECT);
     }
 
+    private static boolean held;
+
+    /** 自动拍照的时候没有键盘：当它一直按着，直到松开。 */
+    public static void hold(boolean down) {
+        held = down;
+    }
+
     /** 此刻按着没有。直接问键盘：界面里 KeyMapping 自己不更新；窗口失了焦点就当松开。 */
     public static boolean inspecting() {
+        if (held) return true;
         Minecraft minecraft = Minecraft.getInstance();
         InputConstants.Key key = INSPECT.getKey();
         if (!minecraft.isWindowActive() || key.getValue() == InputConstants.UNKNOWN.getValue()) return false;

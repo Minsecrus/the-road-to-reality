@@ -38,6 +38,12 @@ public final class RectifyScreen extends SceneScreen<RectifyMenu> {
     }
 
     @Override
+    protected void overlay(net.minecraft.client.gui.GuiGraphics graphics, double t) {
+        RectifyState state = menu.column();
+        if (!state.pot().isEmpty()) reading(graphics, Component.literal(Math.round(state.kelvin()) + " K"), RectifyScene.SCALE_X + 34, (int) RectifyScene.scaleY(state.kelvin()) - 4);
+    }
+
+    @Override
     protected List<Part> parts() {
         RectifyState state = menu.column();
         if (menu.refusals() != refusals) {

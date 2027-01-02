@@ -268,8 +268,9 @@ public final class BathScreen extends SceneScreen<BathMenu> {
             }
         }
         if (state.highK() > 0) {
-            String reading = state.lowK() == state.highK() ? state.lowK() + " K" : state.lowK() + "–" + state.highK() + " K";
-            graphics.drawString(font, reading, 212 - font.width(reading), 92, 0xFFFFF5DA, true);
+            Component now = degrees(state.lowK(), state.highK());
+            if (state.kind() == Kind.ARC) reading(graphics, now, BathScene.DIAL_X + 4, BathScene.DIAL_TOP - 4);
+            else graphics.drawString(font, now, 212 - font.width(now), 92, 0xFFFFF5DA, true); // these have no scale to read it off
         }
     }
 

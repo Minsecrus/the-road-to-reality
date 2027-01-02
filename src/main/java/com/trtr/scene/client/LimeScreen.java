@@ -175,10 +175,7 @@ public final class LimeScreen extends SceneScreen<LimeMenu> {
             number(graphics, thrift.once(), LimeScene.pileX(0), 0xFFD9B889);
             number(graphics, thrift.going(), LimeScene.pileX(1), 0xFFFFE19A);
         }
-        if (state.highK() > 0) {
-            String reading = state.lowK() == state.highK() ? state.lowK() + " K" : state.lowK() + "–" + state.highK() + " K";
-            graphics.drawString(font, reading, LimeScene.SCALE_X + 4 - font.width(reading) / 2, LimeScene.SCALE_BOTTOM - 105, 0xFFFFF5DA, true);
-        }
+        if (state.highK() > 0) reading(graphics, degrees(state.lowK(), state.highK()), LimeScene.SCALE_X + 6, LimeScene.SCALE_BOTTOM + 3);
     }
 
     private void number(GuiGraphics graphics, double charcoal, int x, int colour) {

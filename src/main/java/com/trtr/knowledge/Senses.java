@@ -200,13 +200,13 @@ public final class Senses {
     // ---- 设备自带的表
 
     /** 设备出厂带着的表上此刻指着几：满刻度取盖得住 rated 的那一档。封死的釜、装了调温器的炉子都带，人看不见里面。 */
-    public static Component dial(BlockEntity at, Quantity quantity, double truth, double rated) {
+    public static Component dial(@Nullable BlockEntity at, Quantity quantity, double truth, double rated) {
         Gauge fitted = null;
         for (Gauge each : Gauges.dials(quantity)) {
             fitted = each;
             if (each.low() <= rated && rated <= each.high()) break;
         }
-        double noise = at.getLevel() == null ? 0 : at.getLevel().getRandom().nextGaussian();
+        double noise = at == null || at.getLevel() == null ? 0 : at.getLevel().getRandom().nextGaussian();
         Gauge.Reading reading = fitted.read(truth, 0, noise);
         return Component.literal(Gauge.write(reading.value(), reading.step()) + " " + quantity.unit);
     }

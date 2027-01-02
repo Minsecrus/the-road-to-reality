@@ -28,6 +28,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * <ul>
  * <li>物品格和放着物品的部位，悬停弹名称；别的部位只亮四角，不弹字。
  * <li>拿着东西，或者指着格子里的东西，能放它的部位亮起四角。
+ * <li>表盘和标尺平时只有指针，按住查看键才把读数写在旁边（{@link #reading}）。
  * <li>按住查看键才解释指着的那一处，按下 Shift 收起解释。什么也没指着，就解释眼下该先动的那一处（{@link #next}），它的四角也自己亮。
  * </ul>
  * 逻辑画面最小 320×240：能操作的都画在中间 320 里（两边各留 {@link #MARGIN}），窄窗口只裁掉墙和地板。
@@ -157,6 +158,25 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         graphics.pose().scale(scale, scale, 1);
         graphics.drawString(font, text, 0, 0, colour, false);
         graphics.pose().popPose();
+    }
+
+    /**
+     * 表盘、标尺上指着的读数，居中写在 x。指针已经说了的，平时不再写一遍，又挤又重复；按住查看键，画面里的一齐写出来。
+     * 没有指针可看的数（件数、推子的档、数字窗）不归这里，照常写着。
+     */
+    protected final void reading(GuiGraphics graphics, Component text, int x, int y) {
+        if (!SceneKeys.inspecting()) return;
+        int wide = font.width(text), left = Math.clamp(x - wide / 2, MARGIN + 2, SceneCanvas.WIDTH - MARGIN - 2 - wide), top = Math.clamp(y, 2, SceneCanvas.HEIGHT - 10);
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 200); // above the icons drawn in the scene
+        graphics.fill(left - 2, top - 2, left + wide + 1, top + 9, 0xE0261E21);
+        graphics.drawString(font, text, left, top, 0xFFFFF5DA, false);
+        graphics.pose().popPose();
+    }
+
+    /** 手边的仪器读出的温度；火色卡只给得出一段，没有仪器是 0，就没有数。 */
+    protected static Component degrees(int lowK, int highK) {
+        return Component.literal((lowK == highK ? "" : lowK + "–") + highK + " K");
     }
 
     /** 半透明的物品图标：这里还缺它。 */
@@ -343,7 +363,9 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         List<FormattedCharSequence> lines = new ArrayList<>();
         lines.add((part.item().isEmpty() ? part.title() : part.item().getHoverName()).getVisualOrderText());
         for (Component line : part.note()) lines.addAll(font.split(line.copy().withStyle(ChatFormatting.GRAY), 190));
-        graphics.renderTooltip(font, lines, mouseX, mouseY);
+        int tipX = hovered != null ? mouseX : sceneX() + part.x() + part.w() / 2;
+        int tipY = hovered != null ? mouseY : topPos + Math.max(24, part.y() + part.h() / 2);
+        graphics.renderTooltip(font, lines, tipX, tipY);
     }
 
     // ---- 鼠标

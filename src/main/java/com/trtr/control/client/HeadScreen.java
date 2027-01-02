@@ -57,10 +57,8 @@ public final class HeadScreen extends PanelScreen {
     @Override
     protected void overlay(GuiGraphics graphics, double t) {
         if (kind() != Kind.ACTUATOR) plates(graphics, SIDE, QUANTITY_Y, SIDE, RANGE_Y, SIDE_W, SIDE_W);
-        else {
-            double open = read("needle");
-            fitted(graphics, Component.literal(Double.isNaN(open) ? "--" : Math.round(100 * open) + "%"), DIAL_X - 18, DIAL_Y + 27, 36, .5, INK);
-        }
+        double at = read("needle"), low = data().getDouble("low"), high = data().getDouble("high"); // what the needle says, its zero out or not
+        reading(graphics, kind() != Kind.ACTUATOR ? number(low + (high - low) * at) : Component.literal(Double.isNaN(at) ? "--" : Math.round(100 * at) + "%"), DIAL_X, DIAL_Y + 27);
     }
 
     @Override

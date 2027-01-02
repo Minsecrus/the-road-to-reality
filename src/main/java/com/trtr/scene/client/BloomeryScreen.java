@@ -128,10 +128,7 @@ public final class BloomeryScreen extends SceneScreen<BloomeryMenu> {
         if (plan.charcoal() > 0 && offered() == 0) count(graphics, plan.charcoal(), BloomeryScene.RIGHT - 2, top - 2, true);
         int ingots = ingots(plan);
         if (ingots > 0) count(graphics, ingots, BloomeryScene.PROMISE_X + BloomeryScene.PROMISE_W - 4, BloomeryScene.PROMISE_Y + BloomeryScene.PROMISE_H - 3, false);
-        if (state.highK() > 0) {
-            String reading = state.lowK() == state.highK() ? state.lowK() + " K" : state.lowK() + "–" + state.highK() + " K";
-            graphics.drawString(font, reading, BloomeryScene.SCALE_X + 4 - font.width(reading) / 2, BloomeryScene.SCALE_BOTTOM + 3, 0xFFFFF5DA, true);
-        }
+        if (state.highK() > 0) reading(graphics, degrees(state.lowK(), state.highK()), BloomeryScene.SCALE_X + 4, BloomeryScene.SCALE_BOTTOM + 3);
     }
 
     private static int ingots(BloomeryTrial.Plan plan) {

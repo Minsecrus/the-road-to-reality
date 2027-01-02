@@ -184,10 +184,7 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         int bed = state.furnace().fuelCount(), missing = trial().plan().missing();
         if (missing > 0) count(graphics, missing, 196, 124, true);
         else if (bed > 0) count(graphics, bed, 187, 142, false);
-        if (state.highK() > 0) {
-            String reading = state.lowK() == state.highK() ? state.lowK() + " K" : state.lowK() + "–" + state.highK() + " K";
-            graphics.drawString(font, reading, KilnScene.SCALE_X + 4 - font.width(reading) / 2, KilnScene.SCALE_BOTTOM + 3, 0xFFFFF5DA, true);
-        }
+        if (state.highK() > 0) reading(graphics, degrees(state.lowK(), state.highK()), KilnScene.SCALE_X + 4, KilnScene.SCALE_BOTTOM + 3);
     }
 
     private static int slotX(int slot) {

@@ -77,6 +77,9 @@ public final class BoilerScreen extends SceneScreen<BoilerMenu> {
     protected void overlay(GuiGraphics graphics, double t) {
         int coal = (int) Math.ceil(pieces(boiler().boiler()) - 1e-6);
         if (coal > 0) count(graphics, coal, 218, 141, false);
+        Boiler boiler = boiler().boiler();
+        if (boiler().hasPressureGauge()) reading(graphics, Senses.atmText(null, boiler.gaugeAtm(), boiler.tier().ratedGaugeAtm()), BoilerScene.DIAL_X, BoilerScene.DIAL_Y + 17);
+        if (boiler().hasWaterGauge()) reading(graphics, Component.literal(glass(boiler) + "%"), BoilerScene.GLASS_X + 2, BoilerScene.GLASS_BOTTOM + 8);
     }
 
     // ---- 部件和说明
@@ -119,10 +122,15 @@ public final class BoilerScreen extends SceneScreen<BoilerMenu> {
         return stack -> BoilerMenu.partFor(stack, boiler()) == part;
     }
 
+    /** 水位计读到最近的二十分之一。 */
+    private static long glass(Boiler boiler) {
+        return Math.round(boiler.waterFraction() * 20) * 5;
+    }
+
     private static Component[] waterNote(BoilerBlockEntity at, BoilerTrial.Plan plan) {
         Boiler boiler = at.boiler();
         List<Component> lines = new ArrayList<>();
-        lines.add(at.hasWaterGauge() ? say("water.reads", Math.round(boiler.waterFraction() * 20) * 5) : say("water.blind"));
+        lines.add(at.hasWaterGauge() ? say("water.reads", glass(boiler)) : say("water.blind"));
         if (boiler.lit() && boiler.waterMb() <= 1e-6) lines.add(say("water.dry"));
         else if (boiler.lit() && boiler.waterFraction() < .1) lines.add(say("water.low"));
         lines.add(Component.translatable("sense.trtr.scale." + (boiler.scale() < 0.02 ? "clean" : boiler.scale() < 0.15 ? "thin" : boiler.scale() < 0.35 ? "thick" : "caked")));
