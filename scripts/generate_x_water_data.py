@@ -1,6 +1,6 @@
 """Water (docs/058): what the wheels, pumps and vessels say about the water they stand in; the weir on a dam."""
-from model_kit.world import FACING_FLAT, block_item, block_model, cuboid, multipart, ring, variants
-from trtr_gen import drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
+from model_kit.world import FACING_FLAT, block_item, block_model, cuboid, multipart, one_state, ring, variants
+from trtr_gen import block_loot, drops_self, item_model, lang, pool, shaped, shapeless, tag, unlock, write
 
 # ---- the weir: a sill of squared timber between two posts, and a board in the slot, down or drawn up. Downstream is north.
 WEIR = {'wood': 'mech_oak_boards', 'wet': 'mech_wet_boards'}
@@ -74,7 +74,52 @@ unlock('water_softener', 'zeolite')
 unlock('trickling_filter', 'ceramic_pipe')
 unlock('lock_gate', 'barge')
 
+# ---- what the river leaves behind, and the gate that lets water through one way only: a board hung by its upper edge in a frame,
+# against the back when it is shut, swung inwards when water runs. The water comes from the front, modelled north.
+block_model('river_silt', [cuboid([0, 0, 0], [16, 16, 16], 'mud')], {'mud': 'river_silt'})
+one_state('river_silt', 'river_silt')
+block_item('river_silt')
+block_loot('river_silt', [pool('river_mud', count=4)])
+tag('block', 'mineable/shovel', ['trtr:river_silt'], 'minecraft')
+shaped('river_silt', ['MM', 'MM'], {'M': 'river_mud'})
+shapeless('packed_mud_from_silt', ['river_silt', 'grass_bundle'], output='minecraft:packed_mud')
+shapeless('clay_from_river_mud', ['river_mud'] * 4, output='minecraft:clay_ball')
+for recipe in ('river_silt', 'packed_mud_from_silt', 'clay_from_river_mud'):
+    unlock(recipe, 'river_mud')
+FRAME = [*[cuboid([x, 0, 5], [x + 2, 16, 11], 'beam') for x in (0, 14)], cuboid([2, 13, 5], [14, 16, 11], 'beam'), cuboid([2, 0, 5], [14, 1, 11], 'beam')]
+block_model('tide_gate', FRAME + [cuboid([2, 1, 8], [14, 13, 10], 'wood'), cuboid([3, 11, 7], [5, 14, 10.5], 'iron'), cuboid([11, 11, 7], [13, 14, 10.5], 'iron')],
+            {**GATE, 'iron': 'mech_iron_beam'}, particle='mech_wet_boards')
+block_model('tide_gate_open', FRAME + [cuboid([2, 1, 8], [14, 13, 10], 'wood', rotation=('x', -22.5, [8, 13, 9])), cuboid([3, 12, 7], [5, 14, 10.5], 'iron'), cuboid([11, 12, 7], [13, 14, 10.5], 'iron')],
+            {**GATE, 'iron': 'mech_iron_beam'}, particle='mech_wet_boards')
+variants('tide_gate', {f'facing={facing},open={state}': (name, turn) for facing, turn in FACING_FLAT.items()
+                       for state, name in (('false', 'tide_gate'), ('true', 'tide_gate_open'))})
+block_item('tide_gate')
+drops_self('tide_gate')
+tag('block', 'mineable/axe', ['trtr:tide_gate'], 'minecraft')
+shaped('tide_gate', ['LIL', 'LPL', 'LPL'], {'L': '#minecraft:logs', 'I': 'minecraft:iron_ingot', 'P': '#minecraft:planks'})
+unlock('tide_gate', 'minecraft:iron_ingot')
+
 lang({
+    'gamerule.trtrFloods': ('洪水漫岸', 'Floods'),
+    'gamerule.trtrFloods.description': ('开启后，大雨下久了河水漫上岸，大潮撞上风暴海水漫上滩，低处真的铺上水，过后退掉。关闭后只在河里涨落。',
+                                        'When on, long rain brings rivers over their banks and a storm on a spring tide brings the sea ashore: low ground is really under water, and then it drains. When off, they rise and fall within their banks.'),
+    'block.trtr.river_silt': ('淤泥', 'River Silt'),
+    'tooltip.trtr.river_silt': ('坝后、洪水过处沉下来的。铲起来是河泥：肥田，和草做土坯，淘出黏土烧砖', 'What settles behind a weir. Dug up it is river mud: for the fields, for mud brick with straw, and for the clay that can be washed out of it'),
+    'block.trtr.tide_gate': ('活门闸', 'Tide Gate'),
+    'tooltip.trtr.tide_gate': ('放的时候站在来水的那一边。前面水高就自己顶开流进去，后面水高就压死。涨潮蓄水、落潮排田里的水都用它；给红石信号就插死', 'Stand on the side the water comes from. Higher water in front pushes it open, higher water behind holds it shut: to fill a pool on the flood tide, or to drain a field on the ebb. A redstone signal bars it'),
+    'sense.trtr.tide_gate.barred': ('插着，哪边的水都不过', 'Barred: no water passes either way'),
+    'sense.trtr.tide_gate.running': ('前面的水高 %s 格，顶开门板往里流', 'The water in front stands %s blocks higher and pours through'),
+    'sense.trtr.tide_gate.held': ('后面的水高 %s 格，把门板压得死死的', 'The water behind stands %s blocks higher and holds it shut'),
+    'sense.trtr.tide_gate.slack': ('两边的水差不多高（%s 格）', 'The water stands about level (%s blocks)'),
+    'sense.trtr.river.below': ('河面离漫岸还有 %s 格', 'The river stands %s blocks below its banks'),
+    'sense.trtr.river.above': ('河水比岸高 %s 格', 'The river stands %s blocks over its banks'),
+    'sense.trtr.sea.below': ('海面离漫上岸还有 %s 格', 'The sea stands %s blocks below the shore'),
+    'sense.trtr.sea.above': ('海水漫过岸 %s 格', 'The sea is %s blocks over the shore'),
+    'sense.trtr.river.rising': ('，在涨，一分钟 %s 格', ', rising %s blocks a minute'),
+    'sense.trtr.river.falling': ('，在退，一分钟 %s 格', ', falling %s blocks a minute'),
+    'sense.trtr.river.steady': ('，不涨不落', ', neither rising nor falling'),
+    'sense.trtr.river.coming': ('。照这场雨，%s 分钟后漫岸，最高漫过 %s 格', '. With this rain it comes over in %s minutes, by %s blocks at the most'),
+    'sense.trtr.river.crest': ('。照这场雨，最高漫过 %s 格', '. With this rain it crests %s blocks over'),
     'block.trtr.sand_filter': ('砂滤器', 'Sand Filter'),
     'tooltip.trtr.sand_filter': ('接在水管中间，截下水里的泥渣。越滤越堵，蹲下右键或者给一下红石信号冲洗；冲下来的泥空手或用漏斗取', 'In a water pipe it keeps back mud and grit. It clogs as it works: sneak-use it, or give it a redstone pulse, to wash it, and take the mud by hand or hopper'),
     'block.trtr.water_softener': ('软水器', 'Water Softener'),

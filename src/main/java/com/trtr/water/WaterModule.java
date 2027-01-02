@@ -40,6 +40,19 @@ public final class WaterModule {
         return block;
     }
 
+    /** 洪水和水库里沉下来的淤泥：一铲子四份河泥。 */
+    public static final net.neoforged.neoforge.registries.DeferredBlock<net.minecraft.world.level.block.Block> RIVER_SILT = com.trtr.TRTRBlocks.BLOCKS.register("river_silt",
+            () -> new net.minecraft.world.level.block.Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_BROWN)
+                    .strength(0.5F).sound(net.minecraft.world.level.block.SoundType.MUD).speedFactor(0.6F)));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> RIVER_SILT_ITEM = com.trtr.TRTRItems.ITEMS.registerSimpleBlockItem(RIVER_SILT);
+    /** 活门闸：水只许往一边走。潮汐磨坊蓄水、圩田排水都用它。 */
+    public static final net.neoforged.neoforge.registries.DeferredBlock<TideGateBlock> TIDE_GATE = com.trtr.TRTRBlocks.BLOCKS.register("tide_gate",
+            () -> new TideGateBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                    .strength(2.0F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().forceSolidOn()));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> TIDE_GATE_ITEM = com.trtr.TRTRItems.ITEMS.registerSimpleBlockItem(TIDE_GATE);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>,
+            net.minecraft.world.level.block.entity.BlockEntityType<TideGateBlockEntity>> TIDE_GATE_ENTITY = com.trtr.TRTRBlockEntities.TYPES.register("tide_gate",
+                    () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(TideGateBlockEntity::new, TIDE_GATE.get()).build(null));
     public static final net.neoforged.neoforge.registries.DeferredBlock<LockGateBlock> LOCK_GATE = com.trtr.TRTRBlocks.BLOCKS.register("lock_gate",
             () -> new LockGateBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                     .strength(2.0F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().forceSolidOn()));
@@ -48,12 +61,19 @@ public final class WaterModule {
             net.minecraft.world.level.block.entity.BlockEntityType<LockGateBlockEntity>> LOCK_GATE_ENTITY = com.trtr.TRTRBlockEntities.TYPES.register("lock_gate",
                     () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(LockGateBlockEntity::new, LOCK_GATE.get()).build(null));
 
+    private static GameRules.Key<GameRules.BooleanValue> floodsRule;
+
+    /** trtrFloods（默认开）：大雨后河水漫岸、风暴潮上岸。关掉就只在河里涨落。 */
+    static boolean floods(Level level) {
+        return floodsRule == null || level.getGameRules().getBoolean(floodsRule);
+    }
+
     /** trtrFiniteWater（默认开）：死水不会自己生出新的水源。 */
     public static boolean finite(Level level) {
         return finiteWater == null || level.getGameRules().getBoolean(finiteWater);
     }
 
-    private static final java.util.Set<String> HINTS = java.util.Set.of("weir", "lock_gate", "sand_filter", "water_softener", "trickling_filter", "raw_zeolite", "zeolite");
+    private static final java.util.Set<String> HINTS = java.util.Set.of("weir", "lock_gate", "sand_filter", "water_softener", "trickling_filter", "raw_zeolite", "zeolite", "tide_gate", "river_silt");
 
     public static void init(IEventBus modBus) {
         com.trtr.chem.WaterChemistry.init();
@@ -79,6 +99,7 @@ public final class WaterModule {
         // In common setup, so that it is asked before the plain "water is water" of the knowledge module.
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
             finiteWater = GameRules.register("trtrFiniteWater", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
+            floodsRule = GameRules.register("trtrFloods", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
             Measures.register(WaterModule::measure);
         }));
     }
@@ -98,7 +119,7 @@ public final class WaterModule {
         if (!level.getFluidState(pos).is(FluidTags.WATER)) return Double.NaN;
         return switch (quantity) {
             case FLOW -> Waters.flow(server, pos) <= 0 ? Double.NaN : WaterScale.litresPerSecond(Waters.flow(server, pos));
-            case LEVEL -> Waters.fullness(server, pos);
+            case LEVEL -> Waters.living(server, pos) ? Waters.brim(server, pos) : Waters.fullness(server, pos);
             case TEMPERATURE -> Waters.temperatureK(server, pos);
             case DENSITY -> Waters.sample(server, pos).density();
             case TURBIDITY -> 1000 * Waters.sample(server, pos).suspended().totalMass();

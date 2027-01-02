@@ -285,7 +285,11 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
             return 0;
         }
         double speed = Waters.speed(server, below);
-        if (speed > 0) {
+        double[] race = Waters.race(server, below);
+        if (race != null) { // right under a sluice: the jet out of it
+            speed = race[0];
+            reserved = Math.min(WaterScale.undershotIntakeMb(speed), race[1]);
+        } else if (speed > 0) {
             reserved = Waters.skim(server, below, WaterScale.undershotIntakeMb(speed), worldPosition);
         } else if (Waters.running(server, below)) {
             double drop = Waters.surface(server, below) - Waters.datum(server, below) - 1 / 9.0 - below.getY()
@@ -312,7 +316,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         reservedAt = -1;
         if (kind() == Kind.UNDERSHOT) {
             BlockPos below = worldPosition.below();
-            if (Waters.living(server, below)) return; // it never left the river
+            if (Waters.race(server, below) != null || Waters.living(server, below)) return; // it never left the river
             Waters.release(server, below, Waters.draw(server, below, water, worldPosition), worldPosition);
             return;
         }

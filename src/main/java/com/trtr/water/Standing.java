@@ -140,7 +140,10 @@ final class Standing {
 
     /** pos 这格水是不是河水、海水：群系是河、海、海滩，低于水面，而且从这里往上一直是水。别的都返回 null。 */
     static Kind living(ServerLevel level, WaterData data, BlockPos pos) {
-        if (data.rivers.laidAt(pos) || data.dams.holding(pos) != null) return Kind.RIVER;
+        if (data.dams.holding(pos) != null) return Kind.RIVER;
+        if (data.rivers.laidAt(pos)) return data.rivers.laidSea(pos) ? Kind.SEA : Kind.RIVER;
+        FloodPlain.Sheet flood = data.floods.holds(pos) ? data.floods.at(pos) : null;
+        if (flood != null) return flood.sea ? Kind.SEA : Kind.RIVER;
         int sea = level.getSeaLevel();
         if (pos.getY() >= sea) return null;
         var biome = level.getBiome(pos);
@@ -222,13 +225,13 @@ final class Standing {
             long chunk = cellOf(cell);
             int living = near.get(chunk);
             if (living == 0) {
-                living = data.rivers.maybeNear(cell.getX() >> 4, cell.getZ() >> 4) || data.rivers.laidAt(cell) || !data.dams.dams.isEmpty() ? 1 : 2;
+                living = data.rivers.maybeNear(cell.getX() >> 4, cell.getZ() >> 4) || data.rivers.laidAt(cell) || !data.dams.dams.isEmpty() || !data.floods.sheets.isEmpty() ? 1 : 2;
                 near.put(chunk, living);
             }
             if (living == 1 || data.rivers.laidAt(cell)) {
                 Kind kind = living(level, data, cell);
                 if (kind != null) {
-                    return new Body(kind, kind == Kind.SEA ? chunk : data.dams.reachAt(data.rivers, cell), null, cell, List.of(), 0, 0, null, now);
+                    return new Body(kind, data.floods.holds(cell) ? data.floods.at(cell).reach : kind == Kind.SEA && !data.rivers.laidAt(cell) ? chunk : data.dams.reachAt(data.rivers, cell), null, cell, List.of(), 0, 0, null, now);
                 }
             }
             if (level.getFluidState(cell).isSource()) {

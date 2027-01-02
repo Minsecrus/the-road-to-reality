@@ -8,6 +8,7 @@ import java.util.concurrent.Executors;
 
 import com.mojang.logging.LogUtils;
 import com.trtr.process.Drainage;
+import com.trtr.process.Floods;
 import com.trtr.process.WaterLedger;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -34,15 +35,19 @@ final class Rivers implements WaterLedger.Network {
     });
 
     /** 人工划定的一段河（测试用）：box 里的水是 at 那一格的河水。cells 从上游到下游，每段低 drop 米。同一条河可以划几处。 */
-    private record Laid(BoundingBox box, long at, List<Long> cells, double flowMb, double drop) {}
+    private record Laid(BoundingBox box, long at, List<Long> cells, double flowMb, double drop, boolean sea) {}
 
     private final Drainage.Terrain terrain;
     private final boolean instant;
     private final Long2ObjectOpenHashMap<Drainage.Map> tiles = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<CompletableFuture<Drainage.Map>> surveys = new Long2ObjectOpenHashMap<>();
     private final List<Laid> laid = new ArrayList<>();
-    /** 眼下的流量是常年平均的几倍。 */
-    double weather = 1;
+    /** 各条河的流域有多湿，雨水走到哪里了。 */
+    final Floods storm = new Floods();
+    /** 季节：四季平均是一。 */
+    double season = 1;
+    /** 人工划定的河眼下的流量是它平均的几倍：平常不随天气，测试要它涨水就改这个。 */
+    double laidTimes = 1;
     private boolean grew;
 
     Rivers(ServerLevel level) {
@@ -126,8 +131,21 @@ final class Rivers implements WaterLedger.Network {
 
     void lay(BoundingBox box, long at, List<Long> cells, double flowMb, double drop) {
         laid.removeIf(river -> river.box.equals(box));
-        laid.add(new Laid(box, at, List.copyOf(cells), flowMb, drop));
+        laid.add(new Laid(box, at, List.copyOf(cells), flowMb, drop, false));
         grew = true;
+    }
+
+    /** 把 box 里的水当作海。 */
+    void laySea(BoundingBox box, long at) {
+        laid.removeIf(river -> river.box.equals(box));
+        laid.add(new Laid(box, at, List.of(at), 0, 0, true));
+        grew = true;
+    }
+
+    /** pos 在人工划定的海里。 */
+    boolean laidSea(BlockPos pos) {
+        for (Laid river : laid) if (river.sea && river.box.isInside(pos)) return true;
+        return false;
     }
 
     void unlay(BoundingBox box) {
@@ -182,7 +200,8 @@ final class Rivers implements WaterLedger.Network {
 
     @Override
     public Drainage.Ground ground(long cell) {
-        if (!laid.isEmpty() && laid(cell) != null) return Drainage.Ground.RIVER;
+        Laid river = laid.isEmpty() ? null : laid(cell);
+        if (river != null) return river.sea ? Drainage.Ground.SEA : Drainage.Ground.RIVER;
         int x = ChunkPos.getX(cell);
         int z = ChunkPos.getZ(cell);
         Drainage.Map map = tile(x, z);
@@ -201,7 +220,24 @@ final class Rivers implements WaterLedger.Network {
 
     @Override
     public double naturalMb(long cell) {
-        return meanMb(cell) * (!laid.isEmpty() && laid(cell) != null ? 1 : weather);
+        double mean = meanMb(cell);
+        return mean <= 0 ? 0 : mean * (!laid.isEmpty() && laid(cell) != null ? laidTimes : season * storm.times(Floods.lagSeconds(mean)));
+    }
+
+    /** 就地下的雨这会儿有几成变成径流，平均是一：流进地里的那一份跟它走。 */
+    double weather() {
+        return season * storm.times(0);
+    }
+
+    /** cell 那段河的流域有多湿。mud：问的是泥，泥走在水的前面。 */
+    double wet(long cell, boolean mud) {
+        return storm.wet(Floods.lagSeconds(meanMb(cell)) * (mud ? Floods.MUD_LEADS : 1));
+    }
+
+    /** cell 那段河、海天然的水面那一格的高度。 */
+    int sheet(long cell, ServerLevel level) {
+        Laid river = laid.isEmpty() ? null : laid(cell);
+        return river != null ? river.box.maxY() : level.getSeaLevel() - 1;
     }
 
     double rise(long cell) {
@@ -244,6 +280,7 @@ final class Rivers implements WaterLedger.Network {
 
     /** 附近一圈里有没有河或海；还没勘察好时当作可能有。 */
     boolean maybeNear(int x, int z) {
+        if (!laid.isEmpty() && laid(ChunkPos.asLong(x, z)) != null) return true;
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 Drainage.Map map = tile(x + dx, z + dz);

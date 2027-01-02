@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:river_mud"
+    },
+    {
+      "item": "trtr:river_mud"
+    },
+    {
+      "item": "trtr:river_mud"
+    },
+    {
+      "item": "trtr:river_mud"
+    }
+  ],
+  "result": {
+    "id": "minecraft:clay_ball",
+    "count": 1
+  }
+}

@@ -218,6 +218,26 @@ public final class MineBlocks {
             return lowered < 0.3 ? Component.empty() : Component.translatable("message.trtr.sump_gauge.lowered", number(lowered));
         }
 
+        /** 立在河边、海边这么多格以内，读得到水面。 */
+        private static final int SHORE = 6;
+
+        /** 河水离漫岸还差多少，在涨还是在退，照眼下的雨几分钟后漫上来。附近没有河、海返回 null。 */
+        private static Component river(ServerLevel level, BlockPos pos) {
+            BlockPos water = null;
+            for (BlockPos near : BlockPos.withinManhattan(pos, SHORE, 3, SHORE)) {
+                if (!com.trtr.water.Waters.living(level, near)) continue;
+                water = near.immutable();
+                break;
+            }
+            var outlook = water == null ? null : com.trtr.water.Waters.outlook(level, water);
+            if (outlook == null) return null;
+            String what = com.trtr.water.Waters.salty(level, water) ? "sea" : "river", trend = Math.abs(outlook.change()) < 0.01 ? "steady" : outlook.change() > 0 ? "rising" : "falling";
+            var line = Component.translatable("sense.trtr." + what + (outlook.stage() < 0 ? ".below" : ".above"), number(Math.abs(outlook.stage())))
+                    .append(Component.translatable("sense.trtr.river." + trend, String.format(Locale.ROOT, "%.2f", Math.abs(outlook.change()))));
+            if (outlook.stage() >= 0) return outlook.change() > 0 ? line.append(Component.translatable("sense.trtr.river.crest", number(outlook.highest()))) : line;
+            return outlook.seconds() < 1e9 ? line.append(Component.translatable("sense.trtr.river.coming", (int) Math.ceil(outlook.seconds() / 60), number(outlook.highest()))) : line;
+        }
+
         private static Component table(ServerLevel level, BlockPos pos) {
             double table = com.trtr.water.Waters.table(level, pos);
             if (Double.isInfinite(table)) return Component.translatable("message.trtr.sump_gauge_dry");
@@ -251,6 +271,8 @@ public final class MineBlocks {
                     // 要的排水功率超过一个人摇曲柄的出力：深处的水（docs/019 排水）。
                     com.trtr.knowledge.Milestones.award(reader, "steam/deep_water");
                 }
+                Component river = river(server, pos);
+                if (river != null) player.displayClientMessage(river, false);
                 player.displayClientMessage(reading == null ? table(server, pos) : mine(server, pos, reading), false);
                 player.displayClientMessage(Component.translatable("message.trtr.mine_air",
                         percent(MineAtmosphere.oxygenAt(server, pos))), false);
