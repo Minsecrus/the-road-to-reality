@@ -23,7 +23,7 @@ import org.joml.Vector3f;
  */
 public final class WetChlorine {
     /** 室温下饱和的水汽：每 mol 氯带走的水，mol。 */
-    public static final double VAPOUR = 0.023;
+    public static final double VAPOUR = com.trtr.process.Electrolysis.CHLORINE_VAPOUR;
     /** 水汽少于饱和的三成就算干氯：浓硫酸塔要叠三段。 */
     public static final double DRY_BELOW = 0.3;
     /** 有湿氯经过时，一条管线（或一只柜）每秒蚀穿的机会：平均五分钟。 */
@@ -32,14 +32,12 @@ public final class WetChlorine {
 
     /** 从水里出来的一份气体：里面有氯就补足水汽。 */
     public static Mixture moist(Mixture gas) {
-        double lacking = gas.amountOf(FluidSubstances.CHLORINE) * VAPOUR - gas.amountOf(TRTRSubstances.WATER);
-        return lacking > 1e-9 ? gas.plus(TRTRSubstances.WATER, lacking) : gas;
+        return com.trtr.process.Electrolysis.moist(gas);
     }
 
     /** 溶液里放出这份气体之后还剩的溶液：带走的水汽从水里扣。 */
     public static Solution after(Solution solution, Mixture dry, Mixture moist) {
-        double carried = moist.amountOf(TRTRSubstances.WATER) - dry.amountOf(TRTRSubstances.WATER);
-        return carried <= 0 ? solution : solution.withWater(Math.max(0, solution.waterMb() - carried * Solution.WATER_MOLAR_MASS));
+        return com.trtr.process.Electrolysis.dried(solution, dry, moist);
     }
 
     /** 这份气体落在耐蚀表的哪一列；没有氯返回 null。 */

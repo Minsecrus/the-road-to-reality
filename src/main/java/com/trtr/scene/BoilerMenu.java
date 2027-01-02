@@ -44,7 +44,8 @@ public final class BoilerMenu extends SceneMenu {
     }
 
     public static void open(Player player, BlockPos pos) {
-        if (player instanceof ServerPlayer server) {
+        ServerPlayer server = viewer(player);
+        if (server != null) {
             server.openMenu(new SimpleMenuProvider((id, inventory, who) -> new BoilerMenu(id, inventory, pos), player.level().getBlockState(pos).getBlock().getName()),
                     opening -> opening.writeBlockPos(pos));
         }

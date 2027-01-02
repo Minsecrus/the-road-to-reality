@@ -59,7 +59,8 @@ public final class BathMenu extends SceneMenu {
     }
 
     public static boolean open(Player player, BlockEntity furnace) {
-        if (!(player instanceof ServerPlayer server)) return false;
+        ServerPlayer server = viewer(player);
+        if (server == null) return false;
         server.openMenu(new SimpleMenuProvider((id, inventory, who) -> new BathMenu(id, inventory, furnace), furnace.getBlockState().getBlock().getName()));
         return true;
     }

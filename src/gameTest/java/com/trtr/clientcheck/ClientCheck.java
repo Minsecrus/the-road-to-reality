@@ -1333,6 +1333,7 @@ public final class ClientCheck {
 
         planKiln(plan);
         planShafts(plan);
+        planBathsAndCells(plan);
         planCircuits(plan);
 
         // 进度树：把模组的进度全部授予，每个标签页一张。
@@ -1664,6 +1665,191 @@ public final class ClientCheck {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             player.getInventory().clearContent();
             for (BlockPos pos : BlockPos.betweenClosed(spot[0].offset(-4, -2, -2), spot[0].offset(4, 9, 6))) player.serverLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        }));
+        plan.add(waitTicks(5));
+    }
+
+    /** 封着顶的一格炉膛，顶上立烟囱：搅炼炉和平炉。 */
+    private static void chamberOf(ServerLevel level, BlockPos core, BlockState wall, int chimney) {
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) level.setBlock(core.above().relative(side), wall, 3);
+        level.setBlock(core.above(), Blocks.AIR.defaultBlockState(), 3);
+        for (int i = 2; i <= 2 + chimney; i++) level.setBlock(core.above(i), i == 2 ? wall : com.trtr.lime.LimeModule.REFRACTORY_BRICKS.get().defaultBlockState(), 3);
+    }
+
+    /** 石灰竖窑、四种炼钢炉、电解槽：装料、正炼、该出了；电解槽有一张正捏着电流那道推子。 */
+    private static void planBathsAndCells(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        BlockPos[] spot = new BlockPos[1];
+        net.minecraft.core.Direction north = net.minecraft.core.Direction.NORTH;
+        for (String stage : new String[] {"lime_loading", "lime_going", "converter_charged", "converter_blowing", "converter_tap", "puddling_stirring", "open_hearth_boiling", "arc_melting", "cell_copper", "cell_brine", "cell_aluminium"}) {
+            String machine = stage.substring(0, stage.lastIndexOf('_')), moment = stage.substring(stage.lastIndexOf('_') + 1);
+            plan.add(onServer("a screen: " + stage, server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                ServerLevel level = player.serverLevel();
+                player.getInventory().clearContent();
+                if (spot[0] == null) spot[0] = player.blockPosition().offset(0, 4, 4);
+                BlockPos at = spot[0];
+                boolean sameAgain = moment.equals("going") || moment.equals("blowing") || moment.equals("tap");
+                if (!sameAgain) for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -4, -2), at.offset(4, 14, 4))) if (!level.getBlockState(pos).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                ItemStack charcoal = new ItemStack(Items.CHARCOAL, 64), stone = new ItemStack(com.trtr.lime.LimeModule.LIMESTONE_ITEM.get(), 32), pig = new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get(), 64);
+                player.getInventory().add(new ItemStack(Items.TORCH));
+                switch (machine) {
+                    case "lime" -> {
+                        if (!sameAgain) {
+                            shaftOf(level, at.above(), 0, 3, Blocks.BRICKS.defaultBlockState());
+                            level.setBlock(at, com.trtr.lime.LimeModule.KILN_HEARTH.get().defaultBlockState().setValue(com.trtr.lime.FurnaceCoreBlock.FACING, north), 3);
+                        }
+                        if (!(level.getBlockEntity(at) instanceof com.trtr.lime.KilnHearthBlockEntity kiln)) return;
+                        if (!sameAgain) {
+                            for (int i = 0; i < 2; i++) for (ItemStack each : new ItemStack[] {stone, charcoal, charcoal}) kiln.chargeColumn(each);
+                            kiln.insertAt(3, new ItemStack(com.trtr.lime.LimeModule.RAW_CROCK.get(), 2), 2);
+                            kiln.insertAt(4, new ItemStack(com.trtr.lime.LimeModule.RAW_REFRACTORY_BRICK.get(), 8), 8);
+                        } else {
+                            for (int i = 0; i < 20; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+                            kiln.ignite();
+                            for (int second = 0, next = 0; second < 1200; second++) {
+                                for (; kiln.columnSize() < kiln.columnCapacity() && second < 1150; next++) kiln.chargeColumn(next % 3 == 0 ? stone : charcoal);
+                                kiln.stepSecond();
+                            }
+                        }
+                        player.getInventory().setItem(9, stone);
+                        player.getInventory().setItem(10, charcoal);
+                        com.trtr.scene.LimeMenu.open(player, kiln);
+                    }
+                    case "converter" -> {
+                        BlockPos core = at.above();
+                        if (!sameAgain) {
+                            level.setBlock(core, com.trtr.ironworks.IronworksModule.ACID_CONVERTER.get().defaultBlockState().setValue(com.trtr.ironworks.DeviceBlock.FACING, north), 3);
+                            level.setBlock(core.north(), com.trtr.synthesis.SynthesisModule.STEEL_LADLE.get().defaultBlockState(), 3);
+                            level.setBlock(core.north().below(), com.trtr.steel.SteelModule.STRAND_MOULD.get().defaultBlockState(), 3);
+                            for (int i = 2; i <= 3; i++) level.setBlock(core.north().below(i), com.trtr.steel.SteelModule.STRAND_GUIDE.get().defaultBlockState(), 3);
+                            level.setBlock(core.north().below(4), com.trtr.steel.SteelModule.STRAND_ROLLS.get().defaultBlockState(), 3);
+                        }
+                        if (!(level.getBlockEntity(core) instanceof com.trtr.ironworks.ConverterBlockEntity vessel)) return;
+                        if (!sameAgain) vessel.accept(com.trtr.process.Steelmaking.standardPig(800));
+                        for (int second = 0; second < (moment.equals("blowing") ? 48 : moment.equals("tap") ? 40 : 0) && vessel.phase() != com.trtr.process.Steelmaking.Phase.END; second++) vessel.blow(1);
+                        player.getInventory().setItem(9, pig.copyWithCount(20));
+                        player.getInventory().setItem(10, new ItemStack(com.trtr.ironworks.IronworksModule.SPIEGELEISEN.get(), 3));
+                        com.trtr.scene.BathMenu.open(player, vessel);
+                    }
+                    case "puddling", "open_hearth" -> {
+                        boolean big = machine.equals("open_hearth");
+                        chamberOf(level, at, (big ? com.trtr.ironworks.IronworksModule.SILICA_BRICKS.get().defaultBlockState()
+                                : com.trtr.lime.LimeModule.MORTARED_REFRACTORY_BRICKS.get().defaultBlockState().setValue(com.trtr.multiblock.MasonryTags.CURED, true)), big ? 8 : 10);
+                        level.setBlock(at, (big ? com.trtr.ironworks.IronworksModule.OPEN_HEARTH : com.trtr.ironworks.IronworksModule.PUDDLING_FURNACE).get().defaultBlockState(), 3);
+                        var fuel = big ? com.trtr.process.FurnaceFuel.COKE : com.trtr.process.FurnaceFuel.COAL;
+                        if (big) for (BlockPos side : List.of(at.east(), at.west())) level.setBlock(side, com.trtr.ironworks.IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState(), 3);
+                        if (level.getBlockEntity(at) instanceof com.trtr.ironworks.PuddlingFurnaceBlockEntity basin) {
+                            for (int i = 0; i < 12; i++) basin.charge(com.trtr.process.Steelmaking.standardPig(10));
+                            for (int second = 0; second < 700; second++) {
+                                while (basin.fuelCount() < 12) basin.addFuel(fuel);
+                                if (!basin.isLit()) basin.ignite();
+                                basin.stir();
+                                basin.stepSecond();
+                            }
+                        } else if (level.getBlockEntity(at) instanceof com.trtr.ironworks.OpenHearthBlockEntity hearth) {
+                            for (int i = 0; i < 60; i++) hearth.charge(pig.copyWithCount(1));
+                            for (int i = 0; i < 60; i++) hearth.charge(new ItemStack(com.trtr.forge.ForgeModule.WROUGHT_IRON_BAR.get()));
+                            level.setBlock(at.north(), com.trtr.synthesis.SynthesisModule.STEEL_LADLE.get().defaultBlockState(), 3);
+                            for (int second = 0; second < 3000 && hearth.seconds() < 200; second++) {
+                                while (hearth.fuelCount() < 30) hearth.addFuel(fuel);
+                                if (!hearth.isLit()) hearth.ignite();
+                                hearth.stepSecond();
+                            }
+                        }
+                        player.getInventory().setItem(9, new ItemStack(com.trtr.multiblock.FurnaceBlockEntity.itemOf(fuel), 64));
+                        player.getInventory().setItem(10, new ItemStack(com.trtr.ironworks.IronworksModule.RABBLE.get()));
+                        player.getInventory().setItem(11, new ItemStack(com.trtr.ironworks.IronworksModule.SAMPLING_SPOON.get()));
+                        com.trtr.scene.BathMenu.open(player, level.getBlockEntity(at));
+                    }
+                    case "arc" -> {
+                        level.setBlock(at, com.trtr.electric.ElectricModule.ARC_FURNACE.get().defaultBlockState(), 3);
+                        level.setBlock(at.below(), com.trtr.synthesis.SynthesisModule.STEEL_LADLE.get().defaultBlockState(), 3);
+                        if (!(level.getBlockEntity(at) instanceof com.trtr.electric.ElectricFurnaceBlockEntity arc)) return;
+                        for (int i = 0; i < 2; i++) arc.insert(new ItemStack(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get()));
+                        for (int i = 0; i < 16; i++) arc.insert(new ItemStack(com.trtr.forge.ForgeModule.WROUGHT_IRON_BAR.get()));
+                        for (int i = 0; i < 4; i++) arc.insert(pig.copyWithCount(1));
+                        arc.setSetpoint(2000);
+                        arc.setOn(true);
+                        for (int second = 0; second < 60; second++) {
+                            arc.supply(1);
+                            arc.stepSecond();
+                        }
+                        player.getInventory().setItem(9, new ItemStack(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get()));
+                        com.trtr.scene.BathMenu.open(player, arc);
+                    }
+                    default -> {
+                        var block = switch (moment) {
+                            case "copper" -> com.trtr.electric.ElectricModule.COPPER_REFINING_CELL;
+                            case "brine" -> com.trtr.electric.ElectricModule.DIAPHRAGM_CELL;
+                            default -> com.trtr.electric.ElectricModule.HALL_HEROULT_CELL;
+                        };
+                        level.setBlock(at.east(2), com.trtr.electric.ElectricModule.LEAD_ACID_BATTERY.get().defaultBlockState(), 3);
+                        if (level.getBlockEntity(at.east(2)) instanceof com.trtr.electric.BatteryBlockEntity battery) {
+                            battery.fill();
+                            battery.setStoredJoules(com.trtr.process.ElectricSources.LEAD_ACID_JOULES);
+                        }
+                        for (int x = -3; x <= 1; x++) {
+                            if (!moment.equals("aluminium")) {
+                                level.setBlock(at.offset(x, -1, 0), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.LEAD_TANK).defaultBlockState(), 3);
+                                if (level.getBlockEntity(at.offset(x, -1, 0)) instanceof com.trtr.fluid.VesselBlockEntity vat) {
+                                    vat.setSolution(moment.equals("copper") ? com.trtr.chem.Solution.of(3200, com.trtr.chem.FluidSubstances.COPPER_SULFATE, 3).plusSolute(com.trtr.chem.FluidSubstances.SULFURIC_ACID, 3)
+                                            : com.trtr.chem.Solution.of(3200, com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE, 15));
+                                }
+                            }
+                            level.setBlock(at.offset(x, 0, 0), block.get().defaultBlockState(), 3);
+                            if (!(level.getBlockEntity(at.offset(x, 0, 0)) instanceof com.trtr.electric.CellBlockEntity cell)) continue;
+                            cell.setRating(3);
+                            if (moment.equals("copper")) for (int i = 0; i < 9; i++) cell.addAnode(com.trtr.component.Compositions.of(new ItemStack(Items.COPPER_INGOT)));
+                            if (moment.equals("aluminium")) {
+                                cell.charge(com.trtr.chem.Mixture.of(293, com.trtr.chem.ElectricSubstances.CRYOLITE, 60).plus(com.trtr.chem.ElectricSubstances.ALUMINA, 14));
+                                cell.addAnode(com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.CARBON, 90));
+                            }
+                            for (int second = 0; second < 900; second++) cell.electrolyse(moment.equals("brine") ? 200 : 1000, 1);
+                        }
+                        player.getInventory().setItem(9, new ItemStack(Items.COPPER_INGOT, 8));
+                        if (level.getBlockEntity(at) instanceof com.trtr.electric.CellBlockEntity cell) com.trtr.scene.CellMenu.open(player, cell);
+                    }
+                }
+            }));
+            plan.add(await("the screen of " + stage, () -> minecraft.screen instanceof com.trtr.scene.client.LimeScreen || minecraft.screen instanceof com.trtr.scene.client.BathScreen
+                    || minecraft.screen instanceof com.trtr.scene.client.CellScreen, 20 * 20));
+            plan.add(act("point at what matters", () -> {
+                var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) minecraft.screen;
+                int left = (screen.width - com.trtr.scene.SceneCanvas.WIDTH) / 2, top = screen.getGuiTop();
+                if (moment.equals("loading") || moment.equals("charged") || moment.equals("copper")) { // held over it: where it would go, and what it would do
+                    var slot = screen.getMenu().getSlot(0);
+                    pointAt(screen.getGuiLeft() + slot.x + 8, screen.getGuiTop() + slot.y + 8);
+                } else if (moment.equals("brine")) { // the current held at the top tap: the other three follow
+                    double x = left + com.trtr.scene.CellScene.slideX(0) + 8;
+                    screen.mouseClicked(x, top + 60, 0);
+                    screen.mouseDragged(x, top + 26, 0, 0, 0);
+                    pointAt((int) x, top + 26);
+                } else {
+                    pointAt(0, 0);
+                }
+            }));
+            plan.add(waitTicks(20)); // the trials run on a worker thread
+            if (machine.equals("converter") && !moment.equals("charged")) {
+                plan.add(onServer("keep the blast on", server -> {
+                    if (moment.equals("blowing") && server.getPlayerList().getPlayers().getFirst().serverLevel().getBlockEntity(spot[0].above()) instanceof com.trtr.ironworks.ConverterBlockEntity vessel) vessel.blow(1);
+                }));
+                plan.add(waitTicks(8));
+            }
+            plan.addAll(shot("screen_" + stage + ".png", "screen", "scene", array("The " + machine + " screen, " + moment)));
+            plan.add(act("close it", () -> {
+                if (moment.equals("brine") && minecraft.screen != null) minecraft.screen.mouseReleased(0, 0, 0);
+                if (minecraft.player != null) minecraft.player.closeContainer();
+                pointAt(0, 0);
+            }));
+            plan.add(waitTicks(3));
+        }
+        plan.add(onServer("clear the steelworks away", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.getInventory().clearContent();
+            for (BlockPos pos : BlockPos.betweenClosed(spot[0].offset(-4, -4, -2), spot[0].offset(4, 14, 4))) {
+                if (!player.serverLevel().getBlockState(pos).isAir()) player.serverLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+            }
         }));
         plan.add(waitTicks(5));
     }

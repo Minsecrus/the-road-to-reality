@@ -39,6 +39,11 @@ public abstract class SceneMenu extends AbstractContainerMenu {
         PackSlot.all(player).forEach(this::addSlot);
     }
 
+    /** 能看界面的人；居民借假玩家的手干活（settler.Hands），没有眼睛看，机器照没有界面时那样办。不能看的是 null。 */
+    public static ServerPlayer viewer(Player player) {
+        return player instanceof ServerPlayer server && !(server instanceof net.neoforged.neoforge.common.util.FakePlayer) ? server : null;
+    }
+
     // ---- 状态
 
     /** 服务端：界面要画的一切。每刻问一次，别在里面做重活。 */

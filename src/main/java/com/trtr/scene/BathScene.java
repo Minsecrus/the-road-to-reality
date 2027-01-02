@@ -548,15 +548,15 @@ public final class BathScene {
     private static void ladle(SceneCanvas c, double t, Poured p) {
         int y = ladleY(p.casts >= 0);
         bucket(c, LADLE_X, y, 1);
-        double deep = LADLE_H - 8, high = deep * Math.clamp(p.fill, .06, 1), floor = y + LADLE_H - 7, stuck = p.runs == 0 ? high : p.stuck <= .005 ? 0 : Math.max(3, high * p.stuck);
+        double deep = LADLE_H - 8, high = deep * Math.clamp(p.fill, .06, 1), floor = y + LADLE_H - 7, stuck = p.runs == 0 ? high : p.stuck <= .005 ? 0 : Math.min(high, Math.max(5, high * p.stuck));
         double[] hollow = {LADLE_X - 17, y + 1, LADLE_X + 17, y + 1, LADLE_X + 14, floor, LADLE_X - 14, floor};
         for (int row = (int) (floor - high); row < floor; row++) {
             double[] at = span(hollow, row + .5);
             if (at == null) continue;
             boolean set = row >= floor - stuck;
-            c.rect(at[0], row, at[1] - at[0] + 1, 1, set ? row == Math.ceil(floor - stuck) ? 0xdfe9ec : 0x66757e : row < floor - high + 2 ? 0xfff6d8 : steel(p.kelvin));
+            c.rect(at[0], row, at[1] - at[0] + 1, 1, set ? row == Math.ceil(floor - stuck) ? 0xe8f6ff : 0x5b7f96 : row < floor - high + 2 ? 0xfff6d8 : steel(p.kelvin));
         }
-        if (stuck > 2) for (int i = 0; i < 5; i++) c.line(LADLE_X - 11 + i * 5, floor - stuck + 2, LADLE_X - 8 + i * 5, floor - 1, 0x3b4a55);
+        if (stuck > 2) for (int i = 0; i < 5; i++) c.line(LADLE_X - 11 + i * 5, floor - stuck + 2, LADLE_X - 8 + i * 5, floor - 1, 0xa9cfe2);
         if (p.runs > 0) c.glow(LADLE_X, floor - high, 24, steel(p.kelvin), .4);
         int x = DEST_X + 68, w = 33;
         timer(c, x, 14, w, p.runs, 0xff9a3c);

@@ -72,17 +72,15 @@ public class LimeGameTests {
         return new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false);
     }
 
-    /** Use the main-hand item on the block at the given position; an empty hand sneaks, so that it takes out what is done instead of opening the screen. */
+    /** Use the main-hand item on the block at the given position; a fake player has no eyes for a screen, so its empty hand takes out what is done. */
     private static void use(GameTestHelper helper, FakePlayer player, ItemStack held, BlockPos relative) {
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        player.setShiftKeyDown(held.isEmpty());
         BlockState state = helper.getBlockState(relative);
         BlockHitResult hit = hit(helper, relative, Direction.NORTH);
         var result = state.useItemOn(held, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
         if (result == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
             state.useWithoutItem(helper.getLevel(), player, hit);
         }
-        player.setShiftKeyDown(false);
     }
 
     /** Lay a ring of wall blocks three high around the cavity above CORE; the top stays open. */

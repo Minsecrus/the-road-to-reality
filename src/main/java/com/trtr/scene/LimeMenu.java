@@ -59,7 +59,8 @@ public final class LimeMenu extends SceneMenu {
     }
 
     public static boolean open(Player player, KilnHearthBlockEntity kiln) {
-        if (!(player instanceof ServerPlayer server)) return false;
+        ServerPlayer server = viewer(player);
+        if (server == null) return false;
         server.openMenu(new SimpleMenuProvider((id, inventory, who) -> new LimeMenu(id, inventory, kiln), Component.translatable("block.trtr.kiln_hearth")));
         return true;
     }

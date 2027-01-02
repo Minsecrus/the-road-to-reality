@@ -56,7 +56,7 @@ lang({
     'sense.trtr.puddle.fluid': ('铁水还稀', 'the iron is still thin'),
     'sense.trtr.puddle.candles': ('沸腾，满池蓝火苗', 'on the boil, blue candles all over'),
     'sense.trtr.puddle.thick': ('发稠了，挑得起亮粒', 'thickening, bright grains on the bar'),
-    'sense.trtr.puddle.balled': ('收成一团了，空手取出来', 'come to nature: take it out with an empty hand'),
+    'sense.trtr.puddle.balled': ('收成一团了，该取出来了', 'come to nature: time to take it out'),
     'sense.trtr.crucible.empty': ('空坩埚', 'empty pot'), 'sense.trtr.crucible.solid': ('料还是整块的', 'the charge is still in lumps'),
     'sense.trtr.crucible.melting': ('正在熔，还有没化的块', 'melting, lumps still showing'),
     'sense.trtr.crucible.quiet': ('熔平了，液面不冒泡', 'melted flat, no bubbles'),

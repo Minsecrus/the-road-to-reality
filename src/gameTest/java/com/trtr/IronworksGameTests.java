@@ -105,12 +105,6 @@ public class IronworksGameTests {
         }
     }
 
-    /** Sneaking with an empty hand: what a furnace with a screen gives out without opening it. */
-    private static void take(GameTestHelper helper, FakePlayer player, BlockPos relative) {
-        player.setShiftKeyDown(true);
-        use(helper, player, ItemStack.EMPTY, relative);
-        player.setShiftKeyDown(false);
-    }
 
     private static int count(FakePlayer player, Item item) {
         int total = 0;
@@ -529,7 +523,7 @@ public class IronworksGameTests {
             furnace.stepSecond();
         }
         helper.assertTrue(furnace.progress() >= 1, "Come to nature");
-        take(helper, player, CORE);
+        use(helper, player, ItemStack.EMPTY, CORE);
         helper.assertTrue(count(player, ForgeModule.IRON_BLOOM.get()) == 2 && furnace.bath().isEmpty(), "Two balls out of five pigs");
         ItemStack ball = find(player, ForgeModule.IRON_BLOOM.get());
         Mixture iron = Compositions.of(ball);
@@ -538,7 +532,7 @@ public class IronworksGameTests {
         helper.assertTrue(Math.abs(Workpieces.slag(ball) - Steelmaking.PUDDLE_BALL_SLAG_PERCENT) < 0.1, "Slaggy, to be shingled at the forge");
         helper.assertTrue(Workpieces.temperature(ball, helper.getLevel().getGameTime()) > 1200, "It comes out at welding heat");
         helper.assertTrue(com.trtr.process.Forging.barsFrom(IronProperties.ironMol(iron)) == 2, "Each ball forges into two bars");
-        take(helper, player, CORE);
+        use(helper, player, ItemStack.EMPTY, CORE);
         helper.assertTrue(count(player, ForgeModule.IRON_BLOOM.get()) == 2, "No second helping");
         clearAbove(helper);
         helper.succeed();
@@ -591,7 +585,7 @@ public class IronworksGameTests {
             drop = was - furnace.carbonPercent();
         }
         helper.assertTrue(drop >= 0.05, "A lump of ore takes carbon out at once: " + drop + " at " + furnace.temperature());
-        take(helper, player, CORE);
+        use(helper, player, ItemStack.EMPTY, CORE);
         int bars = count(player, ForgeModule.WROUGHT_IRON_BAR.get());
         helper.assertTrue(bars >= 20 && bars <= 22 && furnace.bath().isEmpty(), "Tapped as steel ingots: " + bars);
         ItemStack steel = find(player, ForgeModule.WROUGHT_IRON_BAR.get());

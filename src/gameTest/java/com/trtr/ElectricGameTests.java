@@ -14,6 +14,11 @@ import com.trtr.component.Composition;
 import com.trtr.electric.ApplianceBlockEntity;
 import com.trtr.electric.BatteryBlockEntity;
 import com.trtr.electric.CellBlockEntity;
+import com.trtr.process.CellTrial;
+import com.trtr.scene.CellMenu;
+import com.trtr.scene.CellState;
+import com.trtr.scene.ScenePayloads;
+import net.minecraft.server.level.ServerPlayer;
 import com.trtr.electric.ConductorBlockEntity;
 import com.trtr.electric.ElectricEndpoint;
 import com.trtr.electric.ElectricFurnaceBlockEntity;
@@ -433,6 +438,65 @@ public class ElectricGameTests {
         cell.electrolyse(2 * FARADAY_AMPERES, 1);
         helper.assertTrue(!helper.getBlockState(holderPos).is(FluidModule.GAS_HOLDER.get()),
                 "Hydrogen and oxygen in one holder: it goes off, got " + helper.getBlockState(holderPos));
+        helper.succeed();
+    }
+
+    private static void touch(ServerPlayer player, int part, int arg, ItemStack carried) {
+        CellMenu menu = (CellMenu) player.containerMenu;
+        menu.setCarried(carried);
+        menu.act(player, new ScenePayloads.Act(menu.containerId, part, 0, false, arg, new byte[0]));
+        menu.broadcastChanges();
+    }
+
+    /** 两只隔膜槽：推子一推整排换档；说多久以后盐水用完、到时候几度，照着真通电都兑现。挂阳极、倒桶、取产物都在界面里。 */
+    @GameTest(template = "empty")
+    public static void aCellIsSetAndForetoldOnItsScreen(GameTestHelper helper) {
+        BlockPos first = new BlockPos(3, 2, 4), second = first.east();
+        VesselBlockEntity vat = vessel(helper, first.below(), VesselKind.STONEWARE_VAT, Solution.of(3000, FluidSubstances.SODIUM_CHLORIDE, 15));
+        vessel(helper, second.below(), VesselKind.STONEWARE_VAT, Solution.of(3000, FluidSubstances.SODIUM_CHLORIDE, 15));
+        CellBlockEntity cell = place(helper, first, ElectricModule.DIAPHRAGM_CELL.get()), other = place(helper, second, ElectricModule.DIAPHRAGM_CELL.get());
+        ServerPlayer player = TestPlayers.survivor(helper, "cell-screen");
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 1, 2))));
+        cell.useEmpty(player);
+        helper.assertTrue(player.containerMenu instanceof CellMenu, "An empty hand opens the cell");
+        CellMenu menu = (CellMenu) player.containerMenu;
+        touch(player, CellState.CURRENT, 4, ItemStack.EMPTY);
+        helper.assertTrue(cell.ratedAmperes() == 1000 && other.ratedAmperes() == 1000, "The whole row changes over: " + cell.ratedAmperes() + ", " + other.ratedAmperes());
+
+        var registries = helper.getLevel().registryAccess();
+        CellState state = CellState.read(menu.cell().write(registries), registries);
+        helper.assertTrue(state.cells() == 2 && state.ideal() > 20, "Two in the row, and room for many more: " + state.cells() + "/" + state.ideal());
+        helper.assertTrue(state.tried(CellState.STRENGTH, 0.1).ideal() < state.ideal() / 2, "Weaker brine, fewer cells: " + state.tried(CellState.STRENGTH, 0.1).ideal());
+        helper.assertTrue(near(state.cell().strength(cell.electrolyte()), state.cell().strength(state.liquor()), 1e-9), "and trying it changes nothing");
+        CellTrial.Plan plan = state.trial();
+        helper.assertTrue(plan.end() == CellTrial.End.SPENT && plan.seconds() > 60, "The brine will be spent: " + plan.end() + " in " + plan.seconds());
+        int seconds = 0;
+        for (; cell.ready() && seconds < 3600; seconds++) {
+            cell.electrolyse(1000, 1);
+            vat.stepSecond();
+        }
+        helper.assertTrue(Math.abs(seconds - plan.seconds()) <= 1, "Spent when it was said to be: " + seconds + ", " + plan.seconds());
+        helper.assertTrue(Math.abs(vat.solution().temperatureK() - plan.last().kelvin()) < 1, "and as hot: " + vat.solution().temperatureK() + ", " + plan.last().kelvin());
+        player.closeContainer();
+
+        // Copper: the anode is hung and the sheets are taken off through the screen.
+        helper.setBlock(first.above(2), FluidModule.block(VesselKind.LEAD_TANK));
+        VesselBlockEntity tank = helper.getBlockEntity(first.above(2));
+        tank.setSolution(Solution.of(3000, IntegrationGameTests.mix(FluidSubstances.COPPER_SULFATE, 3, FluidSubstances.SULFURIC_ACID, 3), 293));
+        CellBlockEntity refinery = place(helper, first.above(3), ElectricModule.COPPER_REFINING_CELL.get());
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 4, 2))));
+        refinery.useEmpty(player);
+        ItemStack copper = new ItemStack(Items.COPPER_INGOT);
+        menu = (CellMenu) player.containerMenu;
+        CellState bare = menu.cell();
+        helper.assertTrue(bare.with(copper) != bare && refinery.anode().isEmpty(), "Held over it, it is only tried");
+        touch(player, CellMenu.TANK, 0, copper);
+        helper.assertTrue(refinery.anode().totalMoles() > 9, "An ingot hangs as the anode: " + refinery.anode());
+        refinery.electrolyse(1000, 1);
+        for (int i = 0; i < 3000 && refinery.ready(); i++) refinery.electrolyse(1000, 1);
+        touch(player, CellMenu.TANK, 0, ItemStack.EMPTY);
+        helper.assertTrue(refinery.slime().isEmpty() && refinery.deposit().totalMoles() < 10, "Taken off: " + refinery.deposit().totalMoles());
+        player.closeContainer();
         helper.succeed();
     }
 

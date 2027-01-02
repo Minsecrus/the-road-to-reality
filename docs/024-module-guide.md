@@ -85,6 +85,9 @@ public final class BronzeModule {
 | 选矿设备收一种不按矿物粒度分选的料（洗煤） | `DressingMachineBlockEntity.registerSpecialFeed`（先于选矿自己的规则） |
 | 炉料的酸碱性 | `SlagChemistry.register(物质 id, 每 mol 碱度)` |
 | 新的炉壁材料、炉门、内膛里允许的方块 | 生成脚本里往方块标签 `trtr:refractory/tier_1..5`、`trtr:lining/acidic\|basic`、`trtr:mortar_bonded`、`trtr:furnace_opening`、`trtr:furnace_interior` 追加 |
+| 界面里推得久的试算 | `scene.client.Ahead`：放到后台推，问的东西变了才重推，没推完先给上一回的。交给它的工作只碰抄出来的状态 |
+| 界面按别处给的位置读方块（服务端发来的、扫描记下的） | 先认方块再读状态：方块更新可能还没到，也可能刚被人拆了。风箱用 `BellowsView.at` |
+| 又一种炼钢的炉子 | 把炉里的一切和它的一秒写成纯类（照 `process.ConverterBath`），给 `SteelTrial` 加一个 `Bath`，在 `scene.BathState` 里登记；出钢口放钢包的位置由方块实体的 `ladlePlaces` 给 |
 | 打制界面的新形状、撤销用的工具 | `KnappingMenu.registerShape(Shape)`、`KnappingMenu.setUndoTool`（序号 0 永远是刃）；样式栏和石头都照 `mask` 画，不用另画图 |
 | 石磨盘能碾的东西 | `Quern.register(输入, 产物)`（生活模块） |
 | 会腐坏的食物及其保质期类别 | `Perishables.register(物品, Freshness.Kind)`（生活模块） |

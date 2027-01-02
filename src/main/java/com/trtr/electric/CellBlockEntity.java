@@ -16,7 +16,6 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.civ.Civilization;
 import com.trtr.civ.Milestone;
 import com.trtr.component.Compositions;
-import com.trtr.component.MixtureNbt;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
@@ -28,6 +27,7 @@ import com.trtr.network.ElectricSettlement;
 import com.trtr.network.SeriesCellGroup;
 import com.trtr.process.Electrolysis;
 import com.trtr.process.Electrolysis.Process;
+import com.trtr.process.ElectrolyticCell;
 import com.trtr.process.Plating;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,7 +86,7 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         public boolean molten() { return process != null && process.molten(); }
     }
 
-    public static final double PLATING_VOLTS = 2.0;
+    public static final double PLATING_VOLTS = ElectrolyticCell.PLATING_VOLTS;
     public static final double[] RATINGS = {10, 30, 100, 300, 1000};
     public static final double ANODE_CAPACITY_MOL = 200;
     public static final double BATH_CAPACITY_MOL = 400;
@@ -105,16 +105,10 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
 
     private static final SeriesCellGroup NO_CELLS = new SeriesCellGroup(1, 0, 0);
 
-    private Mixture anode = Mixture.empty(Heat.AMBIENT_K);
-    private Mixture bath = Mixture.empty(Heat.AMBIENT_K);
+    /** 槽里的一切；每秒一步，试算（{@link com.trtr.process.CellTrial}）走的也是它。 */
+    private final ElectrolyticCell inside;
     private final com.trtr.chem.Portions cathode = new com.trtr.chem.Portions();
-    private Mixture deposit = Mixture.empty(Heat.AMBIENT_K);
-    private Mixture slime = Mixture.empty(Heat.AMBIENT_K);
-    private double temperature = Heat.AMBIENT_K;
-    private double caustic;
-    private double mercury;
     private ItemStack workpiece = ItemStack.EMPTY;
-    private double plated;
     private int rating;
     private double cellAmperes;
     private boolean anodeEffect;
@@ -123,19 +117,22 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
 
     public CellBlockEntity(BlockPos pos, BlockState state) {
         super(ElectricModule.CELL_ENTITY.get(), pos, state);
+        inside = new ElectrolyticCell(kind().process(), kind().tanks());
     }
 
     public Kind kind() {
         return getBlockState().getBlock() instanceof ElectricBlock block ? block.kind() : Kind.WATER;
     }
 
-    public Mixture anode() { return anode; }
-    public Mixture bath() { return bath; }
-    public Mixture deposit() { return deposit; }
-    public Mixture slime() { return slime; }
-    public double temperature() { return temperature; }
-    public double causticMol() { return caustic; }
-    public double mercuryMol() { return mercury; }
+    /** 槽里的一切，别动它。 */
+    public ElectrolyticCell inside() { return inside; }
+    public Mixture anode() { return inside.anode(); }
+    public Mixture bath() { return inside.bath(); }
+    public Mixture deposit() { return inside.deposit(); }
+    public Mixture slime() { return inside.slime(); }
+    public double temperature() { return inside.temperatureK(); }
+    public double causticMol() { return inside.caustic(); }
+    public double mercuryMol() { return inside.mercury(); }
     public boolean anodeEffect() { return anodeEffect; }
     /** 上次结算时每只小槽里的电流，A。 */
     public double cellAmperes() { return cellAmperes; }
@@ -151,7 +148,8 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         return level != null && level.getBlockEntity(worldPosition.below()) instanceof VesselBlockEntity vessel ? vessel : null;
     }
 
-    private Solution electrolyte() {
+    /** 下面容器里的电解液；没有容器是空的。 */
+    public Solution electrolyte() {
         VesselBlockEntity vessel = vessel();
         return vessel == null ? Solution.EMPTY : vessel.solution();
     }
@@ -187,49 +185,22 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
 
     /** 汞阴极槽的解汞器：槽背面那一格是流体容器时，纯烧碱直接落进去（有水就溶成碱液，可以接管道）。 */
     private void dischargeCaustic() {
-        if (caustic > 1e-9 && level != null
+        if (causticMol() > 1e-9 && level != null
                 && level.getBlockEntity(worldPosition.relative(facing().getOpposite())) instanceof VesselBlockEntity soda) {
-            soda.addSolids(Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, caustic));
-            caustic = 0;
+            soda.addSolids(Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, causticMol()));
+            inside.setCaustic(0);
         }
     }
 
     // ---- can this cell pass current right now?
 
     public boolean ready() {
-        Kind kind = kind();
-        if (kind.molten()) {
-            return switch (kind) {
-                case DOWNS -> bath.contains(FluidSubstances.SODIUM_CHLORIDE);
-                case MAGNESIUM -> bath.contains(FluidSubstances.MAGNESIUM_CHLORIDE);
-                default -> bath.contains(ElectricSubstances.CRYOLITE) && anode.amountOf(TRTRSubstances.CARBON) > 1e-6;
-            };
-        }
-        Solution solution = electrolyte();
-        if (solution.isEmpty()) return false;
-        Mixture solutes = solution.solutes();
-        return switch (kind) {
-            case COPPER_REFINING -> !anode.isEmpty() && Electrolysis.refiningElectrolyte(solution);
-            case ZINC_WINNING -> solutes.amountOf(ElectricSubstances.ZINC_SULFATE) > 1e-6;
-            case WATER -> solution.concentration(FluidSubstances.POTASSIUM_HYDROXIDE)
-                    + solution.concentration(FluidSubstances.SODIUM_HYDROXIDE) >= Electrolysis.MIN_LYE;
-            case DIAPHRAGM -> solutes.amountOf(FluidSubstances.SODIUM_CHLORIDE) * Electrolysis.DIAPHRAGM_CONVERSION
-                    - solutes.amountOf(FluidSubstances.SODIUM_HYDROXIDE) * (1 - Electrolysis.DIAPHRAGM_CONVERSION) > 1e-6;
-            // A mercury cell is fed strong brine and sends it back depleted, not exhausted: below half the
-            // reference strength the IR drop would boil the cell (process.CellVoltage), so it stops and lets the brine go.
-            case MERCURY -> mercury > 1e-6 && solution.concentration(FluidSubstances.SODIUM_CHLORIDE) >= Electrolysis.MERCURY_SPENT_BRINE;
-            case PLATING -> !workpiece.isEmpty() && plated < Plating.COAT_MOL - 1e-9 && Plating.bathMetal(solution) != null;
-            default -> false;
-        };
+        return inside.ready(electrolyte());
     }
 
     /** 这一块此刻两端的电压。 */
     public double blockVolts() {
-        Kind kind = kind();
-        // Decomposition voltage plus the IR drop at the rated current in this electrolyte (process.CellVoltage).
-        double cell = kind == Kind.PLATING ? PLATING_VOLTS
-                : com.trtr.process.CellVoltage.volts(kind.process(), bath, electrolyte(), ratedAmperes());
-        return cell * kind.tanks();
+        return inside.volts(electrolyte(), ratedAmperes()); // the decomposition voltage and the IR drop at the rated current (process.CellVoltage)
     }
 
     // ---- series group
@@ -314,10 +285,26 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         if (level == null) return;
         cellAmperes = amperes;
         Kind kind = kind();
-        double electrons = Electrolysis.electronMol(amperes, 1) * kind.tanks();
-        boolean made = kind.molten() ? molten(kind, electrons, load) : electrons > 0 && aqueous(kind, electrons);
-        // Capped at the rating: tests skip time by passing a whole faraday in one call, which is not a real current.
-        if (made && kind.process() != null && !kind.molten()) warmElectrolyte(kind, Math.min(amperes, ratedAmperes()));
+        VesselBlockEntity vessel = kind.molten() ? null : vessel();
+        Solution before = vessel == null ? Solution.EMPTY : vessel.solution();
+        double was = temperature();
+        ElectrolyticCell.Second step = inside.second(before, amperes, load, ratedAmperes(), Atmosphere.ambientK(level, worldPosition));
+        boolean made = step.made();
+        if (vessel != null && !before.isEmpty() && amperes > 0) vessel.setSolution(step.electrolyte());
+        if (kind.molten()) {
+            if (Math.abs(was - temperature()) > 0.01) setChanged();
+            RunningState.show(this, temperature() >= RED_HEAT_K && !bath().isEmpty());
+            growl(step.starved(), amperes > 0);
+        }
+        if (step.coated()) {
+            workpiece.set(ElectricModule.PLATING.get(), Plating.bathMetal(before).id());
+            level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.6F, 1.4F);
+        }
+        dischargeCaustic();
+        // It leaves with the caustic and the wash water, and ends in the stream.
+        if (step.mercuryLost() > 0 && level instanceof ServerLevel server) com.trtr.environment.Pollution.addMercury(server, worldPosition, step.mercuryLost());
+        vent(cathodeOutlet(), step.cathodeGas());
+        vent(anodeOutlet(), step.anodeGas());
         if (made) {
             String node = switch (kind) {
                 case WATER -> "electric/water_two_gases";
@@ -337,94 +324,14 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         }
     }
 
-    /** The IR drop ends up as heat in the electrolyte; past the boiling point it boils water off. */
-    private void warmElectrolyte(Kind kind, double amperes) {
-        VesselBlockEntity vessel = vessel();
-        if (vessel == null || vessel.solution().isEmpty()) return;
-        vessel.setSolution(com.trtr.process.CellVoltage.warm(kind.process(), vessel.solution(), amperes));
-    }
-
-    private boolean aqueous(Kind kind, double electrons) {
-        VesselBlockEntity vessel = vessel();
-        if (vessel == null || vessel.solution().isEmpty()) return false;
-        Solution solution = vessel.solution();
-        switch (kind) {
-            case COPPER_REFINING -> {
-                Electrolysis.Refining step = Electrolysis.refineCopper(anode, solution, electrons);
-                if (!step.ran()) return false;
-                anode = step.anode();
-                deposit = deposit.plusAll(step.cathode());
-                slime = slime.plusAll(step.slime());
-                vessel.setSolution(step.electrolyte());
-                return true;
-            }
-            case DIAPHRAGM, MERCURY -> {
-                Electrolysis.ChlorAlkali step = kind == Kind.DIAPHRAGM ? Electrolysis.diaphragm(solution, electrons)
-                        : Electrolysis.mercury(solution, mercury, electrons);
-                if (!step.ran()) return false;
-                Mixture chlorine = com.trtr.fluid.WetChlorine.moist(step.anodeGas()); // 盐水里出来的氯带水汽
-                vessel.setSolution(com.trtr.fluid.WetChlorine.after(step.brine(), step.anodeGas(), chlorine));
-                caustic += step.causticMol();
-                dischargeCaustic();
-                mercury = Math.max(0, mercury - step.mercuryLost());
-                // It leaves with the caustic and the wash water, and ends in the stream.
-                if (level instanceof ServerLevel server) com.trtr.environment.Pollution.addMercury(server, worldPosition, step.mercuryLost());
-                vent(cathodeOutlet(), step.cathodeGas());
-                vent(anodeOutlet(), chlorine);
-                return true;
-            }
-            case PLATING -> {
-                Plating.Metal metal = Plating.bathMetal(solution);
-                if (metal == null || workpiece.isEmpty() || plated >= Plating.COAT_MOL - 1e-9) return false;
-                double limit = (Plating.COAT_MOL - plated) * metal.electronsPerMol();
-                Electrolysis.Aqueous step = Plating.step(metal, solution, Math.min(electrons, limit));
-                if (!step.ran()) return false;
-                vessel.setSolution(step.solution());
-                plated += step.deposit().totalMoles();
-                vent(anodeOutlet(), step.anodeGas());
-                if (plated >= Plating.COAT_MOL - 1e-9) {
-                    workpiece.set(ElectricModule.PLATING.get(), metal.id());
-                    level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.6F, 1.4F);
-                }
-                return true;
-            }
-            default -> {
-                Electrolysis.Aqueous step = kind == Kind.WATER ? Electrolysis.water(solution, electrons)
-                        : Electrolysis.zinc(solution, electrons);
-                if (!step.ran()) return false;
-                vessel.setSolution(step.solution());
-                deposit = deposit.plusAll(step.deposit());
-                vent(cathodeOutlet(), step.cathodeGas());
-                vent(anodeOutlet(), step.anodeGas());
-                return !step.deposit().isEmpty() || kind == Kind.WATER;
-            }
-        }
-    }
-
-    private boolean molten(Kind kind, double electrons, double load) {
-        double before = temperature;
-        temperature = Electrolysis.potTemperature(kind.process(), temperature, load, Atmosphere.ambientK(level, worldPosition));
-        if (Math.abs(before - temperature) > 0.01) setChanged();
-        RunningState.show(this, temperature >= RED_HEAT_K && !bath.isEmpty());
-        boolean starved = kind == Kind.HALL_HEROULT && Electrolysis.anodeEffect(bath);
-        if (starved && electrons > 0 && !anodeEffect) {
-            // The pot lights up and growls: break the crust and feed it.
-            level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1.0F, 0.5F);
-        }
-        if (starved && electrons > 0 && level instanceof ServerLevel server) {
+    /** 铝槽缺料：槽亮起来、吼起来，该打壳加料了。 */
+    private void growl(boolean starved, boolean live) {
+        if (starved && live && !anodeEffect) level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1.0F, 0.5F);
+        if (starved && live && level instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.FLASH, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1,
                     worldPosition.getZ() + 0.5, 1, 0, 0, 0, 0);
         }
         anodeEffect = starved;
-        if (electrons <= 0) return false;
-        Electrolysis.Molten step = Electrolysis.molten(kind.process(), bath, anode.amountOf(TRTRSubstances.CARBON),
-                temperature, electrons);
-        if (!step.ran()) return false;
-        bath = step.bath();
-        deposit = deposit.plus(kind.process().product(), step.metal());
-        if (step.carbonUsed() > 0) anode = anode.plus(TRTRSubstances.CARBON, -step.carbonUsed());
-        vent(anodeOutlet(), step.gas());
-        return true;
     }
 
     // ---- gases
@@ -517,17 +424,9 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
-        Mixture mixture = Compositions.of(held);
-        boolean taken = switch (kind()) {
-            case COPPER_REFINING -> addAnode(mixture);
-            case MERCURY -> addMercury(mixture.amountOf(ElectricSubstances.MERCURY)) > 0;
-            case HALL_HEROULT -> isCarbon(mixture) ? addAnode(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON, mixture.totalMoles()))
-                    : charge(mixture);
-            case DOWNS, MAGNESIUM -> charge(mixture);
-            case PLATING -> setWorkpiece(held.copyWithCount(1));
-            default -> false;
-        };
+        boolean taken = kind() == Kind.PLATING ? setWorkpiece(held.copyWithCount(1)) : offer(inside, kind(), held);
         if (taken) {
+            setChanged();
             held.consume(1, player);
             level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 0.9F);
         } else {
@@ -545,66 +444,97 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         Mixture mixture = Compositions.of(one);
         if (kind == Kind.COPPER_REFINING || (kind == Kind.HALL_HEROULT && isCarbon(mixture))) {
             Mixture metal = kind == Kind.COPPER_REFINING ? mixture : Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON, mixture.totalMoles());
-            return !metal.isEmpty() && anode.totalMoles() < ANODE_CAPACITY_MOL / 2
-                    && anode.totalMoles() + metal.totalMoles() <= ANODE_CAPACITY_MOL && (simulate || addAnode(metal));
+            return !metal.isEmpty() && anode().totalMoles() < ANODE_CAPACITY_MOL / 2
+                    && anode().totalMoles() + metal.totalMoles() <= ANODE_CAPACITY_MOL && (simulate || addAnode(metal));
         }
         boolean hungry = kind == Kind.HALL_HEROULT && mixture.contains(ElectricSubstances.ALUMINA)
-                ? !bath.isEmpty() && Electrolysis.aluminaFraction(bath) < ALUMINA_PORT_FRACTION
-                : bath.totalMoles() < BATH_CAPACITY_MOL / 2;
-        return hungry && bath.totalMoles() + mixture.totalMoles() <= BATH_CAPACITY_MOL && (simulate || charge(mixture));
+                ? !bath().isEmpty() && Electrolysis.aluminaFraction(bath()) < ALUMINA_PORT_FRACTION
+                : bath().totalMoles() < BATH_CAPACITY_MOL / 2;
+        return hungry && bath().totalMoles() + mixture.totalMoles() <= BATH_CAPACITY_MOL && (simulate || charge(mixture));
     }
 
     /** 漏斗口：阴极上攒够一份的金属（铜按整锭）、阳极泥、烧碱从下面接走；电镀的工件留给手。 */
     @Override
     public ItemStack extractItem(int max, boolean simulate) {
-        Mixture metal = deposit;
-        Mixture mud = slime;
-        double soda = caustic;
+        Mixture metal = deposit(), mud = slime();
+        double soda = causticMol();
         ItemStack out = ItemStack.EMPTY;
-        if (kind() == Kind.COPPER_REFINING && deposit.totalMoles() >= Compositions.INGOT_MOL) {
-            Mixture sheet = cathode.pour(deposit, Compositions.INGOT_MOL);
+        if (kind() == Kind.COPPER_REFINING && deposit().totalMoles() >= Compositions.INGOT_MOL) {
+            Mixture sheet = cathode.pour(deposit(), Compositions.INGOT_MOL);
             out = Compositions.ingot(Items.COPPER_INGOT, sheet);
-            deposit = deposit.minus(sheet);
-        } else if (kind() != Kind.COPPER_REFINING && deposit.totalMoles() >= DEPOSIT_PORT_MOL) {
-            out = ElectricModule.metal(deposit);
-            deposit = Mixture.empty(Heat.AMBIENT_K);
-        } else if (slime.totalMoles() >= DEPOSIT_PORT_MOL) {
-            out = Compositions.with(ElectricModule.ANODE_SLIME.get(), slime);
-            slime = Mixture.empty(Heat.AMBIENT_K);
-        } else if (caustic >= DEPOSIT_PORT_MOL) {
-            out = FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, caustic));
-            caustic = 0;
+            inside.setDeposit(deposit().minus(sheet));
+        } else if (kind() != Kind.COPPER_REFINING && deposit().totalMoles() >= DEPOSIT_PORT_MOL) {
+            out = ElectricModule.metal(deposit());
+            inside.setDeposit(Mixture.empty(Heat.AMBIENT_K));
+        } else if (slime().totalMoles() >= DEPOSIT_PORT_MOL) {
+            out = Compositions.with(ElectricModule.ANODE_SLIME.get(), slime());
+            inside.setSlime(Mixture.empty(Heat.AMBIENT_K));
+        } else if (causticMol() >= DEPOSIT_PORT_MOL) {
+            out = FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, causticMol()));
+            inside.setCaustic(0);
         }
         if (simulate) {
-            deposit = metal;
-            slime = mud;
-            caustic = soda;
+            inside.setDeposit(metal);
+            inside.setSlime(mud);
+            inside.setCaustic(soda);
         } else if (!out.isEmpty()) {
             setChanged();
         }
         return out;
     }
 
+    /** 往槽里放一件：阳极、熔盐、汞、工件。不收、装不下返回 false。界面的试算先往抄出来的那份里放。 */
+    public static boolean offer(ElectrolyticCell inside, Kind kind, ItemStack held) {
+        Mixture mixture = Compositions.of(held);
+        return switch (kind) {
+            case COPPER_REFINING -> addAnode(inside, mixture);
+            case MERCURY -> addMercury(inside, mixture.amountOf(ElectricSubstances.MERCURY)) > 0;
+            case HALL_HEROULT -> isCarbon(mixture) ? addAnode(inside, Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON, mixture.totalMoles())) : charge(inside, mixture);
+            case DOWNS, MAGNESIUM -> charge(inside, mixture);
+            case PLATING -> {
+                if (inside.hung()) yield false;
+                inside.hang(true);
+                yield true;
+            }
+            default -> false;
+        };
+    }
+
+    private static boolean addAnode(ElectrolyticCell inside, Mixture metal) {
+        if (metal.isEmpty() || inside.anode().totalMoles() + metal.totalMoles() > ANODE_CAPACITY_MOL + 1e-6) return false;
+        inside.setAnode(inside.anode().plusAll(metal.atTemperature(Heat.AMBIENT_K)));
+        return true;
+    }
+
+    private static boolean charge(ElectrolyticCell inside, Mixture salts) {
+        if (salts.isEmpty() || inside.bath().totalMoles() + salts.totalMoles() > BATH_CAPACITY_MOL + 1e-6) return false;
+        inside.setBath(inside.bath().plusAll(salts.atTemperature(Heat.AMBIENT_K)));
+        return true;
+    }
+
+    private static double addMercury(ElectrolyticCell inside, double mol) {
+        double taken = Math.max(0, Math.min(mol, MERCURY_CAPACITY_MOL - inside.mercury()));
+        inside.setMercury(inside.mercury() + taken);
+        return taken;
+    }
+
     /** 挂上阳极（粗铜，或铝槽的碳阳极）；装不下返回 false。 */
     public boolean addAnode(Mixture metal) {
-        if (metal.isEmpty() || anode.totalMoles() + metal.totalMoles() > ANODE_CAPACITY_MOL + 1e-6) return false;
-        anode = anode.plusAll(metal.atTemperature(Heat.AMBIENT_K));
-        setChanged();
-        return true;
+        boolean added = addAnode(inside, metal);
+        if (added) setChanged();
+        return added;
     }
 
     /** 往熔盐槽里投料；装不下返回 false。 */
     public boolean charge(Mixture salts) {
-        if (salts.isEmpty() || bath.totalMoles() + salts.totalMoles() > BATH_CAPACITY_MOL + 1e-6) return false;
-        bath = bath.plusAll(salts.atTemperature(Heat.AMBIENT_K));
-        setChanged();
-        return true;
+        boolean added = charge(inside, salts);
+        if (added) setChanged();
+        return added;
     }
 
     /** 往汞阴极槽里加汞；返回收下的量。 */
     public double addMercury(double mol) {
-        double taken = Math.max(0, Math.min(mol, MERCURY_CAPACITY_MOL - mercury));
-        mercury += taken;
+        double taken = addMercury(inside, mol);
         setChanged();
         return taken;
     }
@@ -613,7 +543,7 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     public boolean setWorkpiece(ItemStack stack) {
         if (!workpiece.isEmpty() || stack.isEmpty()) return false;
         workpiece = stack;
-        plated = 0;
+        inside.hang(true);
         setChanged();
         return true;
     }
@@ -622,49 +552,65 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     private List<ItemStack> takeProducts() {
         List<ItemStack> out = new ArrayList<>();
         if (kind() == Kind.COPPER_REFINING) {
-            while (deposit.totalMoles() >= Compositions.INGOT_MOL - 1e-9) {
-                Mixture sheet = cathode.pour(deposit, Compositions.INGOT_MOL);
+            while (deposit().totalMoles() >= Compositions.INGOT_MOL - 1e-9) {
+                Mixture sheet = cathode.pour(deposit(), Compositions.INGOT_MOL);
                 ItemStack ingot = Compositions.ingot(Items.COPPER_INGOT, sheet);
-                deposit = deposit.minus(sheet);
+                inside.setDeposit(deposit().minus(sheet));
                 if (!out.isEmpty() && ItemStack.isSameItemSameComponents(out.getLast(), ingot) && out.getLast().getCount() < ingot.getMaxStackSize()) out.getLast().grow(1);
                 else out.add(ingot);
             }
-        } else if (deposit.totalMoles() >= 0.01) {
-            ItemStack metal = ElectricModule.metal(deposit);
-            out.add(kind().molten() ? com.trtr.forge.Workpieces.hot(metal, temperature, level, worldPosition) : metal); // 熔盐槽里舀出来的是烫的
-            deposit = Mixture.empty(Heat.AMBIENT_K);
+        } else if (deposit().totalMoles() >= 0.01) {
+            ItemStack metal = ElectricModule.metal(deposit());
+            out.add(kind().molten() ? com.trtr.forge.Workpieces.hot(metal, temperature(), level, worldPosition) : metal); // 熔盐槽里舀出来的是烫的
+            inside.setDeposit(Mixture.empty(Heat.AMBIENT_K));
         }
-        if (slime.totalMoles() >= 0.01) {
-            out.add(Compositions.with(ElectricModule.ANODE_SLIME.get(), slime));
-            slime = Mixture.empty(Heat.AMBIENT_K);
+        if (slime().totalMoles() >= 0.01) {
+            out.add(Compositions.with(ElectricModule.ANODE_SLIME.get(), slime()));
+            inside.setSlime(Mixture.empty(Heat.AMBIENT_K));
         }
-        if (caustic >= 0.01) {
-            out.add(FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, caustic)));
-            caustic = 0;
+        if (causticMol() >= 0.01) {
+            out.add(FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, causticMol())));
+            inside.setCaustic(0);
         }
         if (!workpiece.isEmpty()) {
             out.add(workpiece);
             workpiece = ItemStack.EMPTY;
-            plated = 0;
+            inside.hang(false);
         }
         return out;
     }
 
     @Override
     public void useEmpty(Player player) {
-        if (player.isShiftKeyDown()) {
-            int next = (rating + 1) % RATINGS.length;
-            for (CellBlockEntity cell : wholeGroup()) cell.setRating(next);
-            player.displayClientMessage(Component.translatable("message.trtr.cell_rating", number(RATINGS[next])), true);
-            return;
-        }
+        if (!player.isShiftKeyDown() && com.trtr.scene.CellMenu.open(player, this)) return;
+        if (!collect(player)) player.displayClientMessage(status(), true);
+    }
+
+    /** 把阴极上攒着的、落下来的都取走；没东西返回 false。 */
+    public boolean collect(Player player) {
         List<ItemStack> products = takeProducts();
-        if (!products.isEmpty()) {
-            products.forEach(stack -> KnappingMenu.give(player, stack));
-            setChanged();
-            return;
-        }
-        player.displayClientMessage(status(), true);
+        if (products.isEmpty()) return false;
+        products.forEach(stack -> KnappingMenu.give(player, stack));
+        setChanged();
+        return true;
+    }
+
+    public int rating() {
+        return rating;
+    }
+
+    public ItemStack workpiece() {
+        return workpiece;
+    }
+
+    /** 一排串着的槽额定电流是同一个：换一档，整排都换。 */
+    public void setRowRating(int index) {
+        for (CellBlockEntity cell : wholeGroup()) cell.setRating(index);
+    }
+
+    /** 一排串着几块，通不通电的都算。 */
+    public int rowLength() {
+        return wholeGroup().size();
     }
 
     private List<CellBlockEntity> wholeGroup() {
@@ -701,9 +647,9 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         if (!current.getString().isEmpty()) text.append(" · ").append(current);
         if (cells.cells() > 0 && !cells.runs()) text.append(" · ").append(Component.translatable("message.trtr.cell_too_many"));
         if (!ready()) text.append(" · ").append(Component.translatable("message.trtr.cell_not_ready"));
-        if (kind.molten()) text.append(" · ").append(Component.translatable("message.trtr.cell_pot", com.trtr.knowledge.Senses.heat(this, temperature),
-                number(bath.totalMoles())));
-        if (!deposit.isEmpty()) text.append(" · ").append(Component.translatable("message.trtr.cell_deposit", number(deposit.totalMoles())));
+        if (kind.molten()) text.append(" · ").append(Component.translatable("message.trtr.cell_pot", com.trtr.knowledge.Senses.heat(this, temperature()),
+                number(bath().totalMoles())));
+        if (!deposit().isEmpty()) text.append(" · ").append(Component.translatable("message.trtr.cell_deposit", number(deposit().totalMoles())));
         return text;
     }
 
@@ -715,32 +661,25 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     @Override
     public void dropContents() {
         Kind kind = kind();
-        if (!anode.isEmpty()) {
-            drop(kind == Kind.HALL_HEROULT ? FluidItems.crystals(anode) : Compositions.with(com.trtr.TRTRItems.CRUDE_COPPER.get(), anode));
+        if (!anode().isEmpty()) {
+            drop(kind == Kind.HALL_HEROULT ? FluidItems.crystals(anode()) : Compositions.with(com.trtr.TRTRItems.CRUDE_COPPER.get(), anode()));
         }
-        if (!bath.isEmpty()) drop(FluidItems.crystals(bath));
-        if (mercury >= 0.01) drop(ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, ElectricSubstances.MERCURY, mercury)));
-        if (kind == Kind.COPPER_REFINING && deposit.totalMoles() >= 0.01) {
-            drop(Compositions.with(com.trtr.TRTRItems.CRUDE_COPPER.get(), deposit));
-            deposit = Mixture.empty(Heat.AMBIENT_K);
+        if (!bath().isEmpty()) drop(FluidItems.crystals(bath()));
+        if (mercuryMol() >= 0.01) drop(ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, ElectricSubstances.MERCURY, mercuryMol())));
+        if (kind == Kind.COPPER_REFINING && deposit().totalMoles() >= 0.01) {
+            drop(Compositions.with(com.trtr.TRTRItems.CRUDE_COPPER.get(), deposit()));
+            inside.setDeposit(Mixture.empty(Heat.AMBIENT_K));
         }
         takeProducts().forEach(this::drop);
-        anode = Mixture.empty(Heat.AMBIENT_K);
-        bath = Mixture.empty(Heat.AMBIENT_K);
-        mercury = 0;
+        inside.setAnode(Mixture.empty(Heat.AMBIENT_K));
+        inside.setBath(Mixture.empty(Heat.AMBIENT_K));
+        inside.setMercury(0);
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("anode", MixtureNbt.write(anode));
-        tag.put("bath", MixtureNbt.write(bath));
-        tag.put("deposit", MixtureNbt.write(deposit));
-        tag.put("slime", MixtureNbt.write(slime));
-        tag.putDouble("temperature", temperature);
-        tag.putDouble("caustic", caustic);
-        tag.putDouble("mercury", mercury);
-        tag.putDouble("plated", plated);
+        com.trtr.component.CellNbt.write(inside, tag);
         tag.putInt("rating", rating);
         if (!workpiece.isEmpty()) tag.put("workpiece", workpiece.save(registries));
     }
@@ -748,21 +687,14 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        anode = MixtureNbt.read(tag.getCompound("anode"));
-        bath = MixtureNbt.read(tag.getCompound("bath"));
-        deposit = MixtureNbt.read(tag.getCompound("deposit"));
-        slime = MixtureNbt.read(tag.getCompound("slime"));
-        temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
-        caustic = tag.getDouble("caustic");
-        mercury = tag.getDouble("mercury");
-        plated = tag.getDouble("plated");
         rating = Math.max(0, Math.min(RATINGS.length - 1, tag.getInt("rating")));
         workpiece = tag.contains("workpiece") ? ItemStack.parseOptional(registries, tag.getCompound("workpiece")) : ItemStack.EMPTY;
+        com.trtr.component.CellNbt.read(tag, inside, !workpiece.isEmpty());
     }
 
     /** 测点：温度。 */
     @Override
     public double measuredK() {
-        return kind().molten() ? temperature : Double.NaN;
+        return kind().molten() ? temperature() : Double.NaN;
     }
 }

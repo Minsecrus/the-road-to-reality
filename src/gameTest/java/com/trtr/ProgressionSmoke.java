@@ -1117,7 +1117,9 @@ final class ProgressionSmoke {
         check(Civilization.level(server) == Milestone.ELECTROLYSIS.level(), "A dynamo-fed cell making product reaches the electrolysis milestone");
         // Skip ahead with the cell's own electrolyse(): a hundred and twenty seconds at 1000 A.
         for (int i = 0; i < 120; i++) cell.electrolyse(1000, 1);
+        player.setShiftKeyDown(true); // an empty hand that does not sneak opens the screen
         use(cellPos, ItemStack.EMPTY, Direction.UP);
+        player.setShiftKeyDown(false);
         ItemStack cathode = need(Items.COPPER_INGOT, "An ingot of cathode copper");
         Mixture refined = Compositions.of(cathode);
         check(near(refined.totalMoles(), 10, 1e-6) && refined.purityOf(TRTRSubstances.COPPER) >= 0.9994, "Electrolytic copper: " + refined);
@@ -1268,7 +1270,9 @@ final class ProgressionSmoke {
         check(made > 3 && near(carbonBefore - pot.anode().amountOf(TRTRSubstances.CARBON), made * Electrolysis.CARBON_PER_ALUMINUM, 1e-6),
                 "Aluminium on the cathode, the coke-and-pitch anode burning away: " + made + " mol");
         check(flue.gas().amountOf(TRTRSubstances.CARBON_DIOXIDE) > 0, "as carbon dioxide: " + flue.gas());
+        player.setShiftKeyDown(true);
         use(potPos, ItemStack.EMPTY, Direction.UP);
+        player.setShiftKeyDown(false);
         ItemStack button = need(ElectricModule.METAL_BUTTON.get(), "Aluminium is tapped");
         Mixture metal = Compositions.of(button);
         check(near(metal.amountOf(ElectricSubstances.ALUMINUM), made + before, 1e-3) && metal.components().size() == 1, "Aluminium: " + metal.asMap());

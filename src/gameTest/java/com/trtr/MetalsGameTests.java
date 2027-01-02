@@ -97,7 +97,7 @@ public class MetalsGameTests {
         arc.supply(1);
         for (int i = 0; i < 400; i++) arc.stepSecond();
         arc.setOn(false);
-        for (ItemStack made : arc.tap()) player.getInventory().add(made);
+        use(helper, player, pos, ItemStack.EMPTY);
         return carried(player, ElectricModule.METAL_BUTTON.get());
     }
 

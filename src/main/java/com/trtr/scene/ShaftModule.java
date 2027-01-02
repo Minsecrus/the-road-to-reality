@@ -7,7 +7,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-/** 炉子的界面：块炼炉、高炉、石灰竖窑、炼钢的四种炉子，还有锅炉。 */
+/** 炉子的界面：块炼炉、高炉、石灰竖窑、炼钢的四种炉子，还有锅炉和电解槽。 */
 @Module
 public final class ShaftModule {
     public static final DeferredHolder<MenuType<?>, MenuType<BloomeryMenu>> BLOOMERY =
@@ -20,6 +20,8 @@ public final class ShaftModule {
     /** 搅炼炉、转炉、平炉、电弧炉共用的一个。 */
     public static final DeferredHolder<MenuType<?>, MenuType<BathMenu>> STEEL_BATH =
             TRTRMenus.MENUS.register("steel_bath", () -> new MenuType<>(BathMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<CellMenu>> CELL =
+            TRTRMenus.MENUS.register("electrolytic_cell", () -> new MenuType<>(CellMenu::new, FeatureFlags.DEFAULT_FLAGS));
     /** 锅炉界面：打开时带上锅炉的位置。 */
     public static final DeferredHolder<MenuType<?>, MenuType<BoilerMenu>> BOILER =
             TRTRMenus.MENUS.register("boiler", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(BoilerMenu::new));
