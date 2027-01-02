@@ -90,6 +90,16 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
         return new Line(guides, at, level.getBlockEntity(at.above()) instanceof LadleBlockEntity ladle ? ladle : null);
     }
 
+    /** 钢包底下接着的连铸机，照它此刻的拉速和水；没接、没砌全是 null。漏过还没修好的也当没有。 */
+    @Nullable
+    public static com.trtr.process.LadleTrial.Caster under(net.minecraft.world.level.Level level, BlockPos ladle) {
+        BlockPos at = ladle.below();
+        if (!level.isLoaded(at) || !level.getBlockState(at).is(SteelModule.STRAND_MOULD.get())) return null;
+        do at = at.below(); while (level.isLoaded(at) && level.getBlockState(at).is(SteelModule.STRAND_GUIDE.get()));
+        if (!level.isLoaded(at) || !(level.getBlockEntity(at) instanceof StrandRollsBlockEntity rolls) || rolls.leaked()) return null;
+        return new com.trtr.process.LadleTrial.Caster(ladle.getY() - at.getY() - 2, rolls.speed(), rolls.water);
+    }
+
     /** 人定的，或者红石定的拉速，m/s。红石信号 15 是最快。 */
     public double speed() {
         int signal = level == null ? 0 : level.getBestNeighborSignal(worldPosition);
@@ -106,8 +116,7 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
     }
 
     private boolean fed(@Nullable Line line) {
-        return line != null && line.ladle() != null && line.ladle().molten()
-                && SteelCasting.superheat(line.ladle().melt(), line.ladle().temperatureK()) > SteelCasting.NOZZLE_K;
+        return line != null && line.ladle() != null && SteelCasting.feeds(line.ladle().melt(), line.ladle().temperatureK());
     }
 
     @Override
@@ -143,8 +152,9 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
         double wanted = iron / Steelmaking.INGOT_FE_MOL * SteelCasting.WATER_PER_BAR;
         water = wanted <= 0 ? 1 : Math.min(1, Cooling.take(level, line.mould(), wanted) / wanted);
         double superheat = SteelCasting.superheat(ladle.melt(), ladle.temperatureK());
-        state = SteelCasting.strand(line.guides(), speed, superheat, water, SteelCasting.boil(ladle.melt()));
-        if (state == Strand.THIN || state == Strand.LIQUID) {
+        SteelCasting.Pull pull = SteelCasting.pull(ladle.melt(), ladle.temperatureK(), line.guides(), speed, water);
+        state = pull.strand();
+        if (pull.broke()) {
             breakOut(line);
             return;
         }

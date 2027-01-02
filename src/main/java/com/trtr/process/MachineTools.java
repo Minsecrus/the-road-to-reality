@@ -135,6 +135,9 @@ public final class MachineTools {
         return Size.of(Math.min(spare, left - form / 2), form); // at least the high spots have to come off
     }
 
+    /** 比这更硬的钢，车刀、刨刀啃不动，只有砂轮磨得下来：淬完回到蓝灰的中碳钢还车得动（布氏三百多）。 */
+    public static final double CUTTABLE = 5.9;
+
     /**
      * 切完以后零件占毛坯的重量，其余成切屑，一克不少。车轴只光一刀外圆，丝杠要车出牙槽，轴套从实心锭里车成一圈，
      * 铸好孔的气缸和机架只刮掉表皮，炮管从实心铸件里镗出膛来，齿槽占去齿坯的一小半圆周，轴承是一段轴切开磨出来的。

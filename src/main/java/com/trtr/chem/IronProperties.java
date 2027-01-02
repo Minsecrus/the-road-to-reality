@@ -97,11 +97,45 @@ public final class IronProperties {
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
         }
+
+        /** 灰色再往上，到奥氏体化温度为止：淬出来的硬慢慢全退掉，韧性还长一点。这一段叫调质，轴和连杆都这么做。 */
+        private static final double[][] BEYOND = {{900, 0.25, 1.1}, {1040, 0.05, 1.1}};
+
+        /** 同一条曲线，颜色只是上面的几个记号：回到 temperK，硬度留下几成（what 1），韧性是多少（what 2）。记号之间连着走。 */
+        private static double curve(double temperK, int what) {
+            double fromK = PALE_YELLOW.fromK - 60, from = what == 1 ? NONE.retention : NONE.toughness; // below this nothing has begun to happen
+            if (temperK <= fromK) return from;
+            for (int i = 1; i < values().length + BEYOND.length; i++) {
+                double[] next = i < values().length ? new double[] {values()[i].fromK, values()[i].retention, values()[i].toughness} : BEYOND[i - values().length];
+                if (temperK <= next[0]) return from + (next[what] - from) * (temperK - fromK) / (next[0] - fromK);
+                fromK = next[0];
+                from = next[what];
+            }
+            return from;
+        }
+
+        public static double retention(double temperK) {
+            return curve(temperK, 1);
+        }
+
+        public static double toughness(double temperK) {
+            return curve(temperK, 2);
+        }
     }
 
-    /** 热处理状态：淬火介质（null 或 AIR 表示没淬硬）与回火到过的最高温度。 */
-    public record Treatment(Quench quench, int temperK) {
+    /**
+     * 热处理状态：淬火介质（null 或 AIR 表示空冷，没淬硬）、回火到过的最高温度，和晶粒粗了没有。
+     *
+     * @param coarse 烧得太热、渗碳渗得太久，晶粒长大了：又脆又不经疲劳。重新烧到樱红再空冷，晶粒就重新长细，这就是正火
+     */
+    public record Treatment(Quench quench, int temperK, boolean coarse) {
         public static final Treatment NONE = new Treatment(Quench.AIR, 0);
+        /** 没淬过，晶粒粗大。 */
+        public static final Treatment OVERHEATED = new Treatment(Quench.AIR, 0, true);
+
+        public Treatment(Quench quench, int temperK) {
+            this(quench, temperK, false);
+        }
 
         public Treatment {
             quench = quench == null ? Quench.AIR : quench;
@@ -118,7 +152,7 @@ public final class IronProperties {
 
         /** 淬硬件再受热：记录到过的最高温度。 */
         public Treatment heatedTo(double temperatureK) {
-            return hardened() && temperatureK > temperK ? new Treatment(quench, (int) Math.floor(temperatureK)) : this;
+            return hardened() && temperatureK > temperK ? new Treatment(quench, (int) Math.floor(temperatureK), coarse) : this;
         }
     }
 
@@ -173,12 +207,27 @@ public final class IronProperties {
             return annealed + (workable ? COLD_WORK_STEP * Math.max(0, Math.min(COLD_WORK_LIMIT, coldWork)) : 0);
         }
         double gain = (quenchedHardness(carbonPercent) - annealed) * treatment.quench().hardening();
-        return annealed + gain * treatment.temper().retention();
+        return annealed + gain * Temper.retention(treatment.temperK());
     }
 
-    /** 回火表给出的韧性；没淬硬的铁为 1。 */
-    public static double temperToughness(Treatment treatment) {
-        return treatment == null || !treatment.hardened() ? 1.0 : treatment.temper().toughness();
+    /** 晶粒粗大的钢，韧性剩这么几成：没退过火的铸钢、烧过头的锻件，冲击功都只有正火以后的一半上下。 */
+    public static final double COARSE_TOUGHNESS = 0.6;
+    /** 芯子里碳到这么多，淬完就脆得和玻璃一样；碳少的马氏体本身就韧，所以渗碳件外面硬、里面不怕砸。 */
+    private static final double BRITTLE_CARBON = 0.6;
+
+    /** 热处理给出的韧性；没淬硬、晶粒又细的铁为 1。coreCarbon 是芯部含碳。 */
+    public static double temperToughness(Treatment treatment, double coreCarbon) {
+        if (treatment == null) return 1;
+        double grain = treatment.coarse() ? COARSE_TOUGHNESS : 1, tempered = treatment.hardened() ? Temper.toughness(treatment.temperK()) : 1;
+        return grain * (tempered >= 1 ? tempered : 1 - (1 - tempered) * Math.clamp(coreCarbon / BRITTLE_CARBON, 0, 1));
+    }
+
+    /**
+     * 一件轴、齿轮、弹簧来回弯着用，扛得住的劲是正火中碳钢的几倍。疲劳极限大致是抗拉强度的一半，强度跟着表面的硬度走；
+     * 硬度一级差一倍压痕硬度，疲劳极限长得慢一点。
+     */
+    public static double endurance(double surfaceHardness) {
+        return Math.pow(2, 0.8 * (surfaceHardness - annealedHardness(0.4)));
     }
 
     /**
@@ -186,22 +235,30 @@ public final class IronProperties {
      */
     public static double toughness(Treatment treatment, double slagPercent, double phosphorusPercent,
             double sulfurPercent, double manganesePercent, double carbonPercent, boolean cold, boolean hot) {
-        double toughness = temperToughness(treatment)
+        double toughness = temperToughness(treatment, carbonPercent)
                 * (1 - 0.02 * Math.max(0, slagPercent))
-                * (cold ? 1 - 2 * Math.max(0, phosphorusPercent - 0.1) : 1)
+                * (cold ? 1 - 2 * Math.max(0, phosphorusPercent - COLD_SHORT_PERCENT) : 1)
                 * (hot ? 1 - hotShortness(sulfurPercent, manganesePercent) : 1)
                 * (1 - 0.3 * Math.max(0, carbonPercent - 1.0));
         return Math.max(MIN_TOUGHNESS, Math.min(MAX_TOUGHNESS, toughness));
     }
 
+    /** 磷比这多，冷的时候就发脆，重量 %。 */
+    public static final double COLD_SHORT_PERCENT = 0.1;
+
+    /** 硫比这多，烧红了一锤就裂，重量 %；锰把硫拴住，锰多就容得下多一点。 */
+    public static double hotShortPercent(double manganesePercent) {
+        return 0.05 + 0.05 * manganesePercent;
+    }
+
     /** 热脆：每一锤的锻裂概率 = 4 × max(0, S% − 0.05 − 0.05 × Mn%)，至多 1。 */
     public static double hotShortness(double sulfurPercent, double manganesePercent) {
-        return Math.max(0, Math.min(1, 4 * Math.max(0, sulfurPercent - 0.05 - 0.05 * manganesePercent)));
+        return Math.max(0, Math.min(1, 4 * Math.max(0, sulfurPercent - hotShortPercent(manganesePercent))));
     }
 
     /** 韧性里磷的那一项：1 − 2 × max(0, P% − 0.1)，不低于 0。寒冷处的断裂只看它。 */
     public static double coldShortFactor(double phosphorusPercent) {
-        return Math.max(0, Math.min(1, 1 - 2 * Math.max(0, phosphorusPercent - 0.1)));
+        return Math.max(0, Math.min(1, 1 - 2 * Math.max(0, phosphorusPercent - COLD_SHORT_PERCENT)));
     }
 
     /** 冷脆：寒冷处每次使用的断裂概率 = (1 − τ) ÷ 10。 */
@@ -223,6 +280,9 @@ public final class IronProperties {
         if (treatment != null && treatment.hardened() && treatment.temper() == Temper.NONE) {
             return "glassy";
         }
+        if (treatment != null && treatment.coarse()) {
+            return "overheated";
+        }
         if (phosphorusPercent > 0.1) {
             return "coarse";
         }
@@ -236,7 +296,8 @@ public final class IronProperties {
 
     /** 渣相：含氧的物质（硅酸盐、氧化物）。其余算金属部分。 */
     public static boolean isSlag(Substance substance) {
-        return substance.formula().atoms().containsKey(Element.O);
+        var atoms = substance.formula().atoms();
+        return atoms.containsKey(Element.O) || atoms.containsKey(Element.CA); // calcium sulfide and carbide float too
     }
 
     public static Mixture metalPart(Mixture mixture) {

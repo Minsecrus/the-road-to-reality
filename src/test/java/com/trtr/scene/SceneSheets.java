@@ -54,6 +54,9 @@ public final class SceneSheets {
         }
         CrucibleSheets.register(SHEETS);
         ShaftSheets.register(SHEETS);
+        LimeSheets.register(SHEETS);
+        BathSheets.register(SHEETS);
+        CellSheets.register(SHEETS);
     }
 
     public static void main(String[] names) throws IOException {

@@ -83,12 +83,22 @@ public final class SteelModule {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ScrapMixingRecipe>> SCRAP_MIXING =
             TRTRRecipes.SERIALIZERS.register("scrap_mixing", () -> new SimpleCraftingRecipeSerializer<>(ScrapMixingRecipe::new));
+    private static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES =
+            net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.core.registries.Registries.PARTICLE_TYPE, com.trtr.TRTR.MODID);
+    static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> SPARK =
+            PARTICLES.register("spark", () -> new net.minecraft.core.particles.SimpleParticleType(false));
+    /** 分拣工会去领的废料。 */
+    public static final net.minecraft.tags.TagKey<Item> SCRAP = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "scrap"));
     /** 蹲下拿着金属在上面蹭得出火花的。 */
     public static final net.minecraft.tags.TagKey<Block> SPARK_WHEELS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "spark_wheels"));
 
     public static void init(IEventBus modBus) {
         com.trtr.chem.TinChemistry.register();
+        com.trtr.settler.Professions.register(new ScrapSorterJob());
+        PARTICLES.register(modBus);
+        modBus.addListener(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent.class, SparkPayload::register);
         com.trtr.component.Compositions.registerDefault(Scrap::usualTinplate);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, SteelModule::onUse);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, SteelModule::tooltip);

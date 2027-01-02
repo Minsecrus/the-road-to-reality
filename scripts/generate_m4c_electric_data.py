@@ -161,7 +161,6 @@ t = {
  'message.trtr.vacuum_pump': ('待抽 %s 只 · 这一只 %s%% · 抽好 %s 只', '%s waiting · this one %s%% · %s exhausted'),
  'message.trtr.lamp_burnt_out': ('灯泡里有空气，碳丝一通电就烧断了', 'There was air in the bulb: the carbon burnt through at once'),
  'message.trtr.turbine': ('%s · 压力表 %s · 流量表 %s', '%s · pressure %s · flow %s'),
- 'message.trtr.cell_rating': ('额定电流 %s A', 'Rated current %s A'),
  'message.trtr.cell_status': ('槽组 %s 槽（吃满母线要 %s）· %s', '%s cells in series (%s fill the busbar) · %s'),
  'message.trtr.cell_too_many': ('槽太多，电压不够，不通电', 'too many cells in series: no current'),
  'message.trtr.cell_not_ready': ('这一槽没有料', 'this cell has nothing to electrolyse'),

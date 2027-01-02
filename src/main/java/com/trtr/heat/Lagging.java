@@ -38,5 +38,10 @@ public final class Lagging {
         return open / Direction.values().length;
     }
 
+    /** 六面里贴着保温层的有几成。 */
+    public static double share(Level level, BlockPos pos, double kelvin) {
+        return (1 - bare(level, pos, kelvin)) / (1 - LEFT);
+    }
+
     private Lagging() {}
 }

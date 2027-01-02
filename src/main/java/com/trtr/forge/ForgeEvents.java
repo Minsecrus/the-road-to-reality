@@ -112,7 +112,8 @@ public final class ForgeEvents {
             }
             return;
         }
-        if (Workpieces.isPiece(stack) || Workpieces.isIronTool(stack)) {
+        boolean cast = stack.getItem() instanceof TreatedPart && IronProperties.carbonPercent(Compositions.of(stack)) >= 2; // a gear of cast iron
+        if (!cast && Workpieces.isPiece(stack) || Workpieces.isIronTool(stack)) {
             describe(stack, lines, now, event.getFlags().hasShiftDown());
         } else if (stack.has(ForgeComponents.TEMPERATURE.get())) {
             heat(stack, lines, now);
@@ -187,6 +188,16 @@ public final class ForgeEvents {
         if (worked > 0) {
             lines.add(Component.translatable("tooltip.trtr.work_hardening", worked, IronProperties.COLD_WORK_LIMIT)
                     .withStyle(ChatFormatting.GRAY));
+        }
+        if (shift && !Workpieces.isBloom(stack) && !stack.is(ForgeModule.IRON_SCRAP.get())) {
+            net.minecraft.network.chat.MutableComponent uses = Component.empty();
+            double surface = Workpieces.hardness(stack), core = surface - IronProperties.hardness(profile.surface(), treatment, worked) + IronProperties.hardness(profile.core(), treatment, worked);
+            for (com.trtr.process.SteelUse use : com.trtr.process.SteelUse.values()) {
+                if (!use.suits(surface, core, Workpieces.toughness(stack, false), treatment.hardened(), profile.mean())) continue;
+                if (!uses.getSiblings().isEmpty()) uses.append(Component.translatable("steel_use.trtr.and"));
+                uses.append(Component.translatable("steel_use.trtr." + use.key()));
+            }
+            if (!uses.getSiblings().isEmpty()) lines.add(Component.translatable("tooltip.trtr.steel.good_for", uses).withStyle(ChatFormatting.DARK_AQUA));
         }
         if (shift) {
             // docs/022：含碳、夹渣的数值要显微镜在手边或化验过；否则凭火花和锉刀估个大概。

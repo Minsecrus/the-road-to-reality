@@ -18,6 +18,9 @@ import com.trtr.geology.GeoOres;
 import com.trtr.ironworks.BlastFurnaceBlockEntity;
 import com.trtr.ironworks.BoilerBlockEntity;
 import com.trtr.ironworks.ConverterBlockEntity;
+import com.trtr.process.SteelTrial;
+import com.trtr.scene.BathMenu;
+import com.trtr.scene.BathState;
 import com.trtr.ironworks.FurnacePartBlock;
 import com.trtr.ironworks.HotBlastStoveBlockEntity;
 import com.trtr.ironworks.IronworksModule;
@@ -101,6 +104,7 @@ public class IronworksGameTests {
             state.useWithoutItem(helper.getLevel(), player, hit);
         }
     }
+
 
     private static int count(FakePlayer player, Item item) {
         int total = 0;
@@ -587,6 +591,130 @@ public class IronworksGameTests {
         helper.assertTrue(bars >= 20 && bars <= 22 && furnace.bath().isEmpty(), "Tapped as steel ingots: " + bars);
         ItemStack steel = find(player, ForgeModule.WROUGHT_IRON_BAR.get());
         helper.assertTrue(Workpieces.carbon(steel).surface() < middle, "At the carbon it was tapped at");
+        clearAbove(helper);
+        helper.succeed();
+    }
+
+    private static void press(ServerPlayer player, int part, int arg, ItemStack carried) {
+        BathMenu menu = (BathMenu) player.containerMenu;
+        menu.setCarried(carried);
+        menu.act(player, new ScenePayloads.Act(menu.containerId, part, 0, false, arg, new byte[0]));
+        menu.broadcastChanges();
+    }
+
+    private static int index(SteelTrial.Plan plan, SteelTrial.Stage stage) {
+        for (int i = 0; i < plan.moments().size(); i++) if (plan.at(i).stage() == stage) return i;
+        return -1;
+    }
+
+    /** 转炉只用界面炼一炉：说几秒到终点、倒进钢包几秒凝住，照着做都兑现；冷料拿在手上就先说会凝死。 */
+    @GameTest(template = "empty")
+    public static void aHeatOfSteelIsBlownAndTappedFromTheScreen(GameTestHelper helper) {
+        clearAbove(helper);
+        ConverterBlockEntity vessel = place(helper, CORE, IronworksModule.ACID_CONVERTER.get().defaultBlockState().setValue(com.trtr.ironworks.DeviceBlock.FACING, Direction.NORTH));
+        helper.setBlock(CORE.north(), com.trtr.synthesis.SynthesisModule.STEEL_LADLE.get());
+        com.trtr.synthesis.LadleBlockEntity ladle = helper.getBlockEntity(CORE.north());
+        vessel.accept(Steelmaking.standardPig(600));
+        ServerPlayer player = TestPlayers.survivor(helper, "steel-screen");
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(CORE.offset(2, 0, 0))));
+        vessel.useEmpty(player);
+        helper.assertTrue(player.containerMenu instanceof BathMenu, "An empty hand opens the converter");
+        BathMenu menu = (BathMenu) player.containerMenu;
+        ItemStack pigs = new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get(), 64);
+        BathState state = BathState.read(menu.bath().write());
+        BathState heaped = state.with(pigs.copyWithCount(40), helper.getLevel().getGameTime());
+        helper.assertTrue(heaped != state && SteelTrial.plan(heaped.bath()).moments().getLast().stage() == SteelTrial.Stage.FROZEN,
+                "Forty cold pigs held over it: it says they would freeze the heat");
+        helper.assertTrue(vessel.coldIronMol() == 0 && !vessel.frozen(), "and nothing has gone in");
+        press(player, BathMenu.POOL, 0, pigs.split(2));
+        helper.assertTrue(Math.abs(vessel.coldIronMol() - 20) < 1e-6, "Two go in: " + vessel.coldIronMol());
+
+        state = BathState.read(menu.bath().write());
+        SteelTrial.Plan plan = SteelTrial.plan(state.bath());
+        int end = index(plan, SteelTrial.Stage.DONE);
+        helper.assertTrue(end > 0, "It comes to an end: " + plan.moments().getLast());
+        for (int second = 0; second < end * plan.step(); second++) {
+            helper.assertTrue(vessel.phase() != Steelmaking.Phase.END, "Not before it was said to: " + second);
+            vessel.blow(1);
+        }
+        helper.assertTrue(vessel.phase() == Steelmaking.Phase.END && !vessel.frozen(), "The flame drops when it was said to");
+        press(player, BathMenu.TAP, 0, ItemStack.EMPTY);
+        helper.assertTrue(vessel.hasCharge(), "Not while the blast is on");
+        com.trtr.process.LadleTrial.Plan after = state.ladle(plan.at(end));
+        helper.runAfterDelay(31, () -> {
+            press(player, BathMenu.TAP, 0, ItemStack.EMPTY);
+            helper.assertTrue(!vessel.hasCharge() && ladle.molten() && Math.abs(ladle.melt().totalMoles() - after.melt()) < 1e-3 && Math.abs(ladle.temperatureK() - after.kelvin()) < 2,
+                    "In the ladle as foretold: " + ladle.melt().totalMoles() + " at " + ladle.temperatureK() + ", " + after);
+            int seconds = 0;
+            for (; ladle.molten(); seconds++) ladle.stepSecond();
+            helper.assertTrue(Math.abs(seconds - after.runs()) <= 2, "It sets when it was said to: " + seconds + ", " + after);
+            player.closeContainer();
+            clearAbove(helper);
+            helper.succeed();
+        });
+    }
+
+    /** 搅炼炉和电弧炉：还缺几块煤、搅多久、电弧烧多久，界面说的和真炼的一样。 */
+    @GameTest(template = "empty")
+    public static void puddlingAndTheArcAreForetoldOnTheSameScreen(GameTestHelper helper) {
+        clearAbove(helper);
+        helper.setBlock(CORE, IronworksModule.PUDDLING_FURNACE.get());
+        chamber(helper, CORE, firebrick(), 10);
+        PuddlingFurnaceBlockEntity furnace = helper.getBlockEntity(CORE);
+        ServerPlayer player = TestPlayers.survivor(helper, "puddling-screen");
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(CORE.offset(0, 0, -2))));
+        player.getInventory().setItem(20, new ItemStack(Items.TORCH));
+        player.getInventory().setItem(21, new ItemStack(IronworksModule.RABBLE.get()));
+        helper.assertTrue(furnace.open(player), "An empty hand opens the furnace");
+        BathMenu menu = (BathMenu) player.containerMenu;
+        press(player, BathMenu.POOL, 0, new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get(), 2));
+        helper.assertTrue(Math.abs(furnace.ingots() - 2) < 1e-6, "Two pigs: " + furnace.ingots());
+        int coal = SteelTrial.missing(BathState.read(menu.bath().write()).bath(), com.trtr.process.FurnaceFuel.COAL, 0.06);
+        helper.assertTrue(coal > 1 && coal < 64, "So much coal: " + coal);
+        player.getInventory().setItem(9, new ItemStack(Items.COAL, 64));
+        press(player, BathMenu.NEED, coal, ItemStack.EMPTY);
+        menu.quickMoveStack(player, 0);
+        helper.assertTrue(furnace.fuelCount() == coal, "Shift-click puts in just that: " + furnace.fuelCount());
+        press(player, BathMenu.GRATE, 0, ItemStack.EMPTY);
+        helper.assertTrue(furnace.isLit(), "Lit with the torch that is carried");
+        SteelTrial.Plan plan = SteelTrial.plan(BathState.read(menu.bath().write()).bath());
+        int seconds = 0;
+        for (; furnace.progress() < 1 && seconds < 3600; seconds++) {
+            if (furnace.stirringSeconds() <= 1) press(player, BathMenu.POOL, 0, ItemStack.EMPTY);
+            furnace.stepSecond();
+        }
+        helper.assertTrue(Math.abs(seconds - plan.seconds()) <= 10, "It comes to nature when it was said to: " + seconds + ", " + plan.seconds() + ", " + furnace.progress() + " at " + furnace.temperature() + " K on " + furnace.fuelCount() + ", stirring " + furnace.stirringSeconds());
+        press(player, BathMenu.TAP, 0, ItemStack.EMPTY);
+        int balls = player.getInventory().countItem(ForgeModule.IRON_BLOOM.get()) + helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(3),
+                entity -> entity.getItem().is(ForgeModule.IRON_BLOOM.get())).size(); // bare hands let go of it
+        helper.assertTrue(balls == 1 && furnace.bath().isEmpty(), "A ball of iron: " + balls);
+        player.closeContainer();
+        clearAbove(helper);
+
+        com.trtr.electric.ElectricFurnaceBlockEntity arc = place(helper, CORE, com.trtr.electric.ElectricModule.ARC_FURNACE.get().defaultBlockState());
+        arc.useEmpty(player);
+        helper.assertTrue(player.containerMenu instanceof BathMenu, "The arc furnace has the same screen");
+        menu = (BathMenu) player.containerMenu;
+        press(player, BathMenu.POOL, 0, new ItemStack(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get()));
+        press(player, BathMenu.POOL, 0, new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), 8));
+        press(player, BathMenu.DIAL, 2100, ItemStack.EMPTY);
+        press(player, BathMenu.LEVER, 0, ItemStack.EMPTY);
+        helper.assertTrue(arc.on() && arc.setpoint() == 2100 && arc.furnace().contents().totalMoles() > 79, "Charged, set and switched on: " + arc.status().getString());
+        arc.supply(1);
+        plan = SteelTrial.plan(BathState.read(menu.bath().write()).bath());
+        int melted = index(plan, SteelTrial.Stage.DONE) * plan.step();
+        helper.assertTrue(melted > 0, "It melts: " + plan.moments().getLast());
+        for (seconds = 0; seconds < 3600 && arc.temperature() < com.trtr.chem.AlloySteel.liquidusK(com.trtr.process.ArcBath.metal(arc.furnace().contents(), arc.temperature())); seconds++) {
+            arc.supply(1);
+            arc.stepSecond();
+        }
+        helper.assertTrue(Math.abs(seconds - melted) <= 3, "Molten when it was said to be: " + seconds + ", " + melted);
+        press(player, BathMenu.TAP, 0, ItemStack.EMPTY);
+        helper.assertTrue(!arc.furnace().contents().isEmpty(), "Not while the switch is closed");
+        press(player, BathMenu.LEVER, 0, ItemStack.EMPTY);
+        press(player, BathMenu.TAP, 0, ItemStack.EMPTY);
+        helper.assertTrue(arc.furnace().contents().isEmpty(), "Tapped");
+        player.closeContainer();
         clearAbove(helper);
         helper.succeed();
     }

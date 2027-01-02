@@ -58,7 +58,8 @@ public final class BloomeryMenu extends SceneMenu {
     }
 
     public static boolean open(Player player, BloomeryBlockEntity furnace) {
-        if (!(player instanceof ServerPlayer server)) return false;
+        ServerPlayer server = viewer(player);
+        if (server == null) return false;
         server.openMenu(new SimpleMenuProvider((id, inventory, who) -> new BloomeryMenu(id, inventory, furnace), Component.translatable("block.trtr.bloomery_tap_hole")));
         return true;
     }

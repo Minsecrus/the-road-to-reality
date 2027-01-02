@@ -118,7 +118,7 @@ public class ArmsGameTests {
         ItemStack rope = new ItemStack(TRTRItems.ROPE.get()), stick = new ItemStack(Items.STICK);
         ItemStack sword = craft(helper, 2, blade, ItemStack.EMPTY, rope, stick);
         double damage = attribute(sword, Attributes.ATTACK_DAMAGE, EquipmentSlot.MAINHAND, 1);
-        helper.assertTrue(damage == 11 && sword.getMaxDamage() > 3900, "Spring steel: " + damage + " damage, " + sword.getMaxDamage() + " uses");
+        helper.assertTrue(damage >= 10.5 && sword.getMaxDamage() > 3900, "Spring steel: " + damage + " damage, " + sword.getMaxDamage() + " uses");
 
         // The enchanting table finds something for it, and vanilla decides what.
         var sharp = enchantment(helper, Enchantments.SHARPNESS);

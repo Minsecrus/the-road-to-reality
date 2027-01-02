@@ -70,7 +70,8 @@ public final class CrucibleMenu extends SceneMenu {
     }
 
     public static void open(Player player, BlockPos pos) {
-        if (player instanceof ServerPlayer server) {
+        ServerPlayer server = viewer(player);
+        if (server != null) {
             server.openMenu(new SimpleMenuProvider((id, inventory, who) -> new CrucibleMenu(id, inventory, pos),
                     Component.translatable("block.trtr.crucible_furnace")), opening -> opening.writeBlockPos(pos));
         }

@@ -259,9 +259,9 @@ public final class IronworksModule {
     public static final DeferredItem<Item> CRUDE_LEAD_SCREW = item("crude_lead_screw");
     public static final DeferredItem<Item> LEAD_SCREW = item("lead_screw");
     public static final DeferredItem<Item> PRECISION_LEAD_SCREW = item("precision_lead_screw");
-    public static final DeferredItem<Item> STEEL_SHAFT = item("steel_shaft");
+    public static final DeferredItem<Item> STEEL_SHAFT = TRTRItems.ITEMS.registerItem("steel_shaft", com.trtr.forge.TreatedPart::new);
     public static final DeferredItem<Item> BORED_CYLINDER = item("bored_cylinder");
-    public static final DeferredItem<Item> CUT_GEAR = item("cut_gear");
+    public static final DeferredItem<Item> CUT_GEAR = TRTRItems.ITEMS.registerItem("cut_gear", com.trtr.forge.TreatedPart::new);
     public static final DeferredItem<Item> MACHINED_FRAME = item("machined_frame");
     public static final DeferredItem<Item> BEARING = item("bearing");
     public static final DeferredItem<Item> VALVE_GEAR = item("valve_gear");
@@ -628,6 +628,8 @@ public final class IronworksModule {
     /** 这件毛坯的料不行：返回语言键 message.trtr.machine_tool.&lt;后缀&gt; 的后缀；料没问题（或者根本不是这台机床的活）返回 null。 */
     @org.jetbrains.annotations.Nullable
     public static String refusal(MachineTools.Tool tool, ItemStack input) {
+        // The stone does not mind how hard it is; an edge of steel does.
+        if (tool != MachineTools.Tool.GRINDER && Workpieces.treatment(input).hardened() && Workpieces.hardness(input) > MachineTools.CUTTABLE) return "too_hard";
         if (tool == MachineTools.Tool.BORING_MILL || tool == MachineTools.Tool.PLANER) {
             return castingOf(input) != null && !CastIron.machinable(Compositions.of(input)) ? "white_iron" : null;
         }
@@ -652,6 +654,9 @@ public final class IronworksModule {
         Mixture made = stock.scaled(kept);
         ItemStack piece = Compositions.ingot(part, made);
         Castings.with(piece, Castings.flaw(blank)); // the cutter goes round the holes, it does not fill them
+        // Cutting cold leaves the steel as it was treated; a case goes off with the first cut, unless it is only ground.
+        if (!com.trtr.fit.FitModule.LIMIT_GAUGE.get().equals(part)) Workpieces.setTreatment(piece, Workpieces.treatment(blank));
+        if (blank.is(part) && blank.has(com.trtr.forge.ForgeComponents.CARBON.get())) piece.set(com.trtr.forge.ForgeComponents.CARBON.get(), Workpieces.carbon(blank));
         return new Machined(piece, List.of(chips(stock.minus(made))));
     }
 

@@ -246,7 +246,7 @@ public final class KilnScene {
 
     // ---- 火膛和灰
 
-    private static void hearth(SceneCanvas c, View v, double t, double heat) {
+    static void hearth(SceneCanvas c, View v, double t, double heat) {
         arch(c, 102, 101, 116, 49, 0x692d24);
         arch(c, 104, 102, 112, 48, 0xd7763b);
         arch(c, 106, 104, 108, 46, 0x402021);

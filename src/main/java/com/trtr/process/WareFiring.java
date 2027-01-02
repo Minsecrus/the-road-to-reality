@@ -345,6 +345,52 @@ public final class WareFiring<W> {
 
     // ---- 记住问过的温度：规则要解一遍化学，而一次试算要问上万次
 
+    /** 同样的东西只留一个，再问它就快。 */
+    public W one(W ware) {
+        return known(ware).ware;
+    }
+
+    /** 同一份规则，问过的都记着。给出来的东西是共用的，别改它。 */
+    public Wares<W> remembering() {
+        return new Wares<>() {
+            @Override
+            public W fired(W ware, double temperatureK, boolean smothered) {
+                Known result = known(ware).fired(temperatureK, smothered);
+                return result == null ? null : result.ware;
+            }
+
+            @Override
+            public int soakSeconds(W ware) {
+                return rules.soakSeconds(ware);
+            }
+
+            @Override
+            public double heat(W before, W after) {
+                return known(before).heatTo(known(after));
+            }
+
+            @Override
+            public com.trtr.chem.Mixture load(W ware) {
+                return known(ware).load();
+            }
+
+            @Override
+            public boolean finished(W ware, boolean smothered) {
+                return known(ware).finished(smothered);
+            }
+
+            @Override
+            public boolean same(W a, W b) {
+                return rules.same(a, b);
+            }
+
+            @Override
+            public double shockK(W ware) {
+                return rules.shockK(ware);
+            }
+        };
+    }
+
     private Known known(W ware) {
         Known present = byIdentity.get(ware);
         if (present != null) return present;

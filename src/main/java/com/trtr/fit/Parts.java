@@ -69,7 +69,36 @@ public final class Parts {
     /** 轴在这样的瓦里转，瓦比纯铜耐磨几倍：硬一级耐磨一倍（process.Wear），青铜、黄铜看成分，磨出来的钢瓦、铸铁孔硬得多。 */
     public static double hardness(ItemStack seat) {
         Mixture metal = Compositions.of(seat);
-        return metal.isEmpty() ? 1 : Wear.pascals(Wear.hardness(metal)) / Wear.pascals(Wear.COPPER);
+        if (metal.isEmpty()) return 1;
+        // Steel is as hard as its heat treatment left it, and on a cased shaft only the skin rubs.
+        return Wear.pascals(steel(metal) ? com.trtr.forge.Workpieces.hardness(seat) : Wear.hardness(metal)) / Wear.pascals(Wear.COPPER);
+    }
+
+    private static boolean steel(Mixture metal) {
+        return metal.weightPercent(com.trtr.chem.Element.FE) >= 50 && com.trtr.chem.IronProperties.carbonPercent(metal) < 2;
+    }
+
+    /** 淬火要变形：一头先凉一头后凉，轴弯、齿轮翘，微米。水里凉得急，翘得多；油里少。磨一道就正了。 */
+    public static void warp(ItemStack part, com.trtr.chem.IronProperties.Quench medium) {
+        if (feature(part) == null) return;
+        double warped = switch (medium) {
+            case AIR -> 0;
+            case OIL -> 40;
+            case WATER -> 120;
+            case BRINE -> 160;
+        };
+        Size was = size(part);
+        sized(part, Size.of(was.spare(), Math.hypot(was.form(), warped)));
+    }
+
+    /**
+     * 这件零件扛着负载时，顶得上里面有百分之几的空洞（{@link com.trtr.process.Soundness#cracking} 照它算）。铸件就看空洞；
+     * 钢件硬的经得住，孔边上裂得慢；淬完没回火的、晶粒粗大的脆，自己就会裂。
+     */
+    public static double weakness(ItemStack part) {
+        double voids = com.trtr.ironworks.Castings.flaw(part).voids();
+        if (feature(part) == Feature.CYLINDER || !steel(Compositions.of(part))) return voids;
+        return voids / com.trtr.forge.Workpieces.endurance(part) + 5 * Math.max(0, 0.5 - com.trtr.forge.Workpieces.toughness(part, false));
     }
 
     /** 一副瓦受着轴的那一面：轴颈直径 × 十厘米长，cm²。 */

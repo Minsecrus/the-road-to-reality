@@ -47,7 +47,8 @@ public final class BlastMenu extends SceneMenu {
 
     /** 没砌好的炉子不打开，返回 false：那时要紧的是哪里没砌对，一句话说清楚。 */
     public static boolean open(Player player, BlastFurnaceBlockEntity furnace, BlockPos at) {
-        if (!furnace.ready() || !(player instanceof ServerPlayer server)) return false;
+        ServerPlayer server = viewer(player);
+        if (!furnace.ready() || server == null) return false;
         server.openMenu(new SimpleMenuProvider((id, inventory, who) -> new BlastMenu(id, inventory, furnace, at), Component.translatable("block.trtr.blast_furnace_hearth")));
         return true;
     }

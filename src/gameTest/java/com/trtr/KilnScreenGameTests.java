@@ -52,7 +52,7 @@ public class KilnScreenGameTests {
     private static KilnState charcoalUnder(int chimney, double air, ItemStack ware) {
         FurnaceModel furnace = new FurnaceModel();
         furnace.setFuel(FurnaceFuel.CHARCOAL, 4);
-        return new KilnState(furnace, Heat.AMBIENT_K, chimney, air, KilnScene.NO_DAMPER,
+        return new KilnState(furnace, Heat.AMBIENT_K, chimney, air, 1, KilnScene.NO_DAMPER,
                 List.of(ItemStack.EMPTY, ItemStack.EMPTY, ware, ItemStack.EMPTY), new double[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
     }
 

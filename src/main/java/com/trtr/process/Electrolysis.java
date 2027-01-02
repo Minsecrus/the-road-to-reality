@@ -222,6 +222,21 @@ public final class Electrolysis {
         return new ChlorAlkali(step.solution(), 0, step.cathodeGas(), step.anodeGas(), 0, step.electrons());
     }
 
+    /** 室温下饱和的水汽：每 mol 氯带走的水，mol。 */
+    public static final double CHLORINE_VAPOUR = 0.023;
+
+    /** 从水里出来的一份气体：里面有氯就补足水汽。 */
+    public static Mixture moist(Mixture gas) {
+        double lacking = gas.amountOf(CHLORINE) * CHLORINE_VAPOUR - gas.amountOf(WATER);
+        return lacking > 1e-9 ? gas.plus(WATER, lacking) : gas;
+    }
+
+    /** 溶液里放出这份气体之后还剩的溶液：带走的水汽从水里扣。 */
+    public static Solution dried(Solution solution, Mixture dry, Mixture moist) {
+        double carried = moist.amountOf(WATER) - dry.amountOf(WATER);
+        return carried <= 0 ? solution : solution.withWater(Math.max(0, solution.waterMb() - carried * Solution.WATER_MOLAR_MASS));
+    }
+
     /** 汞阴极槽的淡盐水：食盐降到这个浓度（mol/L，进槽浓度的一半；再稀压降就把槽烧开）就算用过了，槽停下来把它放走，换浓盐水进来。 */
     public static final double MERCURY_SPENT_BRINE = 2.5;
 

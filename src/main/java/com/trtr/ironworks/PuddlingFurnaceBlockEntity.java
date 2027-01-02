@@ -6,7 +6,6 @@ import com.trtr.chem.Heat;
 import com.trtr.chem.IronProperties;
 import com.trtr.chem.IronworksChemistry;
 import com.trtr.chem.Mixture;
-import com.trtr.component.MixtureNbt;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.forge.Blooms;
@@ -16,6 +15,7 @@ import com.trtr.multiblock.MasonryScan;
 import com.trtr.multiblock.MasonryScanner;
 import com.trtr.multiblock.MultiblockCoreBlockEntity;
 import com.trtr.process.FurnaceParams;
+import com.trtr.process.PuddleBath;
 import com.trtr.process.Steelmaking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -33,10 +33,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * 装生铁（至多 20 锭），烧到 1600 K 以上，拿搅棒不停地搅：每锭要搅 90 秒。搅好了空手取出铁团，回锻炉挤渣。
  * 没搅完就取，得到的是含碳较高的料。
  */
-public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
+public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation, com.trtr.steel.SteelBath {
 
-    private Mixture bath = Mixture.empty(Heat.AMBIENT_K);
-    private double stirred;
+    /** 炉里的铁；每秒一步，试算（{@link com.trtr.process.SteelTrial}）走的也是它。 */
+    private final PuddleBath inside = new PuddleBath();
     private long stirUntil = Long.MIN_VALUE;
 
     public PuddlingFurnaceBlockEntity(BlockPos pos, BlockState state) {
@@ -72,38 +72,64 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
                 .air(FurnaceParams.EXCESS_AIR_MOL, FurnaceParams.EXCESS_AIR_MOL).build();
     }
 
+    @Override
     public Mixture bath() {
-        return bath;
+        return inside.bath();
+    }
+
+    /** 炉里的铁，别动它。 */
+    public PuddleBath inside() {
+        return inside;
+    }
+
+    /** 搅一下还管几秒。 */
+    public double stirringSeconds() {
+        return level == null || stirUntil <= level.getGameTime() ? 0 : (stirUntil - level.getGameTime()) / 20.0;
+    }
+
+    @Override
+    public double bathK() {
+        return furnace.temperature();
+    }
+
+    @Override
+    public boolean fluid() {
+        return inside.fluid(furnace.temperature());
+    }
+
+    /** 池子里的碳按搅到几成算，装进去的成分不动。 */
+    @Override
+    public com.trtr.process.Refining.Reading reading() {
+        Steelmaking.Puddled now = inside.now();
+        return com.trtr.process.Refining.read(now.metal().plusAll(now.slag()), fluid() ? Math.max(bathK(), com.trtr.chem.TRTRSubstances.IRON.meltK()) : 0);
     }
 
     public double ingots() {
-        return Steelmaking.ironMol(bath) / Steelmaking.INGOT_FE_MOL;
+        return Steelmaking.ironMol(bath()) / Steelmaking.INGOT_FE_MOL;
     }
 
     public double progress() {
-        double needed = Steelmaking.puddleSeconds(bath);
-        return needed <= 0 ? 0 : Math.min(1, stirred / needed);
+        return inside.progress();
     }
 
     /** 装一锭生铁；开始搅了或装满了返回 false。 */
     /** 此刻收不收这一份生铁（漏斗先问再给）。 */
     public boolean wouldCharge(Mixture pig) {
-        return structureValid() && stirred <= 0
-                && Steelmaking.ironMol(bath) + IronProperties.ironMol(pig) <= Steelmaking.PUDDLE_INGOTS * Steelmaking.INGOT_FE_MOL + 1e-6;
+        return structureValid() && inside.takes(pig);
     }
 
     public boolean charge(Mixture pig) {
         if (!wouldCharge(pig)) {
             return false;
         }
-        bath = bath.plusAll(pig);
+        inside.charge(pig);
         setChanged();
         return true;
     }
 
     /** 搅一下：之后 10 秒内算在搅。炉子不够热时搅不动。 */
     public boolean stir() {
-        if (level == null || bath.isEmpty() || furnace.temperature() < Steelmaking.PUDDLE_MIN_K) {
+        if (level == null || !inside.fluid(furnace.temperature())) {
             return false;
         }
         stirUntil = level.getGameTime() + Steelmaking.STIR_HOLD_SECONDS * 20L;
@@ -112,24 +138,21 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
 
     @Override
     protected com.trtr.chem.Mixture ware() {
-        return bath;
+        return bath();
     }
 
     @Override
     protected void process() {
         furnace.takeBurnt(com.trtr.process.FurnaceFuel.COAL, Integer.MAX_VALUE);
         furnace.takeBurnt(com.trtr.process.FurnaceFuel.COKE, Integer.MAX_VALUE);
-        if (level != null && !bath.isEmpty() && furnace.temperature() >= Steelmaking.PUDDLE_MIN_K
-                && level.getGameTime() <= stirUntil && progress() < 1) {
-            stirred++;
-        }
+        if (level != null) inside.second(furnace.temperature(), level.getGameTime() <= stirUntil);
     }
 
     /** 取出铁团：按搅炼进度得到的铁，裹上一成渣，分成每团 25 mol 铁左右；裹不下的渣另外扒出来。 */
     public java.util.List<ItemStack> takeBalls() {
         java.util.List<ItemStack> balls = new java.util.ArrayList<>();
-        if (bath.isEmpty() || level == null) return balls;
-        Steelmaking.Puddled heat = Steelmaking.puddled(bath, progress());
+        if (bath().isEmpty() || level == null) return balls;
+        Steelmaking.Puddled heat = inside.now();
         double total = IronProperties.ironMol(heat.metal());
         int count = Math.max(1, (int) Math.ceil(total / Steelmaking.PUDDLE_BALL_FE_MOL - 1e-9));
         double wrapped = heat.metal().totalMass() * Steelmaking.PUDDLE_BALL_SLAG_PERCENT / (100 - Steelmaking.PUDDLE_BALL_SLAG_PERCENT);
@@ -143,8 +166,7 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
         if (progress() >= 1 && level instanceof ServerLevel server) {
             Milestones.awardNear(server, worldPosition, 16, "steam/puddling");
         }
-        bath = Mixture.empty(Heat.AMBIENT_K);
-        stirred = 0;
+        inside.clear();
         setChanged();
         return balls;
     }
@@ -162,7 +184,7 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
             return true;
         }
         if (stack.is(IronworksModule.SAMPLING_SPOON.get())) {
-            bath = Samples.scoop(player, this, bath, Steelmaking.puddled(bath, progress()).metal(), furnace.temperature() >= Steelmaking.PUDDLE_MIN_K);
+            inside.restore(Samples.scoop(player, this, bath(), inside.now().metal(), furnace.temperature() >= Steelmaking.PUDDLE_MIN_K), inside.stirred());
             setChanged();
             return true;
         }
@@ -173,9 +195,15 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
         return false;
     }
 
+    /** 空手打开界面（{@link com.trtr.scene.BathMenu}）；没砌好的说哪里不对，蹲下空手还是取铁团。 */
+    @Override
+    public boolean open(Player player) {
+        return structureValid() && com.trtr.scene.BathMenu.open(player, this);
+    }
+
     @Override
     public void useEmpty(Player player) {
-        if (stirred > 0) {
+        if (inside.stirred() > 0) {
             takeBalls().forEach(ball -> KnappingMenu.give(player, ball));
         }
     }
@@ -191,18 +219,17 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
 
     /** 搅炼工看的就是这几样：碳烧得旺时液面冒蓝火苗，碳少了铁的熔点升上去，池子发稠，最后收成一团。 */
     private String look() {
-        if (bath.isEmpty()) return "empty";
+        if (bath().isEmpty()) return "empty";
         if (progress() >= 1) return "balled";
         if (furnace.temperature() < Steelmaking.PUDDLE_MIN_K) return "pasty";
-        return stirred <= 0 ? "waiting" : progress() < 0.3 ? "fluid" : progress() < 0.75 ? "candles" : "thick";
+        return inside.stirred() <= 0 ? "waiting" : progress() < 0.3 ? "fluid" : progress() < 0.75 ? "candles" : "thick";
     }
 
     @Override
     protected void spill() {
         // a furnace that falls in loses its bath as cold pig
-        IronworksModule.pigs(bath).forEach(this::drop);
-        bath = Mixture.empty(Heat.AMBIENT_K);
-        stirred = 0;
+        IronworksModule.pigs(bath()).forEach(this::drop);
+        inside.clear();
     }
 
     @Override
@@ -214,14 +241,12 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("bath", MixtureNbt.write(bath));
-        tag.putDouble("stirred", stirred);
+        com.trtr.component.SteelNbt.write(inside, tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        bath = MixtureNbt.read(tag.getCompound("bath"));
-        stirred = tag.getDouble("stirred");
+        com.trtr.component.SteelNbt.read(tag, inside);
     }
 }
