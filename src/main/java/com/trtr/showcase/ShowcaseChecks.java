@@ -267,6 +267,13 @@ final class ShowcaseChecks {
                     com.trtr.fluid.Atmosphere.dailyK(level, outside), com.trtr.fluid.Atmosphere.dailyHumidity(level, inside),
                     com.trtr.fluid.Atmosphere.dailyHumidity(level, outside)) + ", leaves " + com.trtr.life.FieldLooks.look(level, o.offset(2, -1, 2)).leaf();
         });
+        check(lines, level, Hall.LIFE, "crock_and_pond", o -> {
+            String crock = level.getBlockEntity(o.offset(1, 0, 2)) instanceof com.trtr.life.Crock.Pot pot
+                    ? pot.content() + " " + pot.batch() : "no crock";
+            BlockPos water = o.offset(8, -1, 2);
+            return "crock " + crock + "; pond holds " + number(com.trtr.life.Fisheries.capacity(level, water)) + " kg, has "
+                    + number(com.trtr.life.Fisheries.settle(level, water)) + " kg, weir " + value(level.getBlockState(o.offset(7, -1, 2)), "fish");
+        });
         check(lines, level, Hall.LIFE, "coppice_and_tapping", o -> "stool " + value(level.getBlockState(o.offset(1, 0, 2)), "shoots")
                 + ", birch " + id(level.getBlockState(o.offset(3, 0, 2)))
                 + ", resin in the cup " + number(com.trtr.life.Woodland.inCup(level, o.offset(6, 1, 2), com.trtr.process.Tapping.Kind.RESIN)) + " kg"

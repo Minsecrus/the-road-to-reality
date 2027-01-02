@@ -88,7 +88,7 @@ public final class CoppiceStoolBlock extends Block {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         double years = Woodland.stoolYears(level, pos);
-        if (years >= Forestry.REGROWN_YEARS && regrow(level, pos, state, random)) return;
+        if (years >= Forestry.REGROWN_YEARS && level.isAreaLoaded(pos, 8) && regrow(level, pos, state, random)) return;
         int stage = Forestry.shootStage(years);
         if (stage != state.getValue(SHOOTS)) level.setBlock(pos, state.setValue(SHOOTS, stage), 3);
     }
