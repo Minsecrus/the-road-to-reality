@@ -8,6 +8,7 @@ import com.trtr.component.Weights;
 import com.trtr.fit.Assembly;
 import com.trtr.fit.FitModule;
 import com.trtr.fit.Parts;
+import com.trtr.fit.TrialBenchBlock;
 import com.trtr.forge.ForgeModule;
 import com.trtr.process.Carburising.Profile;
 import com.trtr.forge.ToolKind;
@@ -230,6 +231,67 @@ public final class FitGameTests {
                 && player.getInventory().items.stream().anyMatch(stack -> Parts.size(stack).equals(Parts.size(crude)) && stack.is(crude.getItem())), "The better pair goes in and the old pair comes out: " + shaken + " to " + first.setup(1).form());
         // Fast, the tool chatters; slow, it cuts truer.
         helper.assertTrue(lathe.setup(1.25).form() > lathe.setup(0.5).form() * 1.3, "Speed costs truth: " + lathe.setup(1.25).form() + " against " + lathe.setup(0.5).form());
+        helper.succeed();
+    }
+
+    /** 两座厂各锉各的量规，各做一半，混着装不上；照同一副母规锉过，随手抽都装得上。夹具照首件做，头一件停下来等人看。 */
+    @GameTest(template = "empty")
+    public static void twoShopsNeedOneMasterGauge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        ItemStack ours = Parts.sized(new ItemStack(FitModule.LIMIT_GAUGE.get()), new com.trtr.process.Size(60, 20)), theirs = Parts.sized(new ItemStack(FitModule.LIMIT_GAUGE.get()), new com.trtr.process.Size(-40, 20));
+        ItemStack plate = Workpieces.convert(Workpieces.barOf(com.trtr.process.Steelmaking.pig(10, 0.6, 0.2, 0.5, 0)), ForgeModule.IRON_PLATE.get(), 1), file = new ItemStack(ToolKind.FILE.tool());
+        ItemStack copied = MatterGameTests.craft(level, 3, 1, List.of(file, plate, ours));
+        helper.assertTrue(copied.is(FitModule.LIMIT_GAUGE.get()) && Math.abs(Parts.deviation(copied) - 60) <= 10, "Filed to a master it is as far out as the master: " + Parts.size(copied));
+        helper.assertTrue(MatterGameTests.craft(level, 2, 1, List.of(file, plate)).is(FitModule.LIMIT_GAUGE.get()), "Without one, by callipers");
+
+        // Shafts from one shop, bearings from the other.
+        BlockPos bench = new BlockPos(2, 2, 6);
+        helper.setBlock(bench, FitModule.TRIAL_BENCH.get());
+        helper.setBlock(bench.east(), Blocks.CHEST);
+        helper.setBlock(bench.west(), Blocks.CHEST);
+        net.minecraft.world.Container left = helper.getBlockEntity(bench.west()), right = helper.getBlockEntity(bench.east());
+        BlockPos at = new BlockPos(2, 2, 2);
+        helper.setBlock(at, IronworksModule.SCREW_LATHE.get());
+        MachineToolBlockEntity lathe = helper.getBlockEntity(at);
+        lathe.installScrew(new ItemStack(IronworksModule.PRECISION_LEAD_SCREW.get()));
+        lathe.installMeasure(ours.copy());
+        lathe.choose(IronworksModule.STEEL_SHAFT.get());
+        lathe.insert(Workpieces.barOf(com.trtr.process.Steelmaking.pig(10, 0.45, 0.2, 0.6, 0)).copyWithCount(8));
+        ItemStack shafts = turnAll(lathe).getFirst();
+        helper.assertTrue(shafts.getCount() == 8 && Parts.size(shafts).spare() == 60, "Every shaft as thick as the gauge is wide: " + shafts);
+        left.setItem(0, shafts);
+        right.setItem(0, sized(IronworksModule.BEARING.get(), (int) Parts.spareOf(Parts.Feature.SEAT, Parts.deviation(theirs)), 5).copyWithCount(8));
+        var strangers = TrialBenchBlock.trial(level, helper.absolutePos(bench), level.getRandom());
+        right.setItem(0, sized(IronworksModule.BEARING.get(), (int) Parts.spareOf(Parts.Feature.SEAT, Parts.deviation(copied)), 5).copyWithCount(8));
+        var kin = TrialBenchBlock.trial(level, helper.absolutePos(bench), level.getRandom());
+        helper.assertTrue(strangers.of("stuck") == TrialBenchBlock.PAIRS && strangers.strokes() > 0 && kin.of("right") == TrialBenchBlock.PAIRS && kin.strokes() == 0, "Two standards: " + strangers + "; one: " + kin);
+        ItemStack micrometer = new ItemStack(com.trtr.knowledge.KnowledgeModule.MICROMETER.get());
+        micrometer.set(com.trtr.knowledge.KnowledgeModule.INSTRUMENT_ZERO.get(), -Parts.deviation(ours));
+        helper.assertTrue(Parts.deviation(micrometer) == 60, "A micrometer set on our gauge works to our standard");
+
+        // On the planer the work has to be held true: by eye it is not good enough for a gauge, in a fixture it is, and quicker.
+        BlockPos cut = new BlockPos(6, 2, 2);
+        helper.setBlock(cut, IronworksModule.PLANER.get());
+        MachineToolBlockEntity planer = helper.getBlockEntity(cut);
+        planer.installScrew(new ItemStack(IronworksModule.PRECISION_LEAD_SCREW.get()));
+        ItemStack blank = new ItemStack(IronworksModule.GEAR_BLANK.get());
+        planer.insert(blank.copy());
+        helper.assertTrue(planer.setup(1).worst() == MachineTools.Cause.HOLD && !MachineTools.passes(planer.setup(1).form(), 20), "By eye: " + planer.setup(1));
+        planer.installMeasure(new ItemStack(com.trtr.knowledge.KnowledgeModule.MICROMETER.get()));
+        ItemStack first = turnAll(planer).getFirst();
+        ItemStack fixture = MatterGameTests.craft(level, 3, 2, List.of(plate, first, plate, ItemStack.EMPTY, new ItemStack(ForgeModule.IRON_NAILS.get()), ItemStack.EMPTY));
+        helper.assertTrue(fixture.is(FitModule.FIXTURE.get()) && FitModule.held(fixture) == IronworksModule.CUT_GEAR.get(), "A fixture round the first good piece: " + fixture);
+        planer.installFixture(fixture);
+        planer.installMeasure(new ItemStack(FitModule.LIMIT_GAUGE.get()));
+        helper.setBlock(cut.above(), Blocks.REDSTONE_BLOCK);
+        planer.insert(blank.copyWithCount(4));
+        helper.assertTrue(planer.jigged() && MachineTools.passes(planer.setup(1).form(), 20), "Held in it: " + planer.setup(1));
+        for (int second = 0; second < 100; second++) planer.settled(PowerSettlement.Result.turning(1));
+        var registries = level.registryAccess();
+        planer.loadWithComponents(planer.saveWithFullMetadata(registries), registries);
+        helper.assertTrue(planer.awaitingInspection() && planer.input().getCount() == 3 && planer.demandWatts() == 0 && planer.jigged(), "It stops at the first piece: " + planer.input());
+        planer.release();
+        helper.assertTrue(turnAll(planer).stream().mapToInt(ItemStack::getCount).sum() == 4, "Passed, the rest follow");
         helper.succeed();
     }
 

@@ -316,7 +316,7 @@ BY_HAND = {
     'jaw_plate': '合金钢水化在{steel_ladle}里，拿颚板的砂型去浇；生铁也能在铸床上浇', 'machine_frame': '生铁浇进机架的砂型', 'washed_coal': '烟煤过一遍{ore_jig}', 'coal_refuse': '{ore_jig}洗煤时沉下来',
     'cannon_casting': '生铁浇进炮管的砂型', 'cannon_ball': '生铁浇进铁弹的砂型', 'rail_chair': '生铁浇进轨枕座的砂型',
     'crude_lead_screw': '{treadle_lathe}车铁条', 'lead_screw': '{screw_lathe}装上任一根丝杠车铁条', 'precision_lead_screw': '{screw_lathe}拿自己车的丝杠换上去再车，一根比一根匀，匀到百分之三毫米就是它',
-    'steel_shaft': '{screw_lathe}或{treadle_lathe}车钢条，潜行空手右键换到这样活', 'limit_gauge': '{iron_file}和一块熔炼过的钢轧的{iron_plate}在合成格里锉成，锉留下', 'micrometer': '{precision_lead_screw}、一锭铁和{bronze_ingot}在合成格里拼装，换成黄铜更准', 'cut_gear': '{planer}刨{gear_blank}', 'machined_frame': '{planer}刨{machine_frame}',
+    'steel_shaft': '{screw_lathe}或{treadle_lathe}车钢条，潜行空手右键换到这样活', 'limit_gauge': '{iron_file}和一块熔炼过的钢轧的{iron_plate}在合成格里锉成，锉留下', 'micrometer': '{precision_lead_screw}、一锭铁和{bronze_ingot}在合成格里拼装，换成黄铜更准', 'cut_gear': '{planer}刨{gear_blank}', 'fixture': '两块{iron_plate}、一把{iron_nails}和一件做好的{cut_gear}、{machined_frame}、{bored_cylinder}或{forging_die}在合成格里做成，样件还你', 'machined_frame': '{planer}刨{machine_frame}',
     'valve_gear': '{grinder}磨熔炼过的钢轧的{iron_plate}', 'balance': '合成格里用零件拼装，零件越精，读数越准', 'hydrometer': '合成格里用零件拼装，零件越精，读数越准',
     'burette': '{glass_tube}、{glass_flask}和{soda_ash}在合成格里拼装', 'spectroscope': '望远镜、{glass_lens}和{brass_ingot}在合成格里拼装',
     'microscope': '{magnifier}、{glass_lens}和{brass_ingot}在合成格里拼装',

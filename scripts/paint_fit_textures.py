@@ -46,6 +46,26 @@ GAUGE = rows(
     ".kkkkk..........",
 )
 
+FIXTURE = rows(
+    "................",
+    "................",
+    "..kkk......kkk..",
+    "..kek......kek..",
+    "..kckkkkkkkkck..",
+    "..kchhhhhhhhck..",
+    "..kkkkkkkkkkkk..",
+    "..kbk......kbk..",
+    "..kek..kk..kek..",
+    ".kkekkkllkkkekk.",
+    ".khlllllllllllk.",
+    ".klmmmmmmmmmmdk.",
+    ".klmdkmmmmkdmdk.",
+    ".kmddddddddddk..",
+    "..kkkkkkkkkkk...",
+    "................",
+)
+
 if __name__ == '__main__':
+    save(paint(STEEL, FIXTURE), ITEM / 'fixture.png')
     save(paint(STEEL, MICROMETER), ITEM / 'micrometer.png')
     save(paint(STEEL, GAUGE), ITEM / 'limit_gauge.png')

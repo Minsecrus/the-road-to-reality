@@ -201,6 +201,7 @@ public final class FitModule {
             String read = off == 0 ? null : Senses.microns(player, Math.abs(off));
             if (read != null) event.getToolTip().add(Component.translatable("sense.trtr.mm." + (off > 0 ? "gauge_over" : "gauge_under"), read).withStyle(ChatFormatting.DARK_AQUA));
         }
+        if (stack.is(TRIAL_BENCH_ITEM.get())) event.getToolTip().add(Component.translatable("tooltip.trtr.trial_bench").withStyle(ChatFormatting.GRAY));
         if (stack.is(FIXTURE.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.fixture", held(stack) == null ? "?" : held(stack).getDescription()).append(millimetres(player, "fixture", Parts.size(stack).form()))
                     .withStyle(ChatFormatting.GRAY));
