@@ -19,8 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
- * 电磁选机（docs/019 磁选：磁性矿物留 95%，其余留 5%）。只收含磁性矿物的矿料，2 秒一份：
+ * 电磁选机（docs/019 磁选：磁性矿物留 95%，其余留 5%）。收含磁性矿物的矿料，2 秒一份：
  * 磁性产物成精矿，非磁性产物保持原来的物品（从锡精矿里除铁时，要的正是非磁性那一份）。
+ *
+ * 废金属也收（steel.Scrap）：整件地分，吸得牢的进磁性那一边，铜、锡、铝、不锈钢从另一边出来。一堆混着的废料用漏斗喂进来，
+ * 左手边的箱子收吸住的，右手边的收吸不住的，铜就进不了平炉。
  *
  * 电磁铁是 500 W 的用电器（{@link ElectricNode}）：挨着导线时由电网收编，每秒由 {@link #settled} 得到供电比例。
  * 红石信号不能代替电；电网不再来结算（导线拆了）就断电。
@@ -73,7 +76,7 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
     }
 
     public boolean accepts(ItemStack stack) {
-        return Grains.isMaterial(stack) && Dressing.hasMagnetic(com.trtr.component.Compositions.of(stack));
+        return Grains.isMaterial(stack) ? Dressing.hasMagnetic(com.trtr.component.Compositions.of(stack)) : !com.trtr.steel.Scrap.metal(stack).isEmpty();
     }
 
     /** 可用的励磁比例，只认电网给的。 */
@@ -84,6 +87,11 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
 
     private ItemStack[] products() {
         if (input.isEmpty()) return null;
+        if (!Grains.isMaterial(input)) {
+            boolean held = com.trtr.process.Residuals.pull(com.trtr.steel.Scrap.metal(input)) == com.trtr.process.Residuals.Pull.STRONG;
+            ItemStack one = input.copyWithCount(1);
+            return held ? new ItemStack[] {one, ItemStack.EMPTY} : new ItemStack[] {ItemStack.EMPTY, one};
+        }
         Dressing.Feed feed = Grains.feed(input);
         Dressing.Split split = Dressing.magnetic(feed, Dressing.Magnet.ELECTROMAGNET);
         return new ItemStack[] {Grains.concentrate(split.concentrate(), feed.grain()),
@@ -116,10 +124,25 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
             if (input.isEmpty()) input = ItemStack.EMPTY;
             magnetic = merge(magnetic, products[0]);
             rest = merge(rest, products[1]);
+            if (!Grains.isMaterial(magnetic) && !Grains.isMaterial(rest)) sort();
         }
         if (!canWork()) progress = 0;
         level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.2F, 1.4F);
         setChanged();
+    }
+
+    /** 废金属从两边滚出来：面对机器，左边是吸住的，右边是吸不住的。没放箱子的留在机器里等人取。 */
+    private void sort() {
+        net.minecraft.core.Direction facing = getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        magnetic = push(facing.getClockWise(), magnetic);
+        rest = push(facing.getCounterClockWise(), rest);
+    }
+
+    private ItemStack push(net.minecraft.core.Direction side, ItemStack stack) {
+        BlockPos next = worldPosition.relative(side);
+        IItemHandler box = stack.isEmpty() || !level.isLoaded(next) ? null
+                : level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, next, side.getOpposite());
+        return box == null ? stack : net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(box, stack, false);
     }
 
     private static ItemStack merge(ItemStack slot, ItemStack result) {
@@ -177,7 +200,7 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
     public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
         electricRatio = Math.max(0, Math.min(1, ratio));
         settledAt = level == null ? Long.MIN_VALUE : level.getGameTime();
-        if (level != null) skin.settled(level, worldPosition, result, demandWatts() > 0 ? ratio : 0);
+        if (level != null && result != null) skin.settled(level, worldPosition, result, demandWatts() > 0 ? ratio : 0);
     }
 
     // —— IItemHandler：0 进料，1 磁性产物，2 非磁性产物 ——

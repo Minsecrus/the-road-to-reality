@@ -81,7 +81,8 @@ public final class Glazing {
         return kind == VesselKind.GLAZED_JAR && jar(components) != Fit.SOUND ? Material.EARTHENWARE : kind.material();
     }
 
-    private static Fit jar(DataComponentMap components) {
+    /** 釉陶罐的釉。 */
+    public static Fit jar(DataComponentMap components) {
         com.trtr.process.ClayBody body = components.get(ClayModule.BODY.get());
         return body == null ? Fit.SOUND : Fusing.glaze(Glaze.ASH, body);
     }

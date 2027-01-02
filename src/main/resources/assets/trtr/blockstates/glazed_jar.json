@@ -1,11 +1,6 @@
 {
   "multipart": [
     {
-      "apply": {
-        "model": "trtr:block/glazed_jar"
-      }
-    },
-    {
       "when": {
         "fill": "1"
       },
@@ -19,6 +14,30 @@
       },
       "apply": {
         "model": "trtr:block/glazed_jar_liquid_2"
+      }
+    },
+    {
+      "when": {
+        "glaze": "sound"
+      },
+      "apply": {
+        "model": "trtr:block/glazed_jar"
+      }
+    },
+    {
+      "when": {
+        "glaze": "crazed"
+      },
+      "apply": {
+        "model": "trtr:block/glazed_jar_crazed"
+      }
+    },
+    {
+      "when": {
+        "glaze": "flaked"
+      },
+      "apply": {
+        "model": "trtr:block/glazed_jar_flaked"
       }
     }
   ]

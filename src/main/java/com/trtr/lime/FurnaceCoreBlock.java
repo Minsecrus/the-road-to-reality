@@ -109,6 +109,11 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
         boolean other = station.accepts(stack);
         // A piece of charcoal the device wants as charge would be ambiguous; fuel wins, as in the pottery kiln.
         FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(stack);
+        net.minecraft.network.chat.Component refusal = fuel == null && !torch ? station.refusal(stack) : null;
+        if (refusal != null) {
+            if (!level.isClientSide()) player.displayClientMessage(refusal, true);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
         if (fuel == null && !torch && !other) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

@@ -47,6 +47,8 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity implements com
     /** 辊上磨下来的铁，混在氧化皮里落到机座底下。 */
     private Mixture filings = Mixture.empty(Heat.AMBIENT_K);
     private double progress;
+    /** 上一次有坯料轧裂是什么时候。 */
+    private long split = Long.MIN_VALUE / 2;
 
     public RollingMillBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.ROLLING_MILL_ENTITY.get(), pos, state);
@@ -165,9 +167,14 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity implements com
         progress = step[0];
         for (int i = 0; i < (int) step[1] && canWork(); i++) {
             ItemStack rolled = rolled();
+            double redShort = Workpieces.hotShortness(input);
             input.shrink(product.bars());
             wearRolls(Rolling.WATTS * product.bars() * Rolling.SECONDS);
-            if (output.isEmpty()) output = rolled; else output.grow(rolled.getCount());
+            if (redShort > 0 && level.getRandom().nextDouble() < redShort) { // it opens at the edges and comes out in strips
+                drop(Workpieces.scrap(rolled));
+                split = level.getGameTime();
+                level.playSound(null, worldPosition, SoundEvents.ANVIL_BREAK, SoundSource.BLOCKS, 0.7F, 1.2F);
+            } else if (output.isEmpty()) output = rolled; else output.grow(rolled.getCount());
             breakRolls();
             if (level instanceof ServerLevel server) {
                 Milestones.awardNear(server, worldPosition, 16, "steam/rolling");
@@ -258,10 +265,11 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity implements com
 
     public Component millStatus() {
         Rolling.Refusal refusal = input.isEmpty() ? Rolling.Refusal.NONE : refusal();
-        return Component.translatable("message.trtr.rolling_mill.status",
+        net.minecraft.network.chat.MutableComponent line = Component.translatable("message.trtr.rolling_mill.status",
                 Component.translatable("rolling.trtr." + product.key()), rolls(), input.getCount(), output.getCount(),
                 Component.translatable("message.trtr.rolling_mill." + (refusal == Rolling.Refusal.NONE && !input.isEmpty() && blocked() ? "blocked"
                         : refusal.name().toLowerCase(java.util.Locale.ROOT))));
+        return level != null && level.getGameTime() - split < 20 * 30 ? line.append(Component.translatable("message.trtr.red_short")) : line;
     }
 
     @Override

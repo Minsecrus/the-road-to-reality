@@ -18,6 +18,7 @@ abstract class AssembledRecipeMixin {
             at = @At("RETURN"))
     private void trtr$recordParts(CraftingInput input, HolderLookup.Provider registries, CallbackInfoReturnable<ItemStack> info) {
         com.trtr.clay.Clays.shape(info.getReturnValue(), input);
+        com.trtr.steel.Scrap.canned(info.getReturnValue(), input);
         com.trtr.clay.Glazing.mix(info.getReturnValue(), input);
         Assembly.record(info.getReturnValue(), input);
     }

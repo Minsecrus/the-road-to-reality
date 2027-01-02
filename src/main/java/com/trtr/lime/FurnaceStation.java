@@ -7,6 +7,12 @@ import net.minecraft.world.item.ItemStack;
 
 /** 炉窑方块实体对玩家操作的响应；{@link FurnaceCoreBlock} 处理完燃料和点火后把其余的交给它。 */
 public interface FurnaceStation {
+    /** 手里这件不收，又说得出为什么；没什么可说的返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    default net.minecraft.network.chat.Component refusal(ItemStack stack) {
+        return null;
+    }
+
     /** 这件物品（非燃料、非火把）能否用在这台设备上。 */
     boolean accepts(ItemStack stack);
 

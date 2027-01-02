@@ -2459,19 +2459,45 @@
     "trtr:glass_furnace[facing=east,glow=0,lit=false]"
   ],
   "trtr:glazed_jar": [
-    "trtr:glazed_jar[fill=0,liquid=water]",
-    "trtr:glazed_jar[fill=1,liquid=water]",
-    "trtr:glazed_jar[fill=1,liquid=brine]",
-    "trtr:glazed_jar[fill=1,liquid=acid]",
-    "trtr:glazed_jar[fill=1,liquid=lye]",
-    "trtr:glazed_jar[fill=1,liquid=oil]",
-    "trtr:glazed_jar[fill=1,liquid=crude]",
-    "trtr:glazed_jar[fill=2,liquid=water]",
-    "trtr:glazed_jar[fill=2,liquid=brine]",
-    "trtr:glazed_jar[fill=2,liquid=acid]",
-    "trtr:glazed_jar[fill=2,liquid=lye]",
-    "trtr:glazed_jar[fill=2,liquid=oil]",
-    "trtr:glazed_jar[fill=2,liquid=crude]"
+    "trtr:glazed_jar[fill=0,glaze=sound,liquid=water]",
+    "trtr:glazed_jar[fill=0,glaze=crazed,liquid=water]",
+    "trtr:glazed_jar[fill=0,glaze=flaked,liquid=water]",
+    "trtr:glazed_jar[fill=1,glaze=sound,liquid=water]",
+    "trtr:glazed_jar[fill=1,glaze=sound,liquid=brine]",
+    "trtr:glazed_jar[fill=1,glaze=sound,liquid=acid]",
+    "trtr:glazed_jar[fill=1,glaze=sound,liquid=lye]",
+    "trtr:glazed_jar[fill=1,glaze=sound,liquid=oil]",
+    "trtr:glazed_jar[fill=1,glaze=sound,liquid=crude]",
+    "trtr:glazed_jar[fill=1,glaze=crazed,liquid=water]",
+    "trtr:glazed_jar[fill=1,glaze=crazed,liquid=brine]",
+    "trtr:glazed_jar[fill=1,glaze=crazed,liquid=acid]",
+    "trtr:glazed_jar[fill=1,glaze=crazed,liquid=lye]",
+    "trtr:glazed_jar[fill=1,glaze=crazed,liquid=oil]",
+    "trtr:glazed_jar[fill=1,glaze=crazed,liquid=crude]",
+    "trtr:glazed_jar[fill=1,glaze=flaked,liquid=water]",
+    "trtr:glazed_jar[fill=1,glaze=flaked,liquid=brine]",
+    "trtr:glazed_jar[fill=1,glaze=flaked,liquid=acid]",
+    "trtr:glazed_jar[fill=1,glaze=flaked,liquid=lye]",
+    "trtr:glazed_jar[fill=1,glaze=flaked,liquid=oil]",
+    "trtr:glazed_jar[fill=1,glaze=flaked,liquid=crude]",
+    "trtr:glazed_jar[fill=2,glaze=sound,liquid=water]",
+    "trtr:glazed_jar[fill=2,glaze=sound,liquid=brine]",
+    "trtr:glazed_jar[fill=2,glaze=sound,liquid=acid]",
+    "trtr:glazed_jar[fill=2,glaze=sound,liquid=lye]",
+    "trtr:glazed_jar[fill=2,glaze=sound,liquid=oil]",
+    "trtr:glazed_jar[fill=2,glaze=sound,liquid=crude]",
+    "trtr:glazed_jar[fill=2,glaze=crazed,liquid=water]",
+    "trtr:glazed_jar[fill=2,glaze=crazed,liquid=brine]",
+    "trtr:glazed_jar[fill=2,glaze=crazed,liquid=acid]",
+    "trtr:glazed_jar[fill=2,glaze=crazed,liquid=lye]",
+    "trtr:glazed_jar[fill=2,glaze=crazed,liquid=oil]",
+    "trtr:glazed_jar[fill=2,glaze=crazed,liquid=crude]",
+    "trtr:glazed_jar[fill=2,glaze=flaked,liquid=water]",
+    "trtr:glazed_jar[fill=2,glaze=flaked,liquid=brine]",
+    "trtr:glazed_jar[fill=2,glaze=flaked,liquid=acid]",
+    "trtr:glazed_jar[fill=2,glaze=flaked,liquid=lye]",
+    "trtr:glazed_jar[fill=2,glaze=flaked,liquid=oil]",
+    "trtr:glazed_jar[fill=2,glaze=flaked,liquid=crude]"
   ],
   "trtr:glover_tower": [
     "trtr:glover_tower[facing=north]",
@@ -5923,12 +5949,14 @@
     "trtr:storage_shelf[facing=east]"
   ],
   "trtr:strand_guide": [
-    "trtr:strand_guide[running=true]",
-    "trtr:strand_guide[running=false]"
+    "trtr:strand_guide[clogged=true,running=true]",
+    "trtr:strand_guide[clogged=false,running=true]",
+    "trtr:strand_guide[clogged=false,running=false]"
   ],
   "trtr:strand_mould": [
-    "trtr:strand_mould[running=true]",
-    "trtr:strand_mould[running=false]"
+    "trtr:strand_mould[clogged=true,running=true]",
+    "trtr:strand_mould[clogged=false,running=true]",
+    "trtr:strand_mould[clogged=false,running=false]"
   ],
   "trtr:strand_rolls": [
     "trtr:strand_rolls[facing=north,running=true]",

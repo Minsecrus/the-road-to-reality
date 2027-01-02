@@ -110,7 +110,7 @@ public final class LabReadings {
         double sulfur = IronProperties.metalWeightPercent(sample, Element.S);
         double phosphorus = IronProperties.metalWeightPercent(sample, Element.P);
         double hot = IronProperties.hotShortness(sulfur, IronProperties.metalWeightPercent(sample, Element.MN));
-        String verdict = hot > 0.005 ? "hot_short" : IronProperties.coldShortFactor(phosphorus) < 1 ? "cold_short"
+        String verdict = com.trtr.process.Residuals.copperExcess(sample) > 0 ? "copper_short" : hot > 0.005 ? "hot_short" : IronProperties.coldShortFactor(phosphorus) < 1 ? "cold_short"
                 : IronProperties.slagPercent(sample) > 1 ? "slag" : "clean";
         return new Reading(PREFIX + "microscope.metal", List.of(
                 "#metallography.trtr." + structure(Workpieces.treatment(stack), Workpieces.carbon(stack).blister(),

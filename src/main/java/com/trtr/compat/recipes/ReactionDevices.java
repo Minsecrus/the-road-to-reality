@@ -80,6 +80,7 @@ final class ReactionDevices {
         at("block.trtr.diffusion_furnace", "germanium_reduction");
         at("block.trtr.etching_sink", "silicon_etching", "germanium_etching", "silica_etching", "germanium_hydrolysis");
         // 聚合物（docs/046）
+        at("compat.trtr.site.vessel", "detinning");
         at("compat.trtr.site.vessel", "latex_coagulation");
         at("block.trtr.autoclave", "buna_polymerisation", "ethylene_polymerisation", "ethylene_runaway",
                 "vinyl_polymerisation", "tfe_polymerisation", "sbr_copolymerisation", "phillips_polymerisation",
