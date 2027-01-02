@@ -100,9 +100,9 @@ public final class PileScreen extends SceneScreen<PileMenu> {
     protected void overlay(GuiGraphics graphics, double t) {
         PileState state = menu.pile();
         double watts = state.pile().core().watts;
-        if (state.pile().powered() && watts >= PileRules.VISIBLE_WATTS) fitted(graphics, Component.literal(watts < .5 ? "<1 W" : power(watts)), PileScene.DESK_X + 25, PileScene.DESK_Y + 9, 22, .5, 0xFF3A3533);
+        if (state.pile().powered() && watts >= PileRules.VISIBLE_WATTS) fitted(graphics, Component.literal(watts < .5 ? "<1 W" : power(watts)), PileScene.DESK_X + 25 - 11, PileScene.DESK_Y + 9, 22, .5, 0xFF3A3533);
         double target = PileControl.watts(setting());
-        fitted(graphics, target <= 0 ? say("off") : Component.literal(power(target)), (int) PanelArt.stop(PileScene.SLIDE_X, PileScene.SLIDE_W, PileControl.settings(), setting()), PileScene.SLIDE_Y - 7, 40, .5, 0xFFF4EEDB);
+        fitted(graphics, target <= 0 ? say("off") : Component.literal(power(target)), Math.clamp((int) PanelArt.stop(PileScene.SLIDE_X, PileScene.SLIDE_W, PileControl.settings(), setting()) - 20, PileScene.SLIDE_X - 4, PileScene.SLIDE_X + PileScene.SLIDE_W - 36), PileScene.SLIDE_Y - 7, 40, .5, 0xFFF4EEDB);
         if (state.pile().fans().size() > 1) count(graphics, state.pile().fans().size(), PileScene.FAN_X + 34, PileScene.FAN_Y + 44, false);
     }
 
