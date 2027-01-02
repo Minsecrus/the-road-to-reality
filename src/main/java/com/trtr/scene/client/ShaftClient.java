@@ -18,6 +18,7 @@ public final class ShaftClient {
         event.register(ShaftModule.STEEL_BATH.get(), BathScreen::new);
         event.register(ShaftModule.CELL.get(), CellScreen::new);
         event.register(ShaftModule.PILE.get(), PileScreen::new);
+        event.register(ShaftModule.RECTIFYING_COLUMN.get(), RectifyScreen::new);
         event.register(ShaftModule.BOILER.get(), BoilerScreen::new);
     }
 

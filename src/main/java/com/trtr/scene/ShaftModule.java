@@ -24,6 +24,8 @@ public final class ShaftModule {
             TRTRMenus.MENUS.register("electrolytic_cell", () -> new MenuType<>(CellMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<PileMenu>> PILE =
             TRTRMenus.MENUS.register("pile_console", () -> new MenuType<>(PileMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<RectifyMenu>> RECTIFYING_COLUMN =
+            TRTRMenus.MENUS.register("rectifying_column", () -> new MenuType<>(RectifyMenu::new, FeatureFlags.DEFAULT_FLAGS));
     /** 锅炉界面：打开时带上锅炉的位置。 */
     public static final DeferredHolder<MenuType<?>, MenuType<BoilerMenu>> BOILER =
             TRTRMenus.MENUS.register("boiler", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(BoilerMenu::new));

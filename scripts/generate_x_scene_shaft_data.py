@@ -392,6 +392,30 @@ words('scene.trtr.pile.', {
     'chart.red': ('红线是冷却现在就没了的话，燃料会热到哪里', 'The red line is how hot the fuel gets if the cooling goes now'),
 })
 
+words('scene.trtr.rectify.', {
+    'pot': ('釜', 'Pot'),
+    'pot.empty': ('空的。拿装着粗三氯氢硅、粗四氯化锗的容器点这里倒进去，一滴水也不能带', 'Empty. Pour crude trichlorosilane or germanium tetrachloride in here, without a drop of water'),
+    'pot.left': ('还收得出 %s 瓶好的。好挥发的先走，釜越蒸越热', '%s more good bottles in it. What boils easily goes first, so the pot runs hotter and hotter'),
+    'pot.tails': ('好的收完了。剩下的舀走，或者接管子放回去重蒸', 'The good part is taken. Ladle out the rest, or pipe it back to go round again'),
+    'pot.cold': ('没有电，烧不开', 'No current: it does not boil'),
+    'column': ('柱子', 'Column'),
+    'column.none': ('釜上面一节柱子也没有，蒸不出来。叠几节上去', 'There is no column on the pot, and nothing comes over. Stack some sections on it'),
+    'column.note': ('蒸气往上爬，压回来的液体往下淌，每一节都把难挥发的洗回去一些。再叠一节，右边的线就再往左走一截', 'Vapour climbs, the liquid sent back trickles down, and every section washes some of the less volatile back. Another section carries the lines on the right further left'),
+    'heat': ('温度', 'Temperature'),
+    'heat.note': ('橙的是釜，蓝的是柱顶。差得越多，上下分得越开', 'Orange is the pot, blue the top of the column. The further apart, the better they are parted'),
+    'chart': ('各层有多脏', 'How dirty it is at each height'),
+    'chart.note': ('从釜底爬到柱顶，越往左越干净，一格十倍。红的是硼，紫的是磷，绿的是砷，灰的是金属。虚的一截是再叠柱节以后', 'From the pot up to the top, cleaner to the left, ten times to a mark. Red is boron, violet phosphorus, green arsenic, grey metals. The dotted part is what more sections would do'),
+    'chart.goal': ('柱顶全到了左边的白线，做晶体管就够干净了', 'Once all of them pass the white line at the top, it is clean enough for transistors'),
+    'chart.short': ('还有没到白线的：加大回流，或者再叠一节', 'Some have not reached the white line: more reflux, or another section'),
+    'receiver': ('接收瓶', 'Receiver'),
+    'receiver.none': ('没有空瓶接。拿空试剂瓶点这里', 'No empty bottle to take it: put reagent bottles here'),
+    'receiver.note': ('空瓶放这里；空手点一下取走接满的', 'Empty bottles go here; an empty hand takes the full ones'),
+    'receiver.full': ('架子上满了，先取走', 'The rack is full: take them away first'),
+    'reflux': ('回流 %s : 1', 'Reflux %s : 1'),
+    'reflux.note': ('每收一份，压回去 %s 份。蓝条越长越干净，橙条越长越费工夫', 'For each part taken, %s are sent back. The longer the blue the cleaner, the longer the orange the slower'),
+    'reflux.time': ('一瓶约 %s', 'About %s a bottle'),
+})
+
 words('scene.trtr.cell.', {
     'rate': ('%s mol/分', '%s mol/min'),
     'try': ('拖着它看别的三道怎样跟着变；松手弹回，只是试', 'Drag it to see how the other three follow. It springs back: only a trial'),

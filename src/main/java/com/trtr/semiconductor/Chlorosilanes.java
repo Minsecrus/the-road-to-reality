@@ -29,7 +29,7 @@ public final class Chlorosilanes {
      * 相对挥发度，由两个沸点估：特鲁顿规则给出汽化熵 88 J/(mol·K)，代进克劳修斯–克拉珀龙方程，ln α = 10.6·ΔT/T。
      */
     public static double volatility(double lowBoilK, double highBoilK) {
-        return Math.exp(10.6 * (highBoilK - lowBoilK) / ((lowBoilK + highBoilK) / 2));
+        return Math.exp(TROUTON * (highBoilK - lowBoilK) / ((lowBoilK + highBoilK) / 2));
     }
 
     /** 一种杂质过完柱子剩几成。回流小，塔板只抵得上一部分。 */
@@ -37,6 +37,41 @@ public final class Chlorosilanes {
         double plates = 1 + sections * PLATES_PER_SECTION * reflux / (reflux + 1.0);
         double alpha = volatility(Math.min(productBoilK, impurityBoilK), Math.max(productBoilK, impurityBoilK));
         return Math.max(ENTRAINED, Math.pow(alpha, -plates));
+    }
+
+    /** 特鲁顿规则的汽化熵除以气体常数，88 ÷ 8.314；{@link #volatility} 里的也是它。 */
+    private static final double TROUTON = 10.6;
+
+    /**
+     * 几样氯化物混在一起几度沸腾：各自的蒸气压按拉乌尔定律加起来正好一个大气压。好挥发的蒸走了，剩下的就越来越难烧开，
+     * 所以釜比柱顶热，越蒸越热。
+     */
+    public static double boilK(com.trtr.chem.Mixture liquid) {
+        double low = Double.POSITIVE_INFINITY, high = 0, total = liquid.totalMoles();
+        for (var substance : liquid.components()) {
+            low = Math.min(low, substance.boilK());
+            high = Math.max(high, substance.boilK());
+        }
+        for (int i = 0; i < 40 && high - low > 1e-4; i++) {
+            double middle = (low + high) / 2, pressure = 0;
+            for (var entry : liquid.asMap().entrySet()) pressure += entry.getValue() / total * Math.exp(TROUTON * (1 - entry.getKey().boilK() / middle));
+            if (pressure < 1) low = middle; else high = middle;
+        }
+        return high;
+    }
+
+    /** 釜里这样的料，蒸气爬过 sections 节以后是什么成分。 */
+    public static com.trtr.chem.Mixture risen(com.trtr.chem.Mixture pot, com.trtr.chem.Substance product, int sections, int reflux) {
+        com.trtr.chem.Mixture out = pot;
+        for (var entry : pot.asMap().entrySet()) {
+            if (entry.getKey() != product) out = out.plus(entry.getKey(), -entry.getValue() * (1 - kept(product.boilK(), entry.getKey().boilK(), sections, reflux)));
+        }
+        return out;
+    }
+
+    /** 每秒收得出几 mol：热先把回流的那几份也蒸一遍。 */
+    public static double collected(double watts, double heatPerMol, int reflux) {
+        return watts / heatPerMol / (reflux + 1);
     }
 
     /** 掺杂元素的氯化物的沸点，K：BCl₃、PCl₃、AsCl₃、GaCl₃；铟和重金属的氯化物按氯化铁计。 */

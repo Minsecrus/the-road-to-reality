@@ -51,7 +51,7 @@ icon: trtr:silicon_crystal
 
 1. <Item id="trtr:arc_furnace" /> 里只放沙子和焦炭（别放铁），2000 K，炼出的硅含杂质百分之一二。
 2. 硅放进 <Item id="trtr:chlorination_bed" />，通干的氯化氢。床温 575 K 时九成是三氯氢硅，越热四氯化硅越多。
-3. 冷凝液接管子流进 <Item id="trtr:rectifying_column" />。上面叠 <Item id="trtr:column_section" />，至少三节，放空的 <Item id="trtr:reagent_bottle" /> 接。蹲着空手点换回流比，越大越干净，也越慢。
+3. 冷凝液接管子流进 <Item id="trtr:rectifying_column" />。上面叠 <Item id="trtr:column_section" />，至少三节，放空的 <Item id="trtr:reagent_bottle" /> 接。空手右键打开：底下四格是四档回流，越大越干净，也越慢；右边那张图画着每一节上还有多脏，几条线在柱顶都过了白线就够做晶体管，虚的一截是再叠柱节以后。蹲着空手点也换回流。
 4. 蒸剩的和四氯化硅从管道送回氯化床，床温调到 800 K，有氢气就变回三氯氢硅。
 
 <Recipe id="trtr:chlorination_bed" />

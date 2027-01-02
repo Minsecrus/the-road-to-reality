@@ -1,5 +1,9 @@
 package com.trtr;
 
+import net.minecraft.server.level.ServerPlayer;
+import com.trtr.scene.ScenePayloads;
+import com.trtr.scene.RectifyState;
+import com.trtr.scene.RectifyMenu;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Heat;
@@ -67,7 +71,27 @@ public class SemiconductorGameTests {
         helper.assertTrue(column.fill(Solution.of(100, crude, Mixture.empty(Heat.AMBIENT_K), Heat.AMBIENT_K)) == 0, "Wet chloride is refused");
         helper.assertTrue(column.fill(Oils.of(crude)) > 0, "Dry chloride goes in");
         put(helper, column, new ItemStack(SemiconductorModule.REAGENT_BOTTLE.get(), 8));
-        run(column, seconds);
+        // What its screen says beforehand: a step of reflux tried is not yet a step taken, and the bottle comes out as clean and as soon as it was said to.
+        ServerPlayer player = TestPlayers.survivor(helper, "column-" + seconds);
+        player.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(helper.absolutePos(pos.north(2))));
+        column.useEmpty(player);
+        helper.assertTrue(player.containerMenu instanceof RectifyMenu, "An empty hand opens the column");
+        RectifyMenu menu = (RectifyMenu) player.containerMenu;
+        menu.act(player, new ScenePayloads.Act(menu.containerId, RectifyMenu.REFLUX, 0, false, 1, new byte[0]));
+        RectifyState less = RectifyState.read(menu.column().write());
+        menu.act(player, new ScenePayloads.Act(menu.containerId, RectifyMenu.REFLUX, 0, false, 2, new byte[0]));
+        RectifyState state = RectifyState.read(menu.column().write());
+        helper.assertTrue(less.reflux() == 1 && state.reflux() == 2 && state.secondsPerBottle(1) < state.secondsPerBottle(2) && RectifyState.worst(less.made(1, 1)) > RectifyState.worst(state.made(1, 2)), "More reflux, cleaner and slower");
+        int warm = 0, first = 0;
+        for (; warm < seconds && column.receiving() <= 0; warm++) run(column, 1);
+        helper.assertTrue(RectifyState.of(column).kelvin() > state.topK() - 1 && RectifyState.of(column).topK() <= RectifyState.of(column).kelvin(), "The pot is hotter than the top");
+        for (; warm + first < seconds && column.filled().isEmpty(); first++) run(column, 1);
+        helper.assertTrue(Math.abs(first - state.secondsPerBottle(2)) <= 3, "A bottle in the time it was said to take: " + first + ", " + state.secondsPerBottle(2));
+        Trace made = column.filled().getFirst().get(SemiconductorModule.TRACE.get());
+        helper.assertTrue(made != null && Math.abs(RectifyState.worst(made) / RectifyState.worst(state.made(3, 2)) - 1) < 1e-6, "and as clean: " + made);
+        player.closeContainer();
+        player.discard();
+        run(column, Math.max(0, seconds - warm - first));
         return take(column);
     }
 
