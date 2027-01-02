@@ -69,8 +69,7 @@ public final class Journal {
 
     /** 铁机器换得上的瓦：车出来的铜套、磨出来的轴承；后一种滚着走。 */
     public static final TagKey<Item> SHELLS = tag("bearing_shells"), ROLLING = tag("rolling_bearings");
-    /** 一件牛油、植物油抹得开多少，mL；和加进发动机的是同一件东西。 */
-    private static final double GREASE_MB = 250;
+    /** 一件油抹得开多少毫升、算不算矿物油，都只问它的成分（{@link com.trtr.life.Tallow}）：油脂那本账是土地与生命记的。 */
     /** 拿锤子轻轻敲一下，轴承座挪多少毫米。 */
     private static final double TAP_MM = 0.25;
     /** 重新装上去的轴，没找正之前每个方向偏多少毫米。 */
@@ -295,7 +294,7 @@ public final class Journal {
         if (open) return opened();
         List<Journal> near = within(player);
         if (near.stream().allMatch(one -> one.state.oilMb() > Oiling.OIL_MB / 2)) return Component.translatable("message.trtr.bearing.oiled_enough");
-        int served = oil(near, GREASE_MB, false).size();
+        int served = oil(near, com.trtr.life.Tallow.millilitres(held), com.trtr.life.Tallow.mineral(held)).size();
         held.consume(1, player);
         sound(SoundEvents.HONEY_BLOCK_SLIDE, 0.8F);
         return Component.translatable("message.trtr.bearing.greased", served);

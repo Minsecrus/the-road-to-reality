@@ -14,6 +14,7 @@ import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.LiquidPort;
 import com.trtr.heat.Fires;
 import com.trtr.life.Perishables;
+import com.trtr.process.Culture;
 import com.trtr.process.MedicineRules;
 import com.trtr.synthesis.SynthesisBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -67,6 +68,12 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
     private Phase phase = Phase.CHARGING;
     private int seconds;
     private int warmSeconds;
+    /** 这一罐霉和杂菌各长到哪儿了（{@link Culture}）；null 是还没接种。 */
+    private Culture.Batch batch;
+    /** 这一罐贴了签没有，和第几炉：贴了的，从罐里拿走的东西都系着这口罐、这一批（docs/057 来历要靠人记）。 */
+    private boolean labelled;
+    private int number;
+    private long started;
 
     public FermenterBlockEntity(BlockPos pos, BlockState state) {
         super(PharmaModule.FERMENTER_ENTITY.get(), pos, state);
@@ -159,20 +166,33 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
         broth = broth.atTemperature(Math.max(floor, broth.temperatureK() - cool));
     }
 
+    /**
+     * 长菌：罐里的霉和杂菌按 {@link Culture} 同一条规律各按温度长，分同一罐养料。
+     * 冷源把罐压在霉最适的温度上，霉跑在前头；罐一热，杂菌（最适是人的体温）长得更快，先占满罐子，这一炉就废了。
+     * 所以"要冷"不是一条单独的规矩，是两种菌在赛跑。
+     */
     private void grow(double fire) {
+        boolean cold = coldStore();
         if (!Double.isNaN(fire)) {
+            // 底下再生火就是煮：霉烫死了，剩下的是一罐熟汤。
             spoil();
             return;
         }
-        boolean cold = coldStore();
         if (!cold && !waterJacket()) {
             broth = broth.atTemperature(MedicineRules.warmedK(++warmSeconds));
-            if (warmSeconds >= MedicineRules.SPOIL_SECONDS) spoil();
+        } else {
+            warmSeconds = 0;
+            broth = broth.atTemperature(MedicineRules.cooledK(cold));
+        }
+        // 超过霉长得动的最高温度，霉就烫死了，罐里剩下的全是杂菌：这一炉废了。
+        if (broth.temperatureK() >= MedicineRules.MOULD.maxK()) {
+            spoil();
             return;
         }
-        warmSeconds = 0;
-        broth = broth.atTemperature(MedicineRules.GROW_K);
-        if (++seconds >= MedicineRules.growSeconds(cold)) finish();
+        seconds++;
+        batch = Culture.step(batch, MedicineRules.BROTH, broth.temperatureK(), 1 / MedicineRules.SECONDS_PER_HOUR);
+        if (batch.spoiled()) spoil();
+        else if (batch.finished()) finish();
     }
 
     /** 烧熟了：霉死了，长出来的也水解掉，只剩一罐酸汤。 */
@@ -192,7 +212,9 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
         double temperature = MedicineRules.GROW_K;
         Mixture solutes = broth.solutes();
         double starch = solutes.amountOf(PharmaSubstances.STARCH);
-        double fermented = starch * MedicineRules.PENICILLIN_SHARE;
+        // 罐里不是只有霉：杂菌占去的那一份糖也烧掉了，只是不出药。霉占了几成，药就出几成。
+        double share = batch == null ? 1 : Math.min(1, Math.pow(10, batch.good() - Culture.FULL));
+        double fermented = starch * MedicineRules.PENICILLIN_SHARE * share;
         double nitrogen = Math.min(solutes.amountOf(ChemWorksSubstances.AMMONIUM_SULFATE), fermented / 4);
         fermented = Math.min(fermented, nitrogen * 4);
         Mixture brew = Mixture.of(temperature, PharmaSubstances.STARCH, fermented)
@@ -233,6 +255,7 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
         if (held.is(com.trtr.life.LifeModule.AMMONIUM_SULFATE.get()) && phase == Phase.CHARGING
                 && salt < MedicineRules.NUTRIENT_SALT_PER_BATCH) return true;
         if (held.is(com.trtr.fluid.FluidModule.FILTER_CLOTH.get()) && !filter) return true;
+        if (held.is(com.trtr.knowledge.KnowledgeModule.SAMPLE_TAG.get()) && !labelled) return true;
         if (seedStock(held, level) && phase == Phase.STERILE && broth.temperatureK() <= MedicineRules.SEED_K) return true;
         if (isContainer(held) && phase == Phase.CHARGING && held(held).waterMb() > 0) return true;
         return isContainer(held) && held(held).isEmpty() && broth.waterMb() > 0;
@@ -264,10 +287,21 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
             sound(SoundEvents.SAND_PLACE, 1.3F);
             return;
         }
+        if (held.is(com.trtr.knowledge.KnowledgeModule.SAMPLE_TAG.get()) && !labelled) {
+            labelled = true;
+            held.consume(1, player);
+            sound(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.0F);
+            return;
+        }
         if (seedStock(held, level) && phase == Phase.STERILE && broth.temperatureK() <= MedicineRules.SEED_K) {
             phase = Phase.GROWING;
             seconds = 0;
             warmSeconds = 0;
+            number++;
+            started = level.getDayTime();
+            // 灭过菌的罐里什么都没有；霉种是一碟纯的，拿长了霉的坏食物顶替就把一身杂菌也带进来了。
+            boolean clean = held.is(PharmaModule.MOULD_CULTURE.get());
+            batch = new Culture.Batch(Culture.PITCHED, clean && filter ? Culture.SCALDED : clean ? Culture.WILD : Culture.DIRTY, 0);
             held.consume(1, player);
             sound(SoundEvents.COMPOSTER_FILL_SUCCESS, 1.2F);
             return;
@@ -295,8 +329,8 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
     @Override
     public void useEmpty(Player player) {
         if (phase == Phase.DONE && level != null) {
-            // 长好了的罐里挂着菌丝：刮一碟下来当下一炉的霉种。
-            give(player, new ItemStack(PharmaModule.MOULD_CULTURE.get()));
+            // 长好了的罐里挂着菌丝：刮一碟下来当下一炉的霉种。贴了签的，这一碟系着这口罐、这一批。
+            give(player, stamped(new ItemStack(PharmaModule.MOULD_CULTURE.get())));
             phase = Phase.CHARGING;
             sound(SoundEvents.COMPOSTER_FILL_SUCCESS, 0.9F);
             return;
@@ -311,6 +345,21 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
         phase = Phase.CHARGING;
         seconds = 0;
         warmSeconds = 0;
+        batch = null;
+        labelled = false;
+    }
+
+    /**
+     * 从罐里拿走的一件：贴了签的系上这口罐、这一批的签，病了查得回去（{@code KnowledgeModule.SAMPLED}）。
+     * 液体沿管子流走就混成一堆，来历留不住——那是物质那本账的规矩（docs/057），不在这里补。
+     */
+    private ItemStack stamped(ItemStack stack) {
+        if (labelled && level != null) {
+            stack.set(com.trtr.knowledge.KnowledgeModule.SAMPLED.get(), new com.trtr.process.NotebookData.Stamp(
+                    started, level.dimension().location().toString(), worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
+                    "block.trtr.fermenter", number));
+        }
+        return stack;
     }
 
     // ---- 管路：水从管子进来，长好的培养液从管子出去
@@ -356,7 +405,7 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
     public Component status() {
         int left = switch (phase) {
             case CHARGING -> charged() ? MedicineRules.STERILISE_SECONDS - seconds : 0;
-            case GROWING -> MedicineRules.growSeconds(coldStore()) - seconds;
+            case GROWING -> (int) Math.round(Math.max(0, 1 - (batch == null ? 0 : batch.done())) * MedicineRules.GROW_SECONDS);
             default -> 0;
         };
         return Component.translatable("message.trtr.fermenter.status",
@@ -394,6 +443,14 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
         tag.putString("phase", phase.name());
         tag.putInt("seconds", seconds);
         tag.putInt("warm", warmSeconds);
+        tag.putBoolean("labelled", labelled);
+        tag.putInt("number", number);
+        tag.putLong("started", started);
+        if (batch != null) {
+            tag.putDouble("good", batch.good());
+            tag.putDouble("bad", batch.bad());
+            tag.putDouble("done", batch.done());
+        }
     }
 
     @Override
@@ -406,6 +463,12 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
         phase = tag.contains("phase") ? Phase.valueOf(tag.getString("phase")) : Phase.CHARGING;
         seconds = tag.getInt("seconds");
         warmSeconds = tag.getInt("warm");
+        labelled = tag.getBoolean("labelled");
+        number = tag.getInt("number");
+        started = tag.getLong("started");
+        // 旧存档里长到一半的罐子没有菌数：按接了种、还没长起来算，接着长。
+        batch = tag.contains("good") ? new Culture.Batch(tag.getDouble("good"), tag.getDouble("bad"), tag.getDouble("done"))
+                : phase == Phase.GROWING ? new Culture.Batch(Culture.PITCHED, Culture.SCALDED, 0) : null;
     }
 
     /** 测点：温度。 */

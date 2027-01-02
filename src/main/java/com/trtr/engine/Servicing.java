@@ -30,8 +30,6 @@ import org.jetbrains.annotations.Nullable;
 final class Servicing {
     /** 烧着机油的排气。 */
     static final net.minecraft.core.particles.DustParticleOptions BLUE_SMOKE = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.62F, 0.68F, 0.85F), 1.3F);
-    /** 一件润滑油（植物油、动物脂）顶多少机油，mB。 */
-    static final double OIL_ITEM_MB = 250;
     /** 人摇一把做的功，J：两秒里能使出一百五十瓦上下，摇得再急也只算这么多。 */
     static final double PULL_JOULES = 150;
     static final float PULL_EXHAUSTION = com.trtr.process.Muscle.exhaustion(PULL_JOULES, com.trtr.process.Muscle.Limb.ARMS);
@@ -82,8 +80,10 @@ final class Servicing {
             if (!old.isEmpty()) KnappingMenu.give(player, old);
             sound(level, player, SoundEvents.SMITHING_TABLE_USE);
         } else if (held.is(EngineModule.LUBRICANTS)) {
-            if (motor.freeOilMb() < OIL_ITEM_MB / 2) return Component.translatable("message.trtr.engine.oil_full");
-            motor.addOil(OIL_ITEM_MB);
+            // 一件油有多少毫升只问它的成分（life.Tallow）：油脂那本账是土地与生命记的。
+            double mb = com.trtr.life.Tallow.millilitres(held);
+            if (motor.freeOilMb() < mb / 2) return Component.translatable("message.trtr.engine.oil_full");
+            motor.addOil(mb);
             held.consume(1, player);
             sound(level, player, SoundEvents.BOTTLE_EMPTY);
         } else if (WaterPails.full(held)) {

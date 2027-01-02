@@ -184,12 +184,12 @@ public class PharmaGameTests {
         helper.assertTrue(vat.broth().temperatureK() <= MedicineRules.SEED_K,
                 "It cools to seeding heat: " + Math.round(vat.broth().temperatureK()));
 
-        // 没有冷源：代谢的热把自己烧熟。
+        // 没有冷源：代谢的热把罐子捂热，杂菌长得比霉快，先占满罐子。
         vat.use(player, InteractionHand.MAIN_HAND, new ItemStack(PharmaModule.MOULD_CULTURE.get()));
         helper.assertTrue(vat.phase() == FermenterBlockEntity.Phase.GROWING, "Seeded: " + vat.phase());
-        for (int i = 0; i <= MedicineRules.SPOIL_SECONDS; i++) vat.stepSecond();
+        for (int i = 0; i < 4 * MedicineRules.GROW_SECONDS && vat.phase() == FermenterBlockEntity.Phase.GROWING; i++) vat.stepSecond();
         helper.assertTrue(vat.phase() == FermenterBlockEntity.Phase.SPOILED,
-                "With no cooling the batch cooks itself: " + vat.phase());
+                "With no cooling the spoilers win the tank: " + vat.phase());
 
         // 砌一间冰窖，换一台罐重来一炉。
         helper.setBlock(at.east(), Blocks.PACKED_ICE);
@@ -208,7 +208,7 @@ public class PharmaGameTests {
             vat.stepSecond();
         }
         vat.use(player, InteractionHand.MAIN_HAND, new ItemStack(PharmaModule.MOULD_CULTURE.get()));
-        for (int i = 0; i <= MedicineRules.growSeconds(true) && vat.phase() == FermenterBlockEntity.Phase.GROWING; i++) {
+        for (int i = 0; i < 4 * MedicineRules.GROW_SECONDS && vat.phase() == FermenterBlockEntity.Phase.GROWING; i++) {
             vat.stepSecond();
         }
         helper.assertTrue(vat.phase() == FermenterBlockEntity.Phase.DONE, "Beside the ice it finishes: " + vat.phase());

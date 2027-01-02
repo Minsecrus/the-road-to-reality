@@ -3433,7 +3433,36 @@
     "trtr:iron_girder[axis=z]"
   ],
   "trtr:iron_shaft": [
-    "trtr:iron_shaft[axis=x,running=true]"
+    "trtr:iron_shaft[axis=x,flange=bolted,running=true]",
+    "trtr:iron_shaft[axis=x,flange=bolted,running=false]",
+    "trtr:iron_shaft[axis=x,flange=pinned,running=true]",
+    "trtr:iron_shaft[axis=x,flange=pinned,running=false]",
+    "trtr:iron_shaft[axis=x,flange=sheared,running=true]",
+    "trtr:iron_shaft[axis=x,flange=sheared,running=false]",
+    "trtr:iron_shaft[axis=x,flange=leather,running=true]",
+    "trtr:iron_shaft[axis=x,flange=leather,running=false]",
+    "trtr:iron_shaft[axis=x,flange=rubber,running=true]",
+    "trtr:iron_shaft[axis=x,flange=rubber,running=false]",
+    "trtr:iron_shaft[axis=y,flange=bolted,running=true]",
+    "trtr:iron_shaft[axis=y,flange=bolted,running=false]",
+    "trtr:iron_shaft[axis=y,flange=pinned,running=true]",
+    "trtr:iron_shaft[axis=y,flange=pinned,running=false]",
+    "trtr:iron_shaft[axis=y,flange=sheared,running=true]",
+    "trtr:iron_shaft[axis=y,flange=sheared,running=false]",
+    "trtr:iron_shaft[axis=y,flange=leather,running=true]",
+    "trtr:iron_shaft[axis=y,flange=leather,running=false]",
+    "trtr:iron_shaft[axis=y,flange=rubber,running=true]",
+    "trtr:iron_shaft[axis=y,flange=rubber,running=false]",
+    "trtr:iron_shaft[axis=z,flange=bolted,running=true]",
+    "trtr:iron_shaft[axis=z,flange=bolted,running=false]",
+    "trtr:iron_shaft[axis=z,flange=pinned,running=true]",
+    "trtr:iron_shaft[axis=z,flange=pinned,running=false]",
+    "trtr:iron_shaft[axis=z,flange=sheared,running=true]",
+    "trtr:iron_shaft[axis=z,flange=sheared,running=false]",
+    "trtr:iron_shaft[axis=z,flange=leather,running=true]",
+    "trtr:iron_shaft[axis=z,flange=leather,running=false]",
+    "trtr:iron_shaft[axis=z,flange=rubber,running=true]",
+    "trtr:iron_shaft[axis=z,flange=rubber,running=false]"
   ],
   "trtr:iron_tank": [
     "trtr:iron_tank[fill=0,liquid=water]",
@@ -5572,6 +5601,9 @@
     "trtr:rice[age=4]",
     "trtr:rice[age=7]"
   ],
+  "trtr:river_silt": [
+    "trtr:river_silt"
+  ],
   "trtr:roast_heap": [
     "trtr:roast_heap[lit=true]",
     "trtr:roast_heap[lit=false]"
@@ -6906,6 +6938,16 @@
   ],
   "trtr:thrift": [
     "trtr:thrift"
+  ],
+  "trtr:tide_gate": [
+    "trtr:tide_gate[facing=north,open=true,powered=true]",
+    "trtr:tide_gate[facing=north,open=false,powered=true]",
+    "trtr:tide_gate[facing=south,open=true,powered=true]",
+    "trtr:tide_gate[facing=south,open=false,powered=true]",
+    "trtr:tide_gate[facing=west,open=true,powered=true]",
+    "trtr:tide_gate[facing=west,open=false,powered=true]",
+    "trtr:tide_gate[facing=east,open=true,powered=true]",
+    "trtr:tide_gate[facing=east,open=false,powered=true]"
   ],
   "trtr:timber_prop": [
     "trtr:timber_prop[tarred=true]"

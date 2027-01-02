@@ -12,7 +12,7 @@ ITEMS = {
     'middlings': ('次粉', 'Middlings'),
     'bran': ('麸皮', 'Bran'),
     'ale': ('麦酒', 'Ale'), 'vinegar': ('醋', 'Vinegar'), 'yeast': ('酵母', 'Yeast'), 'spent_grain': ('酒糟', 'Spent Grain'),
-    'whey': ('乳清', 'Whey'),
+    'whey': ('乳清', 'Whey'), 'pickles': ('腌菜', 'Pickles'),
 }
 for name in ITEMS:
     item_model(name)
@@ -119,7 +119,7 @@ block_loot('young_tree', [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'n
 # Open at the top: what is in it lies below the rim, or every crock looks the same.
 CROCK_BODY = [*round_ring(2, 14, 0, 14, top='side', bottom='side'), cuboid([4, 0, 4], [12, 1, 12], {'up': 'inner', 'down': 'side'})]
 block_model('brewing_crock', CROCK_BODY, {'side': 'brewing_crock_side', 'inner': 'brewing_crock_inner'})
-CONTENTS = ['water', 'mash', 'ale', 'vinegar', 'milk', 'cheese', 'rot']
+CONTENTS = ['water', 'mash', 'ale', 'vinegar', 'milk', 'cheese', 'rot', 'brine', 'pickle', 'slime']
 for content in CONTENTS:
     block_model(f'brewing_crock_{content}', [cuboid([4, 10, 4], [12, 11, 12], {'up': 'top'})], {'top': f'brewing_crock_{content}'})
 block_model('brewing_crock_bubbles', [cuboid([4, 11, 4], [12, 11.1, 12], {'up': 'top'})], {'top': 'brewing_crock_bubbles'}, render_type=CUTOUT)
@@ -137,6 +137,9 @@ write('data/trtr/recipe/flatbread_from_white_flour.json', {'type': 'trtr:tainted
                                                            'ingredient': {'item': 'trtr:white_flour'}, 'result': {'id': 'trtr:flatbread'},
                                                            'experience': 0.1, 'cookingtime': 600})
 tag('item', 'fodder', ['trtr:bran', 'trtr:middlings', 'trtr:spent_grain', 'trtr:whey'])
+# What goes in a pickling crock (life.Crock, process.Culture.PICKLE): watery leaves and roots, not grain or beans.
+tag('item', 'pickling_greens', ['minecraft:carrot', 'minecraft:beetroot', 'trtr:wild_root', 'trtr:gourd',
+                                'minecraft:brown_mushroom', 'minecraft:kelp'])
 # Thrown into a pond they rot away and feed the water (life.Fisheries): the Chinese fishpond and the monastery carp pond.
 tag('item', 'pond_feed', ['trtr:manure', 'trtr:bran', 'trtr:middlings', 'trtr:spent_grain', 'trtr:plant_fiber'])
 tag('item', 'fermenter_feed', ['trtr:middlings', 'trtr:white_flour'])
@@ -183,9 +186,10 @@ lang({
     'message.trtr.bolter_full': ('箱子满了', 'The chest is full'),
     'message.trtr.bolter_needs_cloth': ('筛筒上没蒙布，什么也分不开', 'There is no cloth on the reel: nothing parts'),
     'block.trtr.brewing_crock': ('酿缸', 'Brewing Crock'), 'block.trtr.young_tree': ('小树', 'Young Tree'),
-    'tooltip.trtr.brewing_crock': ('酒：一升水、两件大麦，底下生火煮开，撤火，投酵母，凉处放几天，拿玻璃瓶舀。奶酪：缸先装水烧开倒掉，四桶奶、一份盐，兑上一点乳清，放一天一夜。用过的缸要再烫',
+    'tooltip.trtr.brewing_crock': ('酒：一升水、两件大麦，底下生火煮开，撤火，投酵母，凉处放几天，拿玻璃瓶舀。奶酪：缸先装水烧开倒掉，四桶奶、一份盐，兑上一点乳清，放一天一夜。腌菜：一升水、四件菜、一份盐，缸口压一块实心方块。用过的缸要再烫，或者拿肥皂刷',
                                    'Ale: a litre of water and two barley, boiled over a fire; take the fire away, pitch yeast, leave it somewhere cool for some days, draw it with glass bottles. '
-                                   'Cheese: boil water in the crock and pour it out first; four buckets of milk, a measure of salt, a little whey, a day and a night. Scald the crock again after use'),
+                                   'Cheese: boil water in the crock and pour it out first; four buckets of milk, a measure of salt, a little whey, a day and a night. '
+                                   'Pickles: a litre of water, four of greens, a measure of salt, and a solid block set on top. Scald the crock again after use, or scrub it with soap'),
     'tooltip.trtr.ale': ('煮过的麦汁发的，比生水干净。能放三十天', 'Made of boiled wort: cleaner than raw water. Keeps thirty days'),
     'tooltip.trtr.vinegar': ('杂菌占了上风的一缸酒', 'A crock of ale the wrong germs won'),
     'tooltip.trtr.yeast': ('上一缸留下的，投进下一缸就发得又快又干净。三天里要用掉', 'Kept from the last crock: pitched into the next it starts fast and clean. Use it within three days'),
@@ -196,5 +200,11 @@ lang({
     'message.trtr.crock_ale': ('还在发，或者拿玻璃瓶来舀', 'Still working, or bring glass bottles'),
     'message.trtr.crock_vinegar': ('酸了：拿玻璃瓶舀出醋来', 'Gone sour: draw the vinegar with glass bottles'),
     'message.trtr.crock_milk': ('奶还在凝，放一天一夜', 'The milk is still setting: a day and a night'),
+    'message.trtr.crock_brine': ('还在腌。缸口压一块实心的方块，菜才不透气', 'Still pickling. Put a solid block on the crock so no air gets at it'),
+    'message.trtr.crock_pickle': ('腌好了：空手取菜', 'Pickled: take it by hand'),
+    'message.trtr.crock_slime': ('一缸烂菜，发黏发臭：霉和产膜酵母占了上风。缸口没压住，或者盐太少',
+                                 'A crock of slime: the mould and the film yeast won. The crock was left open to the air, or there was not enough salt'),
+    'tooltip.trtr.pickles': ('盐和乳酸一起把杂菌压住，所以放得住。菜叶上本来就带乳酸菌，腌菜从不接种',
+                             'Salt and lactic acid together hold the spoilers down, so it keeps. The lactic germs come in on the leaves: pickles are never pitched'),
     'message.trtr.oven_needs_flour': ('一个面包要%s件面粉', 'A loaf takes %s measures of flour'),
 })

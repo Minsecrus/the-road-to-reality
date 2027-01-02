@@ -20,7 +20,8 @@ class ReactionBalanceTest {
             IronChemistry.all(), IronworksChemistry.all(), LeadSilverReactions.all(), FluidReactions.all(),
             ChemWorksReactions.all(), ElectricReactions.all(), SynthesisReactions.all(), LateChemReactions.all(),
             MineSubstances.all(), RareMetals.all(), com.trtr.vacuum.VacuumChemistry.all(), MineGearChemistry.all(), CementRules.all(), Roasting.all(),
-            GeoReactions.all(), OrganicReactions.all(), PharmaReactions.all()).flatMap(List::stream).distinct().toList();
+            GeoReactions.all(), OrganicReactions.all(), PharmaReactions.all(),
+            com.trtr.process.Saponification.all()).flatMap(List::stream).distinct().toList();
 
     @Test
     void everyReactionConservesAtomsAndUsesUpItsLimitingReactant() {

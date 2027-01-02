@@ -67,6 +67,14 @@ public final class Culture {
     public static final Kind ALE = new Kind(YEAST, 96, 1, 0.1);
     /** 奶加盐、加老汤做奶酪：凝乳、出乳清、压榨，二十度上下一天一夜；盐把杂菌压到一半，酸上来以后再压到两成。 */
     public static final Kind CHEESE = new Kind(LACTIC, 12, 0.5, 0.2);
+    /**
+     * 腌菜：盐、乳酸菌、隔绝空气，三样缺一不可。最适温度下三天发透，十八度上的一缸酸菜要两三个星期，
+     * 和现实一样。盐水二到五个百分点，把杂菌压到三成；酸上来以后再压到一成半，所以腌菜放得住。
+     * 压住了不透气，霉和产膜酵母要氧气，长不起来。
+     */
+    public static final Kind PICKLE = new Kind(LACTIC, 72, 0.3, 0.15);
+    /** 同上，可是缸口敞着：菜露在卤水面上，霉和产膜酵母占着空气的便宜，比盐压下去的还凶。 */
+    public static final Kind PICKLE_OPEN = new Kind(LACTIC, 72, 1.2, 0.15);
 
     /** 过了 hours 小时，这段时间的温度是 airK。按一小时一步走，所以隔多久算都一样。 */
     public static Batch step(Batch batch, Kind kind, double airK, double hours) {

@@ -198,7 +198,8 @@ public final class DripOilerBlockEntity extends BlockEntity implements LiquidPor
             if (poured <= 0) return net.minecraft.network.chat.Component.translatable("message.trtr.oil_can_empty");
             pour(poured, true);
         } else {
-            pour(BOTTLE_MB, false);
+            // 一件油有多少毫升只问它的成分（life.Tallow）。
+            pour(com.trtr.life.Tallow.millilitres(held), com.trtr.life.Tallow.mineral(held));
             held.consume(1, player);
         }
         level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.BOTTLE_EMPTY, net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 0.9F);

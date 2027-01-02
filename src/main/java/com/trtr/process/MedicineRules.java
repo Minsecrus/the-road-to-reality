@@ -39,24 +39,45 @@ public final class MedicineRules {
     /** 长菌的温度窗口（真实 24～25 ℃，这里给一档余量）。 */
     public static final double GROW_K = 297;
     public static final double GROW_MAX_K = 303;
-    /** 一炉长多久（为玩法选的；真实的深层发酵要四到五天）。冷库边上这么多秒，只有水套的慢一倍。 */
+    /** 一炉长多久（为玩法选的；真实的深层发酵要四到五天）。 */
     public static final int GROW_SECONDS = 240;
-    public static final int WATER_JACKET_FACTOR = 2;
+    /** 只有水套的罐子，罐里比冷库边上热这么多度：夏天的河水凉不到二十四度。 */
+    public static final double WATER_JACKET_K = 301;
     /** 代谢放的热：没有冷源时每秒升几度。 */
     public static final double METABOLIC_K_PER_SECOND = 0.2;
-    /** 没有冷源撑过这么多秒，一炉就坏了（霉烧死，长出来的也水解掉）。 */
-    public static final int SPOIL_SECONDS = 30;
     /** 找冷库找多远（格）。 */
     public static final int COLD_RANGE = 2;
+
+    /**
+     * 霉在最适温度下每小时长几倍（自然对数）。真实的产黄青霉四五个钟头才翻一倍，一炉要四五天；
+     * 这个数是压过的，为的是一炉仍旧是原来那 {@link #GROW_SECONDS} 秒——压缩是早先为玩法定的，没有改。
+     * 压的只是快慢，形状（温度怎么影响、和杂菌怎么赛跑）是真的。
+     */
+    public static final double MOULD_PER_HOUR = 2;
+
+    /**
+     * 罐里的霉按和酒、奶酪、腌菜同一条生长律长（{@link Culture}，Rosso 的基数温度模型）。
+     * 这不是新菌种，是把从前"长够 {@link #GROW_SECONDS} 秒就成"换成同一条规律：
+     * 三个基数温度就是原来写在这里的那几个数（四度起长、二十四五度最适、三十二度以上不长，
+     * 都是产黄青霉的常见值）。于是"要冷"不再靠一个单独的计时器：罐一热，杂菌（最适是人的体温）长得比霉快，
+     * 先占满罐子，这一炉就废了——和一缸酒变成醋是同一件事。
+     */
+    public static final Culture.Germ MOULD = new Culture.Germ(277, GROW_K, GROW_MAX_K + 2, MOULD_PER_HOUR);
+
+    /** 长满了以后再出多少小时的药。和长速一样，是压过的。 */
+    public static final double BATCH_HOURS = 2;
+
+    /** 一罐培养液：霉没有盐、没有酒精压杂菌，靠的是灭菌、滤筒和低温，所以罐一热就输。 */
+    public static final Culture.Kind BROTH = new Culture.Kind(MOULD, BATCH_HOURS, 1, 1);
 
     /** 一炉长出多少 mol 青霉素。 */
     public static double penicillinMol(double starchMol) {
         return Math.max(0, starchMol) * PENICILLIN_SHARE * 2 / 8;
     }
 
-    /** 一炉要长几秒：冷库 1 倍，只有水套 2 倍。 */
-    public static int growSeconds(boolean coldStore) {
-        return coldStore ? GROW_SECONDS : GROW_SECONDS * WATER_JACKET_FACTOR;
+    /** 有冷源时罐里是多少度：冷库压得到最适，只有水套的压不到，霉慢、杂菌快。 */
+    public static double cooledK(boolean coldStore) {
+        return coldStore ? GROW_K : WATER_JACKET_K;
     }
 
     /** 没有冷源的这些秒里，罐里的温度。 */
