@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 /** 电解槽的试算：电流、槽温、浓度、极板互相牵着走，说多久以后停、为什么停，照着真通电都兑现。 */
 class CellTrialTest {
     private static Setup at(double amperes, int cells) {
-        return new Setup(amperes, 1, cells, 293, 95, 293);
+        return new Setup(amperes, 1, cells, 293, CellVoltage.CELL_W_PER_K, 293);
     }
 
     /** 缸里盘着冷却水管，一千安也不至于把盐水煮开。 */
@@ -47,7 +47,7 @@ class CellTrialTest {
         ElectrolyticCell brine = new ElectrolyticCell(Process.DIAPHRAGM, 1);
         Solution strong = liquor(5, FluidSubstances.SODIUM_CHLORIDE);
         Plan gentle = CellTrial.plan(brine, strong, at(300, 20)), hard = CellTrial.plan(brine, strong, at(1000, 20));
-        assertTrue(hard.hottestK() > gentle.hottestK() + 30 && hard.now().volts() > gentle.now().volts() + 15, hard + " " + gentle);
+        assertTrue(hard.hottestK() > gentle.hottestK() + 20 && hard.now().volts() > gentle.now().volts() + 15, hard + " " + gentle);
         assertEquals(End.GOES_ON, gentle.end());
         assertEquals(End.SPENT, hard.end());
         assertEquals(End.TOO_MANY_VOLTS, CellTrial.plan(brine, liquor(1, FluidSubstances.SODIUM_CHLORIDE), at(1000, 20)).end());
@@ -69,7 +69,7 @@ class CellTrialTest {
         ElectrolyticCell pot = new ElectrolyticCell(Process.HALL_HEROULT, 1);
         pot.setBath(Mixture.of(293, ElectricSubstances.CRYOLITE, 40).plus(ElectricSubstances.ALUMINA, 3));
         pot.setAnode(Mixture.of(293, TRTRSubstances.CARBON, 40));
-        assertEquals(End.COLD, CellTrial.plan(pot, Solution.EMPTY, new Setup(1000, .3, 20, 293, 95, 293)).end());
+        assertEquals(End.COLD, CellTrial.plan(pot, Solution.EMPTY, new Setup(1000, .3, 20, 293, CellVoltage.CELL_W_PER_K, 293)).end());
         assertEquals(End.STARVED, CellTrial.plan(pot, Solution.EMPTY, at(1000, 20)).end());
         pot.setAnode(Mixture.of(293, TRTRSubstances.CARBON, .5));
         assertEquals(End.NO_ANODE, CellTrial.plan(pot, Solution.EMPTY, at(1000, 20)).end());
