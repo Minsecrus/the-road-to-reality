@@ -86,8 +86,8 @@ public final class PharmaProcesses {
                                 Heat.AMBIENT_K)))
                         .cond("ferment", Arg.num(MedicineRules.STERILISE_K), Arg.num(MedicineRules.STERILISE_SECONDS),
                                 Arg.num(MedicineRules.SEED_K), Arg.num(MedicineRules.GROW_SECONDS),
-                                Arg.num(MedicineRules.GROW_SECONDS * MedicineRules.WATER_JACKET_FACTOR),
-                                Arg.num(MedicineRules.SPOIL_SECONDS))
+                                Arg.num(MedicineRules.WATER_JACKET_K),
+                                Arg.num(MedicineRules.GROW_MAX_K))
                         .reaction(PharmaReactions.PENICILLIN_FERMENTATION.id())
                         .build(),
                 // 提取：滤掉菌丝，在蒸发锅里晾着浓缩，结晶刮成一支一支。加热就水解掉。

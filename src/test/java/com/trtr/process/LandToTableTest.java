@@ -223,6 +223,39 @@ class LandToTableTest {
         assertEquals(once, often, "away or at home");
     }
 
+    /** 青霉素罐走的是同一条生长律：冷库里霉跑在前头，只有水套的慢、出药少，超过霉长得动的温度一罐全废。 */
+    @Test
+    void thePenicillinTankRunsOnTheSameGrowthLaw() {
+        int cold = batchSeconds(MedicineRules.GROW_K), jacket = batchSeconds(MedicineRules.WATER_JACKET_K);
+        assertTrue(cold > 0 && Math.abs(cold - MedicineRules.GROW_SECONDS) < MedicineRules.GROW_SECONDS,
+                "beside a cold store a batch is still about " + MedicineRules.GROW_SECONDS + " s: " + cold);
+        assertTrue(jacket > cold, "a water jacket alone is slower: " + jacket + " against " + cold);
+        assertTrue(share(MedicineRules.WATER_JACKET_K) < share(MedicineRules.GROW_K),
+                "and the spoilers take a bigger share of the tank, so the batch yields less");
+        assertEquals(0, MedicineRules.MOULD.rate(MedicineRules.MOULD.maxK() + 1), 1e-12, "above its top the mould does not grow at all");
+        assertTrue(Culture.SPOILAGE.rate(313) > MedicineRules.MOULD.rate(303), "a warm tank belongs to the spoilers");
+    }
+
+    /** 这个温度下一炉要几秒（罐子每秒走一小时的 1/SECONDS_PER_HOUR）。长不成返回 -1。 */
+    private static int batchSeconds(double kelvin) {
+        Culture.Batch batch = new Culture.Batch(Culture.PITCHED, Culture.SCALDED, 0);
+        for (int second = 1; second <= 20 * MedicineRules.GROW_SECONDS; second++) {
+            batch = Culture.step(batch, MedicineRules.BROTH, kelvin, 1 / MedicineRules.SECONDS_PER_HOUR);
+            if (batch.spoiled()) return -1;
+            if (batch.finished()) return second;
+        }
+        return -1;
+    }
+
+    /** 长完以后霉占了罐子的几成：出多少药按它。 */
+    private static double share(double kelvin) {
+        Culture.Batch batch = new Culture.Batch(Culture.PITCHED, Culture.SCALDED, 0);
+        for (int second = 1; second <= 20 * MedicineRules.GROW_SECONDS && !batch.finished(); second++) {
+            batch = Culture.step(batch, MedicineRules.BROTH, kelvin, 1 / MedicineRules.SECONDS_PER_HOUR);
+        }
+        return Math.pow(10, batch.good() - Culture.FULL);
+    }
+
     private static Solutions.Separation boil(Solution kettle, double hours) {
         Solutions.Separation state = new Solutions.Separation(kettle, Mixture.empty(kettle.temperatureK()));
         for (int second = 0; second < hours * MedicineRules.SECONDS_PER_HOUR; second++) {
