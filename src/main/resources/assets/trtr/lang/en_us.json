@@ -7128,6 +7128,8 @@
   "message.trtr.fitter_cannot_stop": "%s cannot stop the machine: put a clutch on its shaft with a lever beside it",
   "message.trtr.fitter_cannot_start": "%s has mended it, but the engine will not start: look to its fuel and water",
   "message.trtr.steam_engine.shut": "the stop valve is shut; sneak-use empty-handed to open it",
+  "message.trtr.miner_fire_in_the_hole": "%s calls: fire in the hole! He lights nothing until you are more than %s blocks away",
+  "message.trtr.miner_waits_for": "%s cannot fire his shot: %s is still beside the hole at %s, %s, %s and does not get away",
   "item.trtr.hot_tops": "Hot Tops",
   "tooltip.trtr.hot_tops": "Use it on a steel ladle. Set on the ingot moulds it more than halves what is cropped; it does nothing for a strand",
   "message.trtr.ladle_hot_tops": " · hot tops for %s more bars",

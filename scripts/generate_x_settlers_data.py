@@ -671,6 +671,8 @@ translations.update({
     'message.trtr.miner_no_lamp': ('%s 停工：这里有煤，要安全灯和油脂才敢下去', '%s has stopped: there is coal here, and he wants a safety lamp and oil or tallow'),
     'message.trtr.miner_no_timber': ('%s 停工：顶板不稳，仓库里没有木支柱', '%s has stopped: the roof is unsafe and there are no props in the store'),
     'message.trtr.miner_no_ladder': ('%s 停工：凿井要梯子', '%s has stopped: the shaft needs ladders'),
+    'message.trtr.miner_fire_in_the_hole': ('%s 喊：放炮了！退到 %s 格以外他才点火', '%s calls: fire in the hole! He lights nothing until you are more than %s blocks away'),
+    'message.trtr.miner_waits_for': ('%s 点不了炮：%s 一直在炮眼边上（%s, %s, %s），走不开', '%s cannot fire his shot: %s is still beside the hole at %s, %s, %s and does not get away'),
     'message.trtr.miner_no_tools': ('%s 停工：仓库里没有啃得动这岩石的镐，也没有石锤', '%s has stopped: no pick in the store will cut this rock, and there is no stone hammer'),
     'message.trtr.mason_no_chisel': ('%s 停工：没有修得动这石坯的凿子', '%s has no chisel that will cut this stone blank'),
     'message.trtr.mason_no_water': ('%s 停工：木楔要泼水才胀，仓库里放一桶水', '%s needs water to swell the wedge: put a bucket of it in the store'),
