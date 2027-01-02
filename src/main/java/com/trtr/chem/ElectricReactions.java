@@ -55,7 +55,9 @@ public final class ElectricReactions {
     public static final Reaction CHROMITE_REDUCTION = Reaction.of("chromite_reduction")
             .reactant(CHROMITE, 1).reactant(CARBON, 4)
             .product(IRON, 1).product(CHROMIUM, 2).product(CARBON_MONOXIDE, 4)
-            .condition(new Reaction.Condition(1900, Double.MAX_VALUE, null)).build();
+            // Chromic oxide gives way to carbon from about 1500 K, the spinel a little later: before manganese, and well before silica,
+            // or the sand in the ore would eat the coke first.
+            .condition(new Reaction.Condition(1650, Double.MAX_VALUE, null)).build();
     /** 块炼炉的木炭床上做（process.ShaftFurnace 按份额推进）。电弧炉里分两步：软锰矿 808 K 放氧成 MnO，MnO 再被碳还原。 */
     public static final Reaction MANGANESE_REDUCTION = Reaction.of("manganese_reduction")
             .reactant(PYROLUSITE, 1).reactant(CARBON, 2)

@@ -253,6 +253,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
                 Atmosphere.release(server, worldPosition, gas.atTemperature(Heat.AMBIENT_K));
             }
             if (fluid()) refine();
+            else if (!lance.isEmpty() && level instanceof ServerLevel server) Atmosphere.releaseUp(server, worldPosition, lance); // it froze over in the meantime
             lance = Mixture.empty(Heat.AMBIENT_K);
             return;
         }
