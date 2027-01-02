@@ -585,6 +585,11 @@ public final class ClientCheck {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = STAGE_MIN_X; x <= STAGE_MAX_X; x++) {
             for (int z = STAGE_MIN_Z; z <= STAGE_MAX_Z; z++) {
+                pos.set(x, floorY, z);
+                if (!level.getBlockState(pos).is(Blocks.LIGHT_GRAY_CONCRETE)) {
+                    level.removeBlockEntity(pos);
+                    level.setBlock(pos, Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), PLACE_FLAGS | Block.UPDATE_SUPPRESS_DROPS);
+                }
                 for (int y = floorY + 1; y <= floorY + STAGE_HEIGHT; y++) {
                     pos.set(x, y, z);
                     if (!level.getBlockState(pos).isAir()) {
@@ -599,6 +604,10 @@ public final class ClientCheck {
             if (!(entity instanceof Player)) doomed.add(entity);
         }
         doomed.forEach(Entity::discard);
+        Minecraft.getInstance().execute(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null) mc.particleEngine.setLevel(mc.level);
+        });
     }
 
     private record Shown(Block block, BlockState state, String label) {}
@@ -1058,10 +1067,10 @@ public final class ClientCheck {
      * 一排看得出里面是什么的酿缸、翻了塘漂着的鱼。摆设在 {@link LifeScenes}。
      */
     private static void planLife(List<Step> plan) {
-        row(plan, "trees and stools", "life_wood.png", "life", new BlockPos(2, floorY + 1, 8), 4.6, LifeScenes::wood);
-        row(plan, "a glasshouse", "life_glasshouse.png", "life", new BlockPos(5, floorY + 1, 8), 4.2, LifeScenes::glasshouse);
-        row(plan, "crocks", "life_crocks.png", "life", new BlockPos(1, floorY + 1, 8), 5.4, LifeScenes::crocks);
-        row(plan, "a pond turned over", "life_pond.png", "life", new BlockPos(8, floorY + 1, 8), 4.0, LifeScenes::pond);
+        row(plan, "trees and stools", "life_wood.png", "life", new BlockPos(2, floorY + 1, 8), 6.8, 2.2, 16, LifeScenes::wood);
+        row(plan, "a glasshouse", "life_glasshouse.png", "life", new BlockPos(5, floorY + 1, 8), 6.0, 2.4, 18, LifeScenes::glasshouse);
+        row(plan, "crocks", "life_crocks.png", "life", new BlockPos(1, floorY + 1, 8), 8.6, 4.0, 26, LifeScenes::crocks);
+        row(plan, "a pond turned over", "life_pond.png", "life", new BlockPos(8, floorY + 1, 8), 4.6, 2.4, 18, LifeScenes::pond);
         plan.add(onServer("clear the life stage", server -> {
             clearStage(server.overworld());
             camera(server, 8, floorY + 6, 12, 180, 40);
@@ -1069,7 +1078,7 @@ public final class ClientCheck {
     }
 
     /** 搭一排东西，给每样写上名字，拍一张。builder 返回从西到东每样叫什么。 */
-    private static void row(List<Step> plan, String what, String file, String module, BlockPos west, double back,
+    private static void row(List<Step> plan, String what, String file, String module, BlockPos west, double back, double up, float pitch,
             java.util.function.BiFunction<ServerLevel, BlockPos, List<String>> builder) {
         List<String> names = new ArrayList<>();
         plan.add(onServer(what, server -> {
@@ -1077,7 +1086,7 @@ public final class ClientCheck {
             clearStage(level);
             names.clear();
             names.addAll(builder.apply(level, west));
-            camera(server, west.getX() + names.size() - 0.5, west.getY() + 2.2, west.getZ() + back, 180, 16);
+            camera(server, west.getX() + names.size() - 0.5, west.getY() + up, west.getZ() + back, 180, pitch);
         }));
         plan.add(act("name " + what, () -> {
             List<Label> labels = new ArrayList<>();
@@ -1179,7 +1188,7 @@ public final class ClientCheck {
             clearStage(server.overworld());
             String wrong = CareScenes.flanges(server.overworld(), at[0], server.getPlayerList().getPlayers().getFirst());
             if (wrong != null) problem("scene", "the flanges", wrong);
-            camera(server, at[0].getX() + 4, at[0].getY() + 2.0, at[0].getZ() + 4.4, 180, 10);
+            camera(server, at[0].getX() + 4, at[0].getY() + 2.2, at[0].getZ() + 5.6, 180, 12);
         }));
         plan.add(waitTicks(30));
         plan.addAll(shot("shaft_flanges.png", "scene", "power", array("flanges, below: bolted, nails for shear pins, the nails gone; above: collars of leather, of rubber")));
@@ -1452,6 +1461,7 @@ public final class ClientCheck {
             plan.add(onServer("heat to the tower", server -> HeatScenes.heat(tower[0])));
             plan.add(waitTicks(20));
         }
+        plan.add(act("name the working tower", () -> HOLD.show("cooling tower, working", List.of())));
         plan.addAll(shot("heat_cooling_tower.png", "scene", "heat", array("the same with half a megawatt to get rid of: wet slats, a plume off the top")));
         plan.add(onServer("clear the heat away", server -> {
             clearStage(server.overworld());
@@ -1503,7 +1513,7 @@ public final class ClientCheck {
             clearStage(server.overworld());
             at[0] = new BlockPos(6, floorY + 1, 6);
             YardScenes.yard(server.overworld(), at[0], 9, true, false);
-            camera(server, at[0].getX() + 2, at[0].getY() + 1.3, at[0].getZ() + 3.6, 180, 10);
+            camera(server, at[0].getX() + 2, at[0].getY() + 2.1, at[0].getZ() + 4.6, 180, 16);
         }));
         plan.add(act("no labels", () -> HOLD.show("the wagon cannot be unloaded, the stands are full; what is on them waits for a wagon", List.of())));
         plan.add(waitTicks(50));
@@ -1587,7 +1597,7 @@ public final class ClientCheck {
         plan.add(act("no labels", () -> HOLD.show("", List.of())));
         plan.add(await("somebody to stand there with an empty pail", () -> asked(() -> TownScenes.holding(server(), Items.BUCKET)), 20 * 40));
         plan.add(waitTicks(110));
-        plan.add(act("what the board says", () -> note("town", "the town board", TownScenes.said(server(), at))));
+        plan.add(onServer("what the board says", server -> note("town", "the town board", TownScenes.said(server.overworld(), at))));
         plan.addAll(shot("town_board.png", "scene", "town", array("the town board, water in red; a settler at the dry well with an empty pail, one lying ill, pale")));
 
         plan.add(onServer("the well fills and a wall burns", server -> TownScenes.fire(server.overworld())));
@@ -1603,7 +1613,7 @@ public final class ClientCheck {
             camera(server, at.getX() + 1, at.getY() + 2.6, at.getZ() + 5.5, 180, 14);
         }));
         plan.add(await("the builder to be half way", () -> asked(() -> TownScenes.built(server(), at) > 9), 20 * 120));
-        plan.add(act("what the works board says", () -> note("town", "the works board", TownScenes.said(server(), at))));
+        plan.add(onServer("what the works board says", server -> note("town", "the works board", TownScenes.said(server.overworld(), at))));
         plan.addAll(shot("works_board.png", "scene", "town", array("the works board with its writing, the finished hut to the left, the second going up to the right, the builder with a block in his hand")));
         plan.add(onServer("clear the town away", server -> {
             TownScenes.disband(server.overworld());

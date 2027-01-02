@@ -90,7 +90,7 @@ public final class HeatModule {
     public static final DeferredBlock<SteamDeviceBlock> REDUCING_VALVE = piece("reducing_valve", () -> new SteamDeviceBlock(iron(), Block.box(3, 3, 0, 13, 16, 16), SteamDevices.Reducer::new));
     public static final DeferredBlock<SteamDeviceBlock.Inline> CALORIFIER = piece("calorifier", () -> new SteamDeviceBlock.Inline(iron(), Block.box(0, 2, 2, 16, 14, 14), SteamDevices.Calorifier::new));
     public static final DeferredBlock<SteamDeviceBlock.Inline> RADIATOR = piece("cast_iron_radiator", () -> new SteamDeviceBlock.Inline(iron(), Block.box(0, 0, 9, 16, 14, 15), SteamDevices.Radiator::new));
-    public static final DeferredBlock<SteamDeviceBlock> ACCUMULATOR = piece("steam_accumulator", () -> new SteamDeviceBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), SteamDevices.Accumulator::new));
+    public static final DeferredBlock<SteamDeviceBlock> ACCUMULATOR = piece("steam_accumulator", () -> new SteamDeviceBlock(iron(), Block.box(1, 0, 0, 15, 16, 16), SteamDevices.Accumulator::new));
     public static final DeferredBlock<SteamDeviceBlock.Inline> COOLING_TOWER = piece("cooling_tower", () -> new SteamDeviceBlock.Inline(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).noOcclusion(), Block.box(0, 0, 0, 16, 16, 16), CoolingTower::new));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoolingTower>> COOLING_TOWER_ENTITY = entity("cooling_tower", CoolingTower::new, COOLING_TOWER);

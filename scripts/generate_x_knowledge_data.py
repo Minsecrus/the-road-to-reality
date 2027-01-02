@@ -363,7 +363,7 @@ page('electric', '电与合成', 'Electricity and Synthesis', '怎样用电做�
 ])
 
 page('oil', '石油', 'Oil', '地底的油怎样变成光、路和动力。', 'How the oil underground becomes light, roads and power.',
-     'oil_derrick', 'polished_basalt', [
+     'oil_derrick', 'polished_basalt_side', [
     ('oil_strike', 'oil_derrick', '黑色的喷泉', 'The Black Fountain', '钻穿的那一刻，是泥浆的比重在说话。',
      'At the moment of the strike, it is the weight of the mud that speaks.', None),
     ('well_killed', 'minecraft:clay_ball', '压井', 'Killing the Well', '喷上天的东西，被更重的泥浆按了回去。',

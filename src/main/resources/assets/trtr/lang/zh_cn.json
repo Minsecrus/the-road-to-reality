@@ -6651,7 +6651,7 @@
   "message.trtr.patch.drain_first": "先把里面放空",
   "message.trtr.patch.not_metal": "这种壁补不了，只能换",
   "message.trtr.patch.wrong_metal": "另一只手里拿同样的金属来补",
-  "tooltip.trtr.pipe.flow": "每 10 格落 1 格，过 %s mB/秒；每 100 格落 1 格，过 %s",
+  "tooltip.trtr.pipe.flow": "每 10 格落 1 格，过 %s mB/秒；每 100 格落 1 格，过 %s mB/秒",
   "tooltip.trtr.pipe.loss": "泵送 %s mB/秒，每 100 格损失 %s 格扬程",
   "tooltip.trtr.pipe.bend": "一个弯头顶 %s 格直管",
   "tooltip.trtr.pipe.holds": "承 %s 格水头，再高就爆",

@@ -146,9 +146,9 @@ public final class WaterScenes {
             fill(level, at.offset(side, 1, 2), at.offset(side + 2, 1, 8), Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7));
         }
         fill(level, at.offset(12, 1, 0), at.offset(12, 1, 10), Blocks.STONE_BRICKS.defaultBlockState());
-        fill(level, at.offset(-1, 1, -1), at.offset(19, 1, -1), Blocks.STONE_BRICKS.defaultBlockState());
-        fill(level, at.offset(-1, 1, 11), at.offset(19, 1, 11), Blocks.STONE_BRICKS.defaultBlockState());
-        fill(level, at.offset(-1, 1, -1), at.offset(-1, 1, 11), Blocks.STONE_BRICKS.defaultBlockState());
+        fill(level, at.offset(-1, 0, -1), at.offset(19, 1, -1), Blocks.STONE_BRICKS.defaultBlockState());
+        fill(level, at.offset(-1, 0, 11), at.offset(19, 1, 11), Blocks.STONE_BRICKS.defaultBlockState());
+        fill(level, at.offset(-1, 0, -1), at.offset(-1, 1, 11), Blocks.STONE_BRICKS.defaultBlockState());
         ChunkPos here = new ChunkPos(at.offset(8, 0, 5));
         river = BoundingBox.fromCorners(at.offset(8, 0, 0), at.offset(10, 0, 10));
         Waters.layRiver(level, river, here, List.of(here, new ChunkPos(here.x + 300, here.z)), WaterScale.mbPerSecond(1), 0);

@@ -13,7 +13,7 @@
     "show_toast": true,
     "announce_to_chat": false,
     "hidden": false,
-    "background": "minecraft:textures/block/polished_basalt.png"
+    "background": "minecraft:textures/block/polished_basalt_side.png"
   },
   "criteria": {
     "milestone": {

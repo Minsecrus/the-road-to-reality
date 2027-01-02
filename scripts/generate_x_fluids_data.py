@@ -592,7 +592,7 @@ t.update({
                             'For dilute sulfuric acid; strong sulfuric or nitric acid breaks it'),
  'tooltip.trtr.cast_iron_pipe': ('最粗，送水、浓硫酸、碱；稀酸会让它破掉',
                                  'The widest: water, strong sulfuric acid and lye; dilute acids break it'),
- 'tooltip.trtr.pipe.flow': ('每 10 格落 1 格，过 %s mB/秒；每 100 格落 1 格，过 %s', 'Falling 1 in 10 it carries %s mB/s; 1 in 100, %s'),
+ 'tooltip.trtr.pipe.flow': ('每 10 格落 1 格，过 %s mB/秒；每 100 格落 1 格，过 %s mB/秒', 'Falling 1 in 10 it carries %s mB/s; 1 in 100, %s mB/s'),
  'tooltip.trtr.pipe.loss': ('泵送 %s mB/秒，每 100 格损失 %s 格扬程', 'Pumping %s mB/s costs %s blocks of head per 100 blocks'),
  'tooltip.trtr.pipe.bend': ('一个弯头顶 %s 格直管', 'A bend is worth %s blocks of straight pipe'),
  'tooltip.trtr.pipe.holds': ('承 %s 格水头，再高就爆', 'Holds %s blocks of head and bursts above that'),

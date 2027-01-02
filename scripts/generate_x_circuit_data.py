@@ -91,7 +91,7 @@ NODES = [('root', 'headphones', None, '电波与电路', 'Waves and Circuits', '
          ('memory', 'relay', 'root', '它记得', 'It Remembers', '信号早没了，触点还吸着。', 'The signal is long gone, the contact still holds.'),
          ('printed_circuit', 'printed_circuit_board', 'memory', '印出来的线', 'Wires in Print', '一张图描一百遍，蚀出来的一百块一模一样。', 'Trace one drawing a hundred times, and a hundred boards come out of the bath alike.')]
 for name, icon, parent, *_ in NODES:
-    node(name, icon, parent, 'waxed_cut_copper' if parent is None else None)
+    node(name, icon, parent, 'cut_copper' if parent is None else None)
 
 # ---- models. All face north (z = 0).
 BRASS, STEEL, EBONITE, WOOD, WIRE = 'trim:brass', 'trim:steel', 'circuit/ebonite', 'circuit/walnut', 'circuit/winding'

@@ -74,7 +74,7 @@ final class CareScenes {
         town = settlement.id();
         set(level, at.offset(3, 0, -1), Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         set(level, at.offset(2, 0, -1), SettlerModule.STORAGE_FLAG.get().defaultBlockState());
-        SettlerEntity hand = Settlements.spawnSettler(level, settlement, at.offset(0, 0, 1));
+        SettlerEntity hand = Settlements.spawnSettler(level, settlement, at.offset(1, 0, 0));
         hand.setPersistenceRequired();
         fitter = hand.getUUID();
         hand.assign(Professions.get("fitter"), board);

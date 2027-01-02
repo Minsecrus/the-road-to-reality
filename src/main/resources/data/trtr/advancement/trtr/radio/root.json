@@ -13,7 +13,7 @@
     "show_toast": true,
     "announce_to_chat": false,
     "hidden": false,
-    "background": "minecraft:textures/block/waxed_cut_copper.png"
+    "background": "minecraft:textures/block/cut_copper.png"
   },
   "criteria": {
     "milestone": {

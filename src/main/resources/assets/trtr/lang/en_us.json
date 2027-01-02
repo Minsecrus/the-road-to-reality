@@ -6651,7 +6651,7 @@
   "message.trtr.patch.drain_first": "Drain it first",
   "message.trtr.patch.not_metal": "A wall like this cannot be patched, only replaced",
   "message.trtr.patch.wrong_metal": "Hold some of the same metal in the other hand",
-  "tooltip.trtr.pipe.flow": "Falling 1 in 10 it carries %s mB/s; 1 in 100, %s",
+  "tooltip.trtr.pipe.flow": "Falling 1 in 10 it carries %s mB/s; 1 in 100, %s mB/s",
   "tooltip.trtr.pipe.loss": "Pumping %s mB/s costs %s blocks of head per 100 blocks",
   "tooltip.trtr.pipe.bend": "A bend is worth %s blocks of straight pipe",
   "tooltip.trtr.pipe.holds": "Holds %s blocks of head and bursts above that",
