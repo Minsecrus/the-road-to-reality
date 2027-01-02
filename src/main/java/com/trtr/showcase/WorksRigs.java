@@ -149,10 +149,10 @@ final class WorksRigs {
             // Twenty blocks of head and two dynamos on the one shaft, some 200 kW: 60 for the one arc, the rest for the
             // carborundum, which drinks heat as long as it lasts. Five rods in the resistance furnace let it take that much.
             rig.turbine(2, 1, 20);
-            rig.set(2, 0, 2, "iron_shaft[axis=z]");
+            // Coupled face to face: an iron shaft between them would be twisted off.
+            rig.set(2, 0, 2, "dynamo");
             rig.set(2, 0, 3, "dynamo");
-            rig.set(2, 0, 4, "dynamo");
-            rig.wire(3, 0, 4, "busbar");
+            rig.wire(3, 0, 2, "busbar");
             bar(rig, 3, 7, 0, 3);
             // Chromite and coke, one heat in the hopper on top; the electrodes feed in from the front.
             rig.wire(4, 1, 3, "busbar");
