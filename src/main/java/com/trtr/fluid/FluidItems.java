@@ -52,7 +52,7 @@ public final class FluidItems {
         boolean empty = com.trtr.process.ContainerRounding.empty(solution);
         boolean jar = stack.is(BronzeModule.JAR.get());
         if (jar) {
-            boolean plainWater = !empty && solution.solutes().isEmpty() && solution.suspended().isEmpty();
+            boolean plainWater = !empty && com.trtr.process.WaterQuality.natural(solution);
             JarItem.setWater(stack, plainWater ? (int) Math.round(solution.waterMb()) : 0);
             if (plainWater || empty) {
                 stack.remove(FluidModule.FLUID.get());

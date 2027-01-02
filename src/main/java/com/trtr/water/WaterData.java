@@ -30,6 +30,8 @@ final class WaterData extends SavedData {
         long key;
         /** 已经取走、还没从方块上扣掉的，mB，不到一格。 */
         double debt;
+        /** 已经放进来、还不够再添一格的，mB。水面涨了几层、从哪个口子放进来的，都在这一处。 */
+        double extra;
         /** 来水攒着要补回去的，mB。 */
         double stored;
         /** 泉水、地下水每秒补进来多少，mB。 */
@@ -53,7 +55,7 @@ final class WaterData extends SavedData {
         }
 
         boolean idle() {
-            return debt < 1e-6 && stored < 1e-6 && missing == 0;
+            return debt < 1e-6 && extra < 1e-6 && stored < 1e-6 && missing == 0;
         }
     }
 
@@ -114,6 +116,7 @@ final class WaterData extends SavedData {
             Pond pond = new Pond();
             pond.key = entry.getLong("key");
             pond.debt = entry.getDouble("debt");
+            pond.extra = entry.getDouble("extra");
             pond.stored = entry.getDouble("stored");
             pond.inflow = entry.getDouble("inflow");
             pond.springs = entry.contains("springs") ? entry.getDouble("springs") : pond.inflow;
@@ -155,6 +158,7 @@ final class WaterData extends SavedData {
             CompoundTag entry = new CompoundTag();
             entry.putLong("key", key);
             entry.putDouble("debt", pond.debt);
+            entry.putDouble("extra", pond.extra);
             entry.putDouble("stored", pond.stored);
             entry.putDouble("inflow", pond.inflow);
             entry.putDouble("springs", pond.springs);

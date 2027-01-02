@@ -36,7 +36,7 @@ public final class WaterPails {
         if (stack.is(Items.WATER_BUCKET)) return true;
         if (!isWooden(stack)) return false;
         Solution content = FluidItems.content(stack);
-        return content.solutes().isEmpty() && content.suspended().isEmpty() && content.waterMb() >= BUCKET_MB - 1;
+        return com.trtr.process.WaterQuality.fresh(content) && content.waterMb() >= BUCKET_MB - 1;
     }
 
     /** 倒空以后手里剩下的那只桶。 */

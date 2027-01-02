@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GKG",
+    "RCR",
+    "III"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "K": {
+      "item": "minecraft:clock"
+    },
+    "R": {
+      "item": "trtr:relay"
+    },
+    "C": {
+      "item": "trtr:contactor"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:load_switch",
+    "count": 1
+  }
+}

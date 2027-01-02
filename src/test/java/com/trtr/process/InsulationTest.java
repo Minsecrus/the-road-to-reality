@@ -56,6 +56,23 @@ class InsulationTest {
         assertTrue(rubber.ohms() < 1e5, "In the rain it leaks");
     }
 
+    /** What is not a winding leaks in its own way, and never burns through. */
+    @Test
+    void aLampLeaksInTheRainAndAColdFurnaceUntilItIsWarm() {
+        Insulation lamp = new Insulation(Insulation.Kind.FITTING), cell = new Insulation(Insulation.Kind.CELL), furnace = new Insulation(Insulation.Kind.HEATER);
+        double dry = lamp.ohms();
+        lamp.pass(1200, 1, new Insulation.Air(true, 1, true));
+        double rained = lamp.ohms();
+        lamp.pass(3600, 1, new Insulation.Air(false, 0.5, true));
+        assertTrue(rained < dry / 1e3 && lamp.ohms() > rained * 100 && lamp.holds(600), "Wet porcelain " + rained + ", dried again " + lamp.ohms());
+        assertTrue(cell.ohms() < 2e6, "A cell stands in its own splashes: " + cell.ohms());
+        furnace.pass(24 * 3600, 0, MUGGY);
+        double cold = furnace.ohms();
+        furnace.pass(3600, 1, MUGGY);
+        furnace.pass(3600, 0, new Insulation.Air(false, 0.5, false));
+        assertTrue(cold < 1e6 && furnace.ohms() > 30 * cold && furnace.holds(600), "Standing cold it drank, a firing dried it: " + cold + ", " + furnace.ohms());
+    }
+
     @Test
     void earthTakesTheCurrentOffTheHand() {
         double loose = Insulation.touch(110, 1000, Double.POSITIVE_INFINITY), earthed = Insulation.touch(110, 1000, 10);

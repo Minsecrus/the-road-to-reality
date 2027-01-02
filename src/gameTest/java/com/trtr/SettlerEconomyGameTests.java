@@ -330,6 +330,11 @@ public class SettlerEconomyGameTests {
         // ---- a salt works, so that the sums are plain, and the owner walks there
         Town town = data.addTown(center.offset(-900, 0, -600), List.of("trtr:salt", "trtr:alum", "minecraft:leather"));
         settlement.setNeighbour(town);
+        // The town it had from the first day, or one left by a test before this, may lie on the road: he would arrive there, and set out afresh.
+        for (Town other : List.copyOf(data.towns())) {
+            double along = Math.clamp(((other.pos().getX() - center.getX()) * -900 + (other.pos().getZ() - center.getZ()) * -600) / (900.0 * 900 + 600 * 600), 0, 1);
+            if (other != town && Math.hypot(other.pos().getX() - center.getX() + 900 * along, other.pos().getZ() - center.getZ() + 600 * along) < 60) data.removeTown(other);
+        }
         double guess = settlement.landWay().length();
         owner.setPos(center.getX(), center.getY(), center.getZ());
         for (int step = 0; step <= 40; step++) {

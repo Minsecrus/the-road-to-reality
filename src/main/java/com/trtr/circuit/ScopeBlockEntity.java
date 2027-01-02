@@ -16,7 +16,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 示波器：阴极射线管（Braun 1897）加一个锯齿波扫描。贴着一台装了板子的机器放，看板子上任何一点的波形；
  * 自己接着的电线上是交流电的话，也看得见那条正弦波。波形在客户端照板子现算，服务器不多做一件事。
  */
-public class ScopeBlockEntity extends ElectricBlockEntity {
+public class ScopeBlockEntity extends ElectricBlockEntity implements com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.FITTING;
+    }
+
     /** 灯丝、高压和扫描一共要这么多。 */
     public static final double WATTS = 60;
 

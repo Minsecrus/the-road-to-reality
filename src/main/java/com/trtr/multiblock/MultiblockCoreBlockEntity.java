@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 扫描结果缓存到结构包围盒内有方块更新为止（{@link StructureWatch}）；另外每 {@link #RESCAN_STEPS}
  * 步无条件重扫一次，兜住不发邻居更新的改动。
  */
-public abstract class MultiblockCoreBlockEntity extends FurnaceBlockEntity {
+public abstract class MultiblockCoreBlockEntity extends FurnaceBlockEntity implements com.trtr.upkeep.Serviced {
     public static final int RESCAN_STEPS = 60;
 
     private MasonryScan scan;
@@ -169,6 +169,66 @@ public abstract class MultiblockCoreBlockEntity extends FurnaceBlockEntity {
         spill();
         markStructureDirty();
         setChanged();
+    }
+
+    // ---- 补内衬（{@link Relining}）
+
+    /** 内衬吃掉这么多，就该趁停炉补上。 */
+    private static final double THIN = 0.5;
+    /** 凉到这个温度人才待得住。 */
+    private static final double COOL_K = 330;
+    /** 一摩尔砖多少克：硅石、白云石、铝硅砖都在六十上下。 */
+    private static final double BRICK_G_PER_MOL = 60;
+
+    static boolean isBrick(net.minecraft.world.item.ItemStack stack) {
+        return stack.getItem() instanceof net.minecraft.world.item.BlockItem block && MasonryTags.tierOf(block.getBlock().defaultBlockState()) != null;
+    }
+
+    boolean liningWorn() {
+        return structureValid() && furnace.liningLeft(params()) <= THIN;
+    }
+
+    /** 补得上的砖：耐温不比墙上最差的低，酸碱和这座炉子的内衬一样。 */
+    private boolean suits(net.minecraft.world.item.ItemStack stack) {
+        if (!isBrick(stack) || !structureValid()) return false;
+        Cell brick = MasonryTags.cellOf(((net.minecraft.world.item.BlockItem) stack.getItem()).getBlock().defaultBlockState());
+        return brick.ratingK() >= scan().minRatingK() && brick.lining() == scan().lining();
+    }
+
+    /** 人进得去：熄了、凉了、空了。 */
+    private boolean enterable() {
+        return !furnace.isLit() && temperature() <= COOL_K && furnace.contents().isEmpty();
+    }
+
+    /** 拿这叠砖把内衬补厚，用掉几块算几块。补不了返回原因（语言键后缀）。 */
+    @org.jetbrains.annotations.Nullable
+    String reline(net.minecraft.world.item.ItemStack bricks, net.minecraft.world.entity.player.Player player) {
+        if (!suits(bricks)) return "wrong_brick";
+        if (!enterable()) return "not_empty";
+        double each = com.trtr.component.Weights.kgEach(bricks) * 1000 / BRICK_G_PER_MOL;
+        int used = (int) Math.clamp(Math.ceil(furnace.liningWear() / each), 1, bricks.getCount());
+        furnace.reline(Math.max(0, furnace.liningWear() - used * each));
+        bricks.consume(used, player);
+        setChanged();
+        return null;
+    }
+
+    /** 内衬吃薄了，停炉的时候补。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due() {
+        if (level == null || !liningWorn()) return null;
+        net.minecraft.world.item.ItemStack sample = null;
+        for (Pos wall : scan.walls()) {
+            net.minecraft.world.item.ItemStack brick = new net.minecraft.world.item.ItemStack(level.getBlockState(new BlockPos(wall.x(), wall.y(), wall.z())).getBlock());
+            if (suits(brick)) sample = brick;
+        }
+        if (sample == null) return null;
+        double left = furnace.liningLeft(params());
+        int count = (int) Math.clamp(Math.ceil(furnace.liningWear() * BRICK_G_PER_MOL / 1000 / com.trtr.component.Weights.kgEach(sample)), 1, sample.getMaxStackSize());
+        return com.trtr.upkeep.Fault.of(this, "lining", "line", left < 0.2 ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
+                enterable() ? com.trtr.upkeep.Fault.First.NOTHING : com.trtr.upkeep.Fault.First.DRAIN, 1000,
+                List.of(new com.trtr.upkeep.Fault.Spare(this::suits, sample, count)), who -> who.click(worldPosition, this::suits));
     }
 
     /** 炉料洒出：子类把内容物变成掉落物。 */

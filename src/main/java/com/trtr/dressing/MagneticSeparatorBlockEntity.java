@@ -28,7 +28,20 @@ import net.neoforged.neoforge.items.IItemHandler;
  * 电磁铁是 500 W 的用电器（{@link ElectricNode}）：挨着导线时由电网收编，每秒由 {@link #settled} 得到供电比例。
  * 红石信号不能代替电；电网不再来结算（导线拆了）就断电。
  */
-public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHandler, ElectricNode {
+public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHandler, com.trtr.electric.Insulated {
+    private final com.trtr.electric.DeviceInsulation skin = new com.trtr.electric.DeviceInsulation(com.trtr.process.Insulation.Kind.WINDING);
+
+    @Override
+    public com.trtr.electric.DeviceInsulation skin() {
+        return skin;
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        skin.placed(input.get(com.trtr.electric.ElectricModule.INSULATION_STATE.get()));
+    }
+
     public static final double WATTS = 500;
     public static final double SECONDS_PER_PORTION = 2;
 
@@ -187,6 +200,7 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
     public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
         electricRatio = Math.max(0, Math.min(1, ratio));
         settledAt = level == null ? Long.MIN_VALUE : level.getGameTime();
+        if (level != null) skin.settled(level, worldPosition, result, demandWatts() > 0 ? ratio : 0);
     }
 
     // —— IItemHandler：0 进料，1 磁性产物，2 非磁性产物 ——
@@ -246,6 +260,7 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
         if (!magnetic.isEmpty()) tag.put("magnetic", magnetic.save(registries));
         if (!rest.isEmpty()) tag.put("rest", rest.save(registries));
         tag.putDouble("progress", progress);
+        skin.save(tag);
     }
 
     @Override
@@ -255,5 +270,6 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
         magnetic = DressingMachineBlockEntity.read(tag, "magnetic", registries);
         rest = DressingMachineBlockEntity.read(tag, "rest", registries);
         progress = tag.getDouble("progress");
+        skin.load(tag);
     }
 }

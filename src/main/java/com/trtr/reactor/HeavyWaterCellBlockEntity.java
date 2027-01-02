@@ -30,7 +30,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 重水电解槽组：一串电解槽，水不断补进来，氢氧不断跑掉，氘比氕难跑，越留越浓；攒够一格（一立方米按一桶算）就能装瓶。
  * 要直流电，吃多少电就电解多少水；氢从左手边跑掉，氧从右手边，接上气管就能收走。
  */
-public class HeavyWaterCellBlockEntity extends ElectricBlockEntity implements LiquidPort {
+public class HeavyWaterCellBlockEntity extends ElectricBlockEntity implements LiquidPort, com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.CELL;
+    }
+
     public enum Kind { HEAVY_WATER }
 
     public static final double WATTS = 60_000;
@@ -119,7 +124,7 @@ public class HeavyWaterCellBlockEntity extends ElectricBlockEntity implements Li
     /** 只收清水。 */
     @Override
     public double fill(Solution incoming) {
-        if (!incoming.solutes().isEmpty() || !incoming.suspended().isEmpty()) return 0;
+        if (!com.trtr.process.WaterQuality.fresh(incoming)) return 0;
         double taken = Math.min(freeMb(), incoming.waterMb());
         water += taken;
         if (taken > 0) setChanged();

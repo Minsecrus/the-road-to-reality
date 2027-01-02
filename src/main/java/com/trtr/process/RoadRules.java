@@ -65,16 +65,21 @@ public final class RoadRules {
         return (int) Math.ceil(distance / bargeSpeed(kg));
     }
 
-    /** 牛车走长路的刻数：野地里 {@link HaulageRules#OX_SPEED}，石板路全程快到 2.2 倍，中间按道路质量。 */
-    public static int cartTicks(double distance, double roadQuality) {
-        double quality = Math.max(0, Math.min(1, roadQuality));
-        double factor = 1 + (HaulageRules.roadFactor(Surface.PAVED) - 1) * quality;
-        return (int) Math.ceil(20 * distance / (HaulageRules.OX_SPEED * factor));
+    /** 平均质量是 quality 的一条路，滚动阻力占重量的几成：夹在两等路面中间的按比例取。 */
+    public static double rolling(double quality) {
+        Surface[] all = Surface.values();
+        for (int k = 1; k < all.length; k++) {
+            Surface worse = all[k - 1], better = all[k];
+            if (quality > better.quality && k < all.length - 1) continue;
+            double share = Math.clamp((quality - worse.quality) / (better.quality - worse.quality), 0, 1);
+            return EngineRules.rolling(worse) + share * (EngineRules.rolling(better) - EngineRules.rolling(worse));
+        }
+        return EngineRules.rolling(Surface.NONE);
     }
 
-    /** 同上，算上套的是牛是马、货有多重，和真的走在路上一样。 */
-    public static int cartTicks(double distance, double roadQuality, boolean horse, double kg) {
-        return (int) Math.ceil(cartTicks(distance, roadQuality) / ((horse ? HaulageRules.HORSE_FACTOR : 1) * HaulageRules.cartPace(kg)));
+    /** 牛车走长路的刻数：看路、看套的什么牲口、货有多重，和真的走在路上一样。 */
+    public static int cartTicks(double distance, double roadQuality, Muscle.Beast beast, double kg) {
+        return (int) Math.ceil(20 * distance / HaulageRules.cartSpeed(rolling(roadQuality), beast, kg));
     }
 
     private RoadRules() {}

@@ -63,7 +63,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
     private final BlastHearth inside = new BlastHearth();
     private double blastRatio;
     private double blastK = Heat.AMBIENT_K;
-    private long blastTick = Long.MIN_VALUE;
+    private long blastTick = Long.MIN_VALUE / 2; // halved: a difference from it must not run over
     private long tapOpenTick = Long.MIN_VALUE / 2;
     private double stoveGas;
     private double stoveTaken;

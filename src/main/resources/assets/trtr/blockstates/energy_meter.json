@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/energy_meter"
+    },
+    "facing=east": {
+      "model": "trtr:block/energy_meter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/energy_meter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/energy_meter",
+      "y": 270
+    }
+  }
+}

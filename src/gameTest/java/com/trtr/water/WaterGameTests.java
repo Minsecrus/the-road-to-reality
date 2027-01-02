@@ -27,6 +27,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
@@ -319,6 +321,8 @@ public class WaterGameTests {
         for (int second = 0; second < 10; second++) data.dams.step(level, data, dam, 1);
         helper.assertTrue(dam.trouble == Dams.Trouble.LEAKS && sources(helper, poolFrom, poolTo) == 27 && Waters.flow(level, below) > 0.99 * flow,
                 "A hole two blocks up: down to it, and no further: " + dam.trouble + ", " + sources(helper, poolFrom, poolTo));
+        helper.assertTrue(dam.feasible == 3 && dam.gaps.equals(List.of(helper.absolutePos(new BlockPos(10, 3, 3)))) && dam.missing(1) == 0 && dam.missing(2) == 1,
+                "It knows what to mend, and that one block would do without: " + dam.feasible + ", " + dam.gaps);
         helper.setBlock(new BlockPos(10, 3, 3), Blocks.STONE_BRICKS);
         data.dams.disturbed(helper.absolutePos(new BlockPos(10, 3, 3)));
         for (int second = 0; second < 12; second++) data.dams.step(level, data, dam, 1);
@@ -348,6 +352,168 @@ public class WaterGameTests {
                 + sources(helper, poolFrom, poolTo) + ", " + sources(helper, upFrom, upTo));
         Waters.unlayRiver(level, up);
         Waters.unlayRiver(level, down);
+        helper.succeed();
+    }
+
+    /**
+     * A river in flood, piped through a liming basin, a sand filter and a softener to a tank. What the river brings down no boiler
+     * will take; what reaches the tank is clear, soft and fresh, and every gram of mud lies in the basin and the filter. A choked filter
+     * stops the line till it is washed, spent zeolite wants salt, and a slimy bed of stones eats phenol till it is poisoned.
+     */
+    @GameTest(template = "plant", batch = "water_works", timeoutTicks = 400)
+    public static void floodWaterIsMadeFitForTheBoiler(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos from = new BlockPos(1, 5, 1), to = new BlockPos(3, 5, 1);
+        fill(helper, new BlockPos(0, 4, 0), new BlockPos(4, 5, 2), Blocks.STONE_BRICKS);
+        fill(helper, from, to, Blocks.WATER);
+        BoundingBox box = BoundingBox.fromCorners(helper.absolutePos(from), helper.absolutePos(to));
+        ChunkPos here = new ChunkPos(helper.absolutePos(from));
+        Waters.layRiver(level, box, here, List.of(new ChunkPos(here.x + 300, here.z + 300), here), WaterScale.mbPerSecond(1), 0.5);
+        WaterData data = WaterData.get(level);
+        double usual = data.wetness;
+        data.wetness = 1;
+        BlockPos mouthPos = new BlockPos(2, 5, 1);
+        helper.setBlock(mouthPos, com.trtr.fluid.FluidModule.PIPE_MOUTH.get().defaultBlockState().setValue(com.trtr.fluid.PipeMouthBlock.WATERLOGGED, true));
+        Block pipe = com.trtr.fluid.FluidModule.CAST_IRON_PIPE.get();
+        for (BlockPos pos : List.of(new BlockPos(2, 4, 1), new BlockPos(2, 3, 1), new BlockPos(2, 2, 1), new BlockPos(3, 2, 1), new BlockPos(6, 2, 1), new BlockPos(8, 2, 1))) helper.setBlock(pos, pipe);
+        com.trtr.environment.PondBlockEntity basin = place(helper, new BlockPos(4, 2, 1), com.trtr.environment.EnvironmentModule.NEUTRALIZATION_POND.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        TreatmentBlockEntity sand = place(helper, new BlockPos(5, 2, 1), WaterModule.SAND_FILTER.get().defaultBlockState().setValue(TreatmentBlock.FACING, Direction.EAST));
+        TreatmentBlockEntity zeolite = place(helper, new BlockPos(7, 2, 1), WaterModule.WATER_SOFTENER.get().defaultBlockState().setValue(TreatmentBlock.FACING, Direction.EAST));
+        com.trtr.fluid.VesselBlockEntity tank = place(helper, new BlockPos(9, 2, 1), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.IRON_TANK).defaultBlockState());
+        basin.addLime();
+        BlockPos mouth = helper.absolutePos(mouthPos);
+        Solution raw = Waters.sample(level, mouth);
+        helper.assertTrue(com.trtr.process.WaterQuality.turbidity(raw) > 0.5 && !com.trtr.ironworks.BoilerBlockEntity.feedWater(raw) && read(level, mouth, Quantity.TURBIDITY) > 500,
+                "The river is brown and no boiler takes it: " + raw);
+        helper.assertTrue(Waters.scoop(level, mouth, 1000).solutes().isEmpty(), "In a pail it is a pail of water");
+        com.trtr.fluid.LiquidPort intake = helper.getBlockEntity(mouthPos);
+        double moved = 0;
+        for (int second = 0; second < 5; second++) moved += com.trtr.fluid.FluidTransport.push(intake);
+        Solution clean = tank.solution();
+        helper.assertTrue(moved > 500 && Math.abs(moved - tank.volumeMb()) < 0.01 * moved, "It gets there: " + moved + ", " + tank.volumeMb());
+        helper.assertTrue(com.trtr.process.WaterQuality.turbidity(clean) < 0.01 && com.trtr.process.WaterQuality.hardness(clean) < 1e-5 && com.trtr.process.WaterQuality.fresh(clean)
+                && com.trtr.ironworks.BoilerBlockEntity.feedWater(clean), "Clear, soft and fresh: " + clean);
+        double mud = com.trtr.process.WaterQuality.turbidity(raw) * moved / 1000;
+        com.trtr.chem.Substance clay = com.trtr.chem.TRTRSubstances.KAOLINITE;
+        double found = clay.molarMass() * (basin.sludge().amountOf(clay) + sand.caught().amountOf(clay) + zeolite.caught().amountOf(clay) + clean.suspended().amountOf(clay));
+        helper.assertTrue(Math.abs(found - mud) < 0.01 * mud && basin.sludge().amountOf(com.trtr.chem.TRTRSubstances.CALCIUM_CARBONATE) > 0, "The mud lies in the basin and the filter: " + found + " g of " + mud);
+
+        sand.passed(raw.scaled(1000), raw);
+        helper.assertTrue(Double.isInfinite(sand.metres()) && com.trtr.fluid.FluidTransport.push(intake) == 0, "Choked with mud it lets nothing by");
+        sand.wash();
+        helper.assertTrue(sand.extractItem(64, true).is(Items.CLAY_BALL) || sand.caught().amountOf(clay) > 1, "Washed down, the mud is there to take");
+        double spent = zeolite.exchanged();
+        zeolite.passed(Solution.of(4_000_000, com.trtr.chem.WaterChemistry.CALCIUM_BICARBONATE, 4), raw);
+        helper.assertTrue(zeolite.exchanged() > spent && zeolite.exchanged() > 1.99, "Spent: " + zeolite.exchanged());
+        for (int i = 0; i < 8; i++) zeolite.insertItem(new ItemStack(com.trtr.life.LifeModule.SALT.get()), false);
+        zeolite.wash();
+        helper.assertTrue(zeolite.exchanged() < 0.26, "Eight of salt bring it back: " + zeolite.exchanged());
+
+        com.trtr.fluid.VesselBlockEntity liquor = place(helper, new BlockPos(1, 3, 5), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.IRON_TANK).defaultBlockState());
+        TreatmentBlockEntity stones = place(helper, new BlockPos(3, 3, 5), WaterModule.TRICKLING_FILTER.get().defaultBlockState().setValue(TreatmentBlock.FACING, Direction.EAST));
+        for (BlockPos pos : List.of(new BlockPos(2, 3, 5), new BlockPos(4, 3, 5), new BlockPos(4, 2, 5))) helper.setBlock(pos, com.trtr.fluid.FluidModule.CERAMIC_PIPE.get());
+        com.trtr.fluid.VesselBlockEntity clear = place(helper, new BlockPos(5, 2, 5), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.IRON_TANK).defaultBlockState());
+        com.trtr.chem.Substance phenol = com.trtr.chem.OrganicSubstances.PHENOL;
+        double[] left = new double[2];
+        for (int grown = 0; grown < 2; grown++) {
+            liquor.setSolution(Solution.of(4000, phenol, 0.01).atTemperature(293));
+            clear.setSolution(Solution.EMPTY);
+            if (grown == 1) stones.ripen();
+            com.trtr.fluid.FluidTransport.push(liquor);
+            left[grown] = clear.solution().solutes().amountOf(phenol) / (0.01 * clear.volumeMb() / 4000);
+        }
+        helper.assertTrue(left[0] > 0.5 && left[1] < 0.2, "Bare stones do little, slimy ones eat it: " + left[0] + ", " + left[1]);
+        for (int i = 0; i < 100; i++) stones.passed(Solution.of(1000, FluidSubstances.COPPER_SULFATE, 0.1), Solution.EMPTY);
+        helper.assertTrue(stones.grown() < 0.1, "Copper kills the slime: " + stones.grown());
+
+        helper.runAfterDelay(210, () -> {
+            Waters.recheck(level);
+            helper.assertTrue(com.trtr.fluid.FluidTransport.push(intake) > 100, "The washed filter runs again: " + sand.metres() + ", " + sand.status().getString() + ", tank " + tank.volumeMb() + ", river " + intake.outflowMb());
+            data.wetness = usual;
+            Waters.unlayRiver(level, box);
+            Waters.clear(level, here);
+            fill(helper, new BlockPos(0, 2, 0), new BlockPos(9, 5, 5), Blocks.AIR);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Two walled ponds, one five blocks over the other, and one machine between them. Driven backwards it takes the lower pond up
+     * to the upper; let go it gives back a little over three quarters of what it took, and every block of water is where it was.
+     */
+    @GameTest(template = "plant", batch = "water_storage")
+    public static void waterPumpedUpComesBackForThreeQuarters(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(8, 9, 6), Blocks.STONE_BRICKS);
+        BlockPos lowFrom = new BlockPos(1, 1, 1), lowTo = new BlockPos(3, 2, 5), highFrom = new BlockPos(4, 7, 1), highTo = new BlockPos(7, 9, 5);
+        BlockPos machine = new BlockPos(4, 1, 3), shaft = machine.above();
+        fill(helper, lowFrom, lowTo, Blocks.WATER);
+        helper.setBlock(new BlockPos(3, 2, 3), Blocks.STONE_BRICKS); // the draught hole is at the bottom, under the wall of the shaft
+        fill(helper, highFrom, highTo, Blocks.AIR);
+        fill(helper, shaft, new BlockPos(4, 6, 3), Blocks.WATER);
+        com.trtr.electric.TurbineBlockEntity set = place(helper, machine, com.trtr.electric.ElectricModule.WATER_TURBINE.get().defaultBlockState());
+        Waters.recheck(level);
+        int below = sources(helper, lowFrom, lowTo), above = sources(helper, new BlockPos(4, 2, 1), highTo);
+        helper.assertTrue(below == 29 && above == 5, "A full pond below, a full shaft and nothing in the pond above: " + below + ", " + above);
+        helper.setBlock(machine.below(), Blocks.REDSTONE_BLOCK);
+        helper.assertTrue(set.pumping() && set.demandWatts() > 0, "Told to pump, it asks for power");
+        int seconds = 0;
+        for (; seconds < 200 && sources(helper, lowFrom, lowTo) > 2; seconds++) {
+            double watts = set.demandWatts();
+            set.settled(PowerSettlement.Result.turning(1, watts));
+            Waters.recheck(level);
+        }
+        int lifted = sources(helper, new BlockPos(4, 2, 1), highTo) - above;
+        helper.assertTrue(lifted > 20 && lifted + sources(helper, lowFrom, lowTo) >= 28, "It is all upstairs: " + lifted + " after " + seconds + " s");
+        helper.setBlock(machine.below(), Blocks.STONE_BRICKS);
+        for (seconds = 0; seconds < 200 && sources(helper, new BlockPos(4, 2, 1), highTo) > above; seconds++) {
+            double watts = set.supplyWatts();
+            // A light load: a block or so a second, as a pond this small allows.
+            set.settled(PowerSettlement.Result.turning(1, Math.min(watts, 1500)));
+            Waters.recheck(level);
+        }
+        double part = set.returned() / set.spent();
+        helper.assertTrue(part > 0.7 && part < 0.8, "Of " + set.spent() + " J it gave back " + set.returned() + ": " + part);
+        helper.assertTrue(sources(helper, lowFrom, lowTo) >= 28 && sources(helper, new BlockPos(4, 2, 1), highTo) <= above, "and the water lies below again: " + sources(helper, lowFrom, lowTo));
+        helper.succeed();
+    }
+
+    /**
+     * A lock between an upper and a lower pound. The gate will not move against the water; the paddles level it, the boat in the
+     * chamber rises with it, the gate opens, and after the boat has gone down the other way not a block of water is made or lost.
+     */
+    @GameTest(template = "plant", batch = "water_lock")
+    public static void aLockLiftsABoat(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(15, 5, 4), Blocks.STONE_BRICKS);
+        fill(helper, new BlockPos(1, 1, 1), new BlockPos(14, 5, 3), Blocks.AIR);
+        fill(helper, new BlockPos(1, 1, 1), new BlockPos(4, 3, 3), Blocks.WATER);
+        fill(helper, new BlockPos(6, 1, 1), new BlockPos(9, 1, 3), Blocks.WATER);
+        fill(helper, new BlockPos(11, 1, 1), new BlockPos(14, 1, 3), Blocks.WATER);
+        BlockState gate = WaterModule.LOCK_GATE.get().defaultBlockState().setValue(LockGateBlock.AXIS, Direction.Axis.Z);
+        for (int x : new int[] {5, 10}) for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(x, 1, 1), new BlockPos(x, 4, 3))) helper.setBlock(pos, gate);
+        BlockPos upper = helper.absolutePos(new BlockPos(5, 1, 1)), lower = helper.absolutePos(new BlockPos(10, 1, 1)), from = new BlockPos(1, 1, 1), to = new BlockPos(14, 4, 3);
+        int all = sources(helper, from, to);
+        var boat = helper.spawn(net.minecraft.world.entity.EntityType.BOAT, new net.minecraft.world.phys.Vec3(7.5, 1.55, 2.5));
+        helper.assertTrue(all == 60 && LockGateBlock.swing(level, upper, true) != 0 && !helper.getBlockState(new BlockPos(5, 1, 1)).getValue(LockGateBlock.OPEN),
+                "Two blocks of water hold the gate shut");
+        int seconds = 0;
+        while (seconds < 60 && !LockGateBlock.leak(level, upper, 1)) seconds++;
+        helper.assertTrue(seconds > 0 && seconds < 20 && sources(helper, new BlockPos(6, 1, 1), new BlockPos(9, 3, 3)) == 24 && sources(helper, from, to) == all,
+                "The chamber fills in a few seconds from the upper pound: " + seconds + " s, " + sources(helper, new BlockPos(6, 1, 1), new BlockPos(9, 3, 3)) + " in it, " + sources(helper, from, to) + " in all");
+        helper.assertTrue(boat.getY() > helper.absoluteVec(new net.minecraft.world.phys.Vec3(0, 2.4, 0)).y, "and the boat is up with it: " + boat.getY());
+        helper.assertTrue(LockGateBlock.swing(level, upper, true) == 0 && helper.getBlockState(new BlockPos(5, 2, 2)).getValue(LockGateBlock.WATERLOGGED)
+                && sources(helper, from, to) == all, "Level, it swings, and the water in the gateway came from beside it: " + sources(helper, from, to));
+        LockGateBlock.swing(level, upper, false);
+        while (seconds < 120 && !LockGateBlock.leak(level, lower, 1)) seconds++;
+        double still = LockGateBlock.swing(level, lower, true);
+        helper.assertTrue(still == 0, "Down again on the other side: " + still + " " + java.util.Arrays.toString(Waters.gauge(level, lower.west())) + java.util.Arrays.toString(Waters.gauge(level, lower.east())) + seconds);
+        LockGateBlock.swing(level, lower, false);
+        LockGateBlock.swing(level, upper, false);
+        for (int x : new int[] {5, 10}) for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(x, 1, 1), new BlockPos(x, 4, 3))) helper.setBlock(pos, Blocks.STONE_BRICKS);
+        helper.assertTrue(sources(helper, from, to) == all, "Gates gone, the water they stood in is given back: " + sources(helper, from, to) + " of " + all);
+        boat.discard();
         helper.succeed();
     }
 

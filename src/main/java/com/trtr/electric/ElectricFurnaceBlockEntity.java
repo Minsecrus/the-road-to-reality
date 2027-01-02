@@ -63,7 +63,14 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     /** 漏斗口：阳极泥和生电极一次至多存这么多件。冷料堆满了，这点功率半天也烧不热。 */
     public static final int PORT_PIECES = 16;
 
-    private final class Node implements ElectricNode {
+    private final DeviceInsulation skin = new DeviceInsulation(com.trtr.process.Insulation.Kind.HEATER);
+
+    private final class Node implements Insulated {
+        @Override
+        public DeviceInsulation skin() {
+            return skin;
+        }
+
         @Override
         public double demandWatts() {
             return wantedWatts();
@@ -73,6 +80,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
             electric = result;
             powerRatio = ratio;
+            skin.settled(level, worldPosition, result, wantedWatts() > 0 ? ratio : 0);
         }
     }
 
@@ -635,7 +643,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         if (!fluid()) return line;
         com.trtr.process.Refining.Reading bath = reading();
         return line.append(" · ").append(Component.translatable("sense.trtr.bath." + bath.look().key())).append(" · ")
-                .append(Component.translatable("sense.trtr.slag." + bath.slag().key()));
+                .append(Component.translatable("sense.trtr.bath_slag." + bath.slag().key()));
     }
 
     @Override
@@ -710,6 +718,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        skin.save(tag);
         tag.put("inputs", save(inputs, registries));
         tag.put("outputs", save(outputs, registries));
         tag.putBoolean("on", on);
@@ -721,6 +730,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        skin.load(tag);
         load(inputs, tag.getList("inputs", Tag.TAG_COMPOUND), registries);
         load(outputs, tag.getList("outputs", Tag.TAG_COMPOUND), registries);
         on = tag.getBoolean("on");

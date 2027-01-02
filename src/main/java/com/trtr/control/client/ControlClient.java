@@ -21,6 +21,7 @@ public final class ControlClient {
         event.register(ControlModule.HEAD_MENU.get(), HeadScreen::new);
         event.register(ControlModule.WALL_METER_MENU.get(), MeterScreen::new);
         event.register(ControlModule.EVENTS_MENU.get(), EventsScreen::new);
+        event.register(ControlModule.LOAD_SWITCH_MENU.get(), LoadSwitchScreen::new);
     }
 
     @SubscribeEvent

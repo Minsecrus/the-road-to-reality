@@ -107,6 +107,12 @@ public final class PowerModule {
     public static final DeferredBlock<MachineBlock> WINCH = block("winch",
             () -> new MachineBlock(wood(), WINCH_SHAPE, WinchBlockEntity::new));
 
+    // —— 润滑 ——
+    /** 滴油杯：自己给旁边的轴承上油，接上管道就是集中润滑。 */
+    public static final DeferredBlock<DripOilerBlock> DRIP_OILER = block("drip_oiler",
+            () -> new DripOilerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F).sound(SoundType.GLASS).noOcclusion()));
+    public static final DeferredItem<ListeningRodItem> LISTENING_ROD = TRTRItems.ITEMS.registerItem("listening_rod", ListeningRodItem::new);
+
     // —— 木工 ——
     public static final DeferredBlock<WoodworkingBenchBlock> WOODWORKING_BENCH = block("woodworking_bench",
             () -> new WoodworkingBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD)
@@ -137,6 +143,11 @@ public final class PowerModule {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WoodworkingBenchBlockEntity>> WOODWORKING_BENCH_ENTITY =
             entity("woodworking_bench", WoodworkingBenchBlockEntity::new, WOODWORKING_BENCH);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DripOilerBlockEntity>> DRIP_OILER_ENTITY =
+            entity("drip_oiler", DripOilerBlockEntity::new, DRIP_OILER);
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DripOilerBlockEntity.Oil>> BOTTLED_OIL = TRTRComponents.COMPONENTS.registerComponentType(
+            "bottled_oil", builder -> builder.persistent(DripOilerBlockEntity.Oil.CODEC).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(DripOilerBlockEntity.Oil.CODEC)));
+
     /** 用过的机器带着自己那副轴承（磨损、油、换上去的瓦）；新的不带。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Journal.Worn>> WORN = TRTRComponents.COMPONENTS.registerComponentType(
             "bearing", builder -> builder.persistent(Journal.Worn.CODEC).networkSynchronized(Journal.Worn.STREAM_CODEC));
@@ -144,7 +155,7 @@ public final class PowerModule {
     /** 有一行用法提示的物品（tooltip.trtr.&lt;id&gt;）。 */
     private static final Set<String> HINTS = Set.of("wooden_shaft", "iron_shaft", "gearbox", "camshaft", "clutch", "pulley",
             "flywheel", "hand_crank", "animal_whim", "undershot_wheel", "overshot_wheel", "windmill", "powered_bellows",
-            "trip_hammer", "stamp_mill", "millstone", "saw", "chain_pump", "winch", "woodworking_bench", "barrel", "drive_belt");
+            "trip_hammer", "stamp_mill", "millstone", "saw", "chain_pump", "winch", "woodworking_bench", "barrel", "drive_belt", "drip_oiler");
 
     public static void init(IEventBus modBus) {
         modBus.addListener(ShaftMotion::register);

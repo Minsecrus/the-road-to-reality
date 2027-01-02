@@ -3,7 +3,11 @@ package com.trtr.haulage;
 import com.trtr.TRTR;
 import com.trtr.component.Weights;
 import com.trtr.mineworks.MineWorksModule;
+import com.trtr.process.EngineRules;
 import com.trtr.process.HaulageRules;
+import com.trtr.process.Muscle;
+import com.trtr.settler.Facilities;
+import net.minecraft.network.chat.Component;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
@@ -73,7 +77,7 @@ public final class HaulageEvents {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.tickCount % 10 == 0) {
+        if (player.tickCount % BARROW_TICKS == 0) {
             carrySpares(player);
             pushBarrow(player);
         }
@@ -106,16 +110,33 @@ public final class HaulageEvents {
         if (!sections.isEmpty()) sections.second(level);
     }
 
-    /** 手里推着的手推车：车上的货多重就推多慢（{@link HaulageRules#barrowPace}）。 */
-    private static void pushBarrow(Player player) {
+    private static final int BARROW_TICKS = 10;
+    /** 推得只剩空手的这么几成，就说一声是太重了。 */
+    private static final double LABOURED = 0.3;
+
+    /** 手里推着的手推车：货多重、路多烂就推多慢（{@link HaulageRules#barrowPace}），推一路花一路的力气。 */
+    private static void pushBarrow(ServerPlayer player) {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) return;
         double kg = 0;
+        boolean pushing = false;
         for (ItemStack held : player.getHandSlots()) {
             if (!held.is(MineWorksModule.WHEELBARROW_ITEM.get())) continue;
-            for (ItemStack inside : held.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems()) kg += Weights.kg(inside);
+            for (ItemStack inside : held.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems()) {
+                kg += Weights.kg(inside);
+                pushing = true;
+            }
         }
-        slow(speed, BARROW, HaulageRules.barrowPace(kg) - 1);
+        if (!pushing || player.isPassenger()) {
+            slow(speed, BARROW, 0);
+            return;
+        }
+        double rolling = EngineRules.rolling(Facilities.ground(player.serverLevel(), player.blockPosition())), pace = HaulageRules.barrowPace(rolling, kg);
+        slow(speed, BARROW, pace - 1);
+        double metres = player.onGround() ? player.getKnownMovement().horizontalDistance() * BARROW_TICKS : 0;
+        if (metres < 0.05) return;
+        player.causeFoodExhaustion(Muscle.exhaustion(HaulageRules.barrowJoules(rolling, kg) * metres, Muscle.Limb.LEGS));
+        if (pace < LABOURED && player.tickCount % (6 * BARROW_TICKS) == 0) player.displayClientMessage(Component.translatable("message.trtr.barrow_heavy", Math.round(kg)), true);
     }
 
     private static void slow(AttributeInstance speed, ResourceLocation why, double amount) {

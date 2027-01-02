@@ -33,6 +33,15 @@ public final class OilCanItem extends Item {
         return Oils.volumeMb(oilInside(stack));
     }
 
+    /** 倒出至多 mb 毫升，返回倒出了多少。 */
+    public static double pourOut(ItemStack stack, double mb) {
+        Mixture oil = oilInside(stack);
+        double there = Oils.volumeMb(oil), out = Math.min(there, mb);
+        if (out <= 0) return 0;
+        stack.set(FluidModule.FLUID.get(), FluidContent.of(Oils.of(oil.scaled(1 - out / there))));
+        return out;
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         if (context.getLevel().isClientSide()) return InteractionResult.SUCCESS;

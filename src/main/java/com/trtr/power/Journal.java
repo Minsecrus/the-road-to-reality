@@ -3,6 +3,7 @@ package com.trtr.power;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -11,12 +12,19 @@ import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.engine.EngineModule;
+import com.trtr.fit.Assembly;
+import com.trtr.fit.FitModule;
 import com.trtr.fit.Parts;
 import com.trtr.forge.ForgeAnvilBlock;
 import com.trtr.item.HammerItem;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.process.Fits;
 import com.trtr.process.Oiling;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Fault.Spare;
+import com.trtr.upkeep.Fault.Urgency;
+import com.trtr.upkeep.Mender;
+import com.trtr.upkeep.Upkeep;
 import com.trtr.process.Size;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -42,6 +50,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -168,22 +177,40 @@ public final class Journal {
 
     // ---- 看得见的毛病
 
-    /** 接在状态行后面的话，一样一句；好好的什么也不说。松紧由 {@link MechanicalBlockEntity#bearingFeel} 说。 */
-    List<Component> complaints() {
-        List<Component> lines = new ArrayList<>();
-        if (open) {
-            lines.add(opened());
-            return lines;
+    /**
+     * 状态行里说轴承的那几句，一样一句；好好的什么也不说。play 是带着千分尺的人读得到的旷量，前面带分隔，没带是空的。
+     * 开始往外滴黑油的那一种站着看不出来，留给听棒。
+     */
+    List<Component> words(Component play) {
+        if (open) return List.of(opened());
+        List<Component> words = new ArrayList<>();
+        boolean fit = false;
+        for (Trouble trouble : troubles()) {
+            String loose = switch (trouble) {
+                case PART, SEIZED, STUCK, KNOCKING -> machine.bearingFeel();
+                case THROUGH -> "worn_out";
+                case HOT -> "hot";
+                default -> null;
+            };
+            if (loose != null) {
+                if (fit) continue; // one word for how it sits is enough
+                fit = true;
+                words.add(Component.translatable("sense.trtr.fit." + loose).append(play));
+            } else if (trouble != Trouble.WEEPING) {
+                words.add(trouble == Trouble.CROOKED || trouble == Trouble.OFF ? say("off", towards()) : say(trouble == Trouble.DRY ? "dry" : "low"));
+            }
         }
-        double dry = oiling().dryness();
-        if (dry >= 0.5) lines.add(say("dry"));
-        else if (dry > 0) lines.add(say("low"));
-        if (crooked()) lines.add(say("off", towards()));
-        return lines;
+        String feel = machine.bearingFeel();
+        boolean fine = feel.equals("right") || feel.equals("loose");
+        if (!fit && !(fine && play.getString().isEmpty())) words.addFirst(Component.translatable("sense.trtr.fit." + feel).append(play));
+        return words;
     }
 
+    /** 轴细了，标准的瓦装上去也旷：拆开的时候一并说，好去磨床上光一光轴，或者车一只留着料的瓦来锉。 */
     private Component opened() {
-        return say(broken() ? "broken" : "open", needs());
+        MutableComponent line = say(broken() ? "broken" : "open", needs());
+        boolean thin = Assembly.thinShaft(Assembly.parts(machine), machine.bearing().thinned()) > com.trtr.process.MachineTools.TOLERANCE / 2;
+        return thin ? line.append(" · ").append(Component.translatable("sense.trtr.fit.thin_shaft")) : line;
     }
 
     private boolean broken() {
@@ -332,6 +359,7 @@ public final class Journal {
         up = axis == Direction.Axis.Y ? 0 : knocked(random);
         south = axis == Direction.Axis.Z ? 0 : knocked(random);
         state = new Oiling.State(0, false, offMm(), rolling);
+        scorched = false;
         sound(SoundEvents.SMITHING_TABLE_USE, 0.7F);
         machine.journalChanged();
     }
@@ -364,6 +392,128 @@ public final class Journal {
         return crooked() ? say("off", towards()) : Component.translatable("message.trtr.bearing.aligned");
     }
 
+    // ---- 该修什么（com.trtr.upkeep.Serviced）
+
+    /** 这副轴承会有的毛病，急的在前。 */
+    enum Trouble {
+        /** 瓦磨穿、轴掉了下来；齿轮、机架、轴断了一件；抱死；太紧转不动；干了；配得太紧冒过烟；歪了；咯噔响；缺油；开始旷了，往外滴黑油。 */
+        THROUGH(Urgency.STOPPED), PART(Urgency.STOPPED), SEIZED(Urgency.STOPPED), STUCK(Urgency.STOPPED), DRY(Urgency.BAD), HOT(Urgency.BAD), CROOKED(Urgency.BAD),
+        KNOCKING(Urgency.BAD), OFF(Urgency.SOON), LOW(Urgency.SOON), WEEPING(Urgency.SOON);
+
+        final Urgency urgency;
+
+        Trouble(Urgency urgency) {
+            this.urgency = urgency;
+        }
+
+        /** 语言键 sign.trtr.bearing.* 的后缀。 */
+        String kind() {
+            return "bearing." + (this == CROOKED ? "off" : name().toLowerCase(java.util.Locale.ROOT));
+        }
+    }
+
+    /**
+     * 此刻有哪些毛病。轴承的好坏只在这里判断：状态行、检修牌、维修工、听棒都从这一列里取。有人拆开着在弄的不算，那是他的事。
+     */
+    List<Trouble> troubles() {
+        List<Trouble> found = new ArrayList<>();
+        Fits.Bearing bearing = machine.bearing();
+        if (broken() || bearing.fit().play() >= machine.wornOut()) return List.of(Trouble.THROUGH);
+        if (open) return List.of();
+        if (machine.brokenPart() != null) found.add(Trouble.PART);
+        if (bearing.seized()) found.add(Trouble.SEIZED);
+        else if (bearing.stuck()) found.add(Trouble.STUCK);
+        double dry = oiling().dryness();
+        if (dry >= 0.5) found.add(Trouble.DRY);
+        if (scorched && bearing.fit().tight() < Fits.EASY) found.add(Trouble.HOT);
+        if (crooked()) found.add(offMm() > 2 * Oiling.OFF_SEEN_MM || bearing.smoking() ? Trouble.CROOKED : Trouble.OFF);
+        if (machine.bearingFeel().equals("knocking")) found.add(Trouble.KNOCKING);
+        if (dry > 0 && dry < 0.5) found.add(Trouble.LOW);
+        // The oil turns black and weeps out, and a rod on the housing hears the first knocks.
+        if (!found.contains(Trouble.KNOCKING) && machine.wornShare() > WEEPS) found.add(Trouble.WEEPING);
+        found.sort(Comparator.naturalOrder());
+        return found;
+    }
+
+    /** 配得太紧，转起来冒过烟：停下来凉了，瓦上烤焦的油印还在，锉过才算完。 */
+    private boolean scorched;
+
+    void scorch() {
+        if (machine.bearing().fit().tight() < Fits.EASY) scorched = true;
+    }
+
+    /** 最急的那一处怎么修。油底壳里的油归发动机自己说。 */
+    @Nullable
+    Fault due() {
+        List<Trouble> troubles = troubles();
+        for (Trouble trouble : troubles) {
+            Fault fault = switch (trouble) {
+                case THROUGH, KNOCKING, WEEPING -> shell(trouble);
+                // Nothing to be done where it stands: it has to be taken to pieces, and another part made.
+                case PART -> Fault.of(machine, "part." + machine.brokenPart().name().toLowerCase(java.util.Locale.ROOT), "rebuild", trouble.urgency, first(), 0, List.of(), null);
+                case SEIZED, STUCK, HOT -> Fault.of(machine, trouble.kind(), "file", trouble.urgency, first(), 200,
+                        List.of(new Spare(FitModule::isFile, new ItemStack(com.trtr.forge.ToolKind.FILE.tool()), 1)),
+                        who -> Mender.until(() -> machine.bearing().fit().tight() >= Fits.EASY && !machine.bearing().seized(), () -> who.click(machine.getBlockPos(), FitModule::isFile)));
+                case CROOKED, OFF -> Fault.of(machine, trouble.kind(), "true", trouble.urgency, first(), 200, List.of(Upkeep.hammer()), this::trueUp);
+                case DRY, LOW -> !Double.isNaN(machine.sump()) ? null
+                        : Fault.of(machine, trouble.kind(), Upkeep.OILING, trouble.urgency, Fault.First.NOTHING, 40, List.of(Upkeep.grease()), who -> who.click(machine.getBlockPos(), Upkeep.OIL));
+            };
+            if (fault != null) return fault;
+        }
+        return null;
+    }
+
+    private Fault.First first() {
+        return machine.speed() > 0 ? Fault.First.STOP : Fault.First.NOTHING;
+    }
+
+    /** 拆开，换瓦，找正，上油：四步要的东西一次备齐。轴磨细了的，仓库里标准的瓦装上去还是旷，不算备件，要写明白是哪一种。 */
+    private Fault shell(Trouble trouble) {
+        List<ItemStack> parts = Assembly.parts(machine);
+        Predicate<ItemStack> shell = stack -> stack.is(SHELLS) ? FitModule.betters(machine, stack) : parts.isEmpty() && fits(stack);
+        ItemStack sample = new ItemStack(IronworksModule.TURNED_BUSHING.get());
+        for (ItemStack cheap : List.of(new ItemStack(PowerModule.WOODEN_GEAR.get()), new ItemStack(Items.OAK_PLANKS))) if (make() == Oiling.Make.WOOD && shell.test(cheap)) sample = cheap;
+        boolean thin = Assembly.thinShaft(parts, machine.bearing().thinned()) > com.trtr.process.MachineTools.TOLERANCE / 2;
+        return Fault.of(machine, trouble.kind(), thin ? "shell_full" : "shell", trouble.urgency, first(), 500, List.of(new Spare(shell, sample, Assembly.bushings(parts)), Upkeep.hammer(), Upkeep.grease()), who -> {
+            Mender.until(() -> open, () -> tap(who));
+            who.click(machine.getBlockPos(), shell);
+            trueUp(who);
+            who.click(machine.getBlockPos(), Upkeep.OIL);
+        });
+    }
+
+    /** 轴往哪一侧偏得看得出来；正着的是 null。 */
+    @Nullable
+    private Direction leaning() {
+        for (Direction side : Direction.values()) if (off(side) >= Oiling.OFF_SEEN_MM) return side;
+        return null;
+    }
+
+    /** 拿锤子敲一下：歪着的往正里敲，正着的就是拆开。 */
+    private void tap(Mender who) {
+        Direction side = leaning();
+        who.click(machine.getBlockPos(), side == null ? Direction.UP : side, Journal::isHammer, null, false);
+    }
+
+    private void trueUp(Mender who) {
+        Mender.until(() -> open || leaning() == null, () -> tap(who));
+    }
+
+    // ---- 滴油杯（DripOilerBlockEntity）
+
+    /** 油少了两成，滴油杯就补满它。拆开着的、泡在油底壳里的不用。返回滴进去多少。 */
+    double dripped(double mb, boolean mineral) {
+        double before = state.oilMb();
+        if (open || !Double.isNaN(machine.sump()) || before > 0.8 * Oiling.OIL_MB) return 0;
+        oil(List.of(this), mb, mineral);
+        return state.oilMb() - before;
+    }
+
+    /** 滴油杯管不管得着它。 */
+    boolean oiledByHand() {
+        return !open && Double.isNaN(machine.sump());
+    }
+
     private void sound(SoundEvent sound, float pitch) {
         machine.getLevel().playSound(null, machine.getBlockPos(), sound, SoundSource.BLOCKS, 0.5F, pitch);
     }
@@ -371,7 +521,7 @@ public final class Journal {
     // ---- 存盘
 
     void save(CompoundTag tag, HolderLookup.Provider registries) {
-        if (state.equals(Oiling.State.FRESH) && !open && shell.isEmpty()) return;
+        if (state.equals(Oiling.State.FRESH) && !open && !scorched && shell.isEmpty()) return;
         CompoundTag own = new CompoundTag();
         own.putDouble("oil", state.oilMb());
         own.putBoolean("mineral", state.mineral());
@@ -380,6 +530,7 @@ public final class Journal {
         own.putDouble("up", up);
         own.putDouble("south", south);
         own.putBoolean("open", open);
+        if (scorched) own.putBoolean("scorched", true);
         if (!shell.isEmpty()) own.put("shell", shell.save(registries));
         tag.put("oiling", own);
     }
@@ -388,6 +539,7 @@ public final class Journal {
     void load(CompoundTag tag, HolderLookup.Provider registries) {
         CompoundTag own = tag.getCompound("oiling");
         open = own.getBoolean("open");
+        scorched = own.getBoolean("scorched");
         east = own.getDouble("east");
         up = own.getDouble("up");
         south = own.getDouble("south");

@@ -147,6 +147,9 @@ public final class EnvironmentModule {
             }
         });
 
+        modBus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, event -> event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, POND_ENTITY.get(), (entity, side) -> new com.trtr.fluid.ItemPort(entity)));
+
         // 后果：作物减产（熏害、脏水灌溉、土壤 pH 漂移）
         Soils.registerYieldModifier(EnvironmentModule::yieldModifier);
 

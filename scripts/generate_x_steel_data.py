@@ -153,11 +153,11 @@ def hammer(run=False):
     for x in (1, 13):
         model.box(x, 3, 6, x + 2, 15, 10, 'fire/cast_iron_ribbed', hide='d')
     low = 6.5 if run else 9
-    model.box(3.2, low, 5.5, 12.8, low + 3.5, 10.5, STEEL).box(5.5, low - 1, 5.5, 10.5, low, 10.5, BRIGHT)
+    model.box(3.2, low, 5.5, 12.8, low + 3.5, 10.5, STEEL).box(5.5, low - 1, 5.6, 10.5, low, 10.4, BRIGHT)
     model.box(5, low + 3.5, 7.5, 11, 16, 8.5, 'fire/oak_upright', hide='d')
     model.box(1, 14.5, 5, 5, 16, 11, CAST).box(11, 14.5, 5, 15, 16, 11, CAST)
     for z in (6.2, 9.8):
-        model.cyl('x', 14.6, z, 1.2, 4, 12, BRIGHT).cyl('x', 14.6, z, 0.5, 0, 16, 'trim:steel')
+        model.cyl('x', 14.6, z, 1.2, 4, 12, BRIGHT).cyl('x', 14.6, z, 0.5, 0.05, 15.95, 'trim:steel')
     model.wheel('x', 14.2, 8, 1.8, 0, 1, CAST, rim=0.5, hub=0.6, arm=0.4, n=4)
     if run:
         model.box(6.5, 6.4, 6.5, 9.5, 6.9, 9.5, HOT, glow=True)
@@ -296,8 +296,8 @@ lang({
     'message.trtr.scrap_sorter.needs_box': ('%s手里的废料没处放：砂轮三格以内要有空箱子，一类一只', '%s has nowhere to put the scrap: there must be an empty chest within three blocks of the grindstone, one for each kind'),
     'message.trtr.scrap_sorter.needs_magnet': ('%s要一块磁石才分得了废料', '%s needs a lodestone to sort the scrap'),
     'message.trtr.arc.no_slag': ('钢面上没有渣', 'There is no slag on the steel'),
-    'sense.trtr.slag.none': ('没有渣', 'no slag'), 'sense.trtr.slag.black': ('黑渣', 'black slag'), 'sense.trtr.slag.brown': ('褐渣', 'brown slag'), 'sense.trtr.slag.green': ('绿渣', 'green slag'),
-    'sense.trtr.slag.grey': ('灰渣', 'grey slag'), 'sense.trtr.slag.white': ('白渣', 'white slag'),
+    'sense.trtr.bath_slag.none': ('没有渣', 'no slag'), 'sense.trtr.bath_slag.black': ('黑渣', 'black slag'), 'sense.trtr.bath_slag.brown': ('褐渣', 'brown slag'), 'sense.trtr.bath_slag.green': ('绿渣', 'green slag'),
+    'sense.trtr.bath_slag.grey': ('灰渣', 'grey slag'), 'sense.trtr.bath_slag.white': ('白渣', 'white slag'),
     'message.trtr.detin.weak': ('碱不够浓，咬不动锡：烧碱要一升一摩尔以上', 'The lye is too weak to touch the tin: it wants a mole of caustic soda a litre'), 'message.trtr.detin.cold': ('碱水要煮热了才咬锡', 'The lye has to be near boiling before it takes the tin'),
     'message.trtr.detin.done': ('锡化进了碱水，%s 件铁干净了', 'The tin is in the lye and %s pieces of iron are clean'),
     'substance.trtr.sodium_stannate': ('锡酸钠', 'Sodium Stannate'), 'reaction.trtr.detinning': ('热碱水把铁皮上的锡咬下来了', 'Hot lye took the tin off the iron'),

@@ -20,7 +20,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 汞扩散泵（Gaede 1915，Langmuir 1916）：烧开的汞喷成一股往下的蒸气，气体分子撞进去就出不来。没有会动的件。
  * 它自己的汞蒸气会倒流进管子，口上要一只冷阱：右键放冰，或倒一瓶液态空气。
  */
-public class DiffusionPumpBlockEntity extends ElectricBlockEntity implements VacuumPart {
+public class DiffusionPumpBlockEntity extends ElectricBlockEntity implements VacuumPart, com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.HEATER;
+    }
+
     private static final int WARM_UP_SECONDS = 20;
     /** 一份冷剂顶多久，秒。为玩法取的：真的冷阱几小时添一次。 */
     public static final int COOLANT_SECONDS = 600;

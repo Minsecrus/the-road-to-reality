@@ -4,7 +4,10 @@ import java.util.ArrayDeque;
 import java.util.UUID;
 
 import com.trtr.mineworks.MineGearEvents;
+import com.trtr.power.SourceBlockEntity;
+import com.trtr.process.EngineRules;
 import com.trtr.process.HaulageRules;
+import com.trtr.process.Muscle;
 import com.trtr.settler.Facilities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -56,6 +59,9 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
     public static final double BREAK_AWAY = 12;
     /** 车辕着地时的俯角。 */
     private static final float SHAFTS_DOWN = 20;
+    /** 比划算的重出这么多，走得只剩空车的四分之一，就告诉赶车的人。 */
+    private static final double OVERLOADED = 1.5;
+    private static final int TELL_TICKS = 100;
     private static final ResourceLocation PACE = HaulageModule.id("cart_pace");
     private static final EntityDataAccessor<Boolean> HITCHED = SynchedEntityData.defineId(OxCart.class, EntityDataSerializers.BOOLEAN);
 
@@ -222,6 +228,27 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
         return level() instanceof ServerLevel server && server.areEntitiesLoaded(chunkPosition().toLong()) && tickCount > 200;
     }
 
+    /** 最近走过的路有多难走：滚动阻力占重量的几成，按走过的路程平均。车夫照它装车（{@link #best}）；0 是还没走过。 */
+    private double going;
+    /** 平均大约最近这么多米。 */
+    private static final double REMEMBERED_METRES = 100;
+
+    /** 走了 metres 米滚动阻力是 rolling 的路。隔着没加载的地走过去的也要说一声。 */
+    public void rolled(double rolling, double metres) {
+        going = going <= 0 ? rolling : rolling + (going - rolling) * Math.exp(-metres / REMEMBERED_METRES);
+    }
+
+    /** 套着的是哪种大牲口；没套着按牛算。 */
+    public Muscle.Beast beast() {
+        Muscle.Beast beast = animal() == null ? null : SourceBlockEntity.beast(animal());
+        return beast == null ? Muscle.Beast.OX : beast;
+    }
+
+    /** 照最近走过的路，装多重一天运得最多，千克。 */
+    public double best() {
+        return HaulageRules.cartBest(going > 0 ? going : EngineRules.rolling(level() instanceof ServerLevel server ? Facilities.ground(server, blockPosition()) : com.trtr.process.RoadRules.Surface.NONE), beast());
+    }
+
     /** 现在该走多快，格/秒：看车下的路面、牲口、载重。 */
     private double pace(Mob animal) {
         BlockPos below = getBlockPosBelowThatAffectsMyMovement();
@@ -229,7 +256,13 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
         // a path or slab road is lower than a block: the entity's own cell is the road
         BlockState own = level().getBlockState(blockPosition());
         var surface = Facilities.surface(own).quality() > Facilities.surface(road).quality() ? Facilities.surface(own) : Facilities.surface(road);
-        double speed = HaulageRules.cartSpeed(surface, animal instanceof AbstractHorse, load.kg(tickCount));
+        double rolling = EngineRules.rolling(surface), kg = load.kg(tickCount);
+        rolled(rolling, Math.sqrt(getDeltaMovement().horizontalDistanceSqr()));
+        double speed = HaulageRules.cartSpeed(rolling, beast(), kg), fair = HaulageRules.cartBest(rolling, beast());
+        if (kg > OVERLOADED * fair && tickCount % TELL_TICKS == 0) {
+            Player told = getFirstPassenger() instanceof Player driver ? driver : animal.getLeashHolder() instanceof Player leader ? leader : null;
+            if (told != null) told.displayClientMessage(Component.translatable("message.trtr.cart_heavy", Math.round(kg), Math.round(fair)), true);
+        }
         return isInWater() ? speed * 0.4 : speed;
     }
 
@@ -435,6 +468,7 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
     protected void addAdditionalSaveData(CompoundTag tag) {
         addChestVehicleSaveData(tag, registryAccess());
         if (animalId != null) tag.putUUID("Animal", animalId);
+        if (going > 0) tag.putDouble("Going", going);
     }
 
     @Override
@@ -442,6 +476,7 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
         readChestVehicleSaveData(tag, registryAccess());
         animalId = tag.hasUUID("Animal") ? tag.getUUID("Animal") : null;
         entityData.set(HITCHED, animalId != null);
+        going = tag.getDouble("Going");
     }
 
     @Override

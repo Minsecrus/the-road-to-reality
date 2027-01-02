@@ -26,7 +26,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 钨丝灯、充气灯、日光灯。方块光最高 15 级，一只碳丝灯已经到顶；流明多出十倍的灯靠在远处的空气里
  * 再放几格看不见的光源来显出它照得远（{@link LampRules#reach}），灯一灭就收回。
  */
-public class VacuumLampBlockEntity extends ElectricBlockEntity implements LampBlock.Worn {
+public class VacuumLampBlockEntity extends ElectricBlockEntity implements LampBlock.Worn, com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.FITTING;
+    }
+
     private static final int SPREAD_SECONDS = 5;
 
     private double wear;
