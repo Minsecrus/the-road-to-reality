@@ -66,10 +66,15 @@ public class CarterJob extends Profession {
         return Haul.crewed(level, vehicle);
     }
 
+    /** 自家这处，和同一个主人管的别处：几处聚落之间的车两头都装得、卸得。 */
+    private static boolean ours(@Nullable Settlement settlement, Settlement other) {
+        return other == settlement || settlement != null && other.canManage(settlement.owner());
+    }
+
     /** 旗旁边往外运得走的：在仓库里的，常备的、别人留着的、合同要的都留下；封着的周转箱整箱拿。 */
     private static List<Store.Free> loads(SettlerEntity worker, ServerLevel level, BlockPos flag) {
         Settlement settlement = worker.settlement();
-        return Store.around(level, flag, REACH, 1, worker.getUUID(), owner -> owner == settlement, holder -> true, true);
+        return Store.around(level, flag, REACH, 1, worker.getUUID(), owner -> ours(settlement, owner), holder -> true, true);
     }
 
     /** 旗旁边卸得进货的容器。 */
@@ -150,6 +155,8 @@ public class CarterJob extends Profession {
 
     /** 这一趟走到哪一步：没有、正往那边去、买卖做完了正往回走、到家了还没卸。 */
     private static final String CARAVAN = "caravan";
+    /** 去的是哪座镇子。 */
+    private static final String TOWN = "town";
     private static final int HOMEWARD = 3;
     private static final int UNLOADING = 4;
     /** 牛车、汽车这一趟走到哪一步。 */
@@ -158,7 +165,7 @@ public class CarterJob extends Profession {
     private static final int OUT = 1;
     private static final int BACK = 2;
 
-    private static boolean byStall(ServerLevel level, BlockPos flag) {
+    static boolean byStall(ServerLevel level, BlockPos flag) {
         return Work.nearest(level, flag, 3, 1, flag, (pos, state) -> state.is(SettlerModule.MARKET_STALL.get())) != null;
     }
 
@@ -185,8 +192,9 @@ public class CarterJob extends Profession {
     private Task caravan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         Settlement settlement = worker.settlement();
         if (settlement == null || settlement.neighbour() == null || !byStall(level, station)) return null;
-        Town town = settlement.neighbour();
-        Way way = boat ? settlement.waterWay() : settlement.landWay();
+        // Where he is bound for is written on the flag; a caravan on the road goes on to where it set out for.
+        Town town = worker.jobData().getInt(CARAVAN) == IDLE ? settlement.boundFor(station) : settlement.town(worker.jobData().getInt(TOWN));
+        Way way = boat ? settlement.waterWay(town) : settlement.landWay(town);
         if (way == null) {
             report(worker, level, "message.trtr.caravan_no_water_way");
             return null;
@@ -201,7 +209,8 @@ public class CarterJob extends Profession {
             case OUT:
                 return underway(worker, level, station, wayTicks(way, vehicle), () -> {
                     if (vehicle instanceof Lorry lorry) lorry.burnTrip(way.length(), way.quality());
-                    Trading.caravan(level, settlement, hold, vehicle != null);
+                    Trading.caravan(level, settlement, town, hold, vehicle != null);
+                    data.putDouble(KG_BACK, Weights.kg(hold));
                     data.putInt(CARAVAN, HOMEWARD);
                 });
             case HOMEWARD:
@@ -219,11 +228,12 @@ public class CarterJob extends Profession {
                         if (!ToteItem.open(rest) || !ToteItem.empty(rest)) net.minecraft.world.Containers.dropItemStack(level, station.getX(), station.getY(), station.getZ(), worker.inventory().removeItemNoUpdate(slot));
                     }
                     data.putInt(CARAVAN, IDLE);
+                    arrived(worker, level, station);
                 });
             default:
         }
         // What a contract asks for is set aside in the store; the rest of the load is what stands by the flag.
-        Haul.Order order = Contracts.shipment(level, settlement, wayTicks(way, vehicle) / 24000.0);
+        Haul.Order order = Contracts.shipment(level, settlement, town, wayTicks(way, vehicle) / 24000.0);
         Haul.Order goods = Haul.Order.of(stack -> Trading.worthCarrying(level, town, stack));
         List<Store.Free> kept = settlement.store(level).shipping().shelves();
         double kg = Haul.load(kept, hold, vehicle, order, SPELL_KG, true);
@@ -236,13 +246,17 @@ public class CarterJob extends Profession {
                 else Haul.load(loads(worker, level, station), hold, vehicle, goods, SPELL_KG, false);
             });
         }
-        if (!Haul.laden(hold)) return null;
-        if (Haul.aboard(hold, stack -> goods.wants(stack) > 0 || Contracts.wants(level, settlement, stack)) == 0) { // left on board because the store was full
+        boolean fetching = !Haul.laden(hold);
+        if (fetching && !Trading.worthFetching(level, settlement, town)) return null;
+        if (!fetching && Haul.aboard(hold, stack -> goods.wants(stack) > 0 || Contracts.wants(level, settlement, town, stack)) == 0) { // left on board because the store was full
             double back = Haul.unload(hold, settlement.store(level).chests(), SPELL_KG, true);
             return back > 0 ? new Task(station, HaulageRules.handlingTicks(back), () -> Haul.unload(hold, settlement.store(level).chests(), SPELL_KG, false)) : null;
         }
         settled(worker);
         data.putInt(CARAVAN, OUT);
+        data.putInt(TOWN, town.id());
+        data.putLong(SET_OUT, level.getGameTime());
+        data.putDouble(KG_OUT, Weights.kg(hold));
         return caravan(worker, level, station);
     }
 
@@ -257,11 +271,18 @@ public class CarterJob extends Profession {
     /** end 这面旗在哪处仓库的范围里；不在返回 null。 */
     @Nullable
     private static Store landed(SettlerEntity worker, ServerLevel level, BlockPos end) {
-        Settlement settlement = worker.settlement();
-        BlockPos flag = settlement == null ? null : settlement.storageFlags().stream().filter(storage -> Math.abs(storage.getX() - end.getX()) <= Store.RADIUS
-                        && Math.abs(storage.getZ() - end.getZ()) <= Store.RADIUS && Math.abs(storage.getY() - end.getY()) <= 2)
-                .min(java.util.Comparator.comparingDouble(storage -> storage.distSqr(end))).orElse(null);
-        return flag == null ? null : settlement.store(level, flag);
+        Store found = null;
+        double nearest = Double.MAX_VALUE;
+        for (Settlement settlement : SettlementData.get(level).all()) {
+            if (!ours(worker.settlement(), settlement)) continue;
+            for (BlockPos flag : settlement.storageFlags()) {
+                if (Math.abs(flag.getX() - end.getX()) > Store.RADIUS || Math.abs(flag.getZ() - end.getZ()) > Store.RADIUS || Math.abs(flag.getY() - end.getY()) > 2
+                        || flag.distSqr(end) >= nearest) continue;
+                nearest = flag.distSqr(end);
+                found = settlement.store(level, flag);
+            }
+        }
+        return found;
     }
 
     /** 这一趟是什么时候动身的，去的时候装了多少、回来捎了多少，千克。 */
@@ -348,7 +369,7 @@ public class CarterJob extends Profession {
         var data = worker.jobData();
         String why = data.getString(WAITS);
         return Component.translatable("message.trtr.route_carter", worker.getName(), Component.translatable("message.trtr.route."
-                + (!why.isEmpty() ? why : data.contains(ARRIVES) ? "on_the_way" : data.getInt(TRIP) == OUT ? "out" : data.getInt(TRIP) == BACK ? "back" : "loading")));
+                + (!why.isEmpty() ? why : data.contains(ARRIVES) ? data.getInt(CARAVAN) == HOMEWARD ? "back" : "on_the_way" : data.getInt(TRIP) == OUT ? "out" : data.getInt(TRIP) == BACK ? "back" : "loading")));
     }
 
     /** 人和车船是不是到了 flag 那头。背着走的、驾船的看离哪一头近，车要真的停在旗边。 */

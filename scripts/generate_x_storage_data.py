@@ -87,7 +87,7 @@ lang({
     'tooltip.trtr.supply_contract.quality': ('顶得上样品 %s%% 的都收，别种东西能顶同样用处的也收；成色好的一件顶一件多',
                                              'Anything that serves at least %s%% as well is taken, other goods for the same use too; better pieces count for more than one'),
     'tooltip.trtr.supply_contract.sign': ('右键自家的仓库旗签字。误期没交的部分赔一成', 'Use it on your own storage flag to sign. What is late costs you a tenth of its price'),
-    'message.trtr.contract.elsewhere': ('这不是这处聚落邻镇的合同', 'This contract is not from the town next to this settlement'),
+    'message.trtr.contract.elsewhere': ('这张合同是哪座镇子的，这处聚落没听说过', 'This settlement has never heard of the town this contract comes from'),
     'message.trtr.contract.gone': ('晚了一步，这张单子已经作废', 'Too late: this offer no longer stands'),
     'message.trtr.contract.wary': ('上回误了期，他们 %s 天里不和你签', 'You were late last time: they will not sign with you for %s days'),
     'message.trtr.contract.signed': ('签了：%s ×%s，%s 天内送到 %s, %s。货先留着，车夫凑够了就送', 'Signed: %s ×%s, due within %s days at %s, %s. The goods are set aside, and a carter takes them when there are enough'),
@@ -103,7 +103,7 @@ lang({
     'message.trtr.nearby.taken_one': ('%s ×%s（%s %s, %s, %s）', '%s ×%s (%s at %s, %s, %s)'),
     'gui.trtr.nearby': ('旁边架上、箱里另有 %s 样料可用', '%s more kinds of material on the shelves and in the chests around'),
     'message.trtr.route': ('路线：%s 格，那一头在 %s, %s', 'Route: %s blocks, the other end at %s, %s'),
-    'message.trtr.route_loose': ('没连线的路线旗。立在集市摊位旁，就是去邻镇的商路', 'A route flag on its own. Beside a market stall it is the road to the next town'),
+    'message.trtr.route_loose': ('没连线的路线旗。立在集市摊位旁，就是去别的镇子的商路', 'A route flag on its own. Beside a market stall it is the road to another town'),
     'message.trtr.route_run': ('上一个来回：去 %s kg，回 %s kg，%s 秒，每 100 kg 工钱 %s', 'Last round trip: %s kg out, %s kg back, %s s; %s in wages per 100 kg'),
     'message.trtr.route_empty': ('要是空着回来，每 100 kg 是 %s', 'Coming back empty it would have been %s per 100 kg'),
 })

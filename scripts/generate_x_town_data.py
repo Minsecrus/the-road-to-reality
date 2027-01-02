@@ -67,6 +67,28 @@ shapeless('survey_drawing', ['work_tag', 'cloth', MC + 'charcoal', 'rope'])
 unlock('survey_drawing', 'work_tag')
 tag('block', 'mineable/axe', ['trtr:town_board', 'trtr:works_board'], 'minecraft')
 
+# ---- the towns beyond: a name from two halves, the same wherever it is heard
+FIRST = [('柳', 'Willow'), ('石', 'Stone'), ('白', 'White'), ('青', 'Green'), ('长', 'Long'), ('枫', 'Maple'), ('清', 'Clear'), ('高', 'High'),
+         ('双', 'Twin'), ('黄', 'Amber'), ('云', 'Cloud'), ('松', 'Pine'), ('沙', 'Sand'), ('老', 'Old'), ('红', 'Red'), ('冷', 'Cold')]
+LAST = [('桥', 'bridge'), ('坪', 'field'), ('沟', 'dale'), ('岗', 'hill'), ('湾', 'mere'), ('集', 'market'), ('窑', 'kiln'), ('井', 'well'),
+        ('庄', 'stead'), ('渡', 'ford'), ('坡', 'bank'), ('口', 'gate')]
+lang({'town.trtr.name': ('%s%s', '%s%s')} | {f'town.trtr.name.first.{i}': name for i, name in enumerate(FIRST)}
+     | {f'town.trtr.name.last.{i}': name for i, name in enumerate(LAST)})
+
+lang({
+    'message.trtr.town_heard': ('在%s听说：%s（%s, %s）也有一座镇子，离家 %s 格，出%s', 'Heard at %s: there is a town called %s at %s, %s too, %s blocks from home. It makes %s'),
+    'message.trtr.town_rumour': ('听说过%s（%s, %s），出%s，还没有人去过', 'Known by name: %s at %s, %s. It makes %s, and nobody has been there yet'),
+    'message.trtr.town_ordered': ('车夫在%s订下了%s ×%s：他们先做这个，做出来了下一趟取', 'Your carter has left an order at %s: %s ×%s. They make that first, and the next trip fetches what is ready'),
+    'message.trtr.route_town': ('这面旗去%s（%s, %s），%s 格，%s', 'This flag goes to %s at %s, %s, %s blocks, %s'),
+    'message.trtr.route_way.known': ('路走通过', 'by a way somebody has gone'),
+    'message.trtr.route_way.wild': ('还没有人走通，照野地算', 'nobody has gone it yet: reckoned as open country'),
+    'message.trtr.route_way.no_water': ('水路还没有人走通', 'nobody has gone it by water yet'),
+    'message.trtr.route_lacking': (' · 家里还缺 %s ×%s，重 %s kg，去了就买', ' · short at home: %s ×%s, %s kg; to be bought there'),
+    'message.trtr.route_ordered': (' · 家里还缺 %s ×%s，重 %s kg，已经订下', ' · short at home: %s ×%s, %s kg; on order there'),
+    'message.trtr.route_trips': (' · 照上一趟带回来的重量，还要跑 %s 趟，一趟 %s 秒', ' · at the weight of the last trip it takes %s more, %s s each'),
+    'message.trtr.route_choose': ('认识 %s 座镇子，潜行空手右键换一座', '%s towns known: sneak and use with an empty hand for another'),
+})
+
 lang({
     'block.trtr.standpipe': ('公用水龙头', 'Standpipe'),
     'message.trtr.standpipe.dry': ('拧开了，没有水：管子里没有水头', 'Opened, and nothing comes: there is no head in the pipe'),
@@ -136,6 +158,8 @@ lang({
     'works.trtr.lacks_more': ('还缺 %s 样', 'and %s more kinds'),
     'works.trtr.blocked': ('有 %s 格被别的东西占着', '%s places are taken by something else'),
     'works.trtr.blocked_at': (' · %s, %s, %s 那里该是%s，被别的东西占着，要你来清', ' · at %s, %s, %s there should be %s; what stands there is yours to clear'),
+    'works.trtr.sold_at': (' · %s：%s有', ' · %s: to be had at %s'),
+    'works.trtr.ordered': ('（订着 ×%s）', ' (×%s on order)'),
     'works.trtr.next': ('下一期：%s', 'next: %s'),
     'works.trtr.row_done': (' %s. %s（%s, %s, %s）：完工，养护着', ' %s. %s (%s, %s, %s): done, and kept up'),
     'works.trtr.row_damaged': (' %s. %s（%s, %s, %s）：坏了，正在补', ' %s. %s (%s, %s, %s): damaged, being mended'),

@@ -320,6 +320,21 @@ public class WorksBoardBlockEntity extends BlockEntity implements Notice {
             Stage stage = stages.get(i);
             player.displayClientMessage(text(stage.finished ? i == current ? "row_damaged" : "row_done" : i == current ? "row_now" : "row_later", i + 1, stage.name, stage.at.getX(), stage.at.getY(), stage.at.getZ()), false);
         }
+        // Where what is lacking can be had: the towns that dig or make it, as far as anybody here knows.
+        if (level instanceof ServerLevel server && owner(server) instanceof Settlement owner) {
+            lacking.forEach((item, count) -> {
+                List<com.trtr.settler.Town> sellers = com.trtr.settler.Towns.sellers(owner, new ItemStack(item));
+                if (sellers.isEmpty()) return;
+                MutableComponent names = Component.empty();
+                for (com.trtr.settler.Town town : sellers) {
+                    if (!names.getSiblings().isEmpty()) names.append(Component.translatable("message.trtr.list_comma"));
+                    names.append(com.trtr.settler.Towns.name(town));
+                    int ordered = com.trtr.settler.Towns.ordered(owner, town, new ItemStack(item));
+                    if (ordered > 0) names.append(text("ordered", ordered));
+                }
+                player.displayClientMessage(text("sold_at", item.getDescription(), names), false);
+            });
+        }
         gaps.stream().filter(gap -> gap.blocked() && !gap.natural()).findFirst()
                 .ifPresent(gap -> player.displayClientMessage(text("blocked_at", gap.at().getX(), gap.at().getY(), gap.at().getZ(), gap.want().getBlock().getName()), false));
     }

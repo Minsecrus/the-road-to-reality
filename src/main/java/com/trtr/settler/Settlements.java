@@ -335,9 +335,13 @@ public final class Settlements {
     private static boolean traderCalls(ServerLevel level, Settlement settlement, long day) {
         if (!traderDue(level, settlement, day)) return false;
         settlement.setLastTraderDay(day);
-        boolean first = settlement.news().isEmpty();
-        Towns.bringNews(level, settlement); // he comes by way of the town
-        if (first) Towns.tell(level, settlement).forEach(line -> notify(level, settlement, line));
+        Town by = settlement.neighbour(); // he comes by way of the town, and has heard there of one more beyond it
+        if (by != null) {
+            boolean first = settlement.news(by).isEmpty();
+            Towns.bringNews(level, settlement, by);
+            if (first) Towns.tell(level, settlement, by).forEach(line -> notify(level, settlement, line));
+            else Towns.hear(level, settlement, by, 1);
+        }
         spawnTrader(level, settlement, edge(level, settlement));
         return true;
     }

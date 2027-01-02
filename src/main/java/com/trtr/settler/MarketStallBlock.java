@@ -101,7 +101,7 @@ public class MarketStallBlock extends FacingBlock {
                             Trading.number(settlement.rationDays(server)), Trading.number(settlement.credit())), true);
             if (settlement != null) settlement.watches().forEach(watch -> player.sendSystemMessage(Watches.line(server, watch)));
             if (settlement != null && settlement.population() >= com.trtr.process.SettlerRules.MARKET_POPULATION) wanted(server, settlement, player);
-            if (settlement != null) Towns.tell(server, settlement).forEach(player::sendSystemMessage);
+            if (settlement != null) settlement.towns().forEach(known -> Towns.tell(server, settlement, known).forEach(player::sendSystemMessage));
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

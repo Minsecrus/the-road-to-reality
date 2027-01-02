@@ -1,6 +1,7 @@
 package com.trtr.settler;
 
 import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -60,16 +61,22 @@ public final class Settlement {
     private boolean market;
     /** 居民手里的铸币：工钱发到这里，在集市上花回仓库。 */
     private final Purse people = new Purse();
-    /** 挨着的邻镇。 */
-    @org.jetbrains.annotations.Nullable
-    private Town neighbour;
-    /** 走通过的去邻镇的路：陆路、水路；没走过是 null。 */
-    @org.jetbrains.annotations.Nullable
-    private Way landWay;
-    @org.jetbrains.annotations.Nullable
-    private Way waterWay;
-    /** 最近一次听说的邻镇的情形（{@link Towns#bringNews}）；没听说过是空的。 */
-    private CompoundTag news = new CompoundTag();
+    /** 和一座镇子的来往：走通过的路（陆路、水路，没走过是 null），最近一次听说的情形（{@link Towns#bringNews}，没听说过是空的）。 */
+    private static final class Tie {
+        final Town town;
+        @Nullable
+        Way land, water;
+        CompoundTag news = new CompoundTag();
+
+        Tie(Town town) {
+            this.town = town;
+        }
+    }
+
+    /** 认识的镇子。头一座挨得最近，行商打那儿过来。 */
+    private final List<Tie> ties = new ArrayList<>();
+    /** 立在集市摊位旁的路线旗各去哪座镇子；没指定的去挨着的那座。 */
+    private final Map<BlockPos, Integer> bound = new HashMap<>();
     /** 上次清点设施的结果和时刻（不存档）。 */
     private Facilities.Survey survey = Facilities.Survey.NONE;
     private long surveyTime = Long.MIN_VALUE;
@@ -114,43 +121,101 @@ public final class Settlement {
 
     @org.jetbrains.annotations.Nullable
     public Town neighbour() {
-        return neighbour;
+        return ties.isEmpty() ? null : ties.getFirst().town;
     }
 
+    /** 只认这一座：从前认识的都不算了。 */
     public void setNeighbour(Town neighbour) {
-        this.neighbour = neighbour;
-        landWay = waterWay = null;
-        news = new CompoundTag();
+        ties.clear();
+        ties.add(new Tie(neighbour));
         setDirty();
     }
 
-    /** 去邻镇的陆路：有人走通过就是他走的那条，没有就照没路的野地算。 */
+    /** 认识的每一座镇子，挨得最近的在前。 */
+    public List<Town> towns() {
+        return ties.stream().map(tie -> tie.town).toList();
+    }
+
+    @Nullable
+    private Tie tie(@Nullable Town town) {
+        for (Tie tie : ties) if (tie.town == town) return tie;
+        return null;
+    }
+
+    public boolean knows(Town town) {
+        return tie(town) != null;
+    }
+
+    /** 认识了一座镇子。早就认识的返回 false。 */
+    public boolean meet(Town town) {
+        if (knows(town)) return false;
+        ties.add(new Tie(town));
+        setDirty();
+        return true;
+    }
+
+    /** 去 town 的陆路：有人走通过就是他走的那条，没有就照没路的野地算。 */
+    public Way landWay(@Nullable Town town) {
+        Tie tie = tie(town);
+        return tie != null && tie.land != null ? tie.land : Way.untrodden(town == null ? 0 : Math.sqrt(center.distSqr(town.pos())));
+    }
+
+    /** 去 town 的水路；没人走通过返回 null。 */
+    @Nullable
+    public Way waterWay(@Nullable Town town) {
+        Tie tie = tie(town);
+        return tie == null ? null : tie.water;
+    }
+
     public Way landWay() {
-        return landWay != null ? landWay : Way.untrodden(neighbour == null ? 0 : Math.sqrt(center.distSqr(neighbour.pos())));
+        return landWay(neighbour());
     }
 
-    /** 去邻镇的水路；没人走通过返回 null。 */
-    @org.jetbrains.annotations.Nullable
-    public Way waterWay() {
-        return waterWay;
+    /** 去 town 的陆路有没有人走通过。 */
+    public boolean trodden(Town town) {
+        Tie tie = tie(town);
+        return tie != null && tie.land != null;
     }
 
-    /** 有人从这头走到了那头（或者反过来）。水路记水路的，陆路记陆路的，哪条快留哪条。 */
-    void walked(Way way) {
+    /** 有人从这头走到了 town（或者反过来）。水路记水路的，陆路记陆路的，哪条快留哪条。 */
+    void walked(Town town, Way way) {
+        meet(town);
+        Tie tie = tie(town);
         if (way.navigable()) {
-            if (waterWay == null || way.length() < waterWay.length()) waterWay = way;
-        } else if (landWay == null || way.cartTicks() < landWay.cartTicks()) {
-            landWay = way;
+            if (tie.water == null || way.length() < tie.water.length()) tie.water = way;
+        } else if (tie.land == null || way.cartTicks() < tie.land.cartTicks()) {
+            tie.land = way;
         }
         setDirty();
     }
 
-    CompoundTag news() {
-        return news;
+    CompoundTag news(@Nullable Town town) {
+        Tie tie = tie(town);
+        return tie == null ? new CompoundTag() : tie.news;
     }
 
-    void setNews(CompoundTag news) {
-        this.news = news;
+    void setNews(Town town, CompoundTag news) {
+        Tie tie = tie(town);
+        if (tie == null) return;
+        tie.news = news;
+        setDirty();
+    }
+
+    /** 这面立在摊位旁的路线旗去哪座镇子；一座也不认识返回 null。 */
+    @Nullable
+    public Town boundFor(BlockPos flag) {
+        Integer id = bound.get(flag);
+        return id == null ? neighbour() : town(id);
+    }
+
+    /** 认识的第 id 号镇子；没有就是挨着的那座。 */
+    @Nullable
+    Town town(int id) {
+        return ties.stream().map(tie -> tie.town).filter(town -> town.id() == id).findFirst().orElse(neighbour());
+    }
+
+    void setBound(BlockPos flag, Town town) {
+        bound.put(flag.immutable(), town.id());
         setDirty();
     }
 
@@ -456,6 +521,7 @@ public final class Settlement {
     public void unlink(BlockPos flag) {
         BlockPos other = routes.remove(flag);
         runs.remove(flag);
+        bound.remove(flag);
         if (other != null) {
             routes.remove(other);
             setDirty();
@@ -627,10 +693,24 @@ public final class Settlement {
         tag.put("used", worn);
         tag.putBoolean("market", market);
         tag.put("people", people.save(registries));
-        if (neighbour != null) tag.putInt("town", neighbour.id());
-        if (landWay != null) tag.put("land_way", save(landWay));
-        if (waterWay != null) tag.put("water_way", save(waterWay));
-        tag.put("news", news);
+        ListTag known = new ListTag();
+        for (Tie tie : ties) {
+            CompoundTag each = new CompoundTag();
+            each.putInt("town", tie.town.id());
+            if (tie.land != null) each.put("land_way", save(tie.land));
+            if (tie.water != null) each.put("water_way", save(tie.water));
+            each.put("news", tie.news);
+            known.add(each);
+        }
+        tag.put("ties", known);
+        ListTag roads = new ListTag();
+        bound.forEach((flag, town) -> {
+            CompoundTag each = new CompoundTag();
+            each.putLong("flag", flag.asLong());
+            each.putInt("town", town);
+            roads.add(each);
+        });
+        tag.put("bound", roads);
         tag.put("stockroom", stockroom.save(registries));
         ListTag trips = new ListTag();
         runs.forEach((flag, run) -> {
@@ -728,15 +808,23 @@ public final class Settlement {
         }
         settlement.market = tag.getBoolean("market");
         settlement.people.load(tag.getList("people", Tag.TAG_COMPOUND), registries);
-        if (tag.contains("town")) {
-            settlement.neighbour = towns.stream().filter(town -> town.id() == tag.getInt("town")).findFirst().orElse(null);
-        } else if (tag.contains("neighbour")) {
-            settlement.neighbour = Town.migrate(towns.stream().mapToInt(Town::id).max().orElse(0) + 1, tag.getCompound("neighbour"));
-            towns.add(settlement.neighbour);
+        ListTag known = tag.getList("ties", Tag.TAG_COMPOUND);
+        if (tag.contains("town")) known.add(tag.copy()); // from a save with one neighbour only: it stood in the settlement's own tag
+        for (Tag entry : known) {
+            CompoundTag each = (CompoundTag) entry;
+            towns.stream().filter(town -> town.id() == each.getInt("town")).findFirst().map(Tie::new).ifPresent(tie -> {
+                tie.land = loadWay(each, "land_way");
+                tie.water = loadWay(each, "water_way");
+                tie.news = each.getCompound("news").copy();
+                settlement.ties.add(tie);
+            });
         }
-        settlement.landWay = loadWay(tag, "land_way");
-        settlement.waterWay = loadWay(tag, "water_way");
-        settlement.news = tag.getCompound("news").copy();
+        if (tag.contains("neighbour")) {
+            Town old = Town.migrate(towns.stream().mapToInt(Town::id).max().orElse(0) + 1, tag.getCompound("neighbour"));
+            towns.add(old);
+            settlement.ties.add(new Tie(old));
+        }
+        for (Tag entry : tag.getList("bound", Tag.TAG_COMPOUND)) settlement.bound.put(BlockPos.of(((CompoundTag) entry).getLong("flag")), ((CompoundTag) entry).getInt("town"));
         settlement.stockroom.load(tag.getCompound("stockroom"), registries);
         for (Tag entry : tag.getList("runs", Tag.TAG_COMPOUND)) {
             CompoundTag each = (CompoundTag) entry;

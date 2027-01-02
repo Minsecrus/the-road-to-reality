@@ -1,6 +1,9 @@
 package com.trtr.settler;
 
+import java.util.List;
+
 import com.trtr.process.Freight;
+import com.trtr.process.Way;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -41,7 +44,7 @@ public class RouteFlagBlock extends FlagBlock {
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    /** 空手看这条线：多远，上一个来回运了多少、每百千克合多少工钱。 */
+    /** 空手看这条线：多远，上一个来回运了多少、每百千克合多少工钱。立在摊位旁没连线的，看它去哪座镇子；潜行空手换一座。 */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
@@ -61,8 +64,46 @@ public class RouteFlagBlock extends FlagBlock {
             }
             return InteractionResult.CONSUME;
         }
-        player.displayClientMessage(Component.translatable("message.trtr.route_loose"), true);
+        Settlement home = SettlementData.get(server).at(pos);
+        if (home == null || home.neighbour() == null || !CarterJob.byStall(server, pos)) {
+            player.displayClientMessage(Component.translatable("message.trtr.route_loose"), true);
+            return InteractionResult.CONSUME;
+        }
+        if (player.isSecondaryUseActive() && home.canManage(player)) {
+            List<Town> known = home.towns();
+            home.setBound(pos, known.get((known.indexOf(home.boundFor(pos)) + 1) % known.size()));
+        }
+        tellCaravan(server, home, pos, home.boundFor(pos), player);
         return InteractionResult.CONSUME;
+    }
+
+    /** 这面旗去哪座镇子：路多远、走通没有，那边有什么，家里还缺他们的什么，按上一趟带回来的重量还要跑几趟。 */
+    private static void tellCaravan(ServerLevel level, Settlement home, BlockPos flag, Town town, Player player) {
+        boolean water = Facilities.isDock(level, flag);
+        Way way = water ? home.waterWay(town) : home.landWay(town);
+        player.displayClientMessage(Component.translatable("message.trtr.route_town", Towns.name(town), town.pos().getX(), town.pos().getZ(),
+                way == null ? (int) Math.sqrt(home.center().distSqr(town.pos())) : (int) way.length(),
+                Component.translatable("message.trtr.route_way." + (way == null ? "no_water" : water || home.trodden(town) ? "known" : "wild"))), false);
+        Towns.tell(level, home, town).forEach(line -> player.displayClientMessage(line, false));
+        Settlement.Run run = home.lastRun(flag);
+        if (run != null) player.displayClientMessage(Component.translatable("message.trtr.route_run", Math.round(run.kgOut()), Math.round(run.kgBack()), run.ticks() / 20,
+                run.kgOut() + run.kgBack() <= 0 ? "-" : Trading.number(Freight.wagePerHundredKg(run.ticks(), run.kgOut() + run.kgBack()))), false);
+        double kg = 0;
+        for (String good : town.goods()) {
+            int lacking = home.store(level).shortOf(Towns.stackOf(good));
+            if (lacking <= 0) continue;
+            double weight = lacking * com.trtr.component.Weights.kgEach(Towns.stackOf(good));
+            kg += weight;
+            player.displayClientMessage(Component.translatable(town.ordered(home.id(), good) > 0 ? "message.trtr.route_ordered" : "message.trtr.route_lacking",
+                    Towns.stackOf(good).getHoverName(), lacking, Trading.number(weight)), false);
+        }
+        if (kg > 0 && run != null && run.kgBack() > 0) {
+            player.displayClientMessage(Component.translatable("message.trtr.route_trips", (int) Math.ceil(kg / run.kgBack()), run.ticks() / 20), false);
+        }
+        for (SettlerEntity man : Settlements.residents(level, home)) {
+            if (man.profession() instanceof CarterJob && flag.equals(man.workstation())) player.displayClientMessage(CarterJob.doing(man), false);
+        }
+        if (home.towns().size() > 1) player.displayClientMessage(Component.translatable("message.trtr.route_choose", home.towns().size()), true);
     }
 
     @Override

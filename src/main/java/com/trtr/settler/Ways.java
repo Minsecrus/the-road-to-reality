@@ -95,17 +95,16 @@ public final class Ways {
     private static void arrive(ServerLevel level, SettlementData data, Player player, CompoundTag trip, Settlement home, Town town) {
         boolean fromTown = trip.getBoolean("from_town");
         Settlement settlement = fromTown ? home : data.byId(trip.getInt("id"));
-        if (fromTown == (town != null) || settlement == null || settlement.neighbour() == null
-                || settlement.neighbour().id() != (fromTown ? trip.getInt("id") : town.id())) {
-            return;
-        }
+        Town there = !fromTown ? town : data.towns().stream().filter(each -> each.id() == trip.getInt("id")).findFirst().orElse(null);
+        if (fromTown == (town != null) || settlement == null || there == null) return;
         Way way = new Way(trip.getDouble("wild"), trip.getDouble("earth"), trip.getDouble("gravel"), trip.getDouble("paved"),
                 trip.getDouble("rail"), trip.getDouble("water"));
-        settlement.walked(way);
-        Towns.bringNews(level, settlement);
+        settlement.walked(there, way);
+        Towns.bringNews(level, settlement, there);
+        Towns.hear(level, settlement, there, Integer.MAX_VALUE);
         if (settlement.canManage(player)) Mastery.grant(level, settlement.owner(), (way.navigable() ? Professions.BOATMAN : Professions.CARTER).id());
         player.displayClientMessage(Component.translatable(way.navigable() ? "message.trtr.way_by_water" : "message.trtr.way_by_land",
-                Math.round(way.length()), Math.round(way.land() <= 0 ? 0 : 100 * (way.earth() + way.gravel() + way.paved()) / way.land())), false);
+                Towns.name(there), Math.round(way.length()), Math.round(way.land() <= 0 ? 0 : 100 * (way.earth() + way.gravel() + way.paved()) / way.land())), false);
     }
 
     private Ways() {}

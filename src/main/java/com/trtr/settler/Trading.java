@@ -40,8 +40,9 @@ public final class Trading {
     /** 从外头到这处聚落这一段路，最省的走法。行商经过邻镇来。 */
     private static Freight.Caravan lastLeg(Settlement settlement) {
         Freight.Caravan land = Freight.cheapest(settlement.landWay());
-        if (settlement.waterWay() == null) return land;
-        Freight.Caravan boat = Freight.cheapest(settlement.waterWay());
+        Way water = settlement.waterWay(settlement.neighbour());
+        if (water == null) return land;
+        Freight.Caravan boat = Freight.cheapest(water);
         return boat.perKg() < land.perKg() ? boat : land;
     }
 
@@ -201,34 +202,27 @@ public final class Trading {
     }
 
     /**
-     * 一趟商队在邻镇做的买卖（docs/021 邻近聚落）：inventory（工人身上、牛车或驳船）里他们用得上的卖掉，没见过的配料单也卖；
-     * 所得先换成他们的出产，几样轮着各买一件，不够的从车上带的铸币里出；剩下的对方付铸币，找不开的零头记在主人名下。
-     * 不要的、没花掉的原样带回。
+     * 一趟商队在 town 做的买卖（docs/021 邻近聚落）：inventory（工人身上、牛车或驳船）里他们用得上的卖掉，没见过的配料单也卖；
+     * 所得和车上带的铸币先换成他们的出产，几样轮着各买一件；剩下的对方付铸币，找不开的零头记在主人名下。
+     * 不要的、没花掉的原样带回。家里缺的没买够，就留话订下（{@link Town#order}），他们先做这个，下一趟来取。
      *
      * @param crates 买来的装不装进车上的周转箱
      * @return 带回了多少件出产
      */
-    public static int caravan(ServerLevel level, Settlement settlement, Container inventory, boolean crates) {
-        Town town = settlement.neighbour();
-        if (town == null) return 0;
+    public static int caravan(ServerLevel level, Settlement settlement, Town town, Container inventory, boolean crates) {
         UUID owner = settlement.owner();
-        List<ItemStack> packed = new ArrayList<>();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) { // crates are unpacked on their counter
             if (!ToteItem.open(inventory.getItem(slot))) continue;
             ToteItem.rewrite(inventory.getItem(slot), stack -> {
-                if (stack.is(SettlerModule.COIN.get())) packed.add(stack);
-                else if (!stack.isEmpty()) Towns.sell(level, town, owner, stack);
-                return stack.is(SettlerModule.COIN.get()) ? ItemStack.EMPTY : stack;
+                if (!stack.isEmpty()) Towns.sell(level, town, owner, stack);
+                return stack;
             });
         }
-        for (ItemStack money : packed) { // in hand, to pay with; what there is no pocket for they take on account
-            ItemStack rest = ItemHandlerHelper.insertItemStacked(new InvWrapper(inventory), money, false);
-            if (!rest.isEmpty()) Towns.sell(level, town, owner, rest);
-        }
+        // The money goes on the counter too, or it would stand in the cart where the goods are to go; what is over he gets back at the end.
         for (boolean sheets : new boolean[] {true, false}) { // a sheet is worth more to them than one more bar of metal
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack stack = inventory.getItem(slot);
-                if (stack.isEmpty() || stack.is(SettlerModule.COIN.get()) || stack.has(SettlerModule.SHEET.get()) != sheets) continue;
+                if (stack.isEmpty() || stack.has(SettlerModule.SHEET.get()) != sheets) continue;
                 if (Towns.sell(level, town, owner, stack) > 0) inventory.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
             }
         }
@@ -236,7 +230,9 @@ public final class Trading {
         int bought = 0;
         // What the store at home runs short of comes before what is merely cheap here.
         for (String good : town.goods()) {
-            for (int lacking = settlement.store(level).shortOf(Towns.stackOf(good)); lacking > 0 && fetch(level, town, owner, good, inventory, crates); lacking--) bought++;
+            int lacking = settlement.store(level).shortOf(Towns.stackOf(good));
+            for (; lacking > 0 && fetch(level, town, owner, good, inventory, crates); lacking--) bought++;
+            order(level, settlement, town, good, lacking);
         }
         for (boolean any = true; any;) {
             any = false;
@@ -250,25 +246,31 @@ public final class Trading {
             ItemStack rest = ItemHandlerHelper.insertItemStacked(hold, coins, false);
             if (!rest.isEmpty()) Towns.sell(level, town, owner, rest); // no room on the cart: they go on owing it
         }
-        Towns.bringNews(level, settlement);
+        Towns.bringNews(level, settlement, town);
+        Towns.hear(level, settlement, town, Integer.MAX_VALUE);
         return bought;
     }
 
-    /** 买一件装上车，名下的钱不够就从车上掏铸币。太贵、买不起、装不下返回 false。 */
-    private static boolean fetch(ServerLevel level, Town town, UUID owner, String good, Container inventory, boolean crates) {
-        if (!worthBuying(level, town, good) || !Haul.stow(inventory, Towns.stackOf(good), crates, true).isEmpty()) return false;
-        double price = Towns.ask(level, town, good);
-        while (town.owed(owner) + 1e-9 < price && handOver(level, town, owner, inventory)) {}
-        ItemStack goods = Towns.buy(level, town, owner, good);
-        return !goods.isEmpty() && Haul.stow(inventory, goods, crates, false).isEmpty();
+    /** 还差的这么多件留话订下；头一回订的告诉主人。 */
+    private static void order(ServerLevel level, Settlement settlement, Town town, String good, int lacking) {
+        if (!town.order(settlement.id(), good, lacking, Settlements.day(level) + com.trtr.process.SupplyContract.DAYS)) return;
+        Settlements.notify(level, settlement, Component.translatable("message.trtr.town_ordered", Towns.name(town), Towns.stackOf(good).getHoverName(), lacking));
     }
 
-    /** 从车上掏一枚铸币给他们。 */
-    private static boolean handOver(ServerLevel level, Town town, UUID who, Container inventory) {
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            if (inventory.getItem(slot).is(SettlerModule.COIN.get()) && Towns.sell(level, town, who, inventory.removeItem(slot, 1)) > 0) return true;
+    /** 空着车也值得去一趟：家里缺的东西听说那边有，他们欠着的钱够买。 */
+    static boolean worthFetching(ServerLevel level, Settlement settlement, Town town) {
+        double lacking = 0;
+        for (Towns.Shelf shelf : Towns.heard(settlement, town)) {
+            lacking += Math.min(settlement.store(level).shortOf(Towns.stackOf(shelf.good())), shelf.count()) * shelf.price();
         }
-        return false;
+        return lacking > 0 && TradeRules.worthTheTrip(Math.min(lacking, town.owed(settlement.owner())), Freight.cheapest(settlement.landWay(town)).tripCost());
+    }
+
+    /** 买一件装上车。太贵、买不起、装不下返回 false。 */
+    private static boolean fetch(ServerLevel level, Town town, UUID owner, String good, Container inventory, boolean crates) {
+        if (!worthBuying(level, town, good) || !Haul.stow(inventory, Towns.stackOf(good), crates, true).isEmpty()) return false;
+        ItemStack goods = Towns.buy(level, town, owner, good);
+        return !goods.isEmpty() && Haul.stow(inventory, goods, crates, false).isEmpty();
     }
 
     // ---- 手里拿着东西找行商

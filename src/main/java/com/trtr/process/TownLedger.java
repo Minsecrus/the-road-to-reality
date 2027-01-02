@@ -79,6 +79,11 @@ public final class TownLedger {
             return Hoard.FOREVER;
         }
 
+        /** 外头订下还没来取的件数：先做它，仓里存到这个数也不歇手。 */
+        default double ordered(String good) {
+            return 0;
+        }
+
         /** 这几天的冷热，过一天顶常温的几天（{@link Freshness#rate}）。 */
         default double ageing() {
             return 1;
@@ -265,22 +270,30 @@ public final class TownLedger {
                 !lacking.contains(Need.WARMTH)), 0);
     }
 
-    /** 剩下的工夫做自己拿手的：主业占一半，副业分另一半；哪样仓满了、矿空了，工夫就挪给别的。 */
+    /** 剩下的工夫先做人家订的，再做自己拿手的：主业占一半，副业分另一半；哪样仓满了、矿空了，工夫就挪给别的。 */
     private void craft(double work, Market market) {
         double left = work;
+        for (Line line : lines) {
+            double ordered = market.ordered(line.good);
+            if (ordered > 0) left -= make(line, left, ordered + normal(line, market), market);
+        }
         for (int round = 0; round < 2 && left > 1e-9; round++) {
             double pool = left;
             for (Line line : lines) {
-                double value = market.value(line.good);
-                if (!(value > 0)) continue;
-                double hours = round == 0 ? pool * share(line) : left;
-                double made = Math.min(hours * ADVANTAGE * skill() / value, Math.min(line.reserve, 2 * normal(line, market) - line.stock()));
-                if (made <= 0) continue;
-                line.stock.add(market.keeps(line.good), made);
-                line.reserve -= made;
-                left -= made * value / ADVANTAGE / skill();
+                left -= make(line, Math.min(left, round == 0 ? pool * share(line) : left), 2 * normal(line, market), market);
             }
         }
+    }
+
+    /** 花 hours 这么多工夫做一样，仓里有了 most 件就停。返回真花了多少。 */
+    private double make(Line line, double hours, double most, Market market) {
+        double value = market.value(line.good);
+        if (!(value > 0)) return 0;
+        double made = Math.min(hours * ADVANTAGE * skill() / value, Math.min(line.reserve, most - line.stock()));
+        if (made <= 0) return 0;
+        line.stock.add(market.keeps(line.good), made);
+        line.reserve -= made;
+        return made * value / ADVANTAGE / skill();
     }
 
     private double share(Line line) {
