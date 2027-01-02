@@ -34,7 +34,7 @@ public final class Tides {
 
     /** 风暴把海水推上岸，多高几格：平常的雨不算，下透了的雷暴一格出头（温带气旋的风暴潮常见一两米）。wet 是岸上这会儿有多湿。 */
     public static double surge(double wet) {
-        return 1.5 * Math.max(0, wet - 0.9);
+        return 1.5 * Math.max(0, wet - 1);
     }
 
     /** 海岸比平均海面高这么多：天然的滩岸就是大潮堆起来的，大潮自己漫不上去。 */

@@ -64,7 +64,7 @@ class FloodsTest {
         assertEquals(2, Tides.high(0), 1e-9, "spring tide at the full moon");
         assertEquals(1, Tides.high(2 * 24_000), 1e-9, "neap tide at the half");
         assertEquals(2, Tides.high(4 * 24_000), 1e-9, "spring tide at no moon");
-        assertTrue(Tides.high(0) + Tides.surge(1) < Tides.SHORE && Tides.high(0) + Tides.surge(1.6) > Tides.SHORE + 0.8, "only with a storm does it come ashore");
+        assertTrue(Tides.high(0) + Tides.surge(1) < Tides.SHORE && Tides.high(0) + Tides.surge(1.75) > Tides.SHORE + 0.8, "only with a storm does it come ashore");
         assertTrue(Tides.salt(2, 2, 0.2, 0.5) > 2 * Tides.salt(2, 2, 0.2, 2) && Tides.salt(0.1, 2, 0.2, 0.5) == 0, "salt goes up the river at high water, further in a drought");
     }
 
