@@ -38,7 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 以 {@link FurnaceBlockEntity} 为内核的炉窑方块：窑膛（自由砌筑窑的核心）、玻璃窑口、退火窑共用。
- * 没有界面：右键加燃料、火把点火、其余物品交给方块实体，空手取出。
+ * 右键加燃料、火把点火、其余物品交给方块实体；空手打开界面（有界面的，见 {@link FurnaceStation#open}）或者取出成品。
  */
 public class FurnaceCoreBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -109,6 +109,11 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
         boolean other = station.accepts(stack);
         // A piece of charcoal the device wants as charge would be ambiguous; fuel wins, as in the pottery kiln.
         FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(stack);
+        net.minecraft.network.chat.Component refusal = fuel == null && !torch ? station.refusal(stack) : null;
+        if (refusal != null) {
+            if (!level.isClientSide()) player.displayClientMessage(refusal, true);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
         if (fuel == null && !torch && !other) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -137,6 +142,7 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof FurnaceStation station) {
+            if (!player.isShiftKeyDown() && station.open(player)) return InteractionResult.CONSUME;
             station.useEmpty(player);
             player.displayClientMessage(station.status(), true);
         }

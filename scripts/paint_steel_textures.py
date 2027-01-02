@@ -129,6 +129,48 @@ def head(bar: Image.Image) -> Image.Image:
     return out
 
 
+def jar_side(fit: int) -> Image.Image:
+    """The glazed jar's wall with a net of cracks, or with the glaze off in patches."""
+    out = Image.open(BLOCK / 'glazed_jar_side.png').convert('RGBA')
+    rng = random.Random(11)
+    if fit == 1:
+        for x0, y0 in ((2, 1), (7, 3), (12, 2), (4, 8), (10, 9), (14, 11), (1, 13)):
+            x, y = x0, y0
+            for _ in range(7):
+                r, g, b, a = out.getpixel((x % 16, y % 16))
+                out.putpixel((x % 16, y % 16), (r // 3, g // 3, b // 3, a))
+                x, y = x + rng.choice((-1, 0, 1)), y + rng.choice((0, 1, 1))
+    else:
+        for cx, cy, w in ((3, 2, 2), (11, 4, 3), (6, 9, 3), (14, 12, 2), (1, 13, 2)):
+            for y in range(cy - w, cy + w + 1):
+                for x in range(cx - w, cx + w + 1):
+                    if abs(x - cx) + abs(y - cy) <= w:
+                        tone = rng.choice(((158, 108, 76), (146, 98, 68), (170, 118, 84)))
+                        out.putpixel((x % 16, y % 16), (*tone, 255))
+    return out
+
+
+def hot_tops() -> Image.Image:
+    """A ring of pale firebrick in an iron band, seen from above and in front."""
+    img = Image.new('RGBA', (SIDE, SIDE), CLEAR)
+    brick = [(222, 204, 166, 255), (200, 178, 138, 255), (168, 144, 108, 255)]
+    for y in range(3, 14):
+        for x in range(1, 15):
+            d = ((x - 7.5) / 6.6) ** 2 + ((y - 6.5) / 3.6) ** 2
+            wall = ((x - 7.5) / 6.6) ** 2 + ((y - 9.5) / 3.6) ** 2
+            if d <= 1:
+                hole = ((x - 7.5) / 3.6) ** 2 + ((y - 6.5) / 1.8) ** 2
+                img.putpixel((x, y), (46, 30, 26, 255) if hole <= 1 else brick[0] if (x + y) % 4 else brick[1])
+            elif y > 6 and wall <= 1:
+                img.putpixel((x, y), (86, 90, 98, 255) if y == 10 else brick[1] if x % 4 else brick[2])
+    solid = {(x, y) for y in range(SIDE) for x in range(SIDE) if img.getpixel((x, y))[3]}
+    for x, y in solid:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in solid and 0 <= x + dx < SIDE and 0 <= y + dy < SIDE:
+                img.putpixel((x + dx, y + dy), K)
+    return img
+
+
 def taps() -> Image.Image:
     """A tap with its square shank across a round die in a stock."""
     img = Image.new('RGBA', (SIDE, SIDE), CLEAR)
@@ -158,6 +200,9 @@ def pipe() -> Image.Image:
 
 
 if __name__ == '__main__':
+    save(jar_side(1), BLOCK / 'glazed_jar_side_crazed.png')
+    save(jar_side(2), BLOCK / 'glazed_jar_side_flaked.png')
+    save(hot_tops(), ITEM / 'hot_tops.png')
     save(taps(), ITEM / 'taps_and_dies.png')
     save(pipe(), BLOCK / 'screwed_pipe.png')
     for fit in range(3):

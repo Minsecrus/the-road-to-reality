@@ -55,7 +55,9 @@ class MoldClayTest {
 
     private static byte[] path(double... points) {
         MoldStroke stroke = new MoldStroke(64);
-        for (int i = 0; i < points.length; i += 2) assertTrue(stroke.move(points[i], points[i + 1], (a, b, c, d) -> {}));
+        for (int i = 0; i < points.length; i += 2) { // not a JUnit check: SceneSheets draws with this and runs on the JDK alone
+            if (!stroke.move(points[i], points[i + 1], (a, b, c, d) -> {})) throw new IllegalStateException("the stroke is full");
+        }
         return stroke.bytes();
     }
 

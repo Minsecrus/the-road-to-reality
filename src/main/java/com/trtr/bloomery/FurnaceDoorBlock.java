@@ -89,12 +89,17 @@ public class FurnaceDoorBlock extends Block {
             furnace.takeBloom(player, InteractionHand.MAIN_HAND);
             return InteractionResult.CONSUME;
         }
-        level.setBlock(pos, state.cycle(OPEN), 3);
-        level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8F, state.getValue(OPEN) ? 0.8F : 1.1F);
+        swing(level, pos, state);
         if (furnace != null) {
             player.displayClientMessage(furnace.status(), true);
         }
         return InteractionResult.CONSUME;
+    }
+
+    /** 拆下这块活砖，或者堵回去。 */
+    public static void swing(Level level, BlockPos pos, BlockState state) {
+        level.setBlock(pos, state.cycle(OPEN), 3);
+        level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8F, state.getValue(OPEN) ? 0.8F : 1.1F);
     }
 
     /** 模型不是实心立方体：不按整块给邻面压环境光暗影（见 {@link com.trtr.block.OpenModel}）。 */

@@ -215,10 +215,11 @@ public final class Provisions {
             player.displayClientMessage(Component.translatable("message.trtr." + refusal), true);
             return;
         }
-        crucible.pour(TIN_PER_DIP);
+        com.trtr.chem.Mixture tin = crucible.pour(TIN_PER_DIP);
+        ItemStack dipped = held.is(com.trtr.forge.ForgeModule.IRON_PLATE.get()) ? com.trtr.steel.Scrap.tinned(held, new ItemStack(result), tin) : new ItemStack(result);
         furnace.setChanged();
         held.consume(1, player);
-        KnappingMenu.give(player, new ItemStack(result));
+        KnappingMenu.give(player, dipped);
         level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 1.6F);
     }
 
