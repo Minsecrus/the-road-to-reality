@@ -52,7 +52,7 @@ public final class Facilities {
      * @param electricBeds 其中靠电灯照着的；停了电就不算，那一晚照旧点灯烛
      * @param idle 挂着却不算数的医馆牌、学堂牌；缺什么问 {@link #explain}
      * @param enclosedBeds 其中被围合住的（从床位出发走不出聚落边界）
-     * @param water 有干净的水喝：一口好井，或者一条溪
+     * @param water 有干净的水喝：一口好井、一条溪，或者一只接着清水的公用水龙头
      * @param badWell 大家在喝、水却不好的那口井；没有是 null
      * @param foulWater 那口井的水又脏又臭
      * @param mercury 那口井的水里有几档汞，0～3
@@ -261,7 +261,8 @@ public final class Facilities {
         java.util.Map<BlockPos, Integer> lamps = new java.util.HashMap<>();
         boolean infirmary = false, school = false, stall = false;
         int cells = 0;
-        BlockPos brook = null;
+        BlockPos brook = null, foulTap = null;
+        boolean tap = false;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -height, -radius), center.offset(radius, height, radius))) {
             if (!level.isLoaded(pos)) continue;
             BlockState state = level.getBlockState(pos);
@@ -272,6 +273,9 @@ public final class Facilities {
                 if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) doors.add(pos.immutable());
             } else if (state.is(SettlerModule.WELL.get())) {
                 if (wellDepth(level, pos) > 0) wells.add(pos.immutable());
+            } else if (level.getBlockEntity(pos) instanceof com.trtr.town.StandpipeBlockEntity pipe) {
+                if (pipe.volume() > 0 && pipe.clean()) tap = true;
+                else if (pipe.volume() > 0) foulTap = pos.immutable();
             } else if (state.is(SettlerModule.INFIRMARY_SIGN.get())) {
                 if (lacking(level, pos).isEmpty()) infirmary = true; else idle.add(pos.immutable());
             } else if (state.getBlock() instanceof com.trtr.electric.LampBlock) {
@@ -308,9 +312,14 @@ public final class Facilities {
         boolean open = cells >= com.trtr.process.SettlerRules.OPEN_WATER_CELLS && !com.trtr.water.Waters.salty(level, brook)
                 && !com.trtr.life.Provisions.foul(level, brook);
         BlockPos bad = bad(level, wells);
-        if (bad != null && open && foulWell(level, bad)) bad = null; // they fetch it from the brook rather than drink that
-        Survey survey = new Survey(beds.size(), homes, lit, electric, enclosedBeds, open || !wells.isEmpty() && bad == null, infirmary, school, idle, stall,
-                bad, bad != null && foulWell(level, bad), bad == null ? 0 : mercuryInWell(level, bad));
+        if (bad != null && (open || tap) && foulWell(level, bad)) bad = null; // they fetch it from the brook rather than drink that
+        boolean foul = bad != null && foulWell(level, bad);
+        if (wells.isEmpty() && !open && !tap && foulTap != null) { // nothing but a tap, and what comes out of it is not water alone
+            bad = foulTap;
+            foul = true;
+        }
+        Survey survey = new Survey(beds.size(), homes, lit, electric, enclosedBeds, open || tap || !wells.isEmpty() && bad == null, infirmary, school, idle, stall,
+                bad, foul, bad == null || bad == foulTap ? 0 : mercuryInWell(level, bad));
         settlement.cacheSurvey(survey, level.getGameTime());
         return survey;
     }

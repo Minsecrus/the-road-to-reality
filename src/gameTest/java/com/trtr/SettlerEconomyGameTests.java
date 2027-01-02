@@ -391,6 +391,101 @@ public class SettlerEconomyGameTests {
         finish(helper, settlement);
     }
 
+    /** 走一个来回。 */
+    private static void trip(GameTestHelper helper, Settlement settlement, SettlerEntity carter, BlockPos flag) {
+        Settlement.Run last = settlement.lastRun(helper.absolutePos(flag));
+        for (int steps = 0; settlement.lastRun(helper.absolutePos(flag)) == last; steps++) helper.assertTrue(carter.workStep() && steps < 200, "He never comes back from the trip: " + carter.jobData());
+    }
+
+    /**
+     * 两座镇子各做各的：一座煮盐，一座伐木。工地缺木头，车夫去伐木的那座，有多少买多少，差的留话订下，他们停下别的先做它；
+     * 下一趟再去取。一趟装不完就跑几趟，没有别的限制。到过那里，就听说它外头还有哪些镇子。都存得住。
+     */
+    @GameTest(template = "empty")
+    public static void everyTownMakesItsOwnAndCartersTieThemTogether(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        civ(helper, 0);
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "two-town-owner");
+        Settlement settlement = settlement(helper, owner);
+        SettlementData data = SettlementData.get(level);
+        BlockPos center = helper.absolutePos(CENTER);
+        Town salters = data.addTown(center.offset(-900, 0, -600), List.of("trtr:salt", "trtr:alum", "minecraft:leather"));
+        Town foresters = data.addTown(center.offset(1000, 0, 300), List.of("minecraft:oak_log", "minecraft:leather", "trtr:alum"));
+        settlement.setNeighbour(salters);
+        helper.assertTrue(settlement.meet(foresters) && !settlement.meet(foresters) && settlement.neighbour() == salters, "Two towns known, the near one first");
+        helper.assertTrue(!Towns.name(salters).getString().equals(Towns.name(foresters).getString()), "each with its own name: " + Towns.name(salters).getString());
+
+        // ---- two flags beside two stalls: the second is turned to the foresters
+        BlockPos west = new BlockPos(6, 2, 6), east = new BlockPos(6, 2, 1);
+        for (BlockPos flag : new BlockPos[] {west, east}) {
+            helper.setBlock(flag, SettlerModule.ROUTE_FLAG.get().defaultBlockState().setValue(FlagBlock.FACING, Direction.NORTH));
+            helper.setBlock(flag.east(), SettlerModule.MARKET_STALL.get());
+            helper.setBlock(flag.south(), Blocks.BARREL);
+        }
+        helper.assertTrue(settlement.boundFor(helper.absolutePos(east)) == salters, "A flag goes to the near town unless told otherwise");
+        owner.setShiftKeyDown(true);
+        helper.useBlock(east, owner);
+        owner.setShiftKeyDown(false);
+        helper.assertTrue(settlement.boundFor(helper.absolutePos(east)) == foresters && settlement.boundFor(helper.absolutePos(west)) == salters, "Each flag has its own town");
+
+        // ---- a building site wants more logs than they have cut
+        Towns.ledger(level, foresters);
+        int cut = Towns.stock(level, foresters, "minecraft:oak_log"), wanted = cut * 3;
+        settlement.stockroom().want(helper.absolutePos(west).above(3), settlement.store(level), List.of(new com.trtr.settler.Stockroom.Want(new ItemStack(Items.OAK_LOG), wanted, net.minecraft.network.chat.Component.empty())));
+        BarrelBlockEntity barrel = (BarrelBlockEntity) helper.getBlockEntity(east.south());
+        barrel.setItem(0, new ItemStack(Items.COPPER_INGOT, 64));
+        for (int slot = 1; slot < 12; slot++) barrel.setItem(slot, new ItemStack(SettlerModule.COIN.get(), 64));
+        SettlerEntity carter = settler(helper, settlement);
+        Mastery.grant(level, owner.getUUID(), Professions.CARTER.id());
+        helper.assertTrue(assign(helper, owner, carter, east) == null, "A carter for the road east");
+        int before = Towns.stock(level, salters, "trtr:salt");
+        trip(helper, settlement, carter, east);
+        int first = stored(helper, Items.OAK_LOG), ordered = foresters.ordered(settlement.id(), "minecraft:oak_log");
+        helper.assertTrue(first > 0 && Towns.stock(level, foresters, "minecraft:oak_log") == cut - first, "Logs out of their yard: " + first + " of " + cut);
+        helper.assertTrue(ordered > 0 && ordered <= wanted - first && Towns.stock(level, salters, "trtr:salt") == before, "He leaves word for what is still short: " + ordered);
+        helper.assertTrue(stored(helper, LifeModule.SALT.get()) == 0, "Nothing of the other town's came this way");
+        Settlement.Run run = settlement.lastRun(helper.absolutePos(east));
+        helper.assertTrue(run != null && run.kgBack() > 0 && run.ticks() >= 0, "and the flag knows what he brought: " + run);
+
+        // ---- they put the order first, and go past what they would otherwise keep
+        Town idle = data.addTown(foresters.pos(), foresters.goods());
+        Towns.ledger(level, idle).sell("minecraft:oak_log", first);
+        Towns.settle(level, idle, Settlements.day(level) + 12);
+        Towns.settle(level, foresters, Settlements.day(level) + 12);
+        int made = Towns.stock(level, foresters, "minecraft:oak_log"), usual = Towns.stock(level, idle, "minecraft:oak_log");
+        helper.assertTrue(made > usual, "With an order in hand they cut more: " + made + " against " + usual);
+        data.removeTown(idle);
+        trip(helper, settlement, carter, east);
+        int second = stored(helper, Items.OAK_LOG);
+        helper.assertTrue(second > first && foresters.ordered(settlement.id(), "minecraft:oak_log") < ordered, "The next trip fetches what is ready: " + second + " after " + first);
+
+        // ---- whoever has been there has heard of the towns beyond
+        helper.assertTrue(settlement.towns().size() > 2, "They know of others further on: " + settlement.towns().size());
+        for (Town town : settlement.towns()) {
+            helper.assertTrue(town == salters || town == foresters || Math.hypot(town.pos().getX() - foresters.pos().getX(), town.pos().getZ() - foresters.pos().getZ()) <= SettlerRules.NEIGHBOUR_MAX_DISTANCE,
+                    "Nobody has heard of " + town.pos() + " there");
+        }
+        Settlement back = SettlementData.load(data.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()), level.registryAccess()).byId(settlement.id());
+        helper.assertTrue(back.towns().size() == settlement.towns().size() && back.neighbour().id() == salters.id() && back.boundFor(helper.absolutePos(east)).id() == foresters.id()
+                && back.boundFor(helper.absolutePos(east)).ordered(settlement.id(), "minecraft:oak_log") == foresters.ordered(settlement.id(), "minecraft:oak_log"), "All of it is in the save");
+
+        // ---- on foot to the far town through a nearer one: both ways are known, and it is the far one's whole length
+        for (Town town : List.copyOf(data.towns())) { // one left by another test may lie on this road
+            double along = Math.clamp(((town.pos().getX() - center.getX()) * 1000.0 + (town.pos().getZ() - center.getZ()) * 300.0) / (1000.0 * 1000 + 300 * 300), 0, 1);
+            if (town != foresters && Math.hypot(town.pos().getX() - center.getX() - 1000 * along, town.pos().getZ() - center.getZ() - 300 * along) < 60) data.removeTown(town);
+        }
+        Town halfway = data.addTown(center.offset(500, 0, 150), List.of("trtr:salt"));
+        for (int step = 0; step <= 30; step++) {
+            owner.setPos(center.getX() + 1000 * step / 30.0, center.getY(), center.getZ() + 300 * step / 30.0);
+            Ways.step(level, owner);
+        }
+        helper.assertTrue(settlement.trodden(halfway) && settlement.trodden(foresters) && settlement.landWay(halfway).length() < 600 && settlement.landWay(foresters).length() > 900,
+                "The town on the way does not cut the journey short: " + settlement.landWay(halfway) + " and " + settlement.landWay(foresters));
+        for (Town town : List.copyOf(settlement.towns())) data.removeTown(town);
+        finish(helper, settlement);
+    }
+
     /**
      * 坡地上的邻村（这里是针叶林和沙漠）：房子照当地的样子盖，每一扇门都走得到篝火，一步最多上下一格。
      * 从前门口会被挖出来的坎堵住。

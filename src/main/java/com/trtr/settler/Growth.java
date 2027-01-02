@@ -149,8 +149,8 @@ public final class Growth {
         return new int[] {planted, reaped};
     }
 
-    /** 一天的用度算下来：集市上买得到东西没有、货色全不全、天冷的时候有没有柴。 */
-    public record Household(boolean market, boolean choice, boolean warm) {}
+    /** 一天的用度算下来：集市上买得到东西没有、货色全不全、天冷的时候有没有柴、夜里有没有灯。 */
+    public record Household(boolean market, boolean choice, boolean warm, boolean lit) {}
 
     /** 在家用掉的几项；口粮、盐按人发，药归医馆，工具谁用坏了谁去仓库换。 */
     private static final List<Need> AT_HOME = List.of(Need.WARMTH, Need.LIGHT, Need.CLOTHING, Need.POTTERY, Need.REPAIR);
@@ -164,7 +164,7 @@ public final class Growth {
         settlement.setMarketOpen(open);
         int civ = Settlements.civLevel(level, settlement);
         double outdoorK = com.trtr.fluid.Atmosphere.meanK(level, settlement.center());
-        boolean warm = true;
+        boolean warm = true, lit = true;
         for (Need need : AT_HOME) {
             double today = residents * Uses.perPersonDay(need, outdoorK, civ);
             today *= 1 - served(level, settlement, survey, need, today, civ);
@@ -176,6 +176,8 @@ public final class Growth {
                     if (need == Need.WARMTH) {
                         warm = false;
                         due = 0;
+                    } else if (need == Need.LIGHT && ware == null) {
+                        lit = false;
                     }
                     break;
                 }
@@ -183,10 +185,10 @@ public final class Growth {
             }
             settlement.setUsed(need, Math.min(due, Math.max(today, 30 * today)));
         }
-        if (!open) return new Household(false, false, warm);
+        if (!open) return new Household(false, false, warm, lit);
         treats(level, settlement, residents, civ);
         int kinds = HouseholdRules.Need.values().length - missing(level, settlement).size();
-        return new Household(kinds > 0, kinds >= HouseholdRules.GOOD_CHOICE, warm);
+        return new Household(kinds > 0, kinds >= HouseholdRules.GOOD_CHOICE, warm, lit);
     }
 
     /**

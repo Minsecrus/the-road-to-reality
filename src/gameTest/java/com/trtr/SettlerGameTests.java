@@ -64,14 +64,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class SettlerGameTests {
-    static final BlockPos CENTER = new BlockPos(4, 2, 4);
-    static final BlockPos CHEST = new BlockPos(0, 2, 0);
-    static final BlockPos STORE_FLAG = new BlockPos(1, 2, 0);
+    public static final BlockPos CENTER = new BlockPos(4, 2, 4);
+    public static final BlockPos CHEST = new BlockPos(0, 2, 0);
+    public static final BlockPos STORE_FLAG = new BlockPos(1, 2, 0);
     private static final int MAX_STEPS = 200;
 
     // ---- scene helpers
 
-    static FakePlayer player(GameTestHelper helper, String name) {
+    public static FakePlayer player(GameTestHelper helper, String name) {
         FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), name));
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().selected = 8;
@@ -86,7 +86,7 @@ public class SettlerGameTests {
         Civilization.set(server, CivLedger.SERVER, level);
     }
 
-    static void floor(GameTestHelper helper, Block block) {
+    public static void floor(GameTestHelper helper, Block block) {
         for (int x = 0; x < 9; x++) {
             for (int z = 0; z < 9; z++) {
                 helper.setBlock(new BlockPos(x, 1, z), block);
@@ -95,7 +95,7 @@ public class SettlerGameTests {
     }
 
     /** A settlement centred on the structure, exactly as wide as it, with a chest under a storage flag. */
-    static Settlement settlement(GameTestHelper helper, FakePlayer owner) {
+    public static Settlement settlement(GameTestHelper helper, FakePlayer owner) {
         ServerLevel level = helper.getLevel();
         Settlement settlement = Settlements.found(level, helper.absolutePos(CENTER), owner.getUUID());
         settlement.setRadius(4);
@@ -114,7 +114,7 @@ public class SettlerGameTests {
         return settlement;
     }
 
-    static void finish(GameTestHelper helper, Settlement settlement) {
+    public static void finish(GameTestHelper helper, Settlement settlement) {
         ServerLevel level = helper.getLevel();
         Settlements.residents(level, settlement).forEach(SettlerEntity::discard);
         SettlementData.get(level).remove(settlement);
@@ -122,11 +122,11 @@ public class SettlerGameTests {
         helper.succeed();
     }
 
-    static ChestBlockEntity chest(GameTestHelper helper) {
+    public static ChestBlockEntity chest(GameTestHelper helper) {
         return (ChestBlockEntity) helper.getBlockEntity(CHEST);
     }
 
-    static void stock(GameTestHelper helper, ItemStack... stacks) {
+    public static void stock(GameTestHelper helper, ItemStack... stacks) {
         ChestBlockEntity chest = chest(helper);
         int slot = 0;
         while (slot < chest.getContainerSize() && !chest.getItem(slot).isEmpty()) slot++;
@@ -135,7 +135,7 @@ public class SettlerGameTests {
         }
     }
 
-    static int stored(GameTestHelper helper, Predicate<ItemStack> filter) {
+    public static int stored(GameTestHelper helper, Predicate<ItemStack> filter) {
         ChestBlockEntity chest = chest(helper);
         int total = 0;
         for (int slot = 0; slot < chest.getContainerSize(); slot++) {
@@ -144,11 +144,11 @@ public class SettlerGameTests {
         return total;
     }
 
-    static int stored(GameTestHelper helper, Item item) {
+    public static int stored(GameTestHelper helper, Item item) {
         return stored(helper, stack -> stack.is(item));
     }
 
-    static SettlerEntity settler(GameTestHelper helper, Settlement settlement) {
+    public static SettlerEntity settler(GameTestHelper helper, Settlement settlement) {
         return Settlements.spawnSettler(helper.getLevel(), settlement, helper.absolutePos(CENTER.offset(1, 0, 1)));
     }
 
@@ -164,7 +164,7 @@ public class SettlerGameTests {
     }
 
     /** Run the work loop until the settler has nothing more to do. Returns the number of steps taken. */
-    static int work(GameTestHelper helper, SettlerEntity settler) {
+    public static int work(GameTestHelper helper, SettlerEntity settler) {
         int steps = 0;
         while (settler.workStep()) {
             helper.assertTrue(++steps < MAX_STEPS, "Work loop does not settle");
@@ -172,7 +172,7 @@ public class SettlerGameTests {
         return steps;
     }
 
-    static void bed(GameTestHelper helper, BlockPos foot, boolean roofed) {
+    public static void bed(GameTestHelper helper, BlockPos foot, boolean roofed) {
         BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
         helper.setBlock(foot, bed.setValue(BedBlock.PART, BedPart.FOOT));
         helper.setBlock(foot.east(), bed.setValue(BedBlock.PART, BedPart.HEAD));
@@ -186,13 +186,13 @@ public class SettlerGameTests {
     }
 
     /** A well head over water: the clean-water need from level 2. */
-    static void well(GameTestHelper helper, BlockPos pos) {
+    public static void well(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos.below(2), Blocks.DIRT);
         helper.setBlock(pos.below(), Blocks.WATER);
         helper.setBlock(pos, SettlerModule.WELL.get());
     }
 
-    static void campfire(GameTestHelper helper, boolean lit) {
+    public static void campfire(GameTestHelper helper, boolean lit) {
         helper.setBlock(CENTER, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, lit));
     }
 

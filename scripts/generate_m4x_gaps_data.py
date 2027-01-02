@@ -231,7 +231,7 @@ lang({
     'message.trtr.order_withdrawn': ('撤回了挂单：%s 件 %s', 'Order withdrawn: %s x %s'),
     'message.trtr.order_filled': ('买下 %s 件 %s，付 %s', 'Bought %s x %s for %s'),
     'message.trtr.order_too_dear': ('买不起这张单：%s 件 %s 要 %s', 'Cannot afford the order: %s x %s wants %s'),
-    'message.trtr.neighbour_built': ('有人在邻近聚落安了家：那里现在有房子和居民了', 'The neighbouring settlement has houses and residents now'),
+    'message.trtr.neighbour_built': ('走近了：%s的房子和居民就在眼前', 'Coming near: the houses and people of %s are in sight'),
 })
 
 # ---- texture requests

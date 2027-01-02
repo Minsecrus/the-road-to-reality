@@ -170,7 +170,7 @@ interface Dealer {
                 }
             });
             goods = new ArrayList<>(kinds.values());
-            papers = Contracts.heard(level, settlement).stream().map(deal -> Contracts.paper(settlement.neighbour(), deal)).toList();
+            papers = Contracts.heard(settlement).stream().map(Contracts::paper).toList();
             goods.addAll(papers);
             return goods;
         }
@@ -268,7 +268,7 @@ interface Dealer {
                 ItemStack stack = Towns.stackOf(good);
                 return stack.copyWithCount(Math.min(stack.getMaxStackSize(), Towns.stock(level, town, good)));
             }).toList());
-            Contracts.offers(level, town).forEach(deal -> shelf.add(Contracts.paper(town, deal)));
+            Contracts.offers(level, town).forEach(deal -> shelf.add(Contracts.paper(deal)));
             return shelf;
         }
 
@@ -282,7 +282,7 @@ interface Dealer {
             int papers = index - goods().size();
             List<Contracts.Deal> offers = papers < 0 ? List.of() : Contracts.offers(level, town);
             ItemStack bought = papers < 0 ? Towns.buy(level, town, buyer.getUUID(), goods().get(index))
-                    : papers < offers.size() ? Contracts.paper(town, offers.get(papers)) : ItemStack.EMPTY;
+                    : papers < offers.size() ? Contracts.paper(offers.get(papers)) : ItemStack.EMPTY;
             if (bought.isEmpty()) return false;
             Carried.give(buyer, bought);
             return true;

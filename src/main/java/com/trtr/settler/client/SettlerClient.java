@@ -3,6 +3,7 @@ package com.trtr.settler.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.trtr.TRTR;
+import com.trtr.settler.Plight;
 import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.SettlerModule;
 import net.minecraft.client.model.PlayerModel;
@@ -37,6 +38,8 @@ public final class SettlerClient {
 
     /** 玩家模型，渲染时把颜色乘上居民的衣色。 */
     private static final class Model extends PlayerModel<SettlerEntity> {
+        /** 病人的脸色。 */
+        private static final int PALE = 0xffd4dcb4;
         private int tint = 0xffffffff;
 
         Model(ModelPart root) {
@@ -48,6 +51,7 @@ public final class SettlerClient {
                 float headPitch) {
             super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             tint = FastColor.ARGB32.opaque(entity.tint());
+            if (entity.plight() == Plight.SICK) tint = FastColor.ARGB32.average(tint, PALE);
         }
 
         @Override
@@ -64,6 +68,12 @@ public final class SettlerClient {
         @Override
         public ResourceLocation getTextureLocation(SettlerEntity entity) {
             return TEXTURE;
+        }
+
+        /** 屋里没火的人冻得发抖。 */
+        @Override
+        protected boolean isShaking(SettlerEntity entity) {
+            return super.isShaking(entity) || entity.plight() == Plight.COLD;
         }
     }
 

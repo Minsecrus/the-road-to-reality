@@ -151,6 +151,8 @@ public class PowerStationGameTests {
         double[] water = new double[1];
         helper.startSequence().thenExecuteAfter(3600, () -> {
             helper.assertTrue(pump.closed() && infirmary.closed() && homes.closed() && works.closed(), "There is enough for everybody: " + alternator.measuredHertz());
+            helper.assertTrue(pump.behind().weight() == com.trtr.town.Stakes.Weight.WORK && homes.behind().why().toString().contains("furnace"),
+                    "The switch says what hangs on it: " + pump.behind() + " / " + homes.behind());
             helper.assertTrue(boiler.boiler().waterMb() > 4000, "Her own current keeps water in the boiler: " + boiler.boiler().waterMb());
             for (ElectricFurnaceBlockEntity furnace : furnaces) furnace.setOn(true);
         }).thenExecuteAfter(400, () -> {

@@ -10,14 +10,14 @@ import java.util.Set;
 /** The halls of the exhibition street, in progression order. One slot of the street each. */
 public enum Hall {
     STONE("handwork"), FIRE("core"), BRONZE("bronze"), ROCKBREAK("rockbreak"), LIME("lime", "furnacegear"), FORGE("forge"), BLOOMERY("bloomery"),
-    LEADSILVER("leadsilver"), POWER("power"), DRESSING("dressing"), MINEWORKS("mineworks", "haulage", "ropeway", "stockpile"), FLUID("fluid"), LIFE("life", "pharma"),
+    LEADSILVER("leadsilver"), POWER("power"), DRESSING("dressing"), MINEWORKS("mineworks", "haulage", "ropeway", "stockpile", "yard"), FLUID("fluid"), LIFE("life", "pharma"),
     GEOLOGY("geology"), IRONWORKS("ironworks", "ordnance"), CHEMWORKS("chemworks", "latechem", "cold"), ELECTRIC("electric"),
     SYNTHESIS("synthesis", "raremetals"),
     /** Alternating current: its machines are registered by the electric module, see {@link #GRID_BLOCKS}. */
     GRID("grid"), ORGANIC("organic"), PETROLEUM("petroleum", "polymer", "engine"), ELECTRONICS("circuit", "vacuum", "semiconductor"),
     AUTOMATION("control", "signal"),
     NUCLEAR("radiation", "reactor"),
-    ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge"), KNOWLEDGE("knowledge", "arms"),
+    ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge", "storage", "upkeep", "town"), KNOWLEDGE("knowledge", "arms"),
     /** Whatever belongs to a module no hall claims: content added after this layout was written. */
     ANNEX;
 

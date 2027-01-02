@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,wet=false": {
+      "model": "trtr:block/standpipe"
+    },
+    "facing=north,wet=true": {
+      "model": "trtr:block/standpipe_wet"
+    },
+    "facing=east,wet=false": {
+      "model": "trtr:block/standpipe",
+      "y": 90
+    },
+    "facing=east,wet=true": {
+      "model": "trtr:block/standpipe_wet",
+      "y": 90
+    },
+    "facing=south,wet=false": {
+      "model": "trtr:block/standpipe",
+      "y": 180
+    },
+    "facing=south,wet=true": {
+      "model": "trtr:block/standpipe_wet",
+      "y": 180
+    },
+    "facing=west,wet=false": {
+      "model": "trtr:block/standpipe",
+      "y": 270
+    },
+    "facing=west,wet=true": {
+      "model": "trtr:block/standpipe_wet",
+      "y": 270
+    }
+  }
+}

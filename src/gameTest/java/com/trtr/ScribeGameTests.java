@@ -149,6 +149,7 @@ public class ScribeGameTests {
         helper.setBlock(new BlockPos(0, 2, 3), SettlerModule.SCHOOL_SIGN.get());
         helper.setBlock(new BlockPos(0, 5, 3), Blocks.OAK_PLANKS);
         stock(helper, ScribeBooks.copy(ScribeBooks.enchantment(level.registryAccess(), id(Enchantments.SWEEPING_EDGE)), 1));
+        stock(helper, new ItemStack(Items.TORCH, 8)); // to read by
         helper.assertTrue(farmer.workStep(), "He reaps");
         Settlements.newDay(level, settlement, Settlements.day(level) + 1);
         helper.assertTrue(farmer.workDays() == 2 && scribe.workDays() == 1, "The farmer has read about it, nobody writes about copying: "

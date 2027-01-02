@@ -5,6 +5,8 @@ import com.trtr.process.RoadRules;
 import com.trtr.process.Way;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,7 +24,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * 绕了多远都记下来，走到了就是聚落的商路（{@link Way}）。车夫、行商以后走的就是这一条，花的时间和运费都按它算。
  * 修好了路，自己从头到尾再走一遍，账上才换成新的路。
  *
- * <p>飞过去、传送过去的不算，中途换了世界也不算。走到一半退出游戏，回来接着走。
+ * <p>路过的每一处都是一头：从家穿过近镇走到远镇，到近镇的路、到远镇的路都记下来。
+ * 飞过去、传送过去的不算，中途换了世界也不算。走到一半退出游戏，回来接着走。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class Ways {
@@ -42,24 +45,37 @@ public final class Ways {
         SettlementData data = SettlementData.get(level);
         if (data.towns().isEmpty()) return;
         CompoundTag trip = player.getPersistentData().getCompound(KEY);
+        // Every place he has come through is an end to measure from: a town on the way to a farther one does not break the longer journey off.
+        ListTag from = trip.getList("from", Tag.TAG_COMPOUND);
+        if (trip.contains("from_town")) from.add(trip.copy()); // on the road since before a journey could have several ends
         Settlement home = data.at(player.blockPosition());
         Town town = home == null ? Towns.at(level, player.blockPosition()) : null;
-        boolean setOut = trip.contains("from_town");
-        if (home != null || town != null) {
-            if (setOut && trip.getString("world").equals(world(level))) arrive(level, data, player, trip, home, town);
+        if (!from.isEmpty() && !tread(level, player, trip, from)) {
+            from = new ListTag();
             trip = new CompoundTag();
-            trip.putBoolean("from_town", town != null);
-            trip.putInt("id", town != null ? town.id() : home.id());
-            trip.putString("world", world(level));
-        } else if (!setOut) {
-            return;
-        } else if (!tread(level, player, trip)) {
+        }
+        String here = home != null ? "s" + home.id() : town != null ? "t" + town.id() : "";
+        if (!here.isEmpty()) {
+            if (!here.equals(trip.getString("at"))) for (Tag each : from) arrive(level, data, player, (CompoundTag) each, home, town);
+            int id = town != null ? town.id() : home.id();
+            boolean isTown = town != null;
+            from.removeIf(each -> ((CompoundTag) each).getBoolean("from_town") == isTown && ((CompoundTag) each).getInt("id") == id);
+            CompoundTag end = new CompoundTag();
+            end.putBoolean("from_town", isTown);
+            end.putInt("id", id);
+            from.add(end);
+        }
+        if (from.isEmpty()) {
             player.getPersistentData().remove(KEY);
             return;
         }
-        trip.putDouble("x", player.getX());
-        trip.putDouble("z", player.getZ());
-        player.getPersistentData().put(KEY, trip);
+        CompoundTag next = new CompoundTag();
+        next.put("from", from);
+        next.putString("at", here);
+        next.putString("world", world(level));
+        next.putDouble("x", player.getX());
+        next.putDouble("z", player.getZ());
+        player.getPersistentData().put(KEY, next);
     }
 
     private static String world(ServerLevel level) {
@@ -67,11 +83,11 @@ public final class Ways {
     }
 
     /** 记下这一秒走过的一段；不是一步步走的返回 false。 */
-    private static boolean tread(ServerLevel level, Player player, CompoundTag trip) {
+    private static boolean tread(ServerLevel level, Player player, CompoundTag trip, ListTag from) {
         double metres = Math.hypot(player.getX() - trip.getDouble("x"), player.getZ() - trip.getDouble("z"));
         if (metres > LEAP || player.isFallFlying() || player.getAbilities().flying || !trip.getString("world").equals(world(level))) return false;
         String under = under(level, player);
-        trip.putDouble(under, trip.getDouble(under) + metres);
+        for (Tag each : from) ((CompoundTag) each).putDouble(under, ((CompoundTag) each).getDouble(under) + metres);
         return true;
     }
 
@@ -95,17 +111,16 @@ public final class Ways {
     private static void arrive(ServerLevel level, SettlementData data, Player player, CompoundTag trip, Settlement home, Town town) {
         boolean fromTown = trip.getBoolean("from_town");
         Settlement settlement = fromTown ? home : data.byId(trip.getInt("id"));
-        if (fromTown == (town != null) || settlement == null || settlement.neighbour() == null
-                || settlement.neighbour().id() != (fromTown ? trip.getInt("id") : town.id())) {
-            return;
-        }
+        Town there = !fromTown ? town : data.towns().stream().filter(each -> each.id() == trip.getInt("id")).findFirst().orElse(null);
+        if (fromTown == (town != null) || settlement == null || there == null) return;
         Way way = new Way(trip.getDouble("wild"), trip.getDouble("earth"), trip.getDouble("gravel"), trip.getDouble("paved"),
                 trip.getDouble("rail"), trip.getDouble("water"));
-        settlement.walked(way);
-        Towns.bringNews(level, settlement);
+        settlement.walked(there, way);
+        Towns.bringNews(level, settlement, there);
+        Towns.hear(level, settlement, there, Integer.MAX_VALUE);
         if (settlement.canManage(player)) Mastery.grant(level, settlement.owner(), (way.navigable() ? Professions.BOATMAN : Professions.CARTER).id());
         player.displayClientMessage(Component.translatable(way.navigable() ? "message.trtr.way_by_water" : "message.trtr.way_by_land",
-                Math.round(way.length()), Math.round(way.land() <= 0 ? 0 : 100 * (way.earth() + way.gravel() + way.paved()) / way.land())), false);
+                Towns.name(there), Math.round(way.length()), Math.round(way.land() <= 0 ? 0 : 100 * (way.earth() + way.gravel() + way.paved()) / way.land())), false);
     }
 
     private Ways() {}

@@ -78,6 +78,69 @@ public final class Towns {
         return town;
     }
 
+    // ---- 镇子外头还有镇子
+
+    /** 世上的镇子疏密差不多：这么大一格里有一座，立在哪儿由世界种子定。 */
+    private static final int SPACING = 1024;
+
+    /**
+     * 从 town 那儿听说它四周的镇子，离自家近的先说，最多说 most 座：到过那里的人什么都打听得到，路过的行商只提一座。
+     * 认识一座，才听得说它外头的；走多远、认识多少座都行，运不运得起是另一回事。
+     */
+    static void hear(ServerLevel level, Settlement settlement, Town town, int most) {
+        around(level, settlement, town).stream().filter(each -> !settlement.knows(each))
+                .sorted(java.util.Comparator.comparingDouble(each -> flat(each.pos(), settlement.center()))).limit(most).forEach(each -> {
+                    settlement.meet(each);
+                    MutableComponent goods = Component.empty();
+                    for (String good : each.goods()) {
+                        if (!goods.getSiblings().isEmpty()) goods.append(Component.translatable("message.trtr.list_comma"));
+                        goods.append(stackOf(good).getHoverName());
+                    }
+                    Settlements.notify(level, settlement, Component.translatable("message.trtr.town_heard", name(town), name(each), each.pos().getX(), each.pos().getZ(),
+                            (int) flat(each.pos(), settlement.center()), goods));
+                });
+    }
+
+    /** town 四周的镇子；还没有人提起过的，这时才在世界里记下来。 */
+    private static List<Town> around(ServerLevel level, Settlement settlement, Town town) {
+        SettlementData data = SettlementData.get(level);
+        int cellX = Math.floorDiv(town.pos().getX(), SPACING), cellZ = Math.floorDiv(town.pos().getZ(), SPACING);
+        for (int x = cellX - 1; x <= cellX + 1; x++) {
+            for (int z = cellZ - 1; z <= cellZ + 1; z++) {
+                BlockPos pos = site(level, x, z);
+                if (pos == null || flat(pos, town.pos()) > SettlerRules.NEIGHBOUR_MAX_DISTANCE || level.isLoaded(pos)) continue; // whoever is there can see that there is none
+                if (data.nearest(pos, 2 * Settlements.MIN_SPACING) != null || data.towns().stream().anyMatch(each -> flat(each.pos(), pos) < SettlerRules.NEIGHBOUR_MIN_DISTANCE)) continue;
+                data.addTown(pos, goodsAt(level, pos));
+            }
+        }
+        return data.towns().stream().filter(each -> each != town && flat(each.pos(), town.pos()) <= SettlerRules.NEIGHBOUR_MAX_DISTANCE).toList();
+    }
+
+    /** 这一格里的镇子立在哪儿；全是水的返回 null。 */
+    @Nullable
+    private static BlockPos site(ServerLevel level, int cellX, int cellZ) {
+        RandomSource random = RandomSource.create(level.getSeed() ^ net.minecraft.world.level.ChunkPos.asLong(cellX, cellZ) * 0x9E3779B97F4A7C15L);
+        for (int attempt = 0; attempt < 8; attempt++) {
+            BlockPos pos = new BlockPos(cellX * SPACING + random.nextInt(SPACING), level.getSeaLevel(), cellZ * SPACING + random.nextInt(SPACING));
+            if (dry(level, pos)) return pos;
+        }
+        return null;
+    }
+
+    private static boolean dry(ServerLevel level, BlockPos pos) {
+        var biome = level.getBiome(pos.atY(level.getMaxBuildHeight() - 1)); // from the generator: the chunk need not be there
+        return !biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_RIVER);
+    }
+
+    private static final int FIRST_NAMES = 16, LAST_NAMES = 12;
+
+    /** 镇子叫什么：由它的位置定，走到哪儿都是同一个名字。 */
+    public static Component name(Town town) {
+        RandomSource random = RandomSource.create(town.pos().asLong() * 0x9E3779B97F4A7C15L);
+        return Component.translatable("town.trtr.name", Component.translatable("town.trtr.name.first." + random.nextInt(FIRST_NAMES)),
+                Component.translatable("town.trtr.name.last." + random.nextInt(LAST_NAMES)));
+    }
+
     private static double flat(BlockPos a, BlockPos b) {
         return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
     }
@@ -93,8 +156,7 @@ public final class Towns {
                     + random.nextInt(SettlerRules.NEIGHBOUR_MAX_DISTANCE - SettlerRules.NEIGHBOUR_MIN_DISTANCE + 1);
             pos = new BlockPos(center.getX() + (int) Math.round(Math.cos(angle) * distance), center.getY(),
                     center.getZ() + (int) Math.round(Math.sin(angle) * distance));
-            var biome = level.getBiome(pos.atY(level.getMaxBuildHeight() - 1)); // from the generator: the chunk need not be there
-            if (!biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_RIVER) && data.nearest(pos, 2 * Settlements.MIN_SPACING) == null) break;
+            if (dry(level, pos) && data.nearest(pos, 2 * Settlements.MIN_SPACING) == null) break;
         }
         return pos;
     }
@@ -234,6 +296,11 @@ public final class Towns {
             }
 
             @Override
+            public double ordered(String good) {
+                return town.orders.stream().filter(order -> order.good().equals(good)).mapToInt(Town.Order::count).sum();
+            }
+
+            @Override
             public double ageing() {
                 return Freshness.rate(outdoorK);
             }
@@ -275,6 +342,7 @@ public final class Towns {
         for (; town.day < day; town.day++) {
             ledger.day(market);
             Contracts.expire(level, town, town.day + 1);
+            town.orders.removeIf(order -> order.until() <= town.day);
         }
         reconcile(level, town);
         Workings.publish(level);
@@ -392,9 +460,7 @@ public final class Towns {
     /**
      * 那边眼下的情形，有人去过、或者行商从那边来，才带得回来：几百格外的事不会自己知道。聚落记着最近一次的。
      */
-    static void bringNews(ServerLevel level, Settlement settlement) {
-        Town town = settlement.neighbour();
-        if (town == null) return;
+    static void bringNews(ServerLevel level, Settlement settlement, Town town) {
         TownLedger ledger = ledger(level, town);
         CompoundTag news = new CompoundTag();
         news.putLong("day", Settlements.day(level));
@@ -414,31 +480,57 @@ public final class Towns {
         }
         news.put("goods", goods);
         news.putIntArray("offers", Contracts.offers(level, town).stream().mapToInt(deal -> deal.terms().id()).toArray());
-        settlement.setNews(news);
+        settlement.setNews(town, news);
     }
 
-    /** 把听来的消息写成两行；什么也没听说返回空表。 */
-    static List<Component> tell(ServerLevel level, Settlement settlement) {
-        Town town = settlement.neighbour();
-        CompoundTag news = settlement.news();
-        if (town == null || news.isEmpty()) return List.of();
-        MutableComponent goods = Component.empty(), wants = Component.empty();
-        for (Tag tag : news.getList("goods", Tag.TAG_COMPOUND)) {
+    /** 听说那边货架上的一样：几件、一件多少钱。 */
+    record Shelf(String good, int count, double price) {}
+
+    static List<Shelf> heard(Settlement settlement, Town town) {
+        List<Shelf> shelves = new ArrayList<>();
+        for (Tag tag : settlement.news(town).getList("goods", Tag.TAG_COMPOUND)) {
             CompoundTag each = (CompoundTag) tag;
+            shelves.add(new Shelf(each.getString("good"), each.getInt("count"), each.getDouble("price")));
+        }
+        return shelves;
+    }
+
+    /** 认识的镇子里哪几座出这样东西。 */
+    public static List<Town> sellers(Settlement settlement, ItemStack stack) {
+        return settlement.towns().stream().filter(town -> town.goods().stream().anyMatch(good -> stackOf(good).is(stack.getItem()))).toList();
+    }
+
+    /** 在 town 订着这样东西几件，还没取。 */
+    public static int ordered(Settlement settlement, Town town, ItemStack stack) {
+        return town.goods().stream().filter(good -> stackOf(good).is(stack.getItem())).mapToInt(good -> town.ordered(settlement.id(), good)).sum();
+    }
+
+    /** 把听来的 town 的消息写成两行；只听过名字的写它出什么。 */
+    static List<Component> tell(ServerLevel level, Settlement settlement, Town town) {
+        CompoundTag news = settlement.news(town);
+        if (news.isEmpty()) {
+            MutableComponent made = Component.empty();
+            for (String good : town.goods()) {
+                if (!made.getSiblings().isEmpty()) made.append(Component.translatable("message.trtr.list_comma"));
+                made.append(stackOf(good).getHoverName());
+            }
+            return town == settlement.neighbour() ? List.of() : List.of(Component.translatable("message.trtr.town_rumour", name(town), town.pos().getX(), town.pos().getZ(), made));
+        }
+        MutableComponent goods = Component.empty(), wants = Component.empty();
+        for (Shelf each : heard(settlement, town)) {
             if (!goods.getSiblings().isEmpty()) goods.append(Component.translatable("message.trtr.list_comma"));
-            goods.append(Component.translatable("message.trtr.town_good", stackOf(each.getString("good")).getHoverName(), each.getInt("count"),
-                    Trading.number(each.getDouble("price"))));
+            goods.append(Component.translatable("message.trtr.town_good", stackOf(each.good()).getHoverName(), each.count(), Trading.number(each.price())));
         }
         for (Tag need : news.getList("wants", Tag.TAG_STRING)) {
             if (!wants.getSiblings().isEmpty()) wants.append(Component.translatable("message.trtr.list_comma"));
             wants.append(Component.translatable("want.trtr." + need.getAsString()));
         }
         List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable("message.trtr.town_news", Settlements.day(level) - news.getLong("day"), town.pos().getX(), town.pos().getZ(),
+        lines.add(Component.translatable("message.trtr.town_news", Settlements.day(level) - news.getLong("day"), name(town), town.pos().getX(), town.pos().getZ(),
                 news.getInt("people"), goods));
         lines.add(wants.getSiblings().isEmpty() ? Component.translatable("message.trtr.town_content")
                 : Component.translatable("message.trtr.town_wants", wants, Trading.number(news.getDouble("means"))));
-        for (Contracts.Deal deal : Contracts.heard(level, settlement)) {
+        for (Contracts.Deal deal : Contracts.heard(settlement, town)) {
             lines.add(Component.translatable("message.trtr.contract.offer", deal.sample().getHoverName(), deal.terms().count(), Trading.number(deal.terms().price())));
         }
         return lines;
@@ -484,7 +576,7 @@ public final class Towns {
         SettlementData data = SettlementData.get(level);
         data.setDirty();
         for (Settlement settlement : data.all()) {
-            if (settlement.neighbour() == town) Settlements.notify(level, settlement, Component.translatable("message.trtr.neighbour_built"));
+            if (settlement.knows(town)) Settlements.notify(level, settlement, Component.translatable("message.trtr.neighbour_built", name(town)));
         }
     }
 

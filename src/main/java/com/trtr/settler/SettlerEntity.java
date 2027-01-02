@@ -53,6 +53,9 @@ public class SettlerEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> TINT = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TRADER = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> PROFESSION = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.STRING);
+    /** 手里拿着什么，只给人看：真东西在 {@link #inventory} 里。 */
+    private static final EntityDataAccessor<Byte> PLIGHT = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<ItemStack> HELD = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final int[] TINTS = {0xc9a27a, 0x9a7b5c, 0x7f8f6a, 0x8a6f9a, 0x6f8fa8, 0xb07a5a, 0xa8a07a, 0x8c8c8c};
     public static final int TRADER_TINT = 0xb8433a;
     public static final int INVENTORY_SIZE = 9;
@@ -142,6 +145,84 @@ public class SettlerEntity extends PathfinderMob {
         builder.define(TINT, TINTS[0]);
         builder.define(TRADER, false);
         builder.define(PROFESSION, "");
+        builder.define(HELD, ItemStack.EMPTY);
+        builder.define(PLIGHT, (byte) Plight.NONE.ordinal());
+    }
+
+    // ---- 难处（{@link Plight}）
+
+    /** 今天的水打了没有：打水是哪一天的事；渴着；昨夜屋里没火；没有灯。 */
+    private long drankDay = UNSETTLED;
+    private boolean thirsty, cold, dark;
+    private int dryDays;
+
+    /** 眼下最难的是什么；客户端也问得到。 */
+    public Plight plight() {
+        return Plight.values()[entityData.get(PLIGHT)];
+    }
+
+    private void showPlight() {
+        Plight now = isTrader() ? Plight.NONE : offWorkDays > 0 ? Plight.SICK : thirsty ? Plight.THIRSTY : hungryDays > 0 ? Plight.HUNGRY : cold ? Plight.COLD : dark ? Plight.DARK : Plight.NONE;
+        if (now != plight()) entityData.set(PLIGHT, (byte) now.ordinal());
+    }
+
+    /** 今天的水打过了。 */
+    public boolean drankOn() {
+        return level() instanceof ServerLevel server && drankOn(Settlements.day(server));
+    }
+
+    boolean drankOn(long day) {
+        return drankDay >= day;
+    }
+
+    /** 喝过这里的水。 */
+    boolean hasDrunk() {
+        return drankDay != UNSETTLED;
+    }
+
+    void drink(long day) {
+        drankDay = day;
+        thirsty = false;
+        showPlight();
+    }
+
+    boolean thirsty() {
+        return thirsty;
+    }
+
+    void thirst(boolean now) {
+        thirsty = now;
+        showPlight();
+    }
+
+    /** 过了一夜：屋里有没有火，有没有灯，水够不够。返回是不是渴得要走了。 */
+    boolean night(boolean cold, boolean dark, boolean dry) {
+        this.cold = cold;
+        this.dark = dark;
+        dryDays = dry ? dryDays + 1 : 0;
+        thirsty = dry;
+        showPlight();
+        return dryDays >= com.trtr.process.TownRules.DRY_DAYS;
+    }
+
+    /** 手里的东西画多久：下一步活还没接上就放下。 */
+    private static final int HELD_TICKS = 100;
+    private int heldUntil;
+
+    /** 让人看见他手里拿着 stack，最多这么久。 */
+    public void hold(ItemStack stack, int ticks) {
+        if (!ItemStack.matches(entityData.get(HELD), stack)) entityData.set(HELD, stack.copyWithCount(Math.min(1, stack.getCount())));
+        heldUntil = tickCount + ticks;
+    }
+
+    /** 看得见他手里拿着什么。 */
+    public ItemStack held() {
+        return entityData.get(HELD);
+    }
+
+    @Override
+    public ItemStack getItemBySlot(net.minecraft.world.entity.EquipmentSlot slot) {
+        return slot == net.minecraft.world.entity.EquipmentSlot.MAINHAND && level().isClientSide() ? entityData.get(HELD) : super.getItemBySlot(slot);
     }
 
     @Override
@@ -149,6 +230,10 @@ public class SettlerEntity extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new SettlerNavigation.Door(this));
         goalSelector.addGoal(1, new LeaveFumesGoal(this));
+        goalSelector.addGoal(1, new Habits.Douse(this));
+        goalSelector.addGoal(2, new Habits.FetchWater(this));
+        goalSelector.addGoal(2, new Habits.Rest(this));
+        goalSelector.addGoal(2, new Habits.WarmUp(this));
         goalSelector.addGoal(1, new StandClearGoal(this));
         goalSelector.addGoal(2, new WorkGoal(this));
         goalSelector.addGoal(2, new ComeInGoal(this));
@@ -407,6 +492,7 @@ public class SettlerEntity extends PathfinderMob {
 
     public void setOffWorkDays(int days) {
         offWorkDays = Math.max(0, days);
+        showPlight();
     }
 
     /** 过夜时别人替病人做的事（药品模块的医馆用仓库里的药治病）：返回替他好掉的天数。 */
@@ -534,6 +620,13 @@ public class SettlerEntity extends PathfinderMob {
         return hurt;
     }
 
+    /** 走了的人不占着床。 */
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && isSleeping()) stopSleeping();
+        super.remove(reason);
+    }
+
     @Override
     public void die(DamageSource source) {
         super.die(source);
@@ -633,7 +726,7 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     /** 手上的活撂不下（{@link Profession#busy}）。 */
-    private boolean busy() {
+    boolean busy() {
         Profession profession = profession();
         return profession != null && fit() && level() instanceof ServerLevel server && profession.busy(this, server, workstation);
     }
@@ -766,10 +859,16 @@ public class SettlerEntity extends PathfinderMob {
             hazardSecond(air);
             HotHands.second(this, air);
         }
+        // Hands that hold nothing else show an empty bowl while there is nothing to eat.
+        if (tickCount > heldUntil) {
+            if (plight() == Plight.HUNGRY && !isSleeping()) hold(new ItemStack(net.minecraft.world.item.Items.BOWL), HELD_TICKS);
+            else if (!entityData.get(HELD).isEmpty()) entityData.set(HELD, ItemStack.EMPTY);
+        }
         if (tickCount % 10 == 0 && level() instanceof ServerLevel road) {
             updateRoadSpeed(road);
         }
         if (tickCount % 100 != 0 || !(level() instanceof ServerLevel server)) return;
+        showPlight();
         if (isTrader()) Livestock.tend(server, this);
         if (isTrader() && Settlements.day(server) > departDay) {
             Livestock.depart(server, this);
@@ -878,6 +977,7 @@ public class SettlerEntity extends PathfinderMob {
                 profession == null ? Component.translatable("message.trtr.settler_idle") : profession.name(),
                 satisfaction, hungryDays, workDays);
         if (level() instanceof ServerLevel server) status = Watches.status(server, this, status);
+        if (plight() != Plight.NONE && plight() != Plight.SICK) status = Component.translatable("message.trtr.settler_plight", status, plight().text());
         if (offWorkDays <= 0 && avoidingFumes()) return Component.translatable("message.trtr.settler_avoiding", status);
         return offWorkDays <= 0 ? status
                 : Component.translatable("message.trtr.settler_off_work", status, offWorkDays);
@@ -917,6 +1017,9 @@ public class SettlerEntity extends PathfinderMob {
         tag.putLong("settled_day", settledDay);
         tag.putBoolean("housed", housed);
         tag.putBoolean("arriving", arriving);
+        tag.putLong("drank_day", drankDay);
+        tag.putInt("dry_days", dryDays);
+        tag.putByte("plight", (byte) ((thirsty ? 1 : 0) | (cold ? 2 : 0) | (dark ? 4 : 0)));
         if (isTrader()) {
             ListTag goods = new ListTag();
             for (Offer offer : offers) {
@@ -960,6 +1063,12 @@ public class SettlerEntity extends PathfinderMob {
         settledDay = tag.contains("settled_day") ? tag.getLong("settled_day") : UNSETTLED;
         housed = !tag.contains("housed") || tag.getBoolean("housed");
         arriving = tag.getBoolean("arriving");
+        drankDay = tag.contains("drank_day") ? tag.getLong("drank_day") : UNSETTLED;
+        dryDays = tag.getInt("dry_days");
+        byte troubles = tag.getByte("plight");
+        thirsty = (troubles & 1) != 0;
+        cold = (troubles & 2) != 0;
+        dark = (troubles & 4) != 0;
         offers.clear();
         ListTag goods = tag.getList("offers", Tag.TAG_COMPOUND);
         for (int i = 0; i < goods.size(); i++) {
@@ -1177,7 +1286,11 @@ public class SettlerEntity extends PathfinderMob {
         public void start() {
             wait = SettlerRules.actionTicks(task.playerTicks(), settler.satisfaction, settler.workDays, settler.paid);
             reach.start(task.target());
+            if (settler.profession() != null) settler.hold(settler.profession().inHand(settler), wait + LONGEST_HOLD);
         }
+
+        /** 走过去的这一路上也拿着。 */
+        private static final int LONGEST_HOLD = 600;
 
         @Override
         public boolean requiresUpdateEveryTick() {
@@ -1205,6 +1318,7 @@ public class SettlerEntity extends PathfinderMob {
                 task.action().run();
                 settler.markWorked();
                 if (task.action() != STAND_BY) settler.swing(InteractionHand.MAIN_HAND);
+                settler.heldUntil = settler.tickCount + HELD_TICKS;
                 task = null;
             }
         }

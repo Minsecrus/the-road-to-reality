@@ -204,7 +204,16 @@ public class LoadSwitchBlockEntity extends ElectricBlockEntity implements Panel,
         lines.add(Component.translatable("message.trtr.load_switch." + (relay.closed() ? "closed" : held ? "held" : lever == Lever.OFF ? "off" : lever == Lever.BY_HAND ? "waits_for_hand"
                 : relay.good() > 0 ? "counting" : "waiting"), now, Math.max(0, wait - relay.good())));
         if (!relay.closed() && flag != null) lines.add(flag.text());
+        com.trtr.town.Stakes.Stake worst = behind();
+        if (worst != null) lines.add(Component.translatable("message.trtr.load_switch.behind", worst.weight().title(), worst.why()));
         return lines;
+    }
+
+    /** 它后面那一路断了会怎样（{@link com.trtr.town.Stakes}）：先后由放开关的人定，这里只让他看清楚。后面什么也没有是 null。 */
+    public com.trtr.town.Stakes.Stake behind() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return null;
+        List<BlockPos> dark = Faults.beyond(level, worldPosition, List.of(worldPosition.relative(facing().getClockWise()), worldPosition.relative(facing().getCounterClockWise())));
+        return dark.isEmpty() ? null : com.trtr.town.Stakes.worst(server, dark);
     }
 
     @Override

@@ -30,6 +30,13 @@ public final class Work {
         return best;
     }
 
+    /** 同上，找到的每一处，由近到远。 */
+    static java.util.List<BlockPos> all(ServerLevel level, BlockPos center, int radius, int height, BlockPos from, BiPredicate<BlockPos, BlockState> filter) {
+        return BlockPos.betweenClosedStream(center.offset(-radius, -height, -radius), center.offset(radius, height, radius))
+                .filter(pos -> Awake.at(level, pos) && filter.test(pos, level.getBlockState(pos))).map(BlockPos::immutable)
+                .sorted(java.util.Comparator.comparingDouble(pos -> pos.distSqr(from))).toList();
+    }
+
     /** 挖掉一个方块，掉落物（按方块自己的战利品表，空手）直接到工人身上。 */
     public static void harvest(SettlerEntity worker, ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);

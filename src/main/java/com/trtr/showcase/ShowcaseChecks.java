@@ -288,6 +288,25 @@ final class ShowcaseChecks {
             return "charcoal in the site chest " + site.countItem(net.minecraft.world.item.Items.CHARCOAL) + ", all pieces there " + count(site)
                     + "; firewood left in the barrel " + barrel.countItem(com.trtr.TRTRItems.FIREWOOD.get());
         });
+        check(lines, level, Hall.MINEWORKS, "transfer_yard", o -> {
+            int wagon = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.MinecartChest.class, new AABB(o).expandTowards(13, 1, 0)).stream().mapToInt(ShowcaseChecks::count).sum();
+            int cart = level.getEntitiesOfClass(com.trtr.haulage.OxCart.class, new AABB(o).expandTowards(13, 1, 7)).stream().mapToInt(ShowcaseChecks::count).sum();
+            return "pieces left in the wagon " + wagon + ", on the stands " + (count((Container) level.getBlockEntity(o.offset(7, 0, 2))) + count((Container) level.getBlockEntity(o.offset(8, 0, 2))))
+                    + ", on the ox cart " + cart + "; boards: " + said(level, o.offset(6, 0, 2)) + " | " + said(level, o.offset(9, 0, 2));
+        });
+        check(lines, level, Hall.MINEWORKS, "single_line", o -> {
+            StringBuilder text = new StringBuilder();
+            for (net.minecraft.network.chat.Component line : com.trtr.haulage.Sections.get(level).tell(level, o.offset(6, 0, 1))) text.append(line.getString()).append("; ");
+            for (var engine : level.getEntitiesOfClass(com.trtr.haulage.SteamLocomotive.class, new AABB(o).expandTowards(20, 1, 3))) {
+                text.append("engine at ").append(number(engine.getX() - o.getX())).append(", regulator ").append(engine.regulator()).append(", speed ").append(number(engine.speed()));
+            }
+            return text.toString();
+        });
+        check(lines, level, Hall.SETTLER, "repair_shop", o -> said(level, o.offset(5, 1, 1)) + "; the saw's bearing is "
+                + (level.getBlockEntity(o.offset(2, 0, 3)) instanceof com.trtr.power.MechanicalBlockEntity saw ? saw.bearingFeel() + ", speed " + number(saw.speed()) : "gone"));
+        check(lines, level, Hall.SETTLER, "settlement", o -> "the town board: " + said(level, o.offset(8, 0, 8)));
+        check(lines, level, Hall.SETTLER, "town_works", o -> said(level, o.offset(5, 0, 1)) + "; the tap holds "
+                + (level.getBlockEntity(o.offset(2, 0, 1)) instanceof com.trtr.town.StandpipeBlockEntity tap ? Math.round(tap.volume()) + " mB" : "gone"));
         check(lines, level, Hall.LIFE, "bolting_mill", o -> level.getBlockEntity(o.offset(3, 0, 3)) instanceof com.trtr.life.Bolter.Box box
                 ? box.reading() : "no bolting chest");
         check(lines, level, Hall.LIFE, "glasshouse", o -> {
@@ -323,6 +342,10 @@ final class ShowcaseChecks {
     private static String water(ServerLevel level, BlockPos pos) {
         var fluid = level.getFluidState(pos);
         return fluid.isEmpty() ? "dry" : fluid.isSource() ? "full" : "wet";
+    }
+
+    private static String said(ServerLevel level, BlockPos board) {
+        return level.getBlockEntity(board) instanceof com.trtr.yard.Notice notice ? String.join(" / ", notice.lines().stream().map(net.minecraft.network.chat.Component::getString).toList()) : "no board";
     }
 
     private static int count(Container chest) {

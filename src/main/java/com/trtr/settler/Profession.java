@@ -97,6 +97,12 @@ public abstract class Profession {
     @Nullable
     public abstract Task plan(SettlerEntity worker, ServerLevel level, BlockPos station);
 
+    /** 干活的时候手里拿着什么，给人看：工具在前，没有工具就是正搬着的东西。 */
+    protected ItemStack inHand(SettlerEntity worker) {
+        ItemStack tool = worker.findCarried(ItemStack::isDamageableItem);
+        return tool.isEmpty() ? worker.findCarried(stack -> true) : tool;
+    }
+
     /** 没事可做时隔多久（刻）再看一眼。守着火、踩着踏板的行当要看得勤。 */
     public int pause() {
         return 100;

@@ -106,6 +106,8 @@
     "trtr:watch_drum",
     "trtr:storage_shelf",
     "trtr:tote",
+    "trtr:town_board",
+    "trtr:works_board",
     "trtr:weir",
     "trtr:lock_gate",
     "trtr:token_post",

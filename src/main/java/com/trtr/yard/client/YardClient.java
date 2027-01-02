@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.trtr.TRTR;
 import com.trtr.life.FacingBlock;
+import com.trtr.town.TownModule;
 import com.trtr.upkeep.UpkeepModule;
 import com.trtr.yard.CraneBlockEntity;
 import com.trtr.yard.Notice;
@@ -42,13 +43,20 @@ public final class YardClient {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(YardModule.BOARD_ENTITY.get(), context -> new NoticeRenderer<>(context.getFont(), 15.2F, 15.2F, 1.55F));
         event.registerBlockEntityRenderer(UpkeepModule.BOARD_ENTITY.get(), context -> new NoticeRenderer<>(context.getFont(), 13.8F, 13.6F, -6.95F));
+        event.registerBlockEntityRenderer(TownModule.TOWN_BOARD_ENTITY.get(), context -> new NoticeRenderer<>(context.getFont(), 31F, 15.2F, 1.55F));
+        event.registerBlockEntityRenderer(TownModule.WORKS_BOARD_ENTITY.get(), context -> new NoticeRenderer<>(context.getFont(), 15.2F, 15.2F, 1.55F));
         event.registerBlockEntityRenderer(YardModule.CRANE_ENTITY.get(), context -> new CraneRenderer());
     }
 
     /** 牌面上的几行字：头两行按情形上色，其余是粉笔的白。写不下的行折过去。top、width、front 都按十六分之一格。 */
     private record NoticeRenderer<T extends BlockEntity & Notice>(Font font, float top, float width, float front) implements BlockEntityRenderer<T> {
         private static final float TEXT = 1 / 128F;
-        private static final int CHALK = 0xE8E4D8;
+
+        /** 高过一格的牌子，只看得见上半截时字也要在。 */
+        @Override
+        public net.minecraft.world.phys.AABB getRenderBoundingBox(T board) {
+            return new net.minecraft.world.phys.AABB(board.getBlockPos()).expandTowards(0, Math.max(0, top / 16 - 1), 0);
+        }
 
         @Override
         public void render(T board, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -59,7 +67,7 @@ public final class YardClient {
             pose.scale(TEXT, -TEXT, TEXT);
             int wide = (int) (width * 8), down = 0, index = 0;
             for (Component line : board.lines()) {
-                int colour = index++ < 2 ? board.colour() : CHALK;
+                int colour = board.colour(index++);
                 for (FormattedCharSequence part : font.split(line, wide)) {
                     font.drawInBatch(part, -font.width(part) / 2F, down, colour, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, light);
                     down += font.lineHeight + 1;
