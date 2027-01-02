@@ -384,6 +384,10 @@ BY_HAND = {
     'copper_sword_head': '铜液或青铜液浇进{sword_mold}', 'copper_plate_head': '铜液或青铜液浇进{plate_mold}',
     'carbide_tip': '{carbide_blank}在通氢的{sintering_bottle}里自己通电烧到 1720 K',
     'ceramic_plate': '{green_ceramic_plate}在{resistance_furnace}里烧到 1750 K 保温',
+    'ceramic_bushing': '{raw_ceramic_bushing}在{resistance_furnace}里烧到 1750 K 保温',
+    'raw_brick': '拿{tempered_clay}填满{brick_mold}或{large_brick_mold}，对着地上或{drying_rack}右键脱模',
+    'pickles': '{brewing_crock}里加水、放蔬菜、撒{salt}，缸口压块实心方块封严发几天',
+    'soap': '油脂和{caustic_soda}或{potash}在加热的容器里皂化（加{salt}盐析成硬皂），沉底后空手刮出',
 }
 NOT_FOR_PLAYERS = {'creative_rock_drill'}  # given only by the creative menu
 FLOATS = {'malachite_float', 'cassiterite_float', 'galena_float', 'hematite_float', 'magnetite_float'}

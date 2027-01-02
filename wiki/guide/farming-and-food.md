@@ -138,7 +138,7 @@ icon: trtr:wooden_plough
 
 ### 牲口圈
 
-<Item id="trtr:manure_pen" /> 放在牲口中间（五格以内）。拿 <Item id="minecraft:hay_block" />、秸秆（<Item id="trtr:plant_fiber" />）、谷物、豆、块根右键添料，添一整摞。漏斗也能往里添、往外接。
+<Item id="trtr:manure_pen" /> 放在牲口中间（五格以内）。拿 <Item id="trtr:hay_bale" />、干草块、秸秆（<Item id="trtr:plant_fiber" />）、谷物、豆、块根右键添料，添一整摞。漏斗也能往里添、往外接。
 
 - **吃进去多少，出来多少**，只少了长肉、下奶的那一两成。槽里没料就没有粪。一捆干草刚够一头牛吃一天。个头小的吃得少，鸡不顶一头牛。
 - **吃什么，粪里就有什么。** 粮食和豆喂出来的氮多，要的料少；秸秆和甜菜喂出来的钾多。

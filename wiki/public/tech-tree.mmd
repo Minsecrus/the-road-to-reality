@@ -247,6 +247,39 @@ flowchart LR
   sulfa["磺胺"]
   penicillin["青霉素"]
   clinic["医馆用药"]
+%% maintenance 2500 2320
+  oiling["上油与换瓦"]
+  repair["检修牌与备件"]
+%% water-supply 1900 2320
+  waterpipe["水井与水管"]
+  weir["水塔与堰坝"]
+%% water-treatment 1500 2500
+  watertreat["滤水与软化"]
+  wastewater["工业废水"]
+%% floods-and-tides 1134 2480
+  flood["防洪与潮汐"]
+  silt["清淤与船闸"]
+%% heating 3120 1830
+  steampipe["汽管与余热采暖"]
+  cooltower["蓄热器与冷却塔"]
+%% protection 4920 2720
+  insulation["过载保护与接地"]
+  megger["绝缘检测"]
+%% power-shortage 5360 2270
+  loadshed["减载与黑启动"]
+  storage["飞轮与蓄能"]
+%% instrument-lines 5736 2380
+  sigline["仪表线与变送器"]
+  positioner["记录仪与定位器"]
+%% control-room 6100 2200
+  ctrlwall["控制屏与报警"]
+  firstout["先发记录"]
+%% machining-cell 6100 2520
+  cnc["数控柜与纸带"]
+  robotarm["机械手"]
+%% soap 700 1830
+  soapmaking["制皂"]
+  hygiene["洗涮与卫生"]
 
   start --> flint --> axe --> wood
   start --> rope --> axe
@@ -404,3 +437,25 @@ flowchart LR
   wood -.-> vinegar --> aspirin -.-> clinic
   phenol --> sulfa -.-> clinic
   farm -.-> penicillin -.-> clinic
+  wheel --> oiling --> repair
+  camp -.-> repair
+  pump --> waterpipe --> weir
+  waterpipe --> watertreat --> wastewater
+  clean -.-> wastewater
+  weir --> flood --> silt
+  canal -.-> silt
+  boiler --> steampipe --> cooltower
+  steam -.-> steampipe
+  breaker --> insulation --> megger
+  ac --> loadshed --> storage
+  weir -.-> storage
+  regulator --> sigline --> positioner
+  cabinet -.-> sigline
+  sigline --> ctrlwall --> firstout
+  plc -.-> ctrlwall
+  plc --> cnc --> robotarm
+  lathe -.-> cnc
+  ash --> soapmaking --> hygiene
+  food --> soapmaking
+  alkali -.-> soapmaking
+  hygiene -.-> clinic
