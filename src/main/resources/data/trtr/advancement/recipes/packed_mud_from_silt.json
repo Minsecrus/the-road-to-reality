@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "trtr:wooden_milk_bucket"
+            "items": "trtr:river_mud"
           }
         ]
       }
@@ -19,7 +19,7 @@
   ],
   "rewards": {
     "recipes": [
-      "trtr:cheese"
+      "trtr:packed_mud_from_silt"
     ]
   }
 }

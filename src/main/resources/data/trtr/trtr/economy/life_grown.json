@@ -33,6 +33,77 @@
       "hours": 0.2,
       "fuel": {},
       "min_level": 0
+    },
+    {
+      "id": "brewing",
+      "output": "trtr:ale",
+      "count": 2,
+      "inputs": {
+        "trtr:barley": 2,
+        "minecraft:glass_bottle": 2
+      },
+      "hours": 0.5,
+      "fuel": {
+        "trtr:firewood": 1
+      },
+      "min_level": 0
+    },
+    {
+      "id": "souring",
+      "output": "trtr:vinegar",
+      "count": 2,
+      "inputs": {
+        "trtr:barley": 2,
+        "minecraft:glass_bottle": 2
+      },
+      "hours": 0.5,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "brewing_grain",
+      "output": "trtr:spent_grain",
+      "count": 1,
+      "inputs": {
+        "trtr:barley": 1
+      },
+      "hours": 0.1,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "brewing_yeast",
+      "output": "trtr:yeast",
+      "count": 1,
+      "inputs": {
+        "trtr:barley": 0.2
+      },
+      "hours": 0.1,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "cheesemaking",
+      "output": "trtr:cheese",
+      "count": 1,
+      "inputs": {
+        "minecraft:milk_bucket": 3,
+        "trtr:salt": 1
+      },
+      "hours": 1,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "cheesemaking_whey",
+      "output": "trtr:whey",
+      "count": 1,
+      "inputs": {
+        "minecraft:milk_bucket": 1
+      },
+      "hours": 0.1,
+      "fuel": {},
+      "min_level": 0
     }
   ]
 }

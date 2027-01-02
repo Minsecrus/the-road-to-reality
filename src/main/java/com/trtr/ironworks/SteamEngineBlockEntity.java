@@ -27,16 +27,21 @@ import net.minecraft.world.level.block.state.BlockState;
  * 蒸汽机（docs/014 蒸汽、018 动力源）：机械网络的动力源。挨着一口够档次、有汽的锅炉就有劲，
  * 每秒按轴上真正出的功从锅炉取 功 ÷ 效率 的汽。转速就是它那根轴的转速。瓦特机及以上要网络里有飞轮；汽轮机只带发电机。
  */
-public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com.trtr.control.Throttled {
-    /** 漏得比这多，活塞四周就看得见喷汽。 */
-    private static final double LEAKS = 0.9;
-
+public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com.trtr.control.Throttled, com.trtr.heat.SteamPort, com.trtr.fluid.LiquidPort {
     private boolean milestone;
     private String stopped = "no_boiler";
     /** 调速（docs/014 蒸汽）：装了离心调速器汽门跟着负荷走；没装就按手定的开度进汽。规则在 process.EngineGoverning。 */
     private boolean governor;
     private double throttle = 1.0;
     private final EngineGoverning.Trip trip = new EngineGoverning.Trip();
+    /** 从汽管进来、还没用掉的汽，J，和它的压力；挨着锅炉的用不着。 */
+    private double inlet, inletAtm;
+    /** 做完功等着送进乏汽管的汽，J；上一秒送出去多少，那边几个大气压，这一秒一共进了多少汽。 */
+    private double exhaust, extracted, exhaustAtm, steamed;
+    /** 这一秒按几成劲算的，见 {@link #strength}。 */
+    private double might = 1;
+    /** 冷凝器里凝下来、等着送回锅炉的水，mB。 */
+    private double hotwell;
 
     public SteamEngineBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.STEAM_ENGINE_ENTITY.get(), pos, state);
@@ -110,6 +115,132 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         });
     }
 
+    @Override
+    protected com.trtr.upkeep.Fault ailment() {
+        return com.trtr.upkeep.Serviced.worse(super.ailment(), com.trtr.heat.SteamMains.flooded(this));
+    }
+
+    // ---- 汽管（heat.SteamMains）：细管进生汽，粗管收乏汽
+
+    /** 热井装得下这么多，mB；再多从溢流口淌走。 */
+    private static final double HOTWELL_MB = 2000;
+
+    private boolean piped() {
+        return beside(true);
+    }
+
+    private boolean exhausts() {
+        return exhaustTo() > 0 && beside(false);
+    }
+
+    private boolean beside(boolean live) {
+        for (Direction side : Direction.values()) {
+            BlockPos next = worldPosition.relative(side);
+            if (level.isLoaded(next) && level.getBlockState(next).getBlock() instanceof com.trtr.heat.SteamPipeBlock pipe && pipe.live() == live) return true;
+        }
+        return false;
+    }
+
+    /** 乏汽能顶着多大的压力出去，atm；大气式的汽进来时就只有一个大气压，没有余力，是 0。 */
+    private double exhaustTo() {
+        double most = Math.min(com.trtr.heat.SteamMains.SPENT_ATM, 1 + 0.8 * engine().gaugeAtm());
+        return most > 1.05 ? most : 0;
+    }
+
+    private double supplyAtm() {
+        BoilerBlockEntity boiler = boiler();
+        return boiler != null ? 1 + boiler.boiler().gaugeAtm() : inletAtm;
+    }
+
+    /**
+     * 这会儿的汽使得出额定的几成劲。汽压低了没劲；汽抽去供热的那一份，只膨胀到乏汽管的压力就走了，少做冷凝器那一截的功，
+     * 没抽走的照样做足。抽得越多、乏汽管压力越高，轴上越没劲：发电还是供热，就在这里换。
+     */
+    public double strength() {
+        Engine engine = engine();
+        double atm = supplyAtm(), full = engine.worth(atm, engine.exhaustK());
+        if (extracted <= 0 || steamed <= 0) return engine.admits(atm) * full;
+        double share = Math.min(1, extracted / steamed);
+        return engine.admits(atm) * (full * (1 - share) + share * engine.worth(atm, Math.max(engine.exhaustK(), com.trtr.process.Steam.saturationK(exhaustAtm))));
+    }
+
+    /** 上一秒送进乏汽管供热的汽，W。 */
+    public double heating() {
+        return extracted;
+    }
+
+    @Override
+    public boolean joins(boolean live, Direction side) {
+        return live || exhaustTo() > 0;
+    }
+
+    @Override
+    public Demand demands(boolean live) {
+        return !live || boiler() != null ? null : new Demand(1 + engine().gaugeAtm() * SteamRules.MIN_STEAM_FRACTION, Math.max(0, 2 * engine().steamWatts() - inlet), 0, 0);
+    }
+
+    @Override
+    public void delivered(boolean live, double joules, double atm) {
+        inlet += joules;
+        inletAtm = atm;
+    }
+
+    @Override
+    public Supply supplies(boolean live) {
+        return live ? null : new Supply(exhaustTo(), exhaust);
+    }
+
+    @Override
+    public void supplied(boolean live, double joules, double atm) {
+        exhaust = Math.max(0, exhaust - joules);
+        extracted = joules;
+        exhaustAtm = atm;
+    }
+
+    /** 没人要的乏汽：有冷凝器的让冷却水带走，没有的排进空气。 */
+    private void vent(ServerLevel server) {
+        if (exhaust > 0) com.trtr.heat.WasteHeat.shed(server, worldPosition, exhaust, engine().condensateReturn() > 0 ? SteamRules.CONDENSATE_K : com.trtr.process.Solutions.BOILING_K);
+        exhaust = 0;
+    }
+
+    /** 离锅炉远的机器，冷凝器里的水从水管送回去。 */
+    private void returnWater() {
+        if (hotwell > 1) com.trtr.fluid.FluidTransport.push(this);
+    }
+
+    @Override
+    public double freeMb() {
+        return 0;
+    }
+
+    @Override
+    public double fill(com.trtr.chem.Solution incoming) {
+        return 0;
+    }
+
+    @Override
+    public double outflowMb() {
+        return hotwell;
+    }
+
+    /** 冷凝器带着自己的凝水泵，送得到和机器同高的水箱。 */
+    @Override
+    public boolean feedsLevel() {
+        return true;
+    }
+
+    @Override
+    public com.trtr.chem.Solution peek(double milliBuckets) {
+        return com.trtr.chem.Solution.water(Math.min(milliBuckets, hotwell)).atTemperature(SteamRules.CONDENSATE_K);
+    }
+
+    @Override
+    public com.trtr.chem.Solution drain(double milliBuckets) {
+        com.trtr.chem.Solution out = peek(milliBuckets);
+        hotwell -= out.waterMb();
+        return out;
+    }
+
     /** 正在转，轴上带着发电机。 */
     public boolean drivesGenerator() {
         return output() > 0 && networkHas(DynamoBlockEntity.class, "trtr:generator");
@@ -120,9 +251,19 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         return super.connects(side, other) && !other.isReciprocating();
     }
 
-    /** 进缸的汽有几成在推活塞；气缸不圆就从活塞边上漏掉。 */
-    public double kept() {
-        return engine().kept(cylinderForm());
+    @Override
+    protected com.trtr.process.Packing.Duty piston() {
+        return engine().piston();
+    }
+
+    @Override
+    protected String leaking() {
+        return "steam";
+    }
+
+    @Override
+    public double[] pulses() {
+        return engine().pulses();
     }
 
     /** 汽轮机的叶片离机壳只有零点几毫米，轴瓦旷过了就擦上。 */
@@ -147,11 +288,13 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
     public TorqueCurve drive() {
         Engine engine = engine();
         BoilerBlockEntity boiler = boiler();
-        if (boiler == null) {
+        if (boiler == null && !piped()) {
             stopped = "no_boiler";
-        } else if (!SteamRules.boilerServes(boiler.boiler().tier(), engine)) {
+        } else if (boiler == null && (inletAtm < 1 + engine.gaugeAtm() * SteamRules.MIN_STEAM_FRACTION || inlet < engine.steamWatts() * SteamRules.MIN_STEAM_FRACTION)) {
+            stopped = "no_steam";
+        } else if (boiler != null && !SteamRules.boilerServes(boiler.boiler().tier(), engine)) {
             stopped = "weak_boiler";
-        } else if (!boiler.boiler().canDrive(engine)) {
+        } else if (boiler != null && !boiler.boiler().canDrive(engine)) {
             stopped = boiler.boiler().waterMb() <= 1e-6 ? "no_water" : "no_steam";
         } else if (engine.needsFlywheel() && !networkHas(FlywheelBlockEntity.class, "trtr:flywheel")) {
             stopped = "no_flywheel";
@@ -163,29 +306,47 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
             stopped = "running";
         }
         if (!stopped.equals("running")) return null;
-        double torque = engine.watts() * kept() / ratedSpeed(), rated = ratedSpeed();
+        might = strength();
+        double torque = engine.watts() * kept() * might / ratedSpeed(), rated = ratedSpeed();
         boolean governed = governed() && throttle > 0; // shut at the stop valve, the governor has nothing to govern
         return speed -> torque * EngineGoverning.torque(governed, throttle, speed / rated, EngineGoverning.STEAM_STALL);
     }
 
     @Override
     protected void work(double ratio) {
+        if (level instanceof ServerLevel server) {
+            com.trtr.heat.SteamMains.second(server, this);
+            vent(server); // what nobody on the low-pressure main wanted of the last second
+            returnWater();
+        }
         BoilerBlockEntity boiler = boiler();
-        if (!stopped.equals("running") || boiler == null) return;
-        double torque = lastResult().torque() * ratedSpeed() / (engine().watts() * kept()); // what leaks past the piston is boiled all the same
-        double admitted = EngineGoverning.steamFraction(governed() && throttle > 0, throttle, ratio(), torque);
-        double steam = boiler.boiler().draw(engine(), admitted) * engine().steamWatts() * Math.min(1, admitted);
+        if (!stopped.equals("running") || boiler == null && !piped()) {
+            steamed = extracted = 0;
+            return;
+        }
+        double torque = lastResult().torque() * ratedSpeed() / (engine().watts() * kept() * Math.max(1e-6, might)); // what leaks past the piston is boiled all the same
+        double admitted = EngineGoverning.steamFraction(governed() && throttle > 0, throttle, ratio(), torque) * engine().admits(supplyAtm());
+        double steam;
+        if (boiler != null) {
+            steam = boiler.boiler().draw(engine(), admitted, extracted) * engine().steamWatts() * Math.min(1, admitted);
+        } else {
+            steam = Math.min(inlet, engine().steamWatts() * Math.min(1, admitted));
+            inlet -= steam;
+            hotwell = Math.min(HOTWELL_MB, hotwell + Math.max(0, steam - extracted) / com.trtr.process.Solutions.VAPORISATION_J_PER_MB * engine().condensateReturn());
+        }
         if (kept() < LEAKS && ratio() > 0 && level instanceof ServerLevel server) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
                     (int) Math.ceil(8 * (1 - kept())), 0.25, 0.1, 0.25, 0.03);
-            level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, (float) (0.5 * (1 - kept())), 1.6F);
         }
-        boiler.setChanged();
+        if (boiler != null) boiler.setChanged();
+        setChanged();
         if (ratio() > 0) strainCylinder(engine().gaugeAtm());
         // All the heat that did not become work leaves with the exhaust, or with the jet water of the condenser.
-        double spent = steam - output();
-        if (spent > 0 && level instanceof ServerLevel server) {
-            com.trtr.heat.WasteHeat.shed(server, worldPosition, spent, engine().condensateReturn() > 0 ? SteamRules.CONDENSATE_K : com.trtr.process.Solutions.BOILING_K);
+        steamed = steam;
+        exhaust = Math.max(0, steam - output());
+        if (!exhausts() && level instanceof ServerLevel server) {
+            extracted = 0;
+            vent(server);
         }
         if (trip.step(ratio())) {
             setChanged();
@@ -228,8 +389,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         player.displayClientMessage(Component.translatable("message.trtr.steam_engine.status",
                 Component.translatable("message.trtr.steam_engine." + stopped),
                 Component.empty().append(governing()).append(" · ").append(status())
-                        .append(kept() < LEAKS ? Component.translatable("message.trtr.steam_engine.leaks", Component.translatable(
-                                "message.trtr.steam_engine.leaks." + (kept() < 0.2 ? "all" : kept() < 0.6 ? "much" : "some"))) : Component.empty())), true);
+                        .append(extracted > 1 ? Component.translatable("message.trtr.steam_engine.heating", Math.round(extracted / 1000)) : Component.empty())), true);
     }
 
     /** 调速那一段状态：调速器或手定汽门。 */
@@ -256,6 +416,10 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         tag.putDouble("throttle", throttle);
         tag.putInt("racing", trip.racingSeconds());
         tag.putBoolean("tripped", trip.tripped());
+        tag.putDouble("inlet", inlet);
+        tag.putDouble("inlet_atm", inletAtm);
+        tag.putDouble("exhaust", exhaust);
+        tag.putDouble("hotwell", hotwell);
     }
 
     @Override
@@ -264,5 +428,9 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         governor = tag.getBoolean("governor");
         throttle = tag.contains("throttle") ? Math.clamp(tag.getDouble("throttle"), 0, 1) : 1.0;
         trip.restore(tag.getInt("racing"), tag.getBoolean("tripped"));
+        inlet = tag.getDouble("inlet");
+        inletAtm = tag.getDouble("inlet_atm");
+        exhaust = tag.getDouble("exhaust");
+        hotwell = tag.getDouble("hotwell");
     }
 }

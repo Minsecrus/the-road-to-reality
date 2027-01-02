@@ -205,6 +205,41 @@ public class StockroomGameTests {
         finish(helper, settlement);
     }
 
+    /** 同一个主人的两处聚落：这一处的车夫把石头送过去，那一处仓里多的木板，他照这一处牌子上缺的数捎回来。 */
+    @GameTest(template = "yard")
+    public static void twoSettlementsOfOneOwnerSupplyEachOther(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        civ(helper, 0);
+        for (int x = 0; x < 26; x++) for (int z = 0; z < 9; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        FakePlayer owner = player(helper, "two-places");
+        Settlement here = settlement(helper, owner);
+        SettlementData data = SettlementData.get(level);
+        Settlement there = data.create(helper.absolutePos(new BlockPos(20, 2, 4)), owner.getUUID(), Settlements.day(level));
+        there.setRadius(4);
+        BlockPos chest = new BlockPos(22, 2, 4), depot = new BlockPos(21, 2, 3), home = new BlockPos(2, 2, 1);
+        helper.setBlock(chest, Blocks.BARREL);
+        helper.setBlock(chest.south(), SettlerModule.STORAGE_FLAG.get());
+        there.addStorage(helper.absolutePos(chest.south()));
+        BarrelBlockEntity barrel = helper.getBlockEntity(chest);
+        barrel.setItem(0, new ItemStack(Items.OAK_PLANKS, 40));
+        helper.setBlock(depot, SettlerModule.ROUTE_FLAG.get());
+        helper.setBlock(home, SettlerModule.ROUTE_FLAG.get());
+        helper.assertTrue(com.trtr.settler.RouteFlagBlock.link(level, owner, helper.absolutePos(home), helper.absolutePos(depot)) == null, "A route between the two");
+        here.stockroom().want(helper.absolutePos(CENTER.above(2)), here.store(level), List.of(new com.trtr.settler.Stockroom.Want(new ItemStack(Items.OAK_PLANKS), 24, net.minecraft.network.chat.Component.empty())));
+        stock(helper, new ItemStack(Items.COBBLESTONE, 30));
+        SettlerEntity carter = settler(helper, here);
+        carter.assign(Professions.CARTER, helper.absolutePos(home));
+        int steps = 0;
+        do { // a step does not walk him there: he is put where the trip has got to
+            boolean far = carter.jobData().getInt("trip") == 1 || carter.jobData().getInt("trip") == 2 && carter.inventory().countItem(Items.OAK_PLANKS) < 24;
+            carter.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(helper.absolutePos(far ? depot.north() : home.north())));
+        } while (carter.workStep() && ++steps < 40 && here.lastRun(helper.absolutePos(home)) == null);
+        helper.assertTrue(barrel.countItem(Items.COBBLESTONE) == 30, "The stone is in the other store: " + barrel.countItem(Items.COBBLESTONE) + ", " + carter.jobData() + carter.inventory().getItems());
+        helper.assertTrue(stored(helper, Items.OAK_PLANKS) == 24 && barrel.countItem(Items.OAK_PLANKS) == 16, "and as many planks as are wanted here came back: " + stored(helper, Items.OAK_PLANKS));
+        data.remove(there);
+        finish(helper, here);
+    }
+
     private static ItemStack contract(FakePlayer player, TradeMenu menu, String need) {
         menu.refresh();
         for (int page = 0; page < menu.pages(); page++) {

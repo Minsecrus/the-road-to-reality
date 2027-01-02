@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
  * 接线和控制柜一个规矩，省得玩家记两套。仪表线也一样好记：背后进来，柜顶出去，底下进电。
  */
 public class ControlBlock extends ElectricBlock implements com.trtr.signal.SignalPort {
-    public enum Kind { CONTROLLER, SEQUENCER, RECORDER, POSITIONER }
+    public enum Kind { CONTROLLER, SEQUENCER, RECORDER, POSITIONER, NUMERIC }
 
     public ControlBlock(Properties properties, Kind kind, VoxelShape shape, BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
         super(properties.lightLevel(state -> RunningState.light(state, 3)), kind, shape, factory);
@@ -40,6 +40,7 @@ public class ControlBlock extends ElectricBlock implements com.trtr.signal.Signa
     public boolean port(BlockState state, Direction side) {
         Kind kind = kind();
         if (kind == Kind.POSITIONER) return side == Direction.UP || side == state.getValue(FACING);
+        if (kind == Kind.NUMERIC) return false;
         return side == state.getValue(FACING).getOpposite() || side == Direction.UP && kind != Kind.SEQUENCER;
     }
 

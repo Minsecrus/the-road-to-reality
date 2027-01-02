@@ -567,8 +567,9 @@ public final class MinerJob extends Profession {
     }
 
     private static List<LivingEntity> bystanders(SettlerEntity worker, ServerLevel level, BlockPos hole) {
-        return level.getEntitiesOfClass(LivingEntity.class, new AABB(hole).inflate(CLEAR_RANGE),
-                entity -> entity != worker && entity.isAlive() && (entity instanceof Player player && !player.isSpectator() || entity instanceof SettlerEntity));
+        // As the crow flies, like the distance those who hear him keep: by a box, whoever stopped in its corner was out of it for himself and in it for the miner.
+        return level.getEntitiesOfClass(LivingEntity.class, new AABB(hole).inflate(CLEAR_RANGE + 1),
+                entity -> entity != worker && entity.isAlive() && entity.blockPosition().closerThan(hole, CLEAR_RANGE + 0.5) && (entity instanceof Player player && !player.isSpectator() || entity instanceof SettlerEntity));
     }
 
     private static boolean bystander(SettlerEntity worker, ServerLevel level, BlockPos hole) {

@@ -31,14 +31,20 @@ import org.jetbrains.annotations.Nullable;
 final class Contracts {
     /** 一份合同：签的是哪处聚落（0 还没人签）、谁签的、哪天到期。 */
     static final class Deal {
+        private final Town town;
         private final SupplyContract terms;
         private int settlement;
         @Nullable
         private UUID signer;
         private long due;
 
-        private Deal(SupplyContract terms) {
+        private Deal(Town town, SupplyContract terms) {
+            this.town = town;
             this.terms = terms;
+        }
+
+        Town town() {
+            return town;
         }
 
         SupplyContract terms() {
@@ -79,21 +85,25 @@ final class Contracts {
             double price = ledger.bid(new TownLedger.Use(need, worth), value, 1, Double.MAX_VALUE, com.trtr.process.Hoard.FOREVER, market).total();
             int count = price > 0 ? (int) Math.min(ledger.gap(need, market) / worth, Towns.means(level, town) / price) : 0;
             if (count < 1) continue;
-            town.deals.add(new Deal(new SupplyContract(++town.lastDeal, need, Store.id(sample), count, worth, price, 0)));
+            town.deals.add(new Deal(town, new SupplyContract(++town.lastDeal, need, Store.id(sample), count, worth, price, 0)));
             SettlementData.get(level).setDirty();
         }
         return town.deals.stream().filter(deal -> deal.settlement == 0).toList();
     }
 
     /** 聚落听说过的单子，现在还在的。 */
-    static List<Deal> heard(ServerLevel level, Settlement settlement) {
-        Town town = settlement.neighbour();
-        int[] ids = settlement.news().getIntArray("offers");
-        return town == null || ids.length == 0 ? List.of() : town.deals.stream()
+    static List<Deal> heard(Settlement settlement) {
+        return settlement.towns().stream().flatMap(town -> heard(settlement, town).stream()).toList();
+    }
+
+    static List<Deal> heard(Settlement settlement, Town town) {
+        int[] ids = settlement.news(town).getIntArray("offers");
+        return ids.length == 0 ? List.of() : town.deals.stream()
                 .filter(deal -> deal.settlement == 0 && java.util.Arrays.stream(ids).anyMatch(id -> id == deal.terms.id())).toList();
     }
 
-    static ItemStack paper(Town town, Deal deal) {
+    static ItemStack paper(Deal deal) {
+        Town town = deal.town;
         ItemStack paper = new ItemStack(SettlerModule.SUPPLY_CONTRACT.get());
         SupplyContract terms = deal.terms;
         paper.set(SettlerModule.CONTRACT.get(), new ContractItem.Paper(town.id(), terms.id(), terms.good(), terms.count(), terms.price(), town.pos()));
@@ -104,7 +114,7 @@ final class Contracts {
     static Component sign(ServerLevel level, Settlement settlement, Player player, ItemStack paper) {
         ContractItem.Paper read = paper.get(SettlerModule.CONTRACT.get());
         Town town = read == null ? null : SettlementData.get(level).towns().stream().filter(each -> each.id() == read.town()).findFirst().orElse(null);
-        if (town == null || settlement.neighbour() != town) return Component.translatable("message.trtr.contract.elsewhere");
+        if (town == null || !settlement.knows(town)) return Component.translatable("message.trtr.contract.elsewhere");
         long today = Settlements.day(level);
         if (town.wary.getOrDefault(settlement.id(), 0L) > today) return Component.translatable("message.trtr.contract.wary", town.wary.get(settlement.id()) - today);
         Deal deal = town.deals.stream().filter(each -> each.settlement == 0 && each.terms.id() == read.id()).findFirst().orElse(null);
@@ -124,8 +134,11 @@ final class Contracts {
     // ---- 签了的
 
     static List<Deal> signed(Settlement settlement) {
-        Town town = settlement.neighbour();
-        return town == null || town.deals.isEmpty() ? List.of() : town.deals.stream().filter(deal -> deal.settlement == settlement.id()).toList();
+        return settlement.towns().stream().flatMap(town -> signed(settlement, town).stream()).toList();
+    }
+
+    static List<Deal> signed(Settlement settlement, Town town) {
+        return town.deals.isEmpty() ? List.of() : town.deals.stream().filter(deal -> deal.settlement == settlement.id()).toList();
     }
 
     /** 签了的合同上还要付出去的钱：不拿去买别的。 */
@@ -192,14 +205,14 @@ final class Contracts {
     // ---- 送货
 
     /**
-     * 这一趟该带哪些合同的货：一份一份看仓库里备着多少。够交齐、值回一趟的花费，或者再不走就赶不上交期的，才装；
+     * 去 town 的这一趟该带哪些合同的货：一份一份看仓库里备着多少。够交齐、值回一趟的花费，或者再不走就赶不上交期的，才装；
      * 不然等攒够一车，省得车夫带着两只罐子走八百格。days 是单程几天。
      */
-    static Haul.Order shipment(ServerLevel level, Settlement settlement, double days) {
+    static Haul.Order shipment(ServerLevel level, Settlement settlement, Town town, double days) {
         List<Deal> due = new ArrayList<>();
         Store store = settlement.store(level).shipping();
-        double cost = Freight.cheapest(settlement.landWay()).tripCost();
-        for (Deal deal : signed(settlement)) {
+        double cost = Freight.cheapest(settlement.landWay(town)).tripCost();
+        for (Deal deal : signed(settlement, town)) {
             double ready = store.stacks().mapToDouble(stack -> stack.getCount() * deal.standard(level, stack)).sum();
             if (ready <= 0) continue;
             if (ready + 1e-6 >= deal.terms.remaining() || TradeRules.worthTheTrip(ready * deal.terms.price(), cost) || deal.due - Settlements.day(level) <= days + 1) due.add(deal);
@@ -228,8 +241,8 @@ final class Contracts {
     }
 
     /** 车上的这一叠是不是合同要的。 */
-    static boolean wants(ServerLevel level, Settlement settlement, ItemStack stack) {
-        return signed(settlement).stream().anyMatch(deal -> !deal.terms.done() && deal.standard(level, stack) > 0);
+    static boolean wants(ServerLevel level, Settlement settlement, Town town, ItemStack stack) {
+        return signed(settlement, town).stream().anyMatch(deal -> !deal.terms.done() && deal.standard(level, stack) > 0);
     }
 
     // ---- 存档
@@ -259,7 +272,7 @@ final class Contracts {
             CompoundTag each = (CompoundTag) tag;
             Need need = java.util.Arrays.stream(Need.values()).filter(one -> one.key().equals(each.getString("need"))).findFirst().orElse(null);
             if (need == null) continue;
-            Deal deal = new Deal(new SupplyContract(each.getInt("id"), need, each.getString("good"), each.getInt("count"), each.getDouble("worth"),
+            Deal deal = new Deal(town, new SupplyContract(each.getInt("id"), need, each.getString("good"), each.getInt("count"), each.getDouble("worth"),
                     each.getDouble("price"), each.getDouble("delivered")));
             deal.settlement = each.getInt("settlement");
             deal.signer = each.hasUUID("signer") ? each.getUUID("signer") : null;

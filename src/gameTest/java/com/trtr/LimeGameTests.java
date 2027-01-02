@@ -12,6 +12,10 @@ import com.trtr.lime.FurnaceCoreBlock;
 import com.trtr.lime.GlassFurnaceBlockEntity;
 import com.trtr.lime.Glassware;
 import com.trtr.lime.KilnHearthBlockEntity;
+import com.trtr.scene.LimeMenu;
+import com.trtr.scene.LimeState;
+import com.trtr.scene.ScenePayloads;
+import net.minecraft.server.level.ServerPlayer;
 import com.trtr.lime.LimeEvents;
 import com.trtr.lime.LimeModule;
 import com.trtr.lime.MortarSetting;
@@ -68,7 +72,7 @@ public class LimeGameTests {
         return new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false);
     }
 
-    /** Use the main-hand item (or an empty hand) on the block at the given position. */
+    /** Use the main-hand item on the block at the given position; a fake player has no eyes for a screen, so its empty hand takes out what is done. */
     private static void use(GameTestHelper helper, FakePlayer player, ItemStack held, BlockPos relative) {
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
         BlockState state = helper.getBlockState(relative);
@@ -221,6 +225,87 @@ public class LimeGameTests {
         for (int minute = 0; minute < 25 && kiln.extractItem(64, true).isEmpty(); minute++) run(kiln, 60, false);
         helper.assertTrue(kiln.isLit() && kiln.extractItem(64, true).is(LimeModule.QUICKLIME.get()), "Lit again it makes lime again: " + kiln.temperature() + " K");
         helper.succeed();
+    }
+
+    private static void touch(ServerPlayer player, int part, int button, ItemStack carried) {
+        LimeMenu menu = (LimeMenu) player.containerMenu;
+        menu.setCarried(carried);
+        menu.act(player, new ScenePayloads.Act(menu.containerId, part, button, false, 0, new byte[0]));
+        menu.broadcastChanges();
+    }
+
+    /** 一柱石灰只用界面烧成：说缺几块炭、多久落完都兑现；往后一直添着，烧一块石头用的炭也是牌子上写的那么多。 */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void aShaftIsBurntFromTheScreen(GameTestHelper helper) {
+        KilnHearthBlockEntity kiln = build(helper, LimeModule.KILN_HEARTH.get(), Blocks.BRICKS.defaultBlockState());
+        ServerPlayer player = TestPlayers.survivor(helper, "lime-screen");
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(CORE.offset(0, 0, -2))));
+        player.getInventory().setItem(20, new ItemStack(Items.TORCH));
+        player.getInventory().setItem(9, new ItemStack(Items.CHARCOAL, 64));
+        helper.assertTrue(kiln.open(player) && player.containerMenu instanceof LimeMenu, "An empty hand opens the kiln");
+        LimeMenu menu = (LimeMenu) player.containerMenu;
+        ItemStack stone = new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 64), charcoal = new ItemStack(Items.CHARCOAL, 64);
+
+        touch(player, LimeMenu.COLUMN, 1, stone);
+        helper.assertTrue(kiln.columnSize() == 1 && stone.getCount() == 63, "The right button lays one");
+        touch(player, LimeMenu.COLUMN, 0, stone);
+        touch(player, LimeMenu.COLUMN, 0, charcoal);
+        helper.assertTrue(kiln.columnSize() == 12 && stone.getCount() == 60 && charcoal.getCount() == 56, "The left button lays two of charcoal to a stone: " + kiln.column());
+        touch(player, LimeMenu.COLUMN, 0, ItemStack.EMPTY);
+        helper.assertTrue(kiln.columnSize() == 11, "A cold kiln gives the top piece back");
+        touch(player, LimeMenu.COLUMN, 0, charcoal);
+
+        com.trtr.process.LimeTrial<ItemStack> trial = com.trtr.lime.LimePieces.trial();
+        var plan = LimeState.read(menu.lime().write(helper.getLevel().registryAccess()), helper.getLevel().registryAccess()).column(trial);
+        helper.assertTrue(plan.through() && plan.missing() > 0, "A cold kiln wants more charcoal than the burden has: " + plan);
+        menu.setCarried(ItemStack.EMPTY);
+        menu.quickMoveStack(player, 0);
+        helper.assertTrue(kiln.fuelCount() == plan.missing(), "Shift-click adds just what is missing: " + kiln.fuelCount() + ", " + plan);
+        plan = menu.lime().column(trial);
+        helper.assertTrue(plan.missing() == 0, "and then nothing is: " + plan);
+        touch(player, LimeMenu.FIRE, 0, ItemStack.EMPTY);
+        helper.assertTrue(kiln.isLit(), "Lit with the torch that is carried");
+        int seconds = 0;
+        for (; kiln.isLit() && kiln.drawnCount() < 4 && seconds < 3600; seconds++) kiln.stepSecond();
+        helper.assertTrue(Math.abs(seconds - plan.seconds()) <= 3, "Down as soon as foretold: " + seconds + " s, " + plan);
+        touch(player, LimeMenu.LIME, 0, ItemStack.EMPTY);
+        helper.assertTrue(player.getInventory().countItem(LimeModule.QUICKLIME.get()) == 4, "Four pieces of lime");
+
+        // Kept full from now on: count the charcoal that goes in, after one column to settle down.
+        var thrift = trial.thrift(kiln.columnCapacity(), kiln.openParams());
+        helper.assertTrue(thrift.once() > 1.3 * thrift.going(), "Going cold between columns costs charcoal: " + thrift);
+        int laid = 0, from = 0;
+        double before = 0;
+        for (int next = 0; kiln.drawnCount() < 16; seconds++) {
+            for (; kiln.columnSize() < kiln.columnCapacity(); next++) {
+                boolean isStone = next % 3 == 0;
+                touch(player, LimeMenu.COLUMN, 1, new ItemStack(isStone ? LimeModule.LIMESTONE_ITEM.get() : Items.CHARCOAL));
+                if (!isStone) laid++;
+            }
+            kiln.stepSecond();
+            helper.assertTrue(kiln.isLit() && seconds < 9000, "It burns on");
+            if (from == 0 && kiln.drawnCount() >= 4) {
+                from = kiln.drawnCount();
+                before = laid - inKiln(kiln);
+            }
+        }
+        double each = (laid - inKiln(kiln) - before) / (kiln.drawnCount() - from);
+        helper.assertTrue(Math.abs(each - thrift.going()) < 0.35, "As much charcoal to a stone as the board says: " + each + ", " + thrift);
+
+        // The shelves work slot by slot, as in the pottery kiln.
+        ItemStack crocks = new ItemStack(LimeModule.RAW_CROCK.get(), 3);
+        touch(player, 4, 0, crocks);
+        helper.assertTrue(kiln.wareAt(4).getCount() == 3 && crocks.isEmpty(), "Set down where it was pointed");
+        touch(player, 4, 1, ItemStack.EMPTY);
+        helper.assertTrue(kiln.wareAt(4).getCount() == 2, "The right button takes one");
+        kiln.dropContents();
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    /** 窑里还没烧的炭，块。 */
+    private static double inKiln(KilnHearthBlockEntity kiln) {
+        return kiln.fuelCount() + (kiln.furnace().burning() == null ? 0 : kiln.furnace().left()) + kiln.column().stream().filter(piece -> piece.is(Items.CHARCOAL)).count();
     }
 
     @GameTest(template = "empty")

@@ -29,14 +29,15 @@ import net.minecraft.world.item.ItemStack;
  *
  * @param furnace 炉膛，抄出来的一份，不要改它
  * @param ambient 窑周围的气温，K
+ * @param bare    窑壁散的热还剩几成：贴着保温砖的那几面几乎不散
  * @param damper  风门在哪一档，{@link KilnScene#NO_DAMPER} 是没装
  * @param load    四格，空格是 {@link ItemStack#EMPTY}
  * @param armed   点过一下、再点就硬掏的那一格，没有是 −1。每个人各记各的
  * @param shards  刚才硬掏裂了砖的那一格，没有是 −1
  * @param lowK    手边的仪器读出的窑温，没有仪器是 0；火色卡只给得出一段，highK 是上头
  */
-public record KilnState(FurnaceModel furnace, double ambient, int chimney, double air, int damper, List<ItemStack> load, double[] soaked, int armed, int shards, int lowK, int highK) {
-    public static final KilnState COLD = new KilnState(new FurnaceModel(), Heat.AMBIENT_K, 0, 1, KilnScene.NO_DAMPER,
+public record KilnState(FurnaceModel furnace, double ambient, int chimney, double air, double bare, int damper, List<ItemStack> load, double[] soaked, int armed, int shards, int lowK, int highK) {
+    public static final KilnState COLD = new KilnState(new FurnaceModel(), Heat.AMBIENT_K, 0, 1, 1, KilnScene.NO_DAMPER,
             List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), new double[KilnBlockEntity.SLOTS], -1, -1, 0, 0);
 
     public static KilnState of(KilnBlockEntity kiln, Player viewer, double ambient, int armed, int shards) {
@@ -50,7 +51,7 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
         BlockPos plate = kiln.narrowestDamper();
         Describing.FireReading reading = com.trtr.knowledge.Senses.fire(viewer, kiln.temperature());
         boolean read = reading.kind() != Describing.FireKind.COLOUR;
-        return new KilnState(kiln.furnace().copy(), ambient, here.stackCells(), here.damper(),
+        return new KilnState(kiln.furnace().copy(), ambient, here.stackCells(), here.damper(), here.lossWattsPerK() / kiln.params().lossWattsPerK(),
                 plate == null ? KilnScene.NO_DAMPER : kiln.getLevel().getBlockState(plate).getValue(DamperBlock.SETTING),
                 load, soaked, armed, shards, read ? reading.lowK() : 0, read ? reading.highK() : 0);
     }
@@ -63,6 +64,7 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
         tag.putDouble("ambient", ambient);
         tag.putInt("chimney", chimney);
         tag.putDouble("air", air);
+        tag.putDouble("bare", bare);
         tag.putInt("damper", damper);
         ListTag items = new ListTag();
         for (ItemStack stack : load) items.add(stack.saveOptional(registries));
@@ -84,7 +86,7 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
         while (load.size() < KilnBlockEntity.SLOTS) load.add(ItemStack.EMPTY);
         double[] soaked = new double[KilnBlockEntity.SLOTS];
         WareFiring.recall(soaked, tag.getIntArray("soaked"), new int[0]);
-        return new KilnState(furnace, tag.getDouble("ambient"), tag.getInt("chimney"), tag.getDouble("air"), tag.getInt("damper"), load,
+        return new KilnState(furnace, tag.getDouble("ambient"), tag.getInt("chimney"), tag.getDouble("air"), tag.getDouble("bare"), tag.getInt("damper"), load,
                 soaked, tag.getInt("armed"), tag.getInt("shards"), tag.getInt("low"), tag.getInt("high"));
     }
 
@@ -112,7 +114,7 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
 
     /** 照现在这样烧下去会怎样。fuel 是缺燃料时补哪种，moreChimney 是假设再砌几节烟囱。 */
     public KilnBlockEntity.Trial trial(WareFiring<ItemStack> firing, FurnaceFuel fuel, int moreChimney) {
-        FurnaceParams params = FurnaceParams.potteryKiln(chimney + moreChimney).toBuilder().ambient(ambient).damper(air).build();
+        FurnaceParams kiln = FurnaceParams.potteryKiln(chimney + moreChimney), params = kiln.toBuilder().ambient(ambient).damper(air).loss(kiln.lossWattsPerK() * bare).build();
         return KilnBlockEntity.trial(firing, furnace, params, load, soaked, fuel);
     }
 

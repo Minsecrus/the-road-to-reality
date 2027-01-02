@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "PVE"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "P": {
+      "item": "trtr:steam_pipe"
+    },
+    "V": {
+      "item": "trtr:steam_valve"
+    },
+    "E": {
+      "item": "trtr:exhaust_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:reducing_valve",
+    "count": 1
+  }
+}

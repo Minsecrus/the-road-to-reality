@@ -437,6 +437,11 @@ public final class FurnaceModel {
         liningWear = wear;
     }
 
+    /** 补上 mol 的料。 */
+    public void patch(double mol) {
+        liningWear = Math.max(0, liningWear - mol);
+    }
+
     // ---- step
 
     /**
@@ -534,9 +539,19 @@ public final class FurnaceModel {
 
         @Override
         public void react(Mixture now, double joules) {
-            contents = now.withoutGases();
+            contents = staying(now);
             temperature = solve(heat() - joules, 0);
         }
+    }
+
+    /**
+     * 气跑了以后留在炉里的。磷是例外：单质不到三百度就沸，可它和铁抓得极紧，溶进铁里一千多度也不走（所以磷矿里有铁，
+     * 磷就有一份变成磷铁出不来）。一份磷至少要两份铁才拴得住，Fe2P。
+     */
+    private static Mixture staying(Mixture hot) {
+        Mixture condensed = hot.withoutGases();
+        double phosphorus = com.trtr.chem.IronworksChemistry.PHOSPHORUS.phaseAt(hot.temperatureK()) == Substance.Phase.GAS ? hot.amountOf(com.trtr.chem.IronworksChemistry.PHOSPHORUS) : 0;
+        return phosphorus <= 0 ? condensed : condensed.plus(com.trtr.chem.IronworksChemistry.PHOSPHORUS, Math.min(phosphorus, hot.amountOf(TRTRSubstances.IRON) / 8));
     }
 
     private void react(FurnaceParams params, double temperature, boolean open, boolean ownHeat) {
@@ -556,8 +571,8 @@ public final class FurnaceModel {
                 offGas = Mixture.empty(kelvin);
             } else {
                 Mixture spent = settled.filter(substance -> substance != TRTRSubstances.OXYGEN);
-                contents = spent.withoutGases();
-                offGas = spent.filter(substance -> substance.phaseAt(kelvin) == Substance.Phase.GAS);
+                contents = staying(spent);
+                offGas = spent.filter(substance -> substance.phaseAt(kelvin) == Substance.Phase.GAS).minus(contents);
             }
         }
     }

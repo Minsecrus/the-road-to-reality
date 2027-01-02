@@ -57,6 +57,20 @@ public class WaterGameTests {
         return count;
     }
 
+    /** What the rain and the laid rivers are set to for one test is the whole world's: it is put back whatever happens. */
+    private static void weather(ServerLevel level, double wet, double times, Runnable test) {
+        WaterData data = WaterData.get(level);
+        double[] usual = data.rivers.storm.saved();
+        try {
+            data.rivers.storm.restore(wet);
+            data.rivers.laidTimes = times;
+            test.run();
+        } finally {
+            data.rivers.storm.restore(usual);
+            data.rivers.laidTimes = 1;
+        }
+    }
+
     private static double read(ServerLevel level, BlockPos pos, Quantity quantity) {
         return Measures.truth(level, pos, quantity, null);
     }
@@ -370,8 +384,8 @@ public class WaterGameTests {
         ChunkPos here = new ChunkPos(helper.absolutePos(from));
         Waters.layRiver(level, box, here, List.of(new ChunkPos(here.x + 300, here.z + 300), here), WaterScale.mbPerSecond(1), 0.5);
         WaterData data = WaterData.get(level);
-        double usual = data.wetness;
-        data.wetness = 1;
+        double[] usual = data.rivers.storm.saved();
+        data.rivers.storm.restore(1);
         BlockPos mouthPos = new BlockPos(2, 5, 1);
         helper.setBlock(mouthPos, com.trtr.fluid.FluidModule.PIPE_MOUTH.get().defaultBlockState().setValue(com.trtr.fluid.PipeMouthBlock.WATERLOGGED, true));
         Block pipe = com.trtr.fluid.FluidModule.CAST_IRON_PIPE.get();
@@ -430,12 +444,171 @@ public class WaterGameTests {
         helper.runAfterDelay(210, () -> {
             Waters.recheck(level);
             helper.assertTrue(com.trtr.fluid.FluidTransport.push(intake) > 100, "The washed filter runs again: " + sand.metres() + ", " + sand.status().getString() + ", tank " + tank.volumeMb() + ", river " + intake.outflowMb());
-            data.wetness = usual;
+            data.rivers.storm.restore(usual);
             Waters.unlayRiver(level, box);
             Waters.clear(level, here);
             fill(helper, new BlockPos(0, 2, 0), new BlockPos(9, 5, 5), Blocks.AIR);
             helper.succeed();
         });
+    }
+
+    /**
+     * A river between two fields, a low wall round one of them. It rises: brown water lies a block deep on the open field and not
+     * a drop behind the wall, and below there is that much less of it. It falls: the water is gone, the river is what it was, and
+     * the field is the better for the mud.
+     */
+    @GameTest(template = "plant", batch = "water_flood")
+    public static void theRiverComesOverItsBanksAndGoesBack(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(15, 1, 8), Blocks.STONE);
+        fill(helper, new BlockPos(0, 2, 0), new BlockPos(15, 4, 8), Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 2, 0), new BlockPos(15, 3, 8))) {
+            if (pos.getX() == 0 || pos.getX() == 15 || pos.getZ() == 0 || pos.getZ() == 8) helper.setBlock(pos, Blocks.STONE);
+        }
+        BlockPos riverFrom = new BlockPos(7, 1, 1), riverTo = new BlockPos(8, 1, 7);
+        fill(helper, riverFrom, riverTo, Blocks.WATER);
+        fill(helper, new BlockPos(2, 1, 2), new BlockPos(5, 1, 6), Blocks.FARMLAND);
+        fill(helper, new BlockPos(10, 2, 1), new BlockPos(10, 2, 7), Blocks.STONE_BRICKS); // the dyke
+        BoundingBox box = BoundingBox.fromCorners(helper.absolutePos(riverFrom), helper.absolutePos(riverTo));
+        ChunkPos at = new ChunkPos(helper.absolutePos(riverFrom)), below = new ChunkPos(at.x + 500, at.z + 500);
+        double mean = WaterScale.mbPerSecond(1);
+        Waters.layRiver(level, box, at, List.of(at, below), mean, 0);
+        WaterData data = WaterData.get(level);
+        BlockPos field = new BlockPos(3, 2, 4), dry = new BlockPos(12, 2, 4), plot = helper.absolutePos(field.below());
+        BlockPos openFrom = new BlockPos(1, 2, 1), openTo = new BlockPos(9, 2, 7), dryFrom = new BlockPos(11, 1, 1), dryTo = new BlockPos(14, 3, 7);
+        List<Long> chunks = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(15, 0, 8))) {
+            long chunk = ChunkPos.asLong(helper.absolutePos(pos));
+            if (!chunks.contains(chunk)) chunks.add(chunk);
+        }
+        List<String> told = new ArrayList<>();
+        boolean[] listening = {true};
+        Waters.registerFlood((where, chunk, begun, deepest, seconds) -> {
+            if (listening[0] && where == level && chunks.contains(chunk.toLong())) told.add(begun ? "begun" : "over " + deepest);
+        });
+        double before = com.trtr.life.Soils.get(level, plot).n();
+        Runnable second = () -> {
+            data.floods.allow(4096);
+            for (long chunk : chunks) data.floods.step(level, data, chunk);
+        };
+        second.run();
+        helper.assertTrue(sources(helper, openFrom, openTo) == 0 && Waters.stage(level, helper.absolutePos(riverFrom)) < -1, "In its bed it lies well below the banks: " + Waters.stage(level, helper.absolutePos(riverFrom)));
+        weather(level, 0.16, 4, () -> {
+            helper.assertTrue(Waters.brim(level, helper.absolutePos(riverFrom)) > 100, "A gauge in it shows more than brim-full");
+            for (int i = 0; i < 20; i++) second.run();
+            helper.assertTrue(sources(helper, openFrom, openTo) == 9 * 7 && sources(helper, dryFrom, dryTo) == 0, "A block of water on all the open land, none behind the dyke: "
+                    + sources(helper, openFrom, openTo) + ", " + sources(helper, dryFrom, dryTo));
+            helper.assertTrue(Waters.flooded(level, helper.absolutePos(field)) && !Waters.flooded(level, helper.absolutePos(dry)) && Waters.living(level, helper.absolutePos(field)), "and it is the river's");
+            WaterData read = WaterData.load(level, data.save(new CompoundTag(), level.registryAccess()));
+            helper.assertTrue(read.floods.holds(helper.absolutePos(field)) && read.rivers.storm.wet(0) == data.rivers.storm.wet(0), "A save knows which water has to go again");
+        });
+        for (int i = 0; i < 60; i++) second.run();
+        helper.assertTrue(sources(helper, openFrom, openTo) == 0 && sources(helper, riverFrom, riverTo) == 14 && chunks.stream().noneMatch(data.floods.sheets::containsKey), "It is all gone back: " + sources(helper, openFrom, openTo));
+        helper.assertTrue(com.trtr.life.Soils.get(level, plot).n() > before, "and the field has its mud: " + before + " -> " + com.trtr.life.Soils.get(level, plot).n());
+        long begun = told.stream().filter("begun"::equals).count();
+        helper.assertTrue(begun == told.size() - begun && begun >= 1 && told.contains("over 1"), "Each chunk was told of it once, and once that it was over: " + told);
+        listening[0] = false;
+        Waters.unlayRiver(level, box);
+        fill(helper, new BlockPos(0, 1, 0), new BlockPos(15, 3, 8), Blocks.AIR);
+        helper.succeed();
+    }
+
+    /**
+     * A weir in a brown river. The mud it drops is the mud the water brought, no more; it lies on the bottom of the pool, and the
+     * clear water below takes as much out of the sandy bed again, but nothing out of the stone. The board up and the pool empty, the
+     * river cuts through the mud and carries it off.
+     */
+    @GameTest(template = "plant", batch = "water_silt")
+    public static void mudGathersBehindTheWeirAndTheBedBelowIsScoured(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(15, 4, 8), Blocks.STONE);
+        fill(helper, new BlockPos(1, 1, 3), new BlockPos(14, 4, 5), Blocks.AIR);
+        fill(helper, new BlockPos(10, 1, 3), new BlockPos(10, 4, 5), Blocks.STONE_BRICKS);
+        // The water feels about over a wide bed, a few blocks at a time: with six of sand it found none in one run of fifty.
+        fill(helper, new BlockPos(11, 0, 3), new BlockPos(14, 0, 5), Blocks.SAND);
+        BlockPos[] rocks = {new BlockPos(11, 0, 4), new BlockPos(12, 0, 4)};
+        for (BlockPos rock : rocks) helper.setBlock(rock, Blocks.STONE);
+        BlockPos upFrom = new BlockPos(1, 1, 3), upTo = new BlockPos(9, 1, 5), downFrom = new BlockPos(11, 1, 3), downTo = new BlockPos(14, 1, 5);
+        fill(helper, upFrom, upTo, Blocks.WATER);
+        fill(helper, downFrom, downTo, Blocks.WATER);
+        ChunkPos origin = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
+        List<ChunkPos> cells = new ArrayList<>();
+        for (int i = 0; i < 4; i++) cells.add(new ChunkPos(origin.x - 900 + i, origin.z + 900));
+        BoundingBox up = BoundingBox.fromCorners(helper.absolutePos(upFrom), helper.absolutePos(upTo)), down = BoundingBox.fromCorners(helper.absolutePos(downFrom), helper.absolutePos(downTo));
+        Waters.layRiver(level, up, cells.get(1), cells, WaterScale.mbPerSecond(0.1), 0);
+        Waters.layRiver(level, down, cells.get(2), cells, WaterScale.mbPerSecond(0.1), 0);
+        BlockPos gate = new BlockPos(10, 4, 4);
+        helper.setBlock(gate, WaterModule.WEIR.get().defaultBlockState().setValue(WeirBlock.FACING, Direction.EAST));
+        WaterData data = WaterData.get(level);
+        Dams.Dam dam = data.dams.at(helper.absolutePos(gate));
+        for (int second = 0; second < 20; second++) data.dams.step(level, data, dam, 1);
+        helper.assertTrue(dam.full() && dam.silt == 0 && dam.bed.isEmpty(), "Clear water leaves nothing");
+
+        weather(level, 1.5, 6, () -> {
+            double kg = com.trtr.process.Sediment.BLOCK_KG, came = 0;
+            for (int step = 0; step < 100; step++) {
+                data.dams.step(level, data, dam, 20);
+                came += 20 * com.trtr.process.Sediment.kept(data.silt(dam.reach, dam.gate).silt(), dam.inflow, Math.max(1, dam.area));
+            }
+            int mud = 0, sand = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(upFrom, upTo.above(3))) if (helper.getBlockState(pos).is(WaterModule.RIVER_SILT.get()) || helper.getBlockState(pos).is(Blocks.SAND)) mud++;
+            for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(11, 0, 3), new BlockPos(14, 0, 5))) if (helper.getBlockState(pos).is(Blocks.SAND)) sand++;
+            helper.assertTrue(mud >= 5 && mud == dam.bed.size() && Math.abs(mud * kg + dam.silt - came) < 1, "What lies there is what came: " + mud + " blocks of " + dam.bed.size() + " and " + dam.silt + " kg of " + came);
+            helper.assertTrue(sand < 10 && Math.abs((10 - sand) * kg + dam.hungry - came) < 1, "The clear water took as much from below: " + (10 - sand) + " blocks, still wanting " + dam.hungry);
+            for (BlockPos rock : rocks) helper.assertTrue(helper.getBlockState(rock).is(Blocks.STONE), "Stone stays where it is");
+
+            helper.setBlock(gate, helper.getBlockState(gate).setValue(WeirBlock.OPEN, true));
+            for (int second = 0; second < 240 && !dam.bed.isEmpty(); second++) data.dams.step(level, data, dam, 1);
+            helper.assertTrue(dam.bed.isEmpty() && BlockPos.betweenClosedStream(upFrom, upTo.above(3)).noneMatch(pos -> helper.getBlockState(pos).is(WaterModule.RIVER_SILT.get())),
+                    "With the board up the river takes it away again: " + dam.bed.size());
+        });
+        helper.setBlock(gate, Blocks.AIR);
+        for (int second = 0; second < 20; second++) data.dams.step(level, data, dam, 1);
+        for (ChunkPos cell : cells) Waters.clear(level, cell);
+        Waters.unlayRiver(level, up);
+        Waters.unlayRiver(level, down);
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(15, 4, 8), Blocks.STONE);
+        helper.succeed();
+    }
+
+    /**
+     * A tide mill. At high water the sea pushes its flap open and fills the pool; on the ebb the pool holds it shut, and through a
+     * sluice it drives a wheel over the strand. The other way round the same flap drains a ditch on the ebb and keeps the salt out.
+     */
+    @GameTest(template = "plant", batch = "water_tide")
+    public static void theTideFillsAMillPond(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        long day = level.getDayTime();
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(12, 5, 6), Blocks.STONE_BRICKS);
+        BlockPos seaFrom = new BlockPos(1, 1, 1), seaTo = new BlockPos(3, 1, 5), poolFrom = new BlockPos(5, 1, 1), poolTo = new BlockPos(8, 3, 3), ditchFrom = new BlockPos(5, 1, 5), ditchTo = new BlockPos(8, 1, 5);
+        fill(helper, seaFrom, seaTo.above(4), Blocks.AIR);
+        fill(helper, seaFrom, seaTo, Blocks.WATER);
+        fill(helper, poolFrom, poolTo, Blocks.AIR);
+        fill(helper, ditchFrom, ditchTo, Blocks.WATER);
+        BoundingBox box = BoundingBox.fromCorners(helper.absolutePos(seaFrom), helper.absolutePos(seaTo));
+        Waters.laySea(level, box, new ChunkPos(helper.absolutePos(seaFrom)));
+        BlockPos flap = new BlockPos(4, 1, 1), sluice = new BlockPos(4, 1, 3), drain = new BlockPos(4, 1, 5);
+        TideGateBlockEntity filling = place(helper, flap, WaterModule.TIDE_GATE.get().defaultBlockState().setValue(TideGateBlock.FACING, Direction.WEST));
+        TideGateBlockEntity draining = place(helper, drain, WaterModule.TIDE_GATE.get().defaultBlockState().setValue(TideGateBlock.FACING, Direction.EAST));
+        helper.setBlock(sluice, WaterModule.LOCK_GATE.get().defaultBlockState().setValue(LockGateBlock.AXIS, Direction.Axis.Z));
+        level.setDayTime(0); // full moon, high water
+        Waters.recheck(level);
+        helper.assertTrue(Math.abs(Waters.tide(level) - 2) < 1e-6, "Spring tide: " + Waters.tide(level));
+        for (int second = 0; second < 10; second++) filling.second(level);
+        helper.assertTrue(sources(helper, poolFrom, poolTo) == 36 && draining.second(level) == 0 && sources(helper, ditchFrom, ditchTo) == 4, "The pool is full to the height of the tide, the ditch is kept from it: " + sources(helper, poolFrom, poolTo));
+        level.setDayTime((long) (com.trtr.process.Tides.PERIOD_TICKS / 2)); // the ebb is out
+        Waters.recheck(level);
+        helper.assertTrue(filling.second(level) == 0 && sources(helper, poolFrom, poolTo) == 36, "On the ebb the pool holds the flap shut");
+        SourceBlockEntity wheel = place(helper, new BlockPos(3, 2, 3), PowerModule.UNDERSHOT_WHEEL.get().defaultBlockState().setValue(WheelBlock.AXIS, Direction.Axis.Z));
+        LockGateBlock.leak(level, helper.absolutePos(sluice), 1);
+        double watts = wheel.supplyWatts();
+        helper.assertTrue(watts > 500 && sources(helper, poolFrom, poolTo) < 36, "Let out under a wheel it works: " + watts + " W, " + sources(helper, poolFrom, poolTo) + " left");
+        for (int second = 0; second < 10; second++) draining.second(level);
+        helper.assertTrue(sources(helper, ditchFrom, ditchTo) == 0, "and the ditch runs dry into the sea: " + sources(helper, ditchFrom, ditchTo));
+        level.setDayTime(day);
+        Waters.unlayRiver(level, box);
+        fill(helper, new BlockPos(0, 1, 0), new BlockPos(12, 5, 6), Blocks.AIR);
+        helper.succeed();
     }
 
     /**

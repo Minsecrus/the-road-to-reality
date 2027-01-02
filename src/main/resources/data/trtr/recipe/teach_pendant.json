@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SWS",
+    "IPI",
+    " W "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone_button"
+    },
+    "W": {
+      "item": "trtr:insulated_cable"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "P": {
+      "item": "trtr:printed_circuit_board"
+    }
+  },
+  "result": {
+    "id": "trtr:teach_pendant",
+    "count": 1
+  }
+}

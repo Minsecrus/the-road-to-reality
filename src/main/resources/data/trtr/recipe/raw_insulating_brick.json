@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:fireclay_ball"
+    },
+    {
+      "item": "trtr:fireclay_ball"
+    },
+    {
+      "item": "trtr:grass_bundle"
+    },
+    {
+      "item": "trtr:grass_bundle"
+    }
+  ],
+  "result": {
+    "id": "trtr:raw_insulating_brick",
+    "count": 4
+  }
+}

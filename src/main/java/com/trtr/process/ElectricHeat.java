@@ -17,6 +17,13 @@ public final class ElectricHeat {
     public static final double RESISTANCE_MAX_K = 1500;
     /** 一格大小、衬着轻质保温砖的马弗炉，在最高设定上守着要 3 kW（同尺寸的工业炉两三千瓦）；电阻丝有它的两倍大，才升得起温。 */
     public static final double RESISTANCE_WATTS = 6_000;
+    /**
+     * 炉膛里每立一根石墨棒，多给多少瓦：五厘米粗、一米高的棒，表面每平方厘米散十几瓦，一根约二十四千瓦（石墨发热体的常用表面负荷）。
+     * 要多大的功率就装多少根，电网也得供得起。
+     */
+    public static final double ROD_WATTS = 24_000;
+    /** 一米见方的炉膛，四面墙各贴四根，再多就没有地方装料。 */
+    public static final int RODS = 16;
     public static final double RESISTANCE_LOSS_W_PER_K = 3_000 / (RESISTANCE_MAX_K - Heat.AMBIENT_K);
     /** 轻质保温砖跟着热起来的只有薄薄一层，J/K。 */
     private static final double RESISTANCE_BODY_J_PER_K = 1_000;
@@ -36,6 +43,7 @@ public final class ElectricHeat {
     public static final int GRAPHITISING_SECONDS = 60;
 
     public static final double ARC_K = 3300;
+    /** 一根电极的弧。再添一根就再起一个弧，三根接三相，正好是一座真的电弧炉。 */
     public static final double ARC_WATTS = 60_000;
     /** 钢壳里砌着镁砖，炉盖盖着：每热 1 K 散 10 W，两千度上守着要十几千瓦，其余都进了料。 */
     public static final double ARC_LOSS_W_PER_K = 10;

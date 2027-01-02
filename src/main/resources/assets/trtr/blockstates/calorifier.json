@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/calorifier"
+    },
+    "facing=east": {
+      "model": "trtr:block/calorifier",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/calorifier",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/calorifier",
+      "y": 270
+    }
+  }
+}

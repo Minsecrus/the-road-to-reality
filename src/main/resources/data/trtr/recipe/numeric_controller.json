@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "TPT",
+    "MFM"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "T": {
+      "item": "trtr:planar_transistor"
+    },
+    "P": {
+      "item": "trtr:printed_circuit_board"
+    },
+    "M": {
+      "item": "trtr:electric_motor"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:numeric_controller",
+    "count": 1
+  }
+}

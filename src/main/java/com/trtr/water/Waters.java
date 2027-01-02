@@ -8,6 +8,8 @@ import com.trtr.compat.api.Climate;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.process.Brines;
 import com.trtr.process.Drainage;
+import com.trtr.process.Drainage;
+import com.trtr.process.Tides;
 import com.trtr.process.WaterLedger;
 import com.trtr.process.WaterQuality;
 import com.trtr.process.WaterScale;
@@ -105,8 +107,23 @@ public final class Waters {
     private static Solution season(ServerLevel level, WaterData data, Body body, BlockPos pos, Solution water) {
         if (body.kind == Kind.SEA) return water.withSolutes(Brines.seaWater(water.waterMb()).solutes().plusAll(water.solutes()));
         if (body.kind == Kind.POND) return WaterQuality.season(water, body.pond.inflow > 0 ? WaterQuality.ground(data.ground.limestone(pos)) : WaterQuality.rain());
-        WaterQuality.Raw raw = WaterQuality.river(data.wetness, data.ground.limestone(pos));
-        return WaterQuality.season(water, data.dams.over(level, body.touched) == null ? raw : raw.impounded());
+        Dams.Dam dam = data.dams.over(level, body.touched);
+        WaterQuality.Raw raw = data.silt(body.cell, pos);
+        if (dam != null) return WaterQuality.season(water, raw.settled(1 - dam.trapped()));
+        water = WaterQuality.season(water, raw);
+        double salt = tidal(level, data, body) ? Tides.salt(tide(level), Tides.high(level.getDayTime()), data.rivers.rise(body.cell), data.rivers.naturalMb(body.cell) / Math.max(1, data.rivers.meanMb(body.cell))) : 0;
+        // The salt wedge at the mouth: part of what comes up is the sea.
+        return salt < 0.002 ? water : water.withSolutes(Brines.seaWater(salt * water.waterMb()).solutes().plusAll(water.solutes()));
+    }
+
+    /** 此刻的潮位，比平均海面高几格。 */
+    public static double tide(ServerLevel level) {
+        return Tides.level(level.getDayTime());
+    }
+
+    /** 这段河连着海，潮顶得上来。人工划定的河（测试、展览）没有海。 */
+    private static boolean tidal(ServerLevel level, WaterData data, Body body) {
+        return body.kind == Kind.RIVER && !data.rivers.laidAt(body.touched) && data.rivers.rise(body.cell) < Tides.high(level.getDayTime());
     }
 
     /** 看一眼 pos 的水是什么样（一桶的成分和温度），不取。没有水返回空。 */
@@ -355,6 +372,14 @@ public final class Waters {
         return level.isLoaded(pos) && Standing.passable(level, pos, level.getBlockState(pos));
     }
 
+    /** 河槽里的水有满槽的几成深，%：过了一百就漫岸。不是河是 NaN。 */
+    public static double brim(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        double mean = body == null || body.kind != Kind.RIVER ? 0 : data.rivers.meanMb(body.cell);
+        return mean <= 0 ? Double.NaN : com.trtr.process.Floods.percent(data.ledger.flow(body.cell, WaterLedger.NOWHERE, level.getGameTime()) / mean);
+    }
+
     /** 死水池还剩几成，按抽走以前算，%；活水没有这个数，是 NaN。 */
     public static double fullness(ServerLevel level, BlockPos pos) {
         Body body = Standing.find(level, WaterData.get(level), pos);
@@ -376,6 +401,95 @@ public final class Waters {
         if (below != WaterLedger.NOWHERE) data.ledger.use(~who.asLong(), below, -granted, level.getGameTime());
         return granted;
     }
+
+    /** pos 在闸口下面，水从闸里冲出来正从这里过：返回流速 m/s 和流量 mB/秒；没有返回 null。 */
+    public static double[] race(ServerLevel level, BlockPos pos) {
+        WaterData.Race race = WaterData.get(level).races.get(pos.asLong());
+        return race == null || level.getGameTime() > race.until() ? null : new double[] {race.speed(), race.flow()};
+    }
+
+    /** 闸口里有水冲到 pos，落差 head 格。闸每秒报一次。 */
+    static void jet(ServerLevel level, BlockPos pos, double head, double milliBuckets) {
+        WaterData data = WaterData.get(level);
+        long now = level.getGameTime();
+        data.races.values().removeIf(race -> now > race.until());
+        data.races.put(pos.asLong(), new WaterData.Race(JET * Math.sqrt(2 * 9.81 * Math.max(0, head)), milliBuckets, now + 30));
+    }
+
+    /** 闸口出来的水比自由落下来的慢一点（流速系数）。 */
+    private static final double JET = 0.95;
+
+    // ---- 洪水
+
+    /**
+     * pos 附近的河水比岸高几格，负数是离漫岸还差几格；海边说的是潮和风暴潮。附近没有河、海是 NaN。
+     */
+    public static double stage(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        FloodPlain.Sheet flood = data.floods.at(pos);
+        long reach = flood != null ? flood.reach : data.rivers.maybeNear(pos.getX() >> 4, pos.getZ() >> 4) || data.rivers.laidAt(pos) ? data.rivers.reachAt(pos) : WaterLedger.NOWHERE;
+        return reach == WaterLedger.NOWHERE || data.rivers.ground(reach) == Drainage.Ground.LAND ? Double.NaN : FloodPlain.stage(level, data, reach);
+    }
+
+    /** pos 这一格，或者站在它上面的脚下，此刻淹在漫岸的水里。 */
+    public static boolean flooded(ServerLevel level, BlockPos pos) {
+        FloodPlain floods = WaterData.get(level).floods;
+        return floods.holds(pos) || floods.holds(pos.above());
+    }
+
+    /** 一个区块开始被淹（begun）、水退完各说一次：水最深几层，淹了多少秒。没有人在场的区块不铺水，也就不说。 */
+    @FunctionalInterface
+    public interface FloodListener {
+        void flood(ServerLevel level, ChunkPos chunk, boolean begun, int deepest, long seconds);
+    }
+
+    private static final List<FloodListener> FLOOD_LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerFlood(FloodListener listener) {
+        FLOOD_LISTENERS.add(listener);
+    }
+
+    static void tellFlood(ServerLevel level, ChunkPos chunk, boolean begun, int deepest, long seconds) {
+        for (FloodListener listener : FLOOD_LISTENERS) listener.flood(level, chunk, begun, deepest, seconds);
+    }
+
+    /**
+     * 照现在的雨看 pos 附近的河往后怎么走：stage 同 {@link #stage}；change 是每分钟涨几格；seconds 是多少秒以后漫岸，
+     * 已经漫了是 0，往后半个钟头里漫不了是正无穷；highest 是这一路最高到哪里。附近没有河返回 null。
+     */
+    public record Outlook(double stage, double change, double seconds, double highest) {}
+
+    public static Outlook outlook(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        double stage = stage(level, pos);
+        if (Double.isNaN(stage)) return null;
+        FloodPlain.Sheet flood = data.floods.at(pos);
+        long reach = flood != null ? flood.reach : data.rivers.reachAt(pos);
+        double mean = data.rivers.meanMb(reach), lag = com.trtr.process.Floods.lagSeconds(mean);
+        boolean sea = data.rivers.ground(reach) == Drainage.Ground.SEA, laid = data.rivers.laidAt(pos);
+        // What people upstream take out and let go is taken to go on as it does now.
+        double taken = sea || laid ? 0 : data.rivers.naturalMb(reach) - data.ledger.flow(reach, WaterLedger.NOWHERE, level.getGameTime());
+        double rain = WaterEvents.rain(level), highest = stage, next = stage, over = stage >= 0 ? 0 : Double.POSITIVE_INFINITY;
+        com.trtr.process.Floods storm = data.rivers.storm;
+        for (int ahead = 10; ahead <= LOOKS_AHEAD; ahead += 10) {
+            storm = storm.ahead(rain, 10);
+            double then = sea ? Tides.level(level.getDayTime() + ahead * 20L) + Tides.surge(storm.wet(0)) - Tides.SHORE
+                    : laid ? stage : com.trtr.process.Floods.stage((mean * data.rivers.season * storm.times(lag) - taken) / mean);
+            if (ahead == 60) next = then;
+            if (over == Double.POSITIVE_INFINITY && then >= 0) over = ahead;
+            highest = Math.max(highest, then);
+        }
+        return new Outlook(stage, next - stage, over, highest);
+    }
+
+    /** 照眼下的雨，pos 附近的水还有多少秒漫岸。已经漫了是 0；半个钟头里不会漫、附近没有河，是正无穷。 */
+    public static double floodIn(ServerLevel level, BlockPos pos) {
+        Outlook outlook = outlook(level, pos);
+        return outlook == null ? Double.POSITIVE_INFINITY : outlook.seconds();
+    }
+
+    /** 往后看这么多秒。再往后，雨停不停谁也说不准。 */
+    private static final int LOOKS_AHEAD = 1800;
 
     /** pos 处河水往哪边流（单位向量的 x、z，可以是斜的）；不是河返回 null。 */
     public static int[] direction(ServerLevel level, BlockPos pos) {
@@ -508,7 +622,11 @@ public final class Waters {
                 while (Standing.isWater(level, top)) top.move(Direction.UP);
                 sheet = top.getY();
             }
-            return sheet + data.rivers.rise(body.cell);
+            if (body.kind == Kind.SEA) return sheet + tide(level);
+            double river = data.rivers.rise(body.cell);
+            if (data.dams.over(level, body.touched) != null) return sheet + river;
+            river += Math.max(0, FloodPlain.stage(level, data, body.cell));
+            return sheet + (tidal(level, data, body) ? Math.max(river, tide(level)) : river);
         }
         return body.top + 1 + datum(level, pos);
     }
@@ -650,6 +768,14 @@ public final class Waters {
         data.ponds.remove(source.asLong());
         data.setDirty();
         Standing.recheck(level);
+    }
+
+    /** 把 box 里的水当作海（测试、展览）。不存盘。 */
+    public static void laySea(ServerLevel level, BoundingBox box, ChunkPos at) {
+        WaterData data = WaterData.get(level);
+        data.rivers.laySea(box, at.toLong());
+        grow(data);
+        recheck(level);
     }
 
     /** 这个区块底下的地下水面定在 height（方块坐标）；NaN 是恢复天然的。不存盘。 */

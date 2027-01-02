@@ -24,7 +24,8 @@ import org.jetbrains.annotations.Nullable;
  * 没有订单就是什么毛坯能加工做什么。零件有多准看机床，
  * 所以他总把仓库里最准的丝杠换上去走刀：要精密丝杠的订单，他就一根接一根地车，车出更准的就换上再车。床边没有量具时从仓库拿量规，没有就拿千分尺。
  * 刀具（锻造模块的凿头，磨床是碳化硅砂轮）仓库里有切得快得多的就换上，钝的交仓库，守磨床的机工把它磨快。床子的轴承缺油了，
- * 他从仓库拿牛油、植物油来抹，顺手把够得着的一起抹了。"带徒弟"的凭据：主人背包里有过机床出的零件。
+ * 他从仓库拿牛油、植物油来抹，顺手把够得着的一起抹了。背后贴着数控柜的机床，做什么照纸带，他管上料、下料、换刀、对刀、回零、按开始，
+ * 手边有千分尺就量一件、补一回。"带徒弟"的凭据：主人背包里有过机床出的零件。
  */
 public final class MachinistJob extends Profession {
     private static final String LAST_TREADLE = "treadle";
@@ -53,13 +54,24 @@ public final class MachinistJob extends Profession {
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         if (!(level.getBlockEntity(station) instanceof MachineToolBlockEntity tool)) return null;
+        MachineToolBlockEntity.Guide guide = tool.guide();
         if (!tool.output().isEmpty()) {
             return new Task(station, 10, () -> {
+                if (guide != null) check(level, tool, guide);
                 while (!tool.output().isEmpty()) worker.carry(tool.takeOutput());
                 tool.takeChips().forEach(worker::carry);
             });
         }
-        Item ordered = WorkOrderItem.machined(worker.sheet());
+        Item ordered = guide == null ? WorkOrderItem.machined(worker.sheet()) : guide.part();
+        if (guide != null) {
+            if (ordered == null) return null; // nothing on the tape: that is somebody else's to write
+            // A blunt one is on the machine's own list of what it wants (changeOver); after a crash there is none at all, and nothing moves.
+            if (tool.cutter().isEmpty()) {
+                Task keen = fit(worker, level, station, tool::isCutter);
+                if (keen != null) return keen;
+            }
+            if (guide.needsHand()) return new Task(station, 20, guide::attend);
+        }
         if (tool.input().isEmpty()) {
             Task change = changeOver(worker, level, station, tool, ordered);
             if (change != null) return change;
@@ -101,6 +113,14 @@ public final class MachinistJob extends Profession {
         Task stock = fetch(worker, level, blank, 4);
         if (stock == null && ordered != null) report(worker, level, "message.trtr.machinist_no_stock");
         return stock;
+    }
+
+    /** 拿床边的千分尺量一件刚做好的，多留了多少就让柜子往回补多少。 */
+    private static void check(ServerLevel level, MachineToolBlockEntity tool, MachineToolBlockEntity.Guide guide) {
+        Parts.Feature feature = Parts.feature(tool.output());
+        if (feature == null || !feature.mates() || !tool.measure().is(KnowledgeModule.MICROMETER.get())) return;
+        double read = Parts.size(tool.output()).spare() + MachineTools.Measuring.MICROMETER.error() * level.getRandom().nextGaussian();
+        if (Math.abs(read) > guide.repeats()) guide.correct(read);
     }
 
     /** 床子上的毛病里，机工自己会弄的：上油、换刀。 */

@@ -602,6 +602,17 @@ public final class IronworksModule {
         return !spring.has(com.trtr.TRTRComponents.COMPOSITION.get()) ? 1 : com.trtr.process.SteelUse.spring(Workpieces.coreHardness(spring), Workpieces.toughness(spring, false));
     }
 
+    /** 这台机床做得出的全部零件：数控的纸带上照这张单子挑。 */
+    public static List<Item> parts(MachineTools.Tool tool) {
+        return switch (tool) {
+            case TREADLE_LATHE -> List.of(TURNED_BUSHING.get(), CRUDE_LEAD_SCREW.get(), STEEL_SHAFT.get(), STEEL_SPRING.get());
+            case SCREW_LATHE -> List.of(STEEL_SHAFT.get(), STEEL_SPRING.get(), TURNED_BUSHING.get(), LEAD_SCREW.get(), com.trtr.steel.SteelModule.TAPS_AND_DIES.get());
+            case BORING_MILL -> List.of(BORED_CYLINDER.get(), OrdnanceModule.CANNON_BARREL.get());
+            case PLANER -> List.of(CUT_GEAR.get(), MACHINED_FRAME.get(), com.trtr.steel.SteelModule.FORGING_DIE.get());
+            case GRINDER -> List.of(BEARING.get(), VALVE_GEAR.get(), STEEL_SHAFT.get(), TURNED_BUSHING.get(), LEAD_SCREW.get(), CUT_GEAR.get());
+        };
+    }
+
     /** 挑 wanted 那样活；没挑，或者这件毛坯做不了它，就是第一样。什么都做不了返回 null。 */
     @org.jetbrains.annotations.Nullable
     public static Job job(MachineTools.Tool tool, ItemStack input, @org.jetbrains.annotations.Nullable Item wanted) {

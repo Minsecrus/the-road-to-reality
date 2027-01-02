@@ -204,6 +204,22 @@ public final class DeviceInsulation {
         return true;
     }
 
+    /**
+     * 该修什么（{@link com.trtr.upkeep.Serviced}）：好坏就是上面那几样，这里只把它说成一张条子。烧穿了的要重绕；噼啪响的还有救，
+     * 拉闸、搭棚、烘干，是主人的事。
+     *
+     * @param inPlace 拿导线右键就能重绕；不能的要拆下来上工作台
+     */
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due(net.minecraft.world.level.block.entity.BlockEntity machine, boolean inPlace) {
+        if (rules.sound()) {
+            return !warned ? null : com.trtr.upkeep.Fault.of(machine, "winding.crackling", "dry", com.trtr.upkeep.Fault.Urgency.BAD, com.trtr.upkeep.Fault.First.NOTHING, 0, java.util.List.of(), null);
+        }
+        var wire = com.trtr.upkeep.Upkeep.just(ElectricModule.OVERHEAD_WIRE.asItem(), lengths());
+        return com.trtr.upkeep.Fault.of(machine, rules.damage() == Insulation.Damage.BURNT ? "winding.burnt" : "winding.punctured", inPlace ? "rewind" : "rewind_bench", com.trtr.upkeep.Fault.Urgency.STOPPED,
+                com.trtr.upkeep.Fault.First.NOTHING, 1000, inPlace ? java.util.List.of(wire) : java.util.List.of(), !inPlace ? null : who -> who.click(machine.getBlockPos(), wire.part()));
+    }
+
     private int lengths() {
         return rules.damage() == Insulation.Damage.BURNT ? 2 : 1;
     }

@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/fire/cast_iron_ribbed",
+    "cast_iron_ribbed": "trtr:block/fire/cast_iron_ribbed",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [4.5, 6.5, 9], "to": [11.5, 9.5, 10.5], "faces": {"north": {"texture": "#cast_iron_ribbed"}, "south": {"texture": "#cast_iron_ribbed"}, "east": {"texture": "#cast_iron_ribbed"}, "west": {"texture": "#cast_iron_ribbed"}, "up": {"texture": "#cast_iron_ribbed"}, "down": {"texture": "#cast_iron_ribbed"}}},
+    {"from": [4.5, 6.75, 10.5], "to": [5.75, 9.25, 14.5], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 1.25, 2.5]}, "south": {"texture": "#trim", "uv": [0, 0, 1.25, 2.5]}, "east": {"texture": "#trim", "uv": [0, 0, 4, 2.5]}, "west": {"texture": "#trim", "uv": [0, 0, 4, 2.5]}, "up": {"texture": "#trim", "uv": [0, 0, 1.25, 4]}, "down": {"texture": "#trim", "uv": [0, 0, 1.25, 4]}}},
+    {"from": [10.25, 6.75, 10.5], "to": [11.5, 9.25, 14.5], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 1.25, 2.5]}, "south": {"texture": "#trim", "uv": [0, 0, 1.25, 2.5]}, "east": {"texture": "#trim", "uv": [0, 0, 4, 2.5]}, "west": {"texture": "#trim", "uv": [0, 0, 4, 2.5]}, "up": {"texture": "#trim", "uv": [0, 0, 1.25, 4]}, "down": {"texture": "#trim", "uv": [0, 0, 1.25, 4]}}}
+  ]
+}

@@ -16,9 +16,9 @@ import com.trtr.chem.WaterChemistry;
 public final class WaterQuality {
     /** 一升水里带着多少：bicarbonate、sulfate 是碳酸盐、硫酸盐那两半硬度，mol；silt 是泥，g。 */
     public record Raw(double bicarbonate, double sulfate, double silt) {
-        /** 水库后面的水：慢下来，泥沉掉九成（Brune 1953，库容够大的拦沙率）。 */
-        public Raw impounded() {
-            return new Raw(bicarbonate, sulfate, silt * 0.1 < CLEAR ? 0 : silt * 0.1);
+        /** 慢下来沉过以后：泥只剩 left 这么多。 */
+        public Raw settled(double left) {
+            return new Raw(bicarbonate, sulfate, silt * left < CLEAR ? 0 : silt * left);
         }
     }
 
@@ -30,18 +30,19 @@ public final class WaterQuality {
     private static final double SILT_POWER = 1.5;
     /** 少到这样就是清的，眼睛看不出来，g/L。 */
     private static final double CLEAR = 0.01;
-    /** 常年平均的那点湿。 */
-    private static final double USUAL_WETNESS = 0.16;
 
     private static Raw hard(double bicarbonate, double lime, double silt) {
         double hard = bicarbonate * (1 + (LIMESTONE_TIMES - 1) * lime);
         return new Raw(hard, SULFATE_PART * hard, silt < CLEAR ? 0 : silt);
     }
 
-    /** 河水。雨越大越浑，也越淡。lime：附近的石头里石灰岩占几成。 */
-    public static Raw river(double wetness, double lime) {
-        double flood = Math.max(0, (wetness - USUAL_WETNESS) / (1 - USUAL_WETNESS));
-        return hard(RIVER * (1 - 0.5 * flood), lime, FLOOD_SILT * Math.pow(flood, SILT_POWER));
+    private static double flood(double wetness) {
+        return Math.max(0, (wetness - Floods.USUAL) / (1 - Floods.USUAL));
+    }
+
+    /** 河水。雨越大越浑，也越淡；mud 是泥走到的那阵子有多湿，泥走在水前面。lime：附近的石头里石灰岩占几成。 */
+    public static Raw river(double wetness, double mud, double lime) {
+        return hard(RIVER * (1 - 0.5 * Math.min(1, flood(wetness))), lime, FLOOD_SILT * Math.pow(flood(mud), SILT_POWER));
     }
 
     /** 井水、泉水、矿坑水：清，硬。 */
@@ -75,7 +76,7 @@ public final class WaterQuality {
     }
 
     /** 天然水里最多有这么多，g/L；多出来的是别人倒进去的。 */
-    private static final double MOST_SALT = 1, MOST_SILT = 1;
+    private static final double MOST_SALT = 1, MOST_SILT = 3;
 
     /** 去掉天然就有的那一份：倒回河里不算弄脏，舀进桶里也不记。 */
     public static Solution plain(Solution water) {

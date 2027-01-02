@@ -20,8 +20,14 @@ param(
     [switch]$Showcase,
     # Only the turning shafts and the slipping belt (docs/018): four pictures.
     [switch]$Turning,
+    # Only the yards, the single line, a collision and the repair board (docs/018), and the town: its board, a fire, the works board (docs/021): fourteen pictures.
+    [switch]$Yards,
+    # Only what wants mending (docs/018): the repair board green and red, a fitter at work, oilers, flanges. Five pictures.
+    [switch]$Care,
     # Only steel and glaze (docs/012, docs/014): the strand caster, the drop hammers, jars and tanks, sparks, and the sheet of small pieces.
     [switch]$Steel,
+    # Only the water works (docs/058): treatment, gates, a lock, pumped storage, a weir asking for its wall, a flood.
+    [switch]$Water,
     # Instead: put that recipe viewer on the classpath and photograph every category of the mod in it.
     [ValidateSet('', 'jei', 'emi')][string]$Viewer = ''
 )
@@ -65,7 +71,7 @@ foreach ($stale in 'screenshots', 'client-check-manifest.json', 'console.log', '
 }
 
 # The client reads its mode from the environment, which the launcher and the client inherit.
-$env:TRTR_CLIENT_CHECK_MODE = if ($Showcase) { 'showcase' } elseif ($Turning) { 'turning' } elseif ($Steel) { 'steel' } else { $Viewer }
+$env:TRTR_CLIENT_CHECK_MODE = if ($Showcase) { 'showcase' } elseif ($Turning) { 'turning' } elseif ($Yards) { 'yards' } elseif ($Care) { 'care' } elseif ($Steel) { 'steel' } elseif ($Water) { 'water' } else { $Viewer }
 Write-Host "== client on a hidden desktop (timeout $TimeoutSeconds s)"
 $summary = & $shell -NoProfile -File $launcher -CommandLine $commandLine -WorkingDirectory $gameDir `
     -TimeoutSeconds $TimeoutSeconds -OutputFile (Join-Path $gameDir 'console.log')

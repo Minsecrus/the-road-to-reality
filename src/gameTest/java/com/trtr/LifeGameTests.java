@@ -583,13 +583,13 @@ public class LifeGameTests {
         ItemStack good = recipes.getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(Items.BEEF)), level).orElseThrow().value()
                 .assemble(new SingleRecipeInput(new ItemStack(Items.BEEF)), level.registryAccess());
         helper.assertTrue(Perishables.madeDay(good) == today && !Perishables.spoiled(good, level), "Fresh meat makes a fresh roast");
-        helper.assertTrue(recipes.getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(new ItemStack(Provisions.TIN_CAN.get()), good)), level).isPresent()
-                && recipes.getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(new ItemStack(LifeGaps.WOODEN_MILK_BUCKET.get()), new ItemStack(LifeModule.SALT.get()))), level).isPresent(),
-                "Good meat is canned, sweet milk is curdled");
+        helper.assertTrue(recipes.getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(new ItemStack(Provisions.TIN_CAN.get()), good)), level).isPresent(),
+                "Good meat is canned");
+        // Cheese is no longer mixed in a grid: it sets in the brewing crock, which will not take sour milk (LandToTableGameTests).
         ItemStack sour = new ItemStack(LifeGaps.WOODEN_MILK_BUCKET.get());
         sour.set(LifeModule.MADE_DAY.get(), today - 30);
         helper.assertTrue(recipes.getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(sour, new ItemStack(LifeModule.SALT.get()))), level).isEmpty(),
-                "Sour milk makes no cheese");
+                "Milk and salt in the grid make nothing");
 
         // Nobody calls: the round comes by of itself, and dates what a hopper has dropped in.
         ((Container) shelves.get(0)).setItem(1, new ItemStack(Items.PORKCHOP));

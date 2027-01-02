@@ -108,10 +108,11 @@ public final class ElectricianJob extends Profession {
     /** 走一圈看看：先换熔丝，再管电池。都好返回 null。 */
     @Nullable
     private static Task round(SettlerEntity worker, ServerLevel level, BlockPos station) {
-        // A lamp that has burnt out is swapped for one of its kind, as soon as the store has one.
-        BlockPos dark = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(), (pos, state) ->
+        // A lamp that has burnt out is swapped for one of its kind, as soon as the store has one: first where somebody lies ill, last where nobody sleeps.
+        BlockPos dark = Work.all(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(), (pos, state) ->
                 level.getBlockEntity(pos) instanceof com.trtr.electric.LampBlock.Worn lamp && lamp.wornOut()
-                        && available(worker, level, new Need(stack -> stack.is(state.getBlock().asItem()), 1)));
+                        && available(worker, level, new Need(stack -> stack.is(state.getBlock().asItem()), 1)))
+                .stream().min(java.util.Comparator.comparing(pos -> com.trtr.town.Stakes.of(level, pos))).orElse(null);
         if (dark != null) {
             Predicate<ItemStack> bulb = stack -> stack.is(level.getBlockState(dark).getBlock().asItem());
             return worker.carried(bulb) > 0 ? new Task(dark, 40, () -> Hands.click(worker, level, dark, bulb)) : fetch(worker, level, bulb, 1);

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:river_silt"
+    },
+    {
+      "item": "trtr:grass_bundle"
+    }
+  ],
+  "result": {
+    "id": "minecraft:packed_mud",
+    "count": 1
+  }
+}

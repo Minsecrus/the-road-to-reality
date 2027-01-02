@@ -78,6 +78,16 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
         return electricWatts;
     }
 
+    @Override
+    protected double handled() {
+        return electricWatts;
+    }
+
+    /** 满载时吃多少电，W。 */
+    private double ratedElectric() {
+        return ElectricSources.MOTOR_SHAFT_WATTS / efficiency(ElectricSources.MOTOR_SHAFT_WATTS);
+    }
+
     /** 上一秒的电换得出多少轴功率，W。 */
     public double output() {
         return electricWatts * efficiency();
@@ -117,7 +127,8 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
         double wanted = lastResult().against() + lastResult().inertia() * Math.max(0, (1 + SLIP - s) * rated);
         double torque = Math.min(ElectricSources.MOTOR_SHAFT_WATTS / rated * pull(s), wanted);
         strain = torque * rated / ElectricSources.MOTOR_SHAFT_WATTS;
-        wantedElectric = Math.min(ElectricSources.MOTOR_SHAFT_WATTS / ElectricSettlement.MOTOR_EFFICIENCY, torque * Math.max(s, CRAWL) * rated / efficiency());
+        double power = torque * Math.max(s, CRAWL) * rated;
+        wantedElectric = Math.min(ratedElectric(), power / efficiency(power));
     }
 
     @Override
@@ -156,11 +167,12 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
     @Override
     public void useEmpty(Player player) {
         port.refresh();
-        double rated = ElectricSources.MOTOR_SHAFT_WATTS / ElectricSettlement.MOTOR_EFFICIENCY;
+        double rated = ratedElectric();
         String key = electricWatts <= 0 ? "still" : electricWatts < 0.02 * rated ? "idle" : electricWatts < 0.5 * rated ? "easy" : electricWatts < 0.95 * rated ? "working" : "straining";
         var text = Component.empty().append(Component.translatable("sense.trtr.machine." + key));
         Component current = com.trtr.knowledge.Senses.current(this, measuredAmperes(), measuredVolts());
         if (!current.getString().isEmpty()) text.append(" · ").append(current);
+        if (!current.getString().isEmpty() && electricWatts > 0) text.append(" · ").append(efficiencyNote());
         player.displayClientMessage(skin.before(text).append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
     }
 

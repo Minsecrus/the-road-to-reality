@@ -54,7 +54,9 @@
 | `heat.Fires.under`、`process.Flame` | 热 | 架在火上的一切：锅、甑、塔、反应器 |
 | `FurnaceModel.heat / wantedJoules` | 热 | 电炉、感应炉，和别的往炉子里送热的设备 |
 | `heat.WasteHeat.shed / offer / Taker` | 热 | 冷凝器、水套、乏汽、炉子和烟囱的烟气出热，水箱、湿柴垛、暖气、蓄热池接热 |
-| `heat.Warmth.dryingBeside` | 热 | 晾在热炉子、热烟囱边上的东西：皮、木柴、茶、粮 |
+| `heat.Warmth.dryingBeside` | 热 | 晾在热炉子、热烟囱、暖气片边上的东西：皮、木柴、茶、粮 |
+| `heat.SteamPort`、`SteamMains.second` | 热 | 接在汽管上的设备：锅炉、蒸汽机、蓄汽器、疏水器，和以后要用汽的反应器（见 [059](059-steam-and-heating.md)） |
+| `heat.RoomHeater` | 热 | 往屋里散热的东西；居民的柴、暖房的温度问它 |
 | `heat.Away.Cools` | 热 | 没有自己的火、人走开以后要凉下去的设备 |
 | `chem.Enthalpies` | 物质；热用来记反应热 | 炉子、反应器，凡是反应吸热放热的地方 |
 | `life.PlantFood.of`、`Soils.add` | 土地与生命 | 一切施到地里、吃进去、拉出来的东西 |
@@ -71,6 +73,9 @@
 | `steel.Tapping`、`steel.HotStock` | 成形 | 炼钢炉、电弧炉，轧机、落锤 |
 | `network.PowerNode` | 力 | 水轮、风车、蒸汽机、电动机和所有工作机 |
 | `process.Wear`、`power.Journal`、`process.Muscle` | 力 | 一切会磨的东西，一切要上油的机器，一切靠人和牲口使劲的活 |
+| `town.Stakes.of / register` | 人与货 | 停电、灾后要分轻重的：断了谁会怎样。次序由玩家定，这里只说后果 |
+| `process.Torsion`、`network.ShaftSway`、`process.Vibration` | 力 | 一切接在轴上的东西：惯量、硬度、一转推几下自己报，抖多厉害只有这一份 |
+| `process.Packing` | 力 | 一切有活塞的机器：漏多少、换什么 |
 | `upkeep.Upkeep.due`、`upkeep.Serviced` | 力、人与货 | 一切会坏、要人修的东西自己说毛病、备件和修法；检修牌、维修工、机工、司炉、听棒都只问这里 |
 | `process.Vibration` | 力 | 听棒、变送器、记录仪 |
 | `settler.Stockroom.want / cards`、`settler.Store.room` | 人与货 | 缺料要补的设备和工人；往仓库里卸货的 |
@@ -80,6 +85,8 @@
 | `electric.Insulated` 与 `DeviceInsulation` | 电与信号 | 一切接电的设备，各报自己是哪一种绝缘：潮、老、漏电、击穿、摇表都由它管 |
 | `settler.Facilities.Survey.electricLight` | 人与货 | 夜里的灯有几成是电灯，停了电就不算 |
 | `signal.Contacts` | 电与信号 | 开关一类的设备：一对报动作的触点，和从仪表线来的命令 |
+| `block.Served` | 电与信号 | 成品摆在外面的设备：做好了没有，机械手、以后的自动下料都问它 |
+| `process.MachineLosses` | 电与信号 | 一切绕组和铁芯：效率由材料和送多少功率算出，越大越省 |
 | `control.Throttled` | 阀、汽门、风门的主人：水、热、力。开到几成过多少，由它们自己算 | 执行机构 |
 
 ## 先后

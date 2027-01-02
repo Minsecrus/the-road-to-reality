@@ -5,6 +5,7 @@ import java.util.List;
 import com.trtr.chem.Heat;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceModel;
+import com.trtr.process.FurnaceParams;
 import net.minecraft.nbt.CompoundTag;
 
 /** 炉子模型 ↔ NBT：存盘用它，发给界面去画、去试算（{@link com.trtr.process.FurnaceTrial}）也用它，所以两边是同一座炉子。 */
@@ -69,6 +70,40 @@ public final class FurnaceNbt {
             CompoundTag each = tiers.getCompound(tier - 1);
             furnace.recallWare(tier, MixtureNbt.read(each.getCompound("ware")), each.getDouble("temperature"));
         }
+    }
+
+    /**
+     * 参数 ↔ NBT，发给界面去试算。反应表写不进标签，读的人自己补。气温和进炉的风都按整数度记：天光一点点变，不值得每刻发一包。
+     */
+    public static CompoundTag write(FurnaceParams params) {
+        CompoundTag tag = new CompoundTag();
+        tag.putDouble("grate", params.grate());
+        tag.putInt("stack", params.stackCells());
+        tag.putInt("tiers", params.tiers());
+        tag.putDouble("tightness", params.tightness());
+        tag.putDouble("damper", params.damper());
+        tag.putDouble("loss", params.lossWattsPerK());
+        tag.putDouble("body", params.bodyJoulesPerK());
+        tag.putBoolean("blast", params.blastAllowed());
+        if (params.maxTargetK() < Double.POSITIVE_INFINITY) tag.putDouble("most", params.maxTargetK());
+        tag.putDouble("rating", params.ratingK());
+        tag.putInt("lining", params.lining().ordinal());
+        tag.putDouble("open_air", params.openAirMol());
+        tag.putDouble("closed_air", params.closedAirMol());
+        tag.putInt("fuel", params.fuelCapacity());
+        tag.putDouble("contents", params.contentsCapacityMol());
+        tag.putInt("ambient", (int) Math.round(params.ambientK()));
+        if (params.airK() != params.ambientK()) tag.putInt("air", (int) Math.round(params.airK()));
+        return tag;
+    }
+
+    public static FurnaceParams.Builder params(CompoundTag tag) {
+        FurnaceParams.Builder out = FurnaceParams.builder().grate(tag.getDouble("grate")).stack(tag.getInt("stack")).tiers(tag.getInt("tiers")).tightness(tag.getDouble("tightness"))
+                .damper(tag.getDouble("damper")).loss(tag.getDouble("loss")).body(tag.getDouble("body")).blast(tag.getBoolean("blast"))
+                .lining(tag.getDouble("rating"), com.trtr.multiblock.Cell.Lining.values()[tag.getInt("lining")]).air(tag.getDouble("open_air"), tag.getDouble("closed_air"))
+                .fuelCapacity(tag.getInt("fuel")).contentsCapacity(tag.getDouble("contents")).ambient(tag.getInt("ambient"));
+        if (tag.contains("most")) out.maxTarget(tag.getDouble("most"));
+        return tag.contains("air") ? out.airAt(tag.getInt("air")) : out;
     }
 
     private FurnaceNbt() {}

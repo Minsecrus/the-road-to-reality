@@ -24,6 +24,7 @@
 | `trtr:item/blueprint` | 图纸：摊开的浅色树皮纸，炭笔画着一道砌了几层的墙的侧面和两个端点记号 |
 | `trtr:item/copper_ring` | 铜环：三四个用细绳串在一起的小铜环，铜红色，环口没有焊死 |
 | `trtr:item/brake_gear` | 闸具：左右各两块弯成弧的硬木闸瓦，中间一根熟铁拉杆连着 |
+| `trtr:item/survey_drawing` | 测绘图：一张平摊的纸，炭笔画的房屋平面，两个对角各点一下，斜着拉一根量绳 |
 | `trtr:item/mine_flag` | 矿旗：同别的旗的杆和旗，深灰色旗面，中间一把镐的记号 |
 | `trtr:item/quarry_flag` | 采石旗：浅灰色旗面，中间一块方石和一个楔子的记号 |
 | `trtr:item/route_flag` | 路线旗：靛蓝色旗面，中间一个车轮记号 |

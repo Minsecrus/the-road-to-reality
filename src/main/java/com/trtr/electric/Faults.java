@@ -134,6 +134,16 @@ public final class Faults {
         return found;
     }
 
+    /** 断开 switchAt 这只开关就没有电的设备：绕开它，从 sides 两头出发，够不着电源的那一头。两头都有电源是空的。 */
+    public static List<BlockPos> beyond(Level level, BlockPos switchAt, List<BlockPos> sides) {
+        NetworkGraph<BlockPos, ElectricNode, ElectricLink> graph = ElectricNetwork.TYPE.graph(level);
+        List<BlockPos> cut = new ArrayList<>();
+        for (BlockPos side : sides) {
+            if (graph.node(side) != null && !fed(graph, side, Set.of(switchAt))) cut.addAll(spread(graph, List.of(side), Set.of(switchAt), pos -> false, pos -> graph.node(pos).demandWatts() > 0, false));
+        }
+        return cut;
+    }
+
     /** 网上此刻有电没有。 */
     static boolean live(NetworkGraph<BlockPos, ElectricNode, ElectricLink> graph, NetworkGraph.Component<BlockPos> component) {
         for (BlockPos pos : component.nodes()) if (source(graph.node(pos))) return true;

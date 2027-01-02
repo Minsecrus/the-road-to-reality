@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "PMP",
+    "BFB"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:steel_shaft"
+    },
+    "C": {
+      "item": "trtr:bored_cylinder"
+    },
+    "P": {
+      "item": "trtr:programmable_controller"
+    },
+    "M": {
+      "item": "trtr:electric_motor"
+    },
+    "B": {
+      "item": "trtr:bearing"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:robot_arm",
+    "count": 1
+  }
+}

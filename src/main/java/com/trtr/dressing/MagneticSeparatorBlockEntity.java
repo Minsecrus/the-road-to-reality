@@ -28,12 +28,18 @@ import net.neoforged.neoforge.items.IItemHandler;
  * 电磁铁是 500 W 的用电器（{@link ElectricNode}）：挨着导线时由电网收编，每秒由 {@link #settled} 得到供电比例。
  * 红石信号不能代替电；电网不再来结算（导线拆了）就断电。
  */
-public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHandler, com.trtr.electric.Insulated {
+public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHandler, com.trtr.electric.Insulated, com.trtr.upkeep.Serviced {
     private final com.trtr.electric.DeviceInsulation skin = new com.trtr.electric.DeviceInsulation(com.trtr.process.Insulation.Kind.WINDING);
 
     @Override
     public com.trtr.electric.DeviceInsulation skin() {
         return skin;
+    }
+
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due() {
+        return skin.due(this, true);
     }
 
     @Override
@@ -200,7 +206,7 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
     public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
         electricRatio = Math.max(0, Math.min(1, ratio));
         settledAt = level == null ? Long.MIN_VALUE : level.getGameTime();
-        if (level != null) skin.settled(level, worldPosition, result, demandWatts() > 0 ? ratio : 0);
+        if (level != null && result != null) skin.settled(level, worldPosition, result, demandWatts() > 0 ? ratio : 0);
     }
 
     // —— IItemHandler：0 进料，1 磁性产物，2 非磁性产物 ——

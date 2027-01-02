@@ -122,6 +122,14 @@ final class ShowcaseChecks {
             return roof + " of 45 roof blocks up, roof collapse rule="
                     + level.getGameRules().getBoolean(com.trtr.rockbreak.RockBreakModule.roofCollapseRule());
         });
+        check(lines, level, Hall.ROCKBREAK, "timbering", o -> {
+            int roof = 0, unheld = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(o.offset(0, 3, 1), o.offset(10, 3, 3))) {
+                if (id(level.getBlockState(pos)).equals("soft_rock")) roof++;
+                if (com.trtr.rockbreak.RoofCollapse.isUnstable(level, pos)) unheld++;
+            }
+            return roof + " of 33 roof blocks up, " + unheld + " of them hang too far";
+        });
         check(lines, level, Hall.LIFE, "paddy_and_channels", o -> {
             StringBuilder earth = new StringBuilder(), lined = new StringBuilder(), field = new StringBuilder();
             for (int x = 1; x <= 9; x++) earth.append(value(level.getBlockState(o.offset(x, -1, 2)), "reach")).append(' ');
@@ -145,6 +153,20 @@ final class ShowcaseChecks {
                 + (level.getBlockEntity(o.offset(1, 0, 4)) instanceof Container slag ? count(slag) : 0) + "; gun line " + level.getBlockState(o.offset(3, 1, 1))
                 + " " + level.getBlockState(o.offset(2, 1, 1)) + " " + level.getBlockState(o.offset(3, 1, 0)) + "; slag line " + level.getBlockState(o.offset(1, 1, 3))
                 + " " + level.getBlockState(o.offset(0, 1, 3)));
+        check(lines, level, Hall.IRONWORKS, "power_and_heat", o -> {
+            var turbine = (com.trtr.ironworks.SteamEngineBlockEntity) level.getBlockEntity(o.offset(5, 0, 3));
+            var boiler = (com.trtr.ironworks.BoilerBlockEntity) level.getBlockEntity(o.offset(2, 0, 3));
+            if (turbine == null || boiler == null) return "the boiler house is gone";
+            double warmth = 0;
+            for (int x : new int[] {10, 11, 12, 16}) warmth += ((com.trtr.heat.RoomHeater) level.getBlockEntity(o.offset(x, 1, 4))).watts();
+            var home = (com.trtr.fluid.VesselBlockEntity) level.getBlockEntity(o.offset(1, 0, 3));
+            var tank = (com.trtr.fluid.VesselBlockEntity) level.getBlockEntity(o.offset(16, 1, 6));
+            return "turbine " + turbine.stopped() + " " + number(turbine.output()) + " W, steam drawn off " + number(turbine.heating()) + " W, through the reducing valve "
+                    + number(((com.trtr.heat.SteamDevices.Reducer) level.getBlockEntity(o.offset(8, 0, 2))).passing()) + " W; boiler " + number(boiler.boiler().gaugeAtm())
+                    + " atm, main " + number(com.trtr.heat.SteamMains.atm(level, o.offset(12, 1, 3))) + " atm abs; radiators " + number(warmth) + " W; condensate home "
+                    + number(home.volumeMb()) + " mB at " + number(home.solution().temperatureK()) + " K; hot water " + number(tank.solution().temperatureK()) + " K; rack "
+                    + level.getBlockState(o.offset(11, 2, 4)) + ", stack " + level.getBlockState(o.offset(13, 2, 3)).getBlock();
+        });
         check(lines, level, Hall.IRONWORKS, "automation", o -> "kiln lamp lit="
                 + level.getBlockState(o.offset(3, 0, 1)).getValue(BlockStateProperties.LIT));
         check(lines, level, Hall.GRID, "two_lines", o -> "front line " + line(level, o.offset(20, 4, 1)) + "; back line " + line(level, o.offset(20, 4, 5)));
@@ -203,6 +225,14 @@ final class ShowcaseChecks {
                     + "% water, " + number(boiler.boiler().gaugeAtm()) + " atm; homes have used " + number(meter.measuredJoules() / 1e6) + " MJ; flywheel holds " + Math.round(wheel.joules() / 1000) + " kJ, its lamp "
                     + value(level.getBlockState(o.offset(13, 0, 7)), "level");
         });
+        check(lines, level, Hall.AUTOMATION, "machining_cell", o -> {
+            var lathe = (com.trtr.ironworks.MachineToolBlockEntity) level.getBlockEntity(o.offset(7, 1, 4));
+            var cabinet = (com.trtr.control.NumericControllerBlockEntity) level.getBlockEntity(o.offset(7, 1, 5));
+            var counter = (com.trtr.control.SequencerBlockEntity) level.getBlockEntity(o.offset(8, 1, 5));
+            var arm = (com.trtr.control.RobotArmBlockEntity) level.getBlockEntity(o.offset(9, 1, 4));
+            return cabinet.status().getString() + "; tool " + Math.round(100 * lathe.dullness()) + "% worn; arm " + arm.status().getString() + "; counter at " + counter.registers().get(0) + "; "
+                    + (level.getBlockEntity(o.offset(10, 1, 5)) instanceof Container won ? count(won) : 0) + " in the barrel, " + (level.getBlockEntity(o.offset(9, 1, 2)) instanceof Container left ? count(left) : 0) + " bars left";
+        });
         check(lines, level, Hall.AUTOMATION, "held_temperature", o -> {
             var controller = (com.trtr.control.ProcessControllerBlockEntity) level.getBlockEntity(o.offset(6, 1, 4));
             var furnace = (com.trtr.electric.ElectricFurnaceBlockEntity) level.getBlockEntity(o.offset(5, 1, 4));
@@ -258,6 +288,25 @@ final class ShowcaseChecks {
             return "charcoal in the site chest " + site.countItem(net.minecraft.world.item.Items.CHARCOAL) + ", all pieces there " + count(site)
                     + "; firewood left in the barrel " + barrel.countItem(com.trtr.TRTRItems.FIREWOOD.get());
         });
+        check(lines, level, Hall.MINEWORKS, "transfer_yard", o -> {
+            int wagon = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.MinecartChest.class, new AABB(o).expandTowards(13, 1, 0)).stream().mapToInt(ShowcaseChecks::count).sum();
+            int cart = level.getEntitiesOfClass(com.trtr.haulage.OxCart.class, new AABB(o).expandTowards(13, 1, 7)).stream().mapToInt(ShowcaseChecks::count).sum();
+            return "pieces left in the wagon " + wagon + ", on the stands " + (count((Container) level.getBlockEntity(o.offset(7, 0, 2))) + count((Container) level.getBlockEntity(o.offset(8, 0, 2))))
+                    + ", on the ox cart " + cart + "; boards: " + said(level, o.offset(6, 0, 2)) + " | " + said(level, o.offset(9, 0, 2));
+        });
+        check(lines, level, Hall.MINEWORKS, "single_line", o -> {
+            StringBuilder text = new StringBuilder();
+            for (net.minecraft.network.chat.Component line : com.trtr.haulage.Sections.get(level).tell(level, o.offset(6, 0, 1))) text.append(line.getString()).append("; ");
+            for (var engine : level.getEntitiesOfClass(com.trtr.haulage.SteamLocomotive.class, new AABB(o).expandTowards(20, 1, 3))) {
+                text.append("engine at ").append(number(engine.getX() - o.getX())).append(", regulator ").append(engine.regulator()).append(", speed ").append(number(engine.speed()));
+            }
+            return text.toString();
+        });
+        check(lines, level, Hall.SETTLER, "repair_shop", o -> said(level, o.offset(5, 1, 1)) + "; the saw's bearing is "
+                + (level.getBlockEntity(o.offset(2, 0, 3)) instanceof com.trtr.power.MechanicalBlockEntity saw ? saw.bearingFeel() + ", speed " + number(saw.speed()) : "gone"));
+        check(lines, level, Hall.SETTLER, "settlement", o -> "the town board: " + said(level, o.offset(8, 0, 8)));
+        check(lines, level, Hall.SETTLER, "town_works", o -> said(level, o.offset(5, 0, 1)) + "; the tap holds "
+                + (level.getBlockEntity(o.offset(2, 0, 1)) instanceof com.trtr.town.StandpipeBlockEntity tap ? Math.round(tap.volume()) + " mB" : "gone"));
         check(lines, level, Hall.LIFE, "bolting_mill", o -> level.getBlockEntity(o.offset(3, 0, 3)) instanceof com.trtr.life.Bolter.Box box
                 ? box.reading() : "no bolting chest");
         check(lines, level, Hall.LIFE, "glasshouse", o -> {
@@ -266,6 +315,13 @@ final class ShowcaseChecks {
                     ", day mean %.1f K inside against %.1f K outside, humidity %.2f against %.2f", com.trtr.fluid.Atmosphere.dailyK(level, inside),
                     com.trtr.fluid.Atmosphere.dailyK(level, outside), com.trtr.fluid.Atmosphere.dailyHumidity(level, inside),
                     com.trtr.fluid.Atmosphere.dailyHumidity(level, outside)) + ", leaves " + com.trtr.life.FieldLooks.look(level, o.offset(2, -1, 2)).leaf();
+        });
+        check(lines, level, Hall.LIFE, "crock_and_pond", o -> {
+            String crock = level.getBlockEntity(o.offset(1, 0, 2)) instanceof com.trtr.life.Crock.Pot pot
+                    ? pot.content() + " " + pot.batch() : "no crock";
+            BlockPos water = o.offset(8, -1, 2);
+            return "crock " + crock + "; pond holds " + number(com.trtr.life.Fisheries.capacity(level, water)) + " kg, has "
+                    + number(com.trtr.life.Fisheries.settle(level, water)) + " kg, weir " + value(level.getBlockState(o.offset(7, -1, 2)), "fish");
         });
         check(lines, level, Hall.LIFE, "coppice_and_tapping", o -> "stool " + value(level.getBlockState(o.offset(1, 0, 2)), "shoots")
                 + ", birch " + id(level.getBlockState(o.offset(3, 0, 2)))
@@ -286,6 +342,10 @@ final class ShowcaseChecks {
     private static String water(ServerLevel level, BlockPos pos) {
         var fluid = level.getFluidState(pos);
         return fluid.isEmpty() ? "dry" : fluid.isSource() ? "full" : "wet";
+    }
+
+    private static String said(ServerLevel level, BlockPos board) {
+        return level.getBlockEntity(board) instanceof com.trtr.yard.Notice notice ? String.join(" / ", notice.lines().stream().map(net.minecraft.network.chat.Component::getString).toList()) : "no board";
     }
 
     private static int count(Container chest) {

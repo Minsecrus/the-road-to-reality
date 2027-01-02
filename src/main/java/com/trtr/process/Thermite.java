@@ -24,6 +24,11 @@ public final class Thermite {
         return LADLE_COOLING_K * Math.cbrt(400 / Math.max(400, mol));
     }
 
+    /** 装着 mol 的钢包过一秒以后几度；凉不过周围。空包就是周围的温度。 */
+    public static double ladleSecond(double kelvin, double mol, double aroundK) {
+        return mol <= 0 ? aroundK : Math.max(aroundK, kelvin - ladleCooling(mol));
+    }
+
     public record Fired(Mixture metal, Mixture slag) {}
 
     /** 这份料点得着吗：里面有铝，也有能被铝还原的氧化物。 */

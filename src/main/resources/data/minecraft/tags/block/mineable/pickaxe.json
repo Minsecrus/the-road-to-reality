@@ -142,6 +142,8 @@
     "trtr:ice_plant",
     "trtr:process_controller",
     "trtr:programmable_controller",
+    "trtr:numeric_controller",
+    "trtr:robot_arm",
     "trtr:ore_mortar",
     "trtr:edge_runner_mill",
     "trtr:jaw_crusher",
@@ -235,6 +237,7 @@
     "trtr:synchroscope",
     "trtr:lined_irrigation_channel",
     "trtr:salt_lick",
+    "trtr:brewing_crock",
     "trtr:heating_pipe",
     "trtr:lattice_mast",
     "trtr:tower_crossarm",
@@ -323,6 +326,7 @@
     "trtr:strand_rolls",
     "trtr:drop_hammer",
     "trtr:screwed_pipe",
+    "trtr:standpipe",
     "trtr:sintering_bottle",
     "trtr:swaging_machine",
     "trtr:valve_bench",
@@ -348,6 +352,15 @@
     "trtr:energy_meter",
     "trtr:sand_filter",
     "trtr:water_softener",
-    "trtr:trickling_filter"
+    "trtr:trickling_filter",
+    "trtr:insulating_bricks",
+    "trtr:steam_pipe",
+    "trtr:exhaust_pipe",
+    "trtr:steam_valve",
+    "trtr:steam_trap",
+    "trtr:reducing_valve",
+    "trtr:calorifier",
+    "trtr:cast_iron_radiator",
+    "trtr:steam_accumulator"
   ]
 }

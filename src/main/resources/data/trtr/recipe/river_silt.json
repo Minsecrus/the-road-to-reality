@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MM",
+    "MM"
+  ],
+  "key": {
+    "M": {
+      "item": "trtr:river_mud"
+    }
+  },
+  "result": {
+    "id": "trtr:river_silt",
+    "count": 1
+  }
+}

@@ -18,6 +18,11 @@ public final class FurnaceTrial {
         /** 炉子刚走完一秒，料跟着走一秒。料就是炉膛内容物的，化学已经在炉子的步进里算过，不用管。 */
         default void second(FurnaceModel furnace, FurnaceParams params) {}
 
+        /** 装着的东西改了炉子自己的参数（料柱盖住窑口，火光少照出去）；这一秒就按改过的走。 */
+        default FurnaceParams params(FurnaceParams here) {
+            return here;
+        }
+
         /** 此刻成了没有。 */
         boolean done(FurnaceModel furnace);
 
@@ -76,6 +81,10 @@ public final class FurnaceTrial {
     public record Setup(FurnaceParams params, boolean open, Tending tending) {
         public static Setup of(FurnaceParams params) {
             return new Setup(params, true, Tending.NONE);
+        }
+
+        public Setup tended(Tending by) {
+            return new Setup(params, open, by);
         }
     }
 
@@ -177,7 +186,7 @@ public final class FurnaceTrial {
     }
 
     /** 同上，推的就是手里这一份：推完看得到炉子和料停在什么样子。所有试算的逐秒循环只有这一处。 */
-    static Outcome drive(FurnaceModel furnace, Setup setup, Charge charge, boolean light) {
+    public static Outcome drive(FurnaceModel furnace, Setup setup, Charge charge, boolean light) {
         FurnaceParams params = setup.params;
         if (params.draughtMol() <= 0) furnace.extinguish(); // no air at all: nothing burns, and the fire would never end
         else if (light) furnace.ignite();
@@ -186,8 +195,9 @@ public final class FurnaceTrial {
         while ((furnace.isLit() || furnace.temperature() > surroundings + 1 && (doneAfter < 0 || charge.hot(furnace)))
                 && !charge.settled(furnace, setup)) {
             setup.tending.second(furnace);
-            furnace.step(params, setup.open);
-            charge.second(furnace, params);
+            FurnaceParams here = charge.params(params);
+            furnace.step(here, setup.open);
+            charge.second(furnace, here);
             second++;
             peak = Math.max(peak, furnace.temperature());
             if (charge.hot(furnace)) hotUntil = second + 1;

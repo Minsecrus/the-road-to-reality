@@ -105,7 +105,7 @@ public class MarketStallBlock extends FacingBlock {
                 if (settlement.population() >= com.trtr.process.SettlerRules.MARKET_POPULATION) wanted(server, settlement, player);
                 else player.sendSystemMessage(Component.translatable("message.trtr.market_closed", com.trtr.process.SettlerRules.MARKET_POPULATION, settlement.population()));
             }
-            if (settlement != null) Towns.tell(server, settlement).forEach(player::sendSystemMessage);
+            if (settlement != null) settlement.towns().forEach(known -> Towns.tell(server, settlement, known).forEach(player::sendSystemMessage));
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

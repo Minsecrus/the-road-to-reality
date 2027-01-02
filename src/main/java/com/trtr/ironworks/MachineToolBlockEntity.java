@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 主轴在瓦里旷了多少。尺寸切得合不合标准看拿什么量：床边能挂一把千分尺或一副量规。丝杠车床没有丝杠走不了刀，别的机床手摇着也能干。
  * 做什么活看毛坯（{@code IronworksModule.jobs}），同一件毛坯做得成几样时潜行空手右键换一样。
  */
-public class MachineToolBlockEntity extends MechanicalBlockEntity {
+public class MachineToolBlockEntity extends MechanicalBlockEntity implements com.trtr.block.Served {
     private ItemStack input = ItemStack.EMPTY;
     /** 做好的零件，一摞一摞摆着：尺寸不同的叠不到一起。 */
     private final List<ItemStack> made = new ArrayList<>();
@@ -61,6 +61,73 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     /** 刀刃钝了几成，丝杠的牙磨松了多少微米；卸下来时写在那件东西上。 */
     private double dull, worn;
+
+    /** 刀装过、卸过几回：数控柜靠它知道要重新对刀。 */
+    private int toolChanges;
+
+    /** 数控切出来的一件：crashed 是撞了刀；两样都没有是这一下没切成，料还在。 */
+    public record Cut(@org.jetbrains.annotations.Nullable Size size, boolean crashed) {
+        public static final Cut NOTHING = new Cut(null, false), CRASHED = new Cut(null, true);
+    }
+
+    /** 贴在机床背上替人走刀的柜子（control 的数控柜）。开着的时候，做什么、切多大都听它的，不停车量尺寸。 */
+    public interface Guide {
+        /** 管的是不是这台机床；关着的柜子不管。 */
+        boolean guides(BlockPos machine);
+
+        /** 正在照程序走刀。 */
+        boolean cutting();
+
+        /** 此刻要做的零件；没有程序是 null。 */
+        @org.jetbrains.annotations.Nullable
+        Item part();
+
+        /** 切了一秒。 */
+        void second();
+
+        /** 切完一件是什么样。raw 是这台机床此刻的样子，left 是毛坯上还剩多少料可切，微米。 */
+        Cut cut(MachineTools.Setup raw, double left);
+
+        /** 一件做好了。 */
+        void made();
+
+        /** 停在那里等人：要回零、要对刀、要按开始。整条纸带做完了不算，再来一轮不由守机床的人定。 */
+        boolean needsHand();
+
+        /** 照看一下：回零、对刀、按开始，一次做一样。没什么可做的返回 false。 */
+        boolean attend();
+
+        /** 量过一件，多留了这么多微米，往回补。 */
+        void correct(double microns);
+
+        /** 差在这以内是它本来就有的散，不用补，微米。 */
+        double repeats();
+    }
+
+    /** 管着这台机床的柜子；没有返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public Guide guide() {
+        if (level == null || tool().humanPowered()) return null;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos at = worldPosition.relative(side);
+            if (level.isLoaded(at) && level.getBlockEntity(at) instanceof Guide guide && guide.guides(worldPosition)) return guide;
+        }
+        return null;
+    }
+
+    public int toolChanges() {
+        return toolChanges;
+    }
+
+    @Override
+    public boolean ready() {
+        return !awaitingInspection() && (!made.isEmpty() || !chips.isEmpty() && !canWork());
+    }
+
+    /** 床上有料，刀也走得动。 */
+    public boolean hasWork() {
+        return canWork();
+    }
 
     public MachineToolBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.MACHINE_TOOL_ENTITY.get(), pos, state);
@@ -94,7 +161,10 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     private ItemStack unclamped() {
         ItemStack out = cutter;
-        if (!out.isEmpty()) Workpieces.setWear(out, dull);
+        if (!out.isEmpty()) {
+            Workpieces.setWear(out, dull);
+            toolChanges++;
+        }
         cutter = ItemStack.EMPTY;
         dull = 0;
         return out;
@@ -111,6 +181,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         if (tool() == Tool.GRINDER && dull >= 1) {
             cutter = ItemStack.EMPTY;
             dull = 0;
+            toolChanges++;
         }
         if (!screw.isEmpty()) {
             worn += 1e6 * Wear.rubbed(journal().coefficient(), Wear.pascals(Wear.COPPER), MachineTools.SCREW_PASCALS, MachineTools.SCREW_SPEED, com.trtr.chem.Heat.AMBIENT_K);
@@ -122,15 +193,28 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     /** 换刀那样活的名字：守床子的机工自己也会做。 */
     public static final String CUTTING = "cutter";
 
-    /** 刀钝了换一把快的；钝的那把拿去磨。换刀时退开刀架就行，不用停整根轴。丝杠磨松了多少、换哪一根，看要车多准的活，机工自己定。 */
+    /**
+     * 刀钝了换一把快的；钝的那把拿去磨。换刀时退开刀架就行，不用停整根轴。丝杠的牙磨松到光这一样就吃掉半个公差，也该换了；
+     * 做得糙的丝杠不算毛病，要不要换一根更准的，看要车多准的活，机工自己定。
+     */
     @Override
     @org.jetbrains.annotations.Nullable
     protected com.trtr.upkeep.Fault ailment() {
-        if (cutter.isEmpty() || dull < BLUNT) return null;
+        if (cutter.isEmpty() || dull < BLUNT) return looseScrew();
         boolean wheel = tool() == Tool.GRINDER;
         var keen = new com.trtr.upkeep.Fault.Spare(stack -> isCutter(stack) && Workpieces.wear(stack) < 0.25, wheel ? cutter.copyWithCount(1) : new ItemStack(cutter.getItem()), 1);
         return com.trtr.upkeep.Fault.of(this, wheel ? "cutter.wheel" : "cutter.blunt", CUTTING, dull >= 1 ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
                 com.trtr.upkeep.Fault.First.NOTHING, 50, java.util.List.of(keen), who -> who.click(worldPosition, keen.part()));
+    }
+
+    /** 牙磨松了这么多微米，车出来的活光为它就要差半个公差。 */
+    private static final double LOOSE_SCREW = MachineTools.TOLERANCE / 2 / MachineTools.SCREW_COPIED;
+
+    @org.jetbrains.annotations.Nullable
+    private com.trtr.upkeep.Fault looseScrew() {
+        if (screw.isEmpty() || worn < LOOSE_SCREW) return null;
+        var truer = new com.trtr.upkeep.Fault.Spare(stack -> IronworksModule.isScrew(stack) && Parts.size(stack).form() < screwForm() - LOOSE_SCREW / 2, new ItemStack(screw.getItem()), 1);
+        return com.trtr.upkeep.Fault.of(this, "screw", "screw", com.trtr.upkeep.Fault.Urgency.SOON, stopFirst(), 250, java.util.List.of(truer), who -> who.click(worldPosition, truer.part()));
     }
 
     /** 装着的走刀丝杠；没有返回空。 */
@@ -263,6 +347,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         changedSetup();
         cutter = stack.split(1);
         dull = Workpieces.wear(cutter);
+        toolChanges++;
         setChanged();
         return old;
     }
@@ -292,11 +377,34 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     }
 
     private boolean canWork() {
-        return !awaitingInspection() && feeds() && IronworksModule.job(tool(), input, wanted) != null;
+        Guide guide = guide();
+        if (guide == null) return !awaitingInspection() && feeds() && IronworksModule.job(tool(), input, wanted) != null;
+        // The servo turns the screw and holds the very tool the tape was written for: without either there is nothing to drive.
+        return guide.cutting() && !screw.isEmpty() && !cutter.isEmpty() && guide.part() != null && IronworksModule.jobs(tool(), input).stream().anyMatch(job -> job.part() == guide.part());
+    }
+
+    /** 数控走完一件。没切成返回空。 */
+    private ItemStack cutBy(Guide guide, double ratio) {
+        wanted = guide.part();
+        boolean finishing = Parts.feature(input) != null && input.is(wanted) && Parts.feature(input).mates();
+        Cut cut = guide.cut(setup(ratio), finishing ? Parts.size(input).spare() : Double.POSITIVE_INFINITY);
+        if (cut.crashed()) { // the cutter is in pieces, and so is the blank
+            pile(chips, IronworksModule.chips(com.trtr.component.Compositions.of(input).withoutGases()));
+            input.shrink(1);
+            cutter = ItemStack.EMPTY;
+            dull = 0;
+            toolChanges++;
+        }
+        if (cut.size() == null) return ItemStack.EMPTY;
+        ItemStack made = made(cut.size());
+        guide.made();
+        return made;
     }
 
     /** 做一件出来，用掉一件毛坯。 */
     private ItemStack cutOne(double ratio) {
+        Guide guide = guide();
+        if (guide != null) return cutBy(guide, ratio);
         IronworksModule.Job job = IronworksModule.job(tool(), input, wanted);
         boolean finishing = com.trtr.fit.Parts.feature(input) != null && input.is(job.part()) && com.trtr.fit.Parts.feature(input).mates();
         com.trtr.process.Size size = MachineTools.cut(setup(ratio), measuring(), finishing ? com.trtr.fit.Parts.size(input).spare() : Double.POSITIVE_INFINITY,
@@ -305,11 +413,15 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         if (input.is(com.trtr.fit.FitModule.LIMIT_GAUGE.get())) { // a gauge ground true keeps its size, unless there is something to grind it to
             size = new com.trtr.process.Size(measure.isEmpty() ? Parts.size(input).spare() : (int) (5 * Math.round(Parts.deviation(measure) / 5)), size.form());
         }
+        return made(size);
+    }
+
+    private ItemStack made(Size size) {
         IronworksModule.Machined done = IronworksModule.machining(tool(), input, wanted, size);
         if (done.part().is(com.trtr.steel.SteelModule.TAPS_AND_DIES.get())) com.trtr.steel.Threading.mark(done.part(), screw);
         done.chips().forEach(bit -> pile(chips, bit));
         input.shrink(1);
-        awaiting = unproved && proving();
+        awaiting = guide() == null && unproved && proving(); // a tape stops for its own reasons
         if (!proving()) unproved = false;
         pile(made, done.part());
         return done.part();
@@ -331,6 +443,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         double speed = tool().humanPowered() ? (level.getGameTime() <= treadledUntil ? 1 : 0) : ratio;
         if (speed <= 0 || !canWork()) return;
         wearTools();
+        Guide guide = guide();
+        if (guide != null) guide.second();
         double[] step = MechanicalPower.advance(progress, speed * cuttingSpeed(), seconds());
         progress = step[0];
         for (int i = 0; i < (int) step[1] && canWork(); i++) {
@@ -346,7 +460,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     /** 做一件要多久：切的时间，加上停车量尺寸的。 */
     private double seconds() {
-        return MachineTools.SECONDS * (1 + measuring().time() + (MachineTools.needsHolding(tool()) && !jigged() ? MachineTools.SETTING_UP : 0));
+        // The work is set up true by hand whoever drives the tool: a tape does not clamp it.
+        return MachineTools.SECONDS * (1 + (guide() == null ? measuring().time() : 0) + (MachineTools.needsHolding(tool()) && !jigged() ? MachineTools.SETTING_UP : 0));
     }
 
     /** 踩一下踏板。返回因此多转了几秒。 */
@@ -441,8 +556,9 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
             KnappingMenu.give(player, unclamped());
             setChanged();
         } else if (!made.isEmpty() || !chips.isEmpty() && !canWork()) {
+            // First what was made, then, asked again, what was cut away: a hand that holds one thing at a time can keep them apart.
+            if (made.isEmpty()) takeChips().forEach(stack -> KnappingMenu.give(player, stack));
             while (!made.isEmpty()) KnappingMenu.give(player, takeOutput());
-            takeChips().forEach(stack -> KnappingMenu.give(player, stack));
         } else if (awaitingInspection()) {
             release();
         } else if (tool().humanPowered() && canWork()) {
@@ -510,6 +626,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         tag.putDouble("progress", progress);
         tag.putDouble("dull", dull);
         tag.putDouble("screw_worn", worn);
+        tag.putInt("tool_changes", toolChanges);
         ListTag tray = new ListTag();
         chips.forEach(stack -> tray.add(stack.save(registries)));
         tag.put("chips", tray);
@@ -533,6 +650,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         progress = tag.getDouble("progress");
         dull = tag.getDouble("dull");
         worn = tag.getDouble("screw_worn");
+        toolChanges = tag.getInt("tool_changes");
         chips.clear();
         for (Tag stack : tag.getList("chips", Tag.TAG_COMPOUND)) ItemStack.parse(registries, stack).ifPresent(chips::add);
     }

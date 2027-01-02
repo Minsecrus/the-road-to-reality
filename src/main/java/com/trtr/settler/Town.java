@@ -49,6 +49,24 @@ public final class Town {
     /** 想订的货和签了的合同（{@link Contracts}）；最后一份是第几号。 */
     final List<Contracts.Deal> deals = new ArrayList<>();
     int lastDeal;
+    /** 哪处聚落订下了几件什么，话留到哪一天：车夫上一趟没买够的。 */
+    record Order(int settlement, String good, int count, long until) {}
+
+    /** 手上接着的订货：剩下的工夫先做这些（{@link TownLedger.Market#ordered}）。 */
+    final List<Order> orders = new ArrayList<>();
+
+    /** settlement 这一样还要 count 件，到 until 那天为止；原来说的作废。返回是不是头一回订。 */
+    boolean order(int settlement, String good, int count, long until) {
+        boolean before = orders.removeIf(order -> order.settlement == settlement && order.good.equals(good));
+        if (count > 0) orders.add(new Order(settlement, good, count, until));
+        return count > 0 && !before;
+    }
+
+    /** settlement 订着还没取的件数。 */
+    public int ordered(int settlement, String good) {
+        return orders.stream().filter(order -> order.settlement == settlement && order.good.equals(good)).mapToInt(Order::count).sum();
+    }
+
     /** 误了交期的聚落，到哪一天为止不再和它签。 */
     final Map<Integer, Long> wary = new HashMap<>();
     /** 挖的是哪座矿床（它的种子），立账时里面有几块矿。 */
@@ -136,6 +154,16 @@ public final class Town {
         tag.putLong("day", day);
         tag.put("deals", Contracts.save(this));
         tag.putInt("last_deal", lastDeal);
+        ListTag asked = new ListTag();
+        for (Order order : orders) {
+            CompoundTag each = new CompoundTag();
+            each.putInt("settlement", order.settlement);
+            each.putString("good", order.good);
+            each.putInt("count", order.count);
+            each.putLong("until", order.until);
+            asked.add(each);
+        }
+        tag.put("orders", asked);
         CompoundTag distrust = new CompoundTag();
         wary.forEach((settlement, until) -> distrust.putLong(settlement.toString(), until));
         tag.put("wary", distrust);
@@ -214,6 +242,10 @@ public final class Town {
         town.day = tag.getLong("day");
         Contracts.load(tag.getList("deals", Tag.TAG_COMPOUND), town);
         town.lastDeal = tag.getInt("last_deal");
+        for (Tag entry : tag.getList("orders", Tag.TAG_COMPOUND)) {
+            CompoundTag each = (CompoundTag) entry;
+            town.orders.add(new Order(each.getInt("settlement"), each.getString("good"), each.getInt("count"), each.getLong("until")));
+        }
         CompoundTag distrust = tag.getCompound("wary");
         for (String settlement : distrust.getAllKeys()) town.wary.put(Integer.parseInt(settlement), distrust.getLong(settlement));
         CompoundTag mines = tag.getCompound("seams");

@@ -91,7 +91,7 @@ public class YardGameTests {
         hand.assign(com.trtr.settler.Professions.get("stevedore"), helper.absolutePos(in));
         int steps = work(helper, hand);
         helper.assertTrue(all(Items.RAW_IRON, stands) == iron && all(Items.RAW_IRON, wagon) == 0, "All the ore is ashore: " + all(Items.RAW_IRON, stands));
-        helper.assertTrue(steps == Math.ceil(iron * Weights.kgEach(new ItemStack(Items.RAW_IRON)) / 500), "half a ton at a time: " + steps);
+        helper.assertTrue(steps == 2 * Math.ceil(iron * Weights.kgEach(new ItemStack(Items.RAW_IRON)) / 149), "a truck's load at a time, there and back: " + steps);
         helper.assertTrue(wagon.countItem(StorageModule.TOTE_ITEM.get()) == 1 && look(unloading) == State.NO_GOODS, "The box for the port stays aboard: " + unloading.state());
 
         helper.assertTrue(look(loading) == State.NO_VEHICLE && loading.lines().toString().contains("kind.train"), "The ore waits for something to carry it: " + loading.lines());

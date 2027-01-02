@@ -227,10 +227,10 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity implemen
     @Override
     @org.jetbrains.annotations.Nullable
     public com.trtr.upkeep.Fault due() {
-        if (analog() || !burnt() && wear <= CONTACT_LIFE / 2) return null;
+        if (analog() || !burnt() && wear <= CONTACT_LIFE / 2) return super.due();
         var relay = com.trtr.upkeep.Upkeep.just(com.trtr.circuit.CircuitModule.RELAY.get(), 1);
-        return com.trtr.upkeep.Fault.of(this, burnt() ? "contacts.burnt" : "contacts.worn", "relay", burnt() ? com.trtr.upkeep.Fault.Urgency.STOPPED : com.trtr.upkeep.Fault.Urgency.SOON,
-                com.trtr.upkeep.Fault.First.NOTHING, 100, List.of(relay), who -> who.click(worldPosition, relay.part()));
+        return com.trtr.upkeep.Serviced.worse(super.due(), com.trtr.upkeep.Fault.of(this, burnt() ? "contacts.burnt" : "contacts.worn", "relay", burnt() ? com.trtr.upkeep.Fault.Urgency.STOPPED : com.trtr.upkeep.Fault.Urgency.SOON,
+                com.trtr.upkeep.Fault.First.NOTHING, 100, List.of(relay), who -> who.click(worldPosition, relay.part())));
     }
 
     @Override

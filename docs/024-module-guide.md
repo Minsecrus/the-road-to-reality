@@ -90,10 +90,16 @@ public final class BronzeModule {
 | 会当火用的方块 | 继承 `FurnaceBlockEntity` 就有（`flame()`，架不了锅的返回 null）；别的在 `Fires.at` 里加一行 |
 | 自己烧燃料的设备放烟气 | 留一个 `heat.Flue`，每秒 `second(level, 出口, Combustion.flueGas(...))` |
 | 不要的热往哪里去；想接别人的余热 | `heat.WasteHeat.shed`（先给挨着的设备，再给天然水，余下进空气）、`offer`（只问设备）；接热的方块实体实现 `WasteHeat.Taker` |
+| 要用汽的设备：加热釜、汽锤、汽泵；想往汽管里送汽 | 方块实体实现 `heat.SteamPort`，每秒末尾叫 `SteamMains.second`，挨着汽管就接上（[059](059-steam-and-heating.md)）；只要低温热的实现 `WasteHeat.Taker`，挨着乏汽管也收得到 |
+| 往屋里散热的设备 | 实现 `heat.RoomHeater`：居民省柴、暖房升温、架子干得快都算上了 |
+| 炉子、容器外面的保温 | 方块标签 `trtr:heat/lagging`，读 `heat.Lagging.bare`；液体管看 `PipeBlock.LAGGED` |
 | 电热、余热送进炉子 | `FurnaceModel.heat(焦)`，要多少问 `wantedJoules(参数, K)`（[025](025-furnace-api.md)） |
 | 选矿设备收一种不按矿物粒度分选的料（洗煤） | `DressingMachineBlockEntity.registerSpecialFeed`（先于选矿自己的规则） |
 | 炉料的酸碱性 | `SlagChemistry.register(物质 id, 每 mol 碱度)` |
 | 新的炉壁材料、炉门、内膛里允许的方块 | 生成脚本里往方块标签 `trtr:refractory/tier_1..5`、`trtr:lining/acidic\|basic`、`trtr:mortar_bonded`、`trtr:furnace_opening`、`trtr:furnace_interior` 追加 |
+| 界面里推得久的试算 | `scene.client.Ahead`：放到后台推，问的东西变了才重推，没推完先给上一回的。交给它的工作只碰抄出来的状态 |
+| 界面按别处给的位置读方块（服务端发来的、扫描记下的） | 先认方块再读状态：方块更新可能还没到，也可能刚被人拆了。风箱用 `BellowsView.at` |
+| 又一种炼钢的炉子 | 把炉里的一切和它的一秒写成纯类（照 `process.ConverterBath`），给 `SteelTrial` 加一个 `Bath`，在 `scene.BathState` 里登记；出钢口放钢包的位置由方块实体的 `ladlePlaces` 给 |
 | 打制界面的新形状、撤销用的工具 | `KnappingMenu.registerShape(Shape)`、`KnappingMenu.setUndoTool`（序号 0 永远是刃）；样式栏和石头都照 `mask` 画，不用另画图 |
 | 石磨盘能碾的东西 | `Quern.register(输入, 产物)`（生活模块） |
 | 会腐坏的食物及其保质期类别 | `Perishables.register(物品, Freshness.Kind)`（生活模块） |
@@ -107,6 +113,8 @@ public final class BronzeModule {
 | 割脂、割胶一类从活树上取东西的割口 | 割一刀 `Woodland.cut(level, 割口, Tapping.Kind)`，取 `Woodland.take`，样子 `Woodland.look`（杯里够不够、割面干没干），规则在 `process.Tapping`；树龄 `Woodland.ageYears` |
 | 屋里比外面热、比外面潮（玻璃房、暖房） | 什么也不用写：`Atmosphere.ambientK / dailyK / humidity` 已经算上了（生活模块用 `Atmosphere.setShelter` 装的 `life.Greenhouses`）；透光的围护是方块标签 `trtr:greenhouse/glazing`，送热进屋用 `life.HeatingPipe`（它是 `WasteHeat.Taker`） |
 | 面粉分成几段、各带多少养分 | `process.Milling`；重量和成分只在 `PlantMatter` |
+| 菌干的活（酒、奶酪、以后的腌菜、药的发酵）：谁长得过谁 | `process.Culture`（`Germ` 的基数温度、`Kind`、`step`）；东西吃了会病，带组件 `trtr:germs`（`LifeWorks.GERMS`） |
+| 水里有多少鱼、打走一条 | `life.Fisheries.settle / take / capacity`，规则在 `process.Fishery`；喂塘的东西进物品标签 `trtr:pond_feed` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
 | 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`（`Mixture receiveGas(Mixture)`，返回没收下的）；`Atmosphere.release` 沿气路经过时交给它。全模组只有这一个收气接口 |
 | 接液体管道的设备 | 方块实体实现 `fluid.LiquidPort`（`freeMb / fill` 进液，`outflowMb / peek / drain` 出液），要往外送的在自己的步进里调 `FluidTransport.push(this)`；方块 id 加进生成脚本里的方块标签 `trtr:liquid_ports`（管子朝它伸出一段）。架在容器上的设备要留住下面容器的液体：实现 `LiquidPort.Gate` |
@@ -159,6 +167,9 @@ public final class BronzeModule {
 | 开关一类的设备，顶上报动作、旁边听命令 | `signal.Contacts.tell(level, pos, 合没合)`，状态一变就叫；`Contacts.told` 问有没有哪条线那头按着 |
 | 新的用电机器，绝缘会潮、会漏电 | 电网节点实现 `electric.Insulated`，带一份 `DeviceInsulation`。继承 `ElectricBlockEntity` 的声明一声就够，不是绕组的用 `insulatedAs()` 说明是哪一种，别的都不用写；自己拿着节点的，每次结算叫 `skin.settled`，存档叫 `save/load`。烧坏了的（`working()` 为假）结算时拿不到电；物品带 `trtr:insulation_state` |
 | 装进控制屏、上事件记录 | 方块实体实现 `control.Watched`（铭牌、此刻的百分数）；会报警的另给一份 `Alarm` |
+| 机械手来取活的设备 | 空手右键取得走、取早了会坏事的，方块实体实现 `block.Served` 说做好了没有；别的不用写，玩家右键得了的它都用得上 |
+| 替机床走刀的柜子 | 方块实体实现 `MachineToolBlockEntity.Guide`：做什么、切成多大、一件做完了怎么办都听它的 |
+| 要存数、停电不忘的柜子 | `control.Memory`（存储板和电池）加 `process.Registers` |
 | 仪表柜面 | 服务端实现 `control.Panel`，菜单共用 `ControlMenu`；画面用 `scene.PanelArt`，界面继承 `control.client.PanelScreen`（旋钮、指针、横杆的手法都在里面） |
 | 用万用表调得准零点的仪表 | 方块实体实现 `signal.TestLeadsItem.Trimmed` |
 | 放电有限度的储能 | `network.EnergyBuffer.dischargeWatts()` |
@@ -180,6 +191,11 @@ public final class BronzeModule {
 | 一件东西有多重 | `component.Weights.kg / kgEach`，车、船、索道、搬运只问它。没有成分也没有合成配方的东西用 `ItemWeights.raw(物品, 千克)` 报一个 |
 | 运费、一条路有多长多好走 | `process.Freight.cheapest(Way)`、`process.Way`；聚落去邻镇的路 `Settlement.landWay / waterWay` |
 | 邻镇缺什么、有什么、付得起多少 | `settler.Towns.wants / stock / ask / bid / means`；买卖用 `sell / buy / payOut`，账自己会平 |
+| 聚落认识哪些镇子、去那里的路、哪座镇子出这样东西、订了几件 | `Settlement.towns / landWay(town) / waterWay(town)`，`settler.Towns.sellers / ordered / name` |
+| 一样用电、带动的设备停了会怎样，落在几个人头上；塌了的哪块先修 | `town.Stakes.of(level, pos)`、`ofBlock(state)`；自己的设备 `Stakes.register(Judge)`。说的是后果，不是拉闸的次序 |
+| 聚落里哪儿打得上水、有哪些床 | `settler.Amenities.of(level, settlement)`，一分钟扫一遍；刚盖好要马上算数就 `forget` |
+| 照着一块地方的样子再造一座、对比少了哪块 | `town.Drawing.survey / matches / cost`，存在 `town.Drawings` |
+| 牌子上写字，逐行上色 | 方块实体实现 `yard.Notice`，在 `YardClient` 登记一行 |
 | 铸币从一处到另一处 | `settler.Purse`：里面是真的物品，`put / draw` 只搬不生 |
 | 道路、围墙、找零、防护 | 方块标签 `trtr:settler/road/earth\|gravel\|paved`、`trtr:settler/walls`；物品标签 `trtr:settler/small_change`、`trtr:settler/priced_by_contents`、`trtr:settler/not_tradeable`；居民认 `trtr:protective/apron\|gloves\|mask`（移民模块） |
 | 水力锻锤能锤的东西 | 方块实体实现 `power.HammerTarget`（锻造模块的砧已实现）；水力风箱吹任何 `forge.BlastTarget` |
@@ -213,6 +229,8 @@ public final class BronzeModule {
 | 新皮带拉得动多少 | `PulleyBlockEntity.registerBelt(物品 id, N)`，物品另加标签 `trtr:drive_belts` |
 | 会磨的东西 | 规律只在 `process.Wear`：滑动 `rubbed`，啃料 `ground`，炉衬 `brick`；机器自己只记失去了多少。刀刃钝了写 `forge.Workpieces.setWear`，有尺寸的零件磨松了直接改它的尺寸 `fit.Parts.sized` |
 | 接轴机器的轴承：上油、磨损、拆修 | 继承 `MechanicalBlockEntity` 就有（`journal()`）。泵和气缸覆写 `leaks()`，松了就少出活；自己有油底壳的覆写 `sump()`。铁机器换得上的瓦加标签 `trtr:bearing_shells`，滚动的再加 `trtr:rolling_bearings` |
+| 活塞一下一下推着轴的机器 | 覆写 `pulses()`，给出一转推几下的那几档（`process.Torsion` 里有四冲程、单作用、双作用、双曲柄四种现成的）；轴系共振、物品提示、听棒的敲击声都从这里来。大转子覆写 `inertia()`，特别软、特别硬的部件覆写 `stiffness()` |
+| 有活塞的机器 | 覆写 `piston()`，给出 `process.Packing.Duty`：缝里漏得多快、每秒正经送多少、多热、出厂塞的是哪一种。磨损、漏、换填料、检修牌都在基类；`leaks()` 为真的自动少出活，自己算汽耗的读 `kept()`。漏的不是气就覆写 `leaking()` |
 | 机器自己会抖（锤、单缸机） | 覆写 `beat()`，合轴跳几毫米；听棒和振动测点（`Quantity.VIBRATION`）都从 `MechanicalBlockEntity.heard()` 来 |
 | 直流电机的电刷 | 继承 `WoundMachineBlockEntity`，`commutated()` 返回 true，每秒调 `wearBrushes()`，`brushesSpent()` 时断电 |
 | 靠人推、牲口拉的东西走多快、费多少饭 | `process.Muscle.Beast.paceAgainst(阻力)`，乘 `Muscle.STRIDE` 是格每秒；功换疲劳用 `Muscle.exhaustion`；哪种动物是哪种牲口问 `SourceBlockEntity.beast(实体)` |

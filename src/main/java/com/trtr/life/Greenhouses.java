@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * 玻璃房和暖房：围起来的一间屋子，太阳从玻璃顶进来，散热管（{@link HeatingPipe}）送来别处不要的热，墙和天窗往外漏。
+ * 玻璃房和暖房：围起来的一间屋子，太阳从玻璃顶进来，散热管（{@link HeatingPipe}、暖气片，{@link com.trtr.heat.RoomHeater}）送来别处不要的热，墙和天窗往外漏。
  * 怎么算在 {@link Glasshouse}；这里从世界里量出那间屋子，把结果交给 {@link Atmosphere}，于是庄稼、发酵的缸、晾的东西、温度计问到的是同一个数。
  *
  * <p>没有专门的“温室方块”：玻璃、大棚膜、保温板、砖墙、活板门都是玩家自己砌的。开着的活板门就是天窗，红石管得动；
@@ -51,7 +51,7 @@ public final class Greenhouses {
     private record Room(LongOpenHashSet cells, House house, List<BlockPos> pipes, long surveyed) {
         double heating(ServerLevel level) {
             double watts = 0;
-            for (BlockPos pipe : pipes) if (level.isLoaded(pipe) && level.getBlockEntity(pipe) instanceof HeatingPipe.Entity entity) watts += entity.watts();
+            for (BlockPos pipe : pipes) if (level.isLoaded(pipe) && level.getBlockEntity(pipe) instanceof com.trtr.heat.RoomHeater heater) watts += heater.watts();
             return watts;
         }
 
@@ -95,13 +95,13 @@ public final class Greenhouses {
         });
     }
 
-    static void join(ServerLevel level, BlockPos pipe) {
+    public static void join(ServerLevel level, BlockPos pipe) {
         Known known = known(level);
         known.pipes.add(pipe.immutable());
         forget(known);
     }
 
-    static void leave(ServerLevel level, BlockPos pipe) {
+    public static void leave(ServerLevel level, BlockPos pipe) {
         Known known = known(level);
         known.pipes.remove(pipe);
         forget(known);
@@ -120,8 +120,9 @@ public final class Greenhouses {
 
     /** pos 所在的玻璃房或暖房；不在里面返回 null。 */
     private static Room room(ServerLevel level, BlockPos pos) {
-        // Only the server thread may walk the world; anything asking from elsewhere gets the open air.
-        if (!level.getServer().isSameThread()) return null;
+        // Only the server thread may walk the world, and only where it is loaded: a question about a place nobody is at
+        // (a settlement catching up its days) must not pull its chunks in. There it is the open air.
+        if (!level.getServer().isSameThread() || !level.isLoaded(pos)) return null;
         BlockPos cell = Atmosphere.passable(level, pos) ? pos : pos.above();
         long now = level.getGameTime();
         Known known = known(level);
@@ -199,6 +200,7 @@ public final class Greenhouses {
         double single = 0, doubled = 0, plain = 0, insulated = 0, sunlit = 0;
         Set<BlockPos> vents = new HashSet<>(), pipes = new HashSet<>();
         for (BlockPos cell : inside) {
+            if (heats(level, cell, level.getBlockState(cell))) pipes.add(cell.immutable()); // it stands in the room, and the air goes round it
             BlockPos roof = cell.above();
             // The ground under a glass roof with nothing opaque over it: the sun comes in here.
             if (!cells.contains(roof.asLong()) && level.getBlockState(roof).is(GLAZING) && level.getBrightness(LightLayer.SKY, cell) >= 14) sunlit++;
@@ -206,12 +208,13 @@ public final class Greenhouses {
                 BlockPos wall = cell.relative(side);
                 if (cells.contains(wall.asLong())) continue;
                 BlockState state = level.getBlockState(wall);
-                if (state.getBlock() instanceof HeatingPipe) pipes.add(wall.immutable());
+                if (heats(level, wall, state)) pipes.add(wall.immutable());
                 // A bench, a machine, a pillar: the room goes on behind it.
                 if (cells.contains(wall.relative(side).asLong())) continue;
                 if (state.getBlock() instanceof TrapDoorBlock && state.getValue(TrapDoorBlock.OPEN)) vents.add(wall.immutable());
                 else if (state.is(GLAZING)) {
-                    if (level.getBlockState(wall.relative(side)).is(GLAZING)) doubled++;
+                    BlockPos beyond = wall.relative(side);
+                    if (level.isLoaded(beyond) && level.getBlockState(beyond).is(GLAZING)) doubled++;
                     else single++;
                 } else if (state.is(ColdRooms.INSULATION)) insulated++;
                 else if (side != Direction.DOWN && !state.is(BlockTags.DIRT) && !state.is(Blocks.FARMLAND)) plain++; // the ground keeps what it is given
@@ -219,6 +222,10 @@ public final class Greenhouses {
         }
         if (sunlit <= 0 && pipes.isEmpty()) return null;
         return new Room(cells, House.of(cells.size(), sunlit, single, doubled, plain, insulated, vents.size()), List.copyOf(pipes), level.getGameTime());
+    }
+
+    private static boolean heats(ServerLevel level, BlockPos pos, BlockState state) {
+        return state.hasBlockEntity() && level.getBlockEntity(pos) instanceof com.trtr.heat.RoomHeater;
     }
 
     // ---- 庄稼问的

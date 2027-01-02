@@ -100,16 +100,20 @@ public final class Scrap {
         return why == null || IronProperties.ironMol(metal(stack)) < 1 ? null : Component.translatable("message.trtr.scrap." + why);
     }
 
-    /** 池子里的锌沸腾着跑掉，出来烧成一股白烟；返回剩下的池子。 */
-    public static Mixture fume(@Nullable Level level, BlockPos pos, Mixture bath) {
-        double zinc = com.trtr.process.Steelmaking.zincFume(bath);
-        if (zinc <= 0) return bath;
-        if (level instanceof ServerLevel server) {
+    /** 池子里的锌沸腾着跑掉（{@link com.trtr.process.Steelmaking#zincFume}，熔池自己的一秒里已经扣了），出来烧成一股白烟。 */
+    public static void smoke(@Nullable Level level, BlockPos pos, double zinc) {
+        if (zinc > 0 && level instanceof ServerLevel server) {
             Atmosphere.release(server, pos, LeadSilverSubstances.ZINC_OXIDE, zinc);
             server.sendParticles(ParticleTypes.WHITE_ASH, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 30, 0.6, 0.8, 0.6, 0.02);
             server.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.02);
         }
-        return bath.plus(LeadSilverSubstances.ZINC, -zinc);
+    }
+
+    /** 一埚、一池里的锌跑掉一秒的份，冒一股白烟；返回剩下的。 */
+    public static Mixture fume(@Nullable Level level, BlockPos pos, Mixture bath) {
+        double zinc = com.trtr.process.Steelmaking.zincFume(bath);
+        smoke(level, pos, zinc);
+        return zinc <= 0 ? bath : bath.plus(LeadSilverSubstances.ZINC, -zinc);
     }
 
     // ---- 分拣

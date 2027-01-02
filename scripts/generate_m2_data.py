@@ -394,6 +394,8 @@ t = {
  'fire.trtr.none': ('不发光', 'no glow'), 'fire.trtr.dark_red': ('暗红', 'dull red'),
  'fire.trtr.cherry': ('樱红', 'cherry red'), 'fire.trtr.orange_red': ('橙红', 'orange-red'),
  'fire.trtr.orange_yellow': ('橙黄', 'orange-yellow'), 'fire.trtr.yellow_white': ('黄白', 'yellow-white'),
+ 'message.trtr.kiln_sags': (' · 窑身软了，还剩 %s%%', ' · the walls are slumping, %s%% left'),
+ 'message.trtr.kiln_too_hot_to_patch': ('窑还烫，凉了再糊泥', 'Too hot to patch: let it cool first'),
  'message.trtr.kiln_status': ('火色：%s · 燃料 %s · 窑内 %s 件', 'Fire: %s · Fuel %s · %s pieces inside'),
  'message.trtr.furnace_status': ('火色：%s · 燃料 %s · %s', 'Fire: %s · Fuel %s · %s'),
  'message.trtr.crucible_empty': ('坩埚是空的', 'crucible empty'),

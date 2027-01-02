@@ -100,6 +100,19 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements co
         return other instanceof BlastTarget target && target.isLit() ? NOZZLE_WATTS : 0;
     }
 
+    /** 风压只有几千帕，缝里的风跑不到音速；风不烫，活塞边上钉一圈皮，十八世纪起就这样做。 */
+    private static final com.trtr.process.Packing.Duty PISTON = new com.trtr.process.Packing.Duty(com.trtr.process.Packing.airFlux(0, 300) * Math.sqrt(0.1), NOZZLE_MOL, 300, 0, com.trtr.process.Packing.LEATHER);
+
+    @Override
+    protected com.trtr.process.Packing.Duty piston() {
+        return PISTON;
+    }
+
+    @Override
+    public double[] pulses() {
+        return com.trtr.process.Torsion.DOUBLE_ACTING;
+    }
+
     /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
     @Override
     protected boolean leaks() {
@@ -121,9 +134,10 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements co
                 HotBlastStoveBlockEntity blown = onBlast == 0 ? first : second;
                 HotBlastStoveBlockEntity heated = onBlast == 0 ? second : first;
                 blastK = BlastFurnaceRules.stoveBlastK(blown.temperature());
-                blown.setTemperature(BlastFurnaceRules.stoveBlown(blown.temperature(), ratio));
+                double around = com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
+                blown.setTemperature(BlastFurnaceRules.stoveBlown(blown.temperature(), BlastFurnaceRules.blastOxygen(blastK, ratio) * BlastFurnaceRules.AIR_PER_O2, around));
                 heated.setTemperature(BlastFurnaceRules.stoveHeated(heated.temperature(),
-                        furnace.takeStoveGas(BlastFurnaceRules.STOVE_CO_MOL)));
+                        furnace.takeStoveGas(BlastFurnaceRules.STOVE_CO_MOL) * BlastFurnaceRules.STOVE_CO_MOL, around));
                 if (blastK >= BlastFurnaceRules.HOT_BLAST_K - 1 && level instanceof ServerLevel server) {
                     Milestones.awardNear(server, worldPosition, 16, "steam/hot_blast");
                 }

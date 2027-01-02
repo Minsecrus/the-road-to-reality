@@ -237,20 +237,28 @@ public final class IronProperties {
             double sulfurPercent, double manganesePercent, double carbonPercent, boolean cold, boolean hot) {
         double toughness = temperToughness(treatment, carbonPercent)
                 * (1 - 0.02 * Math.max(0, slagPercent))
-                * (cold ? 1 - 2 * Math.max(0, phosphorusPercent - 0.1) : 1)
+                * (cold ? 1 - 2 * Math.max(0, phosphorusPercent - COLD_SHORT_PERCENT) : 1)
                 * (hot ? 1 - hotShortness(sulfurPercent, manganesePercent) : 1)
                 * (1 - 0.3 * Math.max(0, carbonPercent - 1.0));
         return Math.max(MIN_TOUGHNESS, Math.min(MAX_TOUGHNESS, toughness));
     }
 
+    /** 磷比这多，冷的时候就发脆，重量 %。 */
+    public static final double COLD_SHORT_PERCENT = 0.1;
+
+    /** 硫比这多，烧红了一锤就裂，重量 %；锰把硫拴住，锰多就容得下多一点。 */
+    public static double hotShortPercent(double manganesePercent) {
+        return 0.05 + 0.05 * manganesePercent;
+    }
+
     /** 热脆：每一锤的锻裂概率 = 4 × max(0, S% − 0.05 − 0.05 × Mn%)，至多 1。 */
     public static double hotShortness(double sulfurPercent, double manganesePercent) {
-        return Math.max(0, Math.min(1, 4 * Math.max(0, sulfurPercent - 0.05 - 0.05 * manganesePercent)));
+        return Math.max(0, Math.min(1, 4 * Math.max(0, sulfurPercent - hotShortPercent(manganesePercent))));
     }
 
     /** 韧性里磷的那一项：1 − 2 × max(0, P% − 0.1)，不低于 0。寒冷处的断裂只看它。 */
     public static double coldShortFactor(double phosphorusPercent) {
-        return Math.max(0, Math.min(1, 1 - 2 * Math.max(0, phosphorusPercent - 0.1)));
+        return Math.max(0, Math.min(1, 1 - 2 * Math.max(0, phosphorusPercent - COLD_SHORT_PERCENT)));
     }
 
     /** 冷脆：寒冷处每次使用的断裂概率 = (1 − τ) ÷ 10。 */

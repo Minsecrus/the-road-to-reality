@@ -439,8 +439,15 @@ public final class SteelGameTests {
         reload(helper, arc);
         arc.insert(Compositions.with(LimeModule.QUICKLIME.get(), Mixture.of(300, TRTRSubstances.CALCIUM_OXIDE, 8)));
         arc.insert(com.trtr.electric.ElectricModule.metal(Mixture.of(300, IronworksChemistry.SILICON, 3).plus(TRTRSubstances.IRON, 1)));
-        for (int second = 0; second < 180; second++) step(arc);
+        var foretold = new com.trtr.process.SteelTrial.Arc(arc.furnace().copy(), arc.stepParams(), arc.setpoint(), 1, arc.electrodeSeconds(), arc.beside(), Mixture.empty(300));
+        for (int second = 0; second < 180; second++) {
+            step(arc);
+            foretold.second();
+        }
         var white = arc.reading();
+        var said = foretold.now().reading();
+        helper.assertTrue(said.slag() == white.slag() && Math.abs(said.sulfur() - white.sulfur()) < 0.002 && Math.abs(said.phosphorus() - white.phosphorus()) < 0.002 && Math.abs(said.carbon() - white.carbon()) < 0.01
+                && Math.abs(foretold.now().kelvin() - arc.temperature()) < 5, "The trial said so beforehand: " + said + " and it was " + white);
         helper.assertTrue(white.slag() == com.trtr.process.Refining.SlagColour.WHITE && white.sulfur() < black.sulfur() / 2 && white.phosphorus() < 0.05, "Under a white slag: " + white);
         arc.insert(com.trtr.electric.ElectricModule.metal(Mixture.of(300, com.trtr.chem.ElectricSubstances.CHROMIUM, 4).plus(TRTRSubstances.IRON, 2)));
         for (int second = 0; second < 60; second++) step(arc);

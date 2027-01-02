@@ -108,7 +108,7 @@ class FitsTest {
         assertTrue(SteamRules.Engine.WATT.kept(wilkinson) > 0.95, "until Wilkinson bored it");
         double high = SteamRules.Engine.HIGH_PRESSURE.kept(wilkinson);
         assertTrue(high < 0.5 && SteamRules.Engine.HIGH_PRESSURE.kept(screwed) > 0.9, "five atmospheres ask for a screw feed: " + high);
-        assertTrue(EngineRules.compression(screwed) > 0.6 && EngineRules.compression(screwed) < EngineRules.Cycle.DIESEL.compression
-                && EngineRules.compression(8) > 0.99, "and a diesel for a ground cylinder: " + EngineRules.compression(screwed));
+        assertTrue(EngineRules.compression(screwed, 0) > 0.6 && EngineRules.compression(screwed, 0) < EngineRules.Cycle.DIESEL.compression
+                && EngineRules.compression(8, 0) > 0.99, "and a diesel for a ground cylinder: " + EngineRules.compression(screwed, 0));
     }
 }

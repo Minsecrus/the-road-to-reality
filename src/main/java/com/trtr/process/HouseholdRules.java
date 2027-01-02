@@ -61,6 +61,11 @@ public final class HouseholdRules {
         return LOSS_W_PER_K * Math.max(0, COMFORT_K - outdoorK) * SettlerRules.SECONDS_PER_DAY / HEARTH / 1e6;
     }
 
+    /** 屋里的暖气片散了 joules，顶得上烧多少兆焦的柴：暖气的热全留在屋里，火塘的热大半从烟囱走了。 */
+    public static double firewoodSpared(double joules) {
+        return Math.max(0, joules) / HEARTH / 1e6;
+    }
+
     /** 余粮不到这么多天，仓库里的食物就不拿去集市上卖。 */
     public static final double FOOD_KEEP_DAYS = 5;
     /** 集市上有这么多类东西买得到，算货色齐全。 */

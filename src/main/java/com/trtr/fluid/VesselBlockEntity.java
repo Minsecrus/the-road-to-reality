@@ -505,7 +505,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         boolean heated = flame != null && flame.kelvin() > kelvin;
         double around = watery ? Atmosphere.liquorK(level, worldPosition) : Atmosphere.ambientK(level, worldPosition);
         if (!heated) {
-            solution = solution.atTemperature(Heat.step(kelvin, flame == null ? around : Math.max(around, flame.kelvin())));
+            solution = solution.atTemperature(Solutions.cooled(solution, lossWattsPerK(), flame == null ? around : Math.max(around, flame.kelvin())));
             if (role == VesselKind.Role.PAN && sunlit()) evaporate(SOLAR_MB, false);
         } else if (role == VesselKind.Role.STILL) {
             // 混着油的料要靠柱子才分得开（docs/038）：裸甑的一步与 Distillation 完全相同。
@@ -530,6 +530,22 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         if (solution.temperatureK() > 330) {
             cropTaken = false;
         }
+    }
+
+    /** 一秒里从壁和液面散掉的热：水越多越耐凉；四周贴着保温砖、保温板，那几面就散得少。 */
+    public double lossWattsPerK() {
+        double own = kind().lossWattsPerK() * com.trtr.heat.Lagging.bare(level, worldPosition, solution.temperatureK());
+        // A cell standing over the vessel circulates its liquor and cools it through its own walls.
+        return level.getBlockEntity(worldPosition.above()) instanceof LiquidPort.Gate ? own + CELL_W_PER_K : own;
+    }
+
+    /** 一格大小的电解槽，槽壁和极板每热 1 K 散多少瓦。 */
+    private static final double CELL_W_PER_K = 60;
+
+    @Override
+    public double keptEachSecond() {
+        double capacity = Solutions.heatCapacity(solution) + WALL_J_PER_K;
+        return capacity / (capacity + lossWattsPerK());
     }
 
     /** 隔着一面壁从旁边的冷凝器、烟道、乏汽管接过来的热：到水开为止。 */
@@ -827,7 +843,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         return Component.translatable("substance.trtr." + substance.id());
     }
 
-    static CompoundTag write(Solution solution) {
+    public static CompoundTag write(Solution solution) {
         CompoundTag tag = new CompoundTag();
         tag.putDouble("water", solution.waterMb());
         tag.putDouble("temperature", solution.temperatureK());
@@ -836,7 +852,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         return tag;
     }
 
-    static Solution read(CompoundTag tag) {
+    public static Solution read(CompoundTag tag) {
         return Solution.of(tag.getDouble("water"), MixtureNbt.read(tag.getCompound("solutes")),
                 MixtureNbt.read(tag.getCompound("suspended")),
                 tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K);
