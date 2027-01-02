@@ -7,7 +7,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
-/** 竖炉和锅炉的界面登记。 */
+/** 炉子和锅炉的界面登记。 */
 @EventBusSubscriber(modid = TRTR.MODID, value = Dist.CLIENT)
 public final class ShaftClient {
     @SubscribeEvent
@@ -15,6 +15,7 @@ public final class ShaftClient {
         event.register(ShaftModule.BLOOMERY.get(), BloomeryScreen::new);
         event.register(ShaftModule.BLAST_FURNACE.get(), BlastScreen::new);
         event.register(ShaftModule.LIME_KILN.get(), LimeScreen::new);
+        event.register(ShaftModule.STEEL_BATH.get(), BathScreen::new);
         event.register(ShaftModule.BOILER.get(), BoilerScreen::new);
     }
 

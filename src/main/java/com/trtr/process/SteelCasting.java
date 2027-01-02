@@ -101,6 +101,7 @@ public final class SteelCasting {
         return speed <= 0 ? 500 * SECTION : Math.min(500 * SECTION, growth(superheat, water) * Math.sqrt(metres / speed / 60));
     }
 
+    /** 从好到坏。 */
     public enum Strand { SOUND, BULGING, THIN, LIQUID }
 
     /**
@@ -110,6 +111,23 @@ public final class SteelCasting {
     public static Strand strand(int guides, double speed, double superheat, double water, double boil) {
         double out = shell(MOULD, speed, superheat, water) * (1 - 0.6 * boil), through = shell(MOULD + guides, speed, superheat, water) / (500 * SECTION);
         return out < MIN_SHELL ? Strand.THIN : through < 1 - 1e-9 ? Strand.LIQUID : out < 1.2 * MIN_SHELL ? Strand.BULGING : Strand.SOUND;
+    }
+
+    /** 包里的钢水流得下来：还是液态，水口也没冻。 */
+    public static boolean feeds(Mixture melt, double temperatureK) {
+        return Thermite.molten(melt, temperatureK) && superheat(melt, temperatureK) > NOZZLE_K;
+    }
+
+    /** 拉矫机拉一秒：坯壳兜不兜得住，放下去多少铁（mol）。 */
+    public record Pull(Strand strand, double iron) {
+        /** 漏了。 */
+        public boolean broke() {
+            return strand == Strand.THIN || strand == Strand.LIQUID;
+        }
+    }
+
+    public static Pull pull(Mixture melt, double temperatureK, int guides, double speed, double water) {
+        return new Pull(strand(guides, speed, superheat(melt, temperatureK), water, boil(melt)), speed * IRON_PER_METRE);
     }
 
     /** 坯停在辊子里不动，几秒钟就从皮凝到心，再也拉不动。 */

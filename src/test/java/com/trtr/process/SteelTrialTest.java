@@ -1,0 +1,121 @@
+package com.trtr.process;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.multiblock.Cell;
+import com.trtr.process.LadleTrial.Caster;
+import com.trtr.process.SteelTrial.Converter;
+import com.trtr.process.SteelTrial.Moment;
+import com.trtr.process.SteelTrial.Plan;
+import com.trtr.process.SteelTrial.Stage;
+import org.junit.jupiter.api.Test;
+
+/** 炼钢的试算：说几秒到终点就是几秒，冷料加多了先说会凝；倒进钢包以后多久凝、连铸机拉不拉得完，照着真做都兑现。 */
+class SteelTrialTest {
+    private static final Mixture NONE = Mixture.empty(Heat.AMBIENT_K);
+
+    private static ConverterBath charged(double hot, double cold) {
+        ConverterBath vessel = new ConverterBath();
+        vessel.accept(Steelmaking.standardPig(hot));
+        vessel.chargeCold(Steelmaking.standardPig(cold));
+        return vessel;
+    }
+
+    private static int first(Plan plan, Stage stage) {
+        for (int i = 0; i < plan.moments().size(); i++) if (plan.at(i).stage() == stage) return i * plan.step();
+        return -1;
+    }
+
+    @Test
+    void theBlowEndsWhenItWasSaidTo() {
+        ConverterBath vessel = charged(1000, 0);
+        Plan plan = SteelTrial.plan(new Converter(vessel, 1, Cell.Lining.ACIDIC));
+        int end = first(plan, Stage.DONE), ruined = first(plan, Stage.OVERBLOWN);
+        assertTrue(end > 60 && end < 110 && ruined > end, end + " " + ruined);
+        assertEquals(0, vessel.blown(), "asking does not blow it");
+        for (int second = 0; second < end; second++) {
+            assertNotEquals(Steelmaking.Phase.END, vessel.phase(Cell.Lining.ACIDIC));
+            vessel.second(1, Cell.Lining.ACIDIC);
+        }
+        assertEquals(Steelmaking.Phase.END, vessel.phase(Cell.Lining.ACIDIC));
+        Moment at = plan.at(end / plan.step());
+        assertEquals(vessel.temperatureK(), at.kelvin(), 1e-6);
+        assertEquals(Steelmaking.ironMol(vessel.steel()), at.ironMol(), 1e-6);
+
+        // A little cold pig goes in with the iron; a great deal freezes the lot, and the trial says so while it is still in the hand.
+        assertTrue(SteelTrial.plan(new Converter(charged(900, 50), 1, Cell.Lining.ACIDIC)).moments().stream().noneMatch(each -> each.stage() == Stage.FROZEN));
+        Plan cold = SteelTrial.plan(new Converter(charged(500, 400), 1, Cell.Lining.ACIDIC));
+        assertEquals(Stage.FROZEN, cold.moments().getLast().stage());
+        ConverterBath stuck = charged(500, 400);
+        int seconds = 0;
+        for (; !stuck.frozen(); seconds++) stuck.second(1, Cell.Lining.ACIDIC);
+        assertEquals(seconds, cold.seconds());
+    }
+
+    @Test
+    void theLadleSetsAndTheCasterRunsDryWhenTheyWereSaidTo() {
+        Mixture steel = Steelmaking.steel(Steelmaking.recarburise(Steelmaking.pig(1000, .2, 0, 0, 0), Steelmaking.spiegel().scaled(3)));
+        LadleTrial.Plan still = LadleTrial.plan(steel, 1900, true, NONE, 293, null, 293);
+        double kelvin = 1900;
+        int seconds = 0;
+        for (; Thermite.molten(steel, kelvin); seconds++) kelvin = Thermite.ladleSecond(kelvin, steel.totalMoles(), 293);
+        assertEquals(seconds, still.runs());
+        assertTrue(still.runs() > 20 && still.casts() < 0 && still.heads() > 0 && still.heads() < still.bars() / 3, still.toString());
+        assertEquals(0, LadleTrial.plan(steel, 1700, true, NONE, 293, null, 293).runs(), "below its melting point it sets as it runs in");
+        assertEquals(steel.totalMoles(), LadleTrial.plan(steel, 1900, false, NONE, 293, null, 293).left(), 1e-9, "no ladle: on the floor");
+
+        // Slow enough for two guides, a converter heat does not all come down; as fast as five can hold it does; a hair faster it breaks out.
+        double top = SteelCasting.fastest(5, SteelCasting.superheat(steel, 1900), 1);
+        LadleTrial.Plan slow = LadleTrial.plan(steel, 1900, true, NONE, 293, new Caster(2, .10, 1), 293), fast = LadleTrial.plan(steel, 1900, true, NONE, 293, new Caster(5, .99 * top, 1), 293);
+        assertTrue(slow.stuck() > 50 && !slow.leaks() && slow.casts() < slow.runs(), slow.toString());
+        assertTrue(fast.stuck() < 1e-6 && !fast.leaks() && fast.casts() < slow.casts(), fast.toString());
+        assertTrue(LadleTrial.plan(steel, 1900, true, NONE, 293, new Caster(5, 1.02 * top, 1), 293).leaks());
+        // Steel straight from the blow still boils in the mould.
+        Mixture wild = Steelmaking.pig(1000, .1, 0, 0, 0).plus(com.trtr.chem.IronworksChemistry.WUSTITE, 12);
+        assertEquals(SteelCasting.Strand.THIN, LadleTrial.plan(Steelmaking.steel(wild), 1900, true, NONE, 293, new Caster(2, .10, 1), 293).strand());
+    }
+
+    @Test
+    void firesAndArcsAreCarriedForwardToo() {
+        // A puddling furnace with a tall stack: so much coal and it comes to nature, one piece less and it does not.
+        FurnaceParams tall = FurnaceParams.builder().grate(1).stack(11).fuelCapacity(64).loss(FurnaceParams.HEARTH_LOSS_W_PER_K * .5).body(6 * FurnaceParams.WALL_BODY_J_PER_K)
+                .air(FurnaceParams.EXCESS_AIR_MOL, FurnaceParams.EXCESS_AIR_MOL).build();
+        PuddleBath basin = new PuddleBath();
+        basin.charge(Steelmaking.standardPig(20));
+        FurnaceModel furnace = new FurnaceModel();
+        furnace.startAt(293);
+        SteelTrial.Puddling puddling = new SteelTrial.Puddling(basin, furnace, tall);
+        int coal = SteelTrial.missing(puddling, FurnaceFuel.COAL, .06);
+        assertTrue(coal > 1, "coal " + coal);
+        furnace.setFuel(FurnaceFuel.COAL, coal);
+        Plan plan = SteelTrial.plan(puddling);
+        assertEquals(Stage.DONE, plan.moments().getLast().stage());
+        assertTrue(plan.seconds() > 2 * Steelmaking.PUDDLE_SECONDS_PER_INGOT, plan.seconds() + " s of stirring and heating");
+        assertEquals(0, SteelTrial.missing(puddling, FurnaceFuel.COAL, .06));
+        furnace.setFuel(FurnaceFuel.COAL, coal - 1);
+        assertEquals(1, SteelTrial.missing(puddling, FurnaceFuel.COAL, .06));
+        furnace.setFuel(FurnaceFuel.COAL, coal / 2);
+        assertNotEquals(Stage.DONE, SteelTrial.plan(puddling).moments().getLast().stage());
+
+        // Ore thrown into the open hearth takes the carbon down at once.
+        FurnaceParams hearth = tall.toBuilder().airAt(1350).maxTarget(Steelmaking.OPEN_HEARTH_ROOF_K).build();
+        OpenHearthBath bath = new OpenHearthBath(), ore = new OpenHearthBath();
+        bath.setBath(Steelmaking.pig(100, 2, .5, .3, 0).atTemperature(293));
+        ore.setBath(bath.bath().plus(com.trtr.chem.TRTRSubstances.HEMATITE, 4));
+        FurnaceModel coke = new FurnaceModel();
+        coke.startAt(1950);
+        coke.setFuel(FurnaceFuel.COKE, 64);
+        Plan slow = SteelTrial.plan(new SteelTrial.OpenHearth(bath, coke, hearth, Cell.Lining.ACIDIC)), quick = SteelTrial.plan(new SteelTrial.OpenHearth(ore, coke, hearth, Cell.Lining.ACIDIC));
+        assertTrue(slow.settles() && quick.settles() && quick.seconds() < .8 * slow.seconds(), slow.seconds() + " " + quick.seconds());
+
+        // The arc: half the current takes longer, and a stub of electrode does not last.
+        FurnaceModel pot = new FurnaceModel();
+        pot.startAt(293);
+        pot.charge(Steelmaking.pig(100, 1, 0, 0, 0), ElectricHeat.ARC);
+        Plan full = SteelTrial.plan(new SteelTrial.Arc(pot, ElectricHeat.ARC, ElectricHeat.ARC_WATTS, 2000, 1, 600)), half = SteelTrial.plan(new SteelTrial.Arc(pot, ElectricHeat.ARC, ElectricHeat.ARC_WATTS, 2000, .5, 600));
+        assertTrue(first(full, Stage.DONE) > 10 && first(half, Stage.DONE) > 1.5 * first(full, Stage.DONE), first(full, Stage.DONE) + " " + first(half, Stage.DONE));
+        assertEquals(-1, first(SteelTrial.plan(new SteelTrial.Arc(pot, ElectricHeat.ARC, ElectricHeat.ARC_WATTS, 2000, 1, 20)), Stage.DONE));
+    }
+}

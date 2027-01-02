@@ -7,14 +7,13 @@ import com.trtr.chem.IronProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
-import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.knowledge.Milestones;
 import com.trtr.life.LifeModule;
 import com.trtr.multiblock.Cell;
 import com.trtr.process.BlastFurnaceRules;
-import com.trtr.process.CastIron;
 import com.trtr.process.ColdCharge;
+import com.trtr.process.ConverterBath;
 import com.trtr.process.Steelmaking;
 import com.trtr.process.Steelmaking.Phase;
 import net.minecraft.core.BlockPos;
@@ -35,19 +34,14 @@ import net.minecraft.world.level.block.state.BlockState;
  * 吹完加镜铁回碳脱氧。出的钢是带成分的铁条，渣是炉渣，碱性炉的磷渣是托马斯磷肥。
  */
 public class ConverterBlockEntity extends BlockEntity implements HotMetalReceiver, Device, com.trtr.measure.Heated {
-    public static final double CAPACITY_FE_MOL = Steelmaking.CONVERTER_INGOTS * Steelmaking.INGOT_FE_MOL;
+    public static final double CAPACITY_FE_MOL = ConverterBath.CAPACITY_FE_MOL;
     private static final int BLAST_HOLD_TICKS = 30;
 
-    private Mixture bath = Mixture.empty(Steelmaking.CHARGE_K);
-    private Mixture charged = Mixture.empty(Steelmaking.CHARGE_K);
-    private double liningWear;
-    private int blownSeconds;
+    /** 炉里的一切；每秒一步，试算（{@link com.trtr.process.SteelTrial}）走的也是它。 */
+    private final ConverterBath inside = new ConverterBath();
     private long blastTick = Long.MIN_VALUE;
-    /** 冷铁料（docs/014 冷料重熔）：还没化的生铁、一起装的焦炭、熔池为化冷料亏欠的温度、凝死的炉子。 */
-    private Mixture solid = Mixture.empty(Heat.AMBIENT_K);
-    private Mixture coke = Mixture.empty(Heat.AMBIENT_K);
-    private double chillK;
-    private boolean frozen;
+    /** 上一秒吹进来几成的风。 */
+    private double blastRatio = 1;
 
     public ConverterBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.CONVERTER_ENTITY.get(), pos, state);
@@ -60,24 +54,34 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     /** 离凝固点不到这么多度，铁水面上就开始结皮：再加冷料就要凝死了。 */
     private static final double SKIN_K = 60;
 
+    /** 炉里的一切，别动它。 */
+    public ConverterBath inside() {
+        return inside;
+    }
+
     public Mixture bath() {
-        return bath;
+        return inside.bath();
     }
 
     public boolean hasCharge() {
-        return Steelmaking.ironMol(bath) > 1e-6;
+        return inside.hasCharge();
     }
 
     public Phase phase() {
-        return Steelmaking.phase(bath, lining());
+        return inside.phase(lining());
     }
 
     public int blownSeconds() {
-        return blownSeconds;
+        return inside.blown();
     }
 
     public double liningLeft() {
-        return Math.max(0, 1 - liningWear / Steelmaking.CONVERTER_LINING_MOL);
+        return inside.liningLeft();
+    }
+
+    /** 上一秒吹进来几成的风；还没吹过是足风。 */
+    public double blastRatio() {
+        return blastRatio;
     }
 
     public boolean blowing() {
@@ -85,165 +89,80 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     }
 
     public double temperature() {
-        return hasCharge() ? Steelmaking.blowTemperature(charged, bath) - chillK : Atmosphere.ambientK(level, worldPosition);
+        return hasCharge() ? inside.temperatureK() : Atmosphere.ambientK(level, worldPosition);
     }
 
-    /** 鼓风机对着它有没有活干：有铁水，或者有冷料和化它的焦炭；凝死的炉子吹不动。 */
+    /** 鼓风机对着它有没有活干。 */
     public boolean wantsBlast() {
-        return !frozen && (hasCharge() || coldIronMol() > 1e-6 && cokeCarbonMol() > 1e-6);
+        return inside.wantsBlast();
     }
 
     /** 还没化的冷生铁，mol 铁。 */
     public double coldIronMol() {
-        return Steelmaking.ironMol(solid);
+        return inside.coldIronMol();
     }
 
     /** 炉里还没烧的焦炭，mol C。 */
     public double cokeCarbonMol() {
-        return coke.amountOf(TRTRSubstances.CARBON);
+        return inside.cokeCarbonMol();
     }
 
     /** 冷料加多了，整炉凝死：吹不动，凉透后空手凿出来。 */
     public boolean frozen() {
-        return frozen;
+        return inside.frozen();
     }
 
-    /** 装一份冷生铁（成分已把渗碳体拆开）：返回收下的铁量，mol。凝死的炉子不收；铁水加冷料不超过容量。 */
+    /** 装一份冷生铁（成分已把渗碳体拆开）：返回收下的铁量，mol。 */
     public double chargeCold(Mixture pig) {
-        double room = CAPACITY_FE_MOL - Steelmaking.ironMol(bath) - coldIronMol();
-        double available = IronProperties.ironMol(pig);
-        if (frozen || room <= 1e-6 || available <= 1e-6) {
-            return 0;
-        }
-        double taken = Math.min(room, available);
-        solid = solid.plusAll(CastIron.portion(pig, taken).atTemperature(Heat.AMBIENT_K));
-        setChanged();
+        double taken = inside.chargeCold(pig);
+        if (taken > 0) setChanged();
         return taken;
     }
 
     /** 装焦炭当化铁的燃料。 */
     public void chargeCoke(Mixture fuel) {
-        coke = coke.plusAll(fuel.atTemperature(Heat.AMBIENT_K));
+        inside.chargeCoke(fuel);
         setChanged();
-    }
-
-    /**
-     * 化铁期的一秒：炉里有焦炭、又有冷料（或熔池还欠着温度）时，这一秒的风全烧焦炭，不吹炼。
-     * 只有冷料、没有焦炭也没有铁水时风白吹。返回 true 表示这一秒已经用掉。
-     */
-    private boolean meltSecond(double ratio) {
-        double cold = coldIronMol();
-        double carbon = cokeCarbonMol();
-        if (carbon <= 1e-6 || cold <= 1e-6 && chillK <= 1e-6) {
-            return cold > 1e-6 && !hasCharge();
-        }
-        double liquid = Steelmaking.ironMol(bath);
-        double oxygen = (liquid + cold) * Steelmaking.BLOW_O2_PER_FE * Math.max(0, Math.min(1, ratio));
-        ColdCharge.Melt melt = ColdCharge.meltWithCoke(cold, carbon, oxygen);
-        if (melt.carbonBurnt() <= 0) {
-            return true;
-        }
-        double share = Math.min(1, melt.carbonBurnt() / carbon);
-        Mixture ash = coke.scaled(share).filter(substance -> substance != TRTRSubstances.CARBON).atTemperature(Steelmaking.CHARGE_K);
-        coke = share >= 1 - 1e-9 ? Mixture.empty(Heat.AMBIENT_K) : coke.scaled(1 - share);
-        if (melt.ironMelted() > 0) {
-            Mixture portion = CastIron.portion(solid, melt.ironMelted()).atTemperature(Steelmaking.CHARGE_K);
-            solid = melt.ironMelted() >= cold - 1e-9 ? Mixture.empty(Heat.AMBIENT_K) : solid.scaled(1 - melt.ironMelted() / cold);
-            bath = bath.plusAll(portion);
-            charged = charged.plusAll(portion);
-            chillK = ColdCharge.mixedChill(chillK, liquid, melt.ironMelted(), 0);
-        }
-        bath = bath.plusAll(ash);
-        charged = charged.plusAll(ash);
-        chillK = ColdCharge.reheated(chillK, Steelmaking.ironMol(bath), melt.spareKj());
-        blastTick = level.getGameTime();
-        DeviceBlock.setLit(level, worldPosition, true);
-        setChanged();
-        return true;
-    }
-
-    /** 吹炼的一秒之后：泡在铁水里的冷料化进去一些，热从熔池里出；炉温掉到凝固点以下就凝死。 */
-    private void dissolveCold() {
-        double cold = coldIronMol();
-        double liquid = Steelmaking.ironMol(bath);
-        ColdCharge.Dissolve step = ColdCharge.dissolve(cold, liquid, chillK);
-        if (step.ironMelted() > 0) {
-            Mixture portion = CastIron.portion(solid, step.ironMelted()).atTemperature(Steelmaking.CHARGE_K);
-            solid = step.ironMelted() >= cold - 1e-9 ? Mixture.empty(Heat.AMBIENT_K) : solid.scaled(1 - step.ironMelted() / cold);
-            bath = bath.plusAll(portion);
-            charged = charged.plusAll(portion);
-            chillK = step.chillK();
-        }
-        if (chillK > 0 && ColdCharge.frozen(bath, temperature())) {
-            frozen = true;
-            DeviceBlock.setLit(level, worldPosition, false);
-        }
     }
 
     /** 凿出凝死的一炉：金属按生铁锭掉在炉前，渣另成几块；炉衬伤掉一截。返回锭数。 */
     public int digOut() {
-        if (!frozen || level == null) return 0;
+        if (!frozen() || level == null) return 0;
         BlockPos out = worldPosition.relative(getBlockState().getValue(DeviceBlock.FACING));
-        Mixture metal = IronProperties.metalPart(bath).plusAll(solid);
+        ConverterBath.Poured all = inside.dugOut();
         int ingots = 0;
-        for (ItemStack pigs : IronworksModule.pigs(metal)) {
+        for (ItemStack pigs : IronworksModule.pigs(all.steel().plusAll(all.solid()))) {
             ingots += pigs.getCount();
             throwOut(out, pigs);
         }
-        IronworksModule.slagPieces(bath.filter(IronProperties::isSlag), Heat.AMBIENT_K, level, worldPosition).forEach(stack -> throwOut(out, stack));
-        bath = Mixture.empty(Steelmaking.CHARGE_K);
-        charged = bath;
-        solid = Mixture.empty(Heat.AMBIENT_K);
-        coke = solid;
-        chillK = 0;
-        frozen = false;
-        blownSeconds = 0;
-        liningWear += ColdCharge.SKULL_LINING_DAMAGE * Steelmaking.CONVERTER_LINING_MOL;
+        IronworksModule.slagPieces(all.slag(), Heat.AMBIENT_K, level, worldPosition).forEach(stack -> throwOut(out, stack));
         setChanged();
-        if (liningWear >= Steelmaking.CONVERTER_LINING_MOL) {
-            level.destroyBlock(worldPosition, false);
-        }
+        if (inside.liningLeft() <= 0) level.destroyBlock(worldPosition, false);
         return ingots;
     }
 
     /** 兑铁水：返回收下的铁量，mol。吹过的炉子要先出钢才能再兑。 */
     public double accept(Mixture hotMetal) {
-        double room = CAPACITY_FE_MOL - Steelmaking.ironMol(bath) - coldIronMol();
-        double available = IronProperties.ironMol(hotMetal);
-        if (blownSeconds > 0 || frozen || room <= 1e-6 || available <= 1e-6) {
-            return 0;
-        }
-        double taken = Math.min(room, available);
-        Mixture portion = IronworksModule.freeCarbon(CastIron.portion(hotMetal, taken)).atTemperature(Steelmaking.CHARGE_K);
-        chillK = ColdCharge.mixedChill(chillK, Steelmaking.ironMol(bath), taken, 0);
-        bath = bath.plusAll(portion);
-        charged = charged.plusAll(portion);
-        setChanged();
+        double taken = inside.accept(IronworksModule.freeCarbon(hotMetal));
+        if (taken > 0) setChanged();
         return taken;
     }
 
     /** 鼓风机吹一秒。 */
     public void blow(double ratio) {
-        if (level == null || frozen || meltSecond(ratio)) return;
-        if (!hasCharge()) return;
-        blastTick = level.getGameTime();
-        Mixture before = bath;
+        if (level == null) return;
         Phase was = phase();
-        bath = Steelmaking.blowSecond(bath, lining(), Steelmaking.blowOxygen(bath, ratio));
-        blownSeconds++;
-        liningWear += Steelmaking.liningAttack(bath, lining(), before) * 1000 / Math.max(1, Steelmaking.ironMol(bath));
-        DeviceBlock.setLit(level, worldPosition, true);
+        ConverterBath.Second second = inside.second(ratio, lining());
+        if (second == ConverterBath.Second.IDLE || second == ConverterBath.Second.WASTED) return;
+        blastTick = level.getGameTime();
+        blastRatio = Math.clamp(ratio, 0, 1);
+        DeviceBlock.setLit(level, worldPosition, !frozen());
         Phase now = phase();
-        if (now != was && level instanceof ServerLevel server) {
+        if (second != ConverterBath.Second.MELTING && now != was && level instanceof ServerLevel server) {
             if (now == Phase.END) Milestones.awardNear(server, worldPosition, 16, "steam/ninety_seconds");
             if (was == Phase.AFTERBLOW && now != Phase.AFTERBLOW) Milestones.awardNear(server, worldPosition, 16, "steam/phosphorus");
         }
-        if (liningWear >= Steelmaking.CONVERTER_LINING_MOL) {
-            breakOut();
-            setChanged();
-            return;
-        }
-        dissolveCold();
+        if (second == ConverterBath.Second.THROUGH) breakOut();
         setChanged();
     }
 
@@ -254,25 +173,22 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     /** 炉衬吃穿：钢水漏到地上凝成一摊碎铁，转炉报废。 */
     private void breakOut() {
         double kelvin = temperature();
-        IronworksModule.skulls(IronProperties.metalPart(bath).plusAll(solid))
+        ConverterBath.Poured all = inside.dugOut();
+        IronworksModule.skulls(all.steel().plusAll(all.solid()))
                 .forEach(stack -> throwOut(worldPosition, com.trtr.forge.Workpieces.hot(stack, Math.min(kelvin, 1500), level, worldPosition)));
-        IronworksModule.slagPieces(bath.filter(IronProperties::isSlag), kelvin, level, worldPosition).forEach(stack -> throwOut(worldPosition, stack));
-        bath = Mixture.empty(Steelmaking.CHARGE_K);
-        charged = bath;
-        solid = Mixture.empty(Heat.AMBIENT_K);
-        coke = solid;
+        IronworksModule.slagPieces(all.slag(), kelvin, level, worldPosition).forEach(stack -> throwOut(worldPosition, stack));
         level.destroyBlock(worldPosition, false);
     }
 
     /** 出钢：炉口前面（或者低一格）有钢包就倒进包里，装不下的和没有包的浇成钢锭，和渣一起落在转炉前面。返回钢锭根数。 */
     public int pour() {
-        if (!hasCharge() || frozen || level == null) return 0;
+        if (!hasCharge() || frozen() || level == null) return 0;
         BlockPos out = worldPosition.relative(getBlockState().getValue(DeviceBlock.FACING));
-        dropCold(out);
-        double skull = ColdCharge.skullShare(bath, temperature());
-        Mixture whole = Steelmaking.steel(bath);
-        Mixture steel = com.trtr.steel.Tapping.into(level, java.util.List.of(out, out.below()), whole.scaled(1 - skull), temperature());
-        Mixture slag = Steelmaking.slag(bath);
+        ConverterBath.Poured all = inside.pour();
+        dropCold(out, all.solid(), all.coke());
+        double kelvin = all.kelvin();
+        Mixture steel = com.trtr.steel.Tapping.into(level, ladlePlaces(), all.steel(), kelvin);
+        Mixture slag = all.slag();
         int bars = 0;
         for (ItemStack stack : IronworksModule.steelBars(steel, 1500, level.getGameTime(), Atmosphere.ambientK(level, worldPosition))) {
             if (com.trtr.forge.Workpieces.isBar(stack)) bars += stack.getCount();
@@ -284,7 +200,6 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
                     new ItemStack(LifeModule.THOMAS_PHOSPHATE.get(), Math.min(64, left)));
         }
         Mixture rest = slag.plus(com.trtr.chem.IronworksChemistry.TRICALCIUM_PHOSPHATE, -phosphate * Steelmaking.PHOSPHATE_PER_FERTILIZER);
-        double kelvin = temperature();
         for (ItemStack lump : IronworksModule.slagPieces(rest, kelvin, level, worldPosition)) {
             if (Steelmaking.isVanadiumSlag(rest)) {
                 lump = com.trtr.forge.Workpieces.hot(Compositions.with(com.trtr.chemworks.ChemWorksModule.VANADIUM_SLAG.get(), Compositions.of(lump))
@@ -292,27 +207,49 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
             }
             throwOut(out, lump);
         }
-        bath = Mixture.empty(Steelmaking.CHARGE_K);
-        charged = bath;
-        // 凝在炉壁上的钢留给下一炉，和冷料一样化进铁水。
-        solid = skull > 0 ? IronProperties.metalPart(whole).scaled(skull).atTemperature(Heat.AMBIENT_K) : Mixture.empty(Heat.AMBIENT_K);
-        blownSeconds = 0;
-        chillK = 0;
         DeviceBlock.setLit(level, worldPosition, false);
         setChanged();
         return bars;
     }
 
+    /** 出钢时钢包放在哪几格接得住。 */
+    public java.util.List<BlockPos> ladlePlaces() {
+        BlockPos out = worldPosition.relative(getBlockState().getValue(DeviceBlock.FACING));
+        return java.util.List.of(out, out.below());
+    }
+
     /** 没化完的冷生铁和没烧的焦炭原样倒出来。 */
-    private void dropCold(BlockPos out) {
+    private void dropCold(BlockPos out, Mixture solid, Mixture coke) {
         IronworksModule.pigs(solid).forEach(stack -> throwOut(out, stack));
-        if (cokeCarbonMol() > 1e-3) {
-            int lumps = Math.max(1, (int) Math.floor(cokeCarbonMol() / com.trtr.process.Coking.COKE_CARBON_MOL + 1e-9));
-            ItemStack lump = Compositions.ingot(IronworksModule.COKE.get(), coke.scaled(1.0 / lumps));
-            for (int left = lumps; left > 0; left -= 64) throwOut(out, lump.copyWithCount(Math.min(64, left)));
+        double carbon = coke.amountOf(TRTRSubstances.CARBON);
+        if (carbon <= 1e-3) return;
+        int lumps = Math.max(1, (int) Math.floor(carbon / com.trtr.process.Coking.COKE_CARBON_MOL + 1e-9));
+        ItemStack lump = Compositions.ingot(IronworksModule.COKE.get(), coke.scaled(1.0 / lumps));
+        for (int left = lumps; left > 0; left -= 64) throwOut(out, lump.copyWithCount(Math.min(64, left)));
+    }
+
+    /** 往炉里加这一摞：冷生铁装得下几件装几件，镜铁一块一块加，焦炭、石灰整摞倒。返回用掉几件。界面的试算先往抄出来的那份里加。 */
+    public static int add(ConverterBath inside, ItemStack held) {
+        if (inside.frozen()) return 0;
+        if (held.is(IronworksModule.PIG_IRON_ITEM.get())) {
+            Mixture each = IronworksModule.ironCharge(held);
+            int taken = 0;
+            while (each != null && taken < held.getCount() && inside.room() >= IronProperties.ironMol(each) - 1e-6 && inside.chargeCold(each) > 0) taken++;
+            return taken;
         }
-        solid = Mixture.empty(Heat.AMBIENT_K);
-        coke = solid;
+        if (IronworksModule.isCoke(held)) {
+            inside.chargeCoke(Compositions.of(held).scaled(held.getCount()));
+            return held.getCount();
+        }
+        if (held.is(IronworksModule.SPIEGELEISEN.get())) {
+            if (!inside.hasCharge()) return 0;
+            inside.recarburise(IronworksModule.freeCarbon(Compositions.of(held)));
+            return 1;
+        }
+        double lime = limeMol(held);
+        if (lime <= 0) return 0;
+        inside.addLime(lime * held.getCount()); // lime may go in before the iron: the whole stack at once
+        return held.getCount();
     }
 
     private static double limeMol(ItemStack stack) {
@@ -330,8 +267,8 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     private int patch(ItemStack bricks) {
         double each = com.trtr.component.Weights.kgEach(bricks) * 1000 / 60;
         int used = 0;
-        while (used < bricks.getCount() && liningWear > 0.5 * each) {
-            liningWear = Math.max(0, liningWear - each);
+        while (used < bricks.getCount() && inside.wear() > 0.5 * each) {
+            inside.patch(each);
             used++;
         }
         return used;
@@ -345,7 +282,7 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
-        if (frozen) {
+        if (frozen()) {
             player.displayClientMessage(status(), true);
             return;
         }
@@ -362,46 +299,30 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
             return;
         }
         if (held.is(IronworksModule.SAMPLING_SPOON.get())) {
-            if (!blowing()) bath = Samples.scoop(player, this, bath, hasCharge());
+            if (!blowing()) inside.setBath(Samples.scoop(player, this, bath(), hasCharge()));
             else player.displayClientMessage(Component.translatable("message.trtr.sample.blowing"), true);
             setChanged();
             return;
         }
-        if (held.is(IronworksModule.PIG_IRON_ITEM.get())) {
-            // cold pig: as many of the stack as there is room for
-            Mixture each = IronworksModule.ironCharge(held);
-            int taken = 0;
-            while (each != null && taken < held.getCount()
-                    && CAPACITY_FE_MOL - Steelmaking.ironMol(bath) - coldIronMol() >= IronProperties.ironMol(each) - 1e-6
-                    && chargeCold(each) > 0) {
-                taken++;
-            }
-            held.consume(taken, player);
-        } else if (IronworksModule.isCoke(held)) {
-            chargeCoke(Compositions.of(held).scaled(held.getCount()));
-            held.consume(held.getCount(), player);
-        } else if (held.is(IronworksModule.SPIEGELEISEN.get())) {
-            if (hasCharge()) {
-                bath = Steelmaking.recarburise(bath, IronworksModule.freeCarbon(Compositions.of(held)));
-                held.consume(1, player);
-            }
-        } else {
-            // lime may go in before the iron: the whole stack at once
-            bath = bath.plus(TRTRSubstances.CALCIUM_OXIDE, limeMol(held) * held.getCount());
-            held.consume(held.getCount(), player);
-        }
+        held.consume(add(inside, held), player);
         setChanged();
         player.displayClientMessage(status(), true);
     }
 
     @Override
     public void useEmpty(Player player) {
-        if (frozen) {
+        if (!player.isShiftKeyDown() && com.trtr.scene.BathMenu.open(player, this)) return;
+        empty(player);
+    }
+
+    /** 出钢；凝死的是凿出来。 */
+    public void empty(Player player) {
+        if (frozen()) {
             int ingots = digOut();
             player.displayClientMessage(Component.translatable("message.trtr.converter.dug_out", ingots), true);
             return;
         }
-        if (hasCharge() && !blowing() && blownSeconds > 0) {
+        if (canPour()) {
             int bars = pour();
             player.displayClientMessage(coldIronMol() > 1e-6 ? Component.translatable("message.trtr.converter.skull", bars,
                     String.format(Locale.ROOT, "%.1f", coldIronMol() / Steelmaking.INGOT_FE_MOL))
@@ -411,8 +332,14 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         player.displayClientMessage(status(), true);
     }
 
+    /** 停了风、吹过的才倒得出钢。 */
+    public boolean canPour() {
+        return hasCharge() && !frozen() && !blowing() && blownSeconds() > 0;
+    }
+
     public Component status() {
-        if (frozen) {
+        Mixture bath = bath();
+        if (frozen()) {
             return Component.translatable("message.trtr.converter.frozen",
                     String.format(Locale.ROOT, "%.0f", (Steelmaking.ironMol(bath) + coldIronMol()) / Steelmaking.INGOT_FE_MOL));
         }
@@ -431,8 +358,8 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
         }
         Component plain = Component.translatable("message.trtr.converter.status",
                 String.format(Locale.ROOT, "%.0f", Steelmaking.ironMol(bath) / Steelmaking.INGOT_FE_MOL),
-                Component.translatable("message.trtr.converter.flame." + (blownSeconds == 0 ? "waiting" : phase().key())),
-                blownSeconds, (int) Math.round(liningLeft() * 100));
+                Component.translatable("message.trtr.converter.flame." + (blownSeconds() == 0 ? "waiting" : phase().key())),
+                blownSeconds(), (int) Math.round(liningLeft() * 100));
         double limeNeeded = com.trtr.process.ThomasSlag.limeNeeded(bath);
         if (lining() != Cell.Lining.BASIC || limeNeeded <= 1e-6) {
             return plain;
@@ -448,34 +375,21 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     public void dropContents() {
         // molten charge is lost with the vessel; what never melted falls out
         if (level != null && (coldIronMol() > 1e-6 || cokeCarbonMol() > 1e-6)) {
-            dropCold(worldPosition);
+            dropCold(worldPosition, inside.solid(), inside.coke());
+            inside.clearCold();
         }
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("bath", MixtureNbt.write(bath));
-        tag.put("charged", MixtureNbt.write(charged));
-        tag.putDouble("lining_wear", liningWear);
-        tag.putInt("blown", blownSeconds);
-        tag.put("solid", MixtureNbt.write(solid));
-        tag.put("coke", MixtureNbt.write(coke));
-        tag.putDouble("chill", chillK);
-        tag.putBoolean("frozen", frozen);
+        com.trtr.component.SteelNbt.write(inside, tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        bath = MixtureNbt.read(tag.getCompound("bath")).atTemperature(Steelmaking.CHARGE_K);
-        charged = MixtureNbt.read(tag.getCompound("charged")).atTemperature(Steelmaking.CHARGE_K);
-        liningWear = tag.getDouble("lining_wear");
-        blownSeconds = tag.getInt("blown");
-        solid = MixtureNbt.read(tag.getCompound("solid")).atTemperature(Heat.AMBIENT_K);
-        coke = MixtureNbt.read(tag.getCompound("coke")).atTemperature(Heat.AMBIENT_K);
-        chillK = tag.getDouble("chill");
-        frozen = tag.getBoolean("frozen");
+        com.trtr.component.SteelNbt.read(tag, inside);
     }
 
     /** 测点：温度。 */

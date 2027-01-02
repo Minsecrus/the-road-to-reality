@@ -9,7 +9,6 @@ import com.trtr.chem.IronProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
-import com.trtr.component.MixtureNbt;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.life.LifeModule;
 import com.trtr.lime.FurnaceStation;
@@ -20,6 +19,7 @@ import com.trtr.multiblock.MultiblockCoreBlockEntity;
 import com.trtr.process.BlastFurnaceRules;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
+import com.trtr.process.OpenHearthBath;
 import com.trtr.process.Steelmaking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,10 +39,10 @@ import net.minecraft.world.level.block.state.BlockState;
 public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
     /** 两座蓄热室轮换，把进炉的空气和煤气预热到这么热（西门子平炉的蓄热室 1000～1200 ℃）。 */
     public static final double REGENERATED_K = 1350;
-    public static final double CAPACITY_FE_MOL = Steelmaking.OPEN_HEARTH_INGOTS * Steelmaking.INGOT_FE_MOL;
+    public static final double CAPACITY_FE_MOL = OpenHearthBath.CAPACITY_FE_MOL;
 
-    private Mixture bath = Mixture.empty(Heat.AMBIENT_K);
-    private int seconds;
+    /** 熔池；每秒一步，试算（{@link com.trtr.process.SteelTrial}）走的也是它。 */
+    private final OpenHearthBath inside = new OpenHearthBath();
 
     public OpenHearthBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.OPEN_HEARTH_ENTITY.get(), pos, state);
@@ -77,7 +77,7 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     @Override
     protected Mixture ware() {
-        return bath;
+        return bath();
     }
 
     public Cell.Lining lining() {
@@ -86,27 +86,32 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     }
 
     public Mixture bath() {
-        return bath;
+        return inside.bath();
+    }
+
+    /** 熔池，别动它。 */
+    public OpenHearthBath inside() {
+        return inside;
     }
 
     public int seconds() {
-        return seconds;
+        return inside.seconds();
     }
 
     public double carbonPercent() {
-        return bath.isEmpty() ? 0 : IronProperties.carbonPercent(bath);
+        return bath().isEmpty() ? 0 : IronProperties.carbonPercent(bath());
     }
 
     public boolean hot() {
-        return furnace.temperature() >= Steelmaking.OPEN_HEARTH_MIN_K;
+        return OpenHearthBath.hot(furnace.temperature());
     }
 
     /** 漏斗口用：这一类物品装不装（不真装）。 */
     public boolean wouldCharge(ItemStack stack) {
         // 试装一次再放回去：答案和 charge 完全一致（漏斗问过之后就真的给，装不下的那件会丢）。
-        Mixture before = bath;
+        Mixture before = bath();
         boolean fits = add(stack);
-        bath = before;
+        inside.setBath(before);
         return fits;
     }
 
@@ -118,7 +123,11 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     }
 
     private boolean add(ItemStack stack) {
-        if (!structureValid()) return false;
+        return structureValid() && add(inside, stack);
+    }
+
+    /** 装一件料，装不下、不收的返回 false。界面的试算先往抄出来的那份里装。 */
+    public static boolean add(OpenHearthBath inside, ItemStack stack) {
         Mixture piece = IronworksModule.ironCharge(stack);
         if (piece == null) {
             Mixture mixture = Compositions.of(stack);
@@ -132,10 +141,8 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
                 return false;
             }
         }
-        if (Steelmaking.ironMol(bath) + IronProperties.ironMol(piece) > CAPACITY_FE_MOL + 1e-6) {
-            return false;
-        }
-        bath = bath.plusAll(piece);
+        if (!inside.fits(piece)) return false;
+        inside.setBath(inside.bath().plusAll(piece));
         return true;
     }
 
@@ -143,17 +150,15 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     protected void process() {
         furnace.takeBurnt(FurnaceFuel.COKE, Integer.MAX_VALUE);
         furnace.takeBurnt(FurnaceFuel.COAL, Integer.MAX_VALUE);
-        if (Steelmaking.ironMol(bath) > 0 && hot()) {
-            bath = Steelmaking.openHearthSecond(bath.atTemperature(furnace.temperature()), lining());
-            seconds++;
-        }
+        inside.second(furnace.temperature(), lining());
     }
 
     /** 出钢：炉门边上挨着钢包就流进包里，装不下的和没有包的浇成钢锭。 */
     public List<ItemStack> tapSteel() {
         List<ItemStack> out = new ArrayList<>();
+        Mixture bath = bath();
         if (Steelmaking.ironMol(bath) <= 0 || level == null) return out;
-        Mixture steel = com.trtr.steel.Tapping.into(level, java.util.Arrays.stream(Direction.values()).map(worldPosition::relative).toList(), Steelmaking.steel(bath), furnace.temperature());
+        Mixture steel = com.trtr.steel.Tapping.into(level, ladlePlaces(), Steelmaking.steel(bath), furnace.temperature());
         out.addAll(IronworksModule.steelBars(steel, 1500, level.getGameTime(), ambientK()));
         Mixture slag = Steelmaking.slag(bath);
         int phosphate = Steelmaking.thomasPhosphate(slag);
@@ -162,10 +167,14 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         }
         out.addAll(IronworksModule.slagPieces(slag.plus(com.trtr.chem.IronworksChemistry.TRICALCIUM_PHOSPHATE, -phosphate * Steelmaking.PHOSPHATE_PER_FERTILIZER),
                 furnace.temperature(), level, worldPosition));
-        bath = Mixture.empty(Heat.AMBIENT_K);
-        seconds = 0;
+        inside.clear();
         setChanged();
         return out;
+    }
+
+    /** 出钢时钢包放在哪几格接得住。 */
+    public List<BlockPos> ladlePlaces() {
+        return java.util.Arrays.stream(Direction.values()).map(worldPosition::relative).toList();
     }
 
     @Override
@@ -180,7 +189,7 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     @Override
     public boolean useItem(ItemStack stack, Player player, InteractionHand hand) {
         if (stack.is(IronworksModule.SAMPLING_SPOON.get())) {
-            bath = Samples.scoop(player, this, bath, hot());
+            inside.setBath(Samples.scoop(player, this, bath(), hot()));
             setChanged();
             return true;
         }
@@ -192,9 +201,20 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         return moved > 0;
     }
 
+    /** 化平了、炼过的才倒得出。 */
+    public boolean canTap() {
+        return hot() && seconds() > 0;
+    }
+
+    /** 空手打开界面（{@link com.trtr.scene.BathMenu}）；没砌好的说哪里不对，蹲下空手还是出钢。 */
+    @Override
+    public boolean open(Player player) {
+        return structureValid() && com.trtr.scene.BathMenu.open(player, this);
+    }
+
     @Override
     public void useEmpty(Player player) {
-        if (hot() && seconds > 0) {
+        if (canTap()) {
             tapSteel().forEach(stack -> KnappingMenu.give(player, stack));
         }
     }
@@ -205,13 +225,13 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
             return structureStatus();
         }
         return Component.translatable("message.trtr.open_hearth.status", fireColorText(), fuelCount(),
-                regenerators(), String.format(Locale.ROOT, "%.0f", Steelmaking.ironMol(bath) / Steelmaking.INGOT_FE_MOL),
-                Component.translatable("sense.trtr.bath." + boil()), seconds);
+                regenerators(), String.format(Locale.ROOT, "%.0f", Steelmaking.ironMol(bath()) / Steelmaking.INGOT_FE_MOL),
+                Component.translatable("sense.trtr.bath." + boil()), seconds());
     }
 
     /** 熔池的样子：碳和渣里的氧化铁碰上就冒一氧化碳，碳越少泡越少。含碳到底多少，舀一勺试样去看（{@link Samples}）。 */
     private String boil() {
-        if (bath.isEmpty()) return "empty";
+        if (bath().isEmpty()) return "empty";
         if (!hot()) return "pasty";
         double carbon = carbonPercent();
         return carbon >= 1 ? "rolling" : carbon >= 0.4 ? "bubbling" : carbon >= 0.1 ? "winking" : "flat";
@@ -219,10 +239,9 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     @Override
     protected void spill() {
-        IronworksModule.pigs(IronProperties.metalPart(bath)).forEach(this::drop);
-        IronworksModule.slagPieces(bath.filter(IronProperties::isSlag), Heat.AMBIENT_K, level, worldPosition).forEach(this::drop);
-        bath = Mixture.empty(Heat.AMBIENT_K);
-        seconds = 0;
+        IronworksModule.pigs(IronProperties.metalPart(bath())).forEach(this::drop);
+        IronworksModule.slagPieces(bath().filter(IronProperties::isSlag), Heat.AMBIENT_K, level, worldPosition).forEach(this::drop);
+        inside.clear();
     }
 
     @Override
@@ -234,14 +253,12 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("bath", MixtureNbt.write(bath));
-        tag.putInt("seconds", seconds);
+        com.trtr.component.SteelNbt.write(inside, tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        bath = MixtureNbt.read(tag.getCompound("bath"));
-        seconds = tag.getInt("seconds");
+        com.trtr.component.SteelNbt.read(tag, inside);
     }
 }

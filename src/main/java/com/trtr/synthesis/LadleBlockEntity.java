@@ -154,7 +154,7 @@ public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.m
     @Override
     public void stepSecond() {
         double around = Atmosphere.ambientK(level, worldPosition);
-        temperature = melt.isEmpty() ? around : Math.max(around, temperature - Thermite.ladleCooling(melt.totalMoles()));
+        temperature = Thermite.ladleSecond(temperature, melt.totalMoles(), around);
     }
 
     @Override

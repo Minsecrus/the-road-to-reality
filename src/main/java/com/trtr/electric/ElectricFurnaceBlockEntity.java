@@ -176,9 +176,27 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     /** 调温器此刻要多少瓦：把炉子连料顶到设定温度还差的热，炉壁散的也补上，不超过电阻丝、电弧的额定。 */
     private double wantedWatts() {
         if (!on || kind() == Kind.ARC && electrodeSeconds <= 0) return 0;
-        double rated = kind() == Kind.ARC ? ElectricHeat.ARC_WATTS
+        return com.trtr.process.ArcBath.wantedWatts(furnace, params().withAmbient(ambientK()), ratedWatts(), fullK());
+    }
+
+    /** 此刻这样用，最多吃得下多少瓦。 */
+    public double ratedWatts() {
+        return kind() == Kind.ARC ? ElectricHeat.ARC_WATTS
                 : graphitising() || acheson() || registered() != null ? ElectricHeat.GRAPHITISING_WATTS : ElectricHeat.RESISTANCE_WATTS;
-        return Math.min(rated, furnace.wantedJoules(params().withAmbient(ambientK()), fullK()));
+    }
+
+    public boolean on() {
+        return on;
+    }
+
+    /** 上次结算时电网给了要的几成。 */
+    public double powerRatio() {
+        return powerRatio;
+    }
+
+    /** 电极还烧得几秒。 */
+    public int electrodeSeconds() {
+        return electrodeSeconds;
     }
 
     /** 电炉不烧东西，风门管不着。 */
@@ -422,7 +440,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     public ItemStack extractItem(int max, boolean simulate) {
         if (outputs.isEmpty() && kind() == Kind.ARC && !on && !furnace.contents().isEmpty()) {
             List<ItemStack> heat = poured(furnace.contents());
-            if (simulate && ladleBelow() != null) heat = poured(without(furnace.contents(), metalOf(furnace.contents())));
+            if (simulate && ladleBelow() != null) heat = poured(without(furnace.contents(), com.trtr.process.ArcBath.metal(furnace.contents())));
             if (simulate) return heat.isEmpty() ? ItemStack.EMPTY : heat.get(0);
             outputs.addAll(tap());
         }
@@ -435,11 +453,6 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return taken;
     }
 
-    private static boolean isMetal(Substance substance) {
-        return substance.formula().atoms().size() == 1 && substance != TRTRSubstances.CARBON
-                && substance != ElectricSubstances.GRAPHITE && substance != ElectricSubstances.PHOSPHORUS;
-    }
-
     /** 出炉：金属相成一块合金，其余成渣。 */
     public List<ItemStack> tap() {
         List<ItemStack> out = new ArrayList<>(outputs);
@@ -448,7 +461,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             double hearthK = temperature();
             Mixture all = furnace.dump();
             LadleBlockEntity ladle = ladleBelow();
-            Mixture metal = metalOf(all);
+            Mixture metal = com.trtr.process.ArcBath.metal(all);
             if (ladle != null && metal.totalMoles() >= 0.01) {
                 double left = metal.totalMoles() - ladle.pour(metal, hearthK);
                 out.addAll(poured(without(all, metal)));
@@ -456,7 +469,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             } else {
                 out.addAll(poured(all));
             }
-            if (all.filter(ElectricFurnaceBlockEntity::isMetal).totalMoles() >= 0.01) {
+            if (all.filter(com.trtr.process.ArcBath::isMetal).totalMoles() >= 0.01) {
                 com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/arc_furnace");
             }
             for (ItemStack made : out) com.trtr.forge.Workpieces.hot(made, Math.min(hearthK, MAX_SOLID_K), level, worldPosition);
@@ -465,23 +478,17 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return out;
     }
 
+    /** 出钢时钢包放在哪一格接得住。 */
+    public List<BlockPos> ladlePlaces() {
+        return List.of(worldPosition.below());
+    }
+
     private LadleBlockEntity ladleBelow() {
         return level != null && level.getBlockEntity(worldPosition.below()) instanceof LadleBlockEntity ladle ? ladle : null;
     }
 
     /** 倒出来凝住的那一块至多这么热：炉里三千多度，离了弧很快就不那么白了。 */
     private static final double MAX_SOLID_K = 1800;
-
-    /** 铁水里溶得住的碳，占金属质量的比例：炼钢时钢里的碳不会浮到渣里去。 */
-    public static final double DISSOLVED_CARBON = 0.02;
-
-    /** 出炉时归金属的那部分：全部金属，有铁时再带上溶在里面的碳。 */
-    private static Mixture metalOf(Mixture all) {
-        Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
-        double carbon = metal.contains(TRTRSubstances.IRON)
-                ? Math.min(all.amountOf(TRTRSubstances.CARBON), DISSOLVED_CARBON * metal.totalMass() / TRTRSubstances.CARBON.molarMass()) : 0;
-        return carbon > 1e-9 ? metal.plus(TRTRSubstances.CARBON, carbon) : metal;
-    }
 
     private static Mixture without(Mixture all, Mixture part) {
         Mixture rest = all;
@@ -493,7 +500,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     private static List<ItemStack> poured(Mixture contents) {
         List<ItemStack> out = new ArrayList<>();
         Mixture all = contents.atTemperature(Heat.AMBIENT_K);
-        Mixture metal = metalOf(all);
+        Mixture metal = com.trtr.process.ArcBath.metal(all);
         Mixture rest = without(all, metal);
         if (metal.totalMoles() >= 0.01) out.add(ElectricModule.metal(metal));
         if (rest.totalMoles() >= 0.01) out.add(Compositions.with(TRTRItems.SLAG.get(), rest));
@@ -503,6 +510,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     @Override
     public void useEmpty(Player player) {
         port.refresh();
+        if (kind() == Kind.ARC && !player.isShiftKeyDown() && com.trtr.scene.BathMenu.open(player, this)) return;
         if (player.isShiftKeyDown()) {
             double step = kind() == Kind.ARC ? ElectricHeat.ARC_STEP_K : ElectricHeat.SETPOINT_STEP_K;
             double top = kind() == Kind.ARC ? ElectricHeat.ARC_K : ElectricHeat.RESISTANCE_MAX_K;

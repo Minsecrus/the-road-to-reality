@@ -132,7 +132,9 @@ public class HeavyIndustryGameTests {
         helper.assertTrue(chilled.blownSeconds() == blown && !chilled.wantsBlast(), "A frozen heat cannot be blown");
         helper.assertTrue(chilled.pour() == 0 && chilled.accept(Steelmaking.standardPig(10)) == 0, "Nor poured, nor topped up");
         helper.assertTrue(!helper.getBlockState(chilledPos).getValue(DeviceBlock.LIT), "The vessel goes dark");
+        player.setShiftKeyDown(true); // otherwise the screen opens
         use(helper, player, ItemStack.EMPTY, chilledPos);
+        player.setShiftKeyDown(false);
         List<ItemStack> skull = dropped(helper, IronworksModule.PIG_IRON_ITEM.get());
         helper.assertTrue(total(skull) >= 98 && total(skull) <= 100, "The skull is dug out as pigs: " + total(skull));
         Mixture pig = Compositions.of(skull.getFirst());
