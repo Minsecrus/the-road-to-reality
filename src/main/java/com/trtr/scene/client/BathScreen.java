@@ -86,7 +86,7 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         BathState state = menu.bath();
         if (state.grate() == null) return 0;
         FurnaceFuel offered = FurnaceBlockEntity.fuelOf(candidate()), fuel = offered != null ? offered : mostly(state.furnace());
-        double carbon = Double.isNaN(target) ? state.kind() == Kind.PUDDLING ? Steelmaking.PUDDLED_CARBON_PERCENT + .01 : .25 : Math.max(target, .03);
+        double carbon = Double.isNaN(target) ? state.kind() == Kind.PUDDLING ? Steelmaking.PUDDLED_CARBON_PERCENT + .01 : MILD : Math.max(target, .03);
         int missing = fuels.ask(new Fuelled(state, fuel, carbon), () -> SteelTrial.missing(state.bath(), fuel, carbon));
         if (missing != told) {
             told = missing;
@@ -99,7 +99,10 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         return furnace.fuelBed().keySet().stream().max(java.util.Comparator.comparingDouble(FurnaceFuel::flameK)).orElse(furnace.burning() != null ? furnace.burning() : FurnaceFuel.COAL);
     }
 
-    /** 竖线停在第几点；一直倒不出来是 −1。没挑过时先停在最常要的那一点：碳烧完，或者够热了。 */
+    /** 平炉里没挑过时先停在这里：软钢的含碳，%。再往下炼只是多烧焦炭。 */
+    private static final double MILD = .25;
+
+    /** 竖线停在第几点；一直倒不出来是 −1。没挑过时先停在最常要的那一点：碳烧完，平炉是软钢，电弧炉是够热了。 */
     private int cursor(SteelTrial.Plan plan) {
         List<Moment> moments = plan.moments();
         int first = plan.firstPour();
@@ -107,6 +110,7 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         if (Double.isNaN(target)) {
             for (int i = first; i < moments.size(); i++) {
                 Moment each = moments.get(i);
+                if (menu.bath().kind() == Kind.OPEN_HEARTH && each.carbon() <= MILD) return i;
                 if (each.stage() == Stage.DONE && (menu.bath().kind() != Kind.ARC || each.kelvin() - each.freezingK() > 60)) return i;
             }
             return moments.size() - 1;
