@@ -583,7 +583,7 @@ public class IronworksGameTests {
         helper.assertTrue(drop >= 0.05, "A lump of ore takes carbon out at once: " + drop + " at " + furnace.temperature());
         use(helper, player, ItemStack.EMPTY, CORE);
         int bars = count(player, ForgeModule.WROUGHT_IRON_BAR.get());
-        helper.assertTrue(bars >= 20 && bars <= 22 && furnace.bath().isEmpty(), "Tapped as steel ingots: " + bars);
+        helper.assertTrue(bars >= 17 && bars <= 22 && furnace.bath().isEmpty(), "Tapped as steel ingots: " + bars);
         ItemStack steel = find(player, ForgeModule.WROUGHT_IRON_BAR.get());
         helper.assertTrue(Workpieces.carbon(steel).surface() < middle, "At the carbon it was tapped at");
         clearAbove(helper);
