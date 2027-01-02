@@ -80,6 +80,8 @@
 | `electric.Insulated` 与 `DeviceInsulation` | 电与信号 | 一切接电的设备，各报自己是哪一种绝缘：潮、老、漏电、击穿、摇表都由它管 |
 | `settler.Facilities.Survey.electricLight` | 人与货 | 夜里的灯有几成是电灯，停了电就不算 |
 | `signal.Contacts` | 电与信号 | 开关一类的设备：一对报动作的触点，和从仪表线来的命令 |
+| `block.Served` | 电与信号 | 成品摆在外面的设备：做好了没有，机械手、以后的自动下料都问它 |
+| `process.MachineLosses` | 电与信号 | 一切绕组和铁芯：效率由材料和送多少功率算出，越大越省 |
 | `control.Throttled` | 阀、汽门、风门的主人：水、热、力。开到几成过多少，由它们自己算 | 执行机构 |
 
 ## 先后

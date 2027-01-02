@@ -315,7 +315,7 @@ public final class ElectricModule {
             double resistance = MachineLosses.windingResistance(stack.getOrDefault(WINDING.get(), Composition.EMPTY).toMixture());
             event.getToolTip().add(Component.translatable("tooltip.trtr.winding",
                     String.format(java.util.Locale.ROOT, "%.1f", resistance),
-                    Math.round(MachineLosses.efficiency(resistance, stack.getOrDefault(CORE_LOSS.get(), 1.0)) * 100)).withStyle(ChatFormatting.DARK_AQUA));
+                    Math.round(MachineLosses.efficiency(resistance, stack.getOrDefault(CORE_LOSS.get(), 1.0), MachineLosses.REFERENCE_WATTS) * 100)).withStyle(ChatFormatting.DARK_AQUA));
         }
         if (stack.is(METAL_BUTTON.get()) || stack.is(ANODE_SLIME.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.metal_amount", String.format(java.util.Locale.ROOT,

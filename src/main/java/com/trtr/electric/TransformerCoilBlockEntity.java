@@ -38,8 +38,6 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
      */
     public static final double VOLTS_PER_TURN = 4.44 * Synchronism.RATED_HERTZ * 1.2 * 0.04;
     public static final double MAX_WATTS = 100_000;
-    /** 满载时绕组损耗和铁损，电解铜绕组。 */
-    private static final double COPPER_LOSS = 0.012, IRON_LOSS = 0.008;
 
     public enum Role { IDLE, PRIMARY, SECONDARY }
 
@@ -119,8 +117,8 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         return Math.max(received, sent) / MAX_WATTS;
     }
 
-    private double efficiency() {
-        return Math.max(0.1, 1 - COPPER_LOSS * MaterialProperties.relativeResistance(winding.toMixture()) - IRON_LOSS * coreLoss);
+    private double efficiency(double watts) {
+        return com.trtr.process.MachineLosses.coil(MaterialProperties.relativeResistance(winding.toMixture()), coreLoss, watts);
     }
 
     // ---- electric side
@@ -182,7 +180,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     public double demandWatts() {
         TransformerCoilBlockEntity partner = role == Role.PRIMARY ? partner() : null;
         drawn = partner == null || passedOn(partner) == null ? 0
-                : Math.min(MAX_WATTS, partner.coupled.lacking(partner.wanted / partner.passes(), 0) / (partner.efficiency() * efficiency()));
+                : Math.min(MAX_WATTS, partner.coupled.lacking(partner.wanted / partner.passes(), 0) / (partner.efficiency(partner.wanted) * efficiency(partner.wanted)));
         return drawn;
     }
 
@@ -195,7 +193,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     @Override
     public double capacityWatts() {
         TransformerCoilBlockEntity partner = role == Role.SECONDARY ? partner() : null;
-        return partner == null || supply() == null ? 0 : Math.min(MAX_WATTS, partner.spared) * partner.efficiency() * efficiency() * passes();
+        return partner == null || supply() == null ? 0 : Math.min(MAX_WATTS, partner.spared) * partner.efficiency(partner.spared) * efficiency(partner.spared) * passes();
     }
 
     @Override
@@ -238,7 +236,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         }
         received = drawn * ratio;
         drawn = 0;
-        if (received > 0 && partner != null) partner.coupled.take(received * partner.efficiency() * efficiency());
+        if (received > 0 && partner != null) partner.coupled.take(received * partner.efficiency(received) * efficiency(received));
         sent = sending;
         sending = 0;
         wantedVars = role == Role.SECONDARY ? result.reactive() * result.ratio() : 0; // a dead line draws none

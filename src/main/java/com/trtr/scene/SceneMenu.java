@@ -112,7 +112,7 @@ public abstract class SceneMenu extends AbstractContainerMenu {
      * 照世界里的样子用一下：把这一摞临时放到手上，对着机器的这一面右键。规则、事件、配料单记录都是世界里那一套，
      * 界面里不另写。stack 当场被扣；要用空手就给 EMPTY。没有这种用法的东西什么也不发生，不会被放成方块。
      */
-    protected static void useInWorld(ServerPlayer player, ItemStack stack, BlockPos pos, Direction face) {
+    public static void useInWorld(ServerPlayer player, ItemStack stack, BlockPos pos, Direction face) {
         Inventory inventory = player.getInventory();
         ItemStack inHand = inventory.items.get(inventory.selected);
         inventory.items.set(inventory.selected, stack);

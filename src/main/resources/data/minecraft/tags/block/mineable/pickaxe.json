@@ -142,6 +142,8 @@
     "trtr:ice_plant",
     "trtr:process_controller",
     "trtr:programmable_controller",
+    "trtr:numeric_controller",
+    "trtr:robot_arm",
     "trtr:ore_mortar",
     "trtr:edge_runner_mill",
     "trtr:jaw_crusher",

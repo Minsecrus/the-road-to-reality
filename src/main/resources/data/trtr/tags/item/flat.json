@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:iron_plate",
+    "trtr:copper_clad_board",
+    "trtr:printed_circuit_board",
+    "minecraft:glass_pane"
+  ]
+}

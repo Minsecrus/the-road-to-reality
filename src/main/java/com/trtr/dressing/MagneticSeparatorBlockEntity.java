@@ -200,7 +200,7 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
     public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
         electricRatio = Math.max(0, Math.min(1, ratio));
         settledAt = level == null ? Long.MIN_VALUE : level.getGameTime();
-        if (level != null) skin.settled(level, worldPosition, result, demandWatts() > 0 ? ratio : 0);
+        if (level != null && result != null) skin.settled(level, worldPosition, result, demandWatts() > 0 ? ratio : 0);
     }
 
     // —— IItemHandler：0 进料，1 磁性产物，2 非磁性产物 ——

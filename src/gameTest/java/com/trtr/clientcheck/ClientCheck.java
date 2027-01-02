@@ -2002,6 +2002,24 @@ public final class ClientCheck {
         plan.add(waitTicks(40));
         plan.addAll(shot("screen_load_switch.png", "screen", "control", array("LoadSwitchScreen open: red and green pointers on a dial, grade plate, reading, knob, button, three-way lever")));
         plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
+        plan.add(onServer("open a numerical control behind a lathe", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            BlockPos at = player.blockPosition().above(3);
+            var level = player.serverLevel();
+            level.setBlock(at.north(), com.trtr.ironworks.IronworksModule.SCREW_LATHE.get().defaultBlockState(), 3);
+            level.setBlock(at, com.trtr.control.ControlModule.NUMERIC_CONTROLLER.get().defaultBlockState().setValue(com.trtr.control.ControlBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+            var cabinet = (com.trtr.control.NumericControllerBlockEntity) level.getBlockEntity(at);
+            cabinet.load(new com.trtr.control.Tape(List.of(new com.trtr.control.Tape.Line(com.trtr.ironworks.IronworksModule.STEEL_SHAFT.get(), 12), new com.trtr.control.Tape.Line(com.trtr.ironworks.IronworksModule.TURNED_BUSHING.get(), 24)), 210)
+                    .on(new ItemStack(com.trtr.control.ControlModule.PUNCHED_TAPE.get())));
+            cabinet.remember(new ItemStack(com.trtr.control.ControlModule.MEMORY_BOARD.get()), new ItemStack(com.trtr.electric.ElectricModule.DRY_CELL.get()));
+            cabinet.home();
+            for (int second = 0; second < 5; second++) cabinet.settled(new com.trtr.network.ElectricSettlement.Result(4000, 800, 0, 0, 1), 1, 1);
+            cabinet.correct(120);
+            com.trtr.control.ControlMenu.open(player, cabinet);
+        }));
+        plan.add(waitTicks(40));
+        plan.addAll(shot("screen_numeric.png", "screen", "control", array("NumericScreen: tape on its reels, two blocks with their part icons, offset -0.120, six push buttons")));
+        plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
         for (boolean events : new boolean[] {false, true}) {
             plan.add(onServer(events ? "open an event recorder after a trip" : "open a panel meter", server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();

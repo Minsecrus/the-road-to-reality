@@ -1,5 +1,8 @@
 package com.trtr;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.TRTRSubstances;
@@ -16,6 +19,8 @@ import com.trtr.electric.ElectricEndpoint;
 import com.trtr.electric.ElectricFurnaceBlockEntity;
 import com.trtr.electric.ElectricModule;
 import com.trtr.electric.Faults;
+import com.trtr.electric.MotorBlockEntity;
+import com.trtr.electric.TurbineBlockEntity;
 import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.PumpBlock;
 import com.trtr.fluid.VesselBlockEntity;
@@ -33,10 +38,14 @@ import com.trtr.power.TransmissionBlockEntity;
 import com.trtr.process.ElectricHeat;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.LoadShedding.Grade;
+import com.trtr.process.WaterScale;
+import com.trtr.water.Waters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -222,5 +231,96 @@ public class PowerStationGameTests {
             held[1] = wheel.joules();
             helper.assertTrue(lamp.light() > 12 && held[1] < held[0] - 60 * 60, "A minute without mains, and the lamp burns on what the wheel gives up: " + held[0] + ", " + held[1]);
         }).thenExecuteAfter(6000, () -> helper.assertTrue(lamp.light() == 0 && wheel.joules() < held[1], "But not for ever: friction eats more of it than the lamp does")).thenSucceed();
+    }
+
+    private static void fill(GameTestHelper helper, BlockPos from, BlockPos to, BlockState state) {
+        for (BlockPos pos : BlockPos.betweenClosed(from, to)) helper.getLevel().setBlock(helper.absolutePos(pos), state, 2);
+    }
+
+    /**
+     * Forty kilowatts of current pumped up a pond and let down again: four motors bolted end to end for the one way, a dynamo for the other, both with silicon
+     * steel in them. What is lost in the windings is lost twice, and the water takes its own share between.
+     */
+    @GameTest(template = "plant", batch = "round_trip", timeoutTicks = 3000)
+    public static void electricityPumpedUpComesBackForThreeFifths(GameTestHelper helper) {
+        var level = helper.getLevel();
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(8, 9, 6), Blocks.STONE_BRICKS.defaultBlockState());
+        fill(helper, new BlockPos(0, 6, 0), new BlockPos(15, 9, 15), Blocks.STONE_BRICKS.defaultBlockState());
+        fill(helper, new BlockPos(0, 0, 6), new BlockPos(8, 5, 15), Blocks.STONE_BRICKS.defaultBlockState());
+        BlockPos lowFrom = new BlockPos(1, 1, 1), lowTo = new BlockPos(3, 2, 14), highFrom = new BlockPos(1, 7, 1), highTo = new BlockPos(14, 9, 14), machine = new BlockPos(4, 1, 3);
+        fill(helper, lowFrom, lowTo, Blocks.WATER.defaultBlockState());
+        helper.setBlock(new BlockPos(3, 2, 3), Blocks.STONE_BRICKS);
+        fill(helper, highFrom, highTo, Blocks.AIR.defaultBlockState());
+        fill(helper, machine.above(), new BlockPos(4, 6, 3), Blocks.WATER.defaultBlockState());
+        TurbineBlockEntity set = place(helper, machine, ElectricModule.WATER_TURBINE.get().defaultBlockState());
+        for (int x = 5; x <= 8; x++) place(helper, new BlockPos(x, 1, 3), PowerModule.IRON_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, turned(helper, Direction.EAST).getAxis()));
+        List<MotorBlockEntity> motors = new ArrayList<>();
+        List<BatteryBlockEntity> mains = new ArrayList<>();
+        ItemStack silicon = new ItemStack(ElectricModule.ELECTRIC_MOTOR.get());
+        silicon.set(ElectricModule.CORE_LOSS.get(), 0.5);
+        for (int x = 9; x <= 12; x++) {
+            MotorBlockEntity motor = place(helper, new BlockPos(x, 1, 3), ElectricModule.ELECTRIC_MOTOR.get().defaultBlockState().setValue(MachineBlock.FACING, turned(helper, Direction.WEST)));
+            motor.applyComponentsFromItemStack(silicon);
+            motors.add(motor);
+            place(helper, new BlockPos(x, 2, 3), ElectricModule.BUSBAR.get().defaultBlockState());
+            BatteryBlockEntity battery = place(helper, new BlockPos(x, 3, 3), ElectricModule.LEAD_ACID_BATTERY.get().defaultBlockState());
+            battery.fill();
+            mains.add(battery);
+        }
+        DynamoBlockEntity dynamo = place(helper, new BlockPos(14, 1, 3), ElectricModule.DYNAMO.get().defaultBlockState().setValue(MachineBlock.FACING, turned(helper, Direction.WEST)));
+        dynamo.applyComponentsFromItemStack(silicon);
+        place(helper, new BlockPos(13, 1, 3), PowerModule.IRON_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, turned(helper, Direction.EAST).getAxis()));
+        List<ElectricFurnaceBlockEntity> load = new ArrayList<>();
+        for (int z = 3; z <= 7; z++) {
+            place(helper, new BlockPos(14, 0, z), ElectricModule.BUSBAR.get().defaultBlockState());
+            for (int x : new int[] {13, 15}) if (z > 3) load.add(place(helper, new BlockPos(x, 0, z), ElectricModule.RESISTANCE_FURNACE.get().defaultBlockState()));
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(15, 4, 8))) {
+            var entity = level.getBlockEntity(helper.absolutePos(pos));
+            if (entity instanceof MechanicalBlockEntity one) one.rejoinNetwork();
+            if (entity instanceof ElectricEndpoint endpoint) endpoint.refreshElectricLinks();
+        }
+        Waters.openSpring(level, helper.absolutePos(new BlockPos(1, 1, 1)), 4e7);
+        Waters.recheck(level);
+        helper.setBlock(machine.below(), Blocks.REDSTONE_BLOCK);
+        double[] sum = new double[3], shaft = new double[1], up = new double[1];
+        boolean[] back = new boolean[1];
+        helper.onEachTick(() -> {
+            for (BatteryBlockEntity battery : mains) battery.setStoredJoules(back[0] ? 0 : battery.capacityJoules());
+            fill(helper, back[0] ? new BlockPos(1, 2, 1) : highFrom, back[0] ? lowTo : highTo, Blocks.AIR.defaultBlockState());
+            if (back[0]) {
+                fill(helper, highFrom, highTo, Blocks.WATER.defaultBlockState());
+                fill(helper, machine.above(), new BlockPos(4, 6, 3), Blocks.WATER.defaultBlockState());
+            } else {
+                fill(helper, lowFrom, lowTo, Blocks.WATER.defaultBlockState());
+            }
+            helper.getLevel().setBlock(helper.absolutePos(new BlockPos(3, 2, 3)), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+            Waters.recheck(level);
+            if (helper.getTick() % 20 != 0) return;
+            double in = motors.stream().mapToDouble(MotorBlockEntity::electricWatts).sum();
+            if (!back[0]) sum[0] += in; else {
+                sum[1] += dynamo.sentWatts();
+                shaft[0] += set.supplyWatts() * set.gate();
+            }
+        });
+        helper.startSequence().thenExecuteAfter(600, () -> {
+            sum[0] = 0;
+            sum[2] = set.spent();
+        }).thenExecuteAfter(400, () -> {
+            up[0] = (set.spent() - sum[2]) / sum[0];
+            helper.assertTrue(motors.getFirst().efficiency() > 0.9 && up[0] > 0.89 && up[0] < motors.getFirst().efficiency(), "Four in one frame waste less than one by itself: " + motors.getFirst().efficiency() + ", on the shaft " + up[0]);
+            back[0] = true;
+            helper.setBlock(machine.below(), Blocks.STONE_BRICKS);
+            for (ElectricFurnaceBlockEntity furnace : load) {
+                furnace.setSetpoint(ElectricHeat.RESISTANCE_MAX_K);
+                furnace.setOn(true);
+            }
+        }).thenExecuteAfter(600, () -> {
+            sum[1] = 0;
+            shaft[0] = 0;
+        }).thenExecuteAfter(400, () -> {
+            double whole = up[0] * WaterScale.TURBINE_PUMPING * WaterScale.TURBINE_EFFICIENCY * sum[1] / shaft[0];
+            helper.assertTrue(sum[1] > 20 * 25_000 && whole > 0.6 && whole < 0.67, "From the line to the line: " + whole + " of it, " + sum[1] / 20 + " W");
+        }).thenSucceed();
     }
 }

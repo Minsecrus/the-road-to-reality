@@ -158,6 +158,9 @@ public final class BronzeModule {
 | 开关一类的设备，顶上报动作、旁边听命令 | `signal.Contacts.tell(level, pos, 合没合)`，状态一变就叫；`Contacts.told` 问有没有哪条线那头按着 |
 | 新的用电机器，绝缘会潮、会漏电 | 电网节点实现 `electric.Insulated`，带一份 `DeviceInsulation`。继承 `ElectricBlockEntity` 的声明一声就够，不是绕组的用 `insulatedAs()` 说明是哪一种，别的都不用写；自己拿着节点的，每次结算叫 `skin.settled`，存档叫 `save/load`。烧坏了的（`working()` 为假）结算时拿不到电；物品带 `trtr:insulation_state` |
 | 装进控制屏、上事件记录 | 方块实体实现 `control.Watched`（铭牌、此刻的百分数）；会报警的另给一份 `Alarm` |
+| 机械手来取活的设备 | 空手右键取得走、取早了会坏事的，方块实体实现 `block.Served` 说做好了没有；别的不用写，玩家右键得了的它都用得上 |
+| 替机床走刀的柜子 | 方块实体实现 `MachineToolBlockEntity.Guide`：做什么、切成多大、一件做完了怎么办都听它的 |
+| 要存数、停电不忘的柜子 | `control.Memory`（存储板和电池）加 `process.Registers` |
 | 仪表柜面 | 服务端实现 `control.Panel`，菜单共用 `ControlMenu`；画面用 `scene.PanelArt`，界面继承 `control.client.PanelScreen`（旋钮、指针、横杆的手法都在里面） |
 | 用万用表调得准零点的仪表 | 方块实体实现 `signal.TestLeadsItem.Trimmed` |
 | 放电有限度的储能 | `network.EnergyBuffer.dischargeWatts()` |

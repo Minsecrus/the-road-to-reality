@@ -38,6 +38,16 @@ public final class ControlModule {
     public static final DeferredBlock<ControlBlock> PROGRAMMABLE_CONTROLLER = block("programmable_controller",
             () -> new ControlBlock(metal(), ControlBlock.Kind.SEQUENCER, Block.box(0, 0, 0, 16, 16, 16), SequencerBlockEntity::new));
 
+    public static final DeferredBlock<ControlBlock> NUMERIC_CONTROLLER = block("numeric_controller",
+            () -> new ControlBlock(metal(), ControlBlock.Kind.NUMERIC, Block.box(0, 0, 0, 16, 16, 16), NumericControllerBlockEntity::new));
+    public static final DeferredItem<TapeItem> PUNCHED_TAPE = TRTRItems.ITEMS.registerItem("punched_tape", TapeItem::new);
+    public static final DeferredBlock<RobotArmBlock> ROBOT_ARM = block("robot_arm", () -> new RobotArmBlock(metal()));
+    public static final DeferredItem<TeachPendantItem> TEACH_PENDANT = TRTRItems.ITEMS.registerItem("teach_pendant", TeachPendantItem::new);
+    public static final DeferredItem<GripperItem> JAW_GRIPPER = gripper("jaw_gripper", com.trtr.process.Manipulator.Grip.JAWS), SUCTION_GRIPPER = gripper("suction_gripper", com.trtr.process.Manipulator.Grip.SUCTION),
+            MAGNET_GRIPPER = gripper("magnet_gripper", com.trtr.process.Manipulator.Grip.MAGNET);
+    /** 又平又光、吸盘吸得住的。 */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> FLAT = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "flat"));
     public static final DeferredBlock<ControlBlock> CHART_RECORDER = block("chart_recorder",
             () -> new ControlBlock(metal(), ControlBlock.Kind.RECORDER, Block.box(0, 0, 0, 16, 16, 16), RecorderBlockEntity::new));
     public static final DeferredBlock<ControlBlock> POSITIONER = block("positioner",
@@ -53,6 +63,8 @@ public final class ControlModule {
     public static final DeferredBlock<WallBlock> WALL_MIMIC = block("mimic_panel", () -> new WallBlock.Mimic(metal()));
     public static final DeferredBlock<LoadSwitchBlock> LOAD_SWITCH = block("load_switch", () -> new LoadSwitchBlock(metal()));
     public static final DeferredBlock<AuxiliaryRelayBlock> AUXILIARY_RELAY = block("auxiliary_relay", () -> new AuxiliaryRelayBlock(metal()));
+    /** 存储板：插在可编程控制器、数控柜里，记数。 */
+    public static final DeferredItem<net.minecraft.world.item.Item> MEMORY_BOARD = TRTRItems.ITEMS.registerSimpleItem("memory_board", new net.minecraft.world.item.Item.Properties().stacksTo(16));
     public static final DeferredItem<ChartStripItem> CHART_STRIP = TRTRItems.ITEMS.registerItem("chart_strip", ChartStripItem::new);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RecorderBlockEntity>> RECORDER_ENTITY =
@@ -68,6 +80,8 @@ public final class ControlModule {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SequencerBlockEntity>> SEQUENCER_ENTITY =
             entity("programmable_controller", SequencerBlockEntity::new, PROGRAMMABLE_CONTROLLER);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NumericControllerBlockEntity>> NUMERIC_ENTITY = entity("numeric_controller", NumericControllerBlockEntity::new, NUMERIC_CONTROLLER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RobotArmBlockEntity>> ROBOT_ARM_ENTITY = entity("robot_arm", RobotArmBlockEntity::new, ROBOT_ARM);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallMeterBlockEntity>> WALL_METER_ENTITY = entity("wall_meter", WallMeterBlockEntity::new, WALL_METER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallLampBlockEntity>> WALL_LAMP_ENTITY = entity("signal_lamp", WallLampBlockEntity::new, WALL_LAMP);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallButtonBlockEntity>> WALL_BUTTON_ENTITY = entity("wall_button", WallButtonBlockEntity::new, WALL_BUTTON);
@@ -79,6 +93,7 @@ public final class ControlModule {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> CONTROLLER_MENU = menu("process_controller", () -> ControlModule.CONTROLLER_MENU.get());
     public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> SEQUENCER_MENU = menu("programmable_controller", () -> ControlModule.SEQUENCER_MENU.get());
+    public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> NUMERIC_MENU = menu("numeric_controller", () -> ControlModule.NUMERIC_MENU.get());
     public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> RECORDER_MENU = menu("chart_recorder", () -> ControlModule.RECORDER_MENU.get());
     /** 变送器、发讯器、执行机构的铭牌。 */
     public static final DeferredHolder<MenuType<?>, MenuType<ControlMenu>> HEAD_MENU = menu("signal_head", () -> ControlModule.HEAD_MENU.get());
@@ -91,6 +106,8 @@ public final class ControlModule {
 
     public static void init(IEventBus modBus) {
         Program.PROGRAM.getId(); // registers the component
+        Tape.TAPE.getId();
+        TeachPendantItem.register();
         Chart.CHART.getId();
     }
 
@@ -104,8 +121,10 @@ public final class ControlModule {
             case BELOW -> Component.translatable("message.trtr.control.test.below", reading(step.value(), channel));
             case INPUT -> Component.translatable("message.trtr.control.test.input", plain(step.value()));
             case ALWAYS -> Component.translatable("message.trtr.control.test.always");
+            case REACHED -> Component.translatable("message.trtr.control.test.reached", step.register() + 1, plain(step.value()));
         };
-        return Component.translatable("message.trtr.control.step", held, test, step.next() + 1);
+        Component line = Component.translatable("message.trtr.control.step", held, test, step.next() + 1);
+        return step.op() == com.trtr.process.Registers.Op.NONE ? line : Component.empty().append(line).append(Component.translatable("message.trtr.control.op." + step.op().key(), step.register() + 1));
     }
 
     private static Component reading(double value, Channel channel) {
@@ -130,6 +149,10 @@ public final class ControlModule {
         DeferredBlock<B> block = TRTRBlocks.BLOCKS.register(name, supplier);
         TRTRItems.ITEMS.registerSimpleBlockItem(block);
         return block;
+    }
+
+    private static DeferredItem<GripperItem> gripper(String name, com.trtr.process.Manipulator.Grip grip) {
+        return TRTRItems.ITEMS.registerItem(name, properties -> new GripperItem(properties, grip));
     }
 
     private static BlockBehaviour.Properties metal() {
