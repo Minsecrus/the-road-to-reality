@@ -38,6 +38,25 @@ public class AirLiquefierBlockEntity extends MechanicalBlockEntity {
         return AirSeparation.WATTS;
     }
 
+    /** 林德的机器先把空气分几级压到两百个大气压，和合成氨的压缩机一样按头一级算。 */
+    private static final com.trtr.process.Packing.Duty PISTON = new com.trtr.process.Packing.Duty(com.trtr.process.Packing.airFlux(3, 420), AirSeparation.oxygen(1) + AirSeparation.nitrogen(1), 420, 0, com.trtr.process.Packing.RINGS);
+
+    /** 压缩机一会儿压、一会儿吸，都自带一只飞轮，不然一转里忽快忽慢；大小照蒸汽机的比例。 */
+    @Override
+    public double inertia() {
+        return com.trtr.process.Shafting.rotor(AirSeparation.WATTS, ratedSpeed(), 0.5);
+    }
+
+    @Override
+    protected com.trtr.process.Packing.Duty piston() {
+        return PISTON;
+    }
+
+    @Override
+    public double[] pulses() {
+        return com.trtr.process.Torsion.DOUBLE_ACTING;
+    }
+
     /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
     @Override
     protected boolean leaks() {
@@ -69,6 +88,6 @@ public class AirLiquefierBlockEntity extends MechanicalBlockEntity {
     public void useEmpty(Player player) {
         player.displayClientMessage(Component.translatable("message.trtr.air_liquefier",
                 String.format(java.util.Locale.ROOT, "%.1f", madeOxygen),
-                String.format(java.util.Locale.ROOT, "%.1f", madeNitrogen)), true);
+                String.format(java.util.Locale.ROOT, "%.1f", madeNitrogen)).append(" · ").append(status()), true);
     }
 }

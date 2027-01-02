@@ -278,6 +278,7 @@ public final class Journal {
         }
         if (!open) return Component.translatable("message.trtr.bearing.open_first");
         remains().forEach(piece -> KnappingMenu.give(player, piece));
+        if (held.is(PowerModule.WOODEN_GEAR.get()) && machine instanceof TransmissionBlockEntity box) box.recogged();
         shell = held.split(1);
         machine.refit(plain());
         closed(shell.is(ROLLING));
@@ -474,9 +475,18 @@ public final class Journal {
         ItemStack sample = new ItemStack(IronworksModule.TURNED_BUSHING.get());
         for (ItemStack cheap : List.of(new ItemStack(PowerModule.WOODEN_GEAR.get()), new ItemStack(Items.OAK_PLANKS))) if (make() == Oiling.Make.WOOD && shell.test(cheap)) sample = cheap;
         boolean thin = Assembly.thinShaft(parts, machine.bearing().thinned()) > com.trtr.process.MachineTools.TOLERANCE / 2;
-        return Fault.of(machine, trouble.kind(), thin ? "shell_full" : "shell", trouble.urgency, first(), 500, List.of(new Spare(shell, sample, Assembly.bushings(parts)), Upkeep.hammer(), Upkeep.grease()), who -> {
+        return opened(trouble.kind(), thin ? "shell_full" : "shell", trouble.urgency, new Spare(shell, sample, Assembly.bushings(parts)));
+    }
+
+    /** 齿磨薄了：拆开，换一只齿轮，找正，上油。木齿是一只只镶上去的，水车匠年年都要换。 */
+    Fault recog() {
+        return opened("gears.thin", "gears", Urgency.BAD, Upkeep.just(PowerModule.WOODEN_GEAR.get(), 1));
+    }
+
+    private Fault opened(String kind, String job, Urgency urgency, Spare part) {
+        return Fault.of(machine, kind, job, urgency, first(), 500, List.of(part, Upkeep.hammer(), Upkeep.grease()), who -> {
             Mender.until(() -> open, () -> tap(who));
-            who.click(machine.getBlockPos(), shell);
+            who.click(machine.getBlockPos(), part.part());
             trueUp(who);
             who.click(machine.getBlockPos(), Upkeep.OIL);
         });
@@ -557,8 +567,9 @@ public final class Journal {
      * @param play  瓦磨掉了十分之几；记着用料的机器，松紧另带着（com.trtr.fit），这里是 0
      * @param oil   油还有四分之几
      * @param shell 换上去的瓦
+     * @param own   机器自己别处磨掉了十分之几：齿、填料
      */
-    public record Worn(int play, int oil, boolean mineral, boolean rolling, boolean open, ItemContainerContents shell) {
+    public record Worn(int play, int oil, boolean mineral, boolean rolling, boolean open, ItemContainerContents shell, java.util.Map<String, Integer> own) {
         private static final int TENTHS = 10, QUARTERS = 4;
         public static final Codec<Worn> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, TENTHS).fieldOf("play").forGetter(Worn::play),
@@ -566,10 +577,9 @@ public final class Journal {
                 Codec.BOOL.optionalFieldOf("mineral", false).forGetter(Worn::mineral),
                 Codec.BOOL.optionalFieldOf("rolling", false).forGetter(Worn::rolling),
                 Codec.BOOL.optionalFieldOf("open", false).forGetter(Worn::open),
-                ItemContainerContents.CODEC.optionalFieldOf("shell", ItemContainerContents.EMPTY).forGetter(Worn::shell)).apply(instance, Worn::new));
-        public static final StreamCodec<RegistryFriendlyByteBuf, Worn> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Worn::play, ByteBufCodecs.VAR_INT, Worn::oil, ByteBufCodecs.BOOL, Worn::mineral,
-                ByteBufCodecs.BOOL, Worn::rolling, ByteBufCodecs.BOOL, Worn::open, ItemContainerContents.STREAM_CODEC, Worn::shell, Worn::new);
+                ItemContainerContents.CODEC.optionalFieldOf("shell", ItemContainerContents.EMPTY).forGetter(Worn::shell),
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("own", java.util.Map.of()).forGetter(Worn::own)).apply(instance, Worn::new));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Worn> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
 
         /** 物品提示：看一眼就知道的毛病。 */
         List<Component> describe() {
@@ -577,6 +587,9 @@ public final class Journal {
             String state = open ? play >= TENTHS ? "worn_through" : "without" : play >= 7 ? "bad" : play >= 3 ? "loose" : null;
             if (state != null) lines.add(Component.translatable("tooltip.trtr.bearing." + state).withStyle(ChatFormatting.GRAY));
             if (!open && oil == 0) lines.add(Component.translatable("tooltip.trtr.bearing.dry").withStyle(ChatFormatting.GRAY));
+            own.forEach((what, tenths) -> {
+                if (tenths >= 3) lines.add(Component.translatable("tooltip.trtr.worn." + what).withStyle(ChatFormatting.GRAY));
+            });
             return lines;
         }
     }
@@ -586,12 +599,17 @@ public final class Journal {
     Worn worn() {
         int play = machine.recorded() ? 0 : (int) Math.round(machine.wornShare() * Worn.TENTHS);
         int oil = (int) Math.round(state.oilMb() / Oiling.OIL_MB * Worn.QUARTERS);
-        if (play == 0 && oil > Worn.QUARTERS / 2 && !open && shell.isEmpty() && !state.rolling()) return null;
+        java.util.Map<String, Integer> own = new java.util.TreeMap<>();
+        machine.ownWear((what, share) -> {
+            if (share >= 0.05) own.put(what, (int) Math.round(share * Worn.TENTHS));
+        });
+        if (play == 0 && oil > Worn.QUARTERS / 2 && !open && shell.isEmpty() && !state.rolling() && own.isEmpty()) return null;
         return new Worn(play, oil, state.mineral(), state.rolling(), open,
-                shell.isEmpty() ? ItemContainerContents.EMPTY : ItemContainerContents.fromItems(List.of(shell)));
+                shell.isEmpty() ? ItemContainerContents.EMPTY : ItemContainerContents.fromItems(List.of(shell)), java.util.Map.copyOf(own));
     }
 
     void restore(Worn worn) {
+        worn.own().forEach((what, tenths) -> machine.wornOwn(what, tenths / (double) Worn.TENTHS));
         shell = worn.shell().copyOne();
         open = worn.open();
         state = new Oiling.State(Oiling.OIL_MB * worn.oil() / Worn.QUARTERS, worn.mineral(), 0, worn.rolling());

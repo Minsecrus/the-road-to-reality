@@ -58,28 +58,33 @@ public final class SteamRules {
         }
     }
 
+    /** 水的汽化热除以气体常数，K：饱和温度随压力走的那条线。 */
+    private static final double BOILS = 40_700 / 8.314;
+
     public enum Engine {
-        ATMOSPHERIC(4_000, 0.01, 0, BoilerTier.COPPER, 12_000, false, 0.0),
-        WATT(10_000, 0.04, 0.5, BoilerTier.COPPER, 1_500, true, 0.9),
-        HIGH_PRESSURE(30_000, 0.08, 5, BoilerTier.WROUGHT_IRON, 100, true, 0.0),
-        COMPOUND(60_000, 0.12, 10, BoilerTier.STEEL, 100, true, 0.9),
-        TURBINE(150_000, 0.18, 15, BoilerTier.STEEL, 0, false, 0.9);
+        ATMOSPHERIC(4_000, 0.01, 0, BoilerTier.COPPER, Packing.LEATHER, Torsion.SINGLE_ACTING, false, 0.0),
+        WATT(10_000, 0.04, 0.5, BoilerTier.COPPER, Packing.HEMP, Torsion.DOUBLE_ACTING, true, 0.9),
+        HIGH_PRESSURE(30_000, 0.08, 5, BoilerTier.WROUGHT_IRON, Packing.RINGS, Torsion.DOUBLE_ACTING, true, 0.0),
+        COMPOUND(60_000, 0.12, 10, BoilerTier.STEEL, Packing.RINGS, Torsion.TWO_CRANKS, true, 0.9),
+        TURBINE(150_000, 0.18, 15, BoilerTier.STEEL, null, Torsion.STEADY, false, 0.9);
 
         private final double watts;
         private final double efficiency;
         private final double gaugeAtm;
         private final BoilerTier boiler;
-        private final double packing;
+        private final Packing packing;
+        private final double[] pulses;
         private final boolean needsFlywheel;
         private final double condensateReturn;
 
-        Engine(double watts, double efficiency, double gaugeAtm, BoilerTier boiler, double packing, boolean needsFlywheel,
+        Engine(double watts, double efficiency, double gaugeAtm, BoilerTier boiler, Packing packing, double[] pulses, boolean needsFlywheel,
                 double condensateReturn) {
             this.watts = watts;
             this.efficiency = efficiency;
             this.gaugeAtm = gaugeAtm;
             this.boiler = boiler;
             this.packing = packing;
+            this.pulses = pulses;
             this.needsFlywheel = needsFlywheel;
             this.condensateReturn = condensateReturn;
         }
@@ -103,12 +108,24 @@ public final class SteamRules {
         }
 
         /**
-         * 气缸不圆 form 微米，还剩几成的汽在做功，其余从活塞边上漏掉。活塞的填料一代比一代硬：纽科门机在皮圈上盖一层水，
-         * 缸差一厘米也封得住，只是汽压不能高过大气；瓦特机的缸要保持滚烫，不能放水，用麻丝浸牛油，跟得上一毫米半；
-         * 高压的汽把麻丝烤焦，换成开口的铁环（Ramsbottom，1854），只跟得上零点一毫米。汽轮机没有活塞。
+         * 活塞的填料一代比一代硬：纽科门机在皮圈上盖一层水，缸差一厘米也封得住，只是汽压不能高过大气；瓦特机的缸要保持滚烫，不能放水，
+         * 用麻丝浸牛油；高压的汽把麻丝烤焦，换成开口的铁环。汽轮机没有活塞，返回 null。
          */
+        public Packing.Duty piston() {
+            if (packing == null) return null;
+            // Newcomen's cylinder is chilled by the jet at every stroke, and there is water on the leather.
+            double kelvin = this == ATMOSPHERIC ? 340 : 1 / (1 / 373.15 - Math.log(gaugeAtm + 1) / BOILS);
+            return new Packing.Duty(Fits.steamFlux(gaugeAtm), steamWatts() / (1000 * Solutions.VAPORISATION_J_PER_MB), kelvin, this == ATMOSPHERIC ? 12_000 : 0, packing);
+        }
+
+        /** 气缸不圆 form 微米、填料还新，还剩几成的汽在做功，其余从活塞边上漏掉。 */
         public double kept(double form) {
-            return this == TURBINE ? 1 : Fits.kept(form, packing, Fits.steamFlux(gaugeAtm), steamWatts() / (1000 * Solutions.VAPORISATION_J_PER_MB));
+            return packing == null ? 1 : piston().kept(form, packing, 0);
+        }
+
+        /** 一转推几下：单作用一下，双作用两下，两只曲柄错开九十度的四下，汽轮机匀着转。 */
+        public double[] pulses() {
+            return pulses;
         }
 
         public boolean needsFlywheel() {

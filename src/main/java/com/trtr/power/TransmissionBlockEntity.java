@@ -9,6 +9,7 @@ import com.trtr.ironworks.IronworksModule;
 import com.trtr.measure.Measured;
 import com.trtr.measure.Quantity;
 import com.trtr.process.Cam;
+import com.trtr.power.FlangedShaftBlock.Flange;
 import com.trtr.process.Shafting;
 import com.trtr.upkeep.Fault;
 import com.trtr.upkeep.Upkeep;
@@ -29,15 +30,20 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 纯传动件：木轴、铁轴、齿轮箱、凸轮轴、离合器。几何、齿比和损耗都在方块上，这里只有人动手改过的两样：
- * 凸轮轴上的一圈凸块（{@link Cam}），铁轴法兰里的剪切销。
+ * 凸轮轴上的一圈凸块（{@link Cam}），铁轴法兰眼里穿的东西：剪切销，或者套在螺栓上的软圈。齿轮箱的齿磨薄了几成也在这里。
  */
 public class TransmissionBlockEntity extends MechanicalBlockEntity implements Measured {
     /** 凸轮轴上的凸块。 */
     private Cam cam = Cam.PLAIN;
-    /** 铁轴：法兰里穿着的钉子；空的是拿整圈螺栓上死的。 */
+    /** 铁轴：法兰里穿着的钉子，或者一张剪成圈的皮、橡胶；空的是拿整圈螺栓上死的。 */
     private ItemStack pins = ItemStack.EMPTY;
     /** 销断了，钉子还卡在眼里：轴的那一头（坐标大的一端）脱开。 */
     private boolean sheared;
+    /** 软圈压烂了的那一种，等着换；没有是 null。 */
+    @org.jetbrains.annotations.Nullable
+    private Flange chewed;
+    /** 齿轮箱：小齿轮的齿磨薄了几成。 */
+    private double teeth;
 
     public TransmissionBlockEntity(BlockPos pos, BlockState state) {
         super(PowerModule.TRANSMISSION_ENTITY.get(), pos, state);
@@ -134,24 +140,112 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
         return sheared;
     }
 
-    /** 这几根销传得了多大的扭矩，N·m；上死的没有限度。 */
+    /** 法兰里穿的这几样传得了多大的扭矩，N·m；上死的没有限度。 */
     public double pinTorque() {
-        return pins.isEmpty() ? Double.POSITIVE_INFINITY : pins.getCount() * Shafting.pinTorque(Compositions.of(pins));
+        Shafting.Bush bush = bush();
+        return pins.isEmpty() ? Double.POSITIVE_INFINITY : bush != null ? bush.torque : pins.getCount() * Shafting.pinTorque(Compositions.of(pins));
     }
+
+    /** 套在螺栓上的是什么软圈；没有是 null。 */
+    @org.jetbrains.annotations.Nullable
+    private Shafting.Bush bush() {
+        return flanged() ? getBlockState().getValue(FlangedShaftBlock.FLANGE).bush : null;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static Flange soft(ItemStack held) {
+        return held.is(Items.LEATHER) ? Flange.LEATHER : held.is(com.trtr.polymer.PolymerModule.VULCANISED_RUBBER.get()) ? Flange.RUBBER : null;
+    }
+
+    /** 法兰看上去该是什么样。 */
+    private void showFlange() {
+        if (!flanged() || level == null || level.isClientSide()) return;
+        Flange now = pins.isEmpty() ? Flange.BOLTED : soft(pins) != null ? soft(pins) : sheared ? Flange.SHEARED : Flange.PINNED;
+        if (getBlockState().getValue(FlangedShaftBlock.FLANGE) != now) level.setBlock(worldPosition, getBlockState().setValue(FlangedShaftBlock.FLANGE, now), 3);
+    }
+
+    /** 一格轴连着它那一道法兰：套了软圈，软的就是那一圈。 */
+    @Override
+    public double stiffness() {
+        Shafting.Bush bush = bush();
+        return bush == null ? super.stiffness() : 1 / (1 / super.stiffness() + 1 / bush.stiffness);
+    }
+
+    @Override
+    public double twistLoss() {
+        Shafting.Bush bush = bush();
+        return bush == null ? super.twistLoss() : (super.twistLoss() / super.stiffness() + Shafting.BUSH_LOSS / bush.stiffness) * stiffness();
+    }
+
+    // ---- 齿轮箱的齿
+
+    /** 齿磨薄了几成。 */
+    public double teeth() {
+        return teeth;
+    }
+
+    /** 换上一只新齿轮：大小轮的齿都按它重新镶过。 */
+    void recogged() {
+        teeth = 0;
+        setChanged();
+    }
+
+    /** 齿磨掉的那么厚，就是两只齿之间的空，毫米。 */
+    @Override
+    protected double slack() {
+        return teeth * 37.5;
+    }
+
+    @Override
+    protected void work(double ratio) {
+        if (!gearbox() || speed() <= 0) return;
+        double before = teeth;
+        teeth = Math.min(0.95, teeth + Shafting.teethWorn(lastResult().twist(), swayTorque(), speed(), journal().oiling().dryness()));
+        if ((int) (before * 1000) != (int) (teeth * 1000)) level.blockEntityChanged(worldPosition);
+    }
+
+    /** 磨薄的齿咬得不对，滑得多，损耗跟着涨。 */
+    @Override
+    public double loss() {
+        return Math.min(0.5, super.loss() * (1 + teeth));
+    }
+
+    @Override
+    void ownWear(java.util.function.BiConsumer<String, Double> tell) {
+        super.ownWear(tell);
+        tell.accept("teeth", teeth);
+    }
+
+    @Override
+    void wornOwn(String what, double share) {
+        super.wornOwn(what, share);
+        if (what.equals("teeth")) teeth = share;
+    }
+
+    /** 薄了这么多，哗啦哗啦听得见，劲大了就崩。 */
+    private static final double THIN_TEETH = 0.3;
 
     @Override
     protected double breaksAt() {
-        return gearbox() ? Shafting.GEARBOX_TORQUE : flanged() ? Math.min(pinTorque(), Shafting.IRON_SHAFT_TORQUE) : super.breaksAt();
+        return gearbox() ? Shafting.teethHold(teeth) : flanged() ? Math.min(pinTorque(), Shafting.IRON_SHAFT_TORQUE) : super.breaksAt();
     }
 
-    /** 劲大过头：有销的断销，齿轮箱崩齿，铁轴拧断。 */
+    /** 劲大过头：有销的断销，软圈压烂，齿轮箱崩齿，铁轴拧断。 */
     @Override
     protected void snapped(double torque) {
-        if (!pins.isEmpty()) {
+        if (bush() != null && torque < Shafting.IRON_SHAFT_TORQUE) {
+            chewed = soft(pins);
+            pins = ItemStack.EMPTY;
+            level.playSound(null, worldPosition, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 1, 0.6F);
+            setChanged();
+            showFlange();
+            rejoinNetwork();
+        } else if (!pins.isEmpty() && bush() == null) {
             sheared = true;
             again = pinnedAt != Long.MIN_VALUE && level.getGameTime() - pinnedAt < CLEARED_TICKS;
             level.playSound(null, worldPosition, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1, 0.7F);
             setChanged();
+            showFlange();
             rejoinNetwork();
         } else if (gearbox()) {
             journal().fail();
@@ -164,7 +258,7 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
 
     @Override
     public boolean wants(ItemStack held) {
-        return flanged() && held.is(ForgeModule.IRON_NAILS.get()) || carves(held);
+        return flanged() && (held.is(ForgeModule.IRON_NAILS.get()) || soft(held) != null) || carves(held);
     }
 
     @Override
@@ -182,7 +276,8 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
         }
         boolean alike = pins.isEmpty() || ItemStack.isSameItemSameComponents(pins, held);
         if (sheared || !alike) knockOut(player);
-        if (pins.getCount() < Shafting.PIN_HOLES) {
+        chewed = null;
+        if (pins.getCount() < (soft(held) != null ? 1 : Shafting.PIN_HOLES)) {
             if (pins.isEmpty()) pins = held.split(1);
             else {
                 pins.grow(1);
@@ -190,6 +285,8 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
             }
             level.playSound(null, worldPosition, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.4F, 1.7F);
             setChanged();
+            showFlange();
+            if (soft(pins) != null) rejoinNetwork(); // it is softer now, and twists otherwise
         }
         player.displayClientMessage(pinText(), true);
     }
@@ -205,6 +302,9 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
             rejoinNetwork();
         }
         setChanged();
+        boolean soft = bush() != null;
+        showFlange();
+        if (soft) rejoinNetwork();
         if (!out.isEmpty()) KnappingMenu.give(player, out);
     }
 
@@ -218,6 +318,11 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
     @Override
     @org.jetbrains.annotations.Nullable
     protected Fault ailment() {
+        if (chewed != null) {
+            Fault.Spare ring = Upkeep.just(chewed == Flange.LEATHER ? Items.LEATHER : com.trtr.polymer.PolymerModule.VULCANISED_RUBBER.get(), 1);
+            return Fault.of(this, "bushes", "bushes", Fault.Urgency.SOON, stopFirst(), 250, java.util.List.of(ring), who -> who.click(worldPosition, ring.part()));
+        }
+        if (gearbox() && teeth >= THIN_TEETH && !apart()) return journal().recog();
         if (!sheared) return null;
         int count = pins.getCount();
         Fault.Spare nails = Upkeep.just(ForgeModule.IRON_NAILS.get(), count);
@@ -227,14 +332,16 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
     }
 
     private Component pinText() {
-        return pins.isEmpty() ? Component.translatable("message.trtr.shear_pin.none")
+        if (bush() != null) return Component.translatable("message.trtr.flange_bush", pins.getHoverName(), Math.round(pinTorque() / 50) * 50);
+        return pins.isEmpty() ? Component.translatable(chewed != null ? "message.trtr.flange_bush.chewed" : "message.trtr.shear_pin.none")
                 : Component.translatable(sheared ? "message.trtr.shear_pin.sheared" : "message.trtr.shear_pin.fitted", pins.getCount(), Math.round(pinTorque() / 50) * 50);
     }
 
     @Override
     public Component status() {
         Component status = super.status();
-        return pins.isEmpty() ? status : pinText().copy().append(" · ").append(status);
+        if (gearbox() && teeth >= THIN_TEETH) status = status.copy().append(" · ").append(Component.translatable("sense.trtr.gears.thin"));
+        return pins.isEmpty() && chewed == null ? status : pinText().copy().append(" · ").append(status);
     }
 
     @Override
@@ -249,6 +356,8 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
         if (!pins.isEmpty()) tag.put("pins", pins.save(registries));
         if (sheared) tag.putBoolean("sheared", true);
         if (sheared && again) tag.putBoolean("sheared_again", true);
+        if (chewed != null) tag.putString("chewed", chewed.name());
+        if (teeth > 0) tag.putDouble("teeth", teeth);
         writeCam(tag);
     }
 
@@ -262,6 +371,8 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity implements Me
         pins = tag.contains("pins") ? ItemStack.parseOptional(registries, tag.getCompound("pins")) : ItemStack.EMPTY;
         sheared = tag.getBoolean("sheared") && !pins.isEmpty();
         again = tag.getBoolean("sheared_again");
+        chewed = tag.contains("chewed") ? Flange.valueOf(tag.getString("chewed")) : null;
+        teeth = tag.getDouble("teeth");
         int[] carved = tag.getIntArray("cam");
         cam = carved.length == 3 ? new Cam(carved[0], carved[1], carved[2]) : Cam.PLAIN;
     }

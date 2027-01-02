@@ -3433,12 +3433,7 @@
     "trtr:iron_girder[axis=z]"
   ],
   "trtr:iron_shaft": [
-    "trtr:iron_shaft[axis=x,running=true]",
-    "trtr:iron_shaft[axis=x,running=false]",
-    "trtr:iron_shaft[axis=y,running=true]",
-    "trtr:iron_shaft[axis=y,running=false]",
-    "trtr:iron_shaft[axis=z,running=true]",
-    "trtr:iron_shaft[axis=z,running=false]"
+    "trtr:iron_shaft[axis=x,running=true]"
   ],
   "trtr:iron_tank": [
     "trtr:iron_tank[fill=0,liquid=water]",

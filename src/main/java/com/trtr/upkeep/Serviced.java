@@ -11,9 +11,11 @@ public interface Serviced {
     @Nullable
     Fault due();
 
-    /** 两处里急的那一处；一样急的先修 a。 */
+    /** 两处里急的那一处；一样急的，先说修得了的，都修得了、都修不了的先说 a。 */
     @Nullable
     static Fault worse(@Nullable Fault a, @Nullable Fault b) {
-        return a == null ? b : b == null || a.urgency().compareTo(b.urgency()) >= 0 ? a : b;
+        if (a == null || b == null) return a == null ? b : a;
+        int order = a.urgency().compareTo(b.urgency());
+        return order != 0 ? order > 0 ? a : b : a.repair() == null && b.repair() != null ? b : a;
     }
 }

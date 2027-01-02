@@ -1,27 +1,123 @@
 {
   "variants": {
-    "axis=y,running=false": {
+    "axis=y,flange=bolted,running=false": {
       "model": "trtr:block/iron_shaft"
     },
-    "axis=y,running=true": {
+    "axis=y,flange=bolted,running=true": {
       "model": "trtr:block/iron_shaft_frame"
     },
-    "axis=x,running=false": {
+    "axis=x,flange=bolted,running=false": {
       "model": "trtr:block/iron_shaft",
       "x": 90,
       "y": 90
     },
-    "axis=x,running=true": {
+    "axis=x,flange=bolted,running=true": {
       "model": "trtr:block/iron_shaft_frame",
       "x": 90,
       "y": 90
     },
-    "axis=z,running=false": {
+    "axis=z,flange=bolted,running=false": {
       "model": "trtr:block/iron_shaft",
       "x": 90
     },
-    "axis=z,running=true": {
+    "axis=z,flange=bolted,running=true": {
       "model": "trtr:block/iron_shaft_frame",
+      "x": 90
+    },
+    "axis=y,flange=pinned,running=false": {
+      "model": "trtr:block/iron_shaft_pinned"
+    },
+    "axis=y,flange=pinned,running=true": {
+      "model": "trtr:block/iron_shaft_pinned_frame"
+    },
+    "axis=x,flange=pinned,running=false": {
+      "model": "trtr:block/iron_shaft_pinned",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,flange=pinned,running=true": {
+      "model": "trtr:block/iron_shaft_pinned_frame",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,flange=pinned,running=false": {
+      "model": "trtr:block/iron_shaft_pinned",
+      "x": 90
+    },
+    "axis=z,flange=pinned,running=true": {
+      "model": "trtr:block/iron_shaft_pinned_frame",
+      "x": 90
+    },
+    "axis=y,flange=sheared,running=false": {
+      "model": "trtr:block/iron_shaft_sheared"
+    },
+    "axis=y,flange=sheared,running=true": {
+      "model": "trtr:block/iron_shaft_sheared_frame"
+    },
+    "axis=x,flange=sheared,running=false": {
+      "model": "trtr:block/iron_shaft_sheared",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,flange=sheared,running=true": {
+      "model": "trtr:block/iron_shaft_sheared_frame",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,flange=sheared,running=false": {
+      "model": "trtr:block/iron_shaft_sheared",
+      "x": 90
+    },
+    "axis=z,flange=sheared,running=true": {
+      "model": "trtr:block/iron_shaft_sheared_frame",
+      "x": 90
+    },
+    "axis=y,flange=leather,running=false": {
+      "model": "trtr:block/iron_shaft_leather"
+    },
+    "axis=y,flange=leather,running=true": {
+      "model": "trtr:block/iron_shaft_leather_frame"
+    },
+    "axis=x,flange=leather,running=false": {
+      "model": "trtr:block/iron_shaft_leather",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,flange=leather,running=true": {
+      "model": "trtr:block/iron_shaft_leather_frame",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,flange=leather,running=false": {
+      "model": "trtr:block/iron_shaft_leather",
+      "x": 90
+    },
+    "axis=z,flange=leather,running=true": {
+      "model": "trtr:block/iron_shaft_leather_frame",
+      "x": 90
+    },
+    "axis=y,flange=rubber,running=false": {
+      "model": "trtr:block/iron_shaft_rubber"
+    },
+    "axis=y,flange=rubber,running=true": {
+      "model": "trtr:block/iron_shaft_rubber_frame"
+    },
+    "axis=x,flange=rubber,running=false": {
+      "model": "trtr:block/iron_shaft_rubber",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,flange=rubber,running=true": {
+      "model": "trtr:block/iron_shaft_rubber_frame",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,flange=rubber,running=false": {
+      "model": "trtr:block/iron_shaft_rubber",
+      "x": 90
+    },
+    "axis=z,flange=rubber,running=true": {
+      "model": "trtr:block/iron_shaft_rubber_frame",
       "x": 90
     }
   }

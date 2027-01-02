@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 电气方块不逐刻运行，每秒结算后在 {@link #work} 里干一秒的活。
  */
 public abstract class ElectricBlockEntity extends NetworkNodeBlockEntity<ElectricNode, ElectricLink>
-        implements ElectricNode, ElectricEndpoint, ElectricBlock.Handler, com.trtr.measure.Wired {
+        implements ElectricNode, ElectricEndpoint, ElectricBlock.Handler, com.trtr.measure.Wired, com.trtr.upkeep.Serviced {
     private static final ElectricSettlement.Result IDLE = new ElectricSettlement.Result(0, 0, 0, 0, 0);
 
     private ElectricSettlement.Result last = IDLE;
@@ -57,6 +57,13 @@ public abstract class ElectricBlockEntity extends NetworkNodeBlockEntity<Electri
     /** 拿导线重绕（{@link DeviceInsulation#rewound}）。变压器线圈自己有绕法。 */
     boolean rewind(Player player, ItemStack held) {
         return skin != null && !(this instanceof TransformerCoilBlockEntity) && skin.rewound(level, worldPosition, player, held);
+    }
+
+    /** 绕组的毛病。自己还有别的会坏的，覆写时拿 {@link com.trtr.upkeep.Serviced#worse} 和它比。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due() {
+        return skin == null ? null : skin.due(this, !(this instanceof TransformerCoilBlockEntity));
     }
 
     /** 烧坏了的绕组拆下来还是坏的。变压器线圈拆下来是光架子，电缆各记各的皮。 */

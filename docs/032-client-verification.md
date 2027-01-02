@@ -29,6 +29,7 @@ pwsh scripts/run_client_check.ps1                # 摆出全部方块、物品�
 pwsh scripts/run_client_check.ps1 -Showcase      # 布好展览世界，沿街拍一遍（035）
 pwsh scripts/run_client_check.ps1 -Turning       # 只拍转着的轴和打滑的皮带，四张（018）
 pwsh scripts/run_client_check.ps1 -Yards         # 只拍货场、吊臂、装卸工、路签架、撞车、检修牌，十张（018）
+pwsh scripts/run_client_check.ps1 -Care          # 只拍检修：绿牌、红牌、维修工动手、滴油杯、法兰，五张（018）
 pwsh scripts/run_client_check.ps1 -Viewer jei    # 或 emi：拍配方查看器的每个类别
 ```
 

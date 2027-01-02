@@ -57,8 +57,7 @@ public final class PowerModule {
     // —— 传动 ——
     public static final DeferredBlock<ShaftBlock> WOODEN_SHAFT = block("wooden_shaft",
             () -> new ShaftBlock(wood(), Shafting.WOODEN_SHAFT_DRAG, Shafting.WOODEN_SHAFT_INERTIA, false, 3, TransmissionBlockEntity::new));
-    public static final DeferredBlock<ShaftBlock> IRON_SHAFT = block("iron_shaft",
-            () -> new ShaftBlock(iron(), Shafting.IRON_SHAFT_DRAG, Shafting.IRON_SHAFT_INERTIA, false, 3, TransmissionBlockEntity::new));
+    public static final DeferredBlock<FlangedShaftBlock> IRON_SHAFT = block("iron_shaft", () -> new FlangedShaftBlock(iron()));
     public static final DeferredBlock<GearboxBlock> GEARBOX = block("gearbox", () -> new GearboxBlock(wood()));
     public static final DeferredBlock<ShaftBlock> CAMSHAFT = block("camshaft",
             () -> new ShaftBlock(wood(), Shafting.WOODEN_SHAFT_DRAG, Shafting.WOODEN_SHAFT_INERTIA, true, 5, 1, 15, TransmissionBlockEntity::new));
@@ -166,6 +165,7 @@ public final class PowerModule {
             if (id.getNamespace().equals(TRTR.MODID) && HINTS.contains(id.getPath())) {
                 event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
             }
+            event.getToolTip().addAll(ShaftNumbers.of(event.getItemStack().getItem()));
             Journal.Worn worn = event.getItemStack().get(WORN.get());
             if (worn != null) event.getToolTip().addAll(worn.describe());
         });

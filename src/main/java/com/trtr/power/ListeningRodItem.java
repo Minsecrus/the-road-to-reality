@@ -31,6 +31,11 @@ public final class ListeningRodItem extends Item {
         Level level = context.getLevel();
         if (!(level.getBlockEntity(context.getClickedPos()) instanceof MechanicalBlockEntity machine)) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
+        if (context.getPlayer() != null && machine.speed() <= 0 && Journal.isHammer(context.getPlayer().getOffhandItem())) {
+            level.playSound(null, context.getClickedPos(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 0.6F, 0.5F);
+            context.getPlayer().displayClientMessage(ring(machine), true);
+            return InteractionResult.CONSUME;
+        }
         Vibration heard = machine.heard();
         for (Sound sound : heard.heard()) {
             float loud = (float) Math.min(1, 0.25 + heard.level(sound) / 6);
@@ -53,6 +58,8 @@ public final class ListeningRodItem extends Item {
             case KNOCK -> SoundEvents.CHAIN_PLACE;
             case SCREECH -> SoundEvents.ARMOR_STAND_HIT;
             case BEAT -> SoundEvents.PISTON_EXTEND;
+            case SHUDDER -> SoundEvents.CHAIN_STEP;
+            case RATTLE -> SoundEvents.WOODEN_TRAPDOOR_CLOSE;
         };
     }
 
@@ -63,8 +70,34 @@ public final class ListeningRodItem extends Item {
             case KNOCK -> 0.6F;
             case SCREECH -> 1.9F;
             case BEAT -> 0.6F;
+            case SHUDDER -> 0.5F;
+            case RATTLE -> 1.4F;
         };
     }
+
+    /** 耳朵数得出来的快慢，差不到一成：取两位有效数字。 */
+    private static long roughly(double perMinute) {
+        long step = (long) Math.max(1, Math.pow(10, Math.floor(Math.log10(perMinute)) - 1));
+        return Math.round(perMinute / step) * step;
+    }
+
+    /**
+     * 停着的时候敲一锤，听它自己一秒哆嗦几下：整根轴自己的快慢，连同带上活塞机以后哪几档转速会抖。轴上还没接动力机也敲得出来，
+     * 所以装之前就知道该把快慢定在哪儿。高过 {@link #TOP_RPM} 的转速这些轴到不了，不说。
+     */
+    static Component ring(MechanicalBlockEntity machine) {
+        java.util.List<Double> natural = machine.ring(com.trtr.process.Shafting.rpm(TOP_RPM * 2));
+        if (natural.isEmpty()) return Component.translatable("message.trtr.listen.ring.stiff");
+        MutableComponent line = Component.empty();
+        for (double own : natural.subList(0, Math.min(2, natural.size()))) {
+            double perMinute = com.trtr.process.Shafting.toRpm(own);
+            if (!line.getSiblings().isEmpty()) line.append("；");
+            line.append(Component.translatable("message.trtr.listen.ring", roughly(perMinute), roughly(perMinute / 2), roughly(perMinute), roughly(perMinute * 2)));
+        }
+        return line;
+    }
+
+    private static final double TOP_RPM = 1000;
 
     /** 听见了什么，响的在前；都轻得听不出来，就是好的。 */
     static Component tell(MechanicalBlockEntity machine, Vibration heard) {

@@ -366,6 +366,7 @@ final class WorksRigs {
             rig.set(4, 0, 5, "gearbox");
             run(rig, "iron_shaft[axis=x]", 5, 0, 5, 7, 0, 5);
             rig.set(8, 0, 5, "gearbox");
+            rig.use(6, 0, 5, rig.stack("vulcanised_rubber"), UP); // or the liquefier's pistons would shake the line at this length
             run(rig, "iron_shaft[axis=y]", 4, 1, 5, 4, 2, 5);
             run(rig, "iron_shaft[axis=y]", 4, 3, 5, 4, 4, 5);
             rig.set(4, 5, 5, "gearbox");

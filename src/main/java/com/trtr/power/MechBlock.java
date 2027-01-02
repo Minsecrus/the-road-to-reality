@@ -104,6 +104,10 @@ public abstract class MechBlock extends Block implements EntityBlock {
             }
         }
         if (!entity.wants(stack)) {
+            if (entity.packs(stack)) {
+                if (!level.isClientSide()) player.displayClientMessage(entity.repack(player, stack), true);
+                return ItemInteractionResult.sidedSuccess(level.isClientSide());
+            }
             if (!entity.journal().serves(stack)) {
                 return bearings ? ItemInteractionResult.sidedSuccess(level.isClientSide()) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }

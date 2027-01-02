@@ -153,7 +153,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
     }
 
     private boolean ready() {
-        motor.setCompression(EngineRules.compression(cylinderForm()));
+        motor.setBore(cylinderForm());
         if (motor.model.needsFlywheel && !hasFlywheel()) {
             motor.stop("no_flywheel");
             return false;
@@ -173,7 +173,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
 
     @Override
     public TorqueCurve drive() {
-        motor.setCompression(EngineRules.compression(cylinderForm()));
+        motor.setBore(cylinderForm());
         boolean signal = level.hasNeighborSignal(worldPosition);
         if (signal != powered) {
             powered = signal;
@@ -221,9 +221,16 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         level.playSound(null, worldPosition, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, motor.knocking() || motor.oil() <= 0 ? 0.6F : 0.25F, diesel ? 0.55F : motor.knocking() ? 1.7F : 0.9F);
         server.sendParticles(diesel || motor.knocking() ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
                 worldPosition.getX() + 0.5, worldPosition.getY() + 1.15, worldPosition.getZ() + 0.5, 2, 0.1, 0.05, 0.1, 0.01);
+        if (motor.smokesBlue()) server.sendParticles(Servicing.BLUE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5, 4, 0.12, 0.15, 0.12, 0);
         if (motor.kelvin() > EngineRules.BOIL_K - 1) {
             server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, 3, 0.3, 0.1, 0.3, 0.01);
         }
+    }
+
+    /** 大单缸机两转才推一下；四只小缸的一转推两下。 */
+    @Override
+    public double[] pulses() {
+        return motor.model.needsFlywheel ? com.trtr.process.Torsion.FOUR_STROKE : com.trtr.process.Torsion.DOUBLE_ACTING;
     }
 
     /** 单缸、双缸机的活塞来回甩，机座上配了平衡块也抖。 */

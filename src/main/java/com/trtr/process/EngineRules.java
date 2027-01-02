@@ -27,7 +27,7 @@ public final class EngineRules {
          * 点火花的，压缩只是多使点劲，漏掉七成才点不着。柴油机的火是压出来的：压到十六分之一，空气升到 770 K 上下，
          * 漏掉一成，又冷了三十度，喷进去的油来不及着。
          */
-        GAS(0.3), SPARK(0.3), DIESEL(0.9);
+        GAS(0.3, 5), SPARK(0.3, 8), DIESEL(0.9, 32);
 
         /** 缸壁每一下挨的压力折成一直顶着的大气压数：爆发的尖峰有两三倍，只一瞬间。 */
         public double pressureAtm() {
@@ -36,9 +36,12 @@ public final class EngineRules {
 
         /** 压缩冲程末了缸里至少要剩下几成的气，才着得了火。 */
         public final double compression;
+        /** 环、缸都好的时候，盘着车量得到的缸压，大气压：煤气机压四倍，汽油机五六倍，柴油机十五倍，压得快还要热上去。 */
+        public final double squeezedAtm;
 
-        Cycle(double compression) {
+        Cycle(double compression, double squeezedAtm) {
             this.compression = compression;
+            this.squeezedAtm = squeezedAtm;
         }
     }
 
@@ -47,10 +50,16 @@ public final class EngineRules {
     /** 缸里一份新鲜空气，kg；压缩最后那一下约 0.1 s，十来个大气压的热空气每平方米每秒漏掉 2400 kg。 */
     private static final double CHARGE_KG = 0.033, SQUEEZE_SECONDS = 0.1, AIR_FLUX = 2400;
 
-    /** 气缸不圆 form 微米，压缩完还剩几成的气。 */
-    public static double compression(double form) {
-        return Fits.kept(form, RINGS_FOLLOW, AIR_FLUX, CHARGE_KG / SQUEEZE_SECONDS);
+    /**
+     * 气缸不圆 form 微米、活塞环磨掉了 worn 成，压缩完还剩几成的气。环薄了先由弹力补上，弹力也跟着没了，所以前一半看不出来，
+     * 后一半越漏越快（和 {@link Packing.Duty#kept} 一样）。
+     */
+    public static double compression(double form, double worn) {
+        return Fits.kept(form + worn * worn * RING_LIMIT * 1e6, RINGS_FOLLOW * (1 - worn), AIR_FLUX, CHARGE_KG / SQUEEZE_SECONDS);
     }
+
+    /** 环磨到头的机器多烧几倍的机油：油从缸壁上窜进去，冒蓝烟。 */
+    private static final double BURNS_OIL = 5;
 
     /**
      * watts 轴功率；efficiency 满负荷有效效率；idle 空转耗油占满负荷的比例；jacket 热量进缸套水的比例；
@@ -209,6 +218,9 @@ public final class EngineRules {
     public record State(Mixture fuel, double water, double kelvin, double oil, double wear, double charge, boolean running,
             boolean radiator, boolean starter, String stopped) {}
 
+    /** 环磨掉这么多，烟里就看得出蓝来。 */
+    private static final double BLUE = 0.35;
+
     /** 一台机器此刻的状态。固定的、车上的共用。 */
     public static final class Motor {
         public final Model model;
@@ -216,8 +228,8 @@ public final class EngineRules {
         private double water, kelvin = Heat.AMBIENT_K, oil, wear, charge = -1, spin;
         private boolean running, radiator, starter;
         private String stopped = "cold";
-        /** 压缩完还剩几成的气：看气缸镗得多圆。装机的时候就定了，不随状态存。 */
-        private double compression = 1;
+        /** 气缸不圆多少微米：装机的时候就定了，不随状态存。车上的当作圆的。 */
+        private double bore;
 
         public Motor(Model model) {
             this.model = model;
@@ -294,8 +306,11 @@ public final class EngineRules {
         /** 装上电瓶（剩多少电）；负数是拆下来。 */
         public void setCharge(double joules) { charge = joules < 0 ? -1 : Math.min(BATTERY_JOULES, joules); }
 
-        public void setCompression(double share) { compression = share; }
-        public double compression() { return compression; }
+        public void setBore(double form) { bore = form; }
+        /** 压缩完还剩几成的气：看缸圆不圆、环还剩多少。 */
+        public double compression() { return EngineRules.compression(bore, wear); }
+        /** 机油窜上去烧着，烟是蓝的。 */
+        public boolean smokesBlue() { return running && oil > 0 && wear > BLUE; }
 
         /** 换活塞环、重浇轴瓦。 */
         public void repair() {
@@ -310,7 +325,7 @@ public final class EngineRules {
         /** 现在转不起来的原因；转得起来返回 null。 */
         public String trouble() {
             if (wear >= 1) return "seized";
-            if (compression < model.cycle.compression) return "no_compression";
+            if (compression() < model.cycle.compression) return "no_compression";
             if (model.cycle == Cycle.GAS) {
                 if (fuel.totalMoles() < 0.05 * model.tankMb) return "no_gas";
                 if (chargeJoules(fuel) < LEANEST_CHARGE) return "lean_gas";
@@ -329,7 +344,7 @@ public final class EngineRules {
         /** 此刻的力气占额定的比例：气瘦、油不对都打折扣。 */
         public double strength() {
             if (!running) return 0;
-            return compression * (model.cycle == Cycle.GAS ? clamp(chargeJoules(fuel) / FULL_CHARGE) : 1 - unsuited(model.cycle, fuel));
+            return compression() * (model.cycle == Cycle.GAS ? clamp(chargeJoules(fuel) / FULL_CHARGE) : 1 - unsuited(model.cycle, fuel));
         }
 
         /** 盘一把车。转得够快就试着点火，返回着了没有；没着看 {@link #stopped}。 */
@@ -385,7 +400,7 @@ public final class EngineRules {
                     heat = joules() * share;
                     gas = exhaust(model.cycle, fuel.scaled(share));
                     fuel = fuel.scaled(1 - share);
-                    oil = Math.max(0, oil - OIL_MB_PER_JOULE * model.watts * Math.max(model.idle, clamp(load)));
+                    oil = Math.max(0, oil - OIL_MB_PER_JOULE * model.watts * Math.max(model.idle, clamp(load)) * (1 + BURNS_OIL * wear * wear));
                     double wrong = unsuited(model.cycle, fuel);
                     wear += ringWear(oil <= 0 ? 1 : KNOCK_BREAKS_FILM * clamp((wrong - TOLERATED) / (REFUSED - TOLERATED)));
                     if (charge >= 0) charge = Math.min(BATTERY_JOULES, charge + DYNAMO_WATTS);

@@ -28,6 +28,8 @@ import org.jetbrains.annotations.Nullable;
 
 /** 伺候一台发动机：加油加水加机油，装电瓶、起动机、散热器，换活塞，摇车。机座上的和车上的是同一套手续。 */
 final class Servicing {
+    /** 烧着机油的排气。 */
+    static final net.minecraft.core.particles.DustParticleOptions BLUE_SMOKE = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.62F, 0.68F, 0.85F), 1.3F);
     /** 一件润滑油（植物油、动物脂）顶多少机油，mB。 */
     static final double OIL_ITEM_MB = 250;
     /** 人摇一把做的功，J：两秒里能使出一百五十瓦上下，摇得再急也只算这么多。 */
@@ -38,12 +40,21 @@ final class Servicing {
     /** 这件东西用不用得到发动机上。客户端也调用。 */
     static boolean wants(ItemStack held) {
         return WaterPails.full(held) || FluidItems.capacity(held) > 0 || held.is(EngineModule.LUBRICANTS) || held.is(EngineModule.STARTER_BATTERY.get())
-                || held.is(EngineModule.STARTER_MOTOR.get()) || held.is(EngineModule.RADIATOR.get()) || held.is(EngineModule.PISTON.get());
+                || held.is(EngineModule.STARTER_MOTOR.get()) || held.is(EngineModule.RADIATOR.get()) || held.is(EngineModule.PISTON.get())
+                || held.is(com.trtr.ironworks.IronworksModule.PRESSURE_GAUGE.get());
     }
 
     /** 服务端：把手里的东西用上去。返回要对玩家说的话。 */
     static Component apply(Motor motor, Player player, InteractionHand hand, ItemStack held) {
         Level level = player.level();
+        if (held.is(com.trtr.ironworks.IronworksModule.PRESSURE_GAUGE.get())) { // screwed in at the spark plug, and the engine turned over by hand
+            if (motor.running()) return Component.translatable("message.trtr.engine.stop_first");
+            sound(level, player, SoundEvents.PISTON_CONTRACT);
+            double full = motor.model.cycle.squeezedAtm;
+            return Component.translatable("message.trtr.engine.squeezed", String.format(Locale.ROOT, "%.1f", full * motor.compression()), String.format(Locale.ROOT, "%.0f", full),
+                    Component.translatable(motor.compression() < motor.model.cycle.compression ? "message.trtr.engine.squeezed.dead" : motor.wear() >= WORN_RINGS ? "message.trtr.engine.squeezed.rings"
+                            : motor.compression() < 0.9 ? "message.trtr.engine.squeezed.bore" : "message.trtr.engine.squeezed.sound"));
+        }
         if (held.is(EngineModule.STARTER_BATTERY.get())) {
             double charge = StarterBatteryItem.charge(held);
             if (charge < 0) return Component.translatable("message.trtr.starter_battery.dry");
@@ -113,8 +124,8 @@ final class Servicing {
                 java.util.List.of(new Fault.Spare(grease, new ItemStack(com.trtr.life.LifeModule.TALLOW.get()), 1)), 40, who -> click.accept(who, grease));
     }
 
-    /** 环磨掉一半，冒的烟、漏的气就看得出来了。 */
-    private static final double WORN_RINGS = 0.5;
+    /** 环磨掉四成，冒的蓝烟、漏的气就看得出来了；柴油机再过一点就压不着火。 */
+    private static final double WORN_RINGS = 0.4;
 
     private static ItemStack oldPiston(ItemStack fresh) {
         double iron = com.trtr.component.Weights.kgEach(fresh) * 1000 / com.trtr.chem.Element.FE.atomicMass();

@@ -299,6 +299,14 @@ def canvas() -> Image.Image:
                                          "4": ((5, 9), (5, 10), (5, 11), (2, 12), (3, 12), (4, 12), (5, 12))})
 
 
+def rubber() -> Image.Image:
+    """Vulcanised rubber, near black, with the shine of a moulded skin."""
+    rng = random.Random("mech_rubber")
+    shades = {"a": (64, 62, 64), "b": (50, 48, 51), "c": (40, 38, 41), "d": (30, 29, 31)}
+    rows = "abbcbbccbbcbbccd"
+    return per_pixel(lambda x, y: shades[chr(min(ord(rows[y]) + (rng.random() < 0.12), ord("d")))] + (255,))
+
+
 def bellows_leather() -> Image.Image:
     """Hide with fine vertical folds; the grain runs along x so Boards can turn it."""
     rng = random.Random("mech_bellows")
@@ -621,6 +629,7 @@ def build_power() -> dict[str, Image.Image]:
         "mech_gear_face": round_sheet(spoked(3.2, 2.2, 4, 0.9, "abde"), OAK),
         "mech_gearbox_inside": gearbox_inside(),
         "mech_bellows_leather": bellows_leather(),
+        "mech_rubber": rubber(),
         "mech_hammer_face": hammer_face(),
         "mech_millstone_top": millstone_cap(False),
         "mech_millstone_bed": millstone_cap(True),

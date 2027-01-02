@@ -130,6 +130,11 @@ public abstract class WoundMachineBlockEntity extends MechanicalBlockEntity {
     @Override
     @org.jetbrains.annotations.Nullable
     protected Fault ailment() {
+        return com.trtr.upkeep.Serviced.worse(shortBrushes(), skin.due(this, false));
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private Fault shortBrushes() {
         if (!commutated() || brushes.worn < SPARKS) return null;
         ItemStack alike = new ItemStack(brushes.carbon ? ElectricModule.GRAPHITE_ELECTRODE.get() : com.trtr.mineworks.MineWorksModule.COPPER_GAUZE.get());
         return Fault.of(this, brushesSpent() ? "brushes.gone" : "brushes.sparks", "brushes", brushesSpent() ? Fault.Urgency.STOPPED : Fault.Urgency.BAD,

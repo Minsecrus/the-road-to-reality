@@ -22,10 +22,10 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * 服务端 → 客户端：几根轴的转速变了，以及此刻转到哪儿。客户端从这里起自己往下转，转速不变就不再来往。
  */
 public record ShaftMotion(long at, List<Turn> turns) implements CustomPacketPayload {
-    /** 一个部件：从 angle 起按 speed 转。 */
-    public record Turn(BlockPos pos, float speed, float angle) {
+    /** 一个部件：从 angle 起按 speed 转，来回哆嗦 swing 弧度。 */
+    public record Turn(BlockPos pos, float speed, float angle, float swing) {
         static final StreamCodec<FriendlyByteBuf, Turn> STREAM_CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Turn::pos,
-                ByteBufCodecs.FLOAT, Turn::speed, ByteBufCodecs.FLOAT, Turn::angle, Turn::new);
+                ByteBufCodecs.FLOAT, Turn::speed, ByteBufCodecs.FLOAT, Turn::angle, ByteBufCodecs.FLOAT, Turn::swing, Turn::new);
     }
 
     public static final Type<ShaftMotion> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "shaft_motion"));
@@ -42,6 +42,7 @@ public record ShaftMotion(long at, List<Turn> turns) implements CustomPacketPayl
             for (Turn turn : payload.turns) {
                 if (context.player().level().getBlockEntity(turn.pos) instanceof MechanicalBlockEntity part) {
                     part.turning(turn.speed, turn.angle, payload.at);
+                    part.swinging(turn.swing);
                 }
             }
         });

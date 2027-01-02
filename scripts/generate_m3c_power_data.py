@@ -123,12 +123,30 @@ for lo in (1, 13.5):
 m.save()
 axis_states('wooden_shaft')
 
-m = Shape('iron_shaft', 'mech_iron_boards')
-m.log('y', 1, 15, size=4, wood=IRON)
-for lo in (0, 14.5):
-    m.disc('y', CENTRE, 7, lo, lo + 1.5, 'mech_flange', Band(CAST, 'y'))
-m.save()
-axis_states('iron_shaft')
+# The joint at the far end (the one towards greater coordinates) shows what holds it: bolts sunk in flush, nails with their heads
+# standing out, a collar of leather or rubber, or nothing but stubs and daylight when the nails have gone (power.FlangedShaftBlock).
+FLANGES = {'bolted': 'iron_shaft', 'pinned': 'iron_shaft_pinned', 'sheared': 'iron_shaft_sheared', 'leather': 'iron_shaft_leather', 'rubber': 'iron_shaft_rubber'}
+for flange, name in FLANGES.items():
+    m = Shape(name, 'mech_iron_boards')
+    far = {'sheared': 12.4, 'leather': 13.3, 'rubber': 13.3}.get(flange, 14.5)
+    m.log('y', 1, far + 0.5, size=4, wood=IRON)
+    for lo in (0, far):
+        m.disc('y', CENTRE, 7, lo, lo + 1.5, 'mech_flange', Band(CAST, 'y'))
+    bolts = [(8 + a * 2.6, 8 + b * 2.6) for a, b in ((1, 0), (0, 1), (-1, 0), (0, -1))]
+    if flange == 'pinned':
+        for x, z in bolts:
+            m.box((x - 0.35, 13.1, z - 0.35), (x + 0.35, 14.5, z + 0.35), Beam(IRON, 'y'))
+            m.box((x - 0.65, 12.7, z - 0.65), (x + 0.65, 13.1, z + 0.65), Beam(CAST, 'y'))
+    elif flange == 'sheared':
+        for turn, (x, z) in enumerate(bolts):
+            m.box((x - 0.35, 13.9, z - 0.35), (x + 0.35, (14.6, 15.1, 14.3, 14.9)[turn], z + 0.35), Beam(IRON, 'y'), rot=('x' if turn % 2 else 'z', 22.5 if turn < 2 else -22.5, (x, 13.9, z)))
+    elif flange in ('leather', 'rubber'):
+        soft = 'mech_bellows_leather' if flange == 'leather' else 'mech_rubber'
+        m.disc('y', CENTRE, 8, 14.8, 16, soft, Coil(soft, 'y'))
+        for x, z in bolts:
+            m.box((x - 0.6, 12.7, z - 0.6), (x + 0.6, 13.3, z + 0.6), Beam(CAST, 'y'))
+    m.save()
+axis_states('iron_shaft', {(('flange', flange),): name for flange, name in FLANGES.items()})
 
 # The lobes are wedged into mortises round the hub; how many, how high and where is carved by hand, so power.client.ShaftClient
 # draws them (camshaft_lobe, pointing along +Z). The item shows the shaft as it leaves the bench: two, facing away from each other.
@@ -749,6 +767,27 @@ t = {
  'tooltip.trtr.woodworking_bench': ('空手右键翻样板，拿着材料右键制作；锯、刨、凿右键挂到台子上（或带在身上）',
                                     'Empty hand flips the pattern; use with materials in hand to make it. Hang a saw, a plane and a chisel on it (or carry them)'),
  'message.trtr.cam': ('一圈 %s 块凸块，顶起 %s 厘米，楔在第 %s / %s 个方位', '%s lobes a turn, lifting %s cm, wedged in place %s of %s'),
+ 'message.trtr.flange_bush': ('法兰的螺栓上套着%s，传到 %s N·m 就压烂', 'The bolts of the flange wear collars of %s, which %s N·m would crush'),
+ 'message.trtr.flange_bush.chewed': ('法兰里的软圈压烂了，掉成了渣', 'The collars in the flange have been crushed to crumbs'),
+ 'message.trtr.packing.too_hot': ('%s挨不住这台机器的热，一会儿就焦', '%s would scorch in this machine within the hour'),
+ 'message.trtr.packing.sound': ('填料还厚着', 'The packing is still thick'),
+ 'message.trtr.packing.fitted': ('换了一副新填料%s', 'Packed afresh%s'),
+ 'message.trtr.packing.bore': ('，可还是漏：它跟不上这只缸，缸要拆下来镗圆', ', and it still leaks: it cannot follow this cylinder, which wants boring true'),
+ 'sense.trtr.packing.steam.some': ('活塞边上漏汽', 'steam leaks past the piston'), 'sense.trtr.packing.steam.much': ('活塞边上喷汽，漏掉一大半', 'steam blows past the piston, most of it lost'),
+ 'sense.trtr.packing.steam.all': ('汽全从活塞边上跑了', 'the steam all goes past the piston'),
+ 'sense.trtr.packing.air.some': ('活塞边上漏气', 'air leaks past the piston'), 'sense.trtr.packing.air.much': ('活塞边上窜气，打不进多少', 'air blows past the piston, and little is delivered'),
+ 'sense.trtr.packing.air.all': ('气全从活塞边上回去了', 'the air all goes back past the piston'),
+ 'sense.trtr.packing.water.some': ('活塞边上漏水', 'water leaks back past the piston'), 'sense.trtr.packing.water.much': ('水从活塞边上往回漏一大半', 'most of the water runs back past the piston'),
+ 'sense.trtr.packing.water.all': ('水全漏回去了', 'the water all runs back'),
+ 'tooltip.trtr.shaft_numbers': ('一格扭过一弧度要 %s kN·m · 惯量 %s kg·m²', '%s kN·m a radian for each block · inertia %s kg·m²'),
+ 'tooltip.trtr.pulses': ('活塞一转推 %s 下', 'its pistons push %s times a turn'),
+ 'sense.trtr.shaft.shudders': ('整根轴一阵阵地哆嗦，正踩在临界转速上', 'the whole shaft shudders: it runs at its critical speed'),
+ 'sense.trtr.gears.thin': ('齿磨薄了，哗啦哗啦响', 'the cogs are worn thin and rattle'),
+ 'tooltip.trtr.worn.teeth': ('齿磨薄了', 'The cogs are worn thin'), 'tooltip.trtr.worn.packing': ('活塞填料磨薄了', 'The piston packing is worn'),
+ 'tooltip.trtr.worn.leather': ('活塞上的皮碗磨薄了', 'The leather of the piston is worn'), 'tooltip.trtr.worn.hemp': ('活塞上的麻丝磨薄了', 'The hemp of the piston is worn'), 'tooltip.trtr.worn.rings': ('活塞上的铁环磨薄了', 'The rings of the piston are worn'),
+ 'message.trtr.engine.squeezed': ('盘着车量，缸压 %s 个大气压，好的有 %s：%s', 'Turned over by hand it squeezes to %s atm, where a sound one makes %s: %s'),
+ 'message.trtr.engine.squeezed.sound': ('环和缸都好', 'rings and cylinder are sound'), 'message.trtr.engine.squeezed.rings': ('环磨薄了，该换活塞', 'the rings are worn, it wants a piston'),
+ 'message.trtr.engine.squeezed.bore': ('环还好，是缸不圆，要镗', 'the rings are good, the cylinder is out of round and wants boring'), 'message.trtr.engine.squeezed.dead': ('压不着火了', 'too little to fire'),
  'message.trtr.shear_pin.none': ('法兰拿整圈螺栓上死了', 'The flange is bolted up solid'),
  'message.trtr.shear_pin.fitted': ('法兰里穿着 %s 根剪切销，拧到 %s N·m 就断', '%s shear pins in the flange, good for %s N·m'),
  'message.trtr.shear_pin.sheared': ('剪切销断了：清掉卡住的东西，停车，再拿铁钉换上（原来 %s 根，%s N·m）', 'The shear pins have gone: clear what jammed it, stop the shaft and put in fresh nails (there were %s, good for %s N·m)'),
@@ -768,6 +807,9 @@ t = {
  'message.trtr.listen.hum': ('一圈一晃的嗡嗡声%s', 'a hum, one swing a turn, %s'), 'message.trtr.listen.wobble': ('一圈抖两下%s', 'a shake twice a turn, %s'),
  'message.trtr.listen.knock': ('一圈一声咯噔%s', 'a knock once a turn, %s'), 'message.trtr.listen.screech': ('金属干蹭的尖叫%s', 'the scream of dry metal, %s'),
  'message.trtr.listen.due': ('这一副%s，该%s', 'this one: %s; %s'),
+ 'message.trtr.listen.shudder': ('整根轴哆嗦%s', 'the whole shaft shuddering, %s'), 'message.trtr.listen.rattle': ('齿在哗啦%s', 'the cogs rattling, %s'),
+ 'message.trtr.listen.ring': ('敲一锤，轴自己每分钟哆嗦 %s 下：四冲程单缸机转到 %s 转会抖，双作用蒸汽机、四缸机转到 %s 转会抖', 'Struck, the line shivers %s times a minute by itself: a single-cylinder four-stroke will shake it at %s r/min, a double-acting steam engine or four cylinders at %s'),
+ 'message.trtr.listen.ring.stiff': ('敲一锤，一声脆响就没了：这串轴硬，用得到的转速里抖不起来', 'Struck, it rings once and is still: this line is stiff, and nothing you would run it at can shake it'),
  'message.trtr.listen.beat': ('机器自己的突突声%s', 'the beat of the machine itself, %s'),
  'message.trtr.listen.loud.faint': ('（很轻）', 'faint'), 'message.trtr.listen.loud.clear': ('（清楚）', 'clear'),
  'message.trtr.listen.loud.loud': ('（很响）', 'loud'), 'message.trtr.listen.loud.violent': ('（震手）', 'so hard it shakes the hand'),
