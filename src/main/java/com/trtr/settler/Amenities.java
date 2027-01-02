@@ -97,8 +97,9 @@ public final class Amenities {
             if (state.getBlock() instanceof BedBlock) {
                 if (state.getValue(BedBlock.PART) == BedPart.HEAD && level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY() + 1) found.beds.add(pos.immutable());
             } else if (state.is(SettlerModule.WELL.get())) {
+                // One that has run dry is still where they go: they stand there with empty pails.
                 int depth = Facilities.wellDepth(level, pos);
-                if (depth > 0) found.water.add(new WaterPoint(pos.immutable(), pos.below(depth)));
+                found.water.add(new WaterPoint(pos.immutable(), pos.below(Math.max(1, depth))));
             } else if (state.is(TownModule.STANDPIPE.get())) {
                 found.water.add(new WaterPoint(pos.immutable(), null));
             } else if (state.is(SettlerModule.INFIRMARY_SIGN.get())) {

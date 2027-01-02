@@ -92,6 +92,7 @@ final class Habits {
 
         @Override
         public void tick() {
+            if (fire == null) return;
             ServerLevel level = (ServerLevel) settler.level();
             if (settler.tickCount % 10 == 0 && full && !(level.getBlockState(fire).getBlock() instanceof net.minecraft.world.level.block.BaseFireBlock)) {
                 fire = nearest(level);
@@ -163,6 +164,7 @@ final class Habits {
 
         @Override
         public void tick() {
+            if (point == null) return;
             settler.getLookControl().setLookAt(point.at().getCenter());
             if (!reach.arrived()) {
                 if (reach.step()) return;
@@ -228,7 +230,7 @@ final class Habits {
 
         @Override
         public void tick() {
-            if (settler.isSleeping()) return;
+            if (bed == null || settler.isSleeping()) return;
             if (reach.arrived()) {
                 ServerLevel level = (ServerLevel) settler.level();
                 if (free(level, bed)) {

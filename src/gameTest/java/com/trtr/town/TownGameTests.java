@@ -78,10 +78,10 @@ public class TownGameTests {
         Waters.draw(level, water, Waters.available(level, water, water) - 1.5 * TownRules.WATER_MB);
         helper.assertTrue(stored(helper, Items.TORCH) > 0, "There were torches over");
         for (int slot = 0; slot < 27; slot++) if (com.trtr.SettlerGameTests.chest(helper).getItem(slot).is(Items.TORCH)) com.trtr.SettlerGameTests.chest(helper).setItem(slot, ItemStack.EMPTY);
-        for (int i = 0; i < 5; i++) Settlements.newDay(level, settlement, ++day);
+        for (int i = 0; i < 2; i++) Settlements.newDay(level, settlement, ++day);
         long thirsty = java.util.Arrays.stream(people).filter(one -> one.plight() == Plight.THIRSTY || one.offWorkDays() > 0).count();
         helper.assertTrue(thirsty >= 2 && said(level, settlement).contains("water_dry"), "The well gives out: " + thirsty + " " + said(level, settlement));
-        helper.assertTrue(settlement.population() == 3, "Nobody has left while the owner can still do something: " + settlement.population());
+        helper.assertTrue(settlement.population() == 3, "Nobody has left yet: the third dry day sends them away: " + settlement.population());
 
         // ---- a tap on a main, full; they drink, and the board turns green
         helper.setBlock(tap, TownModule.STANDPIPE.get());

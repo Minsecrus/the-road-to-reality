@@ -183,7 +183,7 @@ public final class Settlements {
         boolean attended = attended(level, settlement);
         // Water by the pail (Amenities): who has not been to the well gets his from what the others bring; the well may have less than that.
         Amenities places = Amenities.of(level, settlement);
-        boolean springs = survey.water() && !places.water().isEmpty();
+        boolean springs = !places.water().isEmpty();
         int waiting = springs ? (int) present.stream().filter(resident -> resident.settledDay() < day && !resident.drankOn(day - 1)).count() : 0;
         int served = waiting == 0 ? 0 : (int) Math.round(places.fetch(level, waiting * TownRules.WATER_MB) / TownRules.WATER_MB);
         boolean freezing = !household.warm() && com.trtr.fluid.Atmosphere.meanK(level, settlement.center()) < TownRules.COLD_SICK_K;
@@ -204,7 +204,10 @@ public final class Settlements {
                     survey.mercury(), away != null);
             // 脏了的地方也一样：烟尘、酸雨每天放倒一部分人，不是所有人一起倒下。
             if (polluted && !sick && (index + day) % SettlerRules.FOUL_AIR_SHARE == 0) resident.fallIll();
-            boolean dry = springs && !resident.drankOn(day - 1) && served-- <= 0;
+            boolean brought = springs && !resident.drankOn(day - 1) && served-- > 0;
+            if (brought) resident.drink(day - 1);
+            // Who never had water of this place gets it from somewhere outside, as ever: it is the well giving out that leaves people dry.
+            boolean dry = springs && resident.hasDrunk() && !resident.drankOn(day - 1);
             if (dry) parched++;
             if (!sick && (dry && (index + day) % TownRules.DRY_SICK_SHARE == 0 || freezing && (index + day) % TownRules.COLD_SICK_SHARE == 0)) {
                 resident.fallIll();

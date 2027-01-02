@@ -176,6 +176,11 @@ public class SettlerEntity extends PathfinderMob {
         return drankDay >= day;
     }
 
+    /** 喝过这里的水。 */
+    boolean hasDrunk() {
+        return drankDay != UNSETTLED;
+    }
+
     void drink(long day) {
         drankDay = day;
         thirsty = false;
@@ -221,14 +226,11 @@ public class SettlerEntity extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new SettlerNavigation.Door(this));
         goalSelector.addGoal(1, new LeaveFumesGoal(this));
-<<<<<<< HEAD
         goalSelector.addGoal(1, new Habits.Douse(this));
         goalSelector.addGoal(2, new Habits.FetchWater(this));
         goalSelector.addGoal(2, new Habits.Rest(this));
         goalSelector.addGoal(2, new Habits.WarmUp(this));
-=======
         goalSelector.addGoal(1, new StandClearGoal(this));
->>>>>>> agent-aa3ed-miner-bystander
         goalSelector.addGoal(2, new WorkGoal(this));
         goalSelector.addGoal(2, new ComeInGoal(this));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1.0));
