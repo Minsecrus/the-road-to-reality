@@ -71,6 +71,13 @@ class RefiningTest {
     }
 
     @Test
+    void anArcFurnaceTakesTheChromiumBeforeTheSilica() {
+        Mixture charge = Mixture.of(1800, ElectricSubstances.CHROMITE, 8).plus(TRTRSubstances.SILICA, 8).plus(TRTRSubstances.CARBON, 32);
+        Mixture made = com.trtr.chem.ElectricReactions.arcFurnace().settle(charge);
+        assertTrue(made.amountOf(ElectricSubstances.CHROMIUM) > 15.9 && made.amountOf(TRTRSubstances.SILICA) > 7.9, "ferrochrome, and the sand of the ore in the slag: " + made);
+    }
+
+    @Test
     void oneCurveServesSpringsAndEdgesAndShafts() {
         // Between the colours the curve runs on; at the colours it is what it always was.
         Treatment purple = new Treatment(Quench.WATER, 550), between = new Treatment(Quench.WATER, 560), blue = new Treatment(Quench.WATER, 570);
