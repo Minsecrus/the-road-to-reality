@@ -7403,7 +7403,7 @@
   "message.trtr.steam_accumulator.status": "Water %s%% · %s",
   "message.trtr.steam_engine.heating": " · %s kW of steam drawn off for heating",
   "showcase.trtr.rig.power_and_heat": "Power and heat",
-  "showcase.trtr.rig.power_and_heat.hint": "Live steam goes to the turbine in the thin lagged pipe; what the turbine is done with leaves by the wide one, heats three radiators, dries green wood and warms a round of hot water\nShut the valve on top and there is a little more current and no heat\nTwo traps send the condensate home",
+  "showcase.trtr.rig.power_and_heat.hint": "Live steam goes to the turbine in the thin lagged pipe; what the turbine is done with leaves by the wide one, heats three radiators, dries green wood and warms a round of hot water\nShut the valve on top and there is a little more current and no heat\nTwo traps send the condensate home\nThe wooden tower in front of the turbine condenses what nobody wants",
   "message.trtr.steam_trap.leaks": "It no longer shuts, and steam goes out with the water; fit a new seat with a copper ingot",
   "sign.trtr.steam.wet": "there is water in the steam main, and it bangs",
   "sign.trtr.steam.blocked": "the steam main is blocked with water",

@@ -31,6 +31,9 @@ final class HeatRigs {
             rig.set(5, 0, 3, "steam_turbine[facing=north]");
             rig.use(5, 0, 3, rig.stack("centrifugal_governor"), Direction.UP);
             rig.set(6, 0, 3, "dynamo[facing=north]");
+            // The steam nobody wants to heat with is condensed by a cooling tower standing in a pool against the turbine.
+            rig.water(5, -1, 4);
+            for (int y = 0; y <= 2; y++) rig.set(5, y, 4, "cooling_tower[facing=north]");
             rig.set(3, 0, 3, "cast_iron_pipe"); // the turbine's own condensate, straight back into the boiler
             rig.set(4, 0, 3, "cast_iron_pipe");
             // Exhaust, wide pipe: out of the top of the turbine, a stop valve, and the length of the street.

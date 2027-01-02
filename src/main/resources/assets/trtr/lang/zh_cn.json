@@ -7403,7 +7403,7 @@
   "message.trtr.steam_accumulator.status": "水 %s%% · %s",
   "message.trtr.steam_engine.heating": " · 抽出 %s kW 的汽去供热",
   "showcase.trtr.rig.power_and_heat": "热电联产",
-  "showcase.trtr.rig.power_and_heat.hint": "锅炉的生汽走包着毡的细管进汽轮机，做过功的汽从粗管出来，烧热三组暖气片、烘干湿柴，再把一圈热水烧热\n扳死上面的汽阀，电就多一点，暖气全凉\n两只疏水器把凝水放回给水罐",
+  "showcase.trtr.rig.power_and_heat.hint": "锅炉的生汽走包着毡的细管进汽轮机，做过功的汽从粗管出来，烧热三组暖气片、烘干湿柴，再把一圈热水烧热\n扳死上面的汽阀，电就多一点，暖气全凉\n两只疏水器把凝水放回给水罐\n机器前面那座木塔是冷却塔，把用不完的乏汽凝掉",
   "message.trtr.steam_trap.leaks": "关不严了，汽跟着水往外跑；拿一锭铜右键换阀芯",
   "sign.trtr.steam.wet": "汽管里积了水，咣咣响",
   "sign.trtr.steam.blocked": "汽管让水堵死了",

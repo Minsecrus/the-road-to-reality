@@ -272,6 +272,10 @@ final class WorksRigs {
             for (int y = 4; y <= 9; y++) rig.vessel(6, y, 4, "absorption_tower", Solution.of(400, FluidSubstances.SODIUM_CHLORIDE, 2));
             rig.set(6, 3, 4, "ceramic_pipe");
             rig.set(6, 3, 5, "carbonating_tower");
+            // It makes its own heat and lays nothing down above 310 K: a cooling tower over a barrel stands against its tubes.
+            rig.vessel(6, 2, 6, "large_barrel", Solution.water(8000));
+            rig.set(6, 3, 6, "cooling_tower[facing=north]");
+            rig.set(6, 4, 6, "cooling_tower[facing=north]");
             // Bicarbonate drops into a kiln: soda ash into the chest, its carbon dioxide back to the tower.
             rig.set(6, 2, 5, "minecraft:hopper[facing=down]");
             kiln(rig, 6, 1, 5, null, 7, 5, "west");

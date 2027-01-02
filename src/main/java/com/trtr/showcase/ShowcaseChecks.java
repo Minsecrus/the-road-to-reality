@@ -153,7 +153,8 @@ final class ShowcaseChecks {
             for (int x : new int[] {10, 11, 12, 16}) warmth += ((com.trtr.heat.RoomHeater) level.getBlockEntity(o.offset(x, 1, 4))).watts();
             var home = (com.trtr.fluid.VesselBlockEntity) level.getBlockEntity(o.offset(1, 0, 3));
             var tank = (com.trtr.fluid.VesselBlockEntity) level.getBlockEntity(o.offset(16, 1, 6));
-            return "turbine " + turbine.stopped() + " " + number(turbine.output()) + " W, steam drawn off " + number(turbine.heating()) + " W, through the reducing valve "
+            return "turbine " + turbine.stopped() + " " + number(turbine.output()) + " W, condenser " + number(turbine.exhaustK()) + " K, cooling tower "
+                    + number(((com.trtr.heat.CoolingTower) level.getBlockEntity(o.offset(5, 2, 4))).watts()) + " W, steam drawn off " + number(turbine.heating()) + " W, through the reducing valve "
                     + number(((com.trtr.heat.SteamDevices.Reducer) level.getBlockEntity(o.offset(8, 0, 2))).passing()) + " W; boiler " + number(boiler.boiler().gaugeAtm())
                     + " atm, main " + number(com.trtr.heat.SteamMains.atm(level, o.offset(12, 1, 3))) + " atm abs; radiators " + number(warmth) + " W; condensate home "
                     + number(home.volumeMb()) + " mB at " + number(home.solution().temperatureK()) + " K; hot water " + number(tank.solution().temperatureK()) + " K; rack "

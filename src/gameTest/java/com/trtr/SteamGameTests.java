@@ -132,6 +132,23 @@ public class SteamGameTests {
         helper.assertTrue(stays > 0 && stays < 400_000 + 2 * pipes, "What was put in is in the water, in the room, in the coil or off the pipes: " + given + " = " + gained + " + " + room + " + " + stays);
         helper.assertTrue(radiator.collect() == 0 && RoomHeater.around(helper.getLevel(), helper.absolutePos(pumpAt), 4).contains(radiator), "Counted once");
 
+        // Well water out of limestone scales its tubes, by the lime that is in it; a jar of dilute acid takes the scale off again.
+        Solution river = com.trtr.process.WaterQuality.season(Solution.water(100).atTemperature(300), com.trtr.process.WaterQuality.ground(1)), once = river;
+        var lime = com.trtr.chem.WaterChemistry.CALCIUM_BICARBONATE;
+        double left = 0;
+        for (int second = 0; second < 8000; second++) {
+            calorifier.takeHeat(400_000, 384);
+            once = calorifier.through(river);
+            calorifier.passed(river, once);
+            left += once.solutes().amountOf(lime);
+        }
+        helper.assertTrue(left < 8000 * river.solutes().amountOf(lime) - 0.5 && calorifier.clean() < 0.9, "The lime is in the tubes, not in the water: " + calorifier.clean());
+        helper.assertTrue(com.trtr.upkeep.Upkeep.due(calorifier) != null == calorifier.clean() <= 0.7, "It asks to be cleaned when it is thick enough: " + calorifier.clean());
+        var acid = new ItemStack(com.trtr.fluid.FluidModule.item(VesselKind.GLAZED_JAR));
+        com.trtr.fluid.FluidItems.setContent(acid, Solution.of(250, com.trtr.chem.FluidSubstances.HYDROCHLORIC_ACID, 20));
+        calorifier.use(TestPlayers.mock(helper), net.minecraft.world.InteractionHand.MAIN_HAND, acid);
+        helper.assertTrue(calorifier.clean() > 0.999 && com.trtr.fluid.FluidItems.content(acid).solutes().amountOf(com.trtr.chem.FluidSubstances.CALCIUM_CHLORIDE) > 0.5, "The acid has it all, as chloride");
+
         // the accumulator: steam goes in as hot water and comes out as steam
         SteamDevices.Accumulator store = place(helper, new BlockPos(7, 2, 5), HeatModule.ACCUMULATOR.get());
         store.fill(Solution.water(45_000).atTemperature(373));
@@ -187,7 +204,7 @@ public class SteamGameTests {
             double taken = tower.takeHeat(1e9, 333);
             helper.assertTrue(taken > 500_000 && taken < 6e6 && tower.takeHeat(1e9, 333) < 1, "Two metres square and three high gets rid of a turbine's heat, once a second: " + taken);
             helper.assertTrue(tower.takeHeat(1000, wetBulb - 1) == 0, "but nothing below the wet bulb");
-        }).thenExecuteAfter(25, () -> {
+        }).thenExecuteAfter(20, () -> {
             double evaporated = tower.evaporating() * Solutions.VAPORISATION_J_PER_MB;
             helper.assertTrue(evaporated > 0.7 * tower.watts() && evaporated < tower.watts(), "Most of it goes off in the vapour, the rest warms the wind: " + evaporated + " of " + tower.watts());
             for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(11, 2, 2)), helper.absolutePos(new BlockPos(12, 2, 3)))) level.setBlock(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);

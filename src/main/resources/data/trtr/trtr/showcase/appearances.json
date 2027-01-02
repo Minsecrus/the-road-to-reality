@@ -1262,6 +1262,16 @@
     "trtr:conveyor_belt[facing=east,running=true]",
     "trtr:conveyor_belt[facing=east,running=false]"
   ],
+  "trtr:cooling_tower": [
+    "trtr:cooling_tower[facing=north,lit=true]",
+    "trtr:cooling_tower[facing=north,lit=false]",
+    "trtr:cooling_tower[facing=south,lit=true]",
+    "trtr:cooling_tower[facing=south,lit=false]",
+    "trtr:cooling_tower[facing=west,lit=true]",
+    "trtr:cooling_tower[facing=west,lit=false]",
+    "trtr:cooling_tower[facing=east,lit=true]",
+    "trtr:cooling_tower[facing=east,lit=false]"
+  ],
   "trtr:copper_boiler": [
     "trtr:copper_boiler[facing=north,fill=0,lit=true]",
     "trtr:copper_boiler[facing=north,fill=0,lit=false]",
@@ -5522,7 +5532,38 @@
     "trtr:repair_board[facing=east]"
   ],
   "trtr:resistance_furnace": [
-    "trtr:resistance_furnace[facing=north,running=true]"
+    "trtr:resistance_furnace[facing=north,rods=0,running=true]",
+    "trtr:resistance_furnace[facing=north,rods=0,running=false]",
+    "trtr:resistance_furnace[facing=north,rods=1,running=true]",
+    "trtr:resistance_furnace[facing=north,rods=1,running=false]",
+    "trtr:resistance_furnace[facing=north,rods=2,running=true]",
+    "trtr:resistance_furnace[facing=north,rods=2,running=false]",
+    "trtr:resistance_furnace[facing=north,rods=3,running=true]",
+    "trtr:resistance_furnace[facing=north,rods=3,running=false]",
+    "trtr:resistance_furnace[facing=south,rods=0,running=true]",
+    "trtr:resistance_furnace[facing=south,rods=0,running=false]",
+    "trtr:resistance_furnace[facing=south,rods=1,running=true]",
+    "trtr:resistance_furnace[facing=south,rods=1,running=false]",
+    "trtr:resistance_furnace[facing=south,rods=2,running=true]",
+    "trtr:resistance_furnace[facing=south,rods=2,running=false]",
+    "trtr:resistance_furnace[facing=south,rods=3,running=true]",
+    "trtr:resistance_furnace[facing=south,rods=3,running=false]",
+    "trtr:resistance_furnace[facing=west,rods=0,running=true]",
+    "trtr:resistance_furnace[facing=west,rods=0,running=false]",
+    "trtr:resistance_furnace[facing=west,rods=1,running=true]",
+    "trtr:resistance_furnace[facing=west,rods=1,running=false]",
+    "trtr:resistance_furnace[facing=west,rods=2,running=true]",
+    "trtr:resistance_furnace[facing=west,rods=2,running=false]",
+    "trtr:resistance_furnace[facing=west,rods=3,running=true]",
+    "trtr:resistance_furnace[facing=west,rods=3,running=false]",
+    "trtr:resistance_furnace[facing=east,rods=0,running=true]",
+    "trtr:resistance_furnace[facing=east,rods=0,running=false]",
+    "trtr:resistance_furnace[facing=east,rods=1,running=true]",
+    "trtr:resistance_furnace[facing=east,rods=1,running=false]",
+    "trtr:resistance_furnace[facing=east,rods=2,running=true]",
+    "trtr:resistance_furnace[facing=east,rods=2,running=false]",
+    "trtr:resistance_furnace[facing=east,rods=3,running=true]",
+    "trtr:resistance_furnace[facing=east,rods=3,running=false]"
   ],
   "trtr:resting_sieve": [
     "trtr:resting_sieve[silt=0,waterlogged=false]",
