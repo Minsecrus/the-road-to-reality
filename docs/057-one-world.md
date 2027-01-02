@@ -54,7 +54,9 @@
 | `heat.Fires.under`、`process.Flame` | 热 | 架在火上的一切：锅、甑、塔、反应器 |
 | `FurnaceModel.heat / wantedJoules` | 热 | 电炉、感应炉，和别的往炉子里送热的设备 |
 | `heat.WasteHeat.shed / offer / Taker` | 热 | 冷凝器、水套、乏汽、炉子和烟囱的烟气出热，水箱、湿柴垛、暖气、蓄热池接热 |
-| `heat.Warmth.dryingBeside` | 热 | 晾在热炉子、热烟囱边上的东西：皮、木柴、茶、粮 |
+| `heat.Warmth.dryingBeside` | 热 | 晾在热炉子、热烟囱、暖气片边上的东西：皮、木柴、茶、粮 |
+| `heat.SteamPort`、`SteamMains.second` | 热 | 接在汽管上的设备：锅炉、蒸汽机、蓄汽器、疏水器，和以后要用汽的反应器（见 [059](059-steam-and-heating.md)） |
+| `heat.RoomHeater` | 热 | 往屋里散热的东西；居民的柴、暖房的温度问它 |
 | `heat.Away.Cools` | 热 | 没有自己的火、人走开以后要凉下去的设备 |
 | `chem.Enthalpies` | 物质；热用来记反应热 | 炉子、反应器，凡是反应吸热放热的地方 |
 | `life.PlantFood.of`、`Soils.add` | 土地与生命 | 一切施到地里、吃进去、拉出来的东西 |

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "BB"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:insulating_brick"
+    }
+  },
+  "result": {
+    "id": "trtr:insulating_bricks",
+    "count": 1
+  }
+}

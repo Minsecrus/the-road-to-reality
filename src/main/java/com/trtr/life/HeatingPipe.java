@@ -64,10 +64,10 @@ public final class HeatingPipe extends RotatedPillarBlock implements EntityBlock
     }
 
     /** 一节管子。 */
-    public static final class Entity extends BlockEntity implements WasteHeat.Taker {
+    public static final class Entity extends BlockEntity implements WasteHeat.Taker, com.trtr.heat.RoomHeater {
         /** 送来的热一阵一阵的，按这么多秒匀开。 */
         private static final double SMOOTH_SECONDS = 20;
-        private double watts;
+        private double watts, given;
         private long at = Long.MIN_VALUE / 2;
 
         public Entity(BlockPos pos, BlockState state) {
@@ -75,7 +75,8 @@ public final class HeatingPipe extends RotatedPillarBlock implements EntityBlock
         }
 
         /** 这一节正往屋里散多少，W；断了热一会儿就凉。 */
-        double watts() {
+        @Override
+        public double watts() {
             double silent = (level.getGameTime() - at) / 20.0;
             return silent <= 1 ? watts : watts * Math.exp(-(silent - 1) / SMOOTH_SECONDS);
         }
@@ -91,6 +92,7 @@ public final class HeatingPipe extends RotatedPillarBlock implements EntityBlock
             }
             watts += taken / SMOOTH_SECONDS;
             joulesThisSecond += taken;
+            given += taken;
             at = now;
             if (taken > 1 && !getBlockState().getValue(HOT)) {
                 level.setBlock(worldPosition, getBlockState().setValue(HOT, true), 3);
@@ -100,6 +102,13 @@ public final class HeatingPipe extends RotatedPillarBlock implements EntityBlock
         }
 
         private double joulesThisSecond;
+
+        @Override
+        public double collect() {
+            double all = given;
+            given = 0;
+            return all;
+        }
 
         @Override
         public double takeHeat(double joules, double kelvin) {
@@ -123,12 +132,12 @@ public final class HeatingPipe extends RotatedPillarBlock implements EntityBlock
         @Override
         public void setLevel(Level level) {
             super.setLevel(level);
-            if (level instanceof ServerLevel server) Greenhouses.join(server, worldPosition);
+            if (level instanceof ServerLevel server) com.trtr.heat.RoomHeater.join(server, this);
         }
 
         @Override
         public void setRemoved() {
-            if (level instanceof ServerLevel server) Greenhouses.leave(server, worldPosition);
+            if (level instanceof ServerLevel server) com.trtr.heat.RoomHeater.leave(server, this);
             super.setRemoved();
         }
     }

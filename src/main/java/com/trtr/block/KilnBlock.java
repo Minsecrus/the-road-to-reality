@@ -102,6 +102,17 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
         }
         com.trtr.process.FurnaceFuel fuel = SmallFurnaceBlockEntity.smallFuelOf(stack);
         boolean torch = FirewoodStackBlock.isTorch(stack);
+        if (stack.is(com.trtr.TRTRItems.TEMPERED_CLAY.get()) && kiln.furnace().liningWear() > 0) {
+            if (!level.isClientSide()) {
+                boolean mended = kiln.patch();
+                if (mended) {
+                    stack.consume(1, player);
+                    level.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.7F, 0.8F);
+                }
+                player.displayClientMessage(mended ? kiln.status() : Component.translatable("message.trtr.kiln_too_hot_to_patch"), true);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
         if (fuel == null && !torch && !KilnRecipes.accepts(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

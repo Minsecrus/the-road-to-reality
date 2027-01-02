@@ -64,6 +64,20 @@ public enum VesselKind {
     private final Role role;
     private final boolean portable;
 
+    /**
+     * 每热 1 K 散多少瓦：敞着口的缸、锅、池子水面一直冒汽，散得最多；盖着盖的桶、罐只从壁上散；小罐子面积小。
+     * 一立方米的敞口水面和壁加起来约五平方米，每平方米每度十瓦上下（自然对流加辐射，水面蒸发再添一倍）。
+     */
+    public double lossWattsPerK() {
+        if (capacityMb <= 250) return 5;
+        if (portable) return 12;
+        return switch (role) {
+            case PAN, CRYSTALLISER -> 90;
+            case DISSOLVER, FILTER, SETTLER -> 60;
+            case STORAGE, STILL, TOWER -> material == Material.WOOD ? 20 : 35;
+        };
+    }
+
     VesselKind(int capacityMb, Material material, Role role, boolean portable) {
         this.capacityMb = capacityMb;
         this.material = material;

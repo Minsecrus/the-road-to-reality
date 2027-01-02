@@ -103,10 +103,16 @@ public final class BlastFurnaceRules {
     }
 
     // —— 热风炉 ——
+    /** 一格格子砖约二十公斤，J/K。 */
+    public static final double STOVE_J_PER_K = 20_000;
+    /** 外壳砌着保温砖，每热 1 K 散几瓦。 */
+    private static final double STOVE_LOSS_W_PER_K = 3;
+    /** 没人烧、没人吹的时候，一秒后比周围热的那一截还剩几成。 */
+    public static final double STOVE_KEPT = 1 - STOVE_LOSS_W_PER_K / STOVE_J_PER_K;
+    /** 硅砖、黏土砖的格子烧到一千二百 K 就把煤气关小，再热要塌。 */
     public static final double STOVE_MAX_K = 1200;
-    public static final double STOVE_FLAME_K = 1250;
-    public static final double STOVE_HEAT_RATE = 0.02;
-    public static final double STOVE_COOL_RATE = 0.004;
+    /** 烧掉 1 mol 一氧化碳，穿过格子砖的烟气升高 1 K 要的热，J：它自己，配的空气，跟着它来的氮和二氧化碳，一共五 mol 多。 */
+    private static final double STOVE_SMOKE_J_PER_K = 175;
     /** 烧热一座热风炉每秒要的 CO，mol。 */
     public static final double STOVE_CO_MOL = 0.4;
 
@@ -446,15 +452,17 @@ public final class BlastFurnaceRules {
 
     // ---- hot-blast stoves
 
-    /** 烧气的那座：向火焰温度弛豫，封顶 1200 K。gas 是得到的煤气占所需的比例。 */
-    public static double stoveHeated(double temperatureK, double gas) {
-        double share = Math.max(0, Math.min(1, gas));
-        return Math.min(STOVE_MAX_K, temperatureK + (STOVE_FLAME_K - temperatureK) * STOVE_HEAT_RATE * share);
+    /** 烧气的那座：煤气放的热，一部分跟着烟走，砖越热走得越多，剩下的存进格子砖。monoxide 是这一秒分到多少 mol。 */
+    public static double stoveHeated(double temperatureK, double monoxide, double ambientK) {
+        double joules = Math.max(0, monoxide) * (Combustion.joules(Mixture.of(ambientK, TRTRSubstances.CARBON_MONOXIDE, 1)) - STOVE_SMOKE_J_PER_K * (temperatureK - ambientK));
+        double next = temperatureK + (Math.max(0, joules) - STOVE_LOSS_W_PER_K * (temperatureK - ambientK)) / STOVE_J_PER_K;
+        return temperatureK >= STOVE_MAX_K ? Math.min(temperatureK, next) : Math.min(STOVE_MAX_K, next);
     }
 
-    /** 送风的那座：把热交给冷风。 */
-    public static double stoveBlown(double temperatureK, double ratio) {
-        return temperatureK - (temperatureK - Heat.AMBIENT_K) * STOVE_COOL_RATE * Math.max(0, Math.min(1, ratio));
+    /** 送风的那座：airMol 的风进来时和周围一样冷，出去时是 {@link #stoveBlastK}；风得多少热，砖就少多少。 */
+    public static double stoveBlown(double temperatureK, double airMol, double ambientK) {
+        double taken = Math.max(0, airMol) * AIR_CP * 1000 * Math.max(0, stoveBlastK(temperatureK) - ambientK);
+        return temperatureK - (taken + STOVE_LOSS_W_PER_K * (temperatureK - ambientK)) / STOVE_J_PER_K;
     }
 
     /** 送到风口的风温：混风阀把它稳在 700 K；格子砖不够热时就是格子砖的温度。 */

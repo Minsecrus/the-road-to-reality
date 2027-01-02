@@ -87,6 +87,9 @@ public final class Upkeep {
         faults.sort(Comparator.comparing(Fault::urgency).reversed().thenComparingDouble(fault -> fault.at().distSqr(center)));
         // A line goes dry all along at once, and is oiled all along from where one stands: one entry is enough for it.
         Set<Object> dryLines = new HashSet<>();
+        // A flooded steam main is heard at every machine that stands on it: the place is the same, and so is the one entry.
+        Set<String> said = new HashSet<>();
+        faults.removeIf(fault -> !said.add(fault.at() + " " + fault.kind()));
         faults.removeIf(fault -> fault.job().equals(OILING) && level.getBlockEntity(fault.at()) instanceof MechanicalBlockEntity machine
                 && machine.networkComponent() != null && !dryLines.add(machine.networkComponent()));
         return faults;

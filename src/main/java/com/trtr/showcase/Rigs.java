@@ -32,6 +32,7 @@ public final class Rigs {
         ArmsRigs.register();
         ColdRigs.register();
         ControlRigs.register();
+        HeatRigs.register();
         LandRigs.register();
     }
 

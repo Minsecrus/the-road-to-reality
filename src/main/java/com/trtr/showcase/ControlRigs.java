@@ -40,7 +40,7 @@ final class ControlRigs {
      * contactor. The cabinet stands east of the furnace with its back to it; the contactor is the block it faces.
      */
     private static void works(Rig rig, String cabinet) {
-        rig.turbine(2, 1, 5);
+        rig.turbine(2, 1, 8);
         rig.set(2, 0, 2, "iron_shaft[axis=z]");
         rig.set(2, 0, 3, "dynamo");
         for (int x = 3; x <= 8; x++) rig.wire(x, 0, 3, "busbar");
@@ -50,6 +50,9 @@ final class ControlRigs {
         rig.set(7, 1, 4, "contactor");
         rig.set(6, 1, 4, cabinet + "[facing=east]");
         rig.set(5, 1, 4, "resistance_furnace");
+        rig.set(5, 1, 3, "insulating_bricks");
+        // Two graphite rods: nine times the heat of the bare winding, so a batch is hot in a minute and not in ten.
+        for (int n = 0; n < 2; n++) rig.use(5, 1, 4, rig.stack("graphite_electrode"), net.minecraft.core.Direction.UP);
         for (int x = 5; x <= 7; x++) rig.wire(x, 1, 5, "busbar");  // the load side, round the back of the cabinet
         // The chute into the furnace; what feeds it differs between the two rigs. Silver and gold out into a chest
         // below, and the vessel beside it takes up the selenium.
@@ -80,7 +83,8 @@ final class ControlRigs {
         add(Hall.AUTOMATION, "control_room", 15, 7, ControlRigs::controlRoom);
         // A station that lives on its own current, and what it takes to bring it back.
         add(Hall.ELECTRIC, "black_start", 15, 8, ControlRigs::blackStart);
-        // The same works run by a program card: charge, heat, hold, cool, over again, with nobody at it.
+        // The same works run by a program card: charge, heat, hold, over again, with nobody at it. It never cools between
+        // batches: what the walls hold heats the next charge.
         add(Hall.AUTOMATION, "unattended_batch", 12, 7, rig -> {
             works(rig, "programmable_controller");
             SequencerBlockEntity sequencer = rig.be(6, 1, 4);
@@ -90,8 +94,7 @@ final class ControlRigs {
             sequencer.load(new Program(List.of(
                     new Program.Step(0b000, ControlRules.Test.WAIT, 8, 1),
                     new Program.Step(0b011, ControlRules.Test.ABOVE, 1350, 2),
-                    new Program.Step(0b011, ControlRules.Test.WAIT, 45, 3),
-                    new Program.Step(0b010, ControlRules.Test.BELOW, 1000, 0)))
+                    new Program.Step(0b011, ControlRules.Test.WAIT, 30, 0)))
                     .on(new ItemStack(ControlModule.PROGRAM_CARD.get())));
             // The feed comes over the top of the cabinet: chest, then the hopper the cabinet's own top face locks
             // (a hopper stops while it is powered), then the chute into the furnace.

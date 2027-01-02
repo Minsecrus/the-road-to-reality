@@ -80,6 +80,11 @@
       "id": "trtr:pipe_mouth",
       "required": false
     },
-    "trtr:drip_oiler"
+    "trtr:drip_oiler",
+    "trtr:steam_trap",
+    "trtr:steam_accumulator",
+    "trtr:watt_engine",
+    "trtr:compound_engine",
+    "trtr:steam_turbine"
   ]
 }

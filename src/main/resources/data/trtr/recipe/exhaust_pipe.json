@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "   ",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:exhaust_pipe",
+    "count": 8
+  }
+}

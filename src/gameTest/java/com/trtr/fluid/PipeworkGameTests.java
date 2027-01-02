@@ -121,17 +121,13 @@ public class PipeworkGameTests {
         run(helper, FluidModule.CERAMIC_PIPE.get(), between(new BlockPos(5, 2, 4), new BlockPos(5, 2, 6)).toArray(BlockPos[]::new));
         run(helper, FluidModule.CERAMIC_PIPE.get(), between(new BlockPos(1, 2, 6), new BlockPos(4, 2, 6)).toArray(BlockPos[]::new));
         run(helper, FluidModule.CERAMIC_PIPE.get(), new BlockPos(1, 2, 5), new BlockPos(1, 2, 4), new BlockPos(1, 2, 2));
-        int[] pipes = new int[1];
-        FluidTransport.registerCooling((level, stretch, kelvin, flow) -> {
-            pipes[0] += stretch.size();
-            return 290 + (kelvin - 290) * Math.exp(-0.4 * stretch.size() / flow * 10);
-        });
         pump.supplied(1);
         double moved = FluidTransport.push(tank);
-        FluidTransport.registerCooling(null);
         helper.assertTrue(Math.abs(moved - 100) < 1e-6 && Math.abs(tank.volumeMb() - 8000) < 1e-6, "A stroke a second goes round, none is lost: " + moved + ", " + tank.volumeMb());
-        helper.assertTrue(pipes[0] == 19, "Every pipe cools once: " + pipes[0]);
-        helper.assertTrue(tank.solution().temperatureK() < 360 - 0.3 && tank.solution().temperatureK() > 359, "It comes home cooler: " + tank.solution().temperatureK());
+        // Nineteen metres of bare pipe (heat.HeatModule): each loses by its own wall, and once.
+        double lost = (360 - tank.solution().temperatureK()) * 8000 * com.trtr.process.WaterScale.HEAT_J_PER_MB_K;
+        double walls = 19 * com.trtr.process.PipeHeat.wallWattsPerK(0.05, false) * (360 - com.trtr.fluid.Atmosphere.ambientK(helper.getLevel(), helper.absolutePos(pumpPos)));
+        helper.assertTrue(lost > 0.85 * walls && lost < walls, "It comes home cooler by what the pipes lost: " + lost + " of " + walls);
         helper.assertTrue(pump.head() < 0.5, "No height to climb, only friction: " + pump.head());
         double near = read(helper, new BlockPos(3, 2, 3), Quantity.FLOW), far = read(helper, new BlockPos(3, 2, 6), Quantity.FLOW);
         helper.assertTrue(Math.abs(near + far - 0.1) < 1e-6 && near > far && far > 0.02, "The short way takes more: " + near + ", " + far);

@@ -167,7 +167,7 @@ public final class Growth {
         boolean warm = true;
         for (Need need : AT_HOME) {
             double today = residents * Uses.perPersonDay(need, outdoorK, civ);
-            if (need == Need.LIGHT) today *= 1 - survey.electricLight(); // where a bulb burns no candle is lit
+            today *= 1 - served(level, settlement, survey, need, today, civ);
             double due = settlement.used(need) + today;
             // A fire has to burn tonight; a coat is replaced when it is worn through.
             while (need == Need.WARMTH ? due > 1e-9 : due > 0) {
@@ -187,6 +187,22 @@ public final class Growth {
         treats(level, settlement, residents, civ);
         int kinds = HouseholdRules.Need.values().length - missing(level, settlement).size();
         return new Household(kinds > 0, kinds >= HouseholdRules.GOOD_CHOICE, warm);
+    }
+
+    /**
+     * 这一项用度里，线和管子已经送到家的那几成，用不着再买：点着电灯的床位不点灯烛，暖气片散出来的热顶柴。
+     * today 是没有它们时一天要用掉的价值。
+     */
+    private static double served(ServerLevel level, Settlement settlement, Facilities.Survey survey, Need need, double today, int civ) {
+        return switch (need) {
+            case LIGHT -> survey.electricLight();
+            case WARMTH -> {
+                double joules = 0;
+                for (com.trtr.heat.RoomHeater heater : com.trtr.heat.RoomHeater.around(level, settlement.center(), settlement.radius())) joules += heater.collect();
+                yield today <= 0 ? 0 : Math.min(1, HouseholdRules.firewoodSpared(joules) * Uses.perMegajoule(civ) / today);
+            }
+            default -> 0;
+        };
     }
 
     private record Ware(ItemStack stack, double worth, double rate) {}

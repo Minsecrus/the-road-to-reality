@@ -10,6 +10,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** 管道（docs/018「容器与管道」）：内径、材质；过多少水看落差、长短和粗细（{@link FluidTransport}）。木槽只能自流。六面都接，接着的面伸出一段。 */
 public class PipeBlock extends ConnectedBlock {
+    /** 外面包着毡。木槽敞着口，包不住。 */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty LAGGED =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("lagged");
     private final com.trtr.process.PipeFlow.Bore bore;
     private final Material material;
     private final boolean gravityOnly;
@@ -21,6 +24,19 @@ public class PipeBlock extends ConnectedBlock {
         this.bore = new com.trtr.process.PipeFlow.Bore(millimetres / 1000.0, smoothness(material));
         this.material = material;
         this.gravityOnly = gravityOnly;
+        registerDefaultState(defaultBlockState().setValue(LAGGED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(LAGGED);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        return gravityOnly ? super.useItemOn(stack, state, level, pos, player, hand, hit) : com.trtr.heat.SteamPipeBlock.wrap(stack, state, level, pos, player);
     }
 
     private static VoxelShape troughArm(Direction side) {
