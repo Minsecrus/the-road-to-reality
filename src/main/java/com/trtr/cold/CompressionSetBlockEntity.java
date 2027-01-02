@@ -195,6 +195,12 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
     /** 冷媒压到八九个大气压，满负荷每秒半摩尔上下。 */
     private static final com.trtr.process.Packing.Duty PISTON = new com.trtr.process.Packing.Duty(com.trtr.process.Packing.airFlux(8, 360), 0.5, 360, 0, com.trtr.process.Packing.RINGS);
 
+    /** 压缩机一会儿压、一会儿吸，都自带一只飞轮，不然一转里忽快忽慢；大小照蒸汽机的比例。 */
+    @Override
+    public double inertia() {
+        return com.trtr.process.Shafting.rotor(Refrigeration.COMPRESSOR_WATTS, ratedSpeed(), 0.5);
+    }
+
     @Override
     protected com.trtr.process.Packing.Duty piston() {
         return PISTON;

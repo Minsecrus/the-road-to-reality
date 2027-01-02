@@ -166,6 +166,12 @@ public final class MineGearEntities {
             if (ratio > 0 && receiver != null) receiver.charge(MineWater.AIR_MOL_PER_SECOND * ratio);
         }
 
+        /** 压缩机自带一只飞轮，不然一转里忽快忽慢。 */
+        @Override
+        public double inertia() {
+            return com.trtr.process.Shafting.rotor(MineWater.AIR_COMPRESSOR_WATTS, ratedSpeed(), 0.5);
+        }
+
         @Override
         protected com.trtr.process.Packing.Duty piston() {
             return MineWater.COMPRESSOR;

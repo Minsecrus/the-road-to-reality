@@ -547,6 +547,10 @@ public class CareGameTests {
         List<MechanicalBlockEntity> line = new ArrayList<>(List.<MechanicalBlockEntity>of(engine, place(helper, at.east(1), wheel), place(helper, at.east(2), rod), place(helper, at.east(3), rod), place(helper, at.east(4), wheel),
                 place(helper, at.east(5), com.trtr.latechem.LateChemModule.AIR_LIQUEFIER.get().defaultBlockState().setValue(com.trtr.power.MachineBlock.FACING, Direction.NORTH))));
         engine.fitGovernor();
+        // What one needs to reckon it beforehand is on the items; and no part of a shaft line is too odd to be read.
+        java.util.function.Function<net.minecraft.world.level.ItemLike, String> tells = item -> new ItemStack(item).getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(level), player, net.minecraft.world.item.TooltipFlag.NORMAL).toString();
+        helper.assertTrue(tells.apply(PowerModule.FLYWHEEL.get()).contains("shaft_numbers', args=[1472, 160]") && tells.apply(PowerModule.IRON_SHAFT.get()).contains("args=[245, 0.1]") && tells.apply(IronworksModule.HIGH_PRESSURE_ENGINE.get()).contains("pulses', args=[2]"), "Stiffness, inertia and pushes: " + tells.apply(PowerModule.IRON_SHAFT.get()) + tells.apply(IronworksModule.HIGH_PRESSURE_ENGINE.get()));
+        for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) if (block instanceof com.trtr.power.MechBlock) tells.apply(block);
         double own = Shafting.toRpm(engine.ring(Shafting.rpm(2000)).getFirst()) / 2;
         helper.assertTrue(own > 120 && own < 200, "Struck, it tells where the engine will shake it: " + own + " r/min");
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PowerModule.LISTENING_ROD.get()));
