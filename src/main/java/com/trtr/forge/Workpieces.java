@@ -284,7 +284,7 @@ public final class Workpieces {
     }
 
     public static void setTreatment(ItemStack stack, Treatment treatment) {
-        if (treatment.hardened()) {
+        if (treatment.hardened() || treatment.coarse()) {
             stack.set(ForgeComponents.TREATMENT.get(), treatment);
         } else {
             stack.remove(ForgeComponents.TREATMENT.get());
@@ -315,6 +315,11 @@ public final class Workpieces {
             toughness = Math.min(IronProperties.MAX_TOUGHNESS, toughness + AlloySteel.toughnessBonus(mixture));
         }
         return profile.blister() ? Math.max(IronProperties.MIN_TOUGHNESS, toughness * Carburising.BLISTER_TOUGHNESS) : toughness;
+    }
+
+    /** 来回弯着用扛得住正火中碳钢几倍的劲（{@link IronProperties#endurance}）：看表面的硬度，所以渗过碳的轴、调过质的轴都比退火的经用。 */
+    public static double endurance(ItemStack stack) {
+        return IronProperties.endurance(hardness(stack));
     }
 
     public static Family family(ItemStack stack) {
@@ -386,7 +391,7 @@ public final class Workpieces {
 
     /**
      * 工件在火里过一秒：升温；到再结晶温度冷加工硬化清零；淬过的件记下回火温度，
-     * 重新烧到奥氏体化温度则淬火作废；过烧则钢报废、熟铁烧损 5%。返回留在炉里的物品。
+     * 重新烧到奥氏体化温度则淬火作废，粗了的晶粒也重新长细；再热晶粒又粗；过烧则钢报废、熟铁烧损 5%。返回留在炉里的物品。
      * 没有温度记录的冷件从 ambientK 起步。
      */
     public static ItemStack heatStep(ItemStack piece, double fireK, long gameTime, double ambientK) {
@@ -399,9 +404,10 @@ public final class Workpieces {
             setWorkHardening(piece, 0);
         }
         Treatment treatment = treatment(piece);
-        if (treatment.hardened()) {
-            setTreatment(piece, temperature >= ForgeHeat.AUSTENITE_K ? Treatment.NONE : treatment.heatedTo(temperature));
-        }
+        // Through cherry red the grains form anew, small (that is all normalising is); left too hot they grow.
+        if (temperature >= ForgeHeat.COARSENS_K) setTreatment(piece, Treatment.OVERHEATED);
+        else if (temperature >= ForgeHeat.AUSTENITE_K) setTreatment(piece, treatment.coarse() && before >= ForgeHeat.AUSTENITE_K ? Treatment.OVERHEATED : Treatment.NONE);
+        else setTreatment(piece, treatment.heatedTo(temperature));
         ForgeHeat.Windows windows = ForgeHeat.windows(carbon(piece).mean());
         if (temperature > windows.burnFromK() && !piece.is(ForgeModule.IRON_SCRAP.get())) {
             if (windows.ruinedByBurning()) {
@@ -431,8 +437,9 @@ public final class Workpieces {
         if (random.nextDouble() < AlloySteel.crackChance(Compositions.of(piece), carbon(piece).surface(), medium)) {
             return new Quenched(scrap(cooled), QuenchResult.CRACKED);
         }
-        setTreatment(cooled, new Treatment(medium, 0));
+        setTreatment(cooled, new Treatment(medium, 0, treatment(piece).coarse()));
         setWorkHardening(cooled, 0);
+        com.trtr.fit.Parts.warp(cooled, medium);
         return new Quenched(cooled, QuenchResult.HARDENED);
     }
 
@@ -443,7 +450,9 @@ public final class Workpieces {
         setComposition(result, each);
         copy(piece, result, ForgeComponents.CARBON.get());
         copy(piece, result, ForgeComponents.SLAG.get());
-        copy(piece, result, ForgeComponents.TREATMENT.get());
+        // What is forged or rolled hot is kneaded fine again, however coarse it went in.
+        Treatment treatment = treatment(piece);
+        setTreatment(result, new Treatment(treatment.quench(), treatment.temperK()));
         copy(piece, result, ForgeComponents.TEMPERATURE.get());
         // Hot working closes clean blowholes in mild steel; the pipe of an ingot head stays in as a seam.
         com.trtr.ironworks.Castings.with(result, com.trtr.process.SteelCasting.worked(com.trtr.ironworks.Castings.flaw(piece), carbon(piece).mean()));

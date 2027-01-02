@@ -569,6 +569,26 @@ final class MidRigs {
             hammer.insert(bars);
             rig.supply("wrought_iron_bar", 8);
         });
+        add(Hall.IRONWORKS, "scrap_sorting", 12, 6, rig -> {
+            // Mixed scrap from the hopper on top through a magnetic separator: iron to the chest on its left, copper, tin and
+            // stainless to the one on its right. A grindstone stands by for what a magnet does not tell.
+            rig.wheel(1, 1, 3);
+            rig.set(1, 0, 2, "gearbox[axis=z,ratio=5]");
+            rig.set(2, 0, 2, "dynamo");
+            for (int x = 2; x <= 4; x++) rig.wire(x, 0, 3, "overhead_wire");
+            rig.set(4, 0, 4, "magnetic_separator[facing=south]");
+            rig.set(3, 0, 4, "minecraft:chest[facing=south]");
+            rig.set(5, 0, 4, "minecraft:chest[facing=south]");
+            ItemStack clean = com.trtr.ironworks.IronworksModule.chips(com.trtr.process.Steelmaking.pig(4, 0.2, 0.1, 0.4, 0)).copyWithCount(24);
+            ItemStack stainless = com.trtr.ironworks.IronworksModule.chips(com.trtr.process.Steelmaking.pig(4, 0.1, 0.3, 0.6, 0).plus(com.trtr.chem.ElectricSubstances.CHROMIUM, 1).plus(com.trtr.chem.ElectricSubstances.NICKEL, 0.5)).copyWithCount(8);
+            ItemStack turnings = com.trtr.ironworks.IronworksModule.chips(com.trtr.component.Compositions.plainCopper(3)).copyWithCount(12);
+            rig.hopper(4, 1, 4, "down", turnings, clean, rig.stack("tinplate", 6), stainless, new ItemStack(Items.COPPER_INGOT, 4));
+            rig.set(8, 0, 4, "minecraft:grindstone[face=floor,facing=south]");
+            rig.chain(7, 2, rig.stack("iron_scrap"), turnings.copyWithCount(1), rig.stack("tin_can"), stainless.copyWithCount(1));
+            rig.supply("hand_lodestone", 1);
+            rig.supply("wrought_iron_bar", 4);
+            rig.supply("pig_iron", 4);
+        });
         add(Hall.IRONWORKS, "steam_plant", 12, 5, rig -> {
             // Boiler with all its fittings and a feed pump drawing from the cistern; Watt engine, flywheel, rolling mill.
             rig.water(1, -1, 1);

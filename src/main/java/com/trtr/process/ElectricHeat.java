@@ -64,5 +64,8 @@ public final class ElectricHeat {
     public static final FurnaceParams ARC = FurnaceParams.builder().grate(0).air(0, 0).fuelCapacity(0).loss(ARC_LOSS_W_PER_K)
             .reactions(ElectricReactions.arcFurnace()).contentsCapacity(ARC_CAPACITY_MOL).build();
 
+    /** 炉里已经是一池化平的钢：氧怎么分归 {@link Refining}，炉料自己只剩受热分解这几条，再就是烧过头沸腾跑掉。 */
+    public static final FurnaceParams ARC_STEEL = ARC.toBuilder().reactions(ElectricReactions.decompositions()).build();
+
     private ElectricHeat() {}
 }

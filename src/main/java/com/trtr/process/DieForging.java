@@ -37,5 +37,10 @@ public final class DieForging {
         return (int) Math.ceil(DIE_LIFE / 120.0 * Math.sqrt(bars) * Math.sqrt(flowStress(temperatureK) / 60) * Wear.pascals(5.5) / Wear.pascals(dieHardness));
     }
 
+    /** 锤一件，模崩了的机会：淬完没回火的脆，几十件里就裂一副；回过火的不裂。 */
+    public static double cracks(double toughness) {
+        return 0.2 * Math.max(0, 0.5 - toughness);
+    }
+
     private DieForging() {}
 }

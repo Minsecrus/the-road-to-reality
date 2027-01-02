@@ -100,12 +100,9 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         return Parts.size(screw).form() + worn;
     }
 
-    /** 没淬过火的软刀，刃早早就卷了。 */
-    private static final double SOFT = 10;
-
     /** 切一秒：刀刃钝一点，丝杠的牙磨一点（床子的油也浇在丝杠上）。磨床的碳化硅砂轮磨光了就没了，磨粒混在磨下来的泥里。 */
     private void wearTools() {
-        if (!cutter.isEmpty()) dull = Math.min(1, dull + (tool() == Tool.GRINDER || Workpieces.treatment(cutter).hardened() ? 1 : SOFT) / Wear.EDGE_SECONDS);
+        if (!cutter.isEmpty()) dull = Math.min(1, dull + (tool() == Tool.GRINDER ? 1 : 1 / com.trtr.process.SteelUse.edge(Workpieces.hardness(cutter), Workpieces.toughness(cutter, false))) / Wear.EDGE_SECONDS);
         if (tool() == Tool.GRINDER && dull >= 1) {
             cutter = ItemStack.EMPTY;
             dull = 0;

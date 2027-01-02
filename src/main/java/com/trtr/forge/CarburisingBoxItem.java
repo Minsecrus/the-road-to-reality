@@ -58,6 +58,9 @@ public class CarburisingBoxItem extends Item {
         return box;
     }
 
+    /** 在炉里捂到这么多秒，芯子的晶粒就粗了。 */
+    private static final int COARSENED = 300;
+
     /** 敲开后的工件：含碳分布按原含碳量与累计保温时间算；表面超过 1.7% 则开裂成碎铁。 */
     public static ItemStack unpacked(ItemStack box) {
         ItemStack piece = contents(box);
@@ -77,7 +80,8 @@ public class CarburisingBoxItem extends Item {
             return Workpieces.scrap(piece);
         }
         Workpieces.setCarbon(piece, after);
-        Workpieces.setTreatment(piece, com.trtr.chem.IronProperties.Treatment.NONE);
+        // Minutes on end at a yellow heat: the case is made, and the grain of the core has grown. Reheating it to quench it mends that.
+        Workpieces.setTreatment(piece, state.seconds() >= COARSENED ? com.trtr.chem.IronProperties.Treatment.OVERHEATED : com.trtr.chem.IronProperties.Treatment.NONE);
         Workpieces.setWorkHardening(piece, 0);
         return piece;
     }

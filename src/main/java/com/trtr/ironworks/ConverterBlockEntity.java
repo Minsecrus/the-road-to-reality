@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 酸性转炉是硅砖衬，碱性转炉是白云石衬，要先加石灰；看火焰（空手右键）判断终点，停风后空手出钢。
  * 吹完加镜铁回碳脱氧。出的钢是带成分的铁条，渣是炉渣，碱性炉的磷渣是托马斯磷肥。
  */
-public class ConverterBlockEntity extends BlockEntity implements HotMetalReceiver, Device, com.trtr.measure.Heated {
+public class ConverterBlockEntity extends BlockEntity implements HotMetalReceiver, Device, com.trtr.measure.Heated, com.trtr.steel.SteelBath {
     public static final double CAPACITY_FE_MOL = Steelmaking.CONVERTER_INGOTS * Steelmaking.INGOT_FE_MOL;
     private static final int BLAST_HOLD_TICKS = 30;
 
@@ -60,8 +60,19 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
     /** 离凝固点不到这么多度，铁水面上就开始结皮：再加冷料就要凝死了。 */
     private static final double SKIN_K = 60;
 
+    @Override
     public Mixture bath() {
         return bath;
+    }
+
+    @Override
+    public double bathK() {
+        return temperature();
+    }
+
+    @Override
+    public boolean fluid() {
+        return hasCharge();
     }
 
     public boolean hasCharge() {

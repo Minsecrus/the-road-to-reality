@@ -79,9 +79,15 @@ public final class SteelScenes {
             ItemStack bars = steel(0.5).copyWithCount(6);
             Workpieces.setTemperature(bars, 1450, level.getGameTime());
             hammer.insert(bars);
-            for (int second = 0; second < 30; second++) hammer.settled(PowerSettlement.Result.turning(1));
-            com.trtr.block.RunningState.show(hammer, true);
+            blow(level, pos);
         }
+    }
+
+    /** 落锤锤一下；拍照的时候一秒一下，和真的一样。 */
+    public static void blow(ServerLevel level, BlockPos hammer) {
+        DropHammerBlockEntity machine = (DropHammerBlockEntity) level.getBlockEntity(hammer);
+        machine.settled(PowerSettlement.Result.turning(1));
+        com.trtr.block.RunningState.show(machine, true);
     }
 
     private static ItemStack die() {
@@ -167,14 +173,23 @@ public final class SteelScenes {
         return List.of(Castings.with(steel(0.3), SteelCasting.head()), die(), Threading.with(new ItemStack(SteelModule.SCREWED_PIPE.get()), List.of(0, 120)), redShortPlate());
     }
 
-    /** 砂轮上蹭一根高碳钢，火花朝看的人来。 */
-    public static void wheel(ServerLevel level, BlockPos at) {
-        level.setBlock(at.below(), Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_ALL);
-        level.setBlock(at, Blocks.GRINDSTONE.defaultBlockState(), Block.UPDATE_ALL);
+    /** 三台砂轮隔三格一台，从西到东蹭的是熟铁、高碳钢、生铁。 */
+    public static final int WHEELS_APART = 3;
+
+    public static void wheels(ServerLevel level, BlockPos at) {
+        for (int i = 0; i < samples().size(); i++) wheel(level, at.east(WHEELS_APART * i));
     }
 
-    public static ItemStack toolSteel() {
-        return steel(1);
+    /** 砂轮上蹭的那几样：软铁的长草黄线，高碳钢的满把星，生铁的短暗红。 */
+    public static List<ItemStack> samples() {
+        ItemStack pig = new ItemStack(IronworksModule.PIG_IRON_ITEM.get());
+        pig.set(TRTRComponents.COMPOSITION.get(), Composition.of(Steelmaking.standardPig(10)));
+        return List.of(new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get()), steel(1), pig);
+    }
+
+    private static void wheel(ServerLevel level, BlockPos at) {
+        level.setBlock(at.below(), Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(at, Blocks.GRINDSTONE.defaultBlockState(), Block.UPDATE_ALL);
     }
 
     private SteelScenes() {}

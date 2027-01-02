@@ -16,7 +16,6 @@ import com.trtr.process.Residuals.Pull;
 import com.trtr.process.Residuals.Sign;
 import com.trtr.process.Residuals.Stream;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -115,6 +114,33 @@ public final class Scrap {
 
     // ---- 分拣
 
+    /** 看着、碰着、蹭着分得出来的几堆。分不出来的（含铜的钢）不在这里，也没有第五堆。 */
+    public enum Pile {
+        /** 吸得牢，火花里没有合金的记号：平炉随便吃。 */
+        IRON,
+        /** 吸得牢，火花上有记号：留给坩埚钢炉、电弧炉。 */
+        ALLOY,
+        /** 面上看得见镀层：先退锡、退锌。 */
+        COATED,
+        /** 不吸的：铜、锡、铝，和不锈钢、高锰钢。 */
+        OTHER
+    }
+
+    public static Pile pile(ItemStack stack) {
+        Mixture metal = metal(stack);
+        if (Residuals.pull(metal) != Pull.STRONG) return Pile.OTHER;
+        if (stack.has(com.trtr.electric.ElectricModule.PLATING.get()) || stack.is(com.trtr.life.Provisions.TINPLATE.get()) || stack.is(com.trtr.life.Provisions.TIN_CAN.get())) return Pile.COATED;
+        for (Sign sign : Sign.values()) if (sign.in(metal)) return Pile.ALLOY;
+        return Pile.IRON;
+    }
+
+    /** 摆在仓库里等着分的：标签 trtr:scrap 里的碎铁、碎铜，和用废了的铁器。贴着哪一炉标签的钢样不算，那是主人留着看的。 */
+    public static boolean isRefuse(ItemStack stack) {
+        if (stack.isEmpty() || stack.has(com.trtr.knowledge.KnowledgeModule.SAMPLED.get())) return false;
+        if (stack.is(SteelModule.SCRAP)) return !stack.is(com.trtr.TRTRItems.CRUDE_COPPER.get()) || stack.has(net.minecraft.core.component.DataComponents.ITEM_NAME);
+        return stack.isDamageableItem() && keeps(stack) == null && charge(stack) != null;
+    }
+
     /** 拿磁铁碰一碰：牢、轻轻地、一点不吸。不是金属返回 false。 */
     public static boolean touch(Level level, Player player, ItemStack piece) {
         Mixture metal = metal(piece);
@@ -133,33 +159,25 @@ public final class Scrap {
         if (!(level instanceof ServerLevel server)) return true;
         Stream stream = Residuals.stream(metal);
         MutableComponent seen = Component.translatable("message.trtr.spark." + stream.key());
-        boolean tungsten = false;
+        java.util.Set<Sign> signs = java.util.EnumSet.noneOf(Sign.class);
         if (stream != Stream.NONE) {
             for (Sign sign : Sign.values()) {
                 if (!sign.in(metal)) continue;
-                tungsten |= sign == Sign.TUNGSTEN;
+                signs.add(sign);
                 seen.append(Component.translatable("message.trtr.spark.sign." + sign.key()));
             }
         }
         player.displayClientMessage(seen, true);
+        if (!(player instanceof net.neoforged.neoforge.common.util.FakePlayer)) com.trtr.settler.Mastery.grant(server, player.getUUID(), ScrapSorterJob.ID);
         level.playSound(null, wheel, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.6F, 1.4F);
         if (stream == Stream.NONE) return true;
-        Vec3 from = Vec3.atCenterOf(wheel).add(0, 0.5, 0), toward = player.getLookAngle();
-        int color = tungsten ? 0xB03018 : stream.color;
-        DustParticleOptions line = new DustParticleOptions(Vec3.fromRGB24(color).toVector3f(), 0.6F);
-        double reach = stream == Stream.CAST || tungsten || Sign.CHROMIUM.in(metal) ? 0.7 : 1.5;
-        for (int i = 1; i <= 12; i++) {
-            Vec3 at = from.subtract(toward.scale(-reach * i / 12)).add(0, -0.05 * i * i / 12.0, 0);
-            server.sendParticles(line, at.x, at.y, at.z, tungsten ? 1 : 2, 0.05, 0.05, 0.05, 0);
-        }
-        int bursts = switch (stream) {
-            case FORKED -> 4;
-            case BURSTING -> 16;
-            case CAST -> 10;
-            default -> 1;
-        };
-        Vec3 end = from.add(toward.scale(reach));
-        server.sendParticles(ParticleTypes.ELECTRIC_SPARK, end.x, end.y, end.z, tungsten ? 1 : bursts, 0.15, 0.15, 0.15, 0.1);
+        // Off the near rim and away to the right, a little towards whoever holds the piece: the whole length is in his sight.
+        Vec3 facing = Vec3.atCenterOf(wheel).subtract(player.position()).multiply(1, 0, 1);
+        facing = facing.lengthSqr() < 1e-4 ? new Vec3(0, 0, -1) : facing.normalize();
+        Vec3 right = new Vec3(-facing.z, 0, facing.x), away = right.scale(0.94).subtract(facing.scale(0.34));
+        Vec3 from = Vec3.atCenterOf(wheel).add(0, 0.3, 0).subtract(facing.scale(0.45)).add(right.scale(0.1));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingChunk(server, new net.minecraft.world.level.ChunkPos(wheel),
+                SparkPayload.of(from, Math.atan2(away.z, away.x), stream, signs));
         return true;
     }
 

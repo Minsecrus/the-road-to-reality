@@ -17,6 +17,8 @@ public final class ForgeHeat {
     public static final double HEATING_PER_SECOND = 0.051;
     /** 奥氏体化温度：淬火要先烧到这里（樱红）。 */
     public static final double AUSTENITE_K = 1050;
+    /** 晶粒开始长大：在这以上待过、又没有趁热锤打的，凉下来断口是亮晶晶的大晶粒。 */
+    public static final double COARSENS_K = 1400;
     /** 失磁：铁烧到奥氏体化温度就不吸磁石了（docs/013："可用磁铁试：失磁即到温"）。 */
     public static final double CURIE_K = AUSTENITE_K;
     public static boolean magnetic(double temperatureK) {

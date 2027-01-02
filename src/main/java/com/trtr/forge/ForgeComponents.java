@@ -83,10 +83,11 @@ public final class ForgeComponents {
     private static final Codec<Quench> QUENCH_CODEC = Codec.STRING.xmap(ForgeComponents::quench, Quench::key);
     private static final Codec<Treatment> TREATMENT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             QUENCH_CODEC.fieldOf("quench").forGetter(Treatment::quench),
-            Codec.INT.optionalFieldOf("temper_k", 0).forGetter(Treatment::temperK)).apply(instance, Treatment::new));
+            Codec.INT.optionalFieldOf("temper_k", 0).forGetter(Treatment::temperK),
+            Codec.BOOL.optionalFieldOf("coarse", false).forGetter(Treatment::coarse)).apply(instance, Treatment::new));
     private static final StreamCodec<ByteBuf, Treatment> TREATMENT_STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8.map(ForgeComponents::quench, Quench::key), Treatment::quench,
-            ByteBufCodecs.VAR_INT, Treatment::temperK, Treatment::new);
+            ByteBufCodecs.VAR_INT, Treatment::temperK, ByteBufCodecs.BOOL, Treatment::coarse, Treatment::new);
 
     /** 未知的介质名（新版本存档）按空冷处理。 */
     private static Quench quench(String key) {
@@ -114,7 +115,7 @@ public final class ForgeComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Profile>> CARBON =
             TRTRComponents.COMPONENTS.registerComponentType("carbon_profile",
                     builder -> builder.persistent(PROFILE_CODEC).networkSynchronized(PROFILE_STREAM_CODEC));
-    /** 热处理状态：淬火介质 + 回火到过的最高温度。 */
+    /** 热处理状态：淬火介质、回火到过的最高温度、晶粒粗了没有。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Treatment>> TREATMENT =
             TRTRComponents.COMPONENTS.registerComponentType("treatment",
                     builder -> builder.persistent(TREATMENT_CODEC).networkSynchronized(TREATMENT_STREAM_CODEC));

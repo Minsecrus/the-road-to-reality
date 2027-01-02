@@ -96,6 +96,14 @@ public final class ElectricReactions {
         return registry;
     }
 
+    /** 不用碳、受热自己就分解的。 */
+    public static ReactionRegistry decompositions() {
+        ReactionRegistry registry = new ReactionRegistry();
+        for (Reaction reaction : List.of(IronChemistry.GOETHITE_DEHYDRATION, IronChemistry.SIDERITE_DECOMPOSITION, LimeChemistry.PYROLUSITE_DECOMPOSITION,
+                LimeChemistry.MANGANIC_DECOMPOSITION)) registry.register(reaction);
+        return registry;
+    }
+
     public static List<Reaction> all() {
         return List.of(WATER_ELECTROLYSIS, CHLOR_ALKALI, HALL_HEROULT, DOWNS_SODIUM, MAGNESIUM_ELECTROLYSIS,
                 ZINC_ELECTROWINNING, COPPER_PLATING, NICKEL_PLATING, SILVER_PLATING, GOLD_PLATING,
