@@ -215,6 +215,31 @@ public class NuclearGameTests {
         helper.assertTrue(running >= 60 && engine.drivesGenerator(), "Its steam turns the generator: " + console.reading().getString() + ", steam " + steam.gaugeAtm() + " atm, turbine " + engine.stopped());
         helper.assertTrue(Civilization.level(level) >= Milestone.NUCLEAR.level(), "And that is the nuclear age");
         double power = console.core().watts;
+        // The console's screen: what it says will come does come, a setting tried is not yet a setting made, and the red button works.
+        net.minecraft.server.level.ServerPlayer player = TestPlayers.survivor(helper, "pile-console");
+        player.setPos(Vec3.atBottomCenterOf(at.north(2)));
+        helper.assertTrue(com.trtr.scene.PileMenu.open(player, console) && player.containerMenu instanceof com.trtr.scene.PileMenu, "An empty hand opens the console");
+        com.trtr.scene.PileMenu menu = (com.trtr.scene.PileMenu) player.containerMenu;
+        for (int second = 0; second < 120 && !engine.stopped().equals("tripped"); second++) second(level, console, machines, true, boiler, turbine); // nothing hangs on the generator, and the turbine runs away
+        for (int second = 0; second < 3; second++) second(level, console, machines, true, boiler, turbine);
+        var registries = level.registryAccess();
+        var state = com.trtr.scene.PileState.read(menu.pile().write(registries), registries);
+        var foretold = com.trtr.process.PileTrial.after(state.pile(), state.ambientK(), 60);
+        for (int second = 0; second < 60; second++) {
+            second(level, console, machines, true, boiler, turbine);
+            steam.addWater(100, true);
+        }
+        helper.assertTrue(Math.abs(foretold.core().fuelK - console.core().fuelK) < 15 && Math.abs(foretold.core().watts / console.core().watts - 1) < 0.1,
+                "As it was said: " + foretold.core().fuelK + " K " + foretold.core().watts + " W, and it is " + console.core().fuelK + " K " + console.core().watts + " W");
+        helper.assertTrue(state.plan(0, true).at(20).watts() < 0.1 * state.plan(state.setting(), true).at(20).watts() && console.setting() == state.setting(), "Turned down, it would die away; only trying it changes nothing");
+        menu.act(player, new com.trtr.scene.ScenePayloads.Act(menu.containerId, com.trtr.scene.PileMenu.SCRAM, 0, false, 0, new byte[0]));
+        helper.assertTrue(console.trippedByHand(), "The red button");
+        int set = console.setting();
+        menu.act(player, new com.trtr.scene.ScenePayloads.Act(menu.containerId, com.trtr.scene.PileMenu.SCRAM, 0, false, 0, new byte[0]));
+        menu.act(player, new com.trtr.scene.ScenePayloads.Act(menu.containerId, com.trtr.scene.PileMenu.SETTING, 0, false, set, new byte[0]));
+        helper.assertTrue(!console.tripped() && console.setting() == set, "Reset, and set again");
+        player.closeContainer();
+        player.discard();
 
         for (int second = 0; second < 40; second++) second(level, console, machines, false, boiler, turbine);
         double left = console.core().watts;

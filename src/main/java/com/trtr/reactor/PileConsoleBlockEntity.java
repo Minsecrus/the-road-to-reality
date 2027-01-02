@@ -8,7 +8,9 @@ import com.trtr.ironworks.BoilerBlockEntity;
 import com.trtr.ironworks.SteamEngineBlockEntity;
 import com.trtr.knowledge.Milestones;
 import com.trtr.network.ElectricSettlement;
+import com.trtr.process.PileControl;
 import com.trtr.process.PileRules;
+import com.trtr.process.PileTrial;
 import com.trtr.process.RadiationRules;
 import com.trtr.radiation.Contamination;
 import com.trtr.radiation.RadiationField;
@@ -51,13 +53,6 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity implements com.t
     public static final int MAX_SPAN = 24;
     private static final int MAX_BLOCKS = 6000;
     private static final int SURVEY_SECONDS = 5;
-    /** 定值，W：从刚看得见到四台汽轮机。 */
-    public static final double[] SETTINGS = {0, 1, 1_000, 50_000, 500_000, 900_000, 1_800_000, 2_700_000, 3_600_000, 5_000_000, 7_500_000};
-    /** 升得比每 e 倍这么多秒还快就停堆；平时按这么多秒往上提。 */
-    private static final double TRIP_PERIOD = 8, EASY_PERIOD = 30;
-    /** 燃料热到离这里一百度，就开始按比例少要功率；到了这里一点也不要，K。 */
-    private static final double EASE_K = 800;
-
     private final PileRules.Core core = new PileRules.Core();
     private int setting;
     private boolean tripped;
@@ -106,7 +101,7 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity implements com.t
     }
 
     public double target() {
-        return SETTINGS[setting];
+        return PileControl.watts(setting);
     }
 
     public int setting() {
@@ -115,6 +110,37 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity implements com.t
 
     public List<BlockPos> channels() {
         return channels;
+    }
+
+    public boolean powered() {
+        return powered;
+    }
+
+    /** 自动停堆的缘由；没停是空的。 */
+    public String tripReason() {
+        return tripped ? tripReason : "";
+    }
+
+    /** 气动管里照着的样品，和照到几成。 */
+    public ItemStack sample() {
+        return sample;
+    }
+
+    public double irradiated() {
+        return irradiated / IsotopeItem.MEGAWATT_SECONDS;
+    }
+
+    /** 堆、棒、风机、锅炉此刻的样子，抄出来的一份，试算拿去往前推。 */
+    public PileTrial.Pile now() {
+        List<PileTrial.Rod> rods = new ArrayList<>();
+        for (BlockPos at : drives) if (level.isLoaded(at) && level.getBlockEntity(at) instanceof RodDriveBlockEntity drive) rods.add(new PileTrial.Rod(drive.withdrawn(), drive.reach(), drive.permitted() ? drive.told() : 0));
+        List<PileTrial.Fan> fans = new ArrayList<>();
+        for (BlockPos at : circulators) {
+            if (!level.isLoaded(at) || !(level.getBlockEntity(at) instanceof CirculatorBlockEntity fan)) continue;
+            BoilerBlockEntity boiler = fan.boiler();
+            fans.add(new PileTrial.Fan(fan.speed(), fan.taken(), boiler == null ? null : boiler.boiler().copy(), boiler != null && boiler.hasFeedPump() && !boiler.badWater()));
+        }
+        return new PileTrial.Pile(core.copy(), lattice, rods, fans, source, powered, target(), tripped);
     }
 
     public void setSource(boolean fitted) {
@@ -126,8 +152,12 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity implements com.t
         return source;
     }
 
+    public void set(int to) {
+        change(to - setting);
+    }
+
     public void change(int by) {
-        setting = Math.max(0, Math.min(SETTINGS.length - 1, setting + by));
+        setting = PileControl.clamp(setting + by);
         setChanged();
     }
 
@@ -259,30 +289,18 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity implements com.t
 
     /** 控制棒：停堆、没电就放手，否则按定值提放。返回插在堆里的格数。 */
     private double rods(ServerLevel server) {
-        double total = 0;
-        // The load decides how much heat is wanted: as the coolant comes back hotter the regulator asks for less than the set power.
-        double full = Math.max(1, target() * Math.max(0, Math.min(1, (EASE_K - core.fuelK) / 100)));
-        // The regulator sees only what the counters show: below that it goes on pulling blind.
-        double period = core.watts < PileRules.VISIBLE_WATTS ? Double.POSITIVE_INFINITY : core.period();
-        double change;
-        if (target() <= 0) change = -0.01;
-        else if (core.watts > 1.05 * full) change = -Math.min(0.01, 0.004 * (core.watts / full - 1));
-        else if (period < 15) change = -0.004;
-        else if (core.watts < 0.97 * full && period > EASY_PERIOD) change = period > 200 ? 0.003 : 0.001;
-        else change = 0;
+        double total = 0, change = PileControl.order(core, target(), !tripped && powered);
         for (BlockPos at : drives) {
             if (!(level.getBlockEntity(at) instanceof RodDriveBlockEntity drive)) continue;
-            drive.order(tripped || !powered ? -RodDriveBlockEntity.FALL : change);
+            drive.order(change);
             total += drive.insertedBlocks();
         }
         return total;
     }
 
     private void guard() {
-        if (!powered || core.watts < PileRules.VISIBLE_WATTS) return;
-        if (core.fuelK > PileRules.TRIP_K) trip("hot");
-        else if (core.period() < TRIP_PERIOD) trip("fast");
-        else if (core.watts > 1.3 * Math.max(1000, target()) && core.period() < 1000) trip("high");
+        String reason = powered ? PileControl.trips(core, target()) : "";
+        if (!reason.isEmpty()) trip(reason);
     }
 
     /** 燃耗、包壳，和它漏出来的东西；顺便把射线报上去。 */
@@ -368,7 +386,7 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity implements com.t
         double rods = PileRules.rodWorth(rodBlocks, lattice.blocks());
         if (lattice.cold() > 1) {
             lines.add(Component.translatable("message.trtr.pile." + (rods < lattice.cold() - 1 + 0.005 ? "few_rods" : "rods"), drives.size(), String.format(Locale.ROOT, "%.3f", rods)));
-            double poison = 0.026 * core.xenon;
+            double poison = PileRules.xenonWorth(core.xenon);
             if (poison > 0.001) lines.add(Component.translatable("message.trtr.pile.xenon", String.format(Locale.ROOT, "%.3f", poison)));
         }
         if (!source) lines.add(Component.translatable("message.trtr.pile.no_source"));
@@ -449,7 +467,7 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity implements com.t
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         core.load(read(tag, "core"));
-        setting = Math.max(0, Math.min(SETTINGS.length - 1, tag.getInt("setting")));
+        setting = PileControl.clamp(tag.getInt("setting"));
         tripped = tag.getBoolean("tripped");
         tripReason = tag.getString("reason");
         source = tag.getBoolean("source");
