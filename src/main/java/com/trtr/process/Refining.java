@@ -53,7 +53,7 @@ public final class Refining {
      * 一种炉子。
      *
      * @param settling 渣和钢之间的差距多少秒缩到三分之一：真的炉子里，风从钢水里吹过去的几十秒，弧和沸腾搅着的五到十分钟，
-     *                 平炉只有自己冒的泡在搅，要半个多小时。冶炼的时间都压缩十倍上下
+     *                 平炉只有自己冒的泡在搅，要十来分钟到半个小时。冶炼的时间都压缩十倍上下
      * @param basic    碱性的衬里：渣里留得住石灰，磷、硫才有地方去。硅砖衬里的渣总是被硅石喂饱的
      * @param through  风从钢水里头穿过去。钢里溶着多少氧就由碳说了算，碳多的时候磷一点不肯走，要等碳烧完再吹，这就是后吹；
      *                 静着的池子，渣底下那一层由渣说了算，碳还高着磷就进渣了
@@ -66,7 +66,7 @@ public final class Refining {
         }
 
         public static Hearth open(boolean basic) {
-            return new Hearth(90, basic, false);
+            return new Hearth(60, basic, false);
         }
 
         double settles() {
@@ -166,9 +166,9 @@ public final class Refining {
 
     /**
      * 平炉的氧从炉火里来：火焰在渣面上扫过去，把渣里的铁氧化，渣再把氧带给底下的钢。给得再多，渣里的氧化铁到这个份额也就和火焰平衡了
-     * （平炉出钢前的渣，氧化铁约占三成），所以碳越低，炼得越慢。
+     * （平炉出钢前的渣，氧化铁占三四成），所以碳越低，炼得越慢。
      */
-    private static final double FLAME_OXIDE = 0.35;
+    private static final double FLAME_OXIDE = 0.4;
 
     /** 炉火这一秒给渣添 most 这么多氧（mol 氧原子）至多；渣里的氧化铁已经多了就少添。 */
     public static Mixture scorched(Mixture bath, double most) {

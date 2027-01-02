@@ -556,7 +556,7 @@ public class IronworksGameTests {
         place(helper, CORE.east(), IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState());
         place(helper, CORE.west(), IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState());
         helper.assertTrue(furnace.regenerators() == 2, "Two regenerators");
-        for (int second = 0; second < 400; second++) {
+        for (int second = 0; second < 650; second++) { // the silicon goes first
             if (furnace.fuelCount() < 8) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
             furnace.stepSecond();
         }

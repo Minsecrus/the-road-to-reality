@@ -6240,6 +6240,12 @@
     "trtr:treadle_lathe[facing=east,running=true]",
     "trtr:treadle_lathe[facing=east,running=false]"
   ],
+  "trtr:trial_bench": [
+    "trtr:trial_bench[facing=north]",
+    "trtr:trial_bench[facing=south]",
+    "trtr:trial_bench[facing=west]",
+    "trtr:trial_bench[facing=east]"
+  ],
   "trtr:trickling_filter": [
     "trtr:trickling_filter[facing=north,fill=0,powered=true]",
     "trtr:trickling_filter[facing=north,fill=1,powered=true]",

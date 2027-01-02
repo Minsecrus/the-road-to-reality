@@ -286,8 +286,8 @@ public final class Steelmaking {
 
     // ---- open hearth
 
-    /** 每 mol 铁每秒从炉火里得的氧，mol 氧原子。标准配料（生铁、废钢各半，含碳约 2%）十几分钟炼到 0.1%。 */
-    private static final double FLAME_O_PER_FE = 1.7e-4;
+    /** 每 mol 铁每秒从炉火里得的氧，mol 氧原子。标准配料（生铁、废钢各半，含碳约 2%）头两分钟烧硅，十来分钟炼到 0.1%。 */
+    private static final double FLAME_O_PER_FE = 2.9e-4;
 
     /**
      * 平炉一秒：炉火先氧化渣，渣再把氧带给底下的钢（{@link Refining#scorched}），别的和转炉、电弧炉一条律。加进去的赤铁矿化成渣里的氧化铁，
