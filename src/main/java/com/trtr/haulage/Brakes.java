@@ -76,13 +76,14 @@ public final class Brakes {
         if (event.getLevel().isClientSide()) return;
         Player player = event.getEntity();
         ItemStack held = event.getItemStack(), old = fitted(cart) ? gear(cart) : ItemStack.EMPTY;
+        boolean left = fitted(cart) && wear(cart) < 1; // worn right through there is nothing of the old set to give back
         if (!old.isEmpty() && old.getDamageValue() <= held.getDamageValue()) {
             player.displayClientMessage(Component.translatable("message.trtr.brake.fitted"), true);
             return;
         }
         fit(cart, held);
         held.consume(1, player);
-        if (!old.isEmpty() && wear(cart) < 1) Carried.give(player, old);
+        if (left) Carried.give(player, old);
         cart.playSound(SoundEvents.SMITHING_TABLE_USE, 0.6F, 0.9F);
         player.displayClientMessage(Component.translatable("message.trtr.brake.done"), true);
     }

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "oil=0": {
+      "model": "trtr:block/drip_oiler_0"
+    },
+    "oil=1": {
+      "model": "trtr:block/drip_oiler_1"
+    },
+    "oil=2": {
+      "model": "trtr:block/drip_oiler_2"
+    },
+    "oil=3": {
+      "model": "trtr:block/drip_oiler_3"
+    }
+  }
+}

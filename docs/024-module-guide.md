@@ -134,7 +134,8 @@ public final class BronzeModule {
 | 设备做成某件事时点亮进度树节点（页五～八） | `integration.ProgressLinks.near(level, pos, "页/节点")`；手里有某物就点亮的节点加在 `ProgressLinks.proves` |
 | 机床的刀具、切削速度 | 锻造模块的凿头装进机床（`MachineToolBlockEntity.installCutter`），倍数查 `chem.AlloySteel.cuttingSpeedFactor` |
 | 容器壁上的镀层 | 物品组件 `trtr:plating`（电气模块）；`VesselBlockEntity.plating / coatHolds` |
-| 会坏、要人修的东西：看得见听得见的样子、要哪几样备件和工具、要不要先停机、怎么修 | `Upkeep.register(MachineInspector / VehicleInspector)`，返回一处 `Fault`；检修牌和维修工只问这里。修的那段代码走 `Hands.click`，和玩家动手是同一段 |
+| 会坏、要人修的东西 | 方块实体、车船实现 `upkeep.Serviced`，`due()` 返回一处 `Fault`：看得见的样子、做什么、多急、动手前还差哪一步、要哪几样备件和工具、修多久、怎么修（一串 `Mender.click`，和玩家右键是同一段；修不了的给 null，只写给主人看）。轴上的机器轴承已经有了，自己还有别的会坏就覆写 `ailment()`。原版的、别的模组的东西用 `Upkeep.register` 替它看。译文写 `sign.trtr.<毛病>`、`job.trtr.<活>` |
+| 想知道哪台该修 | 只问 `Upkeep.due(方块实体或实体)`，好好的返回 null。不要自己看油、看磨损来判断 |
 | 手里拿着合适的东西靠近时，让能下手的部位显出轮廓 | 方块实现 `interaction.WorkSpots.Source`，返回那个部位的外形，条件和真正动手时用同一个判断；还没有方块的空处（矿往石面上放）和原版方块用 `WorkSpots.registerTarget`，只认准星指着的地方。客户端统一画，不弹字 |
 | 让模型画出方块实体的状态（装了多少、有没有某个部件、在不在转） | 方块实现 `block.Looks.Source`，用 `Looks.FILL / LIQUID / FITTED / MOLTEN / RUNNING`、小炉的 `HEAT / FUEL / ASH` 或自己的属性；方块实体在 `setChanged()` 里调 `Looks.refresh(this)`；模型用 `trtr_gen.py` 的 `overlay_states / split_states / running_states`；往复动作的机器另搭一个运转模型，残影用 `model.ghost()`，见下节 |
 | 坩埚里看上去是哪一步、化过又凝住多少金属 | `process.ChargeLook.of(坩埚, 温度)`，客户端从 `CrucibleFurnaceBlockEntity.look()` 取，`client.FurnaceContents.charge` 画，界面按 `ChargeLook.parts` 画；`Crucible.onceMolten / frozen` |
@@ -150,7 +151,7 @@ public final class BronzeModule {
 | 能停在半开的东西（阀、汽门、油门、风门），让执行机构拨得动 | 方块实体实现 `control.Throttled`；没有方块实体的用 `control.Throttles.register` |
 | 往仪表线上送、从仪表线上收 | 方块实现 `signal.SignalPort` 说哪一面有端子，方块实体每秒用 `SignalLines.set` 报它在圈里当什么，用 `milliamps` 读；方块拆掉时 `SignalLines.detach`。要听触点的再实现 `SignalLines.Listener`。数值的规矩在 `process.CurrentLoop`、`Impulses` |
 | 开关一类的设备，顶上报动作、旁边听命令 | `signal.Contacts.tell(level, pos, 合没合)`，状态一变就叫；`Contacts.told` 问有没有哪条线那头按着 |
-| 新的用电机器，绕组会潮、会老、会漏电 | 电网节点实现 `electric.Insulated`，带一份 `DeviceInsulation`：每次结算叫 `settled`，`leakOhms` 交给它，坏了（`!sound()`）就不出力；物品带 `trtr:insulation_state` |
+| 新的用电机器，绝缘会潮、会漏电 | 电网节点实现 `electric.Insulated`，带一份 `DeviceInsulation`。继承 `ElectricBlockEntity` 的声明一声就够，不是绕组的用 `insulatedAs()` 说明是哪一种，别的都不用写；自己拿着节点的，每次结算叫 `skin.settled`，存档叫 `save/load`。烧坏了的（`working()` 为假）结算时拿不到电；物品带 `trtr:insulation_state` |
 | 装进控制屏、上事件记录 | 方块实体实现 `control.Watched`（铭牌、此刻的百分数）；会报警的另给一份 `Alarm` |
 | 仪表柜面 | 服务端实现 `control.Panel`，菜单共用 `ControlMenu`；画面用 `scene.PanelArt`，界面继承 `control.client.PanelScreen`（旋钮、指针、横杆的手法都在里面） |
 | 用万用表调得准零点的仪表 | 方块实体实现 `signal.TestLeadsItem.Trimmed` |
@@ -211,6 +212,9 @@ public final class BronzeModule {
 | 新皮带拉得动多少 | `PulleyBlockEntity.registerBelt(物品 id, N)`，物品另加标签 `trtr:drive_belts` |
 | 会磨的东西 | 规律只在 `process.Wear`：滑动 `rubbed`，啃料 `ground`，炉衬 `brick`；机器自己只记失去了多少。刀刃钝了写 `forge.Workpieces.setWear`，有尺寸的零件磨松了直接改它的尺寸 `fit.Parts.sized` |
 | 接轴机器的轴承：上油、磨损、拆修 | 继承 `MechanicalBlockEntity` 就有（`journal()`）。泵和气缸覆写 `leaks()`，松了就少出活；自己有油底壳的覆写 `sump()`。铁机器换得上的瓦加标签 `trtr:bearing_shells`，滚动的再加 `trtr:rolling_bearings` |
+| 机器自己会抖（锤、单缸机） | 覆写 `beat()`，合轴跳几毫米；听棒和振动测点（`Quantity.VIBRATION`）都从 `MechanicalBlockEntity.heard()` 来 |
+| 直流电机的电刷 | 继承 `WoundMachineBlockEntity`，`commutated()` 返回 true，每秒调 `wearBrushes()`，`brushesSpent()` 时断电 |
+| 靠人推、牲口拉的东西走多快、费多少饭 | `process.Muscle.Beast.paceAgainst(阻力)`，乘 `Muscle.STRIDE` 是格每秒；功换疲劳用 `Muscle.exhaustion`；哪种动物是哪种牲口问 `SourceBlockEntity.beast(实体)` |
 | 凸轮轴带的机器 | `pushedBy()` 是顶着它的凸块，`lifted(ratio)` 是这一秒顶了几次，阻力用 `Cam.torque` |
 | 被腐蚀的金属容器能补 | 实现 `fluid.Patching.Walled` |
 | 人手、牲口干的活累多少 | `process.Muscle.exhaustion(焦, 手臂或腿)`；牲口的力和步子在 `Muscle.Beast` |

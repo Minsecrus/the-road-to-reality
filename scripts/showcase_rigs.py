@@ -43,6 +43,8 @@ RIGS = {
     'pipe_network': ('管网', 'Pipe network', '高位桶经管道和阀门自流到槽；手摇曲柄带泵把液体提上去；各种材质的容器', 'Header barrel, pipe and valve by gravity; a pump on a hand crank lifts it back; vessels of every material'),
     'water_works': ('小水厂', 'Water works', '水轮带泵从井里抽水到塔上的水箱，再从一根干管分给两个水口；近的流得急，远的流得慢',
                     'A wheel drives the pump from the well to a tank on a tower; one main feeds two taps, the near one faster than the far'),
+    'treatment_line': ('治水线', 'Treatment line', '硬泉水依次过石灰池、砂滤器、软水器，从水口流走；后面一箱带酚的洗水从生物滤池淌下来，比一比两只箱子', 'Hard spring water through the liming basin, the sand filter and the softener to an open tap; behind it wash water with phenol runs over a trickling filter: compare the two tanks'),
+    'pumped_storage': ('抽水蓄能', 'Pumped storage', '拉杆扳上，第二台水轮机拿轴上多余的力把底下坑里的水抽到头顶的玻璃池；扳下，池里的水推着它转。空手右键看抽掉多少、还回多少', 'Lever on: the second turbine spends the power to spare on the shaft to fill the glass tank overhead from the pit. Lever off: the tank drives it. Use it to read what was spent and given back'),
     'still_and_pans': ('蒸馏与蒸发', 'Still and pans', '曲颈甑对着冷凝器，下面是接收槽；晒盐池、蒸发锅、铅锅', 'Retort, condenser and receiver; solar ponds, evaporating pan, lead pan'),
     'towers_and_gas': ('塔与气', 'Towers and gas', '三节吸收塔从塔底进气、塔顶淋水；烟道、烟囱、储气柜和压力开关', 'A three-segment absorption tower; flue, chimney, gas holder with pressure switch'),
     'acid_in_iron': ('铁罐装酸（危险）', 'Acid in iron (hazard)', '硫酸装在铁罐里：罐壁被蚀穿后漏出来', 'Sulfuric acid in a plain iron tank eats through it and spills'),
@@ -95,6 +97,7 @@ RIGS = {
                     'The bearing of the saw knocks. The fitter throws out the clutch, changes the shell, trues and greases it and throws it in again; his spares are in the barrel. An empty hand on the board reads what ails what'),
     'town_works': ('公用水龙头与工程牌', 'Standpipe and works board', '高处的陶缸经管子给水龙头上水。工程牌上挂着两期：左边的小屋塌了一角，营造匠先去补，再照同一张图在右边起第二座；料在桶里，缺什么写在牌子上',
                    'A vat on a stand feeds the tap by pipe. Two stages hang on the works board: a corner of the hut on the left has come down and the builder mends that first, then he puts up a second from the same drawing on the right. His stuff is in the barrel, and the board says what is short'),
+    'canal_lock': ('船闸', 'Canal lock', '驳船停在闸室里。蹲下右键右边的门提起小闸，水漏进来，船浮起来，漏平了右键开门', 'The barge lies in the chamber. Sneak-use the right-hand gate to draw its paddles; the water runs in and lifts her; when it is level, open the gate'),
     'barge': ('驳船', 'Barge', '解开系船柱上的绳，自己牵着沿岸走，或者拿拴绳牵一头牛再右键船，由牛拖', 'Cast off from the post and walk the bank with the line, or lead an ox here and use a lead on the barge to hitch it'),
     'steel_supports': ('钢支架', 'Steel supports', '一根工字钢横梁跨五格，撑住软岩顶板', 'One steel beam spans five blocks under a weak roof'),
     'hearth_roaster': ('多膛炉与废石堆', 'Hearth roaster and waste dump', '水轮带耙臂，漏斗喂硫化矿，烟气走烟囱；手选台挑出的废石堆在旁边', 'A wheel turns the rabble arms, a hopper feeds sulfide ore, the gas goes up the chimney; the sorting table piles its waste beside it'),
@@ -130,6 +133,14 @@ RIGS = {
                       'Water runs from the high tank through a hand valve into the low one. The transmitter on it sends the level down the grey wire, with the '
                       'controller and the recorder in one loop; the red wire from the top of the controller takes the opening back to the actuator on the valve. '
                       'Touch the wires with the test leads from the chest to see volts and milliamps; dig out one length and see what the chart does, and where the valve stays'),
+    'black_start': ('自己养活自己的电厂', 'A station that lives on its own current',
+                    '锅炉的给水泵用的就是这座电厂自己发的电。每一路前头一只减载开关：水泵和左边那盏灯是一级，住家二级，电炉三级，最右边是有富余才开的飞轮机组。'
+                    '扳下离合器边上的拉杆，发电机脱开，全黑，只剩飞轮带着的那盏灯还亮几分钟；扳回去，看哪一路先回来、各等多久。'
+                    '锅炉要是烧干了，合上左边的闸刀，蓄电池带着水泵先把水灌进去，再拉开闸刀、点火。点开减载开关可以改谁先让',
+                    'The boiler is fed by a pump that runs on the very current the station makes. Each branch has a load switch: the pump and the lamp at the left are first grade, the homes second, '
+                    'the furnace third, and the flywheel set at the far right runs on spare power only. Throw the lever by the clutch and the alternator is let go: everything is dark but the lamp on the '
+                    'flywheel, which burns for some minutes more. Throw it back and see which branch returns first and how long each one waits. Should the boiler have run dry, close the knife switch at the '
+                    'left so that the battery fills it, open it again and light the fire. Open a load switch to change who goes first'),
     'control_room': ('控制室', 'The control room',
                      '三台电动机各有一只 60 A 的熔断器，总闸整定 200 A，旁边的漏电继电器也能叫它跳。右边一面屏：红灯是三只熔断器，黄灯是漏电，表头看母线电压，绿按钮开停第三台。'
                      '中间那台的绕组烧穿过，闸刀拉着：合上它，看只有它那一路断，屏上哪盏灯先闪，再翻开事件记录仪看先后。摇表、熔丝和一台好的电动机在补给箱里',

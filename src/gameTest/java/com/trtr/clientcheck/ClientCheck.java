@@ -2119,9 +2119,20 @@ public final class ClientCheck {
         plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
     }
 
-    /** 控制屏：表头点开的样子，和出过一次事以后的事件记录仪。 */
+    /** 控制屏：表头点开的样子，和出过一次事以后的事件记录仪；还有断开了、正等着电够的减载开关。 */
     private static void planWall(List<Step> plan) {
         Minecraft minecraft = Minecraft.getInstance();
+        plan.add(onServer("open a load switch that has let go", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            BlockPos at = player.blockPosition().above(3);
+            player.serverLevel().setBlock(at, com.trtr.control.ControlModule.LOAD_SWITCH.get().defaultBlockState(), 3);
+            var branch = (com.trtr.control.LoadSwitchBlockEntity) player.serverLevel().getBlockEntity(at);
+            for (int second = 0; second < 8; second++) branch.settled(new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
+            com.trtr.control.ControlMenu.open(player, branch);
+        }));
+        plan.add(waitTicks(40));
+        plan.addAll(shot("screen_load_switch.png", "screen", "control", array("LoadSwitchScreen open: red and green pointers on a dial, grade plate, reading, knob, button, three-way lever")));
+        plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
         for (boolean events : new boolean[] {false, true}) {
             plan.add(onServer(events ? "open an event recorder after a trip" : "open a panel meter", server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();

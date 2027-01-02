@@ -153,11 +153,11 @@ def hammer(run=False):
     for x in (1, 13):
         model.box(x, 3, 6, x + 2, 15, 10, 'fire/cast_iron_ribbed', hide='d')
     low = 6.5 if run else 9
-    model.box(3.2, low, 5.5, 12.8, low + 3.5, 10.5, STEEL).box(5.5, low - 1, 5.5, 10.5, low, 10.5, BRIGHT)
+    model.box(3.2, low, 5.5, 12.8, low + 3.5, 10.5, STEEL).box(5.5, low - 1, 5.6, 10.5, low, 10.4, BRIGHT)
     model.box(5, low + 3.5, 7.5, 11, 16, 8.5, 'fire/oak_upright', hide='d')
     model.box(1, 14.5, 5, 5, 16, 11, CAST).box(11, 14.5, 5, 15, 16, 11, CAST)
     for z in (6.2, 9.8):
-        model.cyl('x', 14.6, z, 1.2, 4, 12, BRIGHT).cyl('x', 14.6, z, 0.5, 0, 16, 'trim:steel')
+        model.cyl('x', 14.6, z, 1.2, 4, 12, BRIGHT).cyl('x', 14.6, z, 0.5, 0.05, 15.95, 'trim:steel')
     model.wheel('x', 14.2, 8, 1.8, 0, 1, CAST, rim=0.5, hub=0.6, arm=0.4, n=4)
     if run:
         model.box(6.5, 6.4, 6.5, 9.5, 6.9, 9.5, HOT, glow=True)

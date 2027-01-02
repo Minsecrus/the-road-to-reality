@@ -70,6 +70,22 @@ final class ShowcaseChecks {
             return "pump " + number(flow.applyAsDouble(o.offset(1, 3, 3))) + " L/s up, near tap " + number(flow.applyAsDouble(o.offset(2, 0, 5)) - flow.applyAsDouble(o.offset(5, 0, 5)))
                     + ", far tap " + number(flow.applyAsDouble(o.offset(7, 0, 5)));
         });
+        check(lines, level, Hall.FLUID, "treatment_line", o -> {
+            java.util.function.ToDoubleBiFunction<BlockPos, com.trtr.measure.Quantity> read = (pos, quantity) -> com.trtr.measure.Measures.truth(level, pos, quantity, null);
+            var softener = (com.trtr.water.TreatmentBlockEntity) level.getBlockEntity(o.offset(6, 0, 2));
+            return number(read.applyAsDouble(o.offset(7, 0, 2), com.trtr.measure.Quantity.FLOW)) + " L/s through, zeolite has taken " + number(softener.exchanged()) + " mol, phenol left "
+                    + Showcase.amounts(((VesselBlockEntity) level.getBlockEntity(o.offset(5, 0, 5))).solution().solutes());
+        });
+        check(lines, level, Hall.FLUID, "pumped_storage", o -> {
+            var set = (com.trtr.electric.TurbineBlockEntity) level.getBlockEntity(o.offset(1, 0, 6));
+            return "upper tank " + number(com.trtr.water.Waters.stored(level, o.offset(2, 6, 6)) / 1000) + " blocks of 18, spent " + number(set.spent()) + " J, given back " + number(set.returned())
+                    + " J, turning at " + number(set.speed() * 30 / Math.PI) + " r/min";
+        });
+        check(lines, level, Hall.SETTLER, "canal_lock", o -> {
+            double[] upper = com.trtr.water.Waters.gauge(level, o.offset(12, -1, 1)), chamber = com.trtr.water.Waters.gauge(level, o.offset(7, -1, 1)), lower = com.trtr.water.Waters.gauge(level, o.offset(2, -1, 1));
+            return "water stands at " + number(upper[0] - o.getY()) + " above, " + number(chamber[0] - o.getY()) + " in the chamber, " + number(lower[0] - o.getY()) + " below; barges "
+                    + level.getEntitiesOfClass(com.trtr.barge.BargeEntity.class, AABB.encapsulatingFullBlocks(o, o.offset(16, 3, 3)).inflate(1)).size();
+        });
         check(lines, level, Hall.MINEWORKS, "incline", o -> {
             List<String> carts = new ArrayList<>();
             for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, AABB.encapsulatingFullBlocks(o, o.offset(12, 8, 4)).inflate(1))) {
@@ -175,6 +191,17 @@ final class ShowcaseChecks {
             var battery = (com.trtr.electric.BatteryBlockEntity) level.getBlockEntity(o.offset(6, 0, 2));
             return "dynamo at " + Math.round(100 * dynamo.ratio()) + "% speed, sends " + Math.round(meter.lastResult().generation()) + " W for " + Math.round(meter.lastResult().demand())
                     + " W wanted, lamps at " + Math.round(100 * meter.lastResult().ratio()) + "%, battery " + Math.round(100 * battery.storedJoules() / battery.capacityJoules()) + "% full";
+        });
+        check(lines, level, Hall.ELECTRIC, "black_start", o -> {
+            var boiler = (com.trtr.ironworks.BoilerBlockEntity) level.getBlockEntity(o.offset(2, 1, 3));
+            var alternator = (com.trtr.electric.AlternatorBlockEntity) level.getBlockEntity(o.offset(6, 1, 3));
+            var meter = (com.trtr.electric.ConductorBlockEntity) level.getBlockEntity(o.offset(10, 0, 5));
+            var wheel = (com.trtr.power.FlywheelBlockEntity) level.getBlockEntity(o.offset(14, 1, 6));
+            StringBuilder on = new StringBuilder();
+            for (int x : new int[] {5, 8, 10, 12, 14}) on.append(level.getBlockEntity(o.offset(x, 0, 4)) instanceof com.trtr.control.LoadSwitchBlockEntity branch && branch.closed() ? "1" : "0");
+            return number(alternator.measuredHertz()) + " Hz, sends " + Math.round(alternator.sentWatts()) + " W, branches closed (pump, lamp, homes, furnace, spare) " + on + "; boiler " + Math.round(100 * boiler.boiler().waterFraction())
+                    + "% water, " + number(boiler.boiler().gaugeAtm()) + " atm; homes have used " + number(meter.measuredJoules() / 1e6) + " MJ; flywheel holds " + Math.round(wheel.joules() / 1000) + " kJ, its lamp "
+                    + value(level.getBlockState(o.offset(13, 0, 7)), "level");
         });
         check(lines, level, Hall.AUTOMATION, "held_temperature", o -> {
             var controller = (com.trtr.control.ProcessControllerBlockEntity) level.getBlockEntity(o.offset(6, 1, 4));

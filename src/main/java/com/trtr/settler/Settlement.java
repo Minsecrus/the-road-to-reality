@@ -183,7 +183,7 @@ public final class Settlement {
         Tie tie = tie(town);
         if (way.navigable()) {
             if (tie.water == null || way.length() < tie.water.length()) tie.water = way;
-        } else if (tie.land == null || way.cartTicks() < tie.land.cartTicks()) {
+        } else if (tie.land == null || way.cartTicks(com.trtr.process.Muscle.Beast.OX, 0) < tie.land.cartTicks(com.trtr.process.Muscle.Beast.OX, 0)) {
             tie.land = way;
         }
         setDirty();

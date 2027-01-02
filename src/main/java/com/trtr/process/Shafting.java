@@ -51,6 +51,15 @@ public final class Shafting {
     public static final double PULLEY_INERTIA = 5;
     /** 铸铁轮缘约 0.9 t，离轴心 0.42 m。天轴上（150 r/min）存 20 kJ，作坊轴上只有 0.8 kJ：飞轮要装在快轴上。 */
     public static final double FLYWHEEL_INERTIA = 160;
+    /** 轮缘离轴心多远，m。 */
+    private static final double FLYWHEEL_RIM = 0.42;
+    /**
+     * 转到这么快，铸铁轮缘自己把自己扯断，rad/s。轮缘里的拉应力 = 密度 × 线速度²，和轮子粗细无关：
+     * 手册上铸铁只敢按 12000 psi（83 MPa）算，7200 kg/m³，线速度约 107 m/s。设计时只准到 100 英尺每秒（30 m/s），应力差着十来倍。
+     */
+    public static final double FLYWHEEL_BURSTS = Math.sqrt(83e6 / 7200) / FLYWHEEL_RIM;
+    /** 应力到了强度的三成，轮子嗡嗡响，靠近的人听得出不对。 */
+    public static final double FLYWHEEL_HUMS = FLYWHEEL_BURSTS * Math.sqrt(0.3);
     /** 一台机器里跟着转的部件。 */
     public static final double MACHINE_INERTIA = 4;
 

@@ -14,6 +14,8 @@ public enum Quantity {
     /** 轴速。 */
     SPEED("r/min"),
     TORQUE("N·m"),
+    /** 轴承座振动的速度，有效值。 */
+    VIBRATION("mm/s"),
     POWER("W"),
     /** 累计的功、电和热。 */
     ENERGY("J"),

@@ -32,7 +32,9 @@ public final class Faults {
         /** 红石、按钮或者别的继电器叫它断。 */
         REMOTE,
         /** 漏到地里去的电流过了整定。 */
-        LEAKAGE
+        LEAKAGE,
+        /** 频率、电压掉下来了，轮到它先让出来。 */
+        SHED
     }
 
     /**
@@ -132,6 +134,16 @@ public final class Faults {
         return found;
     }
 
+    /** 断开 switchAt 这只开关就没有电的设备：绕开它，从 sides 两头出发，够不着电源的那一头。两头都有电源是空的。 */
+    public static List<BlockPos> beyond(Level level, BlockPos switchAt, List<BlockPos> sides) {
+        NetworkGraph<BlockPos, ElectricNode, ElectricLink> graph = ElectricNetwork.TYPE.graph(level);
+        List<BlockPos> cut = new ArrayList<>();
+        for (BlockPos side : sides) {
+            if (graph.node(side) != null && !fed(graph, side, Set.of(switchAt))) cut.addAll(spread(graph, List.of(side), Set.of(switchAt), pos -> false, pos -> graph.node(pos).demandWatts() > 0, false));
+        }
+        return cut;
+    }
+
     /** 网上此刻有电没有。 */
     static boolean live(NetworkGraph<BlockPos, ElectricNode, ElectricLink> graph, NetworkGraph.Component<BlockPos> component) {
         for (BlockPos pos : component.nodes()) if (source(graph.node(pos))) return true;
@@ -166,6 +178,8 @@ public final class Faults {
         for (BlockPos source : feeding) {
             BlockPos far = graph.node(source) instanceof TransformerCoilBlockEntity coil ? coil.farSide() : null;
             cleared &= far != null && across > 0 && shortCircuit(level, List.of(far), far, across - 1);
+            // Nothing between the short and the machine: its own field is turned against it and what magnetism the iron kept is gone.
+            if (far == null && level.getBlockEntity(source) instanceof DynamoBlockEntity machine) machine.demagnetise();
         }
         for (BlockPos pos : open) if (graph.node(pos) instanceof ElectricNetwork.Protective device) device.trip(Cause.SHORT);
         return cleared;

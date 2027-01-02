@@ -94,6 +94,11 @@ public final class Stakes {
         return worst;
     }
 
+    /** 这几台一起停了，最要紧的是哪一样：拉开一路之前问它。都不要紧的是 {@link Weight#LATER}。 */
+    public static Stake worst(ServerLevel level, java.util.Collection<BlockPos> devices) {
+        return devices.stream().map(pos -> of(level, pos)).min(java.util.Comparator.naturalOrder()).orElse(NOTHING);
+    }
+
     // ---- 灯和马达
 
     /** 病床边、牌子底下这么近的灯，照的就是那里。 */
@@ -132,7 +137,9 @@ public final class Stakes {
     @Nullable
     private static Stake driven(ServerLevel level, BlockPos pos, BlockEntity machine) {
         boolean fan = machine instanceof MineBlockEntities.FanBlockEntity || machine instanceof MineGearEntities.AirCompressorBlockEntity;
-        boolean pump = machine instanceof ChainPumpBlockEntity || machine instanceof MineGearEntities.LiftPumpBlockEntity;
+        boolean pump = machine instanceof ChainPumpBlockEntity || machine instanceof MineGearEntities.LiftPumpBlockEntity
+                || machine instanceof com.trtr.fluid.PumpBlockEntity;
+        if (machine instanceof com.trtr.cold.IcePlantBlockEntity) return stake(Weight.WORK, 0, "cold");
         if (!fan && !pump) return null;
         int miners = level.getEntitiesOfClass(SettlerEntity.class, new AABB(pos).inflate(WORKINGS), one -> one.profession() == Professions.MINER).size();
         if (miners > 0) return stake(Weight.LIFE, miners, fan ? "mine_air" : "mine_water", miners);
@@ -143,10 +150,11 @@ public final class Stakes {
         return stake(Weight.WORK, 0, fan ? "air" : "pumping");
     }
 
-    /** 停久了一炉、一槽就冻死在里头。 */
+    /** 停久了一炉、一槽就冻死在里头，冷库里的就坏。 */
     @Nullable
     private static Stake melt(ServerLevel level, BlockPos pos, BlockEntity device) {
         if (device instanceof CellBlockEntity cell && cell.lastResult() != null) return stake(Weight.WORK, 0, "cell");
+        if (device instanceof com.trtr.cold.RefrigeratorBlockEntity) return stake(Weight.WORK, 0, "cold");
         return device instanceof ElectricFurnaceBlockEntity furnace && furnace.temperature() > 600 ? stake(Weight.WORK, 0, "furnace") : null;
     }
 

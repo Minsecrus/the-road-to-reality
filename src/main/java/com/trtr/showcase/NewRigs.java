@@ -19,6 +19,7 @@ import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Rigs for the content of the second round: conveyors and automation, mine gear, new farming, late chemistry. */
 final class NewRigs {
@@ -246,6 +247,24 @@ final class NewRigs {
             ItemStack rope = rig.use(2, 2, 5, rig.stack("wire_rope", 1), UP);
             rig.use(12, 4, 5, rope, UP);
             rig.supply("coke", 64);
+        });
+        add(Hall.SETTLER, "canal_lock", 17, 4, rig -> {
+            // Two pounds a block apart in height, a chamber between two gates, a barge waiting in it at the lower level.
+            BlockState brick = Blocks.STONE_BRICKS.defaultBlockState();
+            for (int x = 5; x <= 16; x++) for (int z : new int[] {0, 3}) for (int y = 0; y <= 1; y++) rig.set(x, y, z, brick);
+            for (int z = 1; z <= 2; z++) for (int y = 0; y <= 1; y++) rig.set(16, y, z, brick);
+            for (int z = 1; z <= 2; z++) {
+                for (int x = 1; x <= 15; x++) if (x != 5 && x != 11) rig.water(x, -1, z);
+                for (int x = 12; x <= 15; x++) rig.water(x, 0, z);
+                for (int x : new int[] {5, 11}) for (int y = -1; y <= 1; y++) rig.set(x, y, z, "lock_gate[axis=z]");
+            }
+            rig.spring(15, 0, 1);
+            com.trtr.barge.BargeEntity barge = com.trtr.barge.BargeModule.BARGE.get().create(rig.stage.level);
+            if (barge != null) {
+                barge.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(rig.p(8, 0, 1)).add(0, -0.4, 0.5));
+                rig.stage.level.addFreshEntity(barge);
+            }
+            rig.supply("lock_gate", 4);
         });
         add(Hall.SETTLER, "barge", 15, 6, rig -> {
             // A channel two blocks wide between towpaths; the barge lies laden at its mooring post.

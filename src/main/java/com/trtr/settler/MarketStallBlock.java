@@ -100,7 +100,11 @@ public class MarketStallBlock extends FacingBlock {
                             Settlements.beds(server, settlement.center(), settlement.radius()).size(),
                             Trading.number(settlement.rationDays(server)), Trading.number(settlement.credit())), true);
             if (settlement != null) settlement.watches().forEach(watch -> player.sendSystemMessage(Watches.line(server, watch)));
-            if (settlement != null && settlement.population() >= com.trtr.process.SettlerRules.MARKET_POPULATION) wanted(server, settlement, player);
+            if (settlement != null) {
+                Facilities.idleSigns(server, Facilities.recent(server, settlement)).forEach(player::sendSystemMessage);
+                if (settlement.population() >= com.trtr.process.SettlerRules.MARKET_POPULATION) wanted(server, settlement, player);
+                else player.sendSystemMessage(Component.translatable("message.trtr.market_closed", com.trtr.process.SettlerRules.MARKET_POPULATION, settlement.population()));
+            }
             if (settlement != null) settlement.towns().forEach(known -> Towns.tell(server, settlement, known).forEach(player::sendSystemMessage));
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

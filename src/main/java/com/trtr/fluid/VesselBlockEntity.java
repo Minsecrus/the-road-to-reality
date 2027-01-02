@@ -344,7 +344,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         Solution part = volume <= free ? incoming : incoming.portion(free);
         // 标称常温的意思是没记温度：清水就是当地的河水、井水那么凉，凉透了的溶液和这里的空气一样。
         if (part.temperatureK() == Heat.AMBIENT_K) {
-            part = part.atTemperature(part.solutes().isEmpty() ? Atmosphere.waterK(level, worldPosition) : Atmosphere.liquorK(level, worldPosition));
+            part = part.atTemperature(com.trtr.process.WaterQuality.fresh(part) ? Atmosphere.waterK(level, worldPosition) : Atmosphere.liquorK(level, worldPosition));
         }
         Solutions.Mixed mixed = Solutions.mix(solution, part, FluidReactions.AQUEOUS);
         solution = mixed.solution();
@@ -607,14 +607,22 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         vent(head, vapour);
     }
 
+    /** 一层滤布糊上这么多泥就换一层，g。不到这么多的接着用。 */
+    private static final double CLOTH_GRAMS = 5;
+    private double clothLoad;
+
     private void filter() {
         if (cloth <= 0) {
             return;
         }
         if (!solution.suspended().isEmpty()) {
+            clothLoad += solution.suspended().totalMass();
             sediment = sediment.plusAll(solution.suspended());
             solution = solution.withSuspended(Mixture.empty(solution.temperatureK()));
-            cloth--;
+            if (clothLoad >= CLOTH_GRAMS) {
+                clothLoad = 0;
+                cloth--;
+            }
         }
         if (!solution.isEmpty() && level.getBlockEntity(worldPosition.below()) instanceof VesselBlockEntity receiver) {
             double accepted = receiver.fill(peek(FILTER_MB));
@@ -895,12 +903,25 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
 
     /** 至多刮出 limit 件（漏斗一次一件：多给的会被它丢掉）。 */
     private ItemStack scrape(int limit) {
+        Portions portions = portions(sediment, limit);
+        if (!portions.stack().isEmpty()) {
+            sediment = portions.left();
+            setChanged();
+            return portions.stack();
+        }
+        Mixture taken = takeSediment();
+        return taken.isEmpty() ? ItemStack.EMPTY : FluidItems.crystals(taken);
+    }
+
+    /** 从一摊沉淀里刮出来的整件东西，和剩下的。 */
+    public record Portions(ItemStack stack, Mixture left) {}
+
+    /** 一摊沉淀里够整份的有名字的东西（石膏粉、石灰石粉、赤泥……），至多 limit 件；没有返回空。别的治水设备掏泥也用它。 */
+    public static Portions portions(Mixture sediment, int limit) {
         for (SolidForm form : SOLID_FORMS) {
             int pieces = (int) Math.min(limit, Math.floor(sediment.amountOf(form.substance()) / form.molPerItem() + 1e-9));
             if (pieces > 0) {
-                sediment = sediment.plus(form.substance(), -pieces * form.molPerItem());
-                setChanged();
-                return new ItemStack(form.item().get(), pieces);
+                return new Portions(new ItemStack(form.item().get(), pieces), sediment.plus(form.substance(), -pieces * form.molPerItem()));
             }
         }
         MixedForm mixed = mixedForm(sediment);
@@ -908,8 +929,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         int pieces = mixed == null ? 0 : (int) Math.min(limit, Math.floor(total / mixed.molPerItem() + 1e-9));
         if (pieces > 0) {
             Mixture each = sediment.scaled(mixed.molPerItem() / total);
-            sediment = sediment.scaled(Math.max(0, 1 - pieces * mixed.molPerItem() / total));
-            setChanged();
+            Mixture left = sediment.scaled(Math.max(0, 1 - pieces * mixed.molPerItem() / total));
             ItemStack stack = new ItemStack(mixed.item().get(), pieces);
             for (var part : mixed.standard().asMap().entrySet()) {
                 if (Math.abs(each.amountOf(part.getKey()) - part.getValue()) > 0.02 * mixed.molPerItem()) {
@@ -917,10 +937,9 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
                     break;
                 }
             }
-            return stack;
+            return new Portions(stack, left);
         }
-        Mixture taken = takeSediment();
-        return taken.isEmpty() ? ItemStack.EMPTY : FluidItems.crystals(taken);
+        return new Portions(ItemStack.EMPTY, sediment);
     }
 
     static Composition composition(Mixture mixture) {

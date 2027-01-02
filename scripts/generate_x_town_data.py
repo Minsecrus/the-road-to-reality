@@ -120,6 +120,7 @@ lang({
     'message.trtr.settler_left_thirsty': ('%s 三天没水喝，走了', '%s has gone three days without water and left'),
     'message.trtr.town_fire': ('着火了！%s, %s, %s。有水的话大家会提着桶去', 'Fire! At %s, %s, %s. If there is water they will go with their pails'),
 
+    'message.trtr.load_switch.behind': ('后面最要紧的：%s，%s', 'The most that hangs on it: %s, %s'),
     'stake.trtr.life': ('性命交关', 'lives hang on it'), 'stake.trtr.work': ('活会断', 'work stops'), 'stake.trtr.comfort': ('日子难过', 'life is harder'), 'stake.trtr.later': ('晚一天也行', 'it can wait'),
     'stake.trtr.why.later': ('停一停不要紧', 'nothing is lost by a pause'),
     'stake.trtr.why.infirmary_light': ('医馆的灯，躺着 %s 个病人', 'the infirmary\'s light, with %s lying ill'),
@@ -129,6 +130,7 @@ lang({
     'stake.trtr.why.drinking_water': ('%s 个人喝的水', 'the drinking water of %s people'),
     'stake.trtr.why.air': ('那里的空气会变坏', 'the air there goes bad'),
     'stake.trtr.why.pumping': ('水会涨上来，或者送不到', 'the water rises, or does not arrive'),
+    'stake.trtr.why.cold': ('冻着的东西会化、会坏', 'what is kept cold thaws and spoils'),
     'stake.trtr.why.cell': ('停久了一槽料就冻住', 'left long, the bath freezes'),
     'stake.trtr.why.furnace': ('炉里的料会凝住', 'the charge sets in the furnace'),
 

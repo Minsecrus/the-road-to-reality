@@ -72,7 +72,7 @@ public class IcePlantBlockEntity extends ColdBlockEntity implements LiquidPort, 
 
     @Override
     public double fill(Solution incoming) {
-        if (incoming.isEmpty() || !incoming.solutes().isEmpty() || !incoming.suspended().isEmpty()) {
+        if (!com.trtr.process.WaterQuality.fresh(incoming)) {
             return 0; // a brine or a liquor would not freeze into clean ice
         }
         double taken = Math.min(incoming.waterMb(), freeMb());

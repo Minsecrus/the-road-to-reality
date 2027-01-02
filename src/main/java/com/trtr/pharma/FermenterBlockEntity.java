@@ -322,7 +322,7 @@ public class FermenterBlockEntity extends SynthesisBlockEntity implements Liquid
 
     @Override
     public double fill(Solution incoming) {
-        if (phase != Phase.CHARGING || incoming.waterMb() <= 0 || !incoming.solutes().isEmpty()) return 0;
+        if (phase != Phase.CHARGING || !com.trtr.process.WaterQuality.fresh(incoming)) return 0;
         double poured = Math.min(freeMb(), incoming.waterMb());
         if (poured <= 0) return 0;
         broth = broth.withWater(broth.waterMb() + poured).atTemperature(Heat.AMBIENT_K);

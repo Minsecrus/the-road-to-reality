@@ -19,7 +19,8 @@
               "include": [
                 "trtr:winding",
                 "trtr:core_loss",
-                "trtr:insulation_state"
+                "trtr:insulation_state",
+                "trtr:brushes"
               ]
             }
           ]

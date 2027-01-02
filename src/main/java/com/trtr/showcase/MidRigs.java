@@ -18,12 +18,14 @@ import com.trtr.process.Ores;
 import com.trtr.process.SoilRules;
 import com.trtr.process.geo.OreType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Rigs of the halls from mine works to the ironworks. */
 final class MidRigs {
@@ -229,6 +231,51 @@ final class MidRigs {
             rig.supply("pipe_mouth", 2);
             rig.supply("weir", 1);
             rig.supply("sump_gauge", 1);
+        });
+        add(Hall.FLUID, "treatment_line", 11, 7, rig -> {
+            // Hard spring water through lime, sand and zeolite to an open tap; behind it, wash water with phenol in it over a bed of slimy stones.
+            for (int[] at : new int[][] {{0, 1}, {2, 1}, {1, 0}, {0, 2}, {2, 2}, {1, 3}}) rig.set(at[0], 3, at[1], Blocks.GLASS.defaultBlockState());
+            rig.set(1, 2, 1, Blocks.GLASS.defaultBlockState());
+            rig.spring(1, 3, 1);
+            rig.set(1, 3, 2, "pipe_mouth[facing=north,waterlogged=true]");
+            for (int y = 2; y >= 0; y--) rig.set(1, y, 2, "cast_iron_pipe");
+            for (int x : new int[] {2, 5, 7}) rig.set(x, 0, 2, "cast_iron_pipe");
+            rig.set(3, 0, 2, "neutralization_pond[facing=east]");
+            rig.set(4, 0, 2, "sand_filter[facing=east]");
+            rig.set(6, 0, 2, "water_softener[facing=east]");
+            rig.set(8, 0, 2, "pipe_mouth[facing=east]");
+            rig.stage.set(rig.p(9, -1, 2), Blocks.AIR.defaultBlockState());
+            rig.use(4, 3, 0, 2, "slaked_lime", UP);
+            rig.use(16, 6, 0, 2, "salt", UP);
+            rig.vessel(1, 1, 5, "iron_tank", Solution.of(8000, com.trtr.chem.OrganicSubstances.PHENOL, 0.05));
+            rig.set(2, 1, 5, "ceramic_pipe");
+            rig.set(3, 1, 5, "trickling_filter[facing=east]");
+            rig.set(4, 1, 5, "ceramic_pipe");
+            rig.set(4, 0, 5, "ceramic_pipe");
+            rig.vessel(5, 0, 5, "iron_tank", null);
+            rig.posts(3, 5, 1);
+            if (rig.be(3, 1, 5) instanceof com.trtr.water.TreatmentBlockEntity stones) stones.ripen();
+            rig.supply("slaked_lime", 16);
+            rig.supply("salt", 16);
+            rig.supply("zeolite", 4);
+            rig.supply("tailings_pond", 1);
+        });
+        add(Hall.FLUID, "pumped_storage", 11, 9, rig -> {
+            // The turbine on the spring has power to spare and a second one on its shaft takes it: lever on, it fills the glass tank
+            // overhead out of the pit; lever off, that tank drives the shaft.
+            rig.turbine(1, 1, 4);
+            for (int z = 2; z <= 5; z++) rig.set(1, 0, z, "iron_shaft[axis=z]");
+            rig.set(1, 0, 6, "water_turbine");
+            BlockState glass = Blocks.GLASS.defaultBlockState();
+            for (int y = 1; y <= 5; y++) for (Direction side : Direction.Plane.HORIZONTAL) rig.set(1 + side.getStepX(), y, 6 + side.getStepZ(), glass);
+            for (int x = 0; x <= 4; x++) for (int z = 4; z <= 8; z++) {
+                boolean wall = x == 0 || x == 4 || z == 4 || z == 8;
+                if (x != 1 || z != 6) rig.set(x, 5, z, glass);
+                if (wall) for (int y = 6; y <= 7; y++) rig.set(x, y, z, glass);
+            }
+            // One deep: a pump can only take the water down to its own mouth.
+            for (int x = 1; x <= 6; x++) for (int z = 5; z <= 7; z++) rig.water(x, -1, z);
+            rig.set(0, 0, 6, "minecraft:lever[face=wall,facing=west,powered=true]");
         });
         add(Hall.FLUID, "still_and_pans", 11, 5, rig -> {
             // Still: retort over a fire, beak to the condenser, receiver under it.
@@ -669,6 +716,11 @@ final class MidRigs {
                 rig.bearing(x, 0, 2);
                 rig.set(x, 0, 3, tools[index] + "[facing=north]");
             }
+            // One barrel of oil beside the line: a pipe along over the tools, and a bottle to every third place, for the line and the tools both.
+            for (int x = 3; x <= 9; x++) rig.set(x, 2, 3, "ceramic_pipe");
+            for (int x = 3; x <= 9; x += 3) rig.set(x, 1, 3, "drip_oiler");
+            for (int y = 0; y <= 1; y++) rig.set(2, y, 3, "minecraft:oak_fence");
+            rig.vessel(2, 2, 3, "large_barrel", com.trtr.chem.Oils.of(com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K, com.trtr.chem.PetroleumSubstances.ICOSANE, 5)));
             rig.set(1, 0, 4, "treadle_lathe[facing=north]");
             rig.use(1, 0, 4, new ItemStack(Items.COPPER_INGOT), UP);
             rig.chain(0, 6, "crude_lead_screw", "lead_screw", "precision_lead_screw", "rough_cylinder", "bored_cylinder", "gear_blank", "cut_gear",
@@ -676,6 +728,7 @@ final class MidRigs {
             rig.supply("limit_gauge", 1);
             rig.supply("micrometer", 1);
             rig.supply("iron_file", 1);
+            rig.supply("listening_rod", 1);
             rig.supply("crude_lead_screw", 2);
             rig.supply("rough_cylinder", 4);
             rig.supply("gear_blank", 8);

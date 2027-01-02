@@ -508,7 +508,7 @@ public class WatchGameTests {
                 })
                 .thenWaitUntil(() -> {
                     helper.assertTrue(scene.cart.countItem(Items.COBBLESTONE) == 3 * 64, "He loads the cart: " + line.state());
-                    line.setsOut(helper, RoadRules.cartTicks(line.metres(), 0, true, com.trtr.component.Weights.kg(scene.cart)));
+                    line.setsOut(helper, RoadRules.cartTicks(line.metres(), 0, com.trtr.process.Muscle.Beast.HORSE, com.trtr.component.Weights.kg(scene.cart)));
                 })
                 .thenExecute(() -> scene.time(day + 1, DUSK + 1000))
                 .thenWaitUntil(() -> helper.assertTrue(line.carter() != null && line.carter().blockPosition().closerThan(line.landing, 5), "The carter is there"))
@@ -521,7 +521,7 @@ public class WatchGameTests {
                 .thenWaitUntil(() -> {
                     helper.assertTrue(line.landed(Items.COBBLESTONE) == 3 * 64 && line.goods().isEmpty() && scene.cart.isEmpty(), "The stone is in the site store");
                     helper.assertTrue(scene.cart.hitched() && scene.cart.position().closerThan(line.landing.getCenter(), 9) && scene.horse.distanceTo(scene.cart) < 5, "Cart and horse have come with him");
-                    line.setsOut(helper, RoadRules.cartTicks(line.metres(), 0, true, 0));
+                    line.setsOut(helper, RoadRules.cartTicks(line.metres(), 0, com.trtr.process.Muscle.Beast.HORSE, 0));
                 })
                 .thenWaitUntil(() -> helper.assertTrue(line.carter() != null && line.carter().blockPosition().closerThan(line.depot, 5), "The carter is home with the cart"))
                 // And once more with a lorry in the cart's place.

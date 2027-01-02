@@ -80,6 +80,7 @@
       "id": "trtr:pipe_mouth",
       "required": false
     },
+    "trtr:drip_oiler",
     "trtr:standpipe"
   ]
 }

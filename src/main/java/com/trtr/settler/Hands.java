@@ -98,6 +98,28 @@ public final class Hands {
         collect(worker, player);
     }
 
+    /** 这个工人去修东西时的那双手（{@link com.trtr.upkeep.Mender}）。 */
+    public static com.trtr.upkeep.Mender mender(SettlerEntity worker, ServerLevel level) {
+        return new com.trtr.upkeep.Mender() {
+            @Override
+            public boolean click(BlockPos at, Direction face, @Nullable Predicate<ItemStack> held, @Nullable Predicate<ItemStack> offhand, boolean sneaking) {
+                return Hands.click(worker, level, at, face, held, offhand, sneaking, 0.5, 0.5);
+            }
+
+            @Override
+            public boolean click(net.minecraft.world.entity.Entity vehicle, Predicate<ItemStack> held) {
+                ItemStack taken = takeStack(worker, held);
+                if (taken.isEmpty()) return false;
+                boolean[] done = new boolean[1];
+                with(worker, level, hands -> {
+                    hands.setItemInHand(InteractionHand.MAIN_HAND, taken);
+                    done[0] = hands.interactOn(vehicle, InteractionHand.MAIN_HAND).consumesAction();
+                });
+                return done[0];
+            }
+        };
+    }
+
     /** 从工人身上取出整叠符合条件的东西。 */
     static ItemStack takeStack(SettlerEntity worker, Predicate<ItemStack> filter) {
         var inventory = worker.inventory();

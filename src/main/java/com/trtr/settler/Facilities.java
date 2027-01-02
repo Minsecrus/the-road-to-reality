@@ -6,6 +6,8 @@ import java.util.List;
 import com.trtr.process.RoadRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -28,7 +30,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * {@code trtr:settler/walls}）每张床不少于 {@value #WALL_PER_BED} 块。</li>
  * <li>水井：井口正下方 {@value #WELL_DEPTH} 格内一路无阻见到水。水脏不脏、有没有汞看那里的水体（{@link #bad}）：
  * 有别的清水井时没人去喝臭的那口；汞看不出来，照喝。村里有一条干净的溪、一口塘（不是海水），没有井也行。</li>
- * <li>医馆、学堂：带顶的屋里挂着医馆牌、学堂牌。</li>
+ * <li>医馆、学堂：带顶的屋里挂着医馆牌、学堂牌。医馆夜里要照看病人、换药，牌子那里得有照明（和床位一个标准），黑着就不算：灯烛、电灯都行。</li>
  * <li>码头：系船柱，水平 {@value #DOCK_REACH} 格内有水。</li>
  * </ul>
  */
@@ -47,15 +49,22 @@ public final class Facilities {
      * @param beds 带顶的床位
      * @param homes 其中有门的（算住所）
      * @param litBeds 其中有照明的
+     * @param electricBeds 其中靠电灯照着的；停了电就不算，那一晚照旧点灯烛
+     * @param idle 挂着却不算数的医馆牌、学堂牌；缺什么问 {@link #explain}
      * @param enclosedBeds 其中被围合住的（从床位出发走不出聚落边界）
      * @param water 有干净的水喝：一口好井，或者一条溪
      * @param badWell 大家在喝、水却不好的那口井；没有是 null
      * @param foulWater 那口井的水又脏又臭
      * @param mercury 那口井的水里有几档汞，0～3
      */
-    public record Survey(int beds, int homes, int litBeds, int enclosedBeds, boolean water, boolean infirmary, boolean school,
+    public record Survey(int beds, int homes, int litBeds, int electricBeds, int enclosedBeds, boolean water, boolean infirmary, boolean school, List<BlockPos> idle,
             boolean stall, @org.jetbrains.annotations.Nullable BlockPos badWell, boolean foulWater, int mercury) {
-        public static final Survey NONE = new Survey(0, 0, 0, 0, false, false, false, false, null, false, 0);
+        public static final Survey NONE = new Survey(0, 0, 0, 0, 0, false, false, false, List.of(), false, null, false, 0);
+
+        /** 夜里的灯有几成是电灯。 */
+        public double electricLight() {
+            return beds <= 0 ? 0 : (double) electricBeds / beds;
+        }
 
         /** 夜间居住区有照明，且过半床位真的被墙围住（docs/021：不是数围墙方块，是围合）。 */
         public boolean safe() {
@@ -159,6 +168,42 @@ public final class Facilities {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY() + 1;
     }
 
+    // ---- 医馆牌、学堂牌：算不算数，缺什么
+
+    /** 一块牌子还缺什么；空的就是算数。医馆要有顶、要亮，学堂只要有顶。 */
+    public static List<Component> lacking(ServerLevel level, BlockPos sign) {
+        List<Component> lacks = new ArrayList<>();
+        if (!roofed(level, sign)) lacks.add(Component.translatable("message.trtr.sign.no_roof"));
+        int light = level.getBrightness(LightLayer.BLOCK, sign);
+        if (light < LIT_LEVEL && level.getBlockState(sign).is(SettlerModule.INFIRMARY_SIGN.get())) lacks.add(Component.translatable("message.trtr.sign.dark", light, LIT_LEVEL));
+        return lacks;
+    }
+
+    /** 右键牌子看到的那句话：能用，有什么用；不能用，一样一样说缺什么。 */
+    public static Component explain(ServerLevel level, BlockPos sign) {
+        String kind = level.getBlockState(sign).is(SettlerModule.SCHOOL_SIGN.get()) ? "school" : "infirmary";
+        List<Component> lacks = lacking(level, sign);
+        if (SettlementData.get(level).at(sign) == null) lacks.add(Component.translatable("message.trtr.sign.no_settlement"));
+        if (lacks.isEmpty()) return Component.translatable("message.trtr.sign." + kind + ".works");
+        MutableComponent list = Component.empty();
+        for (Component lack : lacks) {
+            if (!list.getSiblings().isEmpty()) list.append(Component.translatable("message.trtr.list_comma"));
+            list.append(lack);
+        }
+        return Component.translatable("message.trtr.sign." + kind + ".idle", list);
+    }
+
+    /** 聚落里挂着、却一块也没算上数的牌子，每种挑一块说明白。 */
+    public static List<Component> idleSigns(ServerLevel level, Survey survey) {
+        List<Component> lines = new ArrayList<>();
+        for (boolean school : new boolean[] {false, true}) {
+            if (school ? survey.school() : survey.infirmary()) continue;
+            survey.idle().stream().filter(sign -> level.getBlockState(sign).is((school ? SettlerModule.SCHOOL_SIGN : SettlerModule.INFIRMARY_SIGN).get())).findFirst()
+                    .ifPresent(sign -> lines.add(explain(level, sign)));
+        }
+        return lines;
+    }
+
     /** 这个方块算哪一等路面。 */
     public static RoadRules.Surface surface(BlockState state) {
         if (state.is(SettlerModule.ROAD_PAVED)) return RoadRules.Surface.PAVED;
@@ -212,6 +257,8 @@ public final class Facilities {
         List<BlockPos> beds = new ArrayList<>();
         List<BlockPos> doors = new ArrayList<>();
         List<BlockPos> wells = new ArrayList<>();
+        List<BlockPos> idle = new ArrayList<>();
+        java.util.Map<BlockPos, Integer> lamps = new java.util.HashMap<>();
         boolean infirmary = false, school = false, stall = false;
         int cells = 0;
         BlockPos brook = null;
@@ -226,9 +273,12 @@ public final class Facilities {
             } else if (state.is(SettlerModule.WELL.get())) {
                 if (wellDepth(level, pos) > 0) wells.add(pos.immutable());
             } else if (state.is(SettlerModule.INFIRMARY_SIGN.get())) {
-                infirmary |= roofed(level, pos);
+                if (lacking(level, pos).isEmpty()) infirmary = true; else idle.add(pos.immutable());
+            } else if (state.getBlock() instanceof com.trtr.electric.LampBlock) {
+                int shines = state.getValue(com.trtr.electric.LampBlock.LEVEL);
+                if (shines > 0) lamps.put(pos.immutable(), shines);
             } else if (state.is(SettlerModule.SCHOOL_SIGN.get())) {
-                school |= roofed(level, pos);
+                if (lacking(level, pos).isEmpty()) school = true; else idle.add(pos.immutable());
             } else if (state.is(SettlerModule.MARKET_STALL.get())) {
                 stall = true;
             } else if (state.getFluidState().is(FluidTags.WATER) && state.getFluidState().isSource() && level.getBlockState(pos.above()).isAir()) {
@@ -238,6 +288,7 @@ public final class Facilities {
         }
         int homes = 0;
         int lit = 0;
+        int electric = 0;
         int enclosedBeds = 0;
         for (BlockPos bed : beds) {
             for (BlockPos door : doors) {
@@ -247,14 +298,18 @@ public final class Facilities {
                     break;
                 }
             }
-            if (level.getBrightness(LightLayer.BLOCK, bed.above()) >= LIT_LEVEL) lit++;
+            if (level.getBrightness(LightLayer.BLOCK, bed.above()) >= LIT_LEVEL) {
+                lit++;
+                // light falls off by one a block, whatever it goes round
+                if (lamps.entrySet().stream().anyMatch(lamp -> lamp.getValue() - lamp.getKey().distManhattan(bed.above()) >= LIT_LEVEL)) electric++;
+            }
             if (enclosed(level, bed, center, radius)) enclosedBeds++;
         }
         boolean open = cells >= com.trtr.process.SettlerRules.OPEN_WATER_CELLS && !com.trtr.water.Waters.salty(level, brook)
                 && !com.trtr.life.Provisions.foul(level, brook);
         BlockPos bad = bad(level, wells);
         if (bad != null && open && foulWell(level, bad)) bad = null; // they fetch it from the brook rather than drink that
-        Survey survey = new Survey(beds.size(), homes, lit, enclosedBeds, open || !wells.isEmpty() && bad == null, infirmary, school, stall,
+        Survey survey = new Survey(beds.size(), homes, lit, electric, enclosedBeds, open || !wells.isEmpty() && bad == null, infirmary, school, idle, stall,
                 bad, bad != null && foulWell(level, bad), bad == null ? 0 : mercuryInWell(level, bad));
         settlement.cacheSurvey(survey, level.getGameTime());
         return survey;

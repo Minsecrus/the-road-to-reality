@@ -154,7 +154,7 @@ final class Haul {
 
     /** 装多重就不再装了，千克：牛和船装到一天运得最多的那个数，汽车照额定的载重。背着走的看占几格，不看重量。 */
     private static double rated(@Nullable Entity vehicle) {
-        return vehicle instanceof OxCart ? HaulageRules.cartBest() : vehicle instanceof BargeEntity ? RoadRules.bargeBest()
+        return vehicle instanceof OxCart cart ? cart.best() : vehicle instanceof BargeEntity ? RoadRules.bargeBest()
                 : vehicle instanceof Lorry ? 1000 * EngineRules.LORRY_RATED_TONNES : Double.POSITIVE_INFINITY;
     }
 

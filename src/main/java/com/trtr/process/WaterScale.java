@@ -49,6 +49,11 @@ public final class WaterScale {
     public static final double UNDERSHOT_EFFICIENCY = 0.33;
     /** 混流式水轮机在额定点附近。 */
     public static final double TURBINE_EFFICIENCY = 0.88;
+    /**
+     * 同一台机器倒过来当水泵。一上一下两样相乘是七成七：现实的抽水蓄能电站连电机、水道一起来回七成到八成
+     * （美国能源信息署 2021 年全国平均 79%），水和机器这一半就是这么多；电动机、发电机的损失归电那边另算。
+     */
+    public static final double TURBINE_PUMPING = 0.88;
 
     /**
      * 一格宽的上击水轮接得下多少水，m³/s。净宽 0.6 m（扣掉轮毂和挡板），斗深 0.25 m，装到三成，轮缘线速度 1 m/s：

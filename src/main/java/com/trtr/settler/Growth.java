@@ -167,6 +167,7 @@ public final class Growth {
         boolean warm = true, lit = true;
         for (Need need : AT_HOME) {
             double today = residents * Uses.perPersonDay(need, outdoorK, civ);
+            if (need == Need.LIGHT) today *= 1 - survey.electricLight(); // where a bulb burns no candle is lit
             double due = settlement.used(need) + today;
             // A fire has to burn tonight; a coat is replaced when it is worn through.
             while (need == Need.WARMTH ? due > 1e-9 : due > 0) {
