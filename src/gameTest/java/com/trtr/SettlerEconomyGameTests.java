@@ -464,6 +464,19 @@ public class SettlerEconomyGameTests {
         Settlement back = SettlementData.load(data.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()), level.registryAccess()).byId(settlement.id());
         helper.assertTrue(back.towns().size() == settlement.towns().size() && back.neighbour().id() == salters.id() && back.boundFor(helper.absolutePos(east)).id() == foresters.id()
                 && back.boundFor(helper.absolutePos(east)).ordered(settlement.id(), "minecraft:oak_log") == foresters.ordered(settlement.id(), "minecraft:oak_log"), "All of it is in the save");
+
+        // ---- on foot to the far town through a nearer one: both ways are known, and it is the far one's whole length
+        for (Town town : List.copyOf(data.towns())) { // one left by another test may lie on this road
+            double along = Math.clamp(((town.pos().getX() - center.getX()) * 1000.0 + (town.pos().getZ() - center.getZ()) * 300.0) / (1000.0 * 1000 + 300 * 300), 0, 1);
+            if (town != foresters && Math.hypot(town.pos().getX() - center.getX() - 1000 * along, town.pos().getZ() - center.getZ() - 300 * along) < 60) data.removeTown(town);
+        }
+        Town halfway = data.addTown(center.offset(500, 0, 150), List.of("trtr:salt"));
+        for (int step = 0; step <= 30; step++) {
+            owner.setPos(center.getX() + 1000 * step / 30.0, center.getY(), center.getZ() + 300 * step / 30.0);
+            Ways.step(level, owner);
+        }
+        helper.assertTrue(settlement.trodden(halfway) && settlement.trodden(foresters) && settlement.landWay(halfway).length() < 600 && settlement.landWay(foresters).length() > 900,
+                "The town on the way does not cut the journey short: " + settlement.landWay(halfway) + " and " + settlement.landWay(foresters));
         for (Town town : List.copyOf(settlement.towns())) data.removeTown(town);
         finish(helper, settlement);
     }
