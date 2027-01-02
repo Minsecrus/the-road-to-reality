@@ -26,6 +26,8 @@ final class ShaftSway {
     private double[] settledRate, settledTorque, seenSpeed, seenTorque;
     private double growth;
     private boolean swaying;
+    /** 这串东西刚接成这样，还没告诉过部件：拆散以前抖的，这一秒起不算了。 */
+    private boolean told;
 
     <K, N extends PowerNode> ShaftSway(ShaftLayout<K, N> layout) {
         int count = layout.nodes.size();
@@ -120,7 +122,8 @@ final class ShaftSway {
     <N extends PowerNode> void second(ShaftLayout<?, N> layout, double[] speed, double[] pull, double[] viscous) {
         boolean pushed = false;
         for (int i = 0; i < speed.length && !pushed; i++) pushed = pushes(layout.nodes.get(i), speed[i], pull[i]);
-        if (!pushed && !swaying) return;
+        if (!pushed && !swaying && told) return;
+        told = true;
         if (!pushed) {
             settledRate = new double[node.length];
             settledTorque = new double[node.length];

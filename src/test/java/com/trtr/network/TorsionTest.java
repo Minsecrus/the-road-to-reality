@@ -162,6 +162,11 @@ class TorsionTest {
         double there = line.at(critical), below = line.at(critical * 0.6), above = line.at(critical * 1.5);
         System.out.printf("critical %.0f r/min: %.1f mm/s there, %.2f at 0.6, %.2f at 1.5%n", critical, there, below, above);
         assertTrue(Loudness.of(there) == Loudness.VIOLENT && below < there / 5 && above < there / 5, there + " against " + below + " and " + above);
+        for (int shafts : new int[] {2, 3, 4, 6, 9}) {
+            Line each = plant(shafts, true);
+            double speed = each.natural().getFirst() / 2, level = each.at(speed);
+            System.out.printf("%d lengths: critical %.0f r/min, %.1f mm/s, %.0f N·m to and fro; at 150 r/min %.1f mm/s%n", shafts, speed, level, each.parts.stream().mapToDouble(part -> part.torque).max().orElse(0), plant(shafts, true).at(150));
+        }
         line.at(critical);
         assertTrue(line.parts.stream().mapToDouble(part -> part.torque).max().orElse(0) > 30_000 / Shafting.LINE, "The shaft is wrung to and fro by more than it carries");
 

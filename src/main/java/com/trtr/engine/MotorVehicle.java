@@ -124,8 +124,12 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
     public double speed() { return speed; }
 
     public void fitTyres(ItemStack tyres) {
-        entityData.set(TYRES, tyres.copy());
-        travelled = 0;
+        ItemStack fresh = tyres.copy();
+        Tyres.Tyre tyre = Tyres.of(fresh);
+        double worn = com.trtr.forge.Workpieces.wear(fresh);
+        travelled = tyre == null || worn <= 0 ? 0 : worn * tyre.lifeMetres(); // from here on the vehicle keeps the count
+        com.trtr.forge.Workpieces.setWear(fresh, 0);
+        entityData.set(TYRES, fresh);
     }
 
     protected final Tyres.Tyre wheels() {
@@ -205,7 +209,7 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
     @org.jetbrains.annotations.Nullable
     public com.trtr.upkeep.Fault due() {
         Tyres.Tyre tyre = Tyres.of(tyres());
-        var treads = new com.trtr.upkeep.Fault.Spare(held -> Tyres.of(held) != null, tyres().copyWithCount(1), tyreCount());
+        var treads = new com.trtr.upkeep.Fault.Spare(held -> Tyres.of(held) != null && com.trtr.forge.Workpieces.wear(held) < 0.5, new ItemStack(tyres().getItem()), tyreCount());
         boolean moving = getDeltaMovement().horizontalDistanceSqr() > 1e-4;
         com.trtr.upkeep.Fault bald = tyre == null || travelled < (1 - BALD) * tyre.lifeMetres() ? null
                 : com.trtr.upkeep.Fault.of(this, "tyres", "tyres", com.trtr.upkeep.Fault.Urgency.SOON, moving ? com.trtr.upkeep.Fault.First.STOP : com.trtr.upkeep.Fault.First.NOTHING, 500,
@@ -218,12 +222,20 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
         return false;
     }
 
+    /** 卸下来的那一套：跑薄的还是薄的。 */
+    private ItemStack takenOff() {
+        ItemStack old = tyres().copy();
+        Tyres.Tyre tyre = Tyres.of(old);
+        if (tyre != null && Double.isFinite(tyre.lifeMetres())) com.trtr.forge.Workpieces.setWear(old, travelled / tyre.lifeMetres());
+        return old;
+    }
+
     private void changeTyres(Player player, ItemStack held) {
         if (held.getCount() < tyreCount() && !player.hasInfiniteMaterials()) {
             player.displayClientMessage(Component.translatable("message.trtr.vehicle.tyres_needed", tyreCount()), true);
             return;
         }
-        ItemStack old = tyres().copy();
+        ItemStack old = takenOff();
         fitTyres(held.copyWithCount(tyreCount()));
         held.consume(tyreCount(), player);
         if (!old.isEmpty()) com.trtr.crafting.KnappingMenu.give(player, old);
@@ -462,7 +474,7 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
             Containers.dropContents(level(), this, this);
             motor.setRadiator(false); // part of the vehicle itself
             Servicing.dropFittings(motor, level(), blockPosition());
-            Containers.dropItemStack(level(), getX(), getY(), getZ(), tyres().copy());
+            Containers.dropItemStack(level(), getX(), getY(), getZ(), takenOff());
         }
         super.remove(reason);
     }

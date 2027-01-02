@@ -140,7 +140,7 @@ public class CareGameTests {
     }
 
     /** 问一处修一处，直到说好了。返回做了哪几样活。要的东西带不齐就是测试没备好。 */
-    private static List<String> mend(GameTestHelper helper, Fitter who, BlockEntity machine) {
+    private static List<String> mend(GameTestHelper helper, Fitter who, Object machine) {
         List<String> done = new ArrayList<>();
         for (Fault due = Upkeep.due(machine); due != null && done.size() < 8; due = Upkeep.due(machine)) {
             if (due.first() == Fault.First.STOP && machine instanceof MechanicalBlockEntity turning) turning.spin(0, 0);
@@ -384,5 +384,200 @@ public class CareGameTests {
         worn(helper, tank, tag -> tag.putInt("integrity", 20));
         helper.assertTrue(mend(helper, fitter(player, maul, new ItemStack(ForgeModule.IRON_PLATE.get(), 4)), tank).stream().allMatch("patch"::equals) && tank.integrity() > 50, "A patch on the tank: " + tank.integrity());
         helper.succeed();
+    }
+
+    /** 锻模、电极、皮带、丝杠、木齿、活塞环和法兰里的软圈：坏了都上同一本账，换上要的就好；不合用的填料塞不进去，换下来的还是旧的。 */
+    @GameTest(template = "empty")
+    public static void diesElectrodesBeltsCogsAndPackingToo(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = TestPlayers.survivor(helper, "care-shop");
+        Vec3 stand = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
+        player.moveTo(stand.x, stand.y, stand.z);
+        ItemStack maul = new ItemStack(ToolKind.HAMMER.tool()), tallow = new ItemStack(LifeModule.TALLOW.get(), 8);
+
+        com.trtr.steel.DropHammerBlockEntity hammer = place(helper, new BlockPos(1, 2, 1), com.trtr.steel.SteelModule.DROP_HAMMER.get().defaultBlockState());
+        ItemStack die = new ItemStack(com.trtr.steel.SteelModule.FORGING_DIE.get()), other = die.copy();
+        die.set(com.trtr.steel.SteelModule.DIE.get(), "gear_blank");
+        other.set(com.trtr.steel.SteelModule.DIE.get(), "nails");
+        ItemStack smooth = die.copy();
+        smooth.setDamageValue(com.trtr.process.DieForging.DIE_LIFE - 10);
+        helper.assertTrue(Upkeep.due(hammer) == null, "Never given a die, it wants none");
+        hammer.fit(smooth);
+        Fault due = Upkeep.due(hammer);
+        helper.assertTrue(due.kind().equals("die.worn") && due.spares().getFirst().part().test(die) && !due.spares().getFirst().part().test(other), "Another of the same shape: " + due);
+        helper.assertTrue(mend(helper, fitter(player, die), hammer).equals(List.of("die")) && hammer.die().getDamageValue() == 0, "A sharp die");
+
+        com.trtr.electric.ElectricFurnaceBlockEntity arc = place(helper, new BlockPos(3, 2, 1), com.trtr.electric.ElectricModule.ARC_FURNACE.get().defaultBlockState());
+        helper.assertTrue(Upkeep.due(arc) == null, "A cold empty furnace wants nothing");
+        arc.setOn(true);
+        helper.assertTrue(Upkeep.due(arc).urgency() == Fault.Urgency.STOPPED && mend(helper, fitter(player, new ItemStack(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get())), arc).equals(List.of("electrode")), "Switched on, it wants an electrode");
+        arc.setOn(false);
+
+        com.trtr.ironworks.MachineToolBlockEntity lathe = place(helper, new BlockPos(5, 2, 1), IronworksModule.SCREW_LATHE.get().defaultBlockState());
+        ItemStack screw = Parts.sized(new ItemStack(IronworksModule.LEAD_SCREW.get()), new Size(0, 60));
+        lathe.installScrew(screw.copy());
+        helper.assertTrue(Upkeep.due(lathe) == null, "A rough screw is as it was made");
+        worn(helper, lathe, tag -> tag.putDouble("screw_worn", 120));
+        Fitter turner = fitter(player, screw);
+        helper.assertTrue(mend(helper, turner, lathe).equals(List.of("screw")) && lathe.screwForm() == 60 && Parts.size(turner.tray.getFirst()).form() > 150, "The old one comes out as slack as it was: " + lathe.screwForm() + " " + Parts.size(turner.tray.getFirst()));
+
+        com.trtr.power.PulleyBlockEntity near = place(helper, new BlockPos(7, 2, 1), PowerModule.PULLEY.get().defaultBlockState()), far = place(helper, new BlockPos(7, 2, 4), PowerModule.PULLEY.get().defaultBlockState());
+        ItemStack belt = new ItemStack(PowerModule.DRIVE_BELT.get());
+        helper.assertTrue(near.linkTo(far) && Upkeep.due(near) == null, "A new belt");
+        near.beltRan(0.1, 9e9, false);
+        helper.assertTrue(near.beltWorn() > 0.3 && near.beltWorn() == far.beltWorn() && near.beltPull() < 0.7 * Shafting.LEATHER_BELT_PULL, "Worn thin it pulls less: " + near.beltWorn());
+        while (near.beltWorn() < 0.5) near.beltRan(0.1, 1e9, false);
+        Fitter strapper = fitter(player, belt);
+        helper.assertTrue(mend(helper, strapper, near).equals(List.of("belt")) && near.beltWorn() == 0 && com.trtr.forge.Workpieces.wear(strapper.tray.getFirst()) >= 0.5F, "A new one, and the thin one is as thin as it was: " + strapper.tray);
+        near.beltRan(1, 1e11, true);
+        near.settled(PowerSettlement.Result.turning(1));
+        helper.assertTrue(near.partner() == null && Upkeep.due(near).urgency() == Fault.Urgency.STOPPED && mend(helper, fitter(player, belt), near).equals(List.of("belt")) && near.partner() != null, "Parted, another is hung");
+
+        com.trtr.power.TransmissionBlockEntity box = place(helper, new BlockPos(1, 2, 4), PowerModule.GEARBOX.get().defaultBlockState());
+        double loss = box.loss(), sound = box.vibration().total();
+        worn(helper, box, tag -> tag.putDouble("teeth", 0.5));
+        box.ensureJoined();
+        box.spin(Shafting.MILL, 0);
+        helper.assertTrue(box.loss() > 1.3 * loss && box.vibration().level(Vibration.Sound.RATTLE) > Vibration.AUDIBLE, "Thin cogs rattle and waste: " + box.loss());
+        box.settled(new PowerSettlement.Result(PowerSettlement.Line.REST, 1, Shafting.MILL, 1, 0, 0.5 * Shafting.GEARBOX_TORQUE));
+        helper.assertTrue(box.apart(), "and half as thick they strip at half what new ones bear");
+        box = place(helper, new BlockPos(3, 2, 4), PowerModule.GEARBOX.get().defaultBlockState());
+        worn(helper, box, tag -> tag.putDouble("teeth", 0.5));
+        box.ensureJoined();
+        List<String> cogs = mend(helper, fitter(player, maul, tallow, new ItemStack(PowerModule.WOODEN_GEAR.get())), box);
+        helper.assertTrue(cogs.equals(List.of("gears")) && box.teeth() == 0 && !box.apart() && box.journal().oiling().dryness() == 0, "A fresh gear, trued and greased: " + cogs + " " + box.teeth());
+
+        com.trtr.ironworks.SteamEngineBlockEntity engine = place(helper, new BlockPos(5, 2, 4), IronworksModule.HIGH_PRESSURE_ENGINE.get().defaultBlockState());
+        helper.assertTrue(engine.kept() == 1 && Upkeep.due(engine) == null, "New rings");
+        worn(helper, engine, tag -> tag.putDouble("packing_worn", 1));
+        helper.assertTrue(engine.kept() < 0.7 && engine.status().getString().contains("piston") && Upkeep.due(engine).kind().equals("packing.steam"), "Worn rings let the steam by: " + engine.kept() + " " + engine.status().getString());
+        Fitter hemp = fitter(player, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "hemp_fiber")), 2));
+        hemp.click(helper.absolutePos(new BlockPos(5, 2, 4)), held -> true);
+        helper.assertTrue(hemp.kit.getFirst().getCount() == 2 && engine.packing() == com.trtr.process.Packing.RINGS, "Hemp would scorch in it: " + hemp.kit);
+        Fitter fireman = fitter(player, new ItemStack(com.trtr.engine.EngineModule.PISTON.get()));
+        helper.assertTrue(mend(helper, fireman, engine).equals(List.of("piston")) && engine.kept() == 1 && fireman.tray.getFirst().is(ForgeModule.IRON_SCRAP.get()), "A piston with new rings, the old one is scrap: " + fireman.tray);
+        worn(helper, engine, tag -> tag.putDouble("packing_worn", 0.7));
+        ItemStack dug = net.minecraft.world.level.block.Block.getDrops(engine.getBlockState(), level, engine.getBlockPos(), engine).getFirst();
+        helper.setBlock(new BlockPos(5, 2, 4), Blocks.AIR);
+        {
+            BlockPos at = helper.absolutePos(new BlockPos(5, 2, 4));
+            level.setBlockAndUpdate(at, ((net.minecraft.world.item.BlockItem) dug.getItem()).getBlock().defaultBlockState());
+            MechanicalBlockEntity again = (MechanicalBlockEntity) level.getBlockEntity(at);
+            again.applyComponentsFromItemStack(dug);
+            net.minecraft.world.item.BlockItem.updateCustomBlockEntityTag(level, null, at, dug);
+            level.getBlockState(at).getBlock().setPlacedBy(level, at, level.getBlockState(at), null, dug);
+            helper.assertTrue(Math.abs(again.packingWorn() - 0.7) < 0.06, "Dug up and set down it is no newer: " + again.packingWorn() + " " + dug.getComponents());
+        }
+        helper.succeed();
+    }
+
+    /** 汽车和内燃机车：缺机油、活塞环磨薄、胎快跑穿，问一处修一处，右键就好；缸压表量得出环还剩多少；换下来的旧胎装回去还是旧的。 */
+    @GameTest(template = "empty")
+    public static void lorriesAndLocomotivesAreMendedLikeAnyMachine(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = TestPlayers.survivor(helper, "care-garage");
+        Vec3 stand = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 2, 5)));
+        player.moveTo(stand.x, stand.y, stand.z);
+        ItemStack tyres = new ItemStack(com.trtr.engine.EngineModule.LEATHER_TYRE.get(), 4), piston = new ItemStack(com.trtr.engine.EngineModule.PISTON.get()), tallow = new ItemStack(LifeModule.TALLOW.get(), 8);
+        com.trtr.engine.Lorry lorry = new com.trtr.engine.Lorry(com.trtr.engine.EngineModule.LORRY.get(), level);
+        Vec3 at = helper.absoluteVec(new Vec3(4.5, 2, 2.5));
+        lorry.moveTo(at.x, at.y, at.z, 180, 0);
+        level.addFreshEntity(lorry);
+        lorry.fitTyres(tyres);
+        com.trtr.process.EngineRules.Motor motor = lorry.motor();
+        motor.addOil(1000);
+        helper.assertTrue(Upkeep.due(lorry) == null, "Nothing is due on a new lorry: " + Upkeep.due(lorry));
+        double fresh = motor.compression();
+
+        var state = motor.state();
+        motor.restore(new com.trtr.process.EngineRules.State(state.fuel(), state.water(), state.kelvin(), 50, 0.6, -1, false, state.radiator(), false, "cold"));
+        CompoundTag tag = lorry.saveWithoutId(new CompoundTag());
+        tag.putDouble("Travelled", 0.9 * com.trtr.engine.Tyres.of(tyres).lifeMetres());
+        lorry.load(tag);
+        helper.assertTrue(motor.compression() < 0.85 && motor.compression() < fresh && motor.compression() > 0.3, "Thin rings squeeze less: " + motor.compression());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(IronworksModule.PRESSURE_GAUGE.get()));
+        helper.assertTrue(player.interactOn(lorry, InteractionHand.MAIN_HAND).consumesAction() && player.getMainHandItem().getCount() == 1, "The gauge is screwed in and taken out again");
+        Fitter mechanic = fitter(player, tyres, piston, tallow);
+        List<String> done = mend(helper, mechanic, lorry);
+        helper.assertTrue(done.containsAll(List.of("piston", "engine_oil", "tyres")) && Upkeep.due(lorry) == null && motor.wear() == 0 && motor.compression() == fresh, "A piston, oil and tyres: " + done);
+        ItemStack old = mechanic.tray.stream().filter(stack -> stack.is(tyres.getItem())).findFirst().orElseThrow();
+        helper.assertTrue(old.getCount() == 4 && com.trtr.forge.Workpieces.wear(old) >= 0.9F && mechanic.tray.stream().anyMatch(stack -> stack.is(ForgeModule.IRON_SCRAP.get())), "The bald ones and the old piston are handed back as they are: " + mechanic.tray);
+        lorry.fitTyres(old);
+        helper.assertTrue(Upkeep.due(lorry).job().equals("tyres") && com.trtr.forge.Workpieces.wear(lorry.tyres()) == 0, "Put back they are no newer");
+        lorry.discard();
+
+        com.trtr.engine.MotorLocomotive loco = new com.trtr.engine.MotorLocomotive(com.trtr.engine.EngineModule.MOTOR_LOCOMOTIVE.get(), level);
+        helper.setBlock(new BlockPos(4, 2, 2), Blocks.RAIL);
+        loco.moveTo(at.x, at.y, at.z, 0, 0);
+        level.addFreshEntity(loco);
+        var cold = loco.motor().state();
+        loco.motor().restore(new com.trtr.process.EngineRules.State(cold.fuel(), cold.water(), cold.kelvin(), 900, 1, -1, false, cold.radiator(), false, "seized"));
+        helper.assertTrue(Upkeep.due(loco).urgency() == Fault.Urgency.STOPPED && mend(helper, fitter(player, piston, tallow), loco).contains("piston") && loco.motor().wear() == 0 && !loco.motor().stopped().equals("seized"), "A seized locomotive gets a piston: " + loco.motor().stopped());
+        loco.discard();
+        helper.succeed();
+    }
+
+    /** 蒸汽机、飞轮、两格铁轴、又一只飞轮和一台吃力的机器：停着敲一锤就听得出临界转速，开起来果然在那儿哆嗦；法兰里垫上橡胶，再开就稳了。 */
+    @GameTest(template = "empty")
+    public static void aLineAtItsCriticalSpeedShuddersUntilSoftened(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = TestPlayers.survivor(helper, "care-critical");
+        Vec3 stand = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
+        player.moveTo(stand.x, stand.y, stand.z);
+        BlockPos at = new BlockPos(1, 2, 2);
+        place(helper, at.west(), IronworksModule.STEEL_BOILER.get().defaultBlockState());
+        com.trtr.ironworks.BoilerBlockEntity boiler = helper.getBlockEntity(at.west());
+        com.trtr.ironworks.SteamEngineBlockEntity engine = place(helper, at, IronworksModule.HIGH_PRESSURE_ENGINE.get().defaultBlockState().setValue(com.trtr.power.MachineBlock.FACING, Direction.NORTH));
+        BlockState wheel = PowerModule.FLYWHEEL.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X), rod = PowerModule.IRON_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X);
+        List<MechanicalBlockEntity> line = new ArrayList<>(List.<MechanicalBlockEntity>of(engine, place(helper, at.east(1), wheel), place(helper, at.east(2), rod), place(helper, at.east(3), rod), place(helper, at.east(4), wheel),
+                place(helper, at.east(5), com.trtr.latechem.LateChemModule.AIR_LIQUEFIER.get().defaultBlockState().setValue(com.trtr.power.MachineBlock.FACING, Direction.NORTH))));
+        engine.fitGovernor();
+        double own = Shafting.toRpm(engine.ring(Shafting.rpm(2000)).getFirst()) / 2;
+        helper.assertTrue(own > 120 && own < 200, "Struck, it tells where the engine will shake it: " + own + " r/min");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PowerModule.LISTENING_ROD.get()));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ToolKind.HAMMER.tool()));
+        BlockPos shaftAt = helper.absolutePos(at.east(2));
+        helper.assertTrue(player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(shaftAt), Direction.UP, shaftAt, false)).consumesAction(), "With the rod and a hammer");
+        player.getInventory().clearContent();
+
+        int warned = -1, wrung = -1;
+        double shaking = 0;
+        for (int second = 0; second < 300 && wrung < 0; second++) {
+            steam(level, boiler, engine);
+            if (level.getBlockState(shaftAt).isAir() || level.getBlockState(shaftAt.east()).isAir()) wrung = second;
+            Fault due = line.stream().map(Upkeep::due).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+            if (warned >= 0 || wrung >= 0 || due == null) continue;
+            warned = second;
+            shaking = shudder(line);
+            helper.assertTrue(due.job().equals(MechanicalBlockEntity.RETUNE) && due.repair() == null && line.stream().anyMatch(part -> part.status().getString().contains("critical")), "It shudders, and that is for its owner: " + due);
+        }
+        helper.assertTrue(warned >= 0 && shaking >= 4.5 && wrung > warned + 3, "It shudders a good while before it wrings the shaft off: warned at " + warned + " s with " + shaking + " mm/s, gone at " + wrung + " s, critical " + own);
+        for (int second = 0; second < 5; second++) steam(level, boiler, engine);
+        helper.assertTrue(shudder(List.of(engine)) < 1, "What is left of the line is still: " + shudder(List.of(engine)) + " mm/s; warned at " + warned + " s, gone at " + wrung);
+
+        engine.spin(0, 0);
+        for (int x = 2; x <= 3; x++) line.set(x, place(helper, at.east(x), rod));
+        line.forEach(part -> part.spin(0, 0));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.trtr.polymer.PolymerModule.VULCANISED_RUBBER.get()));
+        player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(shaftAt), Direction.UP, shaftAt, false));
+        helper.assertTrue(level.getBlockState(shaftAt).getValue(com.trtr.power.FlangedShaftBlock.FLANGE) == com.trtr.power.FlangedShaftBlock.Flange.RUBBER && player.getMainHandItem().isEmpty(), "Rubber in the flange");
+        helper.assertTrue(Shafting.toRpm(engine.ring(Shafting.rpm(2000)).getFirst()) / 2 < 0.6 * own, "and the critical speed lies far below");
+        double worst = 0;
+        for (int second = 0; second < 120; second++) {
+            steam(level, boiler, engine);
+            if (second > 60) worst = Math.max(worst, shudder(line));
+        }
+        double speed = Shafting.toRpm(line.getLast().speed());
+        helper.assertTrue(speed > 120 && worst < 2 && level.getBlockState(shaftAt).getValue(com.trtr.power.FlangedShaftBlock.FLANGE) == com.trtr.power.FlangedShaftBlock.Flange.RUBBER, "At the same speed it runs quietly: " + worst + " mm/s at " + speed + " " + level.getBlockState(shaftAt));
+        helper.succeed();
+    }
+
+    private static void steam(ServerLevel level, com.trtr.ironworks.BoilerBlockEntity boiler, MechanicalBlockEntity engine) {
+        boiler.boiler().restore(3000, 1e8, 1e8, 0, 0, false, true, true, 0);
+        com.trtr.power.MechanicalNetwork.settle(level, engine.getBlockPos());
+    }
+
+    private static double shudder(List<MechanicalBlockEntity> line) {
+        return line.stream().mapToDouble(part -> part.vibration().level(Vibration.Sound.SHUDDER)).max().orElse(0);
     }
 }

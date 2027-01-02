@@ -70,13 +70,14 @@ public final class Shafting {
 
     /**
      * 法兰眼里给螺栓套上一圈软的（弹性套柱销联轴器，1900 年代起给电动机、水泵用）：八个眼，一圈 1 cm 厚，
-     * 压在螺栓直径 2 cm、长 5 cm 的那一面上。皮圈压缩模量约 60 MPa，橡胶约 6 MPa。
+     * 压在螺栓直径 2 cm、长 5 cm 的那一面上。皮圈压缩模量约 60 MPa，橡胶约 6 MPa。橡胶夹在眼里没处挤，平时只敢用到两三兆帕，
+     * 瞬时压到十兆帕才碎，合四五千牛米：75 mm 轴的柱销联轴器，样本上准的最大扭矩也是这个数。
      *
      * @param modulus 压缩模量，Pa
      * @param crush   压烂它的压力，Pa
      */
     public enum Bush {
-        LEATHER(60e6, 20e6), RUBBER(6e6, 6e6);
+        LEATHER(60e6, 20e6), RUBBER(6e6, 10e6);
 
         private static final double FACE = 0.02 * 0.05, THICK = 0.01;
         public final double stiffness, torque;
