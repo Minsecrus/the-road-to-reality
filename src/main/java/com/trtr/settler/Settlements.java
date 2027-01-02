@@ -188,8 +188,10 @@ public final class Settlements {
         int served = waiting == 0 ? 0 : (int) Math.round(places.fetch(level, waiting * TownRules.WATER_MB) / TownRules.WATER_MB);
         boolean freezing = !household.warm() && com.trtr.fluid.Atmosphere.meanK(level, settlement.center()) < TownRules.COLD_SICK_K;
         int parched = 0;
+        // A candle out of the store, or a lamp by the beds.
+        boolean lit = household.lit() || survey.beds() > 0 && 2 * survey.litBeds() >= survey.beds();
         // Books are read in the evening: by no light, not at all.
-        java.util.Set<String> taught = away == null && survey.school() && household.lit()
+        java.util.Set<String> taught = away == null && survey.school() && lit
                 ? ScribeBooks.taught(level, settlement) : java.util.Set.of();
         if (away != null) away.wouldLeave = false; // only how things stand on the last day counts
         for (SettlerEntity resident : present) {
@@ -224,9 +226,9 @@ public final class Settlements {
                     polluted || resident.poisonedToday(), resident.attackedToday(), door, survey.water(),
                     survey.safe(), household.market(), household.choice(), household.warm());
             if (resident.profession() != null && taught.contains(resident.profession().id())) resident.study();
-            int hardship = (household.lit() ? 0 : TownRules.DARK_PENALTY) + (dry ? TownRules.DRY_PENALTY : 0);
+            int hardship = (lit ? 0 : TownRules.DARK_PENALTY) + (dry ? TownRules.DRY_PENALTY : 0);
             boolean leaving = resident.endDay(needs, settlement.moralePenalty() + hardship, paid, infirmary);
-            leaving |= resident.night(!household.warm(), !household.lit(), dry) && away == null;
+            leaving |= resident.night(!household.warm(), !lit, dry) && away == null;
             resident.settled(day, housed);
             if (away != null) {
                 away.wouldLeave |= resident.holdOut();

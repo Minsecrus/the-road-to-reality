@@ -164,7 +164,6 @@ public class SettlerEntity extends PathfinderMob {
     private void showPlight() {
         Plight now = isTrader() ? Plight.NONE : offWorkDays > 0 ? Plight.SICK : thirsty ? Plight.THIRSTY : hungryDays > 0 ? Plight.HUNGRY : cold ? Plight.COLD : dark ? Plight.DARK : Plight.NONE;
         if (now != plight()) entityData.set(PLIGHT, (byte) now.ordinal());
-        if (now == Plight.HUNGRY && entityData.get(HELD).isEmpty() && profession() == null) hold(new ItemStack(net.minecraft.world.item.Items.BOWL), 120);
     }
 
     /** 今天的水打过了。 */
@@ -860,7 +859,11 @@ public class SettlerEntity extends PathfinderMob {
             hazardSecond(air);
             HotHands.second(this, air);
         }
-        if (tickCount > heldUntil && !entityData.get(HELD).isEmpty()) entityData.set(HELD, ItemStack.EMPTY);
+        // Hands that hold nothing else show an empty bowl while there is nothing to eat.
+        if (tickCount > heldUntil) {
+            if (plight() == Plight.HUNGRY && !isSleeping()) hold(new ItemStack(net.minecraft.world.item.Items.BOWL), HELD_TICKS);
+            else if (!entityData.get(HELD).isEmpty()) entityData.set(HELD, ItemStack.EMPTY);
+        }
         if (tickCount % 10 == 0 && level() instanceof ServerLevel road) {
             updateRoadSpeed(road);
         }

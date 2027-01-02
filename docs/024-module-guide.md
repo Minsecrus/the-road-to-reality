@@ -170,6 +170,11 @@ public final class BronzeModule {
 | 一件东西有多重 | `component.Weights.kg / kgEach`，车、船、索道、搬运只问它。没有成分也没有合成配方的东西用 `ItemWeights.raw(物品, 千克)` 报一个 |
 | 运费、一条路有多长多好走 | `process.Freight.cheapest(Way)`、`process.Way`；聚落去邻镇的路 `Settlement.landWay / waterWay` |
 | 邻镇缺什么、有什么、付得起多少 | `settler.Towns.wants / stock / ask / bid / means`；买卖用 `sell / buy / payOut`，账自己会平 |
+| 聚落认识哪些镇子、去那里的路、哪座镇子出这样东西、订了几件 | `Settlement.towns / landWay(town) / waterWay(town)`，`settler.Towns.sellers / ordered / name` |
+| 一样用电、带动的设备停了会怎样，落在几个人头上；塌了的哪块先修 | `town.Stakes.of(level, pos)`、`ofBlock(state)`；自己的设备 `Stakes.register(Judge)`。说的是后果，不是拉闸的次序 |
+| 聚落里哪儿打得上水、有哪些床 | `settler.Amenities.of(level, settlement)`，一分钟扫一遍；刚盖好要马上算数就 `forget` |
+| 照着一块地方的样子再造一座、对比少了哪块 | `town.Drawing.survey / matches / cost`，存在 `town.Drawings` |
+| 牌子上写字，逐行上色 | 方块实体实现 `yard.Notice`，在 `YardClient` 登记一行 |
 | 铸币从一处到另一处 | `settler.Purse`：里面是真的物品，`put / draw` 只搬不生 |
 | 道路、围墙、找零、防护 | 方块标签 `trtr:settler/road/earth\|gravel\|paved`、`trtr:settler/walls`；物品标签 `trtr:settler/small_change`、`trtr:settler/priced_by_contents`、`trtr:settler/not_tradeable`；居民认 `trtr:protective/apron\|gloves\|mask`（移民模块） |
 | 水力锻锤能锤的东西 | 方块实体实现 `power.HammerTarget`（锻造模块的砧已实现）；水力风箱吹任何 `forge.BlastTarget` |
