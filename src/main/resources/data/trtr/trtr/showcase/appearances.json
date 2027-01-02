@@ -4105,9 +4105,9 @@
     "trtr:natural_asphalt"
   ],
   "trtr:neutralization_pond": [
-    "trtr:neutralization_pond[fill=0]",
-    "trtr:neutralization_pond[fill=1]",
-    "trtr:neutralization_pond[fill=2]"
+    "trtr:neutralization_pond[facing=north,fill=0]",
+    "trtr:neutralization_pond[facing=north,fill=1]",
+    "trtr:neutralization_pond[facing=north,fill=2]"
   ],
   "trtr:nitre_bed": [
     "trtr:nitre_bed[fill=0]",
@@ -6032,9 +6032,9 @@
     "trtr:tabby"
   ],
   "trtr:tailings_pond": [
-    "trtr:tailings_pond[fill=0]",
-    "trtr:tailings_pond[fill=1]",
-    "trtr:tailings_pond[fill=2]"
+    "trtr:tailings_pond[facing=north,fill=0]",
+    "trtr:tailings_pond[facing=north,fill=1]",
+    "trtr:tailings_pond[facing=north,fill=2]"
   ],
   "trtr:tallow_candle": [
     "trtr:tallow_candle"

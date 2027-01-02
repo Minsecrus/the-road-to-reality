@@ -86,7 +86,10 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity implements com
         /** 一件做好了。 */
         void made();
 
-        /** 照看一下：回零、对刀、按开始。 */
+        /** 停在那里等人：要回零、要对刀、要按开始。整条纸带做完了不算，再来一轮不由守机床的人定。 */
+        boolean needsHand();
+
+        /** 照看一下：回零、对刀、按开始，一次做一样。没什么可做的返回 false。 */
         boolean attend();
 
         /** 量过一件，多留了这么多微米，往回补。 */

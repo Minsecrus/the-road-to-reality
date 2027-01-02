@@ -285,16 +285,17 @@ public class NumericControllerBlockEntity extends ControllerBlockEntity implemen
         setChanged();
     }
 
-    /**
-     * 有人来照看一下：撞过刀、断过电的回零，换过刀的对刀，然后按开始。做了什么返回 true。
-     * 卡住它的是他管不了的（没刀、没料、没带子）返回 false。
-     */
+    @Override
+    public boolean needsHand() {
+        return energised() && machine() != null && !machine().cutter().isEmpty() && !program().isEmpty() && !finished && !(running && numeric.homed() && numeric.touched());
+    }
+
+    /** 撞过刀、断过电的回零，换过刀的对刀，然后按开始。卡住它的是别的（没刀、没料、没带子），做不了什么。 */
     @Override
     public boolean attend() {
-        if (!energised() || machine() == null || machine().cutter().isEmpty() || program().isEmpty()) return false;
+        if (!needsHand()) return false;
         if (!numeric.homed()) home();
         else if (!numeric.touched()) touch();
-        else if (running) return false;
         else start();
         return true;
     }

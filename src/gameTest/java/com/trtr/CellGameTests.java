@@ -132,6 +132,7 @@ public class CellGameTests {
                 ItemStack shaft = done.getItem(slot);
                 if (shaft.is(IronworksModule.STEEL_SHAFT.get())) helper.assertTrue(Math.abs(Parts.size(shaft).spare()) < 60, "All on size, nothing left on for safety: " + Parts.size(shaft));
             }
+            helper.assertTrue(!cabinet.needsHand() && !cabinet.attend(), "The tape is done: going round again is not the machinist's to decide");
             // The lights go out. Without a battery-backed memory nobody knows where the tool stands when they come back.
             cabinet.start();
             cabinet.switchOn(false);

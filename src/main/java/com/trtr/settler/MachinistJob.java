@@ -69,7 +69,7 @@ public final class MachinistJob extends Profession {
                 Task keen = fit(worker, level, station, stack -> tool.isCutter(stack) && Workpieces.wear(stack) < BLUNT / 2);
                 if (keen != null) return keen;
             }
-            if (!tool.cutter().isEmpty() && !guide.cutting()) return new Task(station, 20, guide::attend);
+            if (guide.needsHand()) return new Task(station, 20, guide::attend);
         }
         if (tool.input().isEmpty()) {
             Task change = changeOver(worker, level, station, tool, ordered);
