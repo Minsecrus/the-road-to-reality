@@ -1,6 +1,6 @@
 package com.trtr.scene;
 
-import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import com.trtr.haulage.PackSlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -105,7 +105,7 @@ public abstract class SceneMenu extends AbstractContainerMenu {
 
     /** 从机器上取下来的东西：先进随身，装不下进背上的包，再不行掉在脚边。 */
     protected static void give(ServerPlayer player, ItemStack stack) {
-        if (!stack.isEmpty()) KnappingMenu.give(player, stack);
+        if (!stack.isEmpty()) Carried.give(player, stack);
     }
 
     /**
@@ -125,7 +125,10 @@ public abstract class SceneMenu extends AbstractContainerMenu {
         } finally {
             ItemStack left = inventory.items.get(inventory.selected);
             inventory.items.set(inventory.selected, inHand);
-            if (left != stack) give(player, left); // something handed back landed where the used-up stack had been
+            if (left != stack) { // the hand holds something else now: the stack was used up, or changed for it (a pail emptied)
+                stack.setCount(0);
+                give(player, left);
+            }
         }
     }
 

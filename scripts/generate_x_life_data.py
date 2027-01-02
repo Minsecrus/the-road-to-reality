@@ -887,11 +887,6 @@ t.update({
                                               'Each piece of wood burns 5 minutes; embers keep for one day'),
     'gamerule.trtrFoodSpoilage': ('食物会腐坏', 'Food spoils'),
     'gamerule.trtrSoilFertility': ('耕地会耗肥', 'Farmland loses fertility'),
-    # knapping screen: the hint no longer names one shape
-    'menu.trtr.knapping_hint': ('先选形状，保留描边的部分，敲掉周围。', 'Pick a shape. Keep the outlined part, chip away the rest.'),
-    'menu.trtr.knapping_ruined': ('形状已破损，需要重新取材', 'Shape damaged. Start with new flint.'),
-    'menu.trtr.knapping_done': ('成品已收入背包', 'Added to inventory'),
-    'menu.trtr.knapping_undo': ('撤销一片（需角）', 'Undo one flake (horn)'),
     # messages
     'message.trtr.grind_needs_water': ('磨石要加水：附近两格内得有水', 'Grinding needs water within two blocks'),
     'message.trtr.grind_progress': ('打磨中 %s%%', 'Grinding %s%%'),
