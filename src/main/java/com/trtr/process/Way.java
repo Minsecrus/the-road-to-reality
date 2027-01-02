@@ -50,9 +50,13 @@ public record Way(double wild, double earth, double gravel, double paved, double
                 + gravel / RoadRules.Surface.GRAVEL.speed() + paved / RoadRules.Surface.PAVED.speed());
     }
 
-    /** 赶着空牛车走完要多少刻；水面过不去，照野地绕。 */
-    public double cartTicks() {
-        return 20 / HaulageRules.OX_SPEED * (wild + rail + water + earth / HaulageRules.roadFactor(RoadRules.Surface.EARTH)
-                + gravel / HaulageRules.roadFactor(RoadRules.Surface.GRAVEL) + paved / HaulageRules.roadFactor(RoadRules.Surface.PAVED));
+    /** beast 拉着装了 kg 千克的车走完要多少刻；水面过不去，照野地绕。 */
+    public double cartTicks(Muscle.Beast beast, double kg) {
+        return stretch(wild + rail + water, RoadRules.Surface.NONE, beast, kg) + stretch(earth, RoadRules.Surface.EARTH, beast, kg)
+                + stretch(gravel, RoadRules.Surface.GRAVEL, beast, kg) + stretch(paved, RoadRules.Surface.PAVED, beast, kg);
+    }
+
+    private static double stretch(double metres, RoadRules.Surface surface, Muscle.Beast beast, double kg) {
+        return 20 * metres / HaulageRules.cartSpeed(EngineRules.rolling(surface), beast, kg);
     }
 }

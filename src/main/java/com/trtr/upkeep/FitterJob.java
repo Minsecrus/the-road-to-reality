@@ -8,6 +8,7 @@ import java.util.Map;
 import com.trtr.fit.FitModule;
 import com.trtr.power.Journal;
 import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.settler.Hands;
 import com.trtr.settler.Profession;
 import com.trtr.settler.Settlement;
 import com.trtr.settler.SettlerEntity;
@@ -57,7 +58,14 @@ public final class FitterJob extends Profession {
     /** 修它之前得先停下来、此刻还转着的机器；不用停、已经停了的是 null。 */
     @Nullable
     private static MechanicalBlockEntity turning(ServerLevel level, Fault fault) {
-        return fault.stop() && level.getBlockEntity(fault.at()) instanceof MechanicalBlockEntity machine && machine.speed() > 0 ? machine : null;
+        return fault.first() == Fault.First.STOP && level.getBlockEntity(fault.at()) instanceof MechanicalBlockEntity machine ? machine : null;
+    }
+
+    /** 他此刻动得了手、停得了机的。还烧着的锅炉、还有料的炉子不归他停；转得好好的，不为一点小毛病专门停一次。 */
+    private static boolean approachable(ServerLevel level, Fault fault, CompoundTag data) {
+        if (fault.first() == Fault.First.NOTHING) return true;
+        MechanicalBlockEntity machine = turning(level, fault);
+        return machine != null && (!fault.waits() || Halts.any(data) && !Halts.driven(machine));
     }
 
     @Override
@@ -72,7 +80,7 @@ public final class FitterJob extends Profession {
             if (fault.repair() == null) continue;
             Spare missing = fault.spares().stream().filter(spare -> !available(worker, level, need(spare))).findFirst().orElse(null);
             if (missing == null) ready.add(fault);
-            else lacking.put(fault, missing);
+            else lacking.put(fault, missing); // what can wait is sent for all the same: it will be there when the machine next stands
         }
         board.lacking(lacking);
         List<Store> stores = worker.stores();
@@ -87,7 +95,7 @@ public final class FitterJob extends Profession {
         settlement.stockroom().want(station, stores.isEmpty() ? null : stores.getFirst(), wants);
 
         for (Fault fault : ready) {
-            if (!board.take(fault, worker)) continue;
+            if (!approachable(level, fault, data) || !board.take(fault, worker)) continue;
             MechanicalBlockEntity turning = turning(level, fault);
             BlockPos halt = turning != null && Halts.driven(turning) ? Halts.next(level, turning, data) : null;
             if (turning != null && Halts.driven(turning) && halt == null) {
@@ -101,7 +109,7 @@ public final class FitterJob extends Profession {
             if (halt != null) return new Task(halt, 20, () -> Halts.stop(level, halt, data));
             if (turning != null) return null; // nothing drives it any more: he stands by until it has run down
             return new Task(fault.at(), fault.ticks(), () -> {
-                fault.repair().fix(level, worker);
+                fault.repair().by(Hands.mender(worker, level));
                 board.look();
             });
         }
@@ -111,7 +119,7 @@ public final class FitterJob extends Profession {
                 if (!Halts.start(level, data)) report(worker, level, "message.trtr.fitter_cannot_start");
             });
         }
-        if (!lacking.isEmpty()) report(worker, level, "message.trtr.fitter_no_spare");
+        if (lacking.keySet().stream().anyMatch(fault -> fault.urgency() != Fault.Urgency.SOON)) report(worker, level, "message.trtr.fitter_no_spare");
         else if (ready.isEmpty()) settled(worker);
         return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
     }

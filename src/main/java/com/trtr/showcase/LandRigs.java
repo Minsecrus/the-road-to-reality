@@ -66,6 +66,27 @@ final class LandRigs {
             rig.supply("flint_knife", 2);
             rig.supply("jar", 2);
         });
+        add(Hall.LIFE, "crock_and_pond", 12, 6, rig -> {
+            var level = rig.stage.level;
+            // A crock of ale boiled, pitched and left three weeks (the hall's clock stands still, so it was set going long ago).
+            rig.set(1, 0, 2, "brewing_crock");
+            rig.use(1, 0, 2, new ItemStack(Items.WATER_BUCKET), Direction.UP);
+            rig.use(1, 0, 2, rig.stack("barley", 2), Direction.UP);
+            rig.use(1, 0, 2, rig.stack("yeast"), Direction.UP);
+            com.trtr.life.Crock.Pot pot = rig.be(1, 0, 2);
+            for (int second = 0; second < com.trtr.life.Crock.BOIL_SECONDS; second++) pot.stepSecondAt(level, 400);
+            pot.stepSecond(level);
+            pot.backdate(21 * 24000);
+            pot.stepSecond(level);
+            // A fishpond with a weir, fed a little.
+            for (int x = 5; x <= 10; x++) for (int z = 1; z <= 4; z++) rig.water(x, -1, z);
+            rig.set(7, -1, 2, "fish_weir");
+            com.trtr.environment.Pollution.addNutrients(level, rig.p(8, -1, 2), 20);
+            rig.supply("barley", 16);
+            rig.supply("yeast", 2);
+            rig.supply("minecraft:glass_bottle", 8);
+            rig.supply("manure", 8);
+        });
     }
 
     /** A trunk of five on dirt with a crown of leaves about its top. */

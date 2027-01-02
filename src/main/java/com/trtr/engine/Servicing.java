@@ -10,6 +10,9 @@ import com.trtr.process.EngineRules;
 import com.trtr.process.EngineRules.Cycle;
 import com.trtr.process.EngineRules.Motor;
 import java.util.Locale;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Upkeep;
+import com.trtr.upkeep.Mender;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -21,6 +24,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 /** 伺候一台发动机：加油加水加机油，装电瓶、起动机、散热器，换活塞，摇车。机座上的和车上的是同一套手续。 */
 final class Servicing {
@@ -93,6 +97,25 @@ final class Servicing {
         return status(motor);
     }
 
+    /** 发动机该修什么：机油快没了，活塞环磨得漏气，缺油抱了缸。机座上的、车上的都问这里；click 是拿着合它的东西对这台机器右键。 */
+    @Nullable
+    static Fault due(BlockPos at, Component name, Motor motor, java.util.function.BiConsumer<Mender, java.util.function.Predicate<ItemStack>> click) {
+        double oil = motor.oil() / EngineRules.SUMP_MB;
+        Fault.First first = motor.running() ? Fault.First.STOP : Fault.First.NOTHING;
+        if (motor.stopped().equals("seized") || motor.wear() >= WORN_RINGS) {
+            boolean seized = motor.stopped().equals("seized");
+            Fault.Spare piston = Upkeep.just(EngineModule.PISTON.get(), 1);
+            return new Fault(at, name, seized ? "engine.seized" : "engine.worn", "piston", seized ? Fault.Urgency.STOPPED : Fault.Urgency.BAD, first, java.util.List.of(piston), 1000, who -> click.accept(who, piston.part()));
+        }
+        if (oil >= 1 / 3.0) return null;
+        java.util.function.Predicate<ItemStack> grease = stack -> stack.is(EngineModule.LUBRICANTS);
+        return new Fault(at, name, "engine.dry", "engine_oil", oil < 0.1 ? Fault.Urgency.BAD : Fault.Urgency.SOON, Fault.First.NOTHING,
+                java.util.List.of(new Fault.Spare(grease, new ItemStack(com.trtr.life.LifeModule.TALLOW.get()), 1)), 40, who -> click.accept(who, grease));
+    }
+
+    /** 环磨掉一半，冒的烟、漏的气就看得出来了。 */
+    private static final double WORN_RINGS = 0.5;
+
     private static ItemStack oldPiston(ItemStack fresh) {
         double iron = com.trtr.component.Weights.kgEach(fresh) * 1000 / com.trtr.chem.Element.FE.atomicMass();
         return com.trtr.ironworks.IronworksModule.chips(com.trtr.forge.Workpieces.wroughtIron(iron));
@@ -119,20 +142,23 @@ final class Servicing {
     /** 倒进去：清水进水套，燃料进油箱，润滑油进油底壳。返回收下的体积，mB；掺着水的油、别的溶液不收。 */
     static double pour(Motor motor, Solution liquid) {
         double volume = liquid.volumeMb();
-        if (volume <= 1e-6 || !liquid.suspended().isEmpty()) return 0;
+        boolean water = com.trtr.process.WaterQuality.fresh(liquid);
+        if (volume <= 1e-6 || !water && !liquid.suspended().isEmpty()) return 0;
         Mixture solutes = liquid.solutes();
-        if (solutes.isEmpty()) {
+        if (water) {
             double taken = Math.min(volume, motor.freeWaterMb());
             motor.addWater(taken);
             return taken;
         }
         if (liquid.waterMb() > 0.01 * volume) return 0;
-        if (all(solutes, EngineRules::isLubricant)) {
+        // What the column cuts is never quite clean: mostly lubricant goes to the sump, fuel with a little of it in to the tank.
+        boolean oils = all(solutes, oil -> EngineRules.isFuel(oil) || EngineRules.isLubricant(oil));
+        if (oils && com.trtr.process.PetroleumRules.lubricant(solutes) || all(solutes, EngineRules::isLubricant)) {
             double taken = Math.min(volume, motor.freeOilMb());
             motor.addOil(taken);
             return taken;
         }
-        if (motor.model.cycle == Cycle.GAS || !all(solutes, EngineRules::isFuel)) return 0;
+        if (motor.model.cycle == Cycle.GAS || !oils) return 0;
         double taken = Math.min(volume, motor.freeFuelMb());
         motor.addFuel(solutes.scaled(taken / volume));
         return taken;
@@ -143,7 +169,7 @@ final class Servicing {
         String why = oil && liquid.waterMb() > 0.01 * liquid.volumeMb() ? "water_in_fuel"
                 : motor.model.cycle == Cycle.GAS && oil ? "burns_gas"
                 : all(liquid.solutes(), EngineRules::isFuel) ? "tank_full"
-                : liquid.solutes().isEmpty() ? "water_full" : all(liquid.solutes(), EngineRules::isLubricant) ? "oil_full" : "not_for_engine";
+                : com.trtr.process.WaterQuality.fresh(liquid) ? "water_full" : all(liquid.solutes(), EngineRules::isLubricant) ? "oil_full" : "not_for_engine";
         return Component.translatable("message.trtr.engine." + why);
     }
 

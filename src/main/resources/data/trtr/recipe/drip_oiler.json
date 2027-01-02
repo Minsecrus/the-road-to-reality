@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "F"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:glass_bottle"
+    },
+    "F": {
+      "item": "trtr:brass_fitting"
+    }
+  },
+  "result": {
+    "id": "trtr:drip_oiler",
+    "count": 1
+  }
+}

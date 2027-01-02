@@ -758,7 +758,7 @@ shaped('canvas', ['CC', 'HH'], {'C': 'cloth', 'H': 'hemp_fiber'}, count=2)
 shaped('asbestos_cloth', ['AA', 'AA'], {'A': '#trtr:materials/asbestos'})
 shaped('spinning_wheel', ['SK', 'PP'], {'S': 'spindle', 'K': STICK, 'P': PLANKS})
 mixed('butter', [MILK_PAIL], count=2)
-mixed('cheese', [MILK_PAIL, 'salt'], count=2)
+# Cheese is made in the brewing crock over a day and a night (generate_x_life_grown_data.py, life.Crock), not mixed.
 # Vanilla cake asks for three milk buckets, which need iron pails; the wooden ones do as well. Sour milk does not.
 write('data/minecraft/recipe/cake.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['MMM', 'SES', 'WWW'],
     'key': {'M': MILK_PAIL, 'S': {'item': 'minecraft:sugar'}, 'E': {'item': 'minecraft:egg'}, 'W': {'item': 'minecraft:wheat'}},
@@ -805,7 +805,7 @@ GAP_UNLOCKS = {
     'irrigation_channel': 'wooden_plough', 'lined_irrigation_channel': 'irrigation_channel',
     'lined_irrigation_channel_piped': 'irrigation_channel', 'felt': 'spindle', 'canvas': 'hemp_fiber',
     'asbestos_cloth': 'asbestos_fibre', 'spinning_wheel': 'spindle', 'butter': 'wooden_milk_bucket',
-    'cheese': 'wooden_milk_bucket', 'potting': 'crock', 'frying': 'cast_iron_pot', 'ice_box': 'felt',
+    'potting': 'crock', 'frying': 'cast_iron_pot', 'ice_box': 'felt',
     'bedroll': 'minecraft:leather', 'salt_lick': 'salt', 'obsidian_flake': 'minecraft:obsidian',
     'copper_plough': 'wooden_plough', 'iron_plough': 'iron_plate', 'iron_sickle': 'wrought_iron_bar',
     'filter_mask': 'cloth_mask', 'waxed_apron': 'canvas', 'goggles': 'glass_lens', 'rope_from_flax': 'flax_fiber',
@@ -988,7 +988,7 @@ TOOLTIPS = {
     'bean': ('豆不耗氮，反而养地：和粮食轮着种', 'Beans put nitrogen back: rotate them with grain'),
     'manure': ('粪槽里攒的。牲口吃了什么，里面就有什么', 'Collected from a manure trough. What the animals ate is what is in it'),
     'river_mud': ('挖掘棒从水下挖的', 'Dug from under water with a digging stick'),
-    'wooden_plough': ('一次耕一行五格', 'Tills a row of five at once'),
+    'wooden_plough': ('一次耕一行五格，自己拉很费饭；牵头牛来拉', 'Tills a row of five at once, hungry work to pull yourself: bring an ox on the lead'),
     'flint_sickle': ('收一株成熟作物，周围一圈成熟的一起收。对着草地右键割干草', 'Reaping one ripe plant reaps the ripe ones around it. Use it on grass to mow hay'),
     'field_stake': ('插在地头，十六格以内的收成它都记着：种了什么、每块出多少、叶子什么样、施了什么。空手翻看；照次序拿种子点它，排下轮作',
                     'Set it at the edge of a field. It keeps the book of every harvest within sixteen blocks: what grew, how much a plot gave, how the leaves looked, what was spread. Empty hand to read; touch it with seeds in order to set a rotation'),
@@ -1034,15 +1034,15 @@ GAP_TOOLTIPS = {
     'spinning_wheel': ('拿纤维右键：比纺锤多纺出一份', 'Use fibre on it: one more length than the spindle gives'),
     'wooden_milk_bucket': ('木桶对着成年的牛或山羊右键。能喝，做黄油和奶酪；天热几天就酸，酸了做不成东西', 'Use a wooden bucket on a grown cow or goat. Drink it or make butter and cheese. Warm weather sours it in days, and sour milk makes nothing'),
     'butter': ('一桶奶搅出两块，能放三十天', 'Two from a bucket of milk; keeps thirty days'),
-    'cheese': ('一桶奶加一份盐出两块，能放一百二十天', 'Two from a bucket of milk and a measure of salt; keeps a hundred and twenty days'),
+    'cheese': ('酿缸里四桶奶、一份盐，放一天一夜做成一块，能放一百二十天', 'Four buckets of milk and a measure of salt in a brewing crock, a day and a night; keeps a hundred and twenty days'),
     'potted_meat': ('陶缸里一块熟肉封一层油脂，能放两百天；吃完还缸。别用铅釉的缸', 'Cooked meat under a cap of fat in a crock: keeps two hundred days, and the crock comes back. Not in a lead-glazed one'),
     'fried_meat': ('铁锅、生肉、油脂合成；锅不消耗', 'An iron pot, raw meat and fat; the pot is not used up'),
     'ice_box': ('九格。里面放着冰雪时，食物能放十倍久；冰在平原一天化一块，越热化得越快', 'Nine slots. With ice or snow inside, food keeps ten times as long; on the plains a block melts each day, faster where it is hot'),
     'bedroll': ('能睡，而且设重生点', 'Sleep on it, and it sets your spawn'),
     'salt_lick': ('放在圈里：五格内的牲畜繁殖冷却减半', 'Set it in the pen: livestock within five blocks breed again in half the time'),
     'obsidian_flake': ('比燧石锋利，刮皮削骨快一倍；很脆', 'Sharper than flint: scrapes and whittles twice as fast, and breaks sooner'),
-    'copper_plough': ('一次耕七格；牵着牛马耕四倍', 'Tills seven blocks at once; four times that with an ox or horse on the lead'),
-    'iron_plough': ('一次耕九格；牵着牛马耕四倍', 'Tills nine blocks at once; four times that with an ox or horse on the lead'),
+    'copper_plough': ('一次耕七格，自己拉很费饭；牵着牛耕五倍，马九倍多', 'Tills seven blocks at once, hungry work to pull yourself; five times that with an ox on the lead, over nine with a horse'),
+    'iron_plough': ('一次耕九格，自己拉很费饭；牵着牛耕五倍，马九倍多', 'Tills nine blocks at once, hungry work to pull yourself; five times that with an ox on the lead, over nine with a horse'),
     'iron_sickle': ('收一株，周围两圈成熟的一起收', 'Reaping one plant reaps the ripe ones two blocks around'),
     'filter_mask': ('戴在头上。挡酸性气体和氯，滤罐会用完；对一氧化碳无效', 'Worn on the head. Stops acid gases and chlorine until the canister is spent; useless against carbon monoxide'),
     'waxed_apron': ('穿在腿甲位。挡酸液溅出', 'Worn in the leggings slot. Stops acid splashes'),

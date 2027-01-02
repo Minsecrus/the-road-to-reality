@@ -162,7 +162,7 @@ protected void onRescan(MasonryScan scan)   // 重扫后的回调
 
 - **缓存与失效**：`StructureWatch` 监听 `BlockEvent.NeighborNotifyEvent`，更新落在 `scan.watches` 范围内就标脏，下次用到时重扫；另外每 60 步无条件重扫一次。用不发邻居更新的方式改方块的代码，自己调 `StructureWatch.blockChanged(level, pos)`。
 - **结构无效**：`canRun()` 为假，炉子熄灭、冷却，`params()` 退回 `idleParams()`。
-- **炉衬耗尽**：最不耐热的一块壁碎裂，调用 `spill()`，炉衬重置。
+- **炉衬耗尽**：最不耐热的一块壁碎裂，调用 `spill()`，炉衬重置。没耗尽以前，停炉、凉透、出空了可以拿同样的砖补（`multiblock.Relining`），吃掉多少补多少。
 
 ### 最小例子
 

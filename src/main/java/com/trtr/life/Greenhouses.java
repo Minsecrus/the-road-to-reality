@@ -120,8 +120,9 @@ public final class Greenhouses {
 
     /** pos 所在的玻璃房或暖房；不在里面返回 null。 */
     private static Room room(ServerLevel level, BlockPos pos) {
-        // Only the server thread may walk the world; anything asking from elsewhere gets the open air.
-        if (!level.getServer().isSameThread()) return null;
+        // Only the server thread may walk the world, and only where it is loaded: a question about a place nobody is at
+        // (a settlement catching up its days) must not pull its chunks in. There it is the open air.
+        if (!level.getServer().isSameThread() || !level.isLoaded(pos)) return null;
         BlockPos cell = Atmosphere.passable(level, pos) ? pos : pos.above();
         long now = level.getGameTime();
         Known known = known(level);
@@ -211,7 +212,8 @@ public final class Greenhouses {
                 if (cells.contains(wall.relative(side).asLong())) continue;
                 if (state.getBlock() instanceof TrapDoorBlock && state.getValue(TrapDoorBlock.OPEN)) vents.add(wall.immutable());
                 else if (state.is(GLAZING)) {
-                    if (level.getBlockState(wall.relative(side)).is(GLAZING)) doubled++;
+                    BlockPos beyond = wall.relative(side);
+                    if (level.isLoaded(beyond) && level.getBlockState(beyond).is(GLAZING)) doubled++;
                     else single++;
                 } else if (state.is(ColdRooms.INSULATION)) insulated++;
                 else if (side != Direction.DOWN && !state.is(BlockTags.DIRT) && !state.is(Blocks.FARMLAND)) plain++; // the ground keeps what it is given

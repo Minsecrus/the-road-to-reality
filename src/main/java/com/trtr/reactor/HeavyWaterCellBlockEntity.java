@@ -124,7 +124,7 @@ public class HeavyWaterCellBlockEntity extends ElectricBlockEntity implements Li
     /** 只收清水。 */
     @Override
     public double fill(Solution incoming) {
-        if (!incoming.solutes().isEmpty() || !incoming.suspended().isEmpty()) return 0;
+        if (!com.trtr.process.WaterQuality.fresh(incoming)) return 0;
         double taken = Math.min(freeMb(), incoming.waterMb());
         water += taken;
         if (taken > 0) setChanged();

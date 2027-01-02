@@ -79,6 +79,11 @@ public final class MachineTools {
      * @param play  主轴在轴承里最多晃多少，微米
      */
     public record Setup(Tool tool, double screw, double speed, double play) {
+        /** 别的都不变，只把走刀丝杠的误差换成 screw：数控把量过的那些补掉以后剩下的。 */
+        public Setup withScrew(double screw) {
+            return new Setup(tool, screw, speed, play);
+        }
+
         private double error(Cause cause) {
             return switch (cause) {
                 case BED -> tool.bed;

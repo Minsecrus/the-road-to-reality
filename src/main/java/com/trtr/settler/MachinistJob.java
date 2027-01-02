@@ -65,8 +65,9 @@ public final class MachinistJob extends Profession {
         Item ordered = guide == null ? WorkOrderItem.machined(worker.sheet()) : guide.part();
         if (guide != null) {
             if (ordered == null) return null; // nothing on the tape: that is somebody else's to write
-            if (tool.cutter().isEmpty() || tool.dullness() > BLUNT) {
-                Task keen = fit(worker, level, station, stack -> tool.isCutter(stack) && Workpieces.wear(stack) < BLUNT / 2);
+            // A blunt one is on the machine's own list of what it wants (changeOver); after a crash there is none at all, and nothing moves.
+            if (tool.cutter().isEmpty()) {
+                Task keen = fit(worker, level, station, tool::isCutter);
                 if (keen != null) return keen;
             }
             if (guide.needsHand()) return new Task(station, 20, guide::attend);
@@ -114,9 +115,6 @@ public final class MachinistJob extends Profession {
         return stock;
     }
 
-    /** 刀钝到这个份上就换：再切下去，尺寸跑得快。 */
-    private static final double BLUNT = 0.8;
-
     /** 拿床边的千分尺量一件刚做好的，多留了多少就让柜子往回补多少。 */
     private static void check(ServerLevel level, MachineToolBlockEntity tool, MachineToolBlockEntity.Guide guide) {
         Parts.Feature feature = Parts.feature(tool.output());
@@ -125,14 +123,22 @@ public final class MachinistJob extends Profession {
         if (Math.abs(read) > guide.repeats()) guide.correct(read);
     }
 
-    /** 开工前换丝杠、换刀。不用换返回 null。 */
+    /** 床子上的毛病里，机工自己会弄的：上油、换刀。 */
+    private static final java.util.Set<String> HIS_OWN = java.util.Set.of(com.trtr.upkeep.Upkeep.OILING, MachineToolBlockEntity.CUTTING);
+
+    /** 开工前照床子说的上油、换刀，再看有没有更准的丝杠、量具和更快的刀。不用换返回 null。 */
     @Nullable
     private static Task changeOver(SettlerEntity worker, ServerLevel level, BlockPos station, MachineToolBlockEntity tool, @Nullable Item ordered) {
         Settlement settlement = worker.settlement();
         if (settlement == null) return null;
-        if (tool.journal().oiling().dryness() > 0) {
-            Task oil = fit(worker, level, station, stack -> stack.is(EngineModule.LUBRICANTS));
-            if (oil != null) return oil;
+        // What the machine asks for, as far as the man at it does such things himself: bearings and broken parts are for the fitter.
+        com.trtr.upkeep.Fault due = com.trtr.upkeep.Upkeep.due(tool);
+        if (due != null && due.repair() != null && due.first() != com.trtr.upkeep.Fault.First.DRAIN && HIS_OWN.contains(due.job())) {
+            Need[] needs = due.spares().stream().map(spare -> new Need(spare.part(), spare.count())).toArray(Need[]::new);
+            if (java.util.Arrays.stream(needs).allMatch(need -> available(worker, level, need))) {
+                Task fetch = equip(worker, level, stack -> due.spares().stream().anyMatch(spare -> spare.part().test(stack)), needs);
+                return fetch != null ? fetch : new Task(station, due.ticks(), () -> due.repair().by(Hands.mender(worker, level)));
+            }
         }
         // The truest screw there is, if it is truer than the one in the machine; then something to measure with.
         double now = tool.screw().isEmpty() ? Double.POSITIVE_INFINITY : tool.screwForm() / WORTH_CHANGING;

@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "beam": "trtr:block/mech_wet_beam",
+    "particle": "trtr:block/mech_wet_boards"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        1,
+        4.5
+      ],
+      "to": [
+        10,
+        9,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            7,
+            10,
+            15
+          ],
+          "texture": "#beam"
+        },
+        "south": {
+          "uv": [
+            6,
+            7,
+            10,
+            15
+          ],
+          "texture": "#beam"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            7,
+            11.5,
+            15
+          ],
+          "texture": "#beam"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            7,
+            11.5,
+            15
+          ],
+          "texture": "#beam"
+        },
+        "up": {
+          "uv": [
+            6,
+            4.5,
+            10,
+            11.5
+          ],
+          "texture": "#beam"
+        },
+        "down": {
+          "uv": [
+            6,
+            4.5,
+            10,
+            11.5
+          ],
+          "texture": "#beam"
+        }
+      }
+    }
+  ]
+}

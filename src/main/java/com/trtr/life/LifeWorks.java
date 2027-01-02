@@ -36,6 +36,10 @@ public final class LifeWorks {
     public static final Supplier<AttachmentType<Woodland.Map>> WOODLAND = ATTACHMENTS.register("woodland",
             () -> AttachmentType.builder(Woodland.Map::new).serialize(Woodland.Map.CODEC, map -> !map.isEmpty()).build());
 
+    /** 打过鱼的水里还剩多少鱼（{@link Fisheries}），稀疏。 */
+    public static final Supplier<AttachmentType<Fisheries.Stock>> FISH = ATTACHMENTS.register("fish",
+            () -> AttachmentType.builder(() -> new Fisheries.Stock(com.trtr.process.Fishery.NATURAL_KG, 0)).serialize(Fisheries.Stock.CODEC).build());
+
     // —— 磨
     public static final DeferredItem<Item> WHITE_FLOUR = I.registerItem("white_flour", Item::new);
     public static final DeferredItem<Item> MIDDLINGS = I.registerItem("middlings", Item::new);
@@ -51,11 +55,38 @@ public final class LifeWorks {
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion()
                     .randomTicks().pushReaction(PushReaction.DESTROY)));
 
+    // —— 发酵：酒、醋、奶酪都在酿缸里（Crock），菌按 process.Culture 长
+    public static final DeferredItem<Item> ALE = I.registerItem("ale", Item::new, new Item.Properties().stacksTo(16)
+            .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationModifier(0.1F).alwaysEdible()
+                    .usingConvertsTo(net.minecraft.world.item.Items.GLASS_BOTTLE).build()));
+    public static final DeferredItem<Item> VINEGAR = I.registerItem("vinegar", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> YEAST = I.registerItem("yeast", Item::new);
+    public static final DeferredItem<Item> SPENT_GRAIN = I.registerItem("spent_grain", Item::new);
+    public static final DeferredItem<Item> WHEY = I.registerItem("whey", Item::new);
+    public static final DeferredBlock<Crock> CROCK = B.register("brewing_crock", () -> new Crock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.5F).sound(SoundType.DECORATED_POT).noOcclusion()));
+    public static final DeferredItem<BlockItem> CROCK_ITEM = I.registerSimpleBlockItem(CROCK);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Crock.Pot>> CROCK_ENTITY =
+            TRTRBlockEntities.TYPES.register("brewing_crock", () -> BlockEntityType.Builder.of(Crock.Pot::new, CROCK.get()).build(null));
+    /** 吃了会闹肚子的：1～3 档，看不出来（{@link com.trtr.process.Culture#SICKENS}）。 */
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<Integer>> GERMS =
+            com.trtr.TRTRComponents.COMPONENTS.registerComponentType("germs", builder -> builder.persistent(com.mojang.serialization.Codec.intRange(1, 3))
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
+    public static final DeferredBlock<YoungTreeBlock> YOUNG_TREE = B.register("young_tree", () -> new YoungTreeBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(1.0F).sound(SoundType.WOOD).noOcclusion()
+                    .randomTicks().pushReaction(PushReaction.DESTROY)));
+
     /** 有一行说明的物品（tooltip.trtr.&lt;id&gt;，由 generate_x_life_grown_data.py 写）。 */
-    public static final java.util.Set<String> DESCRIBED = java.util.Set.of("heating_pipe", "bolter", "white_flour", "middlings", "bran");
+    public static final java.util.Set<String> DESCRIBED = java.util.Set.of("heating_pipe", "bolter", "white_flour", "middlings", "bran",
+            "brewing_crock", "ale", "vinegar", "yeast", "spent_grain", "whey");
 
     public static void init(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
+        // A starter has to be kept alive; the ale keeps for its alcohol, as cheese does for its salt.
+        Perishables.register(YEAST, com.trtr.process.Freshness.Kind.FRESH);
+        Perishables.register(WHEY, com.trtr.process.Freshness.Kind.FRESH);
+        Perishables.register(ALE, com.trtr.process.Freshness.Kind.DRIED);
         modBus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> event.registerBlockEntity(
                 net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, BOLTER_ENTITY.get(), (box, side) -> new com.trtr.fluid.ItemPort(box)));
     }

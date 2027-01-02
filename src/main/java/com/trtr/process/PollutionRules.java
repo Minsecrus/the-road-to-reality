@@ -301,12 +301,6 @@ public final class PollutionRules {
         return Math.max(0, Math.min(SETTLING_RATE * (lined ? LINED_POND_FACTOR : 1), wastewater));
     }
 
-    /** 往中和池里倒一份废水当量为 units 的液体：石灰够就全部中和，不够的部分溢出去。返回 {用掉的石灰, 溢出的当量}。 */
-    public static double[] pourIntoPond(double limeUnits, double units) {
-        double used = Math.max(0, Math.min(limeUnits, units));
-        return new double[] {used, units - used};
-    }
-
     private PollutionRules() {}
     /** 在河里淘一次砂搅起的泥（015 环境后果：砂矿开采搅浑河水，下游鱼少），废水当量。五十筛到起点。 */
     public static final double PLACER_TURBIDITY = 0.1;

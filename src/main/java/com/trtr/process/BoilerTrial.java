@@ -39,7 +39,7 @@ public final class BoilerTrial {
             if (failure != Failure.NONE) return new Plan(dry, out, steam, second + 1, failure);
             if (steam < 0 && steams(boiler)) steam = second + 1;
             boiler.drawAgain(joules, condensate);
-            if (fed) boiler.addWater(water - boiler.waterMb(), !boiler.hardWater(), boiler.waterK());
+            if (fed) boiler.addWater(water - boiler.waterMb(), now.feedHardness(), boiler.waterK());
         }
         return new Plan(dry, out, steam, -1, Failure.NONE);
     }

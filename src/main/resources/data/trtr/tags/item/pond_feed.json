@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:manure",
+    "trtr:bran",
+    "trtr:middlings",
+    "trtr:spent_grain",
+    "trtr:plant_fiber"
+  ]
+}

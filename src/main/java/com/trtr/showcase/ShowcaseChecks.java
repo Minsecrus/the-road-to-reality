@@ -70,6 +70,22 @@ final class ShowcaseChecks {
             return "pump " + number(flow.applyAsDouble(o.offset(1, 3, 3))) + " L/s up, near tap " + number(flow.applyAsDouble(o.offset(2, 0, 5)) - flow.applyAsDouble(o.offset(5, 0, 5)))
                     + ", far tap " + number(flow.applyAsDouble(o.offset(7, 0, 5)));
         });
+        check(lines, level, Hall.FLUID, "treatment_line", o -> {
+            java.util.function.ToDoubleBiFunction<BlockPos, com.trtr.measure.Quantity> read = (pos, quantity) -> com.trtr.measure.Measures.truth(level, pos, quantity, null);
+            var softener = (com.trtr.water.TreatmentBlockEntity) level.getBlockEntity(o.offset(6, 0, 2));
+            return number(read.applyAsDouble(o.offset(7, 0, 2), com.trtr.measure.Quantity.FLOW)) + " L/s through, zeolite has taken " + number(softener.exchanged()) + " mol, phenol left "
+                    + Showcase.amounts(((VesselBlockEntity) level.getBlockEntity(o.offset(5, 0, 5))).solution().solutes());
+        });
+        check(lines, level, Hall.FLUID, "pumped_storage", o -> {
+            var set = (com.trtr.electric.TurbineBlockEntity) level.getBlockEntity(o.offset(1, 0, 6));
+            return "upper tank " + number(com.trtr.water.Waters.stored(level, o.offset(2, 6, 6)) / 1000) + " blocks of 18, spent " + number(set.spent()) + " J, given back " + number(set.returned())
+                    + " J, turning at " + number(set.speed() * 30 / Math.PI) + " r/min";
+        });
+        check(lines, level, Hall.SETTLER, "canal_lock", o -> {
+            double[] upper = com.trtr.water.Waters.gauge(level, o.offset(12, -1, 1)), chamber = com.trtr.water.Waters.gauge(level, o.offset(7, -1, 1)), lower = com.trtr.water.Waters.gauge(level, o.offset(2, -1, 1));
+            return "water stands at " + number(upper[0] - o.getY()) + " above, " + number(chamber[0] - o.getY()) + " in the chamber, " + number(lower[0] - o.getY()) + " below; barges "
+                    + level.getEntitiesOfClass(com.trtr.barge.BargeEntity.class, AABB.encapsulatingFullBlocks(o, o.offset(16, 3, 3)).inflate(1)).size();
+        });
         check(lines, level, Hall.MINEWORKS, "incline", o -> {
             List<String> carts = new ArrayList<>();
             for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, AABB.encapsulatingFullBlocks(o, o.offset(12, 8, 4)).inflate(1))) {
@@ -105,6 +121,14 @@ final class ShowcaseChecks {
             }
             return roof + " of 45 roof blocks up, roof collapse rule="
                     + level.getGameRules().getBoolean(com.trtr.rockbreak.RockBreakModule.roofCollapseRule());
+        });
+        check(lines, level, Hall.ROCKBREAK, "timbering", o -> {
+            int roof = 0, unheld = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(o.offset(0, 3, 1), o.offset(10, 3, 3))) {
+                if (id(level.getBlockState(pos)).equals("soft_rock")) roof++;
+                if (com.trtr.rockbreak.RoofCollapse.isUnstable(level, pos)) unheld++;
+            }
+            return roof + " of 33 roof blocks up, " + unheld + " of them hang too far";
         });
         check(lines, level, Hall.LIFE, "paddy_and_channels", o -> {
             StringBuilder earth = new StringBuilder(), lined = new StringBuilder(), field = new StringBuilder();
@@ -258,6 +282,13 @@ final class ShowcaseChecks {
                     ", day mean %.1f K inside against %.1f K outside, humidity %.2f against %.2f", com.trtr.fluid.Atmosphere.dailyK(level, inside),
                     com.trtr.fluid.Atmosphere.dailyK(level, outside), com.trtr.fluid.Atmosphere.dailyHumidity(level, inside),
                     com.trtr.fluid.Atmosphere.dailyHumidity(level, outside)) + ", leaves " + com.trtr.life.FieldLooks.look(level, o.offset(2, -1, 2)).leaf();
+        });
+        check(lines, level, Hall.LIFE, "crock_and_pond", o -> {
+            String crock = level.getBlockEntity(o.offset(1, 0, 2)) instanceof com.trtr.life.Crock.Pot pot
+                    ? pot.content() + " " + pot.batch() : "no crock";
+            BlockPos water = o.offset(8, -1, 2);
+            return "crock " + crock + "; pond holds " + number(com.trtr.life.Fisheries.capacity(level, water)) + " kg, has "
+                    + number(com.trtr.life.Fisheries.settle(level, water)) + " kg, weir " + value(level.getBlockState(o.offset(7, -1, 2)), "fish");
         });
         check(lines, level, Hall.LIFE, "coppice_and_tapping", o -> "stool " + value(level.getBlockState(o.offset(1, 0, 2)), "shoots")
                 + ", birch " + id(level.getBlockState(o.offset(3, 0, 2)))

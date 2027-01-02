@@ -52,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>车不是实心的（不覆写 canBeCollidedWith），和牛车一样：寻路只看方块，看不见实体，实心的车是一堵走不过去又绕不开的墙，
  * 下了车的车夫、牵着的牛都会顶在上面。
  */
-public abstract class MotorVehicle extends VehicleEntity implements ContainerEntity {
+public abstract class MotorVehicle extends VehicleEntity implements ContainerEntity, com.trtr.upkeep.Serviced {
     private static final EntityDataAccessor<Boolean> RUNNING = SynchedEntityData.defineId(MotorVehicle.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> STEERING = SynchedEntityData.defineId(MotorVehicle.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<ItemStack> TYRES = SynchedEntityData.defineId(MotorVehicle.class, EntityDataSerializers.ITEM_STACK);
@@ -195,6 +195,22 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
             return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
         }
         return InteractionResult.CONSUME;
+    }
+
+    /** 胎磨到只剩这么几成，看得见帘布，就该备一套了。 */
+    private static final double BALD = 0.15;
+
+    /** 发动机的毛病，和快磨穿的胎。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due() {
+        Tyres.Tyre tyre = Tyres.of(tyres());
+        var treads = new com.trtr.upkeep.Fault.Spare(held -> Tyres.of(held) != null, tyres().copyWithCount(1), tyreCount());
+        boolean moving = getDeltaMovement().horizontalDistanceSqr() > 1e-4;
+        com.trtr.upkeep.Fault bald = tyre == null || travelled < (1 - BALD) * tyre.lifeMetres() ? null
+                : com.trtr.upkeep.Fault.of(this, "tyres", "tyres", com.trtr.upkeep.Fault.Urgency.SOON, moving ? com.trtr.upkeep.Fault.First.STOP : com.trtr.upkeep.Fault.First.NOTHING, 500,
+                        java.util.List.of(treads), who -> who.click(this, treads.part()));
+        return com.trtr.upkeep.Serviced.worse(Servicing.due(blockPosition(), getDisplayName(), motor, (who, part) -> who.click(this, part)), bald);
     }
 
     /** 挂农具之类；不是这车用的东西返回 false。 */

@@ -78,6 +78,7 @@ public final class Measures {
             case POWER -> machine.measuredShaftWatts();
             case SPEED -> machine.measuredRpm();
             case TORQUE -> machine.measuredTorque();
+            case VIBRATION -> machine.measuredVibration();
             default -> Double.NaN;
         };
     }

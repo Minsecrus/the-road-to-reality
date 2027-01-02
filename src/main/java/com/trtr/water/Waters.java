@@ -9,6 +9,7 @@ import com.trtr.fluid.Atmosphere;
 import com.trtr.process.Brines;
 import com.trtr.process.Drainage;
 import com.trtr.process.WaterLedger;
+import com.trtr.process.WaterQuality;
 import com.trtr.process.WaterScale;
 import com.trtr.water.Standing.Basin;
 import com.trtr.water.Standing.Body;
@@ -56,7 +57,7 @@ public final class Waters {
             if (taken <= 1e-6) return Solution.EMPTY;
             // What seeps in out of the ground is charged to the ground, and by it to the streams around.
             if (body.pond.springs > 0) data.ledger.use(Standing.pondKey(body.cell), body.cell, Math.min(body.pond.springs, taken), now);
-            return data.pools.drawStill(body.pond.key, taken, volume, body.depth(), naturalK, true, now);
+            return season(level, data, body, pos, data.pools.drawStill(body.pond.key, taken, volume, body.depth(), naturalK, true, now));
         }
         Dams.Dam dam = data.dams.over(level, body.touched);
         double stored = dam == null ? 0 : Dams.take(dam, milliBuckets);
@@ -66,7 +67,7 @@ public final class Waters {
         data.ledger.use(who.asLong(), body.cell, running, now);
         data.setDirty();
         Solution water = data.ledger.drawRunning(body.cell, taken, naturalK, true, now);
-        return body.kind == Kind.SEA ? salted(water) : water;
+        return season(level, data, body, pos, water);
     }
 
     /**
@@ -85,20 +86,27 @@ public final class Waters {
             double volume = Math.max(WaterScale.BLOCK_MB, body.volumeMb());
             double came = Standing.came(data, body, milliBuckets, seconds);
             double taken = came + Standing.take(level, data, body, milliBuckets - came);
-            return taken <= 1e-6 ? Solution.EMPTY : data.pools.drawStill(body.pond.key, taken, volume, body.depth(), naturalK, true, now);
+            return taken <= 1e-6 ? Solution.EMPTY : season(level, data, body, pos, data.pools.drawStill(body.pond.key, taken, volume, body.depth(), naturalK, true, now));
         }
         long key = who.asLong() ^ 1L << 62; // nobody pumps from so far out: kept apart from whoever draws here by the second
         double taken = Math.min(milliBuckets, seconds * data.ledger.flow(body.cell, key, now));
         if (taken <= 1e-6) return Solution.EMPTY;
         data.ledger.use(key, body.cell, taken / seconds, DAY_TICKS, now);
         Solution water = data.ledger.drawRunning(body.cell, taken, naturalK, true, now);
-        return body.kind == Kind.SEA ? salted(water) : water;
+        return season(level, data, body, pos, water);
     }
 
     private static final int DAY_TICKS = 24_000;
 
-    private static Solution salted(Solution water) {
-        return water.withSolutes(Brines.seaWater(water.waterMb()).solutes().plusAll(water.solutes()));
+    /**
+     * 没有一条河是蒸馏水：给取到的水配上它本来就有的——海里是盐，河里是钙和雨后的泥，地下水更硬，积的雨水几乎什么都没有
+     * （{@link WaterQuality}）。这些不记在河账上：账上只有人排进去的。
+     */
+    private static Solution season(ServerLevel level, WaterData data, Body body, BlockPos pos, Solution water) {
+        if (body.kind == Kind.SEA) return water.withSolutes(Brines.seaWater(water.waterMb()).solutes().plusAll(water.solutes()));
+        if (body.kind == Kind.POND) return WaterQuality.season(water, body.pond.inflow > 0 ? WaterQuality.ground(data.ground.limestone(pos)) : WaterQuality.rain());
+        WaterQuality.Raw raw = WaterQuality.river(data.wetness, data.ground.limestone(pos));
+        return WaterQuality.season(water, data.dams.over(level, body.touched) == null ? raw : raw.impounded());
     }
 
     /** 看一眼 pos 的水是什么样（一桶的成分和温度），不取。没有水返回空。 */
@@ -109,10 +117,10 @@ public final class Waters {
         double naturalK = Atmosphere.waterK(level, pos);
         long now = level.getGameTime();
         if (body.kind == Kind.POND) {
-            return data.pools.drawStill(body.pond.key, WaterScale.BLOCK_MB, Math.max(WaterScale.BLOCK_MB, body.volumeMb()), body.depth(), naturalK, false, now);
+            return season(level, data, body, pos, data.pools.drawStill(body.pond.key, WaterScale.BLOCK_MB, Math.max(WaterScale.BLOCK_MB, body.volumeMb()), body.depth(), naturalK, false, now));
         }
         Solution water = data.ledger.drawRunning(body.cell, WaterScale.BLOCK_MB, naturalK, false, now);
-        return body.kind == Kind.SEA ? salted(water) : water;
+        return season(level, data, body, pos, water);
     }
 
     /** who 这一秒最多能从 pos 取到多少（最多要 wanted），先给它留着；真的用掉多少再调 {@link #draw}。 */
@@ -158,16 +166,15 @@ public final class Waters {
         return null;
     }
 
-    /** 拿容器舀：同 {@link #draw}，冷热和当地的水差不到一度的记成标称温度，同样的两桶才叠得起来。 */
+    /** 拿容器舀：同 {@link #draw}，天然就有的那点钙和泥不记，冷热和当地的水差不到一度的记成标称温度，同样的两桶才叠得起来。 */
     public static Solution scoop(ServerLevel level, BlockPos pos, double milliBuckets) {
-        Solution water = draw(level, pos, milliBuckets);
+        Solution water = WaterQuality.plain(draw(level, pos, milliBuckets));
         return Math.abs(water.temperatureK() - Atmosphere.waterK(level, pos)) < 1 ? water.atTemperature(com.trtr.chem.Heat.AMBIENT_K) : water;
     }
 
     /** pos 的水喝得：不咸，也没有溶着别的东西。 */
     public static boolean fresh(ServerLevel level, BlockPos pos) {
-        Solution water = sample(level, pos);
-        return !water.isEmpty() && water.solutes().isEmpty() && water.suspended().isEmpty();
+        return WaterQuality.fresh(sample(level, pos));
     }
 
     // ---- 放
@@ -177,7 +184,8 @@ public final class Waters {
         if (liquid.isEmpty()) return;
         if (!Standing.isWater(level, pos)) {
             if (!Standing.isWater(level, pos.below())) {
-                foul(level, pos, liquid.solutes(), liquid.suspended(), 0);
+                Solution left = WaterQuality.plain(liquid);
+                foul(level, pos, left.solutes(), left.suspended(), 0);
                 return;
             }
             pos = pos.below();
@@ -186,7 +194,7 @@ public final class Waters {
         double given = release(level, pos, liquid, pos);
         if (given < water - 1e-6) {
             // Too full to hold it: the water runs over the edge, what was in it stays about.
-            Solution rest = liquid.scaled(1 - given / water);
+            Solution rest = WaterQuality.plain(liquid.scaled(1 - given / water));
             foul(level, pos, rest.solutes(), rest.suspended(), 0);
         }
     }
@@ -205,11 +213,11 @@ public final class Waters {
         data.setDirty();
         double held = basin.free().isEmpty() || water <= 0 ? 0 : Standing.give(level, data, basin, water);
         double part = water <= 0 ? 0 : held / water;
-        if (part > 0) still(level, data, basin.landing(), liquid.scaled(part), 0, heat * part, now);
+        if (part > 0) still(level, data, basin.landing(), WaterQuality.settled(liquid.scaled(part)), 0, heat * part, now);
         if (basin.over() == Where.CLOSED) return held;
         if (part < 1) {
             if (water > held) data.ledger.use(~who.asLong(), basin.reach(), held - water, now);
-            data.ledger.put(basin.reach(), liquid.scaled(1 - part), 0, heat * (1 - part), false, now);
+            data.ledger.put(basin.reach(), WaterQuality.plain(liquid.scaled(1 - part)), 0, heat * (1 - part), false, now);
         }
         return water;
     }
@@ -218,14 +226,14 @@ public final class Waters {
     private static void still(ServerLevel level, WaterData data, BlockPos pos, Solution liquid, double nutrients, double heat, long now) {
         Body body = Standing.find(level, data, pos);
         if (body != null && body.kind == Kind.POND) data.pools.put(body.pond.key, liquid, nutrients, heat, true, now);
-        else data.ledger.put(Standing.cellOf(pos), liquid, nutrients, heat, true, now);
+        else data.ledger.put(Standing.cellOf(pos), WaterQuality.plain(liquid), nutrients, heat, true, now);
     }
 
     /** pos 那里还放得下多少水，mB；放进河里、淌得走的地方是 {@link #UNBOUNDED}。pos 堵着是 0。 */
     public static double room(ServerLevel level, BlockPos pos) {
         WaterData data = WaterData.get(level);
         Basin basin = Standing.basin(level, data, pos);
-        return basin.over() == Where.CLOSED ? Standing.room(data, basin) : UNBOUNDED;
+        return basin.over() == Where.CLOSED ? Standing.room(level, data, basin) : UNBOUNDED;
     }
 
     /** 尾水从 pos 走得掉：那里有水接着，或者一路淌得出去。关着门的屋里地面上不算，水轮不该把屋子淹了。 */
@@ -306,6 +314,45 @@ public final class Waters {
         Body body = Standing.find(level, data, pos);
         if (body == null || body.kind == Kind.SEA) return 0;
         return body.kind == Kind.POND ? body.inflow : data.ledger.flow(body.cell, WaterLedger.NOWHERE, level.getGameTime());
+    }
+
+    /** pos 那片水里蓄着多少，mB：池子有几格算几格，坝后是抬起来的那些；没蓄着的河、海是 0。 */
+    public static double stored(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null) return 0;
+        if (body.kind == Kind.POND) return Math.max(0, body.volumeMb() + body.pond.extra - body.pond.debt);
+        Dams.Dam dam = data.dams.over(level, body.touched);
+        return dam == null ? 0 : dam.volume;
+    }
+
+    /** pos 那片水的水面在哪（方块坐标；池子最上面一层不满，按满了几成算），水面有几格大；河、海、水库取多少都不落，是无穷大。 */
+    public static double[] gauge(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null || body.kind != Kind.POND || body.sources.isEmpty()) return new double[] {surface(level, pos) - datum(level, pos), Double.POSITIVE_INFINITY};
+        double layer = body.sources.stream().filter(source -> source.getY() == body.top).count() + (body.pond.extra - body.pond.debt) / WaterScale.BLOCK_MB;
+        return new double[] {body.top + Math.max(0, layer) / body.columns, body.columns};
+    }
+
+    /**
+     * 淹在水里的出口（尾水管、管口）：出来的水把整片水面往上顶，不受出口高低的限制。返回那片水面上头的一格，放水就放在那里；
+     * 到处都封着顶就是最高的那格水。pos 没有水就是它自己。
+     */
+    public static BlockPos over(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null || body.kind != Kind.POND || body.sources.isEmpty()) return pos;
+        for (int i = body.sources.size() - 1; i >= 0; i--) {
+            BlockPos above = body.sources.get(i).above();
+            if (open(level, above)) return above;
+        }
+        return body.sources.getLast();
+    }
+
+    /** 水进得去的一格：空着、有水，或者只有草之类不挡路的东西。 */
+    public static boolean open(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) && Standing.passable(level, pos, level.getBlockState(pos));
     }
 
     /** 死水池还剩几成，按抽走以前算，%；活水没有这个数，是 NaN。 */
@@ -464,6 +511,31 @@ public final class Waters {
             return sheet + data.rivers.rise(body.cell);
         }
         return body.top + 1 + datum(level, pos);
+    }
+
+    /**
+     * 从 pos 取水时，水平均在多高的地方离开（同 {@link #surface} 一样算海拔）。河和海取多少都是那个水面；池子的水一层一层少，
+     * 取走的那一层平均比水面低半格。差这半格不算，就能把水在两个小池子之间倒来倒去，倒出功来。
+     */
+    public static double leaves(ServerLevel level, BlockPos pos) {
+        return surface(level, pos) - (layered(level, pos) ? 0.5 : 0);
+    }
+
+    /** 往 pos 那片水里放水时，水平均落在多高的地方：池子是下一格要填的那一层的正中。 */
+    public static double lands(ServerLevel level, BlockPos pos) {
+        if (!layered(level, pos)) return surface(level, pos);
+        WaterData data = WaterData.get(level);
+        Basin basin = Standing.basin(level, data, over(level, pos));
+        return basin.over() != Where.CLOSED || basin.free().isEmpty() ? surface(level, pos) + 0.5
+                : basin.free().getLast().getY() + 0.5 + datum(level, pos);
+    }
+
+    /** pos 的水是一层一层涨落的：池子、水库。有泉水顶着的池子和河、海不落。 */
+    private static boolean layered(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null) return false;
+        return body.kind == Kind.POND ? body.pond.inflow <= 0 : data.dams.over(level, body.touched) != null;
     }
 
     /** 这一带的地面要加上多少才是真的海拔：附近那段河画在海平面上，真的却要高这么多。 */

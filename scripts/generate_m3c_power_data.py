@@ -5,6 +5,7 @@ com.trtr.power.WoodworkingLoader; the handful of hand-crafting recipes are ordin
 scripts/model_kit/mech.py; their textures come from scripts/paint_upgrade_mech_textures.py.
 """
 from model_kit.mech import (At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, key, states, variant)
+from model_kit.boxes import Model, block_states, held_model
 from trtr_gen import drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
 
 OAK, DARK, WET, IRON, CAST = 'mech_oak', 'mech_dark', 'mech_wet', 'mech_iron', 'mech_cast'
@@ -86,6 +87,33 @@ for recipe, ingredient in {'woodworking_bench': 'minecraft:oak_planks', 'iron_sh
 # ---- item models
 for name in ['wooden_gear', 'wheel_spoke', 'wheel_paddle', 'barrel_stave', 'barrel_hoop', 'drive_belt']:
     item_model(name)
+
+# ---- care of bearings: a bottle that oils them by itself, and a rod to listen with
+shaped('drip_oiler', ['B', 'F'], {'B': 'minecraft:glass_bottle', 'F': 'brass_fitting'})
+unlock('drip_oiler', 'brass_fitting')
+shaped('listening_rod', [' P', 'B '], {'P': PLANKS, 'B': 'wrought_iron_bar'})
+unlock('listening_rod', 'wrought_iron_bar')
+item_model('listening_rod', parent='minecraft:item/handheld')
+tag('block', 'liquid_ports', ['trtr:drip_oiler'])
+tag('block', 'mineable/pickaxe', ['trtr:drip_oiler'], 'minecraft')
+drops_self('drip_oiler')
+# The bottle stands neck down in a brass cup; four copper pipes lead the drops to the bearings round it and below.
+for level in range(4):
+    bottle = Model(f'drip_oiler_{level}', base='voltmeter', particle='part/brass')
+    bottle.bar((7, 0, 7), (9, 3, 9), 'copper')
+    bottle.bar((6, 3, 6), (10, 5, 10), 'brass')
+    for a, b, c, d in (((0.5, 2, 7.5), (7, 3, 8.5), (0.5, 0, 7.5), (1.5, 2, 8.5)), ((9, 2, 7.5), (15.5, 3, 8.5), (14.5, 0, 7.5), (15.5, 2, 8.5)),
+                       ((7.5, 2, 0.5), (8.5, 3, 7), (7.5, 0, 0.5), (8.5, 2, 1.5)), ((7.5, 2, 9), (8.5, 3, 15.5), (7.5, 0, 14.5), (8.5, 2, 15.5))):
+        bottle.bar(a, b, 'copper')
+        bottle.bar(c, d, 'copper')
+    bottle.bar((6, 13, 6), (10, 14, 10), 'brass')
+    bottle.bar((7, 14, 7), (9, 16, 9), 'brass')
+    if level:
+        bottle.bar((6, 5, 6), (10, 5 + (2, 5, 7.5)[level - 1], 10), 'oil')
+    bottle.box((5.5, 5, 5.5), (10.5, 13, 10.5), 'glass', layer='translucent')
+    bottle.write()
+block_states('drip_oiler', {f'oil={level}': f'drip_oiler_{level}' for level in range(4)}, facing=False)
+held_model('drip_oiler', 'drip_oiler_3')
 
 # ---- transmission: round axles along Y, carried past every block edge on the block's centre line
 m = Shape('wooden_shaft', 'mech_oak_boards')
@@ -734,6 +762,25 @@ t = {
  'sense.trtr.bearing.needs.gear': ('一只木齿轮，转得快的换铜轴套或轴承', 'a wooden gear, or for a quick shaft a turned bush or a bearing'),
  'sense.trtr.side.up': ('上', 'upper'), 'sense.trtr.side.down': ('下', 'lower'), 'sense.trtr.side.east': ('东', 'east'),
  'sense.trtr.side.west': ('西', 'west'), 'sense.trtr.side.north': ('北', 'north'), 'sense.trtr.side.south': ('南', 'south'),
+ # power.ListeningRodItem
+ 'message.trtr.listen.still': ('没在转，听不出什么', 'It is not turning: nothing to hear'),
+ 'message.trtr.listen.smooth': ('只有油膜的沙沙声，好好的', 'Only the whisper of the oil: all is well'),
+ 'message.trtr.listen.hum': ('一圈一晃的嗡嗡声%s', 'a hum, one swing a turn, %s'), 'message.trtr.listen.wobble': ('一圈抖两下%s', 'a shake twice a turn, %s'),
+ 'message.trtr.listen.knock': ('一圈一声咯噔%s', 'a knock once a turn, %s'), 'message.trtr.listen.screech': ('金属干蹭的尖叫%s', 'the scream of dry metal, %s'),
+ 'message.trtr.listen.due': ('这一副%s，该%s', 'this one: %s; %s'),
+ 'message.trtr.listen.beat': ('机器自己的突突声%s', 'the beat of the machine itself, %s'),
+ 'message.trtr.listen.loud.faint': ('（很轻）', 'faint'), 'message.trtr.listen.loud.clear': ('（清楚）', 'clear'),
+ 'message.trtr.listen.loud.loud': ('（很响）', 'loud'), 'message.trtr.listen.loud.violent': ('（震手）', 'so hard it shakes the hand'),
+ 'item.trtr.listening_rod': ('听棒', 'Listening Rod'),
+ 'tooltip.trtr.listening_rod': ('抵着转着的轴承听。铁传声，隔一格轻一半：挨个听，最响的那副有毛病', 'Hold it to a bearing that turns. Iron carries sound, half as loud a block away: try them one by one, and the loudest is the bad one'),
+ 'block.trtr.drip_oiler': ('滴油杯', 'Drip Oiler'),
+ 'tooltip.trtr.drip_oiler': ('给四周和下面一层的轴承自动补油。拿油右键加，或者接管道从高处的油桶来', 'Keeps the bearings round it and just below it oiled. Fill it by hand, or by pipe from a tank of oil standing higher'),
+ 'message.trtr.drip_oiler.nothing': ('四周和下面没有要上油的轴承 · 油还有 %2$s 成', 'No bearing round it or below it wants oil · %2$s tenths left'),
+ 'message.trtr.drip_oiler.empty': ('空的：%1$s 副轴承等着它', 'Empty, and %1$s bearings depend on it'),
+ 'message.trtr.drip_oiler.dripping': ('一滴一滴喂着 %1$s 副轴承 · 油还有 %2$s 成', 'Feeding %1$s bearings drop by drop · %2$s tenths left'),
+ 'message.trtr.drip_oiler.waiting': ('管着 %1$s 副轴承，轴转起来才滴 · 油还有 %2$s 成', 'It serves %1$s bearings, and drips once they turn · %2$s tenths left'),
+ 'message.trtr.drip_oiler.full': ('瓶里还装不下这么多', 'The bottle has no room for that yet'),
+ 'sense.trtr.fit.thin_shaft': ('轴颈细了，标准的瓦装上去也旷', 'the shaft has worn thin: a standard brass is slack on it'),
  'message.trtr.bearing.stop_first': ('先让轴停下来', 'Stop the shaft first'),
  'message.trtr.bearing.opened': ('轴承拆开了：换上%s，或者再敲一下照原样合上', 'The bearing is open: fit %s, or strike again to close it as it was'),
  'message.trtr.bearing.closed': ('照原样合上了', 'Closed up as it was'),

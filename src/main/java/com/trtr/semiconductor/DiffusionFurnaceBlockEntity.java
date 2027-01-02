@@ -289,7 +289,7 @@ public class DiffusionFurnaceBlockEntity extends LabBlockEntity implements GasRe
 
     @Override
     public double fill(Solution incoming) {
-        if (!incoming.solutes().isEmpty() || !incoming.suspended().isEmpty()) return 0;
+        if (!com.trtr.process.WaterQuality.fresh(incoming)) return 0;
         double taken = Math.min(incoming.waterMb(), freeMb());
         water += taken;
         setChanged();
