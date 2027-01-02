@@ -76,6 +76,16 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
     }
 
     @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
@@ -120,12 +130,69 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
         boolean torch = FirewoodStackBlock.isTorch(stack);
         boolean shovel = stack.getItem() instanceof ShovelItem;
         boolean chargeable = CrucibleFurnaceBlockEntity.chargeable(stack);
-        if (furnace.cracked() && stack.is(TRTRItems.CRUCIBLE.get())) {
+        // 用火钳夹走热坩埚，或者把钳上的坩埚坐进炉里（docs/056 第三步）。
+        if (top && open && com.trtr.forge.TongsItem.isTongs(stack)) {
+            ItemStack gripped = com.trtr.forge.TongsItem.held(stack);
+            if (gripped.isEmpty() && furnace.hasCrucible() && !furnace.cracked()) {
+                if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
+                ItemStack lifted = furnace.liftCrucible();
+                if (!com.trtr.forge.TongsItem.grab(stack, player, hand, lifted, level.getGameTime())) {
+                    furnace.seatCrucible(lifted);
+                } else {
+                    level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.8F, 1.1F);
+                }
+                player.displayClientMessage(furnace.status(), true);
+                return ItemInteractionResult.CONSUME;
+            }
+            if (gripped.is(TRTRItems.CRUCIBLE.get())) {
+                if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
+                if (!furnace.hasCrucible()) {
+                    furnace.seatCrucible(gripped);
+                    com.trtr.forge.TongsItem.setHeld(stack, ItemStack.EMPTY);
+                } else if (furnace.cracked()) {
+                    ItemStack rest = furnace.replaceCrucible(gripped);
+                    com.trtr.forge.TongsItem.setHeld(stack, ItemStack.EMPTY);
+                    if (!rest.isEmpty()) KnappingMenu.give(player, rest);
+                    KnappingMenu.give(player, com.trtr.handwork.Sherds.crucible());
+                } else {
+                    ItemStack prev = furnace.liftCrucible();
+                    furnace.seatCrucible(gripped);
+                    if (!com.trtr.forge.TongsItem.grab(stack, player, hand, prev, level.getGameTime())) {
+                        KnappingMenu.give(player, prev);
+                    }
+                }
+                level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+                player.displayClientMessage(furnace.status(), true);
+                return ItemInteractionResult.CONSUME;
+            }
+        }
+        if (stack.is(TRTRItems.CRUCIBLE.get()) && (furnace.cracked() || (top && open))) {
             if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
-            ItemStack rest = furnace.replaceCrucible(stack);
-            if (!rest.isEmpty()) KnappingMenu.give(player, rest);
-            KnappingMenu.give(player, com.trtr.handwork.Sherds.crucible());
+            if (!furnace.hasCrucible()) {
+                furnace.seatCrucible(stack.copyWithCount(1));
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+                player.displayClientMessage(furnace.status(), true);
+                return ItemInteractionResult.CONSUME;
+            }
+            if (furnace.cracked()) {
+                ItemStack rest = furnace.replaceCrucible(stack.copyWithCount(1));
+                if (!rest.isEmpty()) KnappingMenu.give(player, rest);
+                KnappingMenu.give(player, com.trtr.handwork.Sherds.crucible());
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+                player.displayClientMessage(furnace.status(), true);
+                return ItemInteractionResult.CONSUME;
+            }
+            if (com.trtr.forge.Workpieces.tooHotToTouch(furnace.temperature())
+                    && !com.trtr.life.Protection.canHandle(player, furnace.temperature()) && !player.hasInfiniteMaterials()) {
+                player.displayClientMessage(Component.translatable("message.trtr.forge.too_hot"), true);
+                return ItemInteractionResult.CONSUME;
+            }
+            ItemStack lifted = furnace.liftCrucible();
+            furnace.seatCrucible(stack.copyWithCount(1));
             stack.consume(1, player);
+            KnappingMenu.give(player, lifted);
             level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
             player.displayClientMessage(furnace.status(), true);
             return ItemInteractionResult.CONSUME;
@@ -135,6 +202,10 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
         }
         if (level.isClientSide()) {
             return ItemInteractionResult.SUCCESS;
+        }
+        if (!furnace.hasCrucible() && (mold != null || shovel || (chargeable && top))) {
+            say(player, "no_crucible");
+            return ItemInteractionResult.CONSUME;
         }
         if (furnace.cracked() && (mold != null || shovel || (chargeable && top))) {
             say(player, "crucible_cracked");
@@ -221,8 +292,28 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
         }
         if (level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace) {
             if (onTop(pos, hit)) {
-                level.setBlock(pos, state.cycle(OPEN), 3);
-                level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.7F, state.getValue(OPEN) ? 0.8F : 1.1F);
+                if (player.isShiftKeyDown() && state.getValue(OPEN) && furnace.hasCrucible() && !furnace.cracked()) {
+                    if (!player.getAbilities().mayBuild || !level.mayInteract(player, pos)) return InteractionResult.FAIL;
+                    if (com.trtr.forge.Workpieces.tooHotToTouch(furnace.temperature())
+                            && !com.trtr.life.Protection.canHandle(player, furnace.temperature()) && !player.hasInfiniteMaterials()) {
+                        player.displayClientMessage(Component.translatable("message.trtr.forge.too_hot"), true);
+                        return InteractionResult.CONSUME;
+                    }
+                    KnappingMenu.give(player, furnace.liftCrucible());
+                    level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.8F, 1.1F);
+                } else {
+                    level.setBlock(pos, state.cycle(OPEN), 3);
+                    level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.7F, state.getValue(OPEN) ? 0.8F : 1.1F);
+                }
+            } else if (player.isShiftKeyDown()) {
+                if (!player.getAbilities().mayBuild || !level.mayInteract(player, pos)) return InteractionResult.FAIL;
+                if (state.getValue(LIT)) {
+                    say(player, "cannot_turn_lit");
+                    return InteractionResult.CONSUME;
+                }
+                level.setBlock(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()), Block.UPDATE_ALL);
+                level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8F, 0.9F);
+                return InteractionResult.CONSUME;
             } else {
                 com.trtr.scene.CrucibleMenu.open(player, pos); // 空手点侧面：凑近了看，装料、鼓风、浇铸、掏灰都在里面
                 return InteractionResult.CONSUME;
@@ -230,6 +321,16 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
             player.displayClientMessage(furnace.status(), true);
         }
         return InteractionResult.CONSUME;
+    }
+
+    /** 炉里没坐坩埚时拆掉，只掉三块砖，免得凭空多出一只坩埚。 */
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {
+        if (builder.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
+                instanceof CrucibleFurnaceBlockEntity furnace && !furnace.hasCrucible()) {
+            return java.util.List.of(new ItemStack(net.minecraft.world.item.Items.BRICK, 3));
+        }
+        return super.getDrops(state, builder);
     }
 
     @Override

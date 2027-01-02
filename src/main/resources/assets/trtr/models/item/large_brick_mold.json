@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trtr:item/large_brick_mold"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:mold_filled": 1.0
+      },
+      "model": "trtr:item/large_brick_mold_filled"
+    }
+  ]
+}

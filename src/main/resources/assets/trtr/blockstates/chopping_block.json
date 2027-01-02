@@ -1,0 +1,234 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "log": "1"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "log": "2"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "log": "3"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "waiting": "true"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_waiting"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "split": "true"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_split"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "log": "1"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "log": "2"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "log": "3"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "waiting": "true"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_waiting",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "split": "true"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_split",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "log": "1"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "log": "2"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "log": "3"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "waiting": "true"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_waiting",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "split": "true"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_split",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "log": "1"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "log": "2"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "log": "3"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_log_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "waiting": "true"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_waiting",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "split": "true"
+      },
+      "apply": {
+        "model": "trtr:block/chopping_block_split",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -74,12 +74,66 @@ def empty_back_slot() -> Image.Image:
         '...#.#....#.#', '...#.#....#.#', '...#........#', '...#........#', '...#........#', '...##########', '', '')))
 
 
+CANVAS = ramp((228, 218, 194), (206, 194, 168), (180, 166, 138), (146, 134, 108))
+
+
+def pack_canvas() -> Image.Image:
+    """Heavy woven sailcloth for canvas and framed packs; tiles cleanly."""
+    rows = ('12122321' * 2, '23211212' * 2, '12232122' * 2, '32121232' * 2)
+    return paint(CANVAS, tuple(rows[y % 4] for y in range(16)))
+
+
+POUCH = {
+    **ramp((174, 118, 72), (140, 88, 52), (104, 62, 36), (68, 38, 22)),
+    **pal(
+        b=(212, 180, 92), B=(156, 124, 56),           # brass buckle / rivets
+        w=(186, 146, 94), W=(132, 96, 56),            # wooden tool handle
+        s=(204, 210, 216), S=(144, 152, 162), k=(82, 88, 96),  # metal blade / head
+        f=(168, 162, 150), F=(112, 106, 98),          # flint / stone head
+    ),
+}
+
+
+def tool_pouch(top_rows: tuple[str, ...]) -> Image.Image:
+    """Leather waist tool pouch with brass buckle; top_rows show the active tool handle sticking out."""
+    body = (
+        '..432222222234',
+        '..421111111124',
+        '..421b2222b124',
+        '..422222222224',
+        '..432111111234',
+        '..432122221234',
+        '..43222bB22234',
+        '..433222222334',
+        '...4333223334',
+        '....44444444',
+    )
+    return draw(POUCH, *top_rows, *body)
+
+
+POUCH_EMPTY = ('', '', '', '', '...4332222334', '..433444444334')
+POUCH_KNIFE = ('', '..........s', '.........sS', '........sSk', '...4332wW2334', '..4334wW444334')
+POUCH_AXE = ('', '.......ssS', '......sSSk', '.......kW', '...4332wW2334', '..4334wW444334')
+POUCH_PICK = ('', '.....sSSSSs', '....kS.wW.Sk', '.......wW', '...4332wW2334', '..4334wW444334')
+POUCH_HAMMER = ('', '......fFFk', '......fFFk', '.......wW', '...4332wW2334', '..4334wW444334')
+
+
 def items() -> dict[str, Image.Image]:
-    return {'wire_rope': wire_rope(), 'barge': barge(), 'pliant_twig': pliant_twig(), 'empty_back_slot': empty_back_slot()}
+    return {
+        'wire_rope': wire_rope(),
+        'barge': barge(),
+        'pliant_twig': pliant_twig(),
+        'empty_back_slot': empty_back_slot(),
+        'tool_pouch': tool_pouch(POUCH_EMPTY),
+        'tool_pouch_knife': tool_pouch(POUCH_KNIFE),
+        'tool_pouch_axe': tool_pouch(POUCH_AXE),
+        'tool_pouch_pick': tool_pouch(POUCH_PICK),
+        'tool_pouch_hammer': tool_pouch(POUCH_HAMMER),
+    }
 
 
 def blocks() -> dict[str, Image.Image]:
-    return {'barge_hull': barge_hull(), 'grass_weave': grass_weave()}
+    return {'barge_hull': barge_hull(), 'grass_weave': grass_weave(), 'pack_canvas': pack_canvas()}
 
 
 def main() -> None:

@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:quicklime",
+    "trtr:slaked_lime",
+    "trtr:wood_ash",
+    "trtr:grog",
+    "trtr:crushed_ore",
+    "trtr:ore_concentrate",
+    "trtr:salt",
+    "trtr:flour",
+    "trtr:black_powder",
+    "minecraft:wheat_seeds",
+    "minecraft:clay_ball",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:sugar",
+    "minecraft:bone_meal",
+    "minecraft:gunpowder"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/oak_log",
+    "stripped_oak_log": "minecraft:block/stripped_oak_log",
+    "green_firewood_stack_end": "trtr:block/green_firewood_stack_end"
+  },
+  "elements": [
+    {"from": [4.2, 10, 4.2], "to": [7.3, 15.5, 7.3], "faces": {"north": {"texture": "#stripped_oak_log"}, "south": {"texture": "#stripped_oak_log"}, "east": {"texture": "#stripped_oak_log"}, "west": {"texture": "#stripped_oak_log"}, "up": {"texture": "#green_firewood_stack_end", "uv": [2, 2, 6, 6]}}},
+    {"from": [4.2, 10, 8.7], "to": [7.3, 15.5, 11.8], "faces": {"north": {"texture": "#stripped_oak_log"}, "south": {"texture": "#stripped_oak_log"}, "east": {"texture": "#stripped_oak_log"}, "west": {"texture": "#stripped_oak_log"}, "up": {"texture": "#green_firewood_stack_end", "uv": [2, 2, 6, 6]}}},
+    {"from": [8.7, 10, 4.2], "to": [11.8, 15.5, 7.3], "faces": {"north": {"texture": "#stripped_oak_log"}, "south": {"texture": "#stripped_oak_log"}, "east": {"texture": "#stripped_oak_log"}, "west": {"texture": "#stripped_oak_log"}, "up": {"texture": "#green_firewood_stack_end", "uv": [2, 2, 6, 6]}}},
+    {"from": [8.7, 10, 8.7], "to": [11.8, 15.5, 11.8], "faces": {"north": {"texture": "#stripped_oak_log"}, "south": {"texture": "#stripped_oak_log"}, "east": {"texture": "#stripped_oak_log"}, "west": {"texture": "#stripped_oak_log"}, "up": {"texture": "#green_firewood_stack_end", "uv": [2, 2, 6, 6]}}}
+  ]
+}

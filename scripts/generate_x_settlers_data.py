@@ -307,7 +307,7 @@ TRTR_RAW = {
 TRTR_RAW.update({
     'wooden_gear': 0.6, 'wheel_spoke': 0.3, 'wheel_paddle': 0.3, 'barrel_stave': 0.2, 'wooden_shaft': 0.5, 'hand_crank': 0.5,
     'digging_stick': 0.05, 'bone_needle': 0.25, 'hot_stone': 0.06, 'ground_stone_axe': 0.6, 'touchstone': 1.0, 'grog': 0.2,
-    'fireclay_ball': 0.15, 'clay_pot': 0.25, 'raw_refractory_brick': 0.2,
+    'fireclay_ball': 0.15, 'clay_pot': 0.25, 'raw_brick': 0.08, 'raw_refractory_brick': 0.2,
     **{f'raw_{kind}_mold': 0.15 for kind in ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']},
     'malachite_float': 0.5, 'cassiterite_float': 0.5, 'galena_float': 0.5, 'hematite_float': 0.5, 'magnetite_float': 0.5,
     'malachite_ore': 30.0, 'tennantite_ore': 20.0, 'lignite_seam': 0.5, 'bituminous_coal_seam': 0.6, 'anthracite_seam': 0.8,

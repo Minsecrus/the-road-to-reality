@@ -696,6 +696,9 @@
     "trtr:clay_pot": {
       "0": 0.25
     },
+    "trtr:raw_brick": {
+      "0": 0.08
+    },
     "trtr:raw_refractory_brick": {
       "0": 0.2
     },

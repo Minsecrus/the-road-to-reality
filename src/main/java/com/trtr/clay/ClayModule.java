@@ -77,6 +77,17 @@ public final class ClayModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Glazing.Enamel>> ENAMEL = TRTRComponents.COMPONENTS.registerComponentType("enamel",
             builder -> builder.persistent(Glazing.Enamel.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Glazing.Enamel.CODEC)));
 
+    /** 连排砖模里装满了几块泥坯（0 或未设表示空模）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MOLD_LOAD = TRTRComponents.COMPONENTS.registerComponentType("brick_mold_load",
+            builder -> builder.persistent(Codec.intRange(0, 16)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** 成排压出的砖坯（docs/055 第 49 条）：带着泥料、晾干进窑烧成砖。 */
+    public static final DeferredItem<Item> RAW_BRICK = TRTRItems.ITEMS.registerItem("raw_brick", Item::new);
+    public static final DeferredItem<BrickMoldItem> BRICK_MOLD = TRTRItems.ITEMS.registerItem("brick_mold",
+            properties -> new BrickMoldItem(properties, 4), new Item.Properties().durability(64));
+    public static final DeferredItem<BrickMoldItem> LARGE_BRICK_MOLD = TRTRItems.ITEMS.registerItem("large_brick_mold",
+            properties -> new BrickMoldItem(properties, 6), new Item.Properties().durability(128));
+
     /** 搪瓷釉浆：玻璃磨成粉，加一点黏土搅成稀浆才挂得住。带着那种玻璃的成分。 */
     public static final DeferredItem<Item> ENAMEL_SLIP = TRTRItems.ITEMS.registerItem("enamel_slip", Item::new);
     public static final DeferredItem<Item> UNFIRED_ENAMELLED_TANK = TRTRItems.ITEMS.registerItem("unfired_enamelled_tank", Item::new);
@@ -138,6 +149,19 @@ public final class ClayModule {
                 return dry;
             }
         });
+        // 连排砖模压出的砖坯：和黏土球一样烧成砖，但带着泥料记录。
+        KilnRecipes.register(new KilnRecipes.Rule() {
+            @Override
+            public boolean accepts(ItemStack stack) {
+                return stack.is(RAW_BRICK.get());
+            }
+
+            @Override
+            public ItemStack result(ItemStack stack, double temperatureK) {
+                return KilnRules.ceramicStage(temperatureK) == KilnRules.CeramicStage.RAW ? null
+                        : new ItemStack(net.minecraft.world.item.Items.BRICK, stack.getCount());
+            }
+        });
         KilnRecipes.registerFiredListener(ClayModule::losses);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, ClayModule::dry);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, ClayModule::tooltip);
@@ -152,9 +176,10 @@ public final class ClayModule {
         return 1 - (1 - body.cracks()) * (1 - body.bursts(Clays.wetness(raw, gameTime)));
     }
 
-    /** 一格坯烧成的那一刻，挑出裂掉的：碎陶片留在窑里，掏窑的时候一起掏出来。 */
+    /** 一格坯烧成的那一刻，挑出裂掉的：碎陶片留在窑里，掏窑的时候一起掏出来。垫了窑片时烧裂减半。 */
     private static void losses(Level level, BlockPos pos, ItemStack before, ItemStack after) {
         double loss = loss(before, level.getGameTime());
+        if (level.getBlockEntity(pos) instanceof KilnBlockEntity kiln) loss *= kiln.setterFactor();
         int broken = 0;
         for (int i = 0; loss > 0 && i < after.getCount(); i++) if (level.getRandom().nextDouble() < loss) broken++;
         if (broken == 0) return;
@@ -202,6 +227,14 @@ public final class ClayModule {
         }
         if (!stack.is(Clays.GREENWARE) && Glazing.fit(stack) instanceof com.trtr.process.Fusing.Fit fit && fit != com.trtr.process.Fusing.Fit.SOUND) {
             lines.add(Component.translatable("tooltip.trtr.glaze." + fit.key()).withStyle(ChatFormatting.DARK_RED));
+            if (stack.is(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.GLAZED_JAR))) {
+                lines.add(Component.translatable("tooltip.trtr.glaze.dry_reuse").withStyle(ChatFormatting.GRAY));
+            }
+        }
+        ItemStack dry = com.trtr.fluid.VesselBlockItem.dryContents(stack);
+        if (!dry.isEmpty()) {
+            lines.add(Component.translatable("tooltip.trtr.jar_dry", dry.getHoverName(), dry.getCount(),
+                    com.trtr.fluid.VesselBlockItem.DRY_CAPACITY).withStyle(ChatFormatting.YELLOW));
         }
         Glazing.Enamel enamel = stack.get(ENAMEL.get());
         if (enamel != null && !stack.is(UNFIRED_ENAMELLED_TANK.get()) && !enamel.sound()) {

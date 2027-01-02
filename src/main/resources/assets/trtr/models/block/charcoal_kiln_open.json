@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/crucible_furnace_side",
+    "crucible_furnace_side": "trtr:block/crucible_furnace_side",
+    "soot_brick": "trtr:block/fire/soot_brick",
+    "kiln_top": "trtr:block/kiln_top",
+    "crucible_furnace_front": "trtr:block/crucible_furnace_front"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 11, 16], "faces": {"west": {"texture": "#crucible_furnace_side", "cullface": "west"}}},
+    {"from": [1, 11, 1], "to": [1, 14, 15], "faces": {"west": {"texture": "#crucible_furnace_side"}}},
+    {"from": [3, 14, 3], "to": [3, 16, 13], "faces": {"west": {"texture": "#crucible_furnace_side"}}},
+    {"from": [10, 13, 6], "to": [10, 16, 10], "faces": {"west": {"texture": "#soot_brick"}}},
+    {"from": [6, 13, 6], "to": [6, 16, 10], "faces": {"east": {"texture": "#soot_brick"}}},
+    {"from": [13, 14, 3], "to": [13, 16, 13], "faces": {"east": {"texture": "#crucible_furnace_side"}}},
+    {"from": [15, 11, 1], "to": [15, 14, 15], "faces": {"east": {"texture": "#crucible_furnace_side"}}},
+    {"from": [16, 0, 0], "to": [16, 11, 16], "faces": {"east": {"texture": "#crucible_furnace_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#crucible_furnace_side", "cullface": "down"}}},
+    {"from": [0, 11, 0], "to": [16, 11, 1], "faces": {"up": {"texture": "#kiln_top"}}},
+    {"from": [0, 11, 1], "to": [1, 11, 16], "faces": {"up": {"texture": "#kiln_top"}}},
+    {"from": [15, 11, 1], "to": [16, 11, 16], "faces": {"up": {"texture": "#kiln_top"}}},
+    {"from": [1, 11, 15], "to": [15, 11, 16], "faces": {"up": {"texture": "#kiln_top"}}},
+    {"from": [6, 13, 6], "to": [10, 13, 10], "faces": {"up": {"texture": "#soot_brick"}}},
+    {"from": [1, 14, 1], "to": [15, 14, 3], "faces": {"up": {"texture": "#kiln_top"}}},
+    {"from": [1, 14, 3], "to": [3, 14, 15], "faces": {"up": {"texture": "#kiln_top"}}},
+    {"from": [13, 14, 3], "to": [15, 14, 15], "faces": {"up": {"texture": "#kiln_top"}}},
+    {"from": [3, 14, 13], "to": [13, 14, 15], "faces": {"up": {"texture": "#kiln_top"}}},
+    {"from": [3, 16, 3], "to": [13, 16, 6], "faces": {"up": {"texture": "#kiln_top", "cullface": "up"}}},
+    {"from": [3, 16, 6], "to": [6, 16, 13], "faces": {"up": {"texture": "#kiln_top", "cullface": "up"}}},
+    {"from": [10, 16, 6], "to": [13, 16, 13], "faces": {"up": {"texture": "#kiln_top", "cullface": "up"}}},
+    {"from": [6, 16, 10], "to": [10, 16, 13], "faces": {"up": {"texture": "#kiln_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 11, 0], "faces": {"north": {"texture": "#crucible_furnace_side", "cullface": "north"}}},
+    {"from": [1, 11, 1], "to": [15, 14, 1], "faces": {"north": {"texture": "#crucible_furnace_side"}}},
+    {"from": [3, 14, 3], "to": [13, 16, 3], "faces": {"north": {"texture": "#crucible_furnace_side"}}},
+    {"from": [6, 13, 10], "to": [10, 16, 10], "faces": {"north": {"texture": "#soot_brick"}}},
+    {"from": [6, 13, 6], "to": [10, 16, 6], "faces": {"south": {"texture": "#soot_brick"}}},
+    {"from": [3, 14, 13], "to": [13, 16, 13], "faces": {"south": {"texture": "#crucible_furnace_side"}}},
+    {"from": [1, 11, 15], "to": [15, 14, 15], "faces": {"south": {"texture": "#crucible_furnace_side"}}},
+    {"from": [0, 0, 16], "to": [16, 11, 16], "faces": {"south": {"texture": "#crucible_furnace_side", "cullface": "south"}}},
+    {"from": [12.2, 1, -4.5], "to": [13.4, 10, 0.5], "faces": {"north": {"texture": "#crucible_furnace_front"}, "south": {"texture": "#crucible_furnace_front"}, "east": {"texture": "#crucible_furnace_front", "uv": [11, 6, 16, 15]}, "west": {"texture": "#crucible_furnace_front", "uv": [11, 6, 16, 15]}, "up": {"texture": "#crucible_furnace_front", "uv": [12.2, 11, 13.4, 16]}, "down": {"texture": "#crucible_furnace_front", "uv": [12.2, 11, 13.4, 16]}}}
+  ]
+}

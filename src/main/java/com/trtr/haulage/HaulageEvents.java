@@ -90,6 +90,14 @@ public final class HaulageEvents {
             }
             pack.setChanged();
         }
+        for (ToolPouchContainer pouch : Carried.pouches(player)) {
+            for (int slot = 0; slot < pouch.getContainerSize(); slot++) {
+                ItemStack stack = pouch.getItem(slot);
+                if (ours(stack)) stack.inventoryTick(player.level(), player, index, false);
+                index++;
+            }
+            pouch.setChanged();
+        }
     }
 
     /**

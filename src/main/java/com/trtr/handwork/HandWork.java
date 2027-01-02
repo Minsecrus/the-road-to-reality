@@ -28,7 +28,8 @@ import net.minecraft.world.item.ItemStack;
 public enum HandWork {
     CRUSH(SoundEvents.STONE_BREAK, 0.8F, 0.9F),
     WASH(SoundEvents.BUCKET_FILL, 0.5F, 1.3F),
-    SCRAPE(SoundEvents.BRUSH_GENERIC, 0.8F, 0.9F);
+    SCRAPE(SoundEvents.BRUSH_GENERIC, 0.8F, 0.9F),
+    CHOP(SoundEvents.WOOD_BREAK, 0.9F, 0.9F);
 
     /** 工位上一件料分几下做完。按住右键时客户端每 4 刻点一次，三下 12 刻，正好是双手按住时隔 10 刻冷却做一件的快慢。 */
     public static final int PARTS = 3;
@@ -49,6 +50,7 @@ public enum HandWork {
             case CRUSH -> Grains.isChunk(stack);
             case WASH -> stack.is(TRTRItems.CRUSHED_ORE.get()) || Grains.isTailings(stack);
             case SCRAPE -> stack.is(TRTRItems.HIDE.get());
+            case CHOP -> stack.is(net.minecraft.tags.ItemTags.LOGS);
         };
     }
 
@@ -57,6 +59,7 @@ public enum HandWork {
             case CRUSH -> stack.getItem() instanceof HammerItem;
             case WASH -> stack.getItem() instanceof SieveItem;
             case SCRAPE -> LifeEvents.isCutter(stack);
+            case CHOP -> stack.getItem() instanceof net.minecraft.world.item.AxeItem;
         };
     }
 
@@ -66,6 +69,8 @@ public enum HandWork {
             case CRUSH -> Grains.crushed(piece, GrainSize.COARSE);
             case WASH -> DressingEvents.sieved(piece);
             case SCRAPE -> new ItemStack(TRTRItems.SCRAPED_HIDE.get());
+            case CHOP -> new ItemStack(com.trtr.heat.HeatModule.GREEN_FIREWOOD.get(),
+                    com.trtr.interaction.SurvivalInteractions.FIREWOOD_PER_LOG);
         };
     }
 
@@ -99,6 +104,7 @@ public enum HandWork {
         ItemStack made = product(piece);
         player.level().playSound(null, player.blockPosition(), sound, SoundSource.PLAYERS, volume, pitch);
         tool.hurtAndBreak(1, (ServerLevel) player.level(), player, broken);
+        if (this == CHOP) player.causeFoodExhaustion(0.1F);
         return made;
     }
 

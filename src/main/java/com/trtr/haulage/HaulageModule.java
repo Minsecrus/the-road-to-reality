@@ -36,10 +36,22 @@ public final class HaulageModule {
     // —— 随身收纳（docs/053）——
     public static final DeferredItem<PackItem> GRASS_SATCHEL = pack("grass_satchel", 27);
     public static final DeferredItem<PackItem> BACK_BASKET = pack("back_basket", 81);
+    public static final DeferredItem<PackItem> LEATHER_PACK = pack("leather_pack", 108);
+    public static final DeferredItem<PackItem> CANVAS_PACK = pack("canvas_pack", 144);
+    public static final DeferredItem<PackItem> FRAME_PACK = pack("frame_pack", 180);
+    /** 工具袋里当前露在口上的格号（0～8）。 */
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<Integer>> TOOL_POUCH_ACTIVE =
+            com.trtr.TRTRComponents.COMPONENTS.registerComponentType("tool_pouch_active",
+                    builder -> builder.persistent(com.mojang.serialization.Codec.intRange(0, ToolPouchItem.SLOTS - 1))
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+    public static final DeferredItem<ToolPouchItem> TOOL_POUCH = TRTRItems.ITEMS.registerItem("tool_pouch", ToolPouchItem::new,
+            new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
     /** 常见树上折的嫩枝，和柳条一样编筐。 */
     public static final DeferredItem<Item> PLIANT_TWIG = TRTRItems.ITEMS.registerItem("pliant_twig", Item::new);
     public static final DeferredHolder<MenuType<?>, MenuType<PackMenu>> PACK_MENU =
             TRTRMenus.MENUS.register("pack", () -> IMenuTypeExtension.create(PackMenu::read));
+    public static final DeferredHolder<MenuType<?>, MenuType<ToolPouchMenu>> TOOL_POUCH_MENU =
+            TRTRMenus.MENUS.register("tool_pouch", () -> IMenuTypeExtension.create(ToolPouchMenu::read));
 
     // —— 牛车 ——
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, TRTR.MODID);

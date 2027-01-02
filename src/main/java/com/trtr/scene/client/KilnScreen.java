@@ -241,6 +241,12 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
 
     private static Component slotNote(KilnState state, KilnBlockEntity.Trial trial, int slot) {
         ItemStack stack = state.load().get(slot);
+        if (stack.is(TRTRItems.CRUCIBLE.get()) && !com.trtr.item.CrucibleItem.isEmpty(stack)) {
+            if (com.trtr.item.CrucibleItem.isCracked(stack)) return Component.translatable("message.trtr.crucible_cracked");
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            return com.trtr.item.CrucibleItem.isMolten(stack, level == null ? 0 : level.getGameTime(), state.ambient())
+                    ? say("slot.ready") : Component.translatable("message.trtr.crucible_solid");
+        }
         WareFiring.Goal goal = trial.goals().get(slot);
         if (goal != null) {
             if (goal.airless()) return say("slot.airless");

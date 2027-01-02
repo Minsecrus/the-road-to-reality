@@ -130,6 +130,59 @@ unlock('recuperator', 'refractory_brick')
 drops_self('recuperator')
 
 
+def charcoal_kiln_model(is_open, lit, loaded):
+    """Beehive brick charcoal kiln (docs/055 #47): stepped brick dome with closable front doorway and top vent."""
+    side = warm('crucible_furnace_side', 2 if lit else 0)
+    top = warm('kiln_top', 2 if lit else 0)
+    inside = warm('fire/soot_brick', 3 if lit else 0)
+    looks = masonry(side, side, top, 'fire/soot_brick')
+    looks['hole'] = {'in': inside, 'glow': lit}
+    looks['lining'] = {**looks['wall'], 'in': inside, 'in_n': inside, 'in_u': inside, 'glow': False}
+    body = Solid(**looks).fill(0, 0, 0, 16, 11, 16, 'wall')
+    body.fill(1, 11, 1, 15, 14, 15, 'wall').fill(3, 14, 3, 13, 16, 13, 'wall')
+    body.well({(6, 9): (6, 9)}, 3, 'hole', 'lining')
+    if is_open:
+        body.front(4, 11, 1, 9, 6, 'hole', 'lining')
+    model = Model('crucible_furnace_side', render='cutout' if lit and is_open else None).add(body)
+    if not is_open:
+        # Brick-and-iron kiln door latched over the mouth.
+        model.box(3.5, 1, 0, 12.5, 10, 1.2, 'trim:wrought' if lit else 'crucible_furnace_front', hide='s')
+        model.box(4.5, 3, -0.3, 11.5, 4, 0.2, 'trim:wrought').box(4.5, 7, -0.3, 11.5, 8, 0.2, 'trim:wrought')
+    else:
+        # Open door leaf swung against the right jamb.
+        model.box(12.2, 1, -4.5, 13.4, 10, 0.5, 'crucible_furnace_front')
+        if loaded:
+            tex = 'hearth/charcoal_hot' if lit else 'firewood_stack_end'
+            model.box(5, 1, 1.5, 11, 7, 6, tex)
+        if lit:
+            model.box(4.5, 1, 0.8, 11.5, 1.8, 5.5, 'fire/embers', only='un', glow=True)
+            model.box(5, 1.5, 1.5, 11, 8, 1.5, 'hearth/flames', only='n', glow=True, n=('hearth/flames', [0, 0, 16, 16]))
+    return model
+
+
+ck_states = {}
+for is_open in (False, True):
+    for lit in (False, True):
+        for loaded in (False, True):
+            mname = 'charcoal_kiln' + ('_open' if is_open else '') + ('_lit' if lit else '') + ('_loaded' if loaded and is_open else '')
+            ck_states[f'lit={str(lit).lower()},open={str(is_open).lower()},loaded={str(loaded).lower()}'] = mname
+for mname, (is_open, lit, loaded) in {
+    'charcoal_kiln': (False, False, False),
+    'charcoal_kiln_lit': (False, True, False),
+    'charcoal_kiln_open': (True, False, False),
+    'charcoal_kiln_open_loaded': (True, False, True),
+    'charcoal_kiln_open_lit': (True, True, False),
+    'charcoal_kiln_open_lit_loaded': (True, True, True),
+}.items():
+    charcoal_kiln_model(is_open, lit, loaded).write(mname)
+facing_states('charcoal_kiln', ck_states)
+block_item_model('charcoal_kiln', 'charcoal_kiln_open')
+shaped('charcoal_kiln', ['BTB', 'B B', 'BBB'], {'B': 'minecraft:brick', 'T': 'tempered_clay'})
+unlock('charcoal_kiln', 'minecraft:brick')
+drops_self('charcoal_kiln')
+tag('block', 'mineable/pickaxe', ['trtr:charcoal_kiln'], 'minecraft')
+
+
 def charcoal_heap(height, hot):
     """A slumped heap: the top steps in towards the middle, with a few loose lumps on the slopes.
     hot: a crust of white ash with embers in the joints. Cold: bare charcoal, the ash fallen to the foot."""
@@ -437,7 +490,7 @@ t = {
  'tooltip.trtr.bellows_treadle': ('装在放好的皮风箱上，站上去就一直踩', 'Fit it to a bellows in place, then stand on it to keep treading'),
  'tooltip.trtr.stone_hammer': ('敲开放在石头上的矿块，也可以另一只手拿着矿块敲。另一只手拿铜工具头：冷锻。', 'Breaks ore laid on a rock, or held in the other hand. Other hand holding a copper tool head: cold-work.'),
  'tooltip.trtr.sieve': ('搁进水里，倒进碎矿，空手摇洗；也可以另一只手拿碎矿，对着水右键', 'Set it down in water, tip in crushed ore and shake it empty-handed; or hold the ore in the other hand and use on water'),
- 'tooltip.trtr.ore_chunk': ('放在石头上用石锤敲碎，才能入炉', 'Lay it on a rock and crush it with a stone hammer before smelting'),
+ 'tooltip.trtr.ore_chunk': ('可以直接装进坩埚试炼，或放在石头上用石锤敲碎、淘洗以减少炉渣', 'Can be charged into a crucible as is, or crushed on a rock and washed for less slag'),
  'tooltip.trtr.crushed_ore': ('可直接入炉，淘洗后渣更少', 'Smelt as is, or wash it for less slag'),
  'tooltip.trtr.ore_concentrate': ('从坩埚炉顶面装入，配上木炭', 'Charge through the furnace mouth together with charcoal'),
  'tooltip.trtr.slag': ('里面还裹着金属，可以回炉', 'Still holds metal; it can be smelted again'),
@@ -480,7 +533,22 @@ tinted_item_model('crude_copper')
 # One usage line each (shown by integration.UsageTooltips): block.CharcoalHeapBlock and its loot table, KilnRecipes,
 # leadsilver.BrassPackRecipe, RockHardness.H_MALACHITE.
 lang({
- 'tooltip.trtr.crucible': ('坩埚炉、渗锌坩埚、化验台和淬火油罐都要用它', 'Needed for the crucible furnace, cementation crucible, assay bench and quench oil'),
+ 'tooltip.trtr.crucible': ('可独立装料（副手持料右键）、进陶窑或在坩埚炉里加热，热坩埚用火钳夹出并浇入陶范；也是化验台和淬火油罐的部件',
+                           'Can be charged in hand (hold charge in offhand), fired in a kiln or crucible furnace, lifted hot with tongs and poured into molds; also used in the assay bench and quench oil'),
+ 'tooltip.trtr.crucible.frozen': ('锅内金属曾熔化后凝住，重新加热可化开', 'Metal once molten, now frozen solid: reheat to melt again'),
+ 'tooltip.trtr.crucible.temp': ('余温：%s（约 %s K）', 'Heat: %s (about %s K)'),
+ 'tooltip.trtr.crucible.life': ('耐冷热余量：%s/%s 次', 'Thermal cycles left: %s/%s'),
+ 'message.trtr.no_crucible': ('炉里没有坐着坩埚，拿一只坩埚对着开盖的炉口放进去', 'No crucible seated: place a crucible into the open mouth'),
+ 'message.trtr.cannot_turn_lit': ('炉窑点着火，不能原地转动', 'Cannot rotate while lit'),
+ 'message.trtr.kiln_setters': (' · 垫窑陶片 %s/%s', ' · kiln setters %s/%s'),
+ 'block.trtr.charcoal_kiln': ('固定砖炭窑', 'Brick Charcoal Kiln'),
+ 'tooltip.trtr.charcoal_kiln': ('装入至多 16 份木柴（或原木、柴堆）与 4 只空陶罐，火把点火后空手右键关门闷烧，省去封土且可反复使用',
+                                'Load up to 16 firewood (or logs/stacks) and 4 empty jars, light with a torch, and shut the brick door to smoulder without earth cover; reusable'),
+ 'message.trtr.charcoal_kiln.idle': ('炭窑待装：柴 %s/%s · 陶罐 %s/%s', 'Charcoal kiln: wood %s/%s · jars %s/%s'),
+ 'message.trtr.charcoal_kiln.burning': ('炭窑封门闷烧中（%s/%s 步 · 柴 %s）', 'Charcoal kiln smouldering sealed (step %s/%s · wood %s)'),
+ 'message.trtr.charcoal_kiln.burning_open': ('窑门敞开漏风！（%s/%s 步 · 柴 %s）空手右键关门', 'Door open and leaking air! (step %s/%s · wood %s) Use empty-handed to shut'),
+ 'message.trtr.charcoal_kiln.done': ('烧成：木炭 %s · 木焦油 %s（空手右键取货）', 'Finished: %s charcoal · %s wood tar (use empty-handed to collect)'),
+ 'message.trtr.charcoal_kiln.needs_wood': ('至少装入 %s 份木柴才能点火', 'Load at least %s firewood before lighting'),
  'tooltip.trtr.charcoal_heap': ('挖开得木炭：封得越严块越多，一堆至多三块', 'Dig it for charcoal: the better it was sealed the more, up to three'),
  'tooltip.trtr.malachite_ore': ('软（3），粗石镐就挖得动：铜的第一种矿', 'Soft (3): a crude stone pickaxe cuts it. The first copper ore'),
  'tooltip.trtr.malachite_float': ('孔雀石矿的转石：下面就有铜矿', 'Float from malachite: copper ore lies beneath'),

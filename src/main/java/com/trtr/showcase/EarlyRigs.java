@@ -67,6 +67,10 @@ final class EarlyRigs {
             rig.supply("fire_drill", 1);
             rig.supply("flint_knife", 1);
             rig.supply("minecraft:beef", 8);
+            rig.supply("tool_pouch", 1);
+            rig.supply("leather_pack", 1);
+            rig.supply("canvas_pack", 1);
+            rig.supply("frame_pack", 1);
         });
         add(Hall.STONE, "knapping_ground", 8, 3, rig -> {
             for (int x = 0; x < 3; x++) rig.set(1 + 2 * x, 0, 1, "loose_stone");
@@ -84,11 +88,17 @@ final class EarlyRigs {
             FirewoodStackBlock.ignite(rig.stage.level, heap, rig.stage.level.getBlockState(heap));
             for (int[] d : new int[][] {{0, 0, 2}, {2, 0, 2}, {1, 0, 1}, {1, 0, 3}, {1, 1, 2}}) rig.loose(d[0], d[1], d[2], "minecraft:dirt");
             rig.set(4, 0, 2, "firewood_stack");
+            rig.set(5, 0, 2, "charcoal_kiln[facing=north,open=true]");
+            rig.use(2, 5, 0, 2, "firewood_stack", NORTH);
+            rig.use(5, 0, 2, rig.stack("jar"), NORTH);
+            rig.use(5, 0, 2, new ItemStack(Items.TORCH), NORTH);
+            rig.use(5, 0, 2, ItemStack.EMPTY, NORTH);
             rig.loose(7, 0, 2, "charcoal_heap");
-            rig.chain(3, 0, "minecraft:oak_log", "firewood", "firewood_stack", "minecraft:torch", "minecraft:charcoal");
+            rig.chain(3, 0, "minecraft:oak_log", "firewood", "firewood_stack", "charcoal_kiln", "minecraft:torch", "minecraft:charcoal");
             rig.supply("firewood_stack", 8);
             rig.supply("minecraft:torch", 4);
             rig.supply("minecraft:dirt", 16);
+            rig.supply("jar", 4);
         });
         add(Hall.FIRE, "pottery_kiln", 8, 3, rig -> {
             rig.set(1, 0, 1, "kiln");
@@ -101,11 +111,16 @@ final class EarlyRigs {
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
             // A hopper of charcoal on the kiln's east side keeps it burning; the fired ware stays inside until taken.
             rig.hopper(2, 0, 1, "west", rig.charcoal());
+            rig.chain(3, 0, "brick_mold", "large_brick_mold", "raw_brick", "pyrometric_cone");
             rig.chain(3, 1, "minecraft:clay_ball", "tempered_clay", "raw_crucible", "crucible", "mold_blank");
             rig.chain(3, 2, "raw_ingot_mold", "ingot_mold", "raw_pickaxe_mold", "pickaxe_mold", "minecraft:brick");
             rig.supply("tempered_clay", 32);
             rig.supply("raw_crucible", 2);
             rig.supply("mold_blank", 8);
+            rig.supply("brick_mold", 1);
+            rig.supply("large_brick_mold", 1);
+            rig.supply("pyrometric_cone", 4);
+            rig.supply("potsherd", 4);
             rig.supply("minecraft:charcoal", 16);
             rig.supply("minecraft:torch", 4);
         });
@@ -124,10 +139,14 @@ final class EarlyRigs {
             rig.set(3, 0, 2, "drying_rack[facing=north]");
             rig.use(3, 0, 2, rig.stack("green_firewood", 4), NORTH);
             rig.set(6, 0, 2, "green_firewood_stack[axis=z]");
+            rig.set(8, 0, 2, "chopping_block[facing=north]");
+            rig.use(8, 0, 2, new ItemStack(Items.OAK_LOG, 4), UP);
             rig.chain(5, 1, "green_firewood", "green_firewood_stack", "firewood_stack", "firewood");
             rig.supply("green_firewood", 32);
             rig.supply("drying_rack", 2);
             rig.supply("firewood", 64);
+            rig.supply("minecraft:oak_log", 16);
+            rig.supply("flint_axe", 1);
             rig.supply("minecraft:torch", 4);
         });
         add(Hall.FIRE, "crucible_furnace", 10, 3, rig -> {

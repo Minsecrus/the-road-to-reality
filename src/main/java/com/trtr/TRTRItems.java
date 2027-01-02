@@ -2,6 +2,7 @@ package com.trtr;
 
 import java.util.function.Supplier;
 
+import com.trtr.item.CrucibleItem;
 import com.trtr.item.FireDrillItem;
 import com.trtr.item.HammerItem;
 import com.trtr.item.MoldBlankItem;
@@ -88,7 +89,7 @@ public final class TRTRItems {
     public static final DeferredItem<Item> FIREWOOD = register("firewood");
     public static final DeferredItem<Item> TEMPERED_CLAY = register("tempered_clay");
     public static final DeferredItem<Item> RAW_CRUCIBLE = ITEMS.registerItem("raw_crucible", Item::new, new Item.Properties().stacksTo(16));
-    public static final DeferredItem<Item> CRUCIBLE = ITEMS.registerItem("crucible", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<CrucibleItem> CRUCIBLE = ITEMS.registerItem("crucible", CrucibleItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<MoldBlankItem> MOLD_BLANK = ITEMS.registerItem("mold_blank", MoldBlankItem::new);
 
     // —— M2b 矿料与工具 ——

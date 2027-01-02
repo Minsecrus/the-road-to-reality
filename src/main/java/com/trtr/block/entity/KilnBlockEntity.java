@@ -90,10 +90,32 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity implements com.trtr
     @Override
     protected void process() {
         for (ItemStack ware : items) dry(ware);
+        stepCrucibles();
         WareFiring.soak(items, soak, furnace, KilnBlockEntity::tierOf, smothered(), KilnWares.RULES,
                 (before, after) -> KilnRecipes.notifyFired(level, worldPosition, before, after));
         transformed();
         sag();
+    }
+
+    /** 装了料的坩埚在窑里受热、还原、熔化，与坩埚炉共用同一套 {@link com.trtr.process.Crucible} 规则（docs/056 第三步）。 */
+    private void stepCrucibles() {
+        boolean anyChanged = false;
+        for (int slot = 0; slot < SLOTS; slot++) {
+            ItemStack ware = items.get(slot);
+            if (!ware.is(com.trtr.TRTRItems.CRUCIBLE.get()) || com.trtr.item.CrucibleItem.isEmpty(ware)) continue;
+            double tierK = furnace.temperature(tierOf(slot));
+            var step = com.trtr.item.CrucibleItem.stepInKiln(ware, tierK, level, worldPosition);
+            items.set(slot, step.stack());
+            anyChanged = true;
+            if (step.crackedNow() && level != null) {
+                level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.DECORATED_POT_SHATTER,
+                        net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.8F);
+            }
+            if (!step.noxiousFumes().isEmpty() && level instanceof net.minecraft.server.level.ServerLevel server) {
+                com.trtr.fluid.Atmosphere.release(server, worldPosition, step.noxiousFumes().atTemperature(com.trtr.chem.Heat.AMBIENT_K));
+            }
+        }
+        if (anyChanged) setChanged();
     }
 
     /** 一团夹砂陶泥糊得回窑身的几分之一。 */
@@ -133,9 +155,25 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity implements com.trtr
         return true;
     }
 
-    /** 烧成了，可以取走。闷着烧的窑里，等着还原的矿还不算。 */
+    /** 烧成了，可以取走。闷着烧的窑里，等着还原的矿还不算；装料坩埚化开或裂了才算。 */
     public boolean finished(ItemStack stack) {
+        if (stack.is(com.trtr.TRTRItems.CRUCIBLE.get()) && !com.trtr.item.CrucibleItem.isEmpty(stack)) {
+            return com.trtr.item.CrucibleItem.isCracked(stack)
+                    || com.trtr.item.CrucibleItem.isMolten(stack, level == null ? 0 : level.getGameTime(), ambientK());
+        }
         return KilnWares.done(stack, smothered());
+    }
+
+    /** 找一只窑里的坩埚（优先已熔化或裂了的），供火钳夹出；没有返回 -1。 */
+    public int nextCrucible() {
+        int fallback = -1;
+        for (int slot = 0; slot < SLOTS; slot++) {
+            ItemStack stack = items.get(slot);
+            if (!stack.is(com.trtr.TRTRItems.CRUCIBLE.get())) continue;
+            if (finished(stack)) return slot;
+            if (fallback < 0) fallback = slot;
+        }
+        return fallback;
     }
 
     /** 装入尽可能多的件数，返回装入了多少。 */
@@ -339,8 +377,35 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity implements com.trtr
     public Component status() {
         int count = items.stream().mapToInt(ItemStack::getCount).sum();
         Component line = Component.translatable("message.trtr.kiln_status", fireColorText(), fuelCount(), count);
+        if (setters > 0) line = line.copy().append(Component.translatable("message.trtr.kiln_setters", setters, SLOTS));
         if (furnace.liningWear() > 0) line = line.copy().append(Component.translatable("message.trtr.kiln_sags", Math.round(100 * furnace.liningLeft(params()))));
         return sherds == 0 ? line : line.copy().append(Component.translatable("message.trtr.kiln_sherds", sherds));
+    }
+
+    /** 垫窑用的碎陶片（docs/055 第 54 条）：至多 4 片，每格一片，减缓泥坯烧裂与急冷开裂。 */
+    private int setters;
+
+    public int setters() {
+        return setters;
+    }
+
+    public boolean addSetter() {
+        if (isLit() || setters >= SLOTS) return false;
+        setters++;
+        setChanged();
+        return true;
+    }
+
+    public int takeSetters() {
+        int taken = setters;
+        setters = 0;
+        if (taken > 0) setChanged();
+        return taken;
+    }
+
+    /** 垫窑后烧裂概率的系数：铺满 4 片残片时烧裂减半。 */
+    public double setterFactor() {
+        return 1.0 - 0.5 * setters / SLOTS;
     }
 
     /** 坯搁在窑里也接着晾。 */
@@ -377,6 +442,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity implements com.trtr
         items.forEach(this::drop);
         items.clear();
         if (sherds > 0) drop(com.trtr.handwork.Sherds.pottery(takeSherds()));
+        if (setters > 0) drop(com.trtr.handwork.Sherds.pottery(takeSetters()));
         dropFuel();
     }
 
@@ -386,6 +452,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity implements com.trtr
         ContainerHelper.saveAllItems(tag, items, registries);
         tag.putIntArray("soak_ms", WareFiring.milliseconds(soak));
         tag.putInt("sherds", sherds);
+        if (setters > 0) tag.putInt("setters", setters);
     }
 
     @Override
@@ -395,5 +462,6 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity implements com.trtr
         ContainerHelper.loadAllItems(tag, items, registries);
         WareFiring.recall(soak, tag.getIntArray("soak_ms"), tag.getIntArray("soak"));
         sherds = tag.getInt("sherds");
+        setters = Math.clamp(tag.getInt("setters"), 0, SLOTS);
     }
 }

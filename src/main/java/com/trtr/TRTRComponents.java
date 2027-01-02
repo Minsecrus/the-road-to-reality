@@ -23,5 +23,11 @@ public final class TRTRComponents {
             COMPONENTS.registerComponentType("work_hardening",
                     builder -> builder.persistent(Codec.intRange(0, 64)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** 独立坩埚的内容物、熔化记录与冷热次数（docs/056 第三步）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.trtr.item.CrucibleItem.CrucibleData>> CRUCIBLE_STATE =
+            COMPONENTS.registerComponentType("crucible_state",
+                    builder -> builder.persistent(com.trtr.item.CrucibleItem.CrucibleData.CODEC)
+                            .networkSynchronized(com.trtr.item.CrucibleItem.CrucibleData.STREAM_CODEC));
+
     private TRTRComponents() {}
 }

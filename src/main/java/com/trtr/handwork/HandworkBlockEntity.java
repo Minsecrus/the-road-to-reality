@@ -154,6 +154,7 @@ public final class HandworkBlockEntity extends BlockEntity {
             case CRUSH -> SoundEvents.STONE_PLACE;
             case WASH -> SoundEvents.GRAVEL_PLACE;
             case SCRAPE -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
+            case CHOP -> SoundEvents.WOOD_PLACE;
         };
         level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.7F, 1.0F);
         setChanged();
@@ -217,6 +218,10 @@ public final class HandworkBlockEntity extends BlockEntity {
             case SCRAPE -> {
                 server.sendParticles(bits, x, y + 0.7, z, 4, 0.2, 0.1, 0.2, 0.03);
                 level.playSound(null, worldPosition, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.6F, 0.9F + 0.2F * level.random.nextFloat());
+            }
+            case CHOP -> {
+                server.sendParticles(bits, x, y + 0.75, z, 6, 0.18, 0.1, 0.18, 0.06);
+                level.playSound(null, worldPosition, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.85F, 0.85F + 0.15F * level.random.nextFloat());
             }
         }
     }

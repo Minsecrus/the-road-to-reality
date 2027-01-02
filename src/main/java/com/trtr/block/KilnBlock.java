@@ -72,6 +72,16 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
     }
 
     @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
@@ -102,6 +112,46 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
         }
         com.trtr.process.FurnaceFuel fuel = SmallFurnaceBlockEntity.smallFuelOf(stack);
         boolean torch = FirewoodStackBlock.isTorch(stack);
+        // 残片垫窑（docs/055 第 54 条）：未点火时用陶片垫在窑板上，减缓坯裂。
+        if (stack.is(com.trtr.civ.CivModule.POTSHERD.get()) && !state.getValue(LIT) && kiln.setters() < KilnBlockEntity.SLOTS) {
+            if (!level.isClientSide() && kiln.addSetter()) {
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.6F, 1.1F);
+                player.displayClientMessage(kiln.status(), true);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        // 火钳夹放窑里的热坩埚（docs/056 第三步）。
+        if (com.trtr.forge.TongsItem.isTongs(stack)) {
+            ItemStack gripped = com.trtr.forge.TongsItem.held(stack);
+            if (gripped.isEmpty()) {
+                int potSlot = kiln.nextCrucible();
+                if (potSlot >= 0) {
+                    if (!level.isClientSide()) {
+                        ItemStack taken = kiln.takeOut(potSlot, 1);
+                        if (!com.trtr.forge.TongsItem.grab(stack, player, hand, taken, level.getGameTime())) {
+                            kiln.insert(potSlot, taken, 1);
+                        } else {
+                            level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.8F, 1.1F);
+                        }
+                        player.displayClientMessage(kiln.status(), true);
+                    }
+                    return ItemInteractionResult.sidedSuccess(level.isClientSide());
+                }
+            } else if (com.trtr.item.CrucibleItem.isCharged(gripped)) {
+                if (!level.isClientSide()) {
+                    ItemStack copy = gripped.copy();
+                    if (kiln.insert(copy) > 0) {
+                        com.trtr.forge.TongsItem.setHeld(stack, ItemStack.EMPTY);
+                        level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+                        player.displayClientMessage(kiln.status(), true);
+                    } else {
+                        player.displayClientMessage(Component.translatable("message.trtr.kiln_full"), true);
+                    }
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide());
+            }
+        }
         if (stack.is(com.trtr.TRTRItems.TEMPERED_CLAY.get()) && kiln.furnace().liningWear() > 0) {
             if (!level.isClientSide()) {
                 boolean mended = kiln.patch();
@@ -160,6 +210,16 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
         if (!player.getAbilities().mayBuild || !level.mayInteract(player, pos)) {
             return InteractionResult.FAIL;
         }
+        // 原地纠错（docs/055 第 35 条）：未点火时潜行空手点窑侧或窑背，改接窑口朝向，窑里装的料和柴留在原处。
+        if (hit.getDirection().getAxis().isHorizontal() && hit.getDirection() != state.getValue(FACING)) {
+            if (state.getValue(LIT)) {
+                player.displayClientMessage(Component.translatable("message.trtr.cannot_turn_lit"), true);
+                return InteractionResult.CONSUME;
+            }
+            level.setBlock(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()), Block.UPDATE_ALL);
+            level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8F, 0.9F);
+            return InteractionResult.CONSUME;
+        }
         // docs/017 抗热震：没掺砂的细泥砖急冷即裂。窑还通红先拦一下；紧接着再点一次才硬掏；凉透了再掏就没事。
         int slot = kiln.nextOut();
         if (slot >= 0 && kiln.cracksIfTaken(slot)) {
@@ -181,6 +241,9 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
         ItemStack ash = kiln.takeAsh();
         if (!ash.isEmpty()) {
             KnappingMenu.give(player, ash);
+            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
+        } else if (!state.getValue(LIT) && kiln.setters() > 0) {
+            KnappingMenu.give(player, com.trtr.handwork.Sherds.pottery(kiln.takeSetters()));
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
         }
         player.displayClientMessage(kiln.status(), true);
@@ -206,8 +269,9 @@ public class KilnBlock extends Block implements EntityBlock, Looks.Source {
         boolean cracks = kiln.cracksIfTaken(slot);
         ItemStack taken = kiln.takeOut(slot, max);
         int cracked = 0, lost = kiln.takeSherds();
+        int shockOdds = HOT_BRICK_CRACKS + kiln.setters();
         for (int i = 0; cracks && i < taken.getCount(); i++) {
-            if (level.random.nextInt(HOT_BRICK_CRACKS) == 0) cracked++;
+            if (level.random.nextInt(shockOdds) == 0) cracked++;
         }
         taken.shrink(cracked);
         if (cracked > 0) {

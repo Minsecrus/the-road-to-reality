@@ -46,7 +46,7 @@ public final class HandworkClient {
         @Override
         public void render(HandworkBlockEntity bench, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
             Level level = bench.getLevel();
-            if (level == null || bench.work() == HandWork.SCRAPE) return;
+            if (level == null || bench.work() == HandWork.SCRAPE || bench.work() == HandWork.CHOP) return;
             long seed = bench.getBlockPos().asLong();
             pose.pushPose();
             if (bench.work() == HandWork.CRUSH) {

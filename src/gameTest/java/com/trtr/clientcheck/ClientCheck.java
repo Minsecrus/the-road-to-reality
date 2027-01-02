@@ -2457,12 +2457,14 @@ public final class ClientCheck {
                     }
                     case "beads" -> {
                         for (int i = 0; i < 2; i++) furnace.charge(charcoal);
-                        for (int i = 0; i < 4; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+                        for (int i = 0; i < 5; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
                         furnace.ignite();
                         for (int second = 0; second < 120; second++) furnace.stepSecond();
                     }
                     case "molten" -> {
-                        for (int second = 0; second < 45; second++) {
+                        for (int i = 0; i < 4; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+                        if (!furnace.isLit()) furnace.ignite();
+                        for (int second = 0; second < 60; second++) {
                             if (second % 5 == 0) furnace.pump();
                             furnace.stepSecond();
                         }

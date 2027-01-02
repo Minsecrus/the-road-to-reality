@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/oak_log",
+    "oak_log": "minecraft:block/oak_log",
+    "stripped_oak_log": "minecraft:block/stripped_oak_log",
+    "oak_log_top": "minecraft:block/oak_log_top"
+  },
+  "elements": [
+    {"from": [4.5, 10, 5], "to": [7.7, 16, 11], "faces": {"north": {"texture": "#oak_log"}, "south": {"texture": "#oak_log"}, "east": {"texture": "#stripped_oak_log"}, "west": {"texture": "#oak_log"}, "up": {"texture": "#oak_log_top", "uv": [4, 5, 8, 11], "cullface": "up"}}},
+    {"from": [8.3, 10, 5], "to": [11.5, 16, 11], "faces": {"north": {"texture": "#oak_log"}, "south": {"texture": "#oak_log"}, "east": {"texture": "#oak_log"}, "west": {"texture": "#stripped_oak_log"}, "up": {"texture": "#oak_log_top", "uv": [8, 5, 12, 11], "cullface": "up"}}}
+  ]
+}

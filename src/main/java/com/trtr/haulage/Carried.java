@@ -23,7 +23,32 @@ public final class Carried {
     public static Container of(Player player) {
         Container all = player.getInventory();
         for (PackContainer pack : packs(player)) all = new CompoundContainer(all, pack);
+        for (ToolPouchContainer pouch : pouches(player)) all = new CompoundContainer(all, pouch);
         return all;
+    }
+
+    /** 随身的工具袋（物品栏里、背着的背包里的都算），只算装着东西的。 */
+    static List<ToolPouchContainer> pouches(Player player) {
+        List<ToolPouchContainer> list = new ArrayList<>();
+        Inventory inv = player.getInventory();
+        for (int slot = 0; slot < inv.getContainerSize(); slot++) {
+            int idx = slot;
+            ItemStack stack = inv.getItem(idx);
+            if (stack.getItem() instanceof ToolPouchItem
+                    && stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).getSlots() > 0) {
+                list.add(ToolPouchContainer.of(stack, () -> inv.getItem(idx), null));
+            }
+        }
+        PackContainer worn = PackContainer.of(player);
+        for (int slot = 0; slot < worn.getContainerSize(); slot++) {
+            int idx = slot;
+            ItemStack stack = worn.getItem(idx);
+            if (stack.getItem() instanceof ToolPouchItem
+                    && stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).getSlots() > 0) {
+                list.add(ToolPouchContainer.of(stack, () -> worn.getItem(idx), worn::setChanged));
+            }
+        }
+        return list;
     }
 
     /** 随身的背包：背着的在前，揣着的只算装了东西的。 */

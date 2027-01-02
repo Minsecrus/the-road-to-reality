@@ -38,6 +38,13 @@ public final class HeatModule {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GreenStackBlockEntity>> GREEN_STACK_ENTITY = TRTRBlockEntities.TYPES.register(
             "green_firewood_stack", () -> BlockEntityType.Builder.of(GreenStackBlockEntity::new, GREEN_STACK.get()).build(null));
 
+    /** 固定砖炭窑（docs/055 第 47 条）：砖砌可反复装卸炭窑，关门即封严，还能用空陶罐接木焦油。 */
+    public static final DeferredBlock<CharcoalKilnBlock> CHARCOAL_KILN = TRTRBlocks.BLOCKS.register("charcoal_kiln", () -> new CharcoalKilnBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0F, 5.0F).sound(SoundType.STONE).noOcclusion()
+                    .lightLevel(state -> state.getValue(CharcoalKilnBlock.LIT) ? (state.getValue(CharcoalKilnBlock.OPEN) ? 10 : 5) : 0)));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CharcoalKilnBlockEntity>> CHARCOAL_KILN_ENTITY = TRTRBlockEntities.TYPES.register(
+            "charcoal_kiln", () -> BlockEntityType.Builder.of(CharcoalKilnBlockEntity::new, CHARCOAL_KILN.get()).build(null));
+
     /** 换热器：烟从陶管里过，进炉的风从管子外面过，烟带走的热还回炉里一半。压在炉顶、窑口上，它自己也是一节烟囱。 */
     public static final DeferredBlock<Block> RECUPERATOR = TRTRBlocks.BLOCKS.register("recuperator", () -> new Block(
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()));
@@ -63,6 +70,7 @@ public final class HeatModule {
     static {
         TRTRItems.ITEMS.registerSimpleBlockItem(INSULATING_BRICKS);
         TRTRItems.ITEMS.registerSimpleBlockItem(GREEN_STACK);
+        TRTRItems.ITEMS.registerSimpleBlockItem(CHARCOAL_KILN);
         TRTRItems.ITEMS.registerSimpleBlockItem(RECUPERATOR);
     }
 
@@ -101,7 +109,7 @@ public final class HeatModule {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamDevices.Accumulator>> ACCUMULATOR_ENTITY = entity("steam_accumulator", SteamDevices.Accumulator::new, ACCUMULATOR);
 
     private static final Set<String> HINTS = Set.of("steam_pipe", "exhaust_pipe", "steam_valve", "steam_trap", "reducing_valve", "calorifier", "cast_iron_radiator", "steam_accumulator", "cooling_tower",
-            "green_firewood", "green_firewood_stack", "recuperator", "raw_insulating_brick", "insulating_bricks");
+            "green_firewood", "green_firewood_stack", "charcoal_kiln", "recuperator", "raw_insulating_brick", "insulating_bricks");
 
     public static void init(IEventBus modBus) {
         FurnaceBlockEntity.registerFuel(FurnaceFuel.GREEN_FIREWOOD, GREEN_FIREWOOD);

@@ -14,6 +14,11 @@ public final class HeatLoad {
     /** 这一叠东西，当成一份料交给 {@code process.FurnaceModel}。 */
     public static Mixture of(ItemStack stack) {
         if (stack.isEmpty()) return Mixture.empty(Heat.AMBIENT_K);
+        if (stack.is(com.trtr.TRTRItems.CRUCIBLE.get()) && !com.trtr.item.CrucibleItem.isEmpty(stack)) {
+            Mixture pot = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.SILICA,
+                    Weights.kg(stack) * 1000 / TRTRSubstances.SILICA.molarMass());
+            return pot.plusAll(com.trtr.item.CrucibleItem.stateOf(stack, 0, Heat.AMBIENT_K).contents());
+        }
         Mixture made = Compositions.of(stack);
         if (!made.isEmpty()) return made.scaled(stack.getCount());
         double kg = Weights.kg(stack);

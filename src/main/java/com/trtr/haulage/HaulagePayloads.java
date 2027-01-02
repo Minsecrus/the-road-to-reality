@@ -18,9 +18,24 @@ public final class HaulagePayloads {
         }
     }
 
+    public record CycleToolPouch(int delta) implements CustomPacketPayload {
+        public static final Type<CycleToolPouch> TYPE = new Type<>(HaulageModule.id("tool_pouch_cycle"));
+        public static final StreamCodec<ByteBuf, CycleToolPouch> STREAM_CODEC =
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT.map(CycleToolPouch::new, CycleToolPouch::delta);
+
+        @Override
+        public Type<CycleToolPouch> type() {
+            return TYPE;
+        }
+    }
+
     static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(OpenPack.TYPE, OpenPack.STREAM_CODEC, (payload, context) -> {
+        var registrar = event.registrar("1");
+        registrar.playToServer(OpenPack.TYPE, OpenPack.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) PackMenu.openWorn(player);
+        });
+        registrar.playToServer(CycleToolPouch.TYPE, CycleToolPouch.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) ToolPouchItem.cycle(player, payload.delta());
         });
     }
 

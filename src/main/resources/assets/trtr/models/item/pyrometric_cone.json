@@ -2,5 +2,25 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/pyrometric_cone"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:cone_bend": 0.33
+      },
+      "model": "trtr:item/pyrometric_cone_lean"
+    },
+    {
+      "predicate": {
+        "trtr:cone_bend": 0.66
+      },
+      "model": "trtr:item/pyrometric_cone_bent"
+    },
+    {
+      "predicate": {
+        "trtr:cone_bend": 1.0
+      },
+      "model": "trtr:item/pyrometric_cone_flat"
+    }
+  ]
 }

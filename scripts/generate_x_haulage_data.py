@@ -66,6 +66,75 @@ shaped('grass_satchel', ['FF', 'FF'], {'F': 'plant_fiber'})
 unlock('grass_satchel', 'plant_fiber')
 
 # ---------------------------------------------------------------------------------------------------------
+# Tiered packs (docs/053, docs/054 #04): leather pack (108), canvas pack (144), metal-frame pack (180).
+# ---------------------------------------------------------------------------------------------------------
+LEATHER, BRASS = 'mech_bellows_leather', 'mech_brass'
+m = Shape('haulage_leather_pack', LEATHER, cutout=True)
+m.box((3, 2, 5.2), (13, 13, 11.2), LEATHER)
+m.box((2.6, 12.2, 4.8), (13.4, 13.6, 11.4), LEATHER)          # top flap
+m.box((2.8, 7.2, 4.6), (13.2, 12.4, 5.4), LEATHER)            # front flap
+for x in (4.5, 10.5):
+    m.box((x, 4.5, 4.4), (x + 1.2, 12.6, 4.9), CORD)          # front strap
+    m.box((x, 6.2, 4.2), (x + 1.2, 7.2, 4.8), Beam(BRASS, 'x'))  # brass buckle
+    m.box((x, 3, 11.2), (x + 1.2, 12.5, 12.0), LEATHER)       # shoulder strap
+m.save()
+item_view('leather_pack', 'haulage_leather_pack', gui_scale=0.95, gui=(25, 205, 0))
+shaped('leather_pack', ['LRL', 'LBL', 'LLL'], {'L': 'minecraft:leather', 'R': 'rope', 'B': 'minecraft:copper_ingot'})
+unlock('leather_pack', 'minecraft:leather')
+
+CANVAS_TEX = 'pack_canvas'
+m = Shape('haulage_canvas_pack', CANVAS_TEX, cutout=True)
+m.box((2.5, 1.5, 4.8), (13.5, 13.5, 11.4), CANVAS_TEX)
+m.box((2.2, 12.5, 4.5), (13.8, 14.2, 11.7), CANVAS_TEX)
+m.box((2.4, 7.8, 4.3), (13.6, 12.8, 5.0), CANVAS_TEX)
+m.box((1.6, 3, 6.0), (2.6, 9, 10.2), CANVAS_TEX)              # left pocket
+m.box((13.4, 3, 6.0), (14.4, 9, 10.2), CANVAS_TEX)            # right pocket
+for x in (4.2, 10.6):
+    m.box((x, 3.5, 4.1), (x + 1.2, 13.2, 4.7), LEATHER)
+    m.box((x, 6.5, 3.9), (x + 1.2, 7.6, 4.6), Beam(BRASS, 'x'))
+    m.box((x, 2.5, 11.4), (x + 1.2, 13, 12.2), LEATHER)
+m.save()
+item_view('canvas_pack', 'haulage_canvas_pack', gui_scale=0.9, gui=(25, 205, 0))
+shaped('canvas_pack', ['CLC', 'CBC', 'CCC'], {'C': 'canvas', 'L': 'minecraft:leather', 'B': 'bronze_ingot'})
+unlock('canvas_pack', 'canvas')
+
+m = Shape('haulage_frame_pack', CANVAS_TEX, cutout=True)
+for x in (2.2, 12.8):                                          # vertical tubular iron frame rails
+    m.box((x, 0.5, 11.2), (x + 1.0, 15.2, 12.2), Beam(IRON, 'y'))
+for y in (1.5, 7.5, 14.2):                                     # crossbars
+    m.box((2.2, y, 11.2), (13.8, y + 1.0, 12.2), Beam(IRON, 'x'))
+m.box((2.6, 2.2, 4.6), (13.4, 14.0, 11.2), CANVAS_TEX)
+m.box((2.4, 13.0, 4.2), (13.6, 14.8, 11.4), LEATHER)
+m.box((1.5, 3.2, 5.8), (2.6, 9.8, 10.2), CANVAS_TEX)
+m.box((13.4, 3.2, 5.8), (14.5, 9.8, 10.2), CANVAS_TEX)
+for x in (4.2, 10.6):
+    m.box((x, 3.5, 4.0), (x + 1.2, 13.6, 4.6), LEATHER)
+    m.box((x, 6.8, 3.8), (x + 1.2, 7.8, 4.6), Beam(BRASS, 'x'))
+    m.box((x, 2.2, 12.2), (x + 1.2, 13.5, 12.9), LEATHER)
+m.save()
+item_view('frame_pack', 'haulage_frame_pack', gui_scale=0.88, gui=(25, 205, 0))
+shaped('frame_pack', ['ICI', 'ILI', 'IRI'], {'I': 'wrought_iron_bar', 'C': 'canvas', 'L': 'minecraft:leather', 'R': 'rope'})
+unlock('frame_pack', 'wrought_iron_bar')
+
+# ---------------------------------------------------------------------------------------------------------
+# Tool pouch (docs/053, docs/054 #05): 1 hotbar slot with visual active tool handle overrides.
+# ---------------------------------------------------------------------------------------------------------
+for suffix in ('knife', 'axe', 'pick', 'hammer'):
+    item_model(f'tool_pouch_{suffix}')
+write('assets/trtr/models/item/tool_pouch.json', {
+    'parent': 'minecraft:item/generated',
+    'textures': {'layer0': 'trtr:item/tool_pouch'},
+    'overrides': [
+        {'predicate': {'trtr:pouch_tool': 0.25}, 'model': 'trtr:item/tool_pouch_knife'},
+        {'predicate': {'trtr:pouch_tool': 0.50}, 'model': 'trtr:item/tool_pouch_axe'},
+        {'predicate': {'trtr:pouch_tool': 0.75}, 'model': 'trtr:item/tool_pouch_pick'},
+        {'predicate': {'trtr:pouch_tool': 1.00}, 'model': 'trtr:item/tool_pouch_hammer'},
+    ],
+})
+shaped('tool_pouch', ['R R', 'LLL', ' L '], {'L': 'minecraft:leather', 'R': 'rope'})
+unlock('tool_pouch', 'minecraft:leather')
+
+# ---------------------------------------------------------------------------------------------------------
 # Ox cart: the axle is at z = 18, 12 texels up; the shafts run forward (north) along both sides of the animal.
 # Bed and wheel are two models (the wheels turn); the item shows both.
 # ---------------------------------------------------------------------------------------------------------
@@ -153,10 +222,24 @@ unlock('steam_locomotive', 'iron_boiler')
 lang({
     'item.trtr.grass_satchel': ('草编挎包', 'Grass Satchel'),
     'item.trtr.back_basket': ('背篓', 'Back Basket'),
+    'item.trtr.leather_pack': ('皮革背包', 'Leather Pack'),
+    'item.trtr.canvas_pack': ('帆布背包', 'Canvas Pack'),
+    'item.trtr.frame_pack': ('金属框架背包', 'Metal-Frame Pack'),
+    'item.trtr.tool_pouch': ('工具袋', 'Tool Pouch'),
     'item.trtr.pliant_twig': ('柔枝', 'Pliant Twigs'),
     'key.trtr.back_basket': ('打开背着的背包', 'Open Worn Pack'),
+    'key.trtr.tool_pouch_cycle': ('切换工具袋工具', 'Cycle Tool Pouch'),
     'tooltip.trtr.grass_satchel': ('潜行右键背上，按 E 就能用；拿在手里右键打开', 'Sneak-use to wear it: it opens with your inventory. Use in hand to look inside'),
     'tooltip.trtr.back_basket': ('潜行右键背上，按 E 就能用；拿在手里右键打开', 'Sneak-use to wear it: it opens with your inventory. Use in hand to look inside'),
+    'tooltip.trtr.leather_pack': ('108 格随身容量。潜行右键背上，按 E 就能用；拿在手里右键打开', '108 extra slots. Sneak-use to wear it; opens with your inventory'),
+    'tooltip.trtr.canvas_pack': ('144 格随身容量。潜行右键背上，按 E 就能用；拿在手里右键打开', '144 extra slots. Sneak-use to wear it; opens with your inventory'),
+    'tooltip.trtr.frame_pack': ('180 格随身容量。潜行右键背上，按 E 就能用；拿在手里右键打开', '180 extra slots. Sneak-use to wear it; opens with your inventory'),
+    'tooltip.trtr.tool_pouch': ('收 9 件手工工具。右键整理，潜行右键抽出当前工具；Shift+滚轮或按快捷键直接循环切换手边工具，木工台也能直接取用',
+                                'Holds 9 hand tools. Use to organise, sneak-use to draw; Shift+scroll or press key to cycle active tool in one hotbar slot. Benches use tools directly from it'),
+    'tooltip.trtr.tool_pouch.active': ('当前露出：%s', 'Ready: %s'),
+    'message.trtr.tool_pouch.selected': ('工具袋已选：%s', 'Tool pouch ready: %s'),
+    'message.trtr.tool_pouch.switched': ('切换工具：%s', 'Switched tool: %s'),
+    'message.trtr.tool_pouch.stowed': ('已收进工具袋：%s', 'Stowed in tool pouch: %s'),
     'tooltip.trtr.pliant_twig': ('从树叶里折的嫩枝，编筐用', 'Young shoots broken out of the leaves; for basketry'),
     'item.trtr.ox_cart': ('牛车', 'Ox Cart'),
     'entity.trtr.ox_cart': ('牛车', 'Ox Cart'),

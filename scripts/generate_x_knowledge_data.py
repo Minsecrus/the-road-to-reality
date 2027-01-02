@@ -27,8 +27,19 @@ for recipe, ingredient in {'sample_bars': 'bronze_ingot', 'blowpipe_kit': 'iron_
 # ---- models
 INSTRUMENTS = ['sample_bars', 'touchstone', 'blowpipe_kit', 'flame_test_wire', 'fire_colour_card', 'balance',
                'hydrometer', 'litmus_paper', 'mercury_thermometer', 'pyrometer', 'dynamometer']
-for name in INSTRUMENTS + ['pyrometric_cone', 'assay_reagent', 'assay_slip', 'notebook']:
+for name in INSTRUMENTS + ['assay_reagent', 'assay_slip', 'notebook']:
     item_model(name)
+for suffix in ('lean', 'bent', 'flat'):
+    item_model(f'pyrometric_cone_{suffix}')
+write('assets/trtr/models/item/pyrometric_cone.json', {
+    'parent': 'minecraft:item/generated',
+    'textures': {'layer0': 'trtr:item/pyrometric_cone'},
+    'overrides': [
+        {'predicate': {'trtr:cone_bend': 0.33}, 'model': 'trtr:item/pyrometric_cone_lean'},
+        {'predicate': {'trtr:cone_bend': 0.66}, 'model': 'trtr:item/pyrometric_cone_bent'},
+        {'predicate': {'trtr:cone_bend': 1.00}, 'model': 'trtr:item/pyrometric_cone_flat'},
+    ],
+})
 # Assay bench: a table with a drawer cabinet (front north), a pan balance, a cupel on its tile and three reagent bottles.
 BRASS = {'all': [0, 0, 8, 1]}
 
@@ -458,8 +469,14 @@ T.update({
  'tooltip.trtr.knowledge.pyrometer': ('对着炉子右键读炉温；带在身上，炉况里也读得到。冷端不在冰点上就有偏差：对着正在化的冰量一次', 'Use on a furnace to read its temperature; carried, furnace status shows it too. It is off while its cold end is not at the ice point: take one reading on melting ice'),
  'tooltip.trtr.knowledge.dynamometer': ('夹在轴、齿轮箱或机器的轴头上右键，读转速和扭矩，两样相乘就是功率；带在身上，看轴时后面也有数',
                                           'Use on a shaft, a gearbox or a machine to read its speed and torque, and the power the two make; carried, it adds them to whatever you look at'),
- 'tooltip.trtr.knowledge.pyrometric_cone': ('放进陶窑一起烧，事后看它记下的最高窑温',
-                                            'Fire it in a kiln with the ware; afterwards it tells the hottest the kiln got'),
+ 'tooltip.trtr.knowledge.pyrometric_cone': ('未进窑时潜行右键换号数（06/1/6/10 号）；放进窑内不同格位同烧，出窑看弯曲差异与最高窑温',
+                                            'Sneak-use unfired to switch cone number (06/1/6/10); fire across kiln slots to read bend differences and peak heat'),
+ 'tooltip.trtr.knowledge.cone_grade': ('%s 号锥（%s K 弯倒）· %s', 'Cone %s (bends at %s K) · %s'),
+ 'tooltip.trtr.knowledge.cone_state.upright': ('直立', 'upright'),
+ 'tooltip.trtr.knowledge.cone_state.leaning': ('微弯', 'leaning'),
+ 'tooltip.trtr.knowledge.cone_state.bent': ('弯倒', 'bent'),
+ 'tooltip.trtr.knowledge.cone_state.flat': ('塌平过烧', 'slumped/overfired'),
+ 'message.trtr.knowledge.cone_grade_set': ('已调为 %s 号测温锥（%s K 弯倒）', 'Set to Pyrometric Cone %s (bends at %s K)'),
  'tooltip.trtr.knowledge.assay_slip': ('%s 的化验结果', 'Assay of %s'),
  'tooltip.trtr.knowledge.assay_slip_blank': ('空白的化验单', 'A blank assay slip'),
  'tooltip.trtr.knowledge.notebook': ('右键翻开。它只记你亲眼见过的', 'Use to open. It records only what you have seen for yourself'),

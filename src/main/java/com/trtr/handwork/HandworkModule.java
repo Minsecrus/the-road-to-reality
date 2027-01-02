@@ -46,13 +46,17 @@ public final class HandworkModule {
             () -> new ScrapingBeamBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD)
                     .noOcclusion()));
     public static final DeferredItem<BlockItem> SCRAPING_BEAM_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(SCRAPING_BEAM);
+    public static final DeferredBlock<ChoppingBlockBlock> CHOPPING_BLOCK = TRTRBlocks.BLOCKS.register("chopping_block",
+            () -> new ChoppingBlockBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.2F).sound(SoundType.WOOD)
+                    .noOcclusion()));
+    public static final DeferredItem<BlockItem> CHOPPING_BLOCK_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(CHOPPING_BLOCK);
 
     /** 敲坏的燧石留下的碎片（{@link Sherds}）。 */
     public static final DeferredItem<net.minecraft.world.item.Item> FLINT_CHIPS = TRTRItems.ITEMS.registerSimpleItem("flint_chips");
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HandworkBlockEntity>> ENTITY =
             TRTRBlockEntities.TYPES.register("handwork", () -> BlockEntityType.Builder
-                    .of(HandworkBlockEntity::new, ORE_ON_ROCK.get(), RESTING_SIEVE.get(), SCRAPING_BEAM.get()).build(null));
+                    .of(HandworkBlockEntity::new, ORE_ON_ROCK.get(), RESTING_SIEVE.get(), SCRAPING_BEAM.get(), CHOPPING_BLOCK.get()).build(null));
 
     private static final VoxelShape ORE_SPOT = Block.box(2, 0, 2, 14, 3, 14);
 

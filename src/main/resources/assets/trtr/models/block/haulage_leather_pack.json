@@ -1,0 +1,625 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/mech_bellows_leather",
+    "mech_bellows_leather": "trtr:block/mech_bellows_leather",
+    "mech_brass_beam": "trtr:block/mech_brass_beam",
+    "mech_brass_end": "trtr:block/mech_brass_end",
+    "mech_rope_coil": "trtr:block/mech_rope_coil"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2,
+        5.2
+      ],
+      "to": [
+        13,
+        13,
+        11.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            3,
+            13,
+            14
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "south": {
+          "uv": [
+            3,
+            3,
+            13,
+            14
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "east": {
+          "uv": [
+            4.8,
+            3,
+            10.8,
+            14
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "west": {
+          "uv": [
+            5.2,
+            3,
+            11.2,
+            14
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "up": {
+          "uv": [
+            3,
+            5.2,
+            13,
+            11.2
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "down": {
+          "uv": [
+            3,
+            4.8,
+            13,
+            10.8
+          ],
+          "texture": "#mech_bellows_leather"
+        }
+      }
+    },
+    {
+      "from": [
+        2.6,
+        12.2,
+        4.8
+      ],
+      "to": [
+        13.4,
+        13.6,
+        11.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.6,
+            2.4,
+            13.4,
+            3.8
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "south": {
+          "uv": [
+            2.6,
+            2.4,
+            13.4,
+            3.8
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "east": {
+          "uv": [
+            4.6,
+            2.4,
+            11.2,
+            3.8
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "west": {
+          "uv": [
+            4.8,
+            2.4,
+            11.4,
+            3.8
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "up": {
+          "uv": [
+            2.6,
+            4.8,
+            13.4,
+            11.4
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "down": {
+          "uv": [
+            2.6,
+            4.6,
+            13.4,
+            11.2
+          ],
+          "texture": "#mech_bellows_leather"
+        }
+      }
+    },
+    {
+      "from": [
+        2.8,
+        7.2,
+        4.6
+      ],
+      "to": [
+        13.2,
+        12.4,
+        5.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.8,
+            3.6,
+            13.2,
+            8.8
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "south": {
+          "uv": [
+            2.8,
+            3.6,
+            13.2,
+            8.8
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "east": {
+          "uv": [
+            10.6,
+            3.6,
+            11.4,
+            8.8
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "west": {
+          "uv": [
+            4.6,
+            3.6,
+            5.4,
+            8.8
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "up": {
+          "uv": [
+            2.8,
+            4.6,
+            13.2,
+            5.4
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "down": {
+          "uv": [
+            2.8,
+            10.6,
+            13.2,
+            11.4
+          ],
+          "texture": "#mech_bellows_leather"
+        }
+      }
+    },
+    {
+      "from": [
+        4.52,
+        4.5,
+        4.4
+      ],
+      "to": [
+        5.68,
+        12.6,
+        4.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.3,
+            3.4,
+            11.5,
+            11.5
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            3.4,
+            5.7,
+            11.5
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "east": {
+          "uv": [
+            11.1,
+            3.4,
+            11.6,
+            11.5
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "west": {
+          "uv": [
+            4.4,
+            3.4,
+            4.9,
+            11.5
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            4.4,
+            5.7,
+            4.9
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            11.1,
+            5.7,
+            11.6
+          ],
+          "texture": "#mech_rope_coil"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        6.2,
+        4.2
+      ],
+      "to": [
+        5.7,
+        7.2,
+        4.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.3,
+            15,
+            11.5,
+            16
+          ],
+          "texture": "#mech_brass_beam"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            15,
+            5.7,
+            16
+          ],
+          "texture": "#mech_brass_beam"
+        },
+        "east": {
+          "uv": [
+            15.2,
+            0,
+            15.8,
+            1
+          ],
+          "texture": "#mech_brass_end"
+        },
+        "west": {
+          "uv": [
+            15.2,
+            0,
+            15.8,
+            1
+          ],
+          "texture": "#mech_brass_end"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            15,
+            5.7,
+            16
+          ],
+          "texture": "#mech_brass_beam"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            15,
+            5.7,
+            16
+          ],
+          "texture": "#mech_brass_beam"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        3,
+        11.2
+      ],
+      "to": [
+        5.7,
+        12.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.3,
+            3.5,
+            11.5,
+            13
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            3.5,
+            5.7,
+            13
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "east": {
+          "uv": [
+            4,
+            3.5,
+            4.8,
+            13
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "west": {
+          "uv": [
+            11.2,
+            3.5,
+            12,
+            13
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            11.2,
+            5.7,
+            12
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4,
+            5.7,
+            4.8
+          ],
+          "texture": "#mech_bellows_leather"
+        }
+      }
+    },
+    {
+      "from": [
+        10.52,
+        4.5,
+        4.4
+      ],
+      "to": [
+        11.68,
+        12.6,
+        4.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.3,
+            3.4,
+            5.5,
+            11.5
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            3.4,
+            11.7,
+            11.5
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "east": {
+          "uv": [
+            11.1,
+            3.4,
+            11.6,
+            11.5
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "west": {
+          "uv": [
+            4.4,
+            3.4,
+            4.9,
+            11.5
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            4.4,
+            11.7,
+            4.9
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            11.1,
+            11.7,
+            11.6
+          ],
+          "texture": "#mech_rope_coil"
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        6.2,
+        4.2
+      ],
+      "to": [
+        11.7,
+        7.2,
+        4.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.3,
+            15,
+            5.5,
+            16
+          ],
+          "texture": "#mech_brass_beam"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            15,
+            11.7,
+            16
+          ],
+          "texture": "#mech_brass_beam"
+        },
+        "east": {
+          "uv": [
+            15.2,
+            0,
+            15.8,
+            1
+          ],
+          "texture": "#mech_brass_end"
+        },
+        "west": {
+          "uv": [
+            15.2,
+            0,
+            15.8,
+            1
+          ],
+          "texture": "#mech_brass_end"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            15,
+            11.7,
+            16
+          ],
+          "texture": "#mech_brass_beam"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            15,
+            11.7,
+            16
+          ],
+          "texture": "#mech_brass_beam"
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        3,
+        11.2
+      ],
+      "to": [
+        11.7,
+        12.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.3,
+            3.5,
+            5.5,
+            13
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            3.5,
+            11.7,
+            13
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "east": {
+          "uv": [
+            4,
+            3.5,
+            4.8,
+            13
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "west": {
+          "uv": [
+            11.2,
+            3.5,
+            12,
+            13
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            11.2,
+            11.7,
+            12
+          ],
+          "texture": "#mech_bellows_leather"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            4,
+            11.7,
+            4.8
+          ],
+          "texture": "#mech_bellows_leather"
+        }
+      }
+    }
+  ]
+}

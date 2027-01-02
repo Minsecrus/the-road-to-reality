@@ -8,11 +8,30 @@ from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, sha
 
 # ---- kneading: any number of clay and any number of grit; the 3 : 1 mixture keeps its ordinary recipe for the recipe book
 write('data/trtr/recipe/clay_mixing.json', {'type': 'trtr:clay_mixing', 'category': 'misc'})
-tag('item', 'greenware', ['trtr:mold_blank', 'trtr:raw_crucible', 'trtr:raw_jar', 'trtr:raw_crock', 'trtr:raw_clay_pot', 'trtr:raw_steamer', 'trtr:raw_oil_lamp',
+tag('item', 'greenware', ['trtr:mold_blank', 'trtr:raw_brick', 'trtr:raw_crucible', 'trtr:raw_jar', 'trtr:raw_crock', 'trtr:raw_clay_pot', 'trtr:raw_steamer', 'trtr:raw_oil_lamp',
                           'trtr:raw_stoneware_vat', 'trtr:raw_ceramic_pipe', 'trtr:raw_test_tile', 'trtr:raw_coin_mold']
     + [f'trtr:raw_{shape}_mold' for shape in ('ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife', 'bell', 'sword', 'plate')])
 shapeless('raw_test_tile', ['tempered_clay'], count=4)
 unlock('raw_test_tile', 'tempered_clay')
+
+# ---- gang brick molds (docs/055 #49) and cracked-jar dry goods (docs/055 #54)
+item_model('raw_brick')
+for mold_name in ('brick_mold', 'large_brick_mold'):
+    item_model(f'{mold_name}_filled')
+    write(f'assets/trtr/models/item/{mold_name}.json', {
+        'parent': 'minecraft:item/generated',
+        'textures': {'layer0': f'trtr:item/{mold_name}'},
+        'overrides': [{'predicate': {'trtr:mold_filled': 1.0}, 'model': f'trtr:item/{mold_name}_filled'}],
+    })
+shaped('brick_mold', ['PPP', 'S S', 'PPP'], {'P': '#minecraft:planks', 'S': 'minecraft:stick'})
+unlock('brick_mold', 'tempered_clay')
+shaped('large_brick_mold', ['PNP', 'N N', 'PNP'], {'P': '#minecraft:planks', 'N': 'iron_nails'})
+unlock('large_brick_mold', 'iron_nails')
+tag('item', 'jar_dry_goods', [
+    'trtr:quicklime', 'trtr:slaked_lime', 'trtr:wood_ash', 'trtr:grog', 'trtr:crushed_ore', 'trtr:ore_concentrate',
+    'trtr:salt', 'trtr:flour', 'trtr:black_powder', 'minecraft:wheat_seeds', 'minecraft:clay_ball',
+    'minecraft:sand', 'minecraft:red_sand', 'minecraft:sugar', 'minecraft:bone_meal', 'minecraft:gunpowder',
+])
 
 # ---- test tiles: trtr:tile is (3 x cracks + pores) / 100; layer 0 takes the colour of the clay, layer 1 shows the pores
 for name, pores in (('raw_test_tile', (0,)), ('test_tile', (0, 1, 2))):
@@ -67,6 +86,18 @@ for place, tool in enumerate(('ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife
 write('assets/trtr/models/item/wooden_pattern.json', pattern)
 
 lang({
+    'item.trtr.raw_brick': ('砖坯', 'Unfired Brick'),
+    'item.trtr.brick_mold': ('木质连排砖模', 'Wooden Gang Brick Mold'),
+    'item.trtr.large_brick_mold': ('铁箍六连砖模', 'Iron-Bound Gang Brick Mold'),
+    'tooltip.trtr.raw_brick': ('连排砖模压出的湿砖坯，晾干后进窑烧成砖', 'Molded unfired brick; dry and fire in a kiln into brick'),
+    'tooltip.trtr.brick_mold': ('空模右键压入 %s 份陶泥或黏土；满模对空晾架右键整板脱模上架，或对空脱模收进身上',
+                                'Empty: use to press %s tempered clay or clay balls. Full: use on an empty drying rack to demold a batch, or in air to collect wet bricks'),
+    'tooltip.trtr.brick_mold.filled': ('已压满 %s 块湿砖坯，可对晾架或空中右键脱模', 'Packed with %s wet bricks: use on a drying rack or in air to demold'),
+    'message.trtr.brick_mold.needs_clay': ('身上至少需要 %s 份夹砂陶泥或黏土球', 'Needs at least %s tempered clay or clay balls'),
+    'message.trtr.brick_mold.filled': ('压满一板 %s 块砖坯，可对空晾架脱模', 'Pressed a batch of %s bricks: demold onto an empty drying rack'),
+    'tooltip.trtr.glaze.dry_reuse': ('釉裂漏液，但潜行右键仍可装干散料（生石灰、面粉、盐等）防潮',
+                                     'Cracked glaze leaks liquids, but sneak-use still packs dry goods (quicklime, flour, salt) out of the rain'),
+    'tooltip.trtr.jar_dry': ('装干料：%s ×%s/%s（潜行右键倒出）', 'Dry goods: %s ×%s/%s (sneak-use to empty)'),
     'item.trtr.raw_test_tile': ('泥料试片坯', 'Unfired Test Tile'), 'item.trtr.test_tile': ('泥料试片', 'Test Tile'), 'block.trtr.potters_wheel': ("陶轮", "Potter's Wheel"),
     'tooltip.trtr.raw_test_tile': ('晾干了看它裂不裂，再放进窑里', 'Let it dry and see whether it cracks, then fire it'),
     'tooltip.trtr.test_tile': ('裂纹、颜色和气孔都在面上。对着水右键，看它渗不渗', 'Cracks, colour and pores are there to see. Use it on water to see how it drinks'),

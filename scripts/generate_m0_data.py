@@ -73,6 +73,16 @@ def drying_rack(hide=None):
         face = {'green': 'trim:dark_oak', 'pale': ('green_firewood_stack_side', [0, 11, 12, 15], 90), 'firewood': ('firewood_stack_side', [0, 11, 12, 15], 90)}[hide]
         for n, x in enumerate((3, 5.5, 8, 10.5)):
             rack.box(x, 1, 4.5 + n % 2 * 0.25, x + 2.25, 13 - n % 3, 6.5, 'trim:dark_oak', n=face, s=face, u=(end, [1, 1, 4, 4]), d=(end, [1, 1, 4, 4]))
+    elif hide in ('bricks4_wet', 'bricks4_half', 'bricks4_dry', 'bricks6_wet', 'bricks6_half', 'bricks6_dry'):
+        # Unfired bricks laid neatly across two drying ledges on the rack (4 or 6 per board).
+        six = hide.startswith('bricks6')
+        tex = 'minecraft:block/mud' if hide.endswith('_wet') else 'minecraft:block/clay' if hide.endswith('_half') else 'minecraft:block/packed_mud'
+        for y in (3.5, 8.5):
+            rack.box(2.5, y - 0.8, 5.5, 13.5, y, 10.5, 'trim:oak')
+            xs = (3.0, 6.5, 10.0) if six else (3.5, 8.5)
+            w = 2.8 if six else 4.0
+            for x in xs:
+                rack.box(x, y, 6.0, x + w, y + 2.2, 10.0, tex)
     elif hide:
         rack.box(2.5, 2, 7.5, 13.5, 13.5, 7.5, f'fire/hide_{hide}', only='ns', n=(f'fire/hide_{hide}', [0, 0, 16, 16]),
                  s=(f'fire/hide_{hide}', [16, 0, 0, 16]))
@@ -83,9 +93,23 @@ for suffix, hide in {'': None, '_wet': 'wet', '_half': 'half', '_dry': 'dry'}.it
     drying_rack(hide).write('drying_rack' + suffix)
 for suffix, wood in {'_wood_wet': 'green', '_wood_half': 'pale', '_wood_dry': 'firewood'}.items():
     drying_rack(wood).write('drying_rack' + suffix)
-facing_states('drying_rack', {
-    **{f'stage={stage},wood=false': 'drying_rack' + ['', '_wet', '_half', '_dry'][stage] for stage in range(4)},
-    **{f'stage={stage},wood=true': 'drying_rack' + ['', '_wood_wet', '_wood_half', '_wood_dry'][stage] for stage in range(4)}})
+for bricks, tag_name in ((1, 'bricks4'), (2, 'bricks6')):
+    for stage_suffix in ('wet', 'half', 'dry'):
+        drying_rack(f'{tag_name}_{stage_suffix}').write(f'drying_rack_{tag_name}_{stage_suffix}')
+rack_states = {}
+for stage in range(4):
+    for wood in ('false', 'true'):
+        for bricks in (0, 1, 2):
+            if stage == 0:
+                model = 'drying_rack'
+            elif bricks > 0:
+                model = f"drying_rack_bricks{4 if bricks == 1 else 6}_{['', 'wet', 'half', 'dry'][stage]}"
+            elif wood == 'true':
+                model = 'drying_rack' + ['', '_wood_wet', '_wood_half', '_wood_dry'][stage]
+            else:
+                model = 'drying_rack' + ['', '_wet', '_half', '_dry'][stage]
+            rack_states[f'stage={stage},wood={wood},bricks={bricks}'] = model
+facing_states('drying_rack', rack_states)
 
 
 def pool(name, conditions=None, count=1):
@@ -105,10 +129,10 @@ rack_pools = [pool('trtr:drying_rack')]
 for stage in [1, 2, 3]:
     rack_pools.append(pool('minecraft:leather' if stage == 3 else 'trtr:scraped_hide', [{
         'condition': 'minecraft:block_state_property', 'block': 'trtr:drying_rack',
-        'properties': {'stage': str(stage), 'wood': 'false'}}]))
+        'properties': {'stage': str(stage), 'wood': 'false', 'bricks': '0'}}]))
     rack_pools.append(pool('trtr:firewood' if stage == 3 else 'trtr:green_firewood', [{
         'condition': 'minecraft:block_state_property', 'block': 'trtr:drying_rack',
-        'properties': {'stage': str(stage), 'wood': 'true'}}], count=4))
+        'properties': {'stage': str(stage), 'wood': 'true', 'bricks': '0'}}], count=4))
 write('data/trtr/loot_table/blocks/drying_rack.json', {'type': 'minecraft:block', 'pools': rack_pools})
 write('data/minecraft/tags/block/mineable/pickaxe.json', {'replace': False, 'values': ['trtr:soft_rock']})
 write('data/minecraft/tags/block/mineable/axe.json', {'replace': False, 'values': ['trtr:drying_rack']})

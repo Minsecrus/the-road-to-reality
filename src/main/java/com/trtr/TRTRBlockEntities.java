@@ -1,6 +1,7 @@
 package com.trtr;
 
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
+import com.trtr.block.entity.DryingRackBlockEntity;
 import com.trtr.block.entity.FirewoodStackBlockEntity;
 import com.trtr.block.entity.KilnBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -12,6 +13,9 @@ public final class TRTRBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, TRTR.MODID);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingRackBlockEntity>> DRYING_RACK =
+            TYPES.register("drying_rack", () -> BlockEntityType.Builder
+                    .of(DryingRackBlockEntity::new, TRTRBlocks.DRYING_RACK.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FirewoodStackBlockEntity>> FIREWOOD_STACK =
             TYPES.register("firewood_stack", () -> BlockEntityType.Builder
                     .of(FirewoodStackBlockEntity::new, TRTRBlocks.FIREWOOD_STACK.get()).build(null));

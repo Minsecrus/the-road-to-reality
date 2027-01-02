@@ -56,7 +56,12 @@ public final class CharcoalHeap {
 
     /** 一步闷烧：加入漏进来的氧气，求解，排走气体。 */
     public static Mixture burnStep(Mixture heap, int openFaces) {
-        Mixture withAir = heap.atTemperature(HEAP_TEMPERATURE_K).plus(TRTRSubstances.OXYGEN, oxygenPerStep(openFaces));
+        return burnBatch(heap, 1, openFaces);
+    }
+
+    /** 固定炭窑等多柴堆规模的一步闷烧：氧气与规模成比例，与单堆同一本账。 */
+    public static Mixture burnBatch(Mixture heap, double batches, int openFaces) {
+        Mixture withAir = heap.atTemperature(HEAP_TEMPERATURE_K).plus(TRTRSubstances.OXYGEN, batches * oxygenPerStep(openFaces));
         return BURNING.settle(withAir).withoutGases();
     }
 

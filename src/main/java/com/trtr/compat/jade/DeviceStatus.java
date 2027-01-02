@@ -137,7 +137,9 @@ public final class DeviceStatus {
     @Nullable
     public static Component stateLine(BlockState state) {
         if (state.getBlock() instanceof DryingRackBlock) {
-            return Component.translatable((state.getValue(DryingRackBlock.WOOD) ? "jade.trtr.drying_rack.wood." : "jade.trtr.drying_rack.") + state.getValue(DryingRackBlock.STAGE));
+            String key = state.getValue(DryingRackBlock.BRICKS) > 0 ? "jade.trtr.drying_rack.bricks."
+                    : state.getValue(DryingRackBlock.WOOD) ? "jade.trtr.drying_rack.wood." : "jade.trtr.drying_rack.";
+            return Component.translatable(key + state.getValue(DryingRackBlock.STAGE));
         }
         if (state.getBlock() instanceof CharcoalHeapBlock) {
             return Component.translatable("jade.trtr.charcoal_heap." + state.getValue(CharcoalHeapBlock.COUNT));

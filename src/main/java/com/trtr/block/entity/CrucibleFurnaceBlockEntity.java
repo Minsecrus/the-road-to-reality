@@ -41,13 +41,21 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
 
     private final Crucible crucible = new Crucible(furnace);
     private final CastingDies dies = new CastingDies();
+    /** 炉膛里此刻有没有坐着坩埚；旧存档没有这一项，默认为有。 */
+    private boolean hasCrucible = true;
+    @org.jetbrains.annotations.Nullable
+    private com.trtr.process.ClayBody crucibleBody;
 
-    /** 磨损和料都记在坩埚自己身上（{@link Crucible.State}）；物品不带耐久，照旧能堆叠、能进配方。裂了要拿一只新的对着炉口换上。 */
+    /** 磨损和料都记在坩埚自己身上（{@link Crucible.State}）；全新空坩埚不带组件照旧堆叠进配方，装了料或热着就能端走换炉。 */
     public static final int CRUCIBLE_HEATS = Crucible.HEATS;
     public static final double COLD_K = Crucible.COLD_K;
 
+    public boolean hasCrucible() {
+        return hasCrucible;
+    }
+
     public boolean cracked() {
-        return crucible.cracked();
+        return hasCrucible && crucible.cracked();
     }
 
     /** 这只坩埚还能受几次冷热。 */
@@ -67,6 +75,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
         lifeKnown = true;
         for (ItemStack part : com.trtr.fit.Assembly.parts(this)) {
             if (!part.is(TRTRItems.CRUCIBLE.get())) continue;
+            crucibleBody = com.trtr.clay.Clays.body(part);
             Crucible.State now = crucible.state(temperature());
             crucible.restore(new Crucible.State(now.contents(), now.temperatureK(), now.onceMolten(), now.heats(), lifeOf(part), now.hot()));
         }
@@ -83,12 +92,42 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
         return com.trtr.upkeep.Fault.of(this, "crucible", "crucible", com.trtr.upkeep.Fault.Urgency.STOPPED, com.trtr.upkeep.Fault.First.NOTHING, 100, java.util.List.of(fresh), who -> who.click(worldPosition, fresh.part()));
     }
 
-    /** 换上一只新坩埚；裂坩埚里凝着的料交回来（可能是空的）。只换裂了的。 */
-    public ItemStack replaceCrucible(ItemStack fresh) {
-        Mixture rest = crucible.dump();
-        crucible.restore(Crucible.State.fresh(temperature(), lifeOf(fresh)));
+    /** 把炉里的坩埚连同里面的料、余温和磨损整只端出来；炉里没坩埚返回空。 */
+    public ItemStack liftCrucible() {
+        if (!hasCrucible) return ItemStack.EMPTY;
+        readLife();
+        Crucible.State pot = crucible.state(temperature());
+        ItemStack out = new ItemStack(TRTRItems.CRUCIBLE.get());
+        if (crucibleBody != null) com.trtr.clay.Clays.with(out, crucibleBody);
+        com.trtr.item.CrucibleItem.writeState(out, pot, level, worldPosition);
+        crucible.dump();
+        crucible.restore(Crucible.State.fresh(temperature(), CRUCIBLE_HEATS));
+        hasCrucible = false;
+        crucibleBody = null;
+        setChanged();
+        return out;
+    }
+
+    /** 放进一只坩埚（空着、装了料或带着余温都行），里面的料和冷热按同一套炉窑热平衡接进来。 */
+    public void seatCrucible(ItemStack potStack) {
+        long time = level == null ? 0 : level.getGameTime();
+        Crucible.State state = com.trtr.item.CrucibleItem.stateOf(potStack, time, ambientK());
+        furnace.dump();
+        if (!state.contents().isEmpty() && furnace.fits(state.contents(), FurnaceParams.crucibleFurnace())) {
+            furnace.charge(state.contents().atTemperature(state.temperatureK()), FurnaceParams.crucibleFurnace());
+        }
+        crucible.restore(new Crucible.State(state.contents(), temperature(), state.onceMolten(), state.heats(),
+                state.life(), state.hot() || temperature() > Crucible.HOT_K));
+        crucibleBody = potStack.has(com.trtr.clay.ClayModule.BODY.get()) ? com.trtr.clay.Clays.body(potStack) : null;
+        hasCrucible = true;
         lifeKnown = true;
         setChanged();
+    }
+
+    /** 换上一只新坩埚；裂坩埚里凝着的料交回来（可能是空的）。新坩埚里若有料和余温一并接进来。 */
+    public ItemStack replaceCrucible(ItemStack fresh) {
+        Mixture rest = crucible.dump();
+        seatCrucible(fresh);
         return hot(lumps(rest), Double.MAX_VALUE);
     }
 
@@ -128,11 +167,11 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
         return furnace.blastSeconds();
     }
 
-    /** 裂了的坩埚兜不住东西：凝在里面的料不再反应，换了才能接着炼。 */
+    /** 裂了的坩埚或空炉膛兜不住东西：不再反应，放回好坩埚才能接着炼。 */
     @Override
     public FurnaceParams params() {
         FurnaceParams params = FurnaceParams.crucibleFurnace();
-        return cracked() ? params.toBuilder().reactions(null).build() : params;
+        return !hasCrucible || cracked() ? params.toBuilder().reactions(null).build() : params;
     }
 
     @Override
@@ -142,6 +181,10 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
 
     @Override
     protected void process() {
+        if (!hasCrucible) {
+            dies.cool();
+            return;
+        }
         readLife();
         if (crucible.second(temperature()) && level != null) {
             level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.DECORATED_POT_SHATTER,
@@ -202,14 +245,14 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
         handleUpdateTag(packet.getTag(), registries);
     }
 
-    /** 这件物品能否从炉口装进坩埚。 */
+    /** 这件物品能否从炉口装进坩埚（docs/056 S7：小矿块也能直接试炼）。 */
     public static boolean chargeable(ItemStack stack) {
         for (var rule : CHARGEABLE) {
             if (rule.test(stack)) return true;
         }
-        return stack.is(TRTRItems.CRUSHED_ORE.get()) || stack.is(TRTRItems.ORE_CONCENTRATE.get())
-                || stack.is(TRTRItems.SLAG.get()) || stack.is(TRTRItems.CRUDE_COPPER.get())
-                || stack.is(Items.COPPER_INGOT) || stack.is(Items.CHARCOAL)
+        return com.trtr.dressing.Grains.isChunk(stack) || stack.is(TRTRItems.CRUSHED_ORE.get())
+                || stack.is(TRTRItems.ORE_CONCENTRATE.get()) || stack.is(TRTRItems.SLAG.get())
+                || stack.is(TRTRItems.CRUDE_COPPER.get()) || stack.is(Items.COPPER_INGOT) || stack.is(Items.CHARCOAL)
                 || TRTRItems.CastShape.ofMetalItem(stack) != null;
     }
 
@@ -235,9 +278,9 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
         return crucible.fits(chargeOf(stack));
     }
 
-    /** 装入一件；装不下返回 false。 */
+    /** 装入一件；装不下或炉里没坩埚返回 false。 */
     public boolean charge(ItemStack stack) {
-        boolean added = !cracked() && crucible.add(chargeOf(stack));
+        boolean added = hasCrucible && !cracked() && crucible.add(chargeOf(stack));
         if (added) setChanged();
         return added;
     }
@@ -254,14 +297,21 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
     }
 
     public boolean canCast(TRTRItems.CastShape shape) {
-        return !cracked() && crucible.canPour(temperature(), shape.metalMol());
+        return hasCrucible && !cracked() && crucible.canPour(temperature(), shape.metalMol());
     }
 
     /** 浇铸一件，带着锅里的成分，出范时还是烫的。锭范出铜锭（铜 ≥ 98%）或粗铜；其余出工具头。 */
     public ItemStack cast(TRTRItems.CastShape shape) {
         Mixture poured = crucible.pour(shape.metalMol());
         setChanged();
-        return hot(solidified(shape, poured), com.trtr.chem.MaterialProperties.liquidus(poured));
+        return castItem(shape, poured, temperature(), level, worldPosition);
+    }
+
+    /** 由一份倒出的金属液凝固成一件铸件（坩埚炉和独立坩埚共用同一条规则）。 */
+    public static ItemStack castItem(TRTRItems.CastShape shape, Mixture poured, double sourceK,
+            @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level level, BlockPos pos) {
+        double atMostK = com.trtr.chem.MaterialProperties.liquidus(poured);
+        return com.trtr.forge.Workpieces.hot(solidified(shape, poured), Math.min(sourceK, atMostK), level, pos);
     }
 
     /** 刚离开这座炉子的东西：和炉子一样热，金属至多热到刚凝住，从这一刻起在周围的空气里凉。 */
@@ -322,7 +372,9 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
     @Override
     public Component status() {
         Component contents;
-        if (cracked()) {
+        if (!hasCrucible) {
+            contents = Component.translatable("message.trtr.no_crucible");
+        } else if (cracked()) {
             contents = Component.translatable("message.trtr.crucible_cracked");
         } else if (crucible.isEmpty()) {
             contents = Component.translatable("message.trtr.crucible_empty");
@@ -331,7 +383,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
         } else {
             contents = Component.translatable("message.trtr.crucible_solid");
         }
-        if (!cracked() && heatsLeft() <= 5) {
+        if (hasCrucible && !cracked() && heatsLeft() <= 5) {
             contents = Component.empty().append(contents).append(Component.translatable("message.trtr.crucible_worn", heatsLeft()));
         }
         return Component.translatable("message.trtr.furnace_status", fireColorText(), fuelCount(), contents);
@@ -346,22 +398,35 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity implemen
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putBoolean("has_crucible", hasCrucible);
         Crucible.State pot = crucible.state(temperature()); // 料和温度已经在炉窑模型那一份里
         tag.putInt("heats", pot.heats());
         if (lifeKnown) tag.putInt("life", pot.life());
         tag.putBoolean("hot", pot.hot());
         tag.putDouble("once_molten", pot.onceMolten());
+        if (crucibleBody != null) {
+            tag.putString("crucible_clay", crucibleBody.clay().key());
+            tag.putString("crucible_temper", crucibleBody.kind().key());
+            tag.putInt("crucible_temper_pct", crucibleBody.temper());
+            tag.putString("crucible_wall", crucibleBody.wall().key());
+        }
         tag.put("dies", dies.save(registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        hasCrucible = !tag.contains("has_crucible") || tag.getBoolean("has_crucible");
         // "crucible" on its own: saved before the shared furnace model. Saves without once_molten make it up in the next second if still molten.
         Mixture contents = tag.contains("crucible") ? MixtureNbt.read(tag.getCompound("crucible")) : furnace.contents();
         crucible.restore(new Crucible.State(contents, temperature(), tag.getDouble("once_molten"), tag.getInt("heats"),
                 tag.contains("life") ? tag.getInt("life") : CRUCIBLE_HEATS, tag.getBoolean("hot")));
         lifeKnown = tag.contains("life");
+        crucibleBody = tag.contains("crucible_clay") ? new com.trtr.process.ClayBody(
+                com.trtr.process.ClayBody.Clay.valueOf(tag.getString("crucible_clay").toUpperCase(java.util.Locale.ROOT)),
+                com.trtr.process.ClayBody.Temper.valueOf(tag.getString("crucible_temper").toUpperCase(java.util.Locale.ROOT)),
+                tag.getInt("crucible_temper_pct"),
+                com.trtr.process.ClayBody.Wall.valueOf(tag.getString("crucible_wall").toUpperCase(java.util.Locale.ROOT))) : null;
         dies.load(tag.getList("dies", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
     }
 }

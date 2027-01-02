@@ -81,11 +81,61 @@ block_item_model('scraping_beam')
 drops_self('scraping_beam')
 shaped('scraping_beam', ['L ', 'SS'], {'L': '#minecraft:logs', 'S': 'minecraft:stick'})
 unlock('scraping_beam', 'hide')
-tag('block', 'mineable/axe', ['trtr:scraping_beam', 'trtr:resting_sieve'], 'minecraft')
+
+# ---- the chopping block (docs/055 #41): a stout stump for splitting logs into firewood bundles
+BARK, BARK_END = 'minecraft:block/oak_log', 'minecraft:block/oak_log_top'
+stump = Model(BARK)
+stump.box(3.5, 0, 3.5, 12.5, 10, 12.5, BARK, u=(BARK_END, [3, 3, 12, 12]), d=(BARK_END, [3, 3, 12, 12]))
+stump.write('chopping_block')
+
+log_whole = Model(BARK)
+log_whole.box(5, 10, 5, 11, 16, 11, BARK, u=(BARK_END, [5, 5, 11, 11]), hide='d')
+log_whole.write('chopping_block_log_1')
+
+log_split1 = Model(BARK)
+log_split1.box(4.5, 10, 5, 7.7, 16, 11, BARK, e=(LOG, [5, 0, 11, 6]), u=(BARK_END, [4, 5, 8, 11]), hide='d')
+log_split1.box(8.3, 10, 5, 11.5, 16, 11, BARK, w=(LOG, [5, 0, 11, 6]), u=(BARK_END, [8, 5, 12, 11]), hide='d')
+log_split1.write('chopping_block_log_2')
+
+log_split2 = Model(BARK)
+for x0, x1 in ((4.2, 7.3), (8.7, 11.8)):
+    for z0, z1 in ((4.2, 7.3), (8.7, 11.8)):
+        log_split2.box(x0, 10, z0, x1, 15.5, z1, LOG, u=('green_firewood_stack_end', [2, 2, 6, 6]), hide='d')
+log_split2.write('chopping_block_log_3')
+
+chop_wait = Model(BARK)
+chop_wait.box(12.8, 0, 2, 15.8, 3.2, 14, BARK,
+              e=(BARK, [0, 0, 3, 12], 90), w=(BARK, [0, 0, 3, 12], 90),
+              n=(BARK_END, [4, 4, 12, 12]), s=(BARK_END, [4, 4, 12, 12]))
+chop_wait.write('chopping_block_waiting')
+
+chop_split = Model('firewood_stack_side')
+chop_split.box(0.2, 0, 2.5, 3.2, 2, 13.5, 'firewood_stack_side',
+               n=('green_firewood_stack_end', [1, 1, 5, 4]), s=('green_firewood_stack_end', [1, 1, 5, 4]))
+chop_split.box(0.6, 2, 3, 3.1, 3.8, 13, 'firewood_stack_side', hide='d',
+               n=('green_firewood_stack_end', [2, 1, 5, 4]), s=('green_firewood_stack_end', [2, 1, 5, 4]))
+chop_split.write('chopping_block_split')
+
+chop_parts = []
+for facing, turn in FACING_ROTATION.items():
+    chop_parts.append((apply('chopping_block', y=turn), {'facing': facing}))
+    for stage in (1, 2, 3):
+        chop_parts.append((apply(f'chopping_block_log_{stage}', y=turn), {'facing': facing, 'log': str(stage)}))
+    chop_parts.append((apply('chopping_block_waiting', y=turn), {'facing': facing, 'waiting': 'true'}))
+    chop_parts.append((apply('chopping_block_split', y=turn), {'facing': facing, 'split': 'true'}))
+write_multipart('chopping_block', chop_parts)
+block_item_model('chopping_block')
+drops_self('chopping_block')
+shaped('chopping_block', ['L', 'S'], {'L': '#minecraft:logs', 'S': 'loose_stone'})
+unlock('chopping_block', 'flint_axe')
+tag('block', 'mineable/axe', ['trtr:scraping_beam', 'trtr:resting_sieve', 'trtr:chopping_block'], 'minecraft')
 
 lang({
     'block.trtr.ore_on_rock': ('石面上的矿', 'Ore on a Rock'),
     'block.trtr.resting_sieve': ('水里的筛子', 'Sieve in the Water'),
     'block.trtr.scraping_beam': ('刮皮桩', 'Scraping Beam'),
+    'block.trtr.chopping_block': ('劈柴墩', 'Chopping Block'),
+    'tooltip.trtr.chopping_block': ('把原木码上墩，拿斧头连续劈成湿木柴，收工空手抱走一捆柴；斧头照常磨损',
+                                    'Stack logs on the block and chop them continuously with an axe; collect the split firewood bundle empty-handed'),
     'message.trtr.rock_too_soft': ('这石头比矿还软，垫不住，换块硬的', 'This rock is softer than the ore and would break first; find a harder one'),
 })

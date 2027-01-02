@@ -73,6 +73,71 @@ def wooden(head: Image.Image) -> Image.Image:
     return img
 
 
+def raw_brick() -> Image.Image:
+    """An unfired rectangular tempered clay brick, damp grey-brown with sand specks."""
+    img = Image.new('RGBA', (SIDE, SIDE), (0, 0, 0, 0))
+    pal = {'a': (184, 152, 126, 255), 'b': (158, 128, 104, 255), 'c': (130, 104, 84, 255),
+           'd': (102, 80, 64, 255), 's': (212, 198, 168, 255), 'k': K}
+    rows = (
+        '................',
+        '................',
+        '................',
+        '....kkkkkkkk....',
+        '..kkaaaaaabakk..',
+        '.kaaaasaaabbbbk.',
+        '.kabbabbbbbbcck.',
+        '.kbbbbbbsbbccck.',
+        '.kccbbccccccddk.',
+        '.kccccscccddddk.',
+        '.kccddddddddddk.',
+        '..kkddddddddkk..',
+        '....kkkkkkkk....',
+        '................',
+        '................',
+        '................',
+    )
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((x, y), pal[ch])
+    return img
+
+
+def brick_mold(large: bool, filled: bool) -> Image.Image:
+    """Gang brick mold: wooden 4-cavity (2x2) or iron-bound 6-cavity (3x2), empty or packed with wet clay."""
+    img = Image.new('RGBA', (SIDE, SIDE), (0, 0, 0, 0))
+    w1, w2, w3 = (196, 154, 98, 255), (156, 118, 70, 255), (112, 80, 44, 255)
+    m1, m2 = (168, 174, 182, 255), (102, 108, 116, 255)
+    c1, c2, c3 = (176, 146, 120, 255), (148, 120, 98, 255), (118, 94, 76, 255)
+    x0, x1 = (1, 14) if large else (2, 13)
+    y0, y1 = (3, 12) if large else (3, 12)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            border = x in (x0, x1) or y in (y0, y1)
+            div_y = y == 7 or y == 8
+            div_x = (x in (5, 10)) if large else (x in (7, 8))
+            if border:
+                if large and ((x in (x0, x1) and y in (y0, y0 + 1, y1 - 1, y1)) or (y in (y0, y1) and x in (x0 + 1, x1 - 1))):
+                    col = m1 if y == y0 else m2
+                else:
+                    col = w1 if y == y0 or x == x0 else w3
+                img.putpixel((x, y), col)
+            elif div_x or div_y:
+                img.putpixel((x, y), w2 if (x + y) % 2 == 0 else w3)
+            elif filled:
+                img.putpixel((x, y), c1 if y in (y0 + 1, 9) else c2 if (x + y) % 3 else c3)
+    # Outline around non-empty frame
+    solid = {(x, y) for y in range(SIDE) for x in range(SIDE) if img.getpixel((x, y))[3] > 0}
+    for x, y in list(solid):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < SIDE and 0 <= ny < SIDE and (nx, ny) not in solid:
+                if not filled and (x0 < nx < x1 and y0 < ny < y1):
+                    continue
+                img.putpixel((nx, ny), K)
+    return img
+
+
 if __name__ == '__main__':
     for grade in range(4):
         save(body(grade), ITEM / f'tile/body_{grade}.png')
@@ -82,3 +147,8 @@ if __name__ == '__main__':
     for tool in ('pickaxe', 'axe', 'shovel', 'hoe', 'knife', 'sword', 'plate'):
         save(wooden(Image.open(ITEM / f'copper_{tool}_head.png')), ITEM / f'wooden_pattern_{tool}.png')
     save(wooden(Image.open(ITEM / 'tin_ingot.png')), ITEM / 'wooden_pattern_ingot.png')
+    save(raw_brick(), ITEM / 'raw_brick.png')
+    save(brick_mold(False, False), ITEM / 'brick_mold.png')
+    save(brick_mold(False, True), ITEM / 'brick_mold_filled.png')
+    save(brick_mold(True, False), ITEM / 'large_brick_mold.png')
+    save(brick_mold(True, True), ITEM / 'large_brick_mold_filled.png')

@@ -104,6 +104,10 @@ public final class KnowledgeModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PEAK_TEMPERATURE =
             TRTRComponents.COMPONENTS.registerComponentType("peak_temperature",
                     builder -> builder.persistent(Codec.intRange(0, 10_000)).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** 测温锥的号数档位（0=06号 1000 K，1=1号 1150 K，2=6号 1250 K，3=10号 1350 K）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CONE_GRADE =
+            TRTRComponents.COMPONENTS.registerComponentType("cone_grade",
+                    builder -> builder.persistent(Codec.intRange(0, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
     /** 化验单上写的内容。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<AssayReport>> ASSAY_REPORT =
             TRTRComponents.COMPONENTS.registerComponentType("assay_report",

@@ -28,6 +28,9 @@ public final class ClayClient {
             ItemProperties.register(ClayModule.TEST_TILE.get(), look, (stack, level, entity, seed) -> TestTileItem.look(stack));
             ItemProperties.register(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.GLAZED_JAR), ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "glaze"),
                     (stack, level, entity, seed) -> 0.5F * Glazing.fit(stack).ordinal());
+            ResourceLocation filled = ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "mold_filled");
+            ItemProperties.register(ClayModule.BRICK_MOLD.get(), filled, (stack, level, entity, seed) -> BrickMoldItem.isFilled(stack) ? 1.0F : 0.0F);
+            ItemProperties.register(ClayModule.LARGE_BRICK_MOLD.get(), filled, (stack, level, entity, seed) -> BrickMoldItem.isFilled(stack) ? 1.0F : 0.0F);
         });
     }
 

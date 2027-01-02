@@ -74,6 +74,7 @@ public final class KilnRecipes {
             if (rule.accepts(stack)) return true;
         }
         return stack.is(Items.CLAY_BALL) || stack.is(Items.ANCIENT_DEBRIS) || stack.is(TRTRItems.RAW_CRUCIBLE.get())
+                || com.trtr.item.CrucibleItem.isCharged(stack)
                 || TRTRItems.CastShape.ofRawMold(stack) != null || isOre(stack)
                 || TRTRItems.CastShape.ofHead(stack) != null;
     }
@@ -137,7 +138,7 @@ public final class KilnRecipes {
 
     /** 已经烧到头、再烧也不会变的物品：取出时优先。再热只会白白跑掉一部分的（三氧化钼升华）也算烧好了。 */
     public static boolean finished(ItemStack stack) {
-        if (stack.isEmpty()) return false;
+        if (stack.isEmpty() || com.trtr.item.CrucibleItem.isCharged(stack)) return false;
         for (double kelvin : PROBES_K) {
             ItemStack after = result(stack, kelvin);
             if (after != null && !onlyLost(stack, after)) return false;
