@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IZI",
+    "PZP",
+    "IZI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "Z": {
+      "item": "trtr:zeolite"
+    },
+    "P": {
+      "item": "trtr:cast_iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:water_softener",
+    "count": 1
+  }
+}

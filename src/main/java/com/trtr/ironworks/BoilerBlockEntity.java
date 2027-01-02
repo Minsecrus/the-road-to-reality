@@ -140,11 +140,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         if (acid != null && water.solutes().amountOf(acid) > 0) {
             boiler.descale();
         }
-        var soda = TRTRSubstances.byId("sodium_carbonate");
-        boolean soft = soda != null
-                && water.solutes().amountOf(soda) >= SteamRules.SODA_MOL_PER_BUCKET * water.waterMb() / 1000 - 1e-9
-                && water.solutes().amountOf(soda) > 0;
-        double taken = boiler.addWater(water.waterMb(), soft, water.temperatureK() == com.trtr.chem.Heat.AMBIENT_K
+        double taken = boiler.addWater(water.waterMb(), com.trtr.process.WaterQuality.hardness(water), water.temperatureK() == com.trtr.chem.Heat.AMBIENT_K
                 ? com.trtr.fluid.Atmosphere.waterK(level, worldPosition) : water.temperatureK());
         setChanged();
         return taken;
@@ -154,18 +150,20 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
 
     public static boolean feedWater(Solution water) {
         double grams = 0;
-        for (Mixture part : new Mixture[] {water.solutes(), water.suspended()}) {
-            for (var entry : part.asMap().entrySet()) {
-                String id = entry.getKey().id();
-                if (id.equals("sodium_carbonate") || id.equals("potassium_carbonate") || id.equals("hydrochloric_acid")) continue;
-                grams += entry.getValue() * entry.getKey().molarMass();
-            }
+        for (var entry : water.solutes().asMap().entrySet()) {
+            String id = entry.getKey().id();
+            if (id.equals("sodium_carbonate") || id.equals("potassium_carbonate") || id.equals("hydrochloric_acid")) continue;
+            grams += entry.getValue() * entry.getKey().molarMass();
         }
+        // Mud is worse than salt: it bakes onto the tubes.
+        if (com.trtr.process.WaterQuality.turbidity(water) > MUDDY_GRAMS_PER_LITRE) return false;
         return grams <= FRESH_GRAMS_PER_LITRE * water.waterMb() / 1000;
     }
 
     /** 河水井水每升零点几克盐，海水三十五克：咸到这个份上，锅里的水就起沫、跟着汽跑。 */
     private static final double FRESH_GRAMS_PER_LITRE = 2;
+    /** 下过大雨的河水，浑得像泥汤：沉过或者滤过才喂得进锅炉。 */
+    private static final double MUDDY_GRAMS_PER_LITRE = 0.3;
 
     @Override
     public double freeMb() {
@@ -371,6 +369,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         tag.putDouble("fire", boiler.fireWatts());
         tag.putDouble("scale", boiler.scale());
         tag.putBoolean("hard", boiler.hardWater());
+        tag.putDouble("calcium", boiler.calcium());
         tag.putBoolean("valve", boiler.safetyValve());
         tag.putBoolean("fired", boiler.lit());
         tag.putInt("dry", boiler.drySeconds());
@@ -387,6 +386,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         boiler.restore(tag.getDouble("water"), tag.getDouble("steam"), tag.contains("grate") ? tag.getDouble("gas_fuel") : 0, tag.getDouble("fire"),
                 tag.getDouble("scale"), !tag.contains("hard") || tag.getBoolean("hard"), tag.getBoolean("valve"),
                 tag.getBoolean("fired"), tag.getInt("dry"));
+        if (tag.contains("calcium")) boiler.recall(tag.getDouble("calcium"));
         if (tag.contains("grate")) {
             boiler.recall(com.trtr.component.MixtureNbt.read(tag.getCompound("grate")), tag.getDouble("water_k"));
         } else { // saved when the boiler only knew joules: call them coal, and the water hot if there was steam over it

@@ -52,16 +52,32 @@ public class WeirBlock extends Block {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction facing = context.getHorizontalDirection();
-        if (context.getLevel() instanceof ServerLevel level) {
-            int[] way = flow(level, context.getClickedPos());
-            if (way != null) {
-                int along = way[0] * facing.getStepX() + way[1] * facing.getStepZ();
-                if (along < 0) facing = facing.getOpposite();
-                else if (along == 0) facing = Direction.getNearest(way[0], 0, way[1]);
-            }
-        }
+        if (context.getLevel() instanceof ServerLevel level) facing = across(level, context.getClickedPos(), facing);
         boolean powered = context.getLevel().hasNeighborSignal(context.getClickedPos());
         return defaultBlockState().setValue(FACING, facing).setValue(POWERED, powered).setValue(OPEN, powered);
+    }
+
+    /** 坝横在河窄的那个方向上，堰口朝下游。looking 是放的人面对的方向，河看不出往哪流、两边一样宽的时候听他的。 */
+    static Direction across(ServerLevel level, BlockPos pos, Direction looking) {
+        int[] way = flow(level, pos);
+        if (way == null) return looking;
+        int alongX = width(level, pos, Direction.EAST) + width(level, pos, Direction.WEST);
+        int alongZ = width(level, pos, Direction.NORTH) + width(level, pos, Direction.SOUTH);
+        // The wall runs along the narrow way, the water over it the other way.
+        boolean wallAlongX = alongX != alongZ ? alongX < alongZ : looking.getAxis() == Direction.Axis.Z;
+        int step = wallAlongX ? way[1] : way[0];
+        if (step == 0) step = wallAlongX ? looking.getStepZ() : looking.getStepX();
+        if (step == 0) return looking;
+        return wallAlongX ? step > 0 ? Direction.SOUTH : Direction.NORTH : step > 0 ? Direction.EAST : Direction.WEST;
+    }
+
+    /** 从这里往 side 去，河面还有多宽，格。 */
+    private static int width(ServerLevel level, BlockPos pos, Direction side) {
+        BlockPos.MutableBlockPos cursor = pos.mutable();
+        for (int down = 0; down < 16 && !Standing.isWater(level, cursor); down++) cursor.move(Direction.DOWN);
+        int wide = 0;
+        while (wide < 256 && Standing.isWater(level, cursor.move(side))) wide++;
+        return wide;
     }
 
     /** 堰口旁边、底下的河水往哪边流；没有河返回 null。 */
@@ -119,15 +135,33 @@ public class WeirBlock extends Block {
         String high = number(dam.high());
         return switch (dam.trouble) {
             case NO_RIVER -> Component.translatable("sense.trtr.weir.no_river");
-            case GOES_ROUND -> Component.translatable("sense.trtr.weir.goes_round", where(pos, dam.leak));
-            case LEAKS -> Component.translatable("sense.trtr.weir.leaks", high, where(pos, dam.leak));
-            case TOO_WIDE -> Component.translatable("sense.trtr.weir.too_wide", high);
+            case GOES_ROUND, LEAKS, TOO_WIDE, CAVE -> gaps(level, dam, high);
             case NONE -> open ? Component.translatable("sense.trtr.weir.open", high)
                     : dam.full() ? Component.translatable(dam.spilling > 0 ? "sense.trtr.weir.spilling" : "sense.trtr.weir.brim", high)
                     : Double.isInfinite(dam.fillSeconds()) ? Component.translatable("sense.trtr.weir.still", high)
                     : Component.translatable("sense.trtr.weir.rising", high, number(pos.getY() - dam.river - dam.high()), number(dam.fillSeconds() / 60));
         };
     }
+
+    /** 哪里还要堵，堵上能抬多高。问了这一句，漏的地方冒一阵蓝点。 */
+    private static Component gaps(ServerLevel level, Dams.Dam dam, String high) {
+        int wanted = dam.gate.getY() - dam.river;
+        if (dam.feasible < 0) return Component.translatable("sense.trtr.weir.looking");
+        if (dam.cave != null && dam.feasible < wanted) return Component.translatable("sense.trtr.weir.cave", high, where(dam.gate, dam.cave));
+        if (dam.beyond) return Component.translatable("sense.trtr.weir.beyond");
+        if (dam.feasible == 0) return Component.translatable("sense.trtr.weir.hopeless");
+        dam.markUntil = level.getGameTime() + MARK_TICKS;
+        int reach = Math.min(wanted, dam.feasible);
+        int missing = dam.missing(reach);
+        if (missing == 0) return Component.translatable("sense.trtr.weir.too_high", high, reach);
+        net.minecraft.network.chat.MutableComponent text = Component.translatable(reach < wanted ? "sense.trtr.weir.lower" : "sense.trtr.weir.gaps", high, missing, where(dam.gate, dam.gaps.getFirst()), reach);
+        // What each block of height costs in wall: often the last one costs more than all the rest.
+        for (int blocks = 1; blocks < reach; blocks++) text.append(Component.translatable("sense.trtr.weir.cost", blocks, dam.missing(blocks)));
+        return text;
+    }
+
+    /** 标多久，刻。 */
+    private static final int MARK_TICKS = 600;
 
     /** 从堰口看，漏的地方在哪边多远。 */
     private static Component where(BlockPos from, BlockPos leak) {

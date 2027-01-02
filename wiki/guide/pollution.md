@@ -70,6 +70,7 @@ icon: trtr:neutralization_pond
 
 - <Item id="trtr:neutralization_pond" />（石灰中和池）：拿生石灰右键投进去，它中和所在区块水里的酸，每秒一点。废酸液直接从罐子里倒进来，不会流到地上。空手右键看还剩几份石灰、水是什么样子：清得见底、石头上结黄锈，就是很酸。带着 <Item id="trtr:litmus_paper" /> 还看得到试纸变什么颜色。
 - <Item id="trtr:tailings_pond" />（尾矿池）：拿尾矿右键放进去，最多 64 件。沉两分钟后空手取回，还能再选一遍。没有石灰也会慢慢清一点水。
+- **废水最好在进河以前就治干净**：两种池子前后都接得上管子，水流过去就治了，沉下的石膏、金属渣还能用。酚、醋这些石灰收不掉的，用 <Item id="trtr:trickling_filter" />。怎么串，见[治水](/guide/water-treatment)。
 - 两种池子坐在 <Item id="trtr:tabby" /> 上就不往地里渗，清水快一半。
 - 采完的工作面别让这些矿石泡在水边：挖掉，或者把水堵开。
 

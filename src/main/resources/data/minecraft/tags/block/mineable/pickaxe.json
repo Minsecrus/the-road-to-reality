@@ -345,6 +345,9 @@
     "trtr:leakage_relay",
     "trtr:earth_electrode",
     "trtr:load_switch",
-    "trtr:energy_meter"
+    "trtr:energy_meter",
+    "trtr:sand_filter",
+    "trtr:water_softener",
+    "trtr:trickling_filter"
   ]
 }

@@ -246,9 +246,30 @@ final class Standing {
                 }
             }
         }
+        // What lies deeper than the intake cannot be drawn from here, but it is the same water, with the same book and the same seepage.
+        List<BlockPos> deeper = new ArrayList<>();
+        int area = columns.size();
+        for (BlockPos source : sources) if (source.getY() == start.getY()) queue.add(source);
+        while (!queue.isEmpty() && seen.size() < WATER_LIMIT) {
+            BlockPos cell = queue.poll();
+            for (Direction side : Direction.values()) {
+                BlockPos next = cell.relative(side);
+                if (next.getY() >= start.getY() || seen.contains(next.asLong()) || !level.isLoaded(next)) continue;
+                FluidState fluid = level.getFluidState(next);
+                if (fluid.is(FluidTags.WATER) && fluid.isSource()) {
+                    seen.add(next.asLong());
+                    queue.add(next);
+                    deeper.add(next);
+                    columns.add(BlockPos.asLong(next.getX(), 0, next.getZ()));
+                } else if (!fluid.is(FluidTags.WATER)) {
+                    conductance += data.ground.face(next, level.getBlockState(next));
+                }
+            }
+        }
         sources.sort(Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparingDouble(pos -> pos.distSqr(start)));
         long cell = cellOf(start);
         double springs = 0;
+        for (BlockPos source : deeper) springs += data.springs.get(source.asLong());
         Waters.Seep seep = null;
         for (BlockPos source : sources) {
             if (seep == null) seep = Waters.seepAt(level, source);
@@ -269,7 +290,7 @@ final class Standing {
         pond.springs = springs;
         pond.yield = yield;
         pond.inflow = inflow;
-        return new Body(Kind.POND, cell, pond, start, sources, columns.size(), seep == null ? inflow : springs + seep.rate(), seep, now);
+        return new Body(Kind.POND, cell, pond, start, sources, area, seep == null ? inflow : springs + seep.rate(), seep, now);
     }
 
     /**
@@ -284,6 +305,7 @@ final class Standing {
                 pond = known;
             } else {
                 pond.debt += known.debt;
+                pond.extra += known.extra;
                 pond.stored += known.stored;
                 pond.missing += known.missing;
                 data.ponds.remove(known.key);
@@ -298,12 +320,17 @@ final class Standing {
             pond.spill = inflow * SPILL_SECONDS;
             data.ponds.put(pond.key, pond);
         } else if (!seen.contains(pond.key)) {
-            data.ponds.remove(pond.key);
-            data.pools.move(pond.key, start.asLong(), now);
-            pond.key = start.asLong();
-            data.ponds.put(pond.key, pond);
+            rekey(data, pond, start.asLong(), now);
         }
         return pond;
+    }
+
+    /** 记账的那一格干了，挪到这潭水别的一格上，不然下回就认不出是同一潭。 */
+    private static void rekey(WaterData data, Pond pond, long key, long now) {
+        data.ponds.remove(pond.key);
+        data.pools.move(pond.key, key, now);
+        pond.key = key;
+        data.ponds.put(key, pond);
     }
 
     /** 泉从这么深以内的山坡里出来，格。 */
@@ -381,7 +408,7 @@ final class Standing {
     /** keep：抽水的设备把池底那一格留着当吸水坑，来多少抽多少；拿桶舀的舀得走。 */
     private static double available(Body body, Pond pond, boolean keep) {
         boolean seeping = body.seep != null ? body.seep.rate() > 0 : pond.seeping() > 0;
-        double blocks = body.sources.size() * 1000.0 - pond.debt - (keep && seeping ? 1000 : 0);
+        double blocks = body.sources.size() * 1000.0 + pond.extra - pond.debt - (keep && seeping ? 1000 : 0);
         return Math.max(0, blocks) + pond.spill + (body.seep == null ? 0 : body.seep.waiting());
     }
 
@@ -429,7 +456,9 @@ final class Standing {
             body.seep.taken(waiting, taken);
             running += waiting;
         }
-        pond.debt += taken - running;
+        double loose = Math.min(pond.extra, taken - running);
+        pond.extra -= loose;
+        pond.debt += taken - running - loose;
         taken -= lower(level, data, body, pond);
         data.setDirty();
         return Math.max(0, taken);
@@ -456,6 +485,7 @@ final class Standing {
             }
             pond.debt -= 1000;
             dry(level, lost);
+            if (lost.asLong() == pond.key && !body.sources.isEmpty()) rekey(data, pond, body.sources.getFirst().asLong(), level.getGameTime());
         }
         pond.debt = Math.max(0, pond.debt);
         return missed;
@@ -590,31 +620,68 @@ final class Standing {
         return new Basin(over, landing, reach, free, top, now + (over == Where.AWAY && free.isEmpty() ? OPEN_CACHE_TICKS : CACHE_TICKS));
     }
 
-    /** 围着的低处还放得下多少，mB。 */
-    static double room(WaterData data, Basin basin) {
-        return Math.max(0, basin.free.size() * 1000.0 - data.poured.get(basin.landing.asLong()));
+    /** 水落进的那潭水的账；落在干地上没有，是 null。 */
+    private static Pond into(ServerLevel level, WaterData data, BlockPos landing) {
+        Body body = find(level, data, landing);
+        return body == null || body.kind != Kind.POND ? null : body.pond;
     }
 
-    /** 放进围着的低处，返回放进去的。不够一格的先记着。 */
+    /** 围着的低处还放得下多少，mB。 */
+    static double room(ServerLevel level, WaterData data, Basin basin) {
+        Pond pond = into(level, data, basin.landing);
+        return Math.max(0, basin.free.size() * 1000.0 - data.poured.get(basin.landing.asLong()) - (pond == null ? 0 : pond.extra - pond.debt));
+    }
+
+    /** 放进围着的低处，返回放进去的。先补上已经取走、还没从方块上扣掉的；不够一格的记着，水是记在那潭水上，干地上记在落水的那一格。 */
     static double give(ServerLevel level, WaterData data, Basin basin, double milliBuckets) {
-        double given = Math.min(milliBuckets, room(data, basin));
+        double given = Math.min(milliBuckets, room(level, data, basin));
         if (given <= 0) return 0;
         long key = basin.landing.asLong();
-        double left = fill(level, basin, data.poured.get(key) + given);
-        if (left > 1e-6) data.poured.put(key, left); else data.poured.remove(key);
+        Pond pond = into(level, data, basin.landing);
+        double water = given + data.poured.remove(key);
+        if (pond != null) {
+            water += pond.extra - pond.debt;
+            pond.extra = 0;
+            pond.debt = Math.max(0, -water);
+        }
+        double left = water <= 0 ? 0 : fill(level, basin, water);
+        if (left > 1e-6) {
+            if (pond == null) pond = into(level, data, basin.landing);
+            if (pond != null) pond.extra = left; else data.poured.put(key, left);
+        }
         data.setDirty();
         return given;
     }
 
     /** 从最低的地方起，攒够一格就放一格水。返回剩下的零头。 */
     static double fill(ServerLevel level, Basin basin, double milliBuckets) {
+        List<BlockPos> risen = new ArrayList<>();
         while (milliBuckets >= 1000 - 1e-6 && !basin.free.isEmpty()) {
             BlockPos lowest = basin.free.removeLast();
             if (!level.isLoaded(lowest) || !canFill(level.getBlockState(lowest))) continue;
             level.setBlock(lowest, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+            risen.add(lowest);
             milliBuckets = Math.max(0, milliBuckets - 1000);
         }
+        lift(level, risen);
         return milliBuckets;
+    }
+
+    /** 船吃水这么深，格。原版的船停稳时就是这样。 */
+    private static final double DRAUGHT = 0.37;
+
+    /** 水涨上来，船跟着浮：原版的水一格一格地涨，船来不及浮就沉了。 */
+    static void lift(ServerLevel level, List<BlockPos> risen) {
+        if (risen.isEmpty()) return;
+        net.minecraft.world.phys.AABB box = null;
+        for (BlockPos pos : risen) box = box == null ? new net.minecraft.world.phys.AABB(pos) : box.minmax(new net.minecraft.world.phys.AABB(pos));
+        for (var boat : level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.Boat.class, box.inflate(1, 1.5, 1))) {
+            BlockPos.MutableBlockPos top = BlockPos.containing(boat.getX(), boat.getY(), boat.getZ()).mutable();
+            if (!isWater(level, top)) continue;
+            while (isWater(level, top.above())) top.move(Direction.UP);
+            double afloat = top.getY() + level.getFluidState(top).getHeight(level, top) - DRAUGHT;
+            if (afloat > boat.getY() + 0.1 && level.noCollision(boat, boat.getBoundingBox().move(0, afloat - boat.getY(), 0))) boat.setPos(boat.getX(), afloat, boat.getZ());
+        }
     }
 
     /** 每秒一次：有来水的池子把抽走的那几格补回来。人走开的时候欠下的，回来一次补上。 */
