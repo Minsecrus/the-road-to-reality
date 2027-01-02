@@ -5,7 +5,7 @@ Recipes, models, block states, loot, tags and translations of com.trtr.life.Life
 Runs after generate_x_life_data.py. Textures: scripts/paint_grown_textures.py.
 """
 from trtr_gen import block_loot, drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
-from model_kit.world import CUTOUT, FACING_FLAT, block_item, block_model, cuboid, display, multipart
+from model_kit.world import CUTOUT, FACING_FLAT, block_item, block_model, cuboid, display, multipart, round_ring
 
 ITEMS = {
     'white_flour': ('白面', 'White Flour'),
@@ -116,12 +116,13 @@ block_loot('young_tree', [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'n
                           for wood in YOUNG])
 
 # ---------------------------------------------------------------- brewing crock: a stoneware body, what is in it on top, bubbles while it works
-CROCK_BODY = [cuboid([2, 0, 2], [14, 13, 14], {'side': 'side', 'down': 'side', 'up': 'inner'}), cuboid([3, 13, 3], [13, 14, 13], {'side': 'side', 'up': 'inner'})]
+# Open at the top: what is in it lies below the rim, or every crock looks the same.
+CROCK_BODY = [*round_ring(2, 14, 0, 14, top='side', bottom='side'), cuboid([4, 0, 4], [12, 1, 12], {'up': 'inner', 'down': 'side'})]
 block_model('brewing_crock', CROCK_BODY, {'side': 'brewing_crock_side', 'inner': 'brewing_crock_inner'})
 CONTENTS = ['water', 'mash', 'ale', 'vinegar', 'milk', 'cheese', 'rot']
 for content in CONTENTS:
-    block_model(f'brewing_crock_{content}', [cuboid([3.5, 11, 3.5], [12.5, 12.5, 12.5], {'up': 'top'})], {'top': f'brewing_crock_{content}'})
-block_model('brewing_crock_bubbles', [cuboid([3.5, 12.6, 3.5], [12.5, 12.7, 12.5], {'up': 'top'})], {'top': 'brewing_crock_bubbles'}, render_type=CUTOUT)
+    block_model(f'brewing_crock_{content}', [cuboid([4, 10, 4], [12, 11, 12], {'up': 'top'})], {'top': f'brewing_crock_{content}'})
+block_model('brewing_crock_bubbles', [cuboid([4, 11, 4], [12, 11.1, 12], {'up': 'top'})], {'top': 'brewing_crock_bubbles'}, render_type=CUTOUT)
 multipart('brewing_crock', [('brewing_crock', {}, None), *[(f'brewing_crock_{content}', {}, {'content': content}) for content in CONTENTS],
                             ('brewing_crock_bubbles', {}, {'running': 'true'})])
 block_item('brewing_crock')
