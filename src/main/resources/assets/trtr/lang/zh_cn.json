@@ -3330,7 +3330,7 @@
   "item.trtr.carbon_filament": "碳丝",
   "message.trtr.vacuum_pump": "待抽 %s 只 · 这一只 %s%% · 抽好 %s 只",
   "message.trtr.lamp_burnt_out": "灯泡里有空气，碳丝一通电就烧断了",
-  "tooltip.trtr.winding": "绕组相对电阻 %s，效率 %s%%",
+  "tooltip.trtr.winding": "绕组相对电阻 %s，带十千瓦时效率 %s%%",
   "tooltip.trtr.air_filled_lamp": "先过真空泵再通电，不然碳丝马上烧断",
   "tooltip.trtr.mercury_vacuum_pump": "接轴，60 W；放进没抽气的碳丝灯，空手取",
   "tooltip.trtr.filament_pack": "入窑烧到 1000 K",
@@ -7292,5 +7292,7 @@
   "message.trtr.robot_arm.fault.struck": "打着人了，停在这里。叫人走开，拿示教盒点它",
   "message.trtr.robot_arm.struck_you": "机械手扫到你了：它看不见人，用围栏围起来",
   "showcase.trtr.rig.machining_cell": "没有人的小车间",
-  "showcase.trtr.rig.machining_cell.hint": "机械手从左边的桶里取一根钢条，放进车床，等车好了取出来，放进右边的桶\n车床背后的数控柜照纸带车轴，四根一轮；旁边的控制器数着，每四根亮一回灯\n拿千分尺量一根桶里的轴，再把数控柜上的刀补拨一格，看后面的轴跟着变\n别走近机械手那一圈：它看不见人\n在它转身的路上搁一块石头，看它撞歪，再拿补给箱里的示教盒点它找正；也可以拿示教盒重新教它"
+  "showcase.trtr.rig.machining_cell.hint": "机械手从左边的桶里取一根钢条，放进车床，等车好了取出来，放进右边的桶\n车床背后的数控柜照纸带车轴，四根一轮；旁边的控制器数着，每四根亮一回灯\n拿千分尺量一根桶里的轴，再把数控柜上的刀补拨一格，看后面的轴跟着变\n别走近机械手那一圈：它看不见人\n在它转身的路上搁一块石头，看它撞歪，再拿补给箱里的示教盒点它找正；也可以拿示教盒重新教它",
+  "message.trtr.machine.efficiency": "效率 %s%%",
+  "message.trtr.machine.frame": "%2$s 台连成一台，效率 %1$s%%"
 }

@@ -122,6 +122,11 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
         return shaftWatts;
     }
 
+    @Override
+    protected double handled() {
+        return shaftWatts;
+    }
+
     /** 上一秒真正送上线的电，W。 */
     public double sentWatts() {
         return sent;
@@ -135,7 +140,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
     @Override
     public double demandWatts() {
-        return uncoupled() || !skin.sound() || !magnetised ? 0 : Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, rotor.lacking(wanted, IDLE_JOULES) / efficiency()));
+        return uncoupled() || !skin.sound() || !magnetised ? 0 : Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, rotor.lacking(wanted, IDLE_JOULES) / efficiency(Math.max(wanted, shaftWatts))));
     }
 
     /** 额定转速以上，调压器压着磁场，要多少发多少；以下磁场越来越弱，到临界转速全没了。 */
@@ -252,7 +257,9 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     @Override
     public void useEmpty(Player player) {
         port.refresh();
-        player.displayClientMessage(skin.before(labour()).append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
+        var text = skin.before(labour());
+        if (shaftWatts > 0 && !com.trtr.knowledge.Senses.current(this, measuredAmperes(), measuredVolts()).getString().isEmpty()) text.append(" · ").append(efficiencyNote());
+        player.displayClientMessage(text.append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
     }
 
     /** 机器出多大力听得出来：空转嗡嗡响，带重了声音发沉。带着两只电表的人还知道送出多少。 */
@@ -276,7 +283,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
         }
         double left = Math.max(0, shaft.potentialWatts() - shaft.lossWatts() - Math.max(0, shaft.loadWatts() - theirs));
         double mine = left >= theirs || theirs <= 0 ? shaftWatts + (left - theirs) / machines : shaftWatts * left / theirs;
-        return Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, mine) * efficiency();
+        return Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, mine) * efficiency(Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, mine));
     }
 
     // ---- 测点：出线的端子

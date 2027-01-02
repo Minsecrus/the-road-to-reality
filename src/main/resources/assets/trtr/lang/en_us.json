@@ -3330,7 +3330,7 @@
   "item.trtr.carbon_filament": "Carbon Filament",
   "message.trtr.vacuum_pump": "%s waiting · this one %s%% · %s exhausted",
   "message.trtr.lamp_burnt_out": "There was air in the bulb: the carbon burnt through at once",
-  "tooltip.trtr.winding": "Winding resistance %s, efficiency %s%%",
+  "tooltip.trtr.winding": "Winding resistance %s, efficiency at ten kilowatts %s%%",
   "tooltip.trtr.air_filled_lamp": "Exhaust it on the vacuum pump first, or the carbon burns through at once",
   "tooltip.trtr.mercury_vacuum_pump": "On a shaft, 60 W; put in unexhausted lamps, take them out bare-handed",
   "tooltip.trtr.filament_pack": "Fire in a kiln at 1000 K",
@@ -7292,5 +7292,7 @@
   "message.trtr.robot_arm.fault.struck": "It has struck somebody and stopped. Stand clear and click it with the pendant",
   "message.trtr.robot_arm.struck_you": "The arm swept into you: it sees nobody. Fence it in",
   "showcase.trtr.rig.machining_cell": "A cell with nobody in it",
-  "showcase.trtr.rig.machining_cell.hint": "The arm takes a steel bar from the barrel at the left, puts it in the lathe, waits for the shaft and puts it in the barrel at the right\nThe cabinet at the back of the lathe turns shafts by the tape, four to a round, and the controller beside it counts them and lights the lamp at every fourth\nMeasure a finished shaft with the micrometer, turn the tool offset a notch and see the next ones follow\nKeep out of the ring the arm swings in: it sees nobody\nLay a block of stone in its way and it is knocked crooked; true it with the pendant from the chest, or teach it afresh"
+  "showcase.trtr.rig.machining_cell.hint": "The arm takes a steel bar from the barrel at the left, puts it in the lathe, waits for the shaft and puts it in the barrel at the right\nThe cabinet at the back of the lathe turns shafts by the tape, four to a round, and the controller beside it counts them and lights the lamp at every fourth\nMeasure a finished shaft with the micrometer, turn the tool offset a notch and see the next ones follow\nKeep out of the ring the arm swings in: it sees nobody\nLay a block of stone in its way and it is knocked crooked; true it with the pendant from the chest, or teach it afresh",
+  "message.trtr.machine.efficiency": "efficiency %s%%",
+  "message.trtr.machine.frame": "%2$s in one frame, efficiency %1$s%%"
 }

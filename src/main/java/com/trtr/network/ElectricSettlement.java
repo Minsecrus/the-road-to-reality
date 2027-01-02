@@ -26,6 +26,7 @@ import java.util.Set;
  */
 public final class ElectricSettlement {
     public static final double BUS_VOLTS = 110;
+    /** 没说自己是什么机器的节点按这个算；真的电机看绕组、铁芯和容量（{@link com.trtr.process.MachineLosses}）。 */
     public static final double GENERATOR_EFFICIENCY = 0.85;
     public static final double MOTOR_EFFICIENCY = 0.85;
     /** 蓄电池充放效率：存进去的只有 75%。 */
