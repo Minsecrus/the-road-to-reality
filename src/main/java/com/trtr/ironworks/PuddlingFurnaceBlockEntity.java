@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 装生铁（至多 20 锭），烧到 1600 K 以上，拿搅棒不停地搅：每锭要搅 90 秒。搅好了空手取出铁团，回锻炉挤渣。
  * 没搅完就取，得到的是含碳较高的料。
  */
-public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
+public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation, com.trtr.steel.SteelBath {
 
     /** 炉里的铁；每秒一步，试算（{@link com.trtr.process.SteelTrial}）走的也是它。 */
     private final PuddleBath inside = new PuddleBath();
@@ -72,6 +72,7 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
                 .air(FurnaceParams.EXCESS_AIR_MOL, FurnaceParams.EXCESS_AIR_MOL).build();
     }
 
+    @Override
     public Mixture bath() {
         return inside.bath();
     }
@@ -84,6 +85,23 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
     /** 搅一下还管几秒。 */
     public double stirringSeconds() {
         return level == null || stirUntil <= level.getGameTime() ? 0 : (stirUntil - level.getGameTime()) / 20.0;
+    }
+
+    @Override
+    public double bathK() {
+        return furnace.temperature();
+    }
+
+    @Override
+    public boolean fluid() {
+        return inside.fluid(furnace.temperature());
+    }
+
+    /** 池子里的碳按搅到几成算，装进去的成分不动。 */
+    @Override
+    public com.trtr.process.Refining.Reading reading() {
+        Steelmaking.Puddled now = inside.now();
+        return com.trtr.process.Refining.read(now.metal().plusAll(now.slag()), fluid() ? Math.max(bathK(), com.trtr.chem.TRTRSubstances.IRON.meltK()) : 0);
     }
 
     public double ingots() {

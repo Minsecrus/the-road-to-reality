@@ -52,7 +52,8 @@ final class ReactionDevices {
         at("block.trtr.plating_bath", "copper_plating", "nickel_plating", "silver_plating", "gold_plating");
         at("block.trtr.arc_furnace", "chromite_reduction", "pyrolusite_decomposition", "manganous_reduction", "silica_reduction", "nickel_reduction",
                 "garnierite_roasting", "goethite_dehydration", "siderite_decomposition", "hematite_carbothermal", "magnetite_carbon_reduction",
-                "direct_reduction", "phosphorus_furnace", "barite_reduction", "carbide_formation");
+                "direct_reduction", "phosphorus_furnace", "barite_reduction", "carbide_formation", "silicon_blow", "iron_blow", "chromium_blow", "manganese_deoxidation",
+                "phosphate_slag", "slag_desulfurization");
         at("block.trtr.resistance_furnace", "carborundum", "selenide_roasting");
         at("block.trtr.deacon_reactor", "deacon_chlorine");
         at("block.trtr.carbide_lamp", "acetylene_generation", "acetylene_combustion");

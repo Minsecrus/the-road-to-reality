@@ -5,8 +5,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import com.trtr.chem.ElectricSubstances;
+import com.trtr.chem.IronProperties;
+import com.trtr.chem.IronworksChemistry;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.TRTRSubstances;
 import com.trtr.multiblock.Cell;
 import com.trtr.process.ConverterBath;
+import com.trtr.process.ElectricHeat;
+import com.trtr.process.FurnaceModel;
+import com.trtr.process.Refining;
+import com.trtr.process.Refining.SlagColour;
 import com.trtr.process.SteelCasting.Strand;
 import com.trtr.process.SteelTrial;
 import com.trtr.process.SteelTrial.Stage;
@@ -52,6 +61,46 @@ final class BathSheets {
                 new Poured(true, .2, 1, 1700, 0, -1, 0, null, 30, 5, .3, false, 0))));
         sheets.put("bath_arc_off", c -> BathScene.paint(c, 1.37, new View(Kind.ARC, new Pool(Stage.DONE, 1990, .4, .8, .15, 0), new Rig(false, false, 0, 0, 0, .6, 2400, false, 1, 0), arc.subList(70, 100), 0, true,
                 new Poured(true, .2, 0, 1970, 77, -1, 0, null, 30, 5, .6, false, 0))));
+        // a heat of scrap refined: blown, left under its black slag when it is killed, and the chromium thrown in too early
+        Mixture scrap = Steelmaking.pig(300, .9, .4, .6, .14).plus(TRTRSubstances.TROILITE, .4).plus(TRTRSubstances.CALCIUM_OXIDE, 20), nothing = Mixture.empty(300), oxygen = Mixture.of(300, TRTRSubstances.OXYGEN, .15);
+        FurnaceModel bath = new FurnaceModel();
+        bath.charge(scrap, ElectricHeat.ARC);
+        SteelTrial.Arc melting = heat(bath, nothing);
+        for (int second = 0; second < 1500 && bath.temperature() < 1880; second++) melting.second();
+        List<Point> blowing = refined(SteelTrial.plan(heat(bath, oxygen)));
+        sheets.put("bath_arc_blowing", c -> BathScene.paint(c, 1.37, new View(Kind.ARC, new Pool(Stage.CARBON, 1900, .8, .7, .3, 0, SlagColour.BLACK), new Rig(true, false, 0, 0, 0, 2.6, 1900, true, 1, .67, 1), blowing, 70, false,
+                new Poured(true, .2, 0, 1880, 70, -1, 0, null, 30, 5, .8, false, 0))));
+        SteelTrial.Arc oxidised = heat(bath.copy(), oxygen), settling = heat(oxidised.furnace(), nothing);
+        for (int second = 0; second < 80; second++) oxidised.second();
+        for (int second = 0; second < 60; second++) settling.second();
+        FurnaceModel careless = settling.furnace().copy(), early = settling.furnace().copy(), clean = settling.furnace().copy();
+        Mixture killing = Mixture.of(300, IronworksChemistry.SILICON, 4).plus(ElectricSubstances.ALUMINUM, 1).plus(TRTRSubstances.CALCIUM_OXIDE, 12);
+        careless.charge(killing, ElectricHeat.ARC);
+        early.charge(Mixture.of(300, ElectricSubstances.CHROMIUM, 10), ElectricHeat.ARC);
+        com.trtr.process.ArcBath.rake(clean);
+        clean.charge(killing.plus(ElectricSubstances.CHROMIUM, 10), ElectricHeat.ARC);
+        late(sheets, "bath_arc_slag_left", SlagColour.GREY, 0, refined(SteelTrial.plan(heat(careless, nothing))));
+        late(sheets, "bath_arc_chromium_early", SlagColour.GREEN, .5, refined(SteelTrial.plan(heat(early, oxygen))));
+        late(sheets, "bath_arc_white", SlagColour.WHITE, 0, refined(SteelTrial.plan(heat(clean, nothing))));
+    }
+
+    private static void late(Map<String, Consumer<SceneCanvas>> sheets, String name, SlagColour slag, double lance, List<Point> points) {
+        sheets.put(name, c -> BathScene.paint(c, 1.37, new View(Kind.ARC, new Pool(Stage.DONE, 1900, .1, .7, .3, 0, slag), new Rig(true, false, 0, 0, 0, 2.6, 1900, true, 1, 0, lance), points, points.size() - 1, false,
+                new Poured(true, .2, 0, 1880, 70, -1, 0, null, 30, 5, .8, false, 0))));
+    }
+
+    private static SteelTrial.Arc heat(FurnaceModel bath, Mixture blown) {
+        return new SteelTrial.Arc(bath, ElectricHeat.ARC, 1900, 1, 1800, List.of(), blown);
+    }
+
+    private static List<Point> refined(SteelTrial.Plan plan) {
+        List<Point> out = new ArrayList<>();
+        for (SteelTrial.Moment each : plan.moments()) {
+            Refining.Reading now = each.reading();
+            out.add(new Point(each.carbon(), each.kelvin() - each.freezingK(), each.stage(), each.pours(),
+                    new BathScene.Refined(now.slag(), now.phosphorus(), IronProperties.COLD_SHORT_PERCENT, now.sulfur(), IronProperties.hotShortPercent(now.manganese()), each.kept())));
+        }
+        return out;
     }
 
     private static List<Point> curve(SteelTrial.Plan plan) {

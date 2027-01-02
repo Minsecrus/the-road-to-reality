@@ -1118,6 +1118,11 @@ public final class ClientCheck {
         plan.add(act("no labels", () -> HOLD.show("", List.of())));
     }
 
+    /** 上一场的烟和火星扫干净。 */
+    private static Step sweep() {
+        return act("sweep the smoke away", () -> Minecraft.getInstance().particleEngine.setLevel(Minecraft.getInstance().level));
+    }
+
     /** TRTR_CLIENT_CHECK_MODE=steel：只拍钢和釉这一组。 */
     private static final boolean STEEL = "steel".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
 
@@ -1147,7 +1152,13 @@ public final class ClientCheck {
             camera(server, at.getX() + 1.5, at.getY() + 2.2, at.getZ() + 4.2, 180, 22);
         }));
         plan.add(act("name them", () -> HOLD.show("board drop hammers: at work, and waiting with a die in", List.of())));
-        plan.add(waitTicks(8));
+        plan.add(sweep());
+        plan.add(waitTicks(30));
+        for (int blow = 0; blow < 3; blow++) { // a second from one blow to the next, as the machine does it
+            if (blow > 0) plan.add(waitTicks(20));
+            plan.add(onServer("one blow", server -> SteelScenes.blow(server.overworld(), new BlockPos(7, floorY + 1, 8))));
+        }
+        plan.add(waitTicks(4));
         plan.addAll(shot("steel_drop_hammers.png", "scene", "steel", array("drop hammer at work (west), idle with its die in (east)")));
 
         List<String> names = new ArrayList<>();
@@ -1163,21 +1174,35 @@ public final class ClientCheck {
             for (int i = 0; i < names.size(); i++) labels.add(new Label(new Vec3(row.getX() + 2 * i + 0.5, row.getY() - 0.02, row.getZ() + 1.45), List.of(names.get(i).split(", "))));
             HOLD.show("glaze and enamel", labels);
         }));
-        plan.add(waitTicks(8));
+        plan.add(sweep());
+        plan.add(waitTicks(40)); // the floor under them is drawn again after the clearing
         plan.addAll(shot("steel_glaze_and_enamel.png", "scene", "steel", array("west to east: " + "glazed jar sound, crazed, flaked; enamelled tank sound, chipped")));
 
-        plan.add(onServer("a grindstone", server -> {
-            ServerLevel level = server.overworld();
-            clearStage(level);
-            BlockPos at = new BlockPos(8, floorY + 2, 8);
-            SteelScenes.wheel(level, at);
-            camera(server, at.getX() + 0.5, at.getY() + 1.4, at.getZ() + 3.6, 180, 14);
+        BlockPos wheel = new BlockPos(4, floorY + 2, 8);
+        plan.add(onServer("three grindstones", server -> {
+            clearStage(server.overworld());
+            SteelScenes.wheels(server.overworld(), wheel);
         }));
-        plan.add(act("name the sparks", () -> HOLD.show("one per cent of carbon on the wheel", List.of())));
-        plan.add(waitTicks(10));
-        plan.add(onServer("strike sparks", server -> com.trtr.steel.Scrap.spark(server.overworld(), new BlockPos(8, floorY + 2, 8), server.getPlayerList().getPlayers().getFirst(), SteelScenes.toolSteel())));
-        plan.add(waitTicks(2));
-        plan.addAll(shot("steel_sparks.png", "scene", "steel", array("tool steel against a grindstone: a bundle of white lines and many forks")));
+        plan.add(sweep());
+        plan.add(waitTicks(30));
+        String[] metals = {"soft_iron", "tool_steel", "cast_iron"}, told = {"soft iron: long straw-yellow lines that do not fork", "tool steel: white lines full of stars", "cast iron: short and dull red"};
+        for (int shown = 0; shown <= metals.length; shown++) {
+            int which = shown; // the last picture is of all three together, from as far off as tells them apart
+            boolean all = which == metals.length;
+            double x = all ? wheel.getX() + SteelScenes.WHEELS_APART + 1 : wheel.getX() + SteelScenes.WHEELS_APART * which + 1.1;
+            plan.add(onServer("stand at the wheel", server -> camera(server, x, wheel.getY() + 1.3, wheel.getZ() + (all ? 6.2 : 3.4), 180, all ? 12 : 16)));
+            plan.add(act("name the sparks", () -> HOLD.show(all ? "soft iron, tool steel, cast iron" : told[which], List.of())));
+            plan.add(waitTicks(12));
+            plan.add(onServer("strike sparks", server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                for (int i = 0; i < metals.length; i++) {
+                    if (all || i == which) com.trtr.steel.Scrap.spark(server.overworld(), wheel.east(SteelScenes.WHEELS_APART * i), player, SteelScenes.samples().get(i));
+                }
+            }));
+            plan.add(waitTicks(14)); // the shower lasts a second and a half
+            plan.addAll(shot("steel_sparks_" + (all ? "all" : metals[which]) + ".png", "scene", "steel", array(all ? "three wheels side by side: soft iron, tool steel, cast iron" : told[which])));
+            plan.add(waitTicks(40));
+        }
         plan.add(onServer("clear the steel away", server -> {
             clearStage(server.overworld());
             server.tickRateManager().setFrozen(true);

@@ -8,6 +8,7 @@ import com.trtr.chem.Element;
 import com.trtr.chem.IronProperties;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.multiblock.FurnaceBlockEntity;
+import com.trtr.process.ArcBath;
 import com.trtr.process.ConverterBath;
 import com.trtr.process.ElectricHeat;
 import com.trtr.process.FurnaceFuel;
@@ -15,6 +16,7 @@ import com.trtr.process.FurnaceModel;
 import com.trtr.process.LadleTrial;
 import com.trtr.process.OpenHearthBath;
 import com.trtr.process.PuddleBath;
+import com.trtr.process.Refining;
 import com.trtr.process.SteelCasting;
 import com.trtr.process.SteelTrial;
 import com.trtr.process.SteelTrial.Moment;
@@ -55,12 +57,13 @@ public final class BathScreen extends SceneScreen<BathMenu> {
     private final Ahead<Integer> fuels = new Ahead<>(0);
     private SteelTrial.Plan charted;
     private List<BathScene.Point> curve = List.of();
+    private boolean refining;
     private Moment poured;
     private BathState pouredFrom;
     private LadleTrial.Plan ladle;
     /** 挑定的含碳：炼到它就该出钢。没挑过是 NaN；后面那个是碳到了以后再过几秒。 */
-    private double target = Double.NaN;
-    private int beyond;
+    private double target = Double.NaN, beyond;
+    private long counted;
     private double shownK = Double.NaN, paintedAt, grip = Double.NaN;
     private boolean stirring, dragging;
     private long grippedAt;
@@ -115,12 +118,26 @@ public final class BathScreen extends SceneScreen<BathMenu> {
             for (int i = first; i < moments.size(); i++) {
                 Moment each = moments.get(i);
                 if (menu.bath().kind() == Kind.OPEN_HEARTH && each.carbon() <= MILD) return i;
+                if (menu.bath().kind() == Kind.ARC && refines(plan)) break;
                 if (each.stage() == Stage.DONE && (menu.bath().kind() != Kind.ARC || each.kelvin() - each.freezingK() > 60)) return i;
             }
+            for (int i = first; i < moments.size(); i++) if (moments.get(i).stage() == Stage.OVERBLOWN) return i; // refining: until the oxygen has nothing better to burn than iron, or the slag has taken what it will
             return moments.size() - 1;
         }
-        for (int i = first; i < moments.size(); i++) if (moments.get(i).carbon() <= target + 1e-6) return Math.min(moments.size() - 1, i + beyond / plan.step());
+        for (int i = first; i < moments.size(); i++) if (moments.get(i).carbon() <= target + 1e-6) return Math.min(moments.size() - 1, i + (int) Math.round(beyond / plan.step()));
         return moments.size() - 1;
+    }
+
+    /** 含碳已经到了挑定的那一点，只等再过几秒的：炉子在干活，就一秒一秒数下去。 */
+    private void countDown(BathState state, SteelTrial.Plan plan) {
+        long now = time();
+        if (beyond > 0 && state.working() && now > counted && plan.at(0).carbon() <= target + 1e-6 && plan.at(0).pours()) beyond = Math.max(0, beyond - (now - counted) / 20.0);
+        counted = now;
+    }
+
+    /** 这一炉里有一段是钢水在精炼，不是炼矿。 */
+    private static boolean refines(SteelTrial.Plan plan) {
+        return plan.moments().stream().anyMatch(each -> each.ironMol() > 1 && Refining.isSteel(each.steel().plusAll(each.slag()), each.kelvin()));
     }
 
     private void aim(int index, SteelTrial.Plan plan) {
@@ -153,8 +170,10 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         paintedAt = t;
         if (charted != plan) {
             charted = plan;
-            curve = plan.moments().stream().map(each -> new BathScene.Point(each.carbon(), each.kelvin() - each.freezingK(), each.stage(), each.pours())).toList();
+            refining = state.kind() == Kind.ARC && refines(plan);
+            curve = plan.moments().stream().map(each -> new BathScene.Point(each.carbon(), each.kelvin() - each.freezingK(), each.stage(), each.pours(), refining ? refined(each) : null)).toList();
         }
+        countDown(state, plan);
         int cursor = cursor(plan);
         boolean due = due(state, plan, cursor);
         if (due && !wasDue) bump(BathMenu.TAP);
@@ -162,14 +181,24 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         int missing = missing();
         FurnaceModel furnace = state.furnace();
         BathScene.Rig rig = new BathScene.Rig(state.kind() == Kind.CONVERTER ? state.working() : furnace.isLit() || state.kind() == Kind.ARC && state.working(), state.working(),
-                state.grate() == null ? 0 : furnace.fuelCount(), Math.max(0, missing), state.stoves(), (double) state.electrode() / ElectricHeat.ELECTRODE_SECONDS, setting(state), state.on(), state.lining(), state.lagged());
+                state.grate() == null ? 0 : furnace.fuelCount(), Math.max(0, missing), state.stoves(), (double) state.electrode() / ElectricHeat.ELECTRODE_SECONDS, setting(state), state.on(), state.lining(), state.lagged(), lance(state));
         BathScene.paint(canvas, t, new BathScene.View(state.kind(), pool(state, now), rig, curve, cursor, due, cursor < 0 ? null : poured(plan.at(cursor))));
+    }
+
+    private static BathScene.Refined refined(Moment at) {
+        Refining.Reading now = at.reading();
+        return new BathScene.Refined(now.slag(), now.phosphorus(), IronProperties.COLD_SHORT_PERCENT, now.sulfur(), IronProperties.hotShortPercent(now.manganese()), at.kept());
     }
 
     /** 挑定的那一刻到了，而且真的倒得出来（转炉停了风、电弧炉拉了闸再倒也不迟）。 */
     private static boolean due(BathState state, SteelTrial.Plan plan, int cursor) {
         Moment now = plan.at(0);
         return cursor == 0 && now.pours() && now.stage() != Stage.EMPTY && (state.kind() != Kind.ARC || now.stage() != Stage.SOLID);
+    }
+
+    /** 吹进池子的气里氧占几成。 */
+    private static double lance(BathState state) {
+        return state.bath() instanceof SteelTrial.Arc arc && !arc.blown().isEmpty() && ArcBath.steel(arc.furnace()) ? arc.blown().amountOf(com.trtr.chem.TRTRSubstances.OXYGEN) / arc.blown().totalMoles() : 0;
     }
 
     private BathScene.Pool pool(BathState state, Moment now) {
@@ -184,7 +213,8 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         double solid = state.bath() instanceof SteelTrial.Converter converter ? converter.inside().coldIronMol() / Math.max(1e-9, iron)
                 : now.stage() == Stage.SOLID ? Math.clamp((1750 - now.kelvin()) / 900, .25, 1) : 0;
         double metal = now.steel().totalMass(), slag = metal <= 0 ? 0 : Math.min(1, 4 * now.slag().totalMass() / metal);
-        return new BathScene.Pool(now.stage(), state.kind() == Kind.CONVERTER ? now.kelvin() : shownK, now.carbon(), Math.clamp(iron / room, 0, 1), slag, solid);
+        return new BathScene.Pool(now.stage(), state.kind() == Kind.CONVERTER ? now.kelvin() : shownK, now.carbon(), Math.clamp(iron / room, 0, 1), slag, solid,
+                state.bath() instanceof SteelTrial.Arc arc && ArcBath.steel(arc.furnace()) ? now.reading().slag() : null);
     }
 
     private BathScene.Poured poured(Moment at) {
@@ -274,7 +304,7 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         parts.add(new Part(BathMenu.TAP, tap[0], tap[1], tap[2], tap[3], say("tap." + name(state.kind()))).noting(tapNote(state, now)));
         if (state.kind() == Kind.ARC) {
             parts.add(new Part(BathMenu.DIAL, 12, 6, 34, 72, say("dial")).noting(say("dial.note"), say("dial.boil")));
-            parts.add(new Part(BathMenu.LEVER, BathScene.LEVER_X, 80, 30, 20, say(state.on() ? "lever.on" : "lever.off")).noting(state.electrode() <= 0 ? say("lever.electrode") : say("lever.arcs", com.trtr.process.ArcBath.arcs(state.electrode()), Math.round(com.trtr.process.ArcBath.ratedWatts(state.electrode()) / 1000)), say("lever.note")));
+            parts.add(new Part(BathMenu.LEVER, BathScene.LEVER_X, 80, 30, 20, say(state.on() ? "lever.on" : "lever.off")).noting(state.electrode() <= 0 ? say("lever.electrode") : say("lever.arcs", ArcBath.arcs(state.electrode()), Math.round(ArcBath.ratedWatts(state.electrode()) / 1000)), say("lever.note")));
         }
         if (cursor >= 0) {
             LadleTrial.Plan after = ladle(plan.at(cursor));
@@ -290,12 +320,18 @@ public final class BathScreen extends SceneScreen<BathMenu> {
     }
 
     private boolean takes(BathState state, ItemStack stack) {
-        if (stack.is(IronworksModule.SAMPLING_SPOON.get())) return state.kind() != Kind.ARC;
+        if (stack.is(IronworksModule.SAMPLING_SPOON.get())) return !(state.bath() instanceof SteelTrial.Arc arc) || ArcBath.steel(arc.furnace());
         return state.kind() == Kind.PUDDLING && stack.is(IronworksModule.RABBLE.get()) || state.with(stack, time()) != state;
     }
 
     private static Component[] poolNote(BathState state, Moment now) {
         List<Component> lines = new ArrayList<>();
+        if (state.bath() instanceof SteelTrial.Arc arc && ArcBath.steel(arc.furnace())) {
+            lines.add(say("refine." + now.stage().name().toLowerCase(java.util.Locale.ROOT)));
+            lines.add(say("slag." + now.reading().slag().key()));
+            lines.add(say("pool.how.steel"));
+            return lines.toArray(Component[]::new);
+        }
         String kind = name(state.kind());
         lines.add(say("stage." + (now.stage() == Stage.CARBON || now.stage() == Stage.SOLID ? now.stage().name().toLowerCase(java.util.Locale.ROOT) + "." + kind : now.stage().name().toLowerCase(java.util.Locale.ROOT))));
         if (state.kind() == Kind.CONVERTER) {
@@ -359,7 +395,13 @@ public final class BathScreen extends SceneScreen<BathMenu> {
         if (freezes) lines.add(say("chart.freezes", TrialWords.time(Math.max(1, plan.seconds()))));
         else if (cursor < 0) lines.add(say("chart.never." + name(state.kind())));
         else lines.add(cursor == 0 ? say("chart.now", grade(plan.at(0))) : say("chart.at", TrialWords.time(cursor * plan.step()), grade(plan.at(cursor))));
-        lines.add(say("chart.lines"));
+        if (refines(plan)) {
+            Moment from = plan.at(0), at = plan.at(Math.max(0, cursor));
+            if (at.phosphorus() > from.phosphorus() * 1.15 + .003) lines.add(say("chart.phosphorus"));
+            long burnt = Math.round(10 * (from.kept() - at.kept()));
+            if (burnt > 0) lines.add(say("chart.burns", burnt));
+        }
+        lines.add(say(refines(plan) ? "chart.refining" : "chart.lines"));
         lines.add(say("chart.how"));
         return lines.toArray(Component[]::new);
     }

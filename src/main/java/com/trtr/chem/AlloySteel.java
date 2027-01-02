@@ -96,7 +96,7 @@ public final class AlloySteel {
         if (isHighSpeed(steel)) {
             temper = temper < SECONDARY_FROM_K ? 0 : (int) (temper < SECONDARY_TO_K ? IronProperties.Temper.BROWN : IronProperties.Temper.GREY).fromK();
         }
-        return new IronProperties.Treatment(quench, temper);
+        return new IronProperties.Treatment(quench, temper, treatment.coarse());
     }
 
     /** 按牌号看待的热处理，算韧性用。 */
@@ -140,9 +140,14 @@ public final class AlloySteel {
         return Math.max(0, Math.min(1, percent / full));
     }
 
+    /** 脱氧加的那点锰和硅，哪炉碳钢里都有；锰过 1.65、硅过 0.6 才算特意加的合金（AISI 钢号的分界）。 */
+    private static final double RESIDUAL_MANGANESE = 1.65, RESIDUAL_SILICON = 0.6;
+
     /** 合金元素合计的重量百分数。 */
     public static double alloyPercent(Mixture steel) {
-        return chromium(steel) + nickel(steel) + tungsten(steel) + molybdenum(steel) + vanadium(steel) + manganese(steel) + silicon(steel);
+        double manganese = manganese(steel), silicon = silicon(steel);
+        return chromium(steel) + nickel(steel) + tungsten(steel) + molybdenum(steel) + vanadium(steel) + (manganese > RESIDUAL_MANGANESE ? manganese : 0)
+                + (silicon > RESIDUAL_SILICON ? silicon : 0);
     }
 
     public static boolean isAlloySteel(Mixture steel) {

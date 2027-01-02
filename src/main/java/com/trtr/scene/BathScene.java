@@ -5,6 +5,7 @@ import static com.trtr.scene.SceneArt.*;
 
 import java.util.List;
 
+import com.trtr.process.Refining.SlagColour;
 import com.trtr.process.SteelCasting.Strand;
 import com.trtr.process.SteelTrial.Stage;
 
@@ -17,10 +18,21 @@ public final class BathScene {
     public enum Kind { PUDDLING, CONVERTER, OPEN_HEARTH, ARC }
 
     /** 试算曲线上的一点。over 是钢水高出凝固点几度，负的是凝着。 */
-    public record Point(double carbon, double over, Stage stage, boolean pours) {}
+    public record Point(double carbon, double over, Stage stage, boolean pours, Refined refined) {
+        public Point(double carbon, double over, Stage stage, boolean pours) {
+            this(carbon, over, stage, pours, null);
+        }
+    }
 
-    /** 炉子里此刻的样子。fill 是装到几成，slag 是渣层有多厚（0～1），solid 是里头还有几成没化。 */
-    public record Pool(Stage stage, double kelvin, double carbon, double fill, double slag, double solid) {}
+    /** 电弧炉精炼时另外要看的：渣的颜色，钢里的磷、硫（重量 %）和各自到多少就看得出脆，会烧掉的合金还有几成在钢里（没有合金是 NaN）。 */
+    public record Refined(SlagColour slag, double phosphorus, double coldShort, double sulfur, double hotShort, double kept) {}
+
+    /** 炉子里此刻的样子。fill 是装到几成，slag 是渣层有多厚（0～1），solid 是里头还有几成没化；colour 是渣的颜色，看不出颜色的炉子是 null。 */
+    public record Pool(Stage stage, double kelvin, double carbon, double fill, double slag, double solid, SlagColour colour) {
+        public Pool(Stage stage, double kelvin, double carbon, double fill, double slag, double solid) {
+            this(stage, kelvin, carbon, fill, slag, solid, null);
+        }
+    }
 
     /**
      * 炉子外头的。
@@ -33,8 +45,13 @@ public final class BathScene {
      * @param setK      电弧炉设定的温度；on 是合着闸
      * @param lining    转炉炉衬还剩几成
      * @param lagged    电弧炉外壁贴着保温砖的有几成
+     * @param lance     氧枪正往池子里吹，吹的气里氧占几成；没在吹是 0
      */
-    public record Rig(boolean lit, boolean working, int fuel, int missing, int stoves, double electrode, double setK, boolean on, double lining, double lagged) {}
+    public record Rig(boolean lit, boolean working, int fuel, int missing, int stoves, double electrode, double setK, boolean on, double lining, double lagged, double lance) {
+        public Rig(boolean lit, boolean working, int fuel, int missing, int stoves, double electrode, double setK, boolean on, double lining, double lagged) {
+            this(lit, working, fuel, missing, stoves, electrode, setK, on, lining, lagged, 0);
+        }
+    }
 
     /**
      * 挑定的那一刻倒出来会怎样。
@@ -147,10 +164,14 @@ public final class BathScene {
 
     // ---- 池子：四种炉子一个画法
 
+    /** 黑、褐、绿、灰、白五种渣，和 {@link SlagColour} 一个顺序。 */
+    private static final int[][] CRUST = {{0x08080c, 0x16161c, 0x26262e, 0x555560}, {0x3a2212, 0x5e3a1f, 0x84552e, 0xb07a48}, {0x1c3a22, 0x2f5a34, 0x4a8450, 0x7ab882},
+            {0x44444a, 0x6a6a70, 0x92929a, 0xc0c0c8}, {0xa8a49a, 0xd0ccc0, 0xf2eee2, 0xffffff}};
+
     /** 一池料，画在已经裁好的洞里；floor 是池底，deep 是装满时多深。 */
     private static void pool(SceneCanvas c, double t, Pool pool, double x, double floor, double w, double deep, boolean fizzing) {
         if (pool.stage == Stage.EMPTY || pool.fill <= 0) return;
-        double high = Math.max(5, deep * Math.min(1, pool.fill)), top = floor - high, slag = Math.min(high * .45, 1.5 + 7 * pool.slag) * (pool.slag > .005 ? 1 : 0);
+        double high = Math.max(5, deep * Math.min(1, pool.fill)), top = floor - high, slag = Math.min(high * .45, 1.5 + (pool.colour == null ? 7 : 13) * pool.slag) * (pool.slag > .005 ? 1 : 0);
         int body = steel(pool.kelvin);
         if (pool.stage == Stage.SOLID || pool.stage == Stage.FROZEN) {
             boolean set = pool.stage == Stage.FROZEN;
@@ -178,7 +199,7 @@ public final class BathScene {
             c.oval(u, floor - 2 - (high - slag - 2) * rise, r, r, mix(body, 0xffffff, .55));
         }
         if (slag > 0) {
-            int[] p = hot(SLAG, Math.min(1420, pool.kelvin - 320), .72);
+            int[] p = pool.colour == null || pool.colour == SlagColour.NONE ? hot(SLAG, Math.min(1420, pool.kelvin - 320), .72) : hot(CRUST[pool.colour.ordinal() - 1], Math.min(1420, pool.kelvin - 320), .22);
             c.rect(x, top, w, slag, p[2]);
             c.rect(x, top, w, 1, p[3]);
             c.seed(5);
@@ -192,7 +213,7 @@ public final class BathScene {
                 }
             }
         }
-        c.glow(x + w / 2, top, w * .7, fire(Math.min(1450, pool.kelvin)), .3);
+        c.glow(x + w / 2, top, w * .7, fire(Math.min(1450, pool.kelvin)), pool.colour == SlagColour.BLACK ? .08 : .3);
     }
 
     // ---- 搅炼炉、平炉：火从左边的炉排翻过火桥，贴着池子烧过去，从右边的烟道走
@@ -473,12 +494,31 @@ public final class BathScene {
                 c.glow(x + 4, tip + 3, 22, 0xcfd8ff, .55 + .25 * Math.sin(t * 31 + i * 2));
             }
         }
+        if (v.rig.lance > 0) lance(c, t, v, top);
         // the spout
         c.poly(0x172029, 180, 68, 212, 76, 212, 84, 178, 82);
         c.poly(0x93a5a5, 180, 70, 210, 77, 210, 82, 179, 80);
         c.rect(184, 73, 24, 3, v.due ? 0xffd06a : 0x35414a);
         if (v.due) c.glow(198, 78, 24, 0xffd06a, .5 + .3 * Math.sin(t * 6));
         dial(c, v);
+    }
+
+    /** 氧枪从炉盖斜插进池子里。掺了氩的，冒的泡里有紫的。 */
+    private static void lance(SceneCanvas c, double t, View v, double top) {
+        double x = 158, y = Math.min(84, top + 9);
+        c.line(174, 2, x, y, 0x172029, 5);
+        c.line(174, 2, x, y, 0x93a5a5, 3);
+        c.line(173, 2, x - 1, y, 0xdfe8e4, 1);
+        for (int i = 0; i < 12; i++) {
+            double rise = (t * 2 + i * .29) % 1, u = x - 3 + 12 * Math.sin(i * 2.3) * rise;
+            int rgb = i % 4 + 1 > 4 * v.rig.lance + .5 ? 0xb58cff : 0xfff8df;
+            c.faded(1 - rise * .5, () -> c.oval(u, y - rise * (y - top), 1.5 + rise * 2, 1.5 + rise * 2, rgb));
+        }
+        for (int i = 0; i < 8; i++) { // it spits
+            double z = (t * 24 + i * 5) % 20, side = (i * 29 % 15 - 7) * .14;
+            c.rect(x + side * z, top - z + z * z * .05, 1, 2, i % 2 == 0 ? 0xffe9a0 : 0xff9a3c);
+        }
+        c.glow(x, top, 20, 0xffd890, .6);
     }
 
     /** 贴在外壁上的保温砖，贴了几面画几面：两侧、底、顶。 */
@@ -724,6 +764,66 @@ public final class BathScene {
         face(c, CHART_X, CHART_Y, CHART_W, CHART_H, BRASS, 3);
         c.rect(CHART_X + 4, CHART_Y + 3, CHART_W - 8, CHART_H - 6, 0x1c171b);
         int n = v.curve.size();
+        if (v.curve.stream().anyMatch(point -> point.refined != null)) refining(c, v.curve); else burning(c, v.curve);
+        if (v.cursor < 0) return;
+        double x = pointX(v.cursor, n);
+        int rgb = v.due ? Math.floor(t * 4) % 2 == 0 ? 0xffffff : 0xffb03a : 0xffe3a4;
+        c.rect(x - 1, CHART_Y + 2, 3, CHART_H - 5, 0x15111a);
+        c.rect(x, CHART_Y + 2, 1, CHART_H - 5, rgb);
+        c.poly(0x15111a, x - 6, CHART_Y - 3, x + 7, CHART_Y - 3, x + 1, CHART_Y + 7);
+        c.poly(rgb, x - 5, CHART_Y - 2, x + 6, CHART_Y - 2, x + 1, CHART_Y + 5);
+    }
+
+    // 精炼的一条：含碳、渣的颜色、磷和硫、合金、热度
+    private static final int THIN_Y = CHART_Y + 3, THIN_H = 10, CRUST_Y = THIN_Y + THIN_H + 1, HARM_Y = CRUST_Y + 10, HARM_H = 6, ALLOY_Y = HARM_Y + HARM_H + 1, ALLOY_H = 5, WARM_Y = ALLOY_Y + ALLOY_H + 1, WARM_H = 4;
+    /** 磷、硫的高矮，也按倍数分：万分之零点五到千分之二。 */
+    private static double harm(double percent) {
+        return Math.clamp(Math.log(Math.max(1e-6, percent) / .005) / Math.log(.2 / .005), 0, 1) * HARM_H;
+    }
+
+    private static void refining(SceneCanvas c, List<Point> curve) {
+        int n = curve.size();
+        double from = THIN_Y;
+        for (int i = 0; i <= GRADES.length; i++) {
+            double to = i < GRADES.length ? THIN_Y + (carbonY(GRADES[i]) - CARBON_Y) * THIN_H / CARBON_H : THIN_Y + THIN_H;
+            c.rect(LANE_X, from, LANE_W, Math.round(to) - Math.round(from), GRADE[i]);
+            from = to;
+        }
+        c.rect(LANE_X, HARM_Y - HARM_H, LANE_W, 2 * HARM_H, 0x2a2328);
+        c.rect(LANE_X, ALLOY_Y, LANE_W, ALLOY_H, 0x2a2328);
+        c.rect(LANE_X, WARM_Y, LANE_W, WARM_H, 0x2a2328);
+        double lastY = Double.NaN;
+        for (int i = 0; i < LANE_W; i++) {
+            Point point = curve.get(pointAt(LANE_X + i, n));
+            int x = LANE_X + i;
+            Refined at = point.refined;
+            if (point.stage == Stage.EMPTY || at == null) continue;
+            double y = Math.round(THIN_Y + (carbonY(point.carbon) - CARBON_Y) * THIN_H / CARBON_H);
+            if (Double.isNaN(lastY)) lastY = y;
+            c.rect(x, Math.min(y, lastY), 1, Math.abs(y - lastY) + 2, 0xfff6d0);
+            lastY = y;
+            if (at.slag == SlagColour.NONE) c.rect(x, CRUST_Y + 1, 1, 1, i % 4 < 2 ? 0x6b5f5a : 0x1c171b);
+            else for (int row = 0; row < 3; row++) c.rect(x, CRUST_Y + row, 1, 1, CRUST[at.slag.ordinal() - 1][(i * 7 + row * 5) % 11 < 2 ? 3 : 2]);
+            double phosphorus = harm(at.phosphorus), sulfur = harm(at.sulfur);
+            c.rect(x, HARM_Y - phosphorus, 1, phosphorus, at.phosphorus > at.coldShort ? 0xd78cff : 0x7a5a9c);
+            c.rect(x, HARM_Y, 1, sulfur, at.sulfur > at.hotShort ? 0xffd83a : 0x94803a);
+            if (i % 5 < 2) {
+                c.rect(x, HARM_Y - harm(at.coldShort) - .5, 1, 1, 0xe9fbff);
+                c.rect(x, HARM_Y + harm(at.hotShort) - .5, 1, 1, 0xe9fbff);
+            }
+            if (!Double.isNaN(at.kept)) {
+                double kept = ALLOY_H * at.kept;
+                c.rect(x, ALLOY_Y, 1, ALLOY_H - kept, (i + (i / 2) % 2) % 3 == 0 ? 0xc04a2a : 0x5a2418);
+                c.rect(x, ALLOY_Y + ALLOY_H - kept, 1, kept, 0x86d8d0);
+            }
+            double share = Math.clamp(point.over / 250, -1, 1), high = Math.max(1, Math.abs(share) * WARM_H);
+            c.rect(x, WARM_Y + WARM_H - high, 1, high, point.over < 0 ? i % 4 < 2 ? 0x55707f : 0x3b4f5b : mix(0xb8401a, 0xffe08a, share));
+        }
+        c.rect(LANE_X, HARM_Y, LANE_W, 1, 0x15111a);
+    }
+
+    private static void burning(SceneCanvas c, List<Point> curve) {
+        int n = curve.size();
         double from = CARBON_Y;
         for (int i = 0; i <= GRADES.length; i++) {
             double to = i < GRADES.length ? carbonY(GRADES[i]) : CARBON_Y + CARBON_H;
@@ -735,7 +835,7 @@ public final class BathScene {
         double lastY = Double.NaN;
         for (int i = 0; i < LANE_W; i++) {
             int at = pointAt(LANE_X + i, n);
-            Point point = v.curve.get(at);
+            Point point = curve.get(at);
             c.rect(LANE_X + i, STAGE_Y, 1, 2, stage(point.stage));
             if (point.stage == Stage.EMPTY) continue;
             double share = Math.clamp(point.over / 250, -1, 1), high = Math.max(1, Math.abs(share) * HEAT_H);
@@ -749,13 +849,6 @@ public final class BathScene {
             lastY = y;
         }
         c.dots(LANE_X, HEAT_Y + HEAT_H - 60.0 / 250 * HEAT_H, LANE_X + LANE_W, HEAT_Y + HEAT_H - 60.0 / 250 * HEAT_H, 0xe9fbff, 4); // cooler than this and some of it skulls in the vessel
-        if (v.cursor < 0) return;
-        double x = pointX(v.cursor, n);
-        int rgb = v.due ? Math.floor(t * 4) % 2 == 0 ? 0xffffff : 0xffb03a : 0xffe3a4;
-        c.rect(x - 1, CHART_Y + 2, 3, CHART_H - 5, 0x15111a);
-        c.rect(x, CHART_Y + 2, 1, CHART_H - 5, rgb);
-        c.poly(0x15111a, x - 6, CHART_Y - 3, x + 7, CHART_Y - 3, x + 1, CHART_Y + 7);
-        c.poly(rgb, x - 5, CHART_Y - 2, x + 6, CHART_Y - 2, x + 1, CHART_Y + 5);
     }
 
     private BathScene() {}

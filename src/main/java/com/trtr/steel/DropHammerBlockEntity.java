@@ -98,7 +98,7 @@ public class DropHammerBlockEntity extends MechanicalBlockEntity implements HotS
             flash = made[1];
         }
         int worn = die.getDamageValue() + DieForging.wear(shape.bars(), kelvin, Workpieces.hardness(die));
-        if (worn < DieForging.DIE_LIFE) {
+        if (worn < DieForging.DIE_LIFE && level.getRandom().nextDouble() >= DieForging.cracks(Workpieces.toughness(die, false))) {
             die.setDamageValue(worn);
             return;
         }

@@ -64,6 +64,31 @@ public final class SteelTrial {
         public double ironMol() {
             return Steelmaking.ironMol(steel);
         }
+
+        /** 倒出来之前池子里的样子：渣的颜色、磷、硫。 */
+        public Refining.Reading reading() {
+            return Refining.read(steel.plusAll(slag), kelvin);
+        }
+
+        /** 会烧掉的合金：铬、锰、钒。镍、铜、钼、钨碰不着氧。 */
+        private static final Element[] BURN = {Element.CR, Element.MN, Element.V};
+
+        /** 会烧掉的那几样合金，还有几成在钢里；其余的烧进渣里了。本来就没有是 NaN。 */
+        public double kept() {
+            double inSteel = 0, all = 0;
+            for (Element element : BURN) {
+                double metal = atoms(steel, element) * element.atomicMass();
+                inSteel += metal;
+                all += metal + atoms(slag, element) * element.atomicMass();
+            }
+            return all < .002 * steel.totalMass() ? Double.NaN : inSteel / all;
+        }
+
+        private static double atoms(Mixture mixture, Element element) {
+            double sum = 0;
+            for (var entry : mixture.asMap().entrySet()) sum += entry.getValue() * entry.getKey().formula().atoms().getOrDefault(element, 0);
+            return sum;
+        }
     }
 
     /** 一炉正在炼的钢，抄出来的一份。 */
@@ -262,21 +287,28 @@ public final class SteelTrial {
 
     // ---- 电弧炉
 
-    /** 照设定温度送电。ratio 是电网此刻给得出几成，electrode 是电极还烧得几秒（几根就有几个弧），beside 是旁边一直给过来的余热。 */
+    /**
+     * 照设定温度送电，先把料化开，化平了接着精炼。ratio 是电网此刻给得出几成，electrode 是电极还烧得几秒（几根就有几个弧），
+     * beside 是旁边一直给过来的余热，blown 是氧枪一秒一秒照样吹进来的气。
+     */
     public static final class Arc implements Bath {
+        /** 铁、铬烧掉这么多还在吹，就不往下看了：再看也只是越烧越少。 */
+        private static final double WASTED = .07;
         private final FurnaceModel furnace;
         private final FurnaceParams params;
         private final double setK, ratio;
         private final List<ArcBath.Warm> beside;
-        private double electrode, moved = Double.MAX_VALUE;
+        private final Mixture blown;
+        private double electrode, moved = Double.MAX_VALUE, best;
 
-        public Arc(FurnaceModel furnace, FurnaceParams params, double setK, double ratio, double electrode, List<ArcBath.Warm> beside) {
+        public Arc(FurnaceModel furnace, FurnaceParams params, double setK, double ratio, double electrode, List<ArcBath.Warm> beside, Mixture blown) {
             this.furnace = furnace;
             this.params = params;
             this.setK = setK;
             this.ratio = ratio;
             this.electrode = electrode;
             this.beside = beside;
+            this.blown = blown;
         }
 
         public FurnaceModel furnace() {
@@ -295,6 +327,10 @@ public final class SteelTrial {
             return beside;
         }
 
+        public Mixture blown() {
+            return blown;
+        }
+
         public double setK() {
             return setK;
         }
@@ -303,36 +339,63 @@ public final class SteelTrial {
             return ratio;
         }
 
+        /** 插着另外这么多电极的同一炉。 */
+        public Arc withElectrode(double seconds) {
+            return new Arc(furnace, params, setK, ratio, seconds, beside, blown);
+        }
+
         @Override
         public Arc copy() {
-            return new Arc(furnace.copy(), params, setK, ratio, electrode, beside);
+            return new Arc(furnace.copy(), params, setK, ratio, electrode, beside, blown);
         }
 
         @Override
         public void second() {
-            double was = furnace.temperature(), held = furnace.contents().totalMoles();
+            double was = furnace.temperature();
+            Mixture before = furnace.contents();
             for (ArcBath.Warm warm : beside) furnace.heat(warm.taken(was));
-            double watts = ArcBath.wantedWatts(furnace, params, ArcBath.ratedWatts(electrode), setK) * ratio;
+            FurnaceParams here = params.toBuilder().reactions(ArcBath.params(furnace).reactions()).build();
+            double watts = ArcBath.wantedWatts(furnace, here, ArcBath.ratedWatts(electrode), setK) * ratio;
             furnace.heat(watts);
             electrode = Math.max(0, electrode - watts / ElectricHeat.ARC_WATTS);
-            furnace.step(params, false);
-            moved = Math.abs(furnace.temperature() - was) + Math.abs(furnace.contents().totalMoles() - held);
+            furnace.step(here, false);
+            ArcBath.refine(furnace, blown);
+            moved = Math.abs(furnace.temperature() - was);
+            Mixture after = furnace.contents();
+            for (var entry : before.asMap().entrySet()) moved += Math.abs(entry.getValue() - after.amountOf(entry.getKey()));
+            best = Math.max(best, IronProperties.metalPart(after).totalMass());
         }
 
         @Override
         public Moment now() {
-            Mixture all = furnace.contents(), metal = ArcBath.metal(all);
+            Mixture all = furnace.contents(), metal = ArcBath.metal(all, furnace.temperature());
             if (all.isEmpty()) return new Moment(Stage.EMPTY, furnace.temperature(), 0, all, all, false);
             double freezing = ColdCharge.freezingK(metal);
-            boolean fluid = furnace.temperature() >= freezing && !metal.isEmpty();
-            return new Moment(!fluid ? Stage.SOLID : moved > 0.02 && all.amountOf(com.trtr.chem.TRTRSubstances.CARBON) > 1e-6 && all.totalMoles() > metal.totalMoles() + 1e-3 ? Stage.CARBON : Stage.DONE,
-                    furnace.temperature(), freezing, metal.atTemperature(Heat.AMBIENT_K), all.minus(metal).atTemperature(Heat.AMBIENT_K), true);
+            return new Moment(stage(all, metal, freezing), furnace.temperature(), freezing, metal.atTemperature(Heat.AMBIENT_K), all.minus(metal).atTemperature(Heat.AMBIENT_K), true);
         }
 
-        /** 一度一度都稳住了，里头也不再变。 */
+        private Stage stage(Mixture all, Mixture metal, double freezing) {
+            if (furnace.temperature() < freezing || metal.isEmpty()) return Stage.SOLID;
+            if (!ArcBath.steel(furnace)) {
+                return moved > 0.02 && all.amountOf(com.trtr.chem.TRTRSubstances.CARBON) > 1e-6 && all.totalMoles() > metal.totalMoles() + 1e-3 ? Stage.CARBON : Stage.DONE;
+            }
+            // What the oxygen is at, whether it comes down the lance or out of a black slag.
+            Refining.Reading now = Refining.read(all, furnace.temperature());
+            boolean lanced = blown.amountOf(com.trtr.chem.TRTRSubstances.OXYGEN) > 1e-6;
+            if (!lanced && now.ironOxide() < BLACK) return Stage.DONE;
+            if (now.silicon() > .05) return Stage.SILICON;
+            double diluted = lanced ? blown.amountOf(com.trtr.chem.TRTRSubstances.OXYGEN) * 2 / (blown.totalMoles() + blown.amountOf(com.trtr.chem.TRTRSubstances.OXYGEN)) : 1;
+            if (now.carbon() > 1.1 * Refining.carbonFloor(now.chromium(), furnace.temperature(), diluted) && (lanced || now.carbon() > .1)) return Stage.CARBON;
+            return lanced ? Stage.OVERBLOWN : Stage.DONE;
+        }
+
+        /** 渣里的氧化铁比这多，就还在往钢水里送氧，重量 %（{@link Refining.SlagColour#BLACK}）。 */
+        private static final double BLACK = 8;
+
+        /** 一度一度都稳住了，里头也不再变；还在吹的，吹到白白烧掉一截就不看了。 */
         @Override
         public boolean over() {
-            return furnace.contents().isEmpty() || moved < 0.001;
+            return furnace.contents().isEmpty() || moved < 0.001 || !blown.isEmpty() && ArcBath.steel(furnace) && IronProperties.metalPart(furnace.contents()).totalMass() < (1 - WASTED) * best;
         }
     }
 

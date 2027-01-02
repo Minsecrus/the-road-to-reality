@@ -85,7 +85,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
                 kelvin = hearth.temperature();
             }
             case ElectricFurnaceBlockEntity arc -> {
-                bath = new SteelTrial.Arc(arc.furnace().copy(), arc.stepParams(), arc.setpoint(), arc.on() ? arc.powerRatio() : 1, arc.electrodeSeconds(), arc.beside());
+                bath = new SteelTrial.Arc(arc.furnace().copy(), arc.stepParams(), arc.setpoint(), arc.on() ? arc.powerRatio() : 1, arc.electrodeSeconds(), arc.beside(), arc.blown());
                 working = arc.isLit();
                 on = arc.on();
                 pours = !arc.on() && !(arc.furnace().contents().isEmpty() && arc.outputs().isEmpty());
@@ -134,6 +134,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
             case SteelTrial.Arc arc -> {
                 fire(tag, arc.furnace(), arc.params());
                 tag.put("beside", new net.minecraft.nbt.LongArrayTag(arc.beside().stream().flatMapToLong(warm -> java.util.stream.LongStream.of(Math.round(warm.joules()), Math.round(warm.kelvin()))).toArray()));
+                if (!arc.blown().isEmpty()) tag.put("blown", MixtureNbt.write(arc.blown()));
                 tag.putDouble("set", arc.setK());
                 tag.putDouble("ratio", arc.ratio());
             }
@@ -196,7 +197,7 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
                 List<ArcBath.Warm> beside = new java.util.ArrayList<>();
                 long[] warms = tag.getLongArray("beside");
                 for (int i = 0; i + 1 < warms.length; i += 2) beside.add(new ArcBath.Warm(warms[i], warms[i + 1]));
-                yield new SteelTrial.Arc(furnace, params.reactions(ElectricHeat.ARC.reactions()).build(), tag.getDouble("set"), tag.getDouble("ratio"), tag.getInt("electrode"), beside);
+                yield new SteelTrial.Arc(furnace, params.reactions(ElectricHeat.ARC.reactions()).build(), tag.getDouble("set"), tag.getDouble("ratio"), tag.getInt("electrode"), beside, tag.contains("blown") ? MixtureNbt.read(tag.getCompound("blown")) : NOTHING);
             }
         };
         return new BathState(kind, bath, tag.getBoolean("working"), tag.getBoolean("on"), tag.getBoolean("pours"), tag.getInt("stoves"), tag.getInt("electrode"), tag.getDouble("lining_left"),
@@ -251,10 +252,11 @@ public record BathState(Kind kind, SteelTrial.Bath bath, boolean working, boolea
             case SteelTrial.Arc arc -> {
                 if (stack.is(com.trtr.electric.ElectricModule.GRAPHITE_ELECTRODE.get())) {
                     for (int i = 0; i < stack.getCount() && rods <= (ElectricFurnaceBlockEntity.MAX_ELECTRODES - 1) * ElectricHeat.ELECTRODE_SECONDS; i++) rods += ElectricHeat.ELECTRODE_SECONDS;
-                    more = new SteelTrial.Arc(arc.furnace(), arc.params(), arc.setK(), arc.ratio(), rods, arc.beside());
+                    more = arc.withElectrode(rods);
                     yield rods > electrode;
                 }
-                Mixture each = Compositions.of(stack);
+                if (stack.is(IronworksModule.RABBLE.get())) yield !ArcBath.rake(arc.furnace()).isEmpty();
+                Mixture each = com.trtr.steel.Scrap.refusal(stack) == null ? ElectricFurnaceBlockEntity.charge(stack) : NOTHING;
                 int moved = 0;
                 while (!each.isEmpty() && moved < stack.getCount() && arc.furnace().charge(each, arc.params())) moved++;
                 if (moved > 0) arc.furnace().heat(com.trtr.multiblock.FurnaceBlockEntity.brought(stack.copyWithCount(moved), now, ambientK));

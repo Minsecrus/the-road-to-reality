@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 坩埚钢炉（docs/014）：焦炭炉里坐一只耐火坩埚，要 1850 K：焦炭 + 鼓风 + 炉顶五节以上的烟囱。
  * 装泡钢或熟铁，配生铁调碳，至多 3 锭当量；熔透一分钟后成分均匀、渣浮起撇掉，空手取出钢锭。
  */
-public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements FurnaceStation {
+public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements FurnaceStation, com.trtr.steel.SteelBath {
     public static final double CAPACITY_FE_MOL = Steelmaking.CRUCIBLE_INGOTS * Steelmaking.INGOT_FE_MOL;
 
     private Mixture charge = Mixture.empty(Heat.AMBIENT_K);
@@ -63,6 +63,21 @@ public class CrucibleSteelBlockEntity extends FurnaceBlockEntity implements Furn
 
     public boolean melted() {
         return soak >= Steelmaking.CRUCIBLE_SECONDS;
+    }
+
+    @Override
+    public Mixture bath() {
+        return charge;
+    }
+
+    @Override
+    public double bathK() {
+        return furnace.temperature();
+    }
+
+    @Override
+    public boolean fluid() {
+        return melted();
     }
 
     public boolean add(Mixture piece) {

@@ -226,6 +226,7 @@ item_model('hot_tops')
 shaped('hot_tops', ['B B', 'B B', ' P '], {'B': 'refractory_brick', 'P': PLATE})
 unlock('hot_tops', 'refractory_brick')
 write('data/trtr/recipe/scrap_mixing.json', {'type': 'trtr:scrap_mixing', 'category': 'misc'})
+tag('item', 'scrap', ['trtr:iron_scrap', 'trtr:crude_copper'])
 tag('block', 'spark_wheels', ['minecraft:grindstone', 'trtr:grinder'])
 
 write('data/trtr/trtr/economy/steel.json', {'routes': [
@@ -268,7 +269,7 @@ lang({
     'message.trtr.drop_hammer.too_few': (' · 坯不够一件', ' · too few bars'), 'message.trtr.drop_hammer.too_cold': (' · 坯凉了，烧热再来', ' · the bars are cold, heat them'), 'message.trtr.drop_hammer.blocked': (' · 先取走锻好的', ' · take away what is made'),
     'item.trtr.taps_and_dies': ('丝锥板牙', 'Taps and Dies'), 'block.trtr.screwed_pipe': ('丝扣钢管', 'Screwed Steel Pipe'),
     'tooltip.trtr.taps_and_dies': ('和铁管合成丝扣管，再添一根气管当样子就出气管；和气管、阀门合成，给它车上螺纹；和好钢条合成，照着自己再攻一副；和别家螺纹的合成转接头', 'Craft with iron pipe to thread it, or with a gas pipe beside it as a pattern for gas pipes; with a gas pipe or a valve to cut a thread on it; with a bar of good steel for another set like itself; with a fitting of another thread for an adapter'),
-    'tooltip.trtr.screwed_pipe': ('承 160 格水头，送水、碱、油。螺纹对得上才拧得到一起', 'Holds 160 blocks of head; water, lye and oil. It joins only a pipe of the same thread'),
+    'tooltip.trtr.screwed_pipe': ('送水、碱、油。螺纹对得上才拧得到一起', 'For water, lye and oil. It joins only a pipe of the same thread'),
     'tooltip.trtr.thread': ('螺纹：', 'Thread: '), 'tooltip.trtr.thread.adapter': ('转接头：', 'Adapter: '), 'tooltip.trtr.thread.standard': ('标准', 'standard'),
     'tooltip.trtr.thread.own': ('自家的，拧十圈差 %s 微米', "this shop's own, off by %s µm in ten turns"),
     'item.trtr.hot_tops': ('保温帽', 'Hot Tops'), 'tooltip.trtr.hot_tops': ('右键搁到钢包上。浇锭时扣在锭模口，锭头切得少一半多；不管连铸', 'Use it on a steel ladle. Set on the ingot moulds it more than halves what is cropped; it does nothing for a strand'),
@@ -285,6 +286,18 @@ lang({
     'message.trtr.spark.sign.tungsten': (' · 暗红，断断续续', ' · dull red and broken'), 'message.trtr.spark.sign.chromium': (' · 短，橙黄', ' · short and orange'),
     'message.trtr.spark.sign.nickel': (' · 线上有白亮的小方块', ' · small bright blocks on the lines'), 'message.trtr.spark.sign.manganese': (' · 分叉像扇子张开，特别亮', ' · forks open like a fan, very bright'),
     'message.trtr.spark.sign.molybdenum': (' · 线尾断开一个橙色箭头', ' · a detached orange spearhead at the end'), 'message.trtr.spark.sign.silicon': (' · 线尾一闪就没', ' · the lines end in a flash'),
+    'tooltip.trtr.iron.overheated': ('断口一粒粒亮晶晶，晶粒粗大：烧过头了', 'A fracture of large glittering grains: it has been overheated'),
+    'tooltip.trtr.steel.good_for': ('做得了：%s', 'Fit for: %s'), 'steel_use.trtr.and': ('、', ', '),
+    'steel_use.trtr.edge': ('刀刃', 'edges'), 'steel_use.trtr.spring': ('弹簧', 'springs'), 'steel_use.trtr.shaft': ('轴', 'shafts'), 'steel_use.trtr.gear': ('齿轮', 'gears'),
+    'steel_use.trtr.rail': ('钢轨', 'rails'), 'steel_use.trtr.armour': ('装甲', 'armour'),
+    'message.trtr.machine_tool.too_hard': ('淬过火的，车刀啃不动：先回火到灰色，或者拿磨床磨', 'It has been hardened and the cutter will not touch it: temper it to grey first, or grind it'),
+    'reaction.trtr.chromium_blow': ('铬烧进了渣，渣发绿', 'The chromium burnt into the slag and turned it green'),
+    'profession.trtr.scrap_sorter': ('分拣工', 'Scrap Sorter'),
+    'message.trtr.scrap_sorter.needs_box': ('%s手里的废料没处放：砂轮三格以内要有空箱子，一类一只', '%s has nowhere to put the scrap: there must be an empty chest within three blocks of the grindstone, one for each kind'),
+    'message.trtr.scrap_sorter.needs_magnet': ('%s要一块磁石才分得了废料', '%s needs a lodestone to sort the scrap'),
+    'message.trtr.arc.no_slag': ('钢面上没有渣', 'There is no slag on the steel'),
+    'sense.trtr.bath_slag.none': ('没有渣', 'no slag'), 'sense.trtr.bath_slag.black': ('黑渣', 'black slag'), 'sense.trtr.bath_slag.brown': ('褐渣', 'brown slag'), 'sense.trtr.bath_slag.green': ('绿渣', 'green slag'),
+    'sense.trtr.bath_slag.grey': ('灰渣', 'grey slag'), 'sense.trtr.bath_slag.white': ('白渣', 'white slag'),
     'message.trtr.detin.weak': ('碱不够浓，咬不动锡：烧碱要一升一摩尔以上', 'The lye is too weak to touch the tin: it wants a mole of caustic soda a litre'), 'message.trtr.detin.cold': ('碱水要煮热了才咬锡', 'The lye has to be near boiling before it takes the tin'),
     'message.trtr.detin.done': ('锡化进了碱水，%s 件铁干净了', 'The tin is in the lye and %s pieces of iron are clean'),
     'substance.trtr.sodium_stannate': ('锡酸钠', 'Sodium Stannate'), 'reaction.trtr.detinning': ('热碱水把铁皮上的锡咬下来了', 'Hot lye took the tin off the iron'),

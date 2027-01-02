@@ -31,14 +31,14 @@ import net.minecraft.world.item.ItemStack;
  * @param level   容器装到几成；熔盐槽是熔体占容量的几成；没有容器是 −1
  * @param rating  额定电流在第几档；cells 是一排串着几块
  * @param ratio   电网此刻给得出几成；没电是 0
- * @param liquorK 液凉下去会到几度，ambientK 是周围的气温
+ * @param liquorK 液凉下去会到几度，lossWattsPerK 是盛液的缸每热 1 K 散多少瓦，ambientK 是周围的气温
  * @param amperes 上一秒每只小槽里真的通了多少
  * @param work    电镀槽里挂着的工件
  * @param heat    说它几度，带着仪器的人看得到数；current 是电流表读出的，没带表是空的
  */
-public record CellState(CellBlockEntity.Kind kind, ElectrolyticCell cell, Solution liquor, double level, int rating, int cells, double ratio, double liquorK, double ambientK, double amperes, ItemStack work,
+public record CellState(CellBlockEntity.Kind kind, ElectrolyticCell cell, Solution liquor, double level, int rating, int cells, double ratio, double liquorK, double lossWattsPerK, double ambientK, double amperes, ItemStack work,
         Component heat, Component current) {
-    public static final CellState NONE = new CellState(CellBlockEntity.Kind.WATER, new ElectrolyticCell(Electrolysis.Process.WATER_SPLITTING, 1), Solution.EMPTY, -1, 0, 1, 0, Heat.AMBIENT_K, Heat.AMBIENT_K, 0,
+    public static final CellState NONE = new CellState(CellBlockEntity.Kind.WATER, new ElectrolyticCell(Electrolysis.Process.WATER_SPLITTING, 1), Solution.EMPTY, -1, 0, 1, 0, Heat.AMBIENT_K, 0, Heat.AMBIENT_K, 0,
             ItemStack.EMPTY, Component.empty(), Component.empty());
     /** 极板那一道推子画到几块槽：母线上串得最多的电解水也就五十几只。 */
     private static final double MOST_CELLS = 60;
@@ -53,7 +53,7 @@ public record CellState(CellBlockEntity.Kind kind, ElectrolyticCell cell, Soluti
         double kelvin = molten ? cell.temperature() : liquor.temperatureK(), ambient = tenth(Atmosphere.ambientK(cell.getLevel(), cell.getBlockPos()));
         var grid = cell.lastResult();
         return new CellState(cell.kind(), cell.inside().copy(), liquor, level, cell.rating(), cell.rowLength(), grid.live() && cell.accepts(grid.supply()) ? grid.demand() > 0 ? grid.ratio() : 1 : 0,
-                vessel == null ? ambient : tenth(Atmosphere.liquorK(cell.getLevel(), vessel.getBlockPos())), ambient, cell.cellAmperes(), cell.workpiece().copy(),
+                vessel == null ? ambient : tenth(Atmosphere.liquorK(cell.getLevel(), vessel.getBlockPos())), vessel == null ? 0 : tenth(vessel.lossWattsPerK()), ambient, cell.cellAmperes(), cell.workpiece().copy(),
                 com.trtr.knowledge.Senses.heat(cell, kelvin), com.trtr.knowledge.Senses.current(cell, cell.cellAmperes(), cell.groupCells().stackVolts()));
     }
 
@@ -74,6 +74,7 @@ public record CellState(CellBlockEntity.Kind kind, ElectrolyticCell cell, Soluti
         tag.putInt("cells", cells);
         tag.putDouble("ratio", ratio);
         tag.putDouble("liquor_k", liquorK);
+        tag.putDouble("loss", lossWattsPerK);
         tag.putDouble("ambient", ambientK);
         tag.putDouble("amperes", amperes);
         tag.put("work", work.saveOptional(registries));
@@ -90,7 +91,7 @@ public record CellState(CellBlockEntity.Kind kind, ElectrolyticCell cell, Soluti
         CellNbt.read(tag, cell, !work.isEmpty());
         Component heat = Component.Serializer.fromJson(tag.getString("heat"), registries), current = Component.Serializer.fromJson(tag.getString("current"), registries);
         return new CellState(kind, cell, VesselBlockEntity.read(tag.getCompound("liquor")), tag.getDouble("level"), tag.getInt("rating"), tag.getInt("cells"), tag.getDouble("ratio"), tag.getDouble("liquor_k"),
-                tag.getDouble("ambient"), tag.getDouble("amperes"), work, heat == null ? Component.empty() : heat, current == null ? Component.empty() : current);
+                tag.getDouble("loss"), tag.getDouble("ambient"), tag.getDouble("amperes"), work, heat == null ? Component.empty() : heat, current == null ? Component.empty() : current);
     }
 
     // ---- 读出来的
@@ -105,11 +106,11 @@ public record CellState(CellBlockEntity.Kind kind, ElectrolyticCell cell, Soluti
 
     /** 没电的时候照有电来推：先看得到接上以后会怎样。 */
     public CellTrial.Plan trial() {
-        return CellTrial.plan(cell, liquor, new CellTrial.Setup(rated(), ratio > 0 ? ratio : 1, cells, liquorK, ambientK));
+        return CellTrial.plan(cell, liquor, new CellTrial.Setup(rated(), ratio > 0 ? ratio : 1, cells, liquorK, lossWattsPerK, ambientK));
     }
 
     public com.trtr.network.SeriesCellGroup group() {
-        return CellTrial.group(cell, liquor, new CellTrial.Setup(rated(), ratio, cells, liquorK, ambientK));
+        return CellTrial.group(cell, liquor, new CellTrial.Setup(rated(), ratio, cells, liquorK, lossWattsPerK, ambientK));
     }
 
     // ---- 四道推子：电流、槽温、浓度、极板，都折成 0～1
@@ -215,7 +216,7 @@ public record CellState(CellBlockEntity.Kind kind, ElectrolyticCell cell, Soluti
                 }
             }
         }
-        return new CellState(kind, other, mixed, level, taps, row, ratio, liquorK, ambientK, amperes, work, heat, current);
+        return new CellState(kind, other, mixed, level, taps, row, ratio, liquorK, lossWattsPerK, ambientK, amperes, work, heat, current);
     }
 
     public static int tap(double share) {
@@ -249,7 +250,7 @@ public record CellState(CellBlockEntity.Kind kind, ElectrolyticCell cell, Soluti
     /** 放上拿着的这一件以后；放不进槽里返回自己。 */
     public CellState with(ItemStack stack) {
         ElectrolyticCell more = cell.copy();
-        return !stack.isEmpty() && CellBlockEntity.offer(more, kind, stack) ? new CellState(kind, more, liquor, level, rating, cells, ratio, liquorK, ambientK, amperes, work, heat, current) : this;
+        return !stack.isEmpty() && CellBlockEntity.offer(more, kind, stack) ? new CellState(kind, more, liquor, level, rating, cells, ratio, liquorK, lossWattsPerK, ambientK, amperes, work, heat, current) : this;
     }
 
     /** 液、熔体的颜色：越浓越深。 */

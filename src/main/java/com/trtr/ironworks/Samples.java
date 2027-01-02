@@ -19,12 +19,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * 取样勺：从熔池里舀一小勺，倒在铁板上凝成一块试样，打着时间和地点。炉前工看它的断口和火花估含碳，
  * 送化验台燃烧定碳、放到显微镜下才有准数。看过的试样是块好料，扔回炉里就是。
  */
-final class Samples {
+public final class Samples {
     /** 一块试样的铁，mol：不到三百克。 */
     private static final double FE_MOL = 5;
 
     /** 舀一勺给玩家，返回剩下的熔池。molten 为假时舀不动，熔池原样还回来。 */
-    static Mixture scoop(Player player, BlockEntity furnace, Mixture bath, boolean molten) {
+    public static Mixture scoop(Player player, BlockEntity furnace, Mixture bath, boolean molten) {
         return scoop(player, furnace, bath, bath, molten);
     }
 

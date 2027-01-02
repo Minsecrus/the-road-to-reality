@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidSubstances;
-import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.TRTRSubstances;
@@ -17,7 +16,12 @@ import org.junit.jupiter.api.Test;
 /** 电解槽的试算：电流、槽温、浓度、极板互相牵着走，说多久以后停、为什么停，照着真通电都兑现。 */
 class CellTrialTest {
     private static Setup at(double amperes, int cells) {
-        return new Setup(amperes, 1, cells, 293, 293);
+        return new Setup(amperes, 1, cells, 293, 95, 293);
+    }
+
+    /** 缸里盘着冷却水管，一千安也不至于把盐水煮开。 */
+    private static Setup cooled(double amperes, int cells) {
+        return new Setup(amperes, 1, cells, 293, 1500, 293);
     }
 
     private static Solution liquor(double molPerL, com.trtr.chem.Substance salt) {
@@ -32,7 +36,7 @@ class CellTrialTest {
             if (volts > 110) break;
             double amperes = setup.rated() * setup.ratio();
             liquor[0] = cell.second(liquor[0], amperes, amperes / setup.rated(), setup.rated(), setup.ambientK()).electrolyte();
-            liquor[0] = liquor[0].atTemperature(Heat.step(liquor[0].temperatureK(), setup.liquorK()));
+            liquor[0] = liquor[0].atTemperature(Solutions.cooled(liquor[0], setup.lossWattsPerK(), setup.liquorK()));
         }
         return second;
     }
@@ -53,19 +57,19 @@ class CellTrialTest {
         assertEquals(hard.last().kelvin(), vat[0].temperatureK(), 1e-9);
         assertEquals(0, brine.caustic() + brine.deposit().totalMoles(), 1e-12, "asking does not run it");
 
-        // Mercury: as the brine weakens the same row climbs towards the line, and over it if it is a long one.
+        // Mercury: kept cool, as the brine weakens the same row climbs towards the line, and over it if it is a long one.
         ElectrolyticCell mercury = new ElectrolyticCell(Process.MERCURY_CELL, 1);
         mercury.setMercury(10);
-        Plan row = CellTrial.plan(mercury, strong, at(1000, 20)), longer = CellTrial.plan(mercury, strong, at(1000, 24));
+        Plan row = CellTrial.plan(mercury, strong, cooled(1000, 20)), longer = CellTrial.plan(mercury, strong, cooled(1000, 24));
         assertTrue(row.end() == End.SPENT && row.last().volts() > row.now().volts() + 10, row.toString());
         assertTrue(longer.end() == End.TOO_MANY_VOLTS && longer.seconds() > 60 && longer.seconds() < row.seconds(), longer.toString());
-        assertEquals(longer.seconds(), run(mercury.copy(), new Solution[] {strong}, at(1000, 24)));
+        assertEquals(longer.seconds(), run(mercury.copy(), new Solution[] {strong}, cooled(1000, 24)));
 
         // The aluminium pot: it has to warm up first, half its current never melts it, and it runs out of alumina or of anode, whichever goes first.
         ElectrolyticCell pot = new ElectrolyticCell(Process.HALL_HEROULT, 1);
         pot.setBath(Mixture.of(293, ElectricSubstances.CRYOLITE, 40).plus(ElectricSubstances.ALUMINA, 3));
         pot.setAnode(Mixture.of(293, TRTRSubstances.CARBON, 40));
-        assertEquals(End.COLD, CellTrial.plan(pot, Solution.EMPTY, new Setup(1000, .3, 20, 293, 293)).end());
+        assertEquals(End.COLD, CellTrial.plan(pot, Solution.EMPTY, new Setup(1000, .3, 20, 293, 95, 293)).end());
         assertEquals(End.STARVED, CellTrial.plan(pot, Solution.EMPTY, at(1000, 20)).end());
         pot.setAnode(Mixture.of(293, TRTRSubstances.CARBON, .5));
         assertEquals(End.NO_ANODE, CellTrial.plan(pot, Solution.EMPTY, at(1000, 20)).end());

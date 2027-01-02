@@ -170,6 +170,12 @@ public final class Solutions {
         return solution.waterMb() * SPECIFIC_HEAT + solution.solutes().heatCapacity() + solution.suspended().heatCapacity();
     }
 
+    /** 一缸溶液连着缸壁凉一秒：每热 1 K 散 lossWattsPerK 瓦，凉向 towardsK。返回一秒后的温度。 */
+    public static double cooled(Solution solution, double lossWattsPerK, double towardsK) {
+        double capacity = heatCapacity(solution) + com.trtr.heat.Fires.BODY_J_PER_K;
+        return (capacity * solution.temperatureK() + lossWattsPerK * towardsK) / (capacity + lossWattsPerK);
+    }
+
     /** 升温：热量按溶液质量折算，到沸点为止。 */
     public static Solution heated(Solution solution, double heatJ) {
         double mass = solution.massG();

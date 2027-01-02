@@ -122,11 +122,61 @@ class SteelTrialTest {
         assertTrue(first(arc(pot, ElectricHeat.ARC, 1, 1800), Stage.DONE) < .6 * first(full, Stage.DONE));
         FurnaceParams lagged = ElectricHeat.ARC.toBuilder().loss(.1 * ElectricHeat.ARC_LOSS_W_PER_K).build();
         assertTrue(first(arc(pot, lagged, .3, 600), Stage.DONE) < first(arc(pot, ElectricHeat.ARC, .3, 600), Stage.DONE));
-        Plan beside = SteelTrial.plan(new SteelTrial.Arc(pot, ElectricHeat.ARC, 2000, .3, 600, java.util.List.of(new ArcBath.Warm(20_000, 1200))));
+        Plan beside = SteelTrial.plan(new SteelTrial.Arc(pot, ElectricHeat.ARC, 2000, .3, 600, java.util.List.of(new ArcBath.Warm(20_000, 1200)), Mixture.empty(300)));
         assertTrue(first(beside, Stage.DONE) < first(arc(pot, ElectricHeat.ARC, .3, 600), Stage.DONE));
     }
 
     private static Plan arc(FurnaceModel pot, FurnaceParams params, double ratio, double electrode) {
-        return SteelTrial.plan(new SteelTrial.Arc(pot, params, 2000, ratio, electrode, java.util.List.of()));
+        return SteelTrial.plan(new SteelTrial.Arc(pot, params, 2000, ratio, electrode, java.util.List.of(), Mixture.empty(300)));
+    }
+
+    /** 精炼的顺序错了白烧什么，推得出来：铬铁趁吹氧投下去要烧掉，黑渣不扒就还原，磷全回来。 */
+    @Test
+    void theOrderOfAHeatShowsBeforehand() {
+        Mixture scrap = Steelmaking.pig(300, 0.9, 0.4, 0.6, 0.12).plus(com.trtr.chem.TRTRSubstances.TROILITE, 0.5).plus(com.trtr.chem.TRTRSubstances.CALCIUM_OXIDE, 20);
+        Mixture oxygen = Mixture.of(300, com.trtr.chem.TRTRSubstances.OXYGEN, .2);
+        Plan blow = SteelTrial.plan(molten(scrap, 1900, oxygen));
+        int boiled = first(blow, Stage.OVERBLOWN);
+        assertTrue(first(blow, Stage.SILICON) == 0 && first(blow, Stage.CARBON) > 0 && boiled > first(blow, Stage.CARBON) && blow.seconds() > boiled, "silicon, carbon, then iron: " + boiled + " of " + blow.seconds());
+        assertEquals(Refining.SlagColour.BLACK, blow.moments().getLast().reading().slag());
+
+        SteelTrial.Arc bath = molten(scrap, 1900, oxygen);
+        for (int second = 0; second < boiled - 5; second++) bath.second();
+        bath = arc(bath.furnace(), 1850, NONE);
+        for (int second = 0; second < 60; second++) bath.second();
+        FurnaceModel black = bath.furnace();
+        assertTrue(bath.now().phosphorus() < .03, "into the lime: " + bath.now().reading());
+        Mixture killing = Mixture.of(300, com.trtr.chem.IronworksChemistry.SILICON, 4).plus(com.trtr.chem.ElectricSubstances.ALUMINUM, 1).plus(com.trtr.chem.TRTRSubstances.CALCIUM_OXIDE, 12), chromium = Mixture.of(300, com.trtr.chem.ElectricSubstances.CHROMIUM, 10);
+        FurnaceModel left = with(black, killing), raked = black.copy();
+        assertFalse(ArcBath.rake(raked).isEmpty());
+        FurnaceModel white = with(raked, killing);
+        double back = SteelTrial.plan(arc(left, 1900, NONE)).moments().getLast().phosphorus(), kept = SteelTrial.plan(arc(white, 1900, NONE)).moments().getLast().phosphorus();
+        assertTrue(back > .08 && kept < .04, "phosphorus: " + back + " with the slag left on, " + kept + " raked");
+        Moment early = SteelTrial.plan(arc(with(black, chromium), 1900, oxygen)).moments().getLast();
+        SteelTrial.Arc reduced = arc(white, 1900, NONE);
+        for (int second = 0; second < 180; second++) reduced.second();
+        Moment late = SteelTrial.plan(arc(with(reduced.furnace(), chromium), 1900, NONE)).moments().getLast();
+        assertTrue(early.kept() < .8 && late.kept() > .95 && late.reading().slag() == Refining.SlagColour.WHITE, "chromium kept: " + early.kept() + " early, " + late.kept() + " late under " + late.reading());
+    }
+
+    private static FurnaceModel with(FurnaceModel furnace, Mixture more) {
+        FurnaceModel out = furnace.copy();
+        assertTrue(out.charge(more, ElectricHeat.ARC_STEEL));
+        return out;
+    }
+
+    private static SteelTrial.Arc arc(FurnaceModel furnace, double setK, Mixture blown) {
+        return new SteelTrial.Arc(furnace, ElectricHeat.ARC, setK, 1, 1800, java.util.List.of(), blown);
+    }
+
+    private static SteelTrial.Arc molten(Mixture charge, double kelvin, Mixture blown) {
+        FurnaceModel furnace = new FurnaceModel();
+        assertTrue(furnace.charge(charge, ElectricHeat.ARC));
+        SteelTrial.Arc arc = arc(furnace, kelvin, NONE);
+        for (int second = 0; second < 1500 && (!ArcBath.steel(furnace) || furnace.temperature() < kelvin - 20); second++) {
+            furnace.heat(ArcBath.wantedWatts(furnace, ElectricHeat.ARC, ArcBath.ratedWatts(1800), kelvin));
+            furnace.step(ElectricHeat.ARC_STEEL, false);
+        }
+        return arc(arc.furnace(), kelvin, blown);
     }
 }

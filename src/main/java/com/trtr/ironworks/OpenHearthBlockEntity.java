@@ -36,7 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 有蓄热室预热空气，焦炭和煤才烧得到 1900 K 以上。装生铁、废钢，加矿石加速脱碳，碱性炉底加石灰去磷；
  * 至多 200 锭，约十分钟一炉。用取样勺舀试样看含碳量，到了想要的成分空手出钢。
  */
-public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
+public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation, com.trtr.steel.SteelBath {
     /** 两座蓄热室轮换，把进炉的空气和煤气预热到这么热（西门子平炉的蓄热室 1000～1200 ℃）。 */
     public static final double REGENERATED_K = 1350;
     public static final double CAPACITY_FE_MOL = OpenHearthBath.CAPACITY_FE_MOL;
@@ -85,6 +85,7 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         return scan != null && scan.valid() ? scan.lining() : Cell.Lining.NEUTRAL;
     }
 
+    @Override
     public Mixture bath() {
         return inside.bath();
     }
@@ -92,6 +93,16 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     /** 熔池，别动它。 */
     public OpenHearthBath inside() {
         return inside;
+    }
+
+    @Override
+    public double bathK() {
+        return furnace.temperature();
+    }
+
+    @Override
+    public boolean fluid() {
+        return hot() && !bath().isEmpty();
     }
 
     public int seconds() {
@@ -231,15 +242,7 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         }
         return Component.translatable("message.trtr.open_hearth.status", fireColorText(), fuelCount(),
                 regenerators(), String.format(Locale.ROOT, "%.0f", Steelmaking.ironMol(bath()) / Steelmaking.INGOT_FE_MOL),
-                Component.translatable("sense.trtr.bath." + boil()), seconds());
-    }
-
-    /** 熔池的样子：碳和渣里的氧化铁碰上就冒一氧化碳，碳越少泡越少。含碳到底多少，舀一勺试样去看（{@link Samples}）。 */
-    private String boil() {
-        if (bath().isEmpty()) return "empty";
-        if (!hot()) return "pasty";
-        double carbon = carbonPercent();
-        return carbon >= 1 ? "rolling" : carbon >= 0.4 ? "bubbling" : carbon >= 0.1 ? "winking" : "flat";
+                Component.translatable("sense.trtr.bath." + (bath().isEmpty() ? "empty" : reading().look().key())), seconds());
     }
 
     @Override

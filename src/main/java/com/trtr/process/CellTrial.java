@@ -3,7 +3,6 @@ package com.trtr.process;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.trtr.chem.Heat;
 import com.trtr.chem.Solution;
 import com.trtr.network.SeriesCellGroup;
 
@@ -35,8 +34,8 @@ public final class CellTrial {
         NOT_READY
     }
 
-    /** 怎么通电。rated 是额定电流，A；ratio 是电网给得出几成；cells 是一排几块；liquorK 是溶液凉下去会到几度，ambientK 是周围。 */
-    public record Setup(double rated, double ratio, int cells, double liquorK, double ambientK) {}
+    /** 怎么通电。rated 是额定电流，A；ratio 是电网给得出几成；cells 是一排几块；liquorK 是溶液凉下去会到几度，lossWattsPerK 是缸每热 1 K 散多少瓦，ambientK 是周围。 */
+    public record Setup(double rated, double ratio, int cells, double liquorK, double lossWattsPerK, double ambientK) {}
 
     /**
      * 某一刻。
@@ -101,7 +100,7 @@ public final class CellTrial {
                     end = ever ? why(cell) : End.COLD;
                 }
             } else {
-                electrolyte = step.electrolyte().atTemperature(Heat.step(step.electrolyte().temperatureK(), setup.liquorK)); // the vat cools by itself, as VesselBlockEntity has it
+                electrolyte = step.electrolyte().atTemperature(Solutions.cooled(step.electrolyte(), setup.lossWattsPerK, setup.liquorK)); // the vat cools by itself, as VesselBlockEntity has it
                 hottest = Math.max(hottest, step.electrolyte().temperatureK());
                 boiled |= step.electrolyte().temperatureK() >= Solutions.BOILING_K - 1e-6;
                 if (!step.made()) end = cell.process() == Electrolysis.Process.ZINC_WINNING && Electrolysis.zincPoisoned(electrolyte) ? End.POISONED : why(cell);

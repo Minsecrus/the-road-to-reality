@@ -704,7 +704,7 @@ public class IronworksGameTests {
         plan = SteelTrial.plan(BathState.read(menu.bath().write()).bath());
         int melted = index(plan, SteelTrial.Stage.DONE) * plan.step();
         helper.assertTrue(melted > 0, "It melts: " + plan.moments().getLast());
-        for (seconds = 0; seconds < 3600 && arc.temperature() < com.trtr.chem.AlloySteel.liquidusK(com.trtr.process.ArcBath.metal(arc.furnace().contents())); seconds++) {
+        for (seconds = 0; seconds < 3600 && arc.temperature() < com.trtr.chem.AlloySteel.liquidusK(com.trtr.process.ArcBath.metal(arc.furnace().contents(), arc.temperature())); seconds++) {
             arc.supply(1);
             arc.stepSecond();
         }
