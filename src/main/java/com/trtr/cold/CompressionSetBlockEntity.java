@@ -192,6 +192,19 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
         return ratio > 0 && lastDemand > 0;
     }
 
+    /** 冷媒压到八九个大气压，满负荷每秒半摩尔上下。 */
+    private static final com.trtr.process.Packing.Duty PISTON = new com.trtr.process.Packing.Duty(com.trtr.process.Packing.airFlux(8, 360), 0.5, 360, 0, com.trtr.process.Packing.RINGS);
+
+    @Override
+    protected com.trtr.process.Packing.Duty piston() {
+        return PISTON;
+    }
+
+    @Override
+    public double[] pulses() {
+        return com.trtr.process.Torsion.DOUBLE_ACTING;
+    }
+
     /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
     @Override
     protected boolean leaks() {

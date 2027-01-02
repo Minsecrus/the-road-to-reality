@@ -163,7 +163,17 @@ public final class MineGearEntities {
         @Override
         protected void work(double ratio) {
             AirReceiverBlockEntity receiver = target();
-            if (ratio > 0 && receiver != null) receiver.charge(MineWater.AIR_MOL_PER_SECOND * ratio * MineWater.compressorKept(cylinderForm()));
+            if (ratio > 0 && receiver != null) receiver.charge(MineWater.AIR_MOL_PER_SECOND * ratio);
+        }
+
+        @Override
+        protected com.trtr.process.Packing.Duty piston() {
+            return MineWater.COMPRESSOR;
+        }
+
+        @Override
+        public double[] pulses() {
+            return com.trtr.process.Torsion.DOUBLE_ACTING;
         }
 
         @Override
@@ -190,8 +200,23 @@ public final class MineGearEntities {
             super(MineGearModule.LIFT_PUMP_ENTITY.get(), pos, state);
         }
 
-        public boolean piston() {
+        public boolean plunger() {
             return getBlockState().is(MineGearModule.PISTON_PUMP.get());
+        }
+
+        @Override
+        protected com.trtr.process.Packing.Duty piston() {
+            return plunger() ? MineWater.pump(head()) : null;
+        }
+
+        @Override
+        protected String leaking() {
+            return "water";
+        }
+
+        @Override
+        public double[] pulses() {
+            return plunger() ? com.trtr.process.Torsion.SINGLE_ACTING : com.trtr.process.Torsion.STEADY;
         }
 
         @Override
@@ -200,7 +225,7 @@ public final class MineGearEntities {
         }
 
         public BlockPos intake() {
-            return ChainPumpBlockEntity.intake(level, worldPosition, piston() ? MineWater.PISTON_MAX_DEPTH : MineWater.SCREW_STAGE_BLOCKS);
+            return ChainPumpBlockEntity.intake(level, worldPosition, plunger() ? MineWater.PISTON_MAX_DEPTH : MineWater.SCREW_STAGE_BLOCKS);
         }
 
         public int head() {
@@ -214,7 +239,7 @@ public final class MineGearEntities {
 
         public double watts() {
             int head = head();
-            return piston() ? MineWater.pistonWatts(head) : MechanicalPower.pump(head);
+            return plunger() ? MineWater.pistonWatts(head) : MechanicalPower.pump(head);
         }
 
         /** 泵杆一上一下，每分钟二三十个来回。 */
@@ -237,7 +262,7 @@ public final class MineGearEntities {
         @Override
         protected void work(double ratio) {
             BlockPos intake = ratio <= 0 ? null : intake();
-            double rated = piston() ? MineWater.PISTON_MB_PER_SECOND * MineWater.pistonKept(cylinderForm(), head()) : MechanicalPower.PUMP_MB_PER_SECOND;
+            double rated = plunger() ? MineWater.PISTON_MB_PER_SECOND : MechanicalPower.PUMP_MB_PER_SECOND;
             lifting = ChainPumpBlockEntity.canLift(level, worldPosition, intake, outlet())
                     && ChainPumpBlockEntity.lift((ServerLevel) level, worldPosition, intake, outlet(), rated * ratio) > 0;
         }

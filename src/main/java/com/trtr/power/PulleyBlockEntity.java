@@ -36,6 +36,10 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
     private String beltItem;
     /** 皮带绕在这只轮上的那一段多热，K；没打过滑的是 NaN，按气温算。 */
     private double beltK = Double.NaN;
+    /** 皮带磨薄了几成；和 beltItem 一样两头各记一份。 */
+    private double beltWorn;
+    /** 断掉的那条是什么，等着挂新的。 */
+    private String snapped;
 
     private static final Map<String, Double> PULLS = new ConcurrentHashMap<>();
 
@@ -88,7 +92,32 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public double beltPull() {
-        return beltItem == null ? Shafting.LEATHER_BELT_PULL : PULLS.getOrDefault(beltItem, Shafting.LEATHER_BELT_PULL);
+        return (beltItem == null ? Shafting.LEATHER_BELT_PULL : PULLS.getOrDefault(beltItem, Shafting.LEATHER_BELT_PULL)) * (1 - beltWorn);
+    }
+
+    @Override
+    public double beltSpan() {
+        return partner == null ? 1 : Math.max(1, Math.sqrt(partner.distSqr(worldPosition)));
+    }
+
+    /** 皮带磨薄了几成。 */
+    public double beltWorn() {
+        return beltWorn;
+    }
+
+    /** 薄到这样，边上起毛、接头豁口，快断了。 */
+    private static final double FRAYED = 0.4, PARTS = 0.6;
+
+    /** 焦断、磨断的皮带要挂一条新的；快磨断的先备着。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    protected com.trtr.upkeep.Fault ailment() {
+        boolean gone = partner == null && snapped != null, frayed = partner != null && beltWorn >= FRAYED;
+        if (!gone && !frayed) return null;
+        net.minecraft.world.item.Item belt = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(gone ? snapped : beltItem == null ? "trtr:drive_belt" : beltItem));
+        var fresh = new com.trtr.upkeep.Fault.Spare(held -> wants(held) && com.trtr.forge.Workpieces.wear(held) < FRAYED / 2, new ItemStack(belt), 1);
+        return com.trtr.upkeep.Fault.of(this, gone ? "belt.gone" : "belt.frayed", "belt", gone ? com.trtr.upkeep.Fault.Urgency.STOPPED : com.trtr.upkeep.Fault.Urgency.SOON,
+                stopFirst(), 250, java.util.List.of(fresh), who -> who.click(worldPosition, fresh.part()));
     }
 
     /** 皮带此刻多热，K。 */
@@ -98,6 +127,10 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public void beltRan(double slip, double heatWatts, boolean slipping) {
+        beltWorn += Shafting.beltWorn(heatWatts, beltSpan()) / 2; // the other end tells of its half
+        PulleyBlockEntity end = partnerEntity();
+        if (end != null) beltWorn = end.beltWorn = Math.max(beltWorn, end.beltWorn);
+        if (beltWorn > PARTS) burnt = true;
         if (Double.isNaN(beltK) && !slipping) return;
         double ambient = Atmosphere.ambientK(level, worldPosition);
         beltK = Shafting.beltTemperature(beltKelvin(), heatWatts / 2, ambient); // each end rubs off half of it
@@ -121,10 +154,15 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         if (!burnt) return;
         burnt = false;
         PulleyBlockEntity other = partnerEntity();
+        snapped = beltItem == null ? "trtr:drive_belt" : beltItem;
         unlink();
         beltItem = null;
         beltK = Double.NaN;
-        if (other != null) other.beltItem = null;
+        beltWorn = 0;
+        if (other != null) {
+            other.beltItem = null;
+            other.beltWorn = 0;
+        }
         level.playSound(null, worldPosition, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 1.0F, 0.5F);
     }
 
@@ -243,9 +281,17 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
-        if (partner != null) {
-            player.displayClientMessage(Component.translatable("message.trtr.belt_already"), true);
-        } else if (hangBelt()) {
+        boolean renewed = partner != null && beltWorn >= 0.1 && speed() <= 0;
+        if (partner != null && !renewed) {
+            player.displayClientMessage(Component.translatable(beltWorn >= 0.1 ? "message.trtr.bearing.stop_first" : "message.trtr.belt_already"), true);
+        } else if (renewed || hangBelt()) {
+            if (renewed) com.trtr.crafting.KnappingMenu.give(player, strap());
+            snapped = null;
+            beltWorn = com.trtr.forge.Workpieces.wear(held);
+            if (partnerEntity() != null) {
+                partnerEntity().beltWorn = beltWorn;
+                partnerEntity().snapped = null;
+            }
             beltItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
             if (partnerEntity() != null) {
                 partnerEntity().beltItem = beltItem;
@@ -276,11 +322,16 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public void dropContents() {
-        if (unlink()) {
-            net.minecraft.world.item.Item item = beltItem == null ? null
-                    : net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(beltItem));
-            drop(new ItemStack(item == null || item == net.minecraft.world.item.Items.AIR ? PowerModule.DRIVE_BELT.get() : item));
-        }
+        if (unlink()) drop(strap());
+    }
+
+    /** 挂着的那条摘下来：磨薄的还是磨薄的。 */
+    private ItemStack strap() {
+        net.minecraft.world.item.Item item = beltItem == null ? null
+                : net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(beltItem));
+        ItemStack belt = new ItemStack(item == null || item == net.minecraft.world.item.Items.AIR ? PowerModule.DRIVE_BELT.get() : item);
+        com.trtr.forge.Workpieces.setWear(belt, beltWorn);
+        return belt;
     }
 
     @Override
@@ -293,6 +344,8 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
             tag.putString("belt_item", beltItem);
         }
         if (!Double.isNaN(beltK)) tag.putDouble("belt_kelvin", beltK);
+        if (beltWorn > 0) tag.putDouble("belt_worn", beltWorn);
+        if (snapped != null) tag.putString("belt_snapped", snapped);
     }
 
     @Override
@@ -301,5 +354,7 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         partner = tag.contains("partner") ? BlockPos.of(tag.getLong("partner")) : null;
         beltItem = tag.contains("belt_item") ? tag.getString("belt_item") : null;
         beltK = tag.contains("belt_kelvin") ? tag.getDouble("belt_kelvin") : Double.NaN;
+        beltWorn = tag.getDouble("belt_worn");
+        snapped = tag.contains("belt_snapped") ? tag.getString("belt_snapped") : null;
     }
 }

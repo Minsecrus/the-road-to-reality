@@ -63,6 +63,32 @@ public interface PowerNode {
         return Shafting.MACHINE_INERTIA;
     }
 
+    // ---- 扭来扭去（ShaftSway、process.Torsion）
+
+    /** 它那一段轴扭过一弧度要多大劲，N·m。 */
+    default double stiffness() {
+        return Shafting.IRON_SHAFT_STIFFNESS;
+    }
+
+    /** 那一段来回扭一次，弹性的几成变成热（损耗因子）。 */
+    default double twistLoss() {
+        return Shafting.IRON_LOSS;
+    }
+
+    /** 它的劲不是匀着来的：一转推几下（{@link com.trtr.process.Torsion#unevenness}）。匀着转的是空的。 */
+    default double[] pulses() {
+        return com.trtr.process.Torsion.STEADY;
+    }
+
+    /** 这一秒它在匀速之上来回扭得多快（rad/s 峰值），两边的轴里来回的扭矩多大（N·m 峰值）。没扭的时候不一定告诉。 */
+    default void swayed(double rate, double torque) {
+    }
+
+    /** 皮带有多长一段悬空，米。 */
+    default double beltSpan() {
+        return 1;
+    }
+
     /** 皮带绕在这只轮上的半径，米。 */
     default double beltRadius() {
         return Shafting.coneRadius(Shafting.MIDDLE_STEP);

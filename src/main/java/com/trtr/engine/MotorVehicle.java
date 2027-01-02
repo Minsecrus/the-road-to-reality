@@ -333,6 +333,7 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
         if (motor.running()) {
             playSound(SoundEvents.PISTON_EXTEND, motor.knocking() ? 0.6F : 0.3F, diesel ? 0.6F : 1.1F);
             Vec3 pipe = position().add(Vec3.directionFromRotation(0, getYRot()).scale(-getBbWidth() * 0.7));
+            if (motor.smokesBlue()) level.sendParticles(Servicing.BLUE_SMOKE, pipe.x, pipe.y + 0.1, pipe.z, 3, 0.1, 0.1, 0.1, 0);
             level.sendParticles(diesel || motor.knocking() ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, pipe.x, pipe.y + 0.4, pipe.z, loaded ? 3 : 1, 0.1, 0.1, 0.1, 0.01);
         } else {
             playSound(motor.stopped().equals("seized") ? SoundEvents.ANVIL_LAND : SoundEvents.FIRE_EXTINGUISH, 0.8F, 0.6F);

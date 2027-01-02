@@ -77,6 +77,12 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     /** 记着自己是用哪些零件拼的。 */
     private boolean recorded;
     private double savedGap;
+    /** 活塞上塞的是哪一种，磨掉了几成；null 是造的时候那一种。没有活塞的机器用不着。 */
+    @Nullable
+    private com.trtr.process.Packing packing;
+    private double packingWorn;
+    /** 轴在匀速之上来回扭得多快（rad/s），两边轴里来回的扭矩（N·m）。 */
+    private double swayRate, swayTorque;
 
     private void readParts() {
         if (fitted || level == null) return;
@@ -186,6 +192,138 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         return 1 - 0.5 * Math.max(0, wornShare() - 0.3) / 0.7;
     }
 
+    // ---- 活塞（process.Packing）
+
+    /** 这台机器的活塞干的是什么活；没有活塞返回 null。 */
+    @Nullable
+    protected com.trtr.process.Packing.Duty piston() {
+        return null;
+    }
+
+    public final com.trtr.process.Packing packing() {
+        return packing == null ? piston().built() : packing;
+    }
+
+    /** 填料磨掉了几成。 */
+    public final double packingWorn() {
+        return packingWorn;
+    }
+
+    /** 送进缸里的有几成没从活塞边上漏掉：看缸镗得圆不圆，填料还剩多少。没有活塞的不漏。 */
+    public double kept() {
+        com.trtr.process.Packing.Duty duty = piston();
+        return duty == null ? 1 : duty.kept(cylinderForm(), packing(), packingWorn);
+    }
+
+    /** 漏得比这多，站在旁边就看得见汽、听得见气。 */
+    public static final double LEAKS = 0.9;
+
+    /** 这件东西塞不塞得进这台机器的活塞。客户端也问。 */
+    final boolean packs(ItemStack held) {
+        return Pistons.of(held) != null && piston() != null;
+    }
+
+    /** 换填料：旧的掏出来，铁环是碎铁，皮和麻早磨成了渣。返回对他说的话。 */
+    final Component repack(net.minecraft.world.entity.player.Player player, ItemStack held) {
+        com.trtr.process.Packing fresh = Pistons.of(held);
+        if (speed > 0) return Component.translatable("message.trtr.bearing.stop_first");
+        if (!piston().suits(fresh)) return Component.translatable("message.trtr.packing.too_hot", held.getHoverName());
+        if (packingWorn < 0.1 && fresh == packing()) return Component.translatable("message.trtr.packing.sound");
+        boolean iron = packing() == com.trtr.process.Packing.RINGS;
+        packing = fresh;
+        packingWorn = 0;
+        ItemStack old = iron ? com.trtr.ironworks.IronworksModule.chips(com.trtr.forge.Workpieces.wroughtIron(com.trtr.component.Weights.kgEach(Pistons.sample(com.trtr.process.Packing.RINGS)) * 1000 / com.trtr.chem.Element.FE.atomicMass())) : ItemStack.EMPTY;
+        held.consume(1, player);
+        if (!old.isEmpty()) com.trtr.crafting.KnappingMenu.give(player, old);
+        level.playSound(null, worldPosition, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.7F, 0.8F);
+        setChanged();
+        return Component.translatable("message.trtr.packing.fitted", kept() < LEAKS ? Component.translatable("message.trtr.packing.bore") : Component.empty());
+    }
+
+    /** 活塞走了一秒：填料磨薄一点，漏得厉害的吱吱响。 */
+    private void slide(PowerSettlement.Result result) {
+        com.trtr.process.Packing.Duty duty = speed <= 0 || result.torque() == 0 ? null : piston();
+        if (duty == null) return;
+        packingWorn = Math.min(1, packingWorn + packing().worn(Math.min(Shafting.USEFUL_OVERSPEED, ratio()), journal.oiling().dryness(), duty.kelvin()));
+        double lost = 1 - kept();
+        if (lost > 1 - LEAKS && level.getGameTime() / 20 % 2 == 0) level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, (float) (0.5 * lost), 1.6F);
+    }
+
+    /** 漏得看得出来了，换一副填料。缸磨得不圆、填料还新的，换了也没用，要拆下来镗。 */
+    @Nullable
+    private Fault unpacked() {
+        com.trtr.process.Packing.Duty duty = piston();
+        if (duty == null || kept() >= LEAKS) return null;
+        String leaks = "packing." + leaking();
+        if (duty.kept(cylinderForm(), packing(), 0) < LEAKS) return Fault.of(this, leaks, "bore", Fault.Urgency.BAD, stopFirst(), 0, java.util.List.of(), null);
+        Fault.Spare fresh = new Fault.Spare(stack -> Pistons.of(stack) != null && duty.suits(Pistons.of(stack)) && duty.kept(cylinderForm(), Pistons.of(stack), 0) >= LEAKS, Pistons.sample(packing()), 1);
+        return Fault.of(this, leaks, packing() == com.trtr.process.Packing.RINGS ? "piston" : "packing", Fault.Urgency.BAD, stopFirst(), 500, java.util.List.of(fresh), who -> who.click(worldPosition, fresh.part()));
+    }
+
+    /** 轴承以外，拆下来要记在物品上的磨损：什么、几成。填料换过别的种类的，名字里带着种类。 */
+    void ownWear(java.util.function.BiConsumer<String, Double> tell) {
+        if (packing != null && piston() != null) tell.accept(packing.name().toLowerCase(Locale.ROOT), Math.max(0.1, packingWorn));
+        else tell.accept("packing", packingWorn);
+    }
+
+    void wornOwn(String what, double share) {
+        for (com.trtr.process.Packing each : com.trtr.process.Packing.values()) if (each.name().equalsIgnoreCase(what)) packing = each;
+        if (what.equals("packing") || packing != null && packing.name().equalsIgnoreCase(what)) packingWorn = share;
+    }
+
+    /** 漏的是汽、气还是水。 */
+    protected String leaking() {
+        return "air";
+    }
+
+    protected final Fault.First stopFirst() {
+        return speed > 0 ? Fault.First.STOP : Fault.First.NOTHING;
+    }
+
+    // ---- 扭振（network.ShaftSway、process.Torsion）
+
+    @Override
+    public void swayed(double rate, double torque) {
+        swayRate = rate;
+        swayTorque = torque;
+    }
+
+    /** 轴在匀速之上来回扭的那一份扭矩，N·m。 */
+    public final double swayTorque() {
+        return speed > 0 ? swayTorque : 0;
+    }
+
+    /** 这串轴和轮子自己扭起来有多快，折到这一格的转速上，rad/s，慢的在前，到 top 为止。 */
+    public final java.util.List<Double> ring(double top) {
+        return MechanicalNetwork.natural(this, top);
+    }
+
+    private boolean wooden() {
+        return getBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE);
+    }
+
+    @Override
+    public double stiffness() {
+        return wooden() ? Shafting.WOODEN_SHAFT_STIFFNESS : Shafting.IRON_SHAFT_STIFFNESS;
+    }
+
+    @Override
+    public double twistLoss() {
+        return wooden() ? Shafting.WOOD_LOSS : Shafting.IRON_LOSS;
+    }
+
+    /** 抖得这么厉害，换个转速、垫皮圈、挪飞轮，只有主人拿得了主意。 */
+    @Nullable
+    private Fault shudders() {
+        return speed <= 0 || vibration().level(com.trtr.process.Vibration.Sound.SHUDDER) < SHAKES ? null
+                : Fault.of(this, "shaft.shudders", RETUNE, Fault.Urgency.BAD, Fault.First.NOTHING, 0, java.util.List.of(), null);
+    }
+
+    /** 整根轴哆嗦的那样活的名字。 */
+    public static final String RETUNE = "retune";
+    /** 站在旁边看得见轴在哆嗦，mm/s：再抖就不能开了（{@link com.trtr.process.Vibration.Loudness}）。 */
+    private static final double SHAKES = 4.5;
+
     /** 摩擦是配得正好、刚抹了牛油时的几倍：松紧、油、轴正不正，都算上。 */
     private double rubbing() {
         return bearing().friction() * journal.oiling().friction();
@@ -214,7 +352,9 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     @Override
     @Nullable
     public final Fault due() {
-        return level == null ? null : Serviced.worse(ailment(), journal.due());
+        if (level == null) return null;
+        Fault worst = Serviced.worse(Serviced.worse(ailment(), journal.due()), unpacked());
+        return worst != null ? worst : shudders(); // what a fitter can mend comes before what only its owner can change
     }
 
     /** 轴承以外，这台机器自己还有什么该修：换辊、换环、换刷子。 */
@@ -233,7 +373,12 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     /** 这副轴承自己抖成什么样。 */
     public final com.trtr.process.Vibration vibration() {
         return apart() ? com.trtr.process.Vibration.NONE
-                : com.trtr.process.Vibration.of(bearing().fit(), journal.oiling(), journal.make().scale, beat(), speed);
+                : com.trtr.process.Vibration.of(bearing().fit(), journal.oiling(), journal.make().scale, beat(), speed, swayRate, slack());
+    }
+
+    /** 齿磨出来的间隙，毫米；没有齿轮的是 0。 */
+    protected double slack() {
+        return 0;
     }
 
     /** 抵着它听见的、量到的：连旁边几格轴上传过来的也在里面，隔一格轻一半，所以要挨个比。皮带传不过声音来。 */
@@ -271,7 +416,10 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     }
 
     private java.util.List<Component> bearingWords() {
-        return journal.words(Senses.play(this, bearing().fit().play() * journal.make().scale));
+        java.util.List<Component> words = new java.util.ArrayList<>(journal.words(Senses.play(this, bearing().fit().play() * journal.make().scale)));
+        if (piston() != null && kept() < LEAKS) words.add(Component.translatable("sense.trtr.packing." + leaking() + "." + (kept() < 0.2 ? "all" : kept() < 0.6 ? "much" : "some")));
+        if (vibration().level(com.trtr.process.Vibration.Sound.SHUDDER) >= SHAKES) words.add(Component.translatable("sense.trtr.shaft.shudders"));
+        return words;
     }
 
     /** 轴转了一秒：瓦热了多少，磨了多少。烫了冒烟，旷了咯噔响，抱死了尖叫一声。 */
@@ -279,7 +427,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         com.trtr.process.Fits.Bearing now = bearing();
         if (apart() || speed <= 0 && !now.smoking()) return;
         // A bearing is made the size its load asks for, and sheds its heat by its size: every one warms as a machine's would.
-        boolean grabbed = now.second(speed, Shafting.MACHINE_DRAG * rubbing(), journal.rubbed(loaded, now.kelvin()),
+        boolean grabbed = now.second(speed, Shafting.MACHINE_DRAG * rubbing(), journal.rubbed(loaded, now.kelvin()) * vibration().pounding(),
                 recorded ? com.trtr.fluid.Atmosphere.ambientK(level, worldPosition) : com.trtr.chem.Heat.AMBIENT_K);
         journal.second();
         if (grabbed) level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.7F, 1.8F);
@@ -294,8 +442,8 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
             savedGap = now.fit().gap();
             level.blockEntityChanged(worldPosition);
         }
-        if (getBlockState().getBlock() instanceof MechBlock block && block.loss() > 0 && Math.abs(journal.oiling().friction() / reckoned - 1) > 0.2) {
-            reckoned = journal.oiling().friction();
+        if (getBlockState().getBlock() instanceof MechBlock block && block.loss() > 0 && Math.abs(loss() / block.loss() / reckoned - 1) > 0.2) {
+            reckoned = loss() / block.loss();
             rejoinNetwork();
         }
         if (now.fit().play() >= wornOut()) journal.fail();
@@ -325,6 +473,8 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     public void removeComponentsFromTag(net.minecraft.nbt.CompoundTag tag) {
         tag.remove("bearing");
         tag.remove("oiling");
+        tag.remove("packing");
+        tag.remove("packing_worn");
     }
 
     @Override
@@ -470,6 +620,8 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         if (strain > 0) tag.putDouble("strain", strain);
         if (bored > 0) tag.putDouble("bored", bored);
         if (fatigue > 0) tag.putDouble("fatigue", fatigue);
+        if (packing != null) tag.putString("packing", packing.name());
+        if (packingWorn > 0) tag.putDouble("packing_worn", packingWorn);
         com.trtr.process.Fits.Bearing now = bearing();
         if (now != null && (recorded || now.seized() || Math.abs(now.fit().gap() - com.trtr.process.Fits.CLEARANCE) > 0.01)) {
             net.minecraft.nbt.CompoundTag fit = new net.minecraft.nbt.CompoundTag();
@@ -492,6 +644,8 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         strain = tag.getDouble("strain");
         bored = tag.getDouble("bored");
         fatigue = tag.getDouble("fatigue");
+        packing = tag.contains("packing") ? com.trtr.process.Packing.valueOf(tag.getString("packing")) : null;
+        packingWorn = tag.getDouble("packing_worn");
         net.minecraft.nbt.CompoundTag fit = tag.getCompound("bearing");
         bearing = fit.isEmpty() ? null : new com.trtr.process.Fits.Bearing(new com.trtr.process.Fits.Running(fit.getDouble("gap"), fit.getDouble("form")), fit.getDouble("journal"), 1,
                 fit.getDouble("kelvin"), fit.getBoolean("seized")).wearing(0, fit.getDouble("thinned"));
@@ -507,14 +661,23 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
                 savedSpeed = speed;
                 level.blockEntityChanged(worldPosition); // the turning mass is part of the save
             }
-            double ratio = Math.min(result.ratio(), Shafting.USEFUL_OVERSPEED), useful = leaks() ? ratio * tight() : ratio;
+            double ratio = Math.min(result.ratio(), Shafting.USEFUL_OVERSPEED), useful = leaks() ? ratio * tight() * kept() : ratio;
             com.trtr.integration.ReactionWatch.step(this, () -> work(useful));
             rub(result.torque() != 0);
+            slide(result);
+            shake();
             strainParts(result);
             com.trtr.block.RunningState.show(this, showsRunning(ratio));
             if (result.stalled() && result.torque() > 0) strain();
-            if (result.twist() > breaksAt()) snapped(result.twist());
+            if (result.twist() + swayTorque() > breaksAt()) snapped(result.twist() + swayTorque());
         }
+    }
+
+    /** 整根轴一阵阵地哆嗦：铁件哗哗响，抖下灰来。 */
+    private void shake() {
+        if (speed <= 0 || swayRate <= 0 || !(level instanceof net.minecraft.server.level.ServerLevel server) || vibration().level(com.trtr.process.Vibration.Sound.SHUDDER) < SHAKES) return;
+        server.sendParticles(net.minecraft.core.particles.ParticleTypes.WHITE_ASH, worldPosition.getX() + 0.5, worldPosition.getY() + 0.3, worldPosition.getZ() + 0.5, 6, 0.3, 0.1, 0.3, 0);
+        if ((server.getGameTime() / 20 + worldPosition.hashCode()) % 3 == 0) server.playSound(null, worldPosition, SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 0.7F, 0.5F);
     }
 
     private boolean moved(double from) {
@@ -576,9 +739,21 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
 
     /** 服务端：转速和客户端知道的差多了就返回要发的新读数，否则 null。 */
     final ShaftMotion.Turn news() {
-        if (!turnsInView() || !moved(shownSpeed)) return null;
+        double swing = Math.min(MOST_SWING, speed > 0 ? swayRate / speed : 0);
+        if (!turnsInView() || !moved(shownSpeed) && Math.abs(swing - shownSwing) < SEEN_SWING) return null;
+        shownSwing = swing;
         turning((float) speed, (float) Math.IEEEremainder(angle - speed, 2 * Math.PI), level.getGameTime());
-        return new ShaftMotion.Turn(worldPosition, (float) shownSpeed, (float) shownAngle);
+        return new ShaftMotion.Turn(worldPosition, (float) shownSpeed, (float) shownAngle, (float) shownSwing);
+    }
+
+    /** 扭过去、扭回来的角度，rad：看得出来的最小的一点，和画得出来的最大的一点。 */
+    private static final double SEEN_SWING = 0.02, MOST_SWING = 0.5;
+    /** 客户端画的哆嗦一秒几下：真的有十几下，屏幕上分不清，画慢些。 */
+    private static final double SWINGS_A_SECOND = 6;
+    private double shownSwing;
+
+    final void swinging(float swing) {
+        shownSwing = swing;
     }
 
     /** 从 at 那一刻的 angle 起，按 speed 转下去。 */
@@ -590,7 +765,9 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
 
     /** 客户端：从上一次报数起一共转了多少，rad，不折回。 */
     public final double shownTurn(float partialTick) {
-        return level == null ? 0 : shownAngle + shownSpeed * (level.getGameTime() - turnedAt + partialTick) / 20;
+        if (level == null) return 0;
+        double seconds = (level.getGameTime() - turnedAt + partialTick) / 20;
+        return shownAngle + shownSpeed * seconds + shownSwing * Math.sin(2 * Math.PI * SWINGS_A_SECOND * (level.getGameTime() + partialTick) / 20);
     }
 
     /** 客户端：此刻转到的角度，rad。 */

@@ -120,15 +120,28 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     /** 换刀那样活的名字：守床子的机工自己也会做。 */
     public static final String CUTTING = "cutter";
 
-    /** 刀钝了换一把快的；钝的那把拿去磨。换刀时退开刀架就行，不用停整根轴。丝杠磨松了多少、换哪一根，看要车多准的活，机工自己定。 */
+    /**
+     * 刀钝了换一把快的；钝的那把拿去磨。换刀时退开刀架就行，不用停整根轴。丝杠的牙磨松到光这一样就吃掉半个公差，也该换了；
+     * 做得糙的丝杠不算毛病，要不要换一根更准的，看要车多准的活，机工自己定。
+     */
     @Override
     @org.jetbrains.annotations.Nullable
     protected com.trtr.upkeep.Fault ailment() {
-        if (cutter.isEmpty() || dull < BLUNT) return null;
+        if (cutter.isEmpty() || dull < BLUNT) return looseScrew();
         boolean wheel = tool() == Tool.GRINDER;
         var keen = new com.trtr.upkeep.Fault.Spare(stack -> isCutter(stack) && Workpieces.wear(stack) < 0.25, wheel ? cutter.copyWithCount(1) : new ItemStack(cutter.getItem()), 1);
         return com.trtr.upkeep.Fault.of(this, wheel ? "cutter.wheel" : "cutter.blunt", CUTTING, dull >= 1 ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
                 com.trtr.upkeep.Fault.First.NOTHING, 50, java.util.List.of(keen), who -> who.click(worldPosition, keen.part()));
+    }
+
+    /** 牙磨松了这么多微米，车出来的活光为它就要差半个公差。 */
+    private static final double LOOSE_SCREW = MachineTools.TOLERANCE / 2 / MachineTools.SCREW_COPIED;
+
+    @org.jetbrains.annotations.Nullable
+    private com.trtr.upkeep.Fault looseScrew() {
+        if (screw.isEmpty() || worn < LOOSE_SCREW) return null;
+        var truer = new com.trtr.upkeep.Fault.Spare(stack -> IronworksModule.isScrew(stack) && Parts.size(stack).form() < screwForm() - LOOSE_SCREW / 2, new ItemStack(screw.getItem()), 1);
+        return com.trtr.upkeep.Fault.of(this, "screw", "screw", com.trtr.upkeep.Fault.Urgency.SOON, stopFirst(), 250, java.util.List.of(truer), who -> who.click(worldPosition, truer.part()));
     }
 
     /** 装着的走刀丝杠；没有返回空。 */

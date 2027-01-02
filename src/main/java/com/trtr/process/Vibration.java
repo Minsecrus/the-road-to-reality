@@ -16,10 +16,12 @@ import java.util.Map;
  * 松动   瓦旷了，轴在里面跳，转一圈撞一下                咯噔
  * 缺油   金属蹭金属                                      尖叫
  * 冲撞   活塞来回、锤头落下，机器本来就有的              突突
+ * 扭振   活塞推的快慢合上了整根轴自己的快慢（{@link Torsion}） 哆嗦，换个转速就没了
+ * 齿隙   齿磨薄了，一开一合                              哗啦
  * </pre>
  */
 public final class Vibration {
-    public enum Sound { HUM, WOBBLE, KNOCK, SCREECH, BEAT }
+    public enum Sound { HUM, WOBBLE, KNOCK, SCREECH, BEAT, SHUDDER, RATTLE }
 
     /** 轴承座连着机架和基础，比轴和轮子重两三倍，轴跳一毫米，座子只跟着动三成；再把振幅化成速度的有效值。 */
     private static final double FOLLOWED = 0.3 / 2 / Math.sqrt(2);
@@ -62,6 +64,16 @@ public final class Vibration {
      * @param beat  机器自己来回的那一份，合轴跳多少毫米；没有往复的是 0
      */
     public static Vibration of(Fits.Running fit, Oiling.State oil, double scale, double beat, double speed) {
+        return of(fit, oil, scale, beat, speed, 0, 0);
+    }
+
+    /**
+     * 轴扭来扭去，只通过曲柄、齿和皮带把座子往旁边推，按轴颈那一圈的线速度算。
+     *
+     * @param sway  在匀速之上来回扭得多快，rad/s 峰值
+     * @param slack 齿磨出来的间隙，毫米
+     */
+    public static Vibration of(Fits.Running fit, Oiling.State oil, double scale, double beat, double speed, double sway, double slack) {
         if (speed <= 0) return NONE;
         Map<Sound, Double> levels = new EnumMap<>(Sound.class);
         levels.put(Sound.HUM, fit.form() / 1000 * scale);
@@ -70,8 +82,16 @@ public final class Vibration {
         levels.put(Sound.KNOCK, Math.max(0, fit.gap() - Fits.CLEARANCE) / 1000 * scale);
         levels.put(Sound.SCREECH, oil.dryness() * SCREECH_MM);
         levels.put(Sound.BEAT, beat);
+        levels.put(Sound.RATTLE, slack);
         levels.replaceAll((sound, millimetres) -> millimetres * FOLLOWED * speed);
+        levels.put(Sound.SHUDDER, sway * 1000 * Oiling.JOURNAL_RADIUS * 2 * FOLLOWED); // already a speed, peak; the follow factor halves a run-out
         return new Vibration(levels);
+    }
+
+    /** 轴在瓦里砸，油膜挤断，磨得快几倍：抖到不能再开的那一档（{@link Loudness}）加一倍，再往上按平方涨。 */
+    public double pounding() {
+        double over = level(Sound.SHUDDER) / Loudness.LOUD.below;
+        return 1 + over * over;
     }
 
     public double level(Sound sound) {

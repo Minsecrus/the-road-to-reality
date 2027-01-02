@@ -68,6 +68,19 @@ public class CompressorBlockEntity extends MechanicalBlockEntity implements GasR
                 ? 0 : AmmoniaLoop.COMPRESSOR_WATTS;
     }
 
+    /** 分四级压上去，级间冷却，每一级压三四倍；越往后缸越小、压力越高，漏的差不多，按头一级算。 */
+    private static final com.trtr.process.Packing.Duty PISTON = new com.trtr.process.Packing.Duty(com.trtr.process.Packing.airFlux(3, 420), AmmoniaLoop.compressorMol(1), 420, 0, com.trtr.process.Packing.RINGS);
+
+    @Override
+    protected com.trtr.process.Packing.Duty piston() {
+        return PISTON;
+    }
+
+    @Override
+    public double[] pulses() {
+        return com.trtr.process.Torsion.DOUBLE_ACTING;
+    }
+
     /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
     @Override
     protected boolean leaks() {

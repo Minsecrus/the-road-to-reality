@@ -28,9 +28,6 @@ import net.minecraft.world.level.block.state.BlockState;
  * 每秒按轴上真正出的功从锅炉取 功 ÷ 效率 的汽。转速就是它那根轴的转速。瓦特机及以上要网络里有飞轮；汽轮机只带发电机。
  */
 public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com.trtr.control.Throttled {
-    /** 漏得比这多，活塞四周就看得见喷汽。 */
-    private static final double LEAKS = 0.9;
-
     private boolean milestone;
     private String stopped = "no_boiler";
     /** 调速（docs/014 蒸汽）：装了离心调速器汽门跟着负荷走；没装就按手定的开度进汽。规则在 process.EngineGoverning。 */
@@ -120,9 +117,19 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         return super.connects(side, other) && !other.isReciprocating();
     }
 
-    /** 进缸的汽有几成在推活塞；气缸不圆就从活塞边上漏掉。 */
-    public double kept() {
-        return engine().kept(cylinderForm());
+    @Override
+    protected com.trtr.process.Packing.Duty piston() {
+        return engine().piston();
+    }
+
+    @Override
+    protected String leaking() {
+        return "steam";
+    }
+
+    @Override
+    public double[] pulses() {
+        return engine().pulses();
     }
 
     /** 汽轮机的叶片离机壳只有零点几毫米，轴瓦旷过了就擦上。 */
@@ -178,7 +185,6 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         if (kept() < LEAKS && ratio() > 0 && level instanceof ServerLevel server) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
                     (int) Math.ceil(8 * (1 - kept())), 0.25, 0.1, 0.25, 0.03);
-            level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, (float) (0.5 * (1 - kept())), 1.6F);
         }
         boiler.setChanged();
         if (ratio() > 0) strainCylinder(engine().gaugeAtm());
@@ -227,9 +233,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         }
         player.displayClientMessage(Component.translatable("message.trtr.steam_engine.status",
                 Component.translatable("message.trtr.steam_engine." + stopped),
-                Component.empty().append(governing()).append(" · ").append(status())
-                        .append(kept() < LEAKS ? Component.translatable("message.trtr.steam_engine.leaks", Component.translatable(
-                                "message.trtr.steam_engine.leaks." + (kept() < 0.2 ? "all" : kept() < 0.6 ? "much" : "some"))) : Component.empty())), true);
+                Component.empty().append(governing()).append(" · ").append(status())), true);
     }
 
     /** 调速那一段状态：调速器或手定汽门。 */

@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class DropHammerBlockEntity extends MechanicalBlockEntity implements HotStock {
     private ItemStack die = ItemStack.EMPTY, input = ItemStack.EMPTY, output = ItemStack.EMPTY, flash = ItemStack.EMPTY;
+    /** 裂掉的那副模刻的是什么，等着装一副一样的。 */
+    private String lost = "";
     /** 手上这件已经挨了多少焦。 */
     private double joules;
 
@@ -33,6 +35,23 @@ public class DropHammerBlockEntity extends MechanicalBlockEntity implements HotS
 
     public ItemStack die() {
         return die;
+    }
+
+    /** 型腔磨到只剩这么一点，锻出来就塌角，该备下一副了。 */
+    private static final double LOW = 0.15;
+
+    /** 模快磨到头了，或者刚裂成两半。从没装过模的不算。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    protected com.trtr.upkeep.Fault ailment() {
+        boolean gone = die.isEmpty() && !lost.isEmpty();
+        if (!gone && (die.isEmpty() || die.getDamageValue() < (1 - LOW) * DieForging.DIE_LIFE)) return null;
+        String shape = gone ? lost : die.getOrDefault(SteelModule.DIE.get(), "");
+        ItemStack sample = new ItemStack(SteelModule.FORGING_DIE.get());
+        sample.set(SteelModule.DIE.get(), shape);
+        var sharp = new com.trtr.upkeep.Fault.Spare(held -> held.is(SteelModule.FORGING_DIE.get()) && shape.equals(held.get(SteelModule.DIE.get())) && held.getDamageValue() < DieForging.DIE_LIFE / 2, sample, 1);
+        return com.trtr.upkeep.Fault.of(this, gone ? "die.split" : "die.worn", "die", gone ? com.trtr.upkeep.Fault.Urgency.STOPPED : com.trtr.upkeep.Fault.Urgency.SOON,
+                com.trtr.upkeep.Fault.First.NOTHING, 250, java.util.List.of(sharp), who -> who.click(worldPosition, sharp.part()));
     }
 
     public ItemStack output() {
@@ -96,6 +115,7 @@ public class DropHammerBlockEntity extends MechanicalBlockEntity implements HotS
             return;
         }
         drop(com.trtr.ironworks.IronworksModule.chips(com.trtr.component.Compositions.of(die)));
+        lost = die.getOrDefault(SteelModule.DIE.get(), "");
         die = ItemStack.EMPTY;
         level.playSound(null, worldPosition, SoundEvents.ANVIL_DESTROY, SoundSource.BLOCKS, 1, 0.7F);
     }
@@ -120,6 +140,7 @@ public class DropHammerBlockEntity extends MechanicalBlockEntity implements HotS
     public ItemStack fit(ItemStack fresh) {
         ItemStack old = die;
         die = fresh;
+        lost = "";
         joules = 0;
         setChanged();
         return old;
@@ -193,6 +214,7 @@ public class DropHammerBlockEntity extends MechanicalBlockEntity implements HotS
         if (!output.isEmpty()) tag.put("output", output.save(registries));
         if (!flash.isEmpty()) tag.put("flash", flash.save(registries));
         tag.putDouble("joules", joules);
+        if (!lost.isEmpty()) tag.putString("lost_die", lost);
     }
 
     @Override
@@ -203,5 +225,6 @@ public class DropHammerBlockEntity extends MechanicalBlockEntity implements HotS
         output = ItemStack.parseOptional(registries, tag.getCompound("output"));
         flash = ItemStack.parseOptional(registries, tag.getCompound("flash"));
         joules = tag.getDouble("joules");
+        lost = tag.getString("lost_die");
     }
 }

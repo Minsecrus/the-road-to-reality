@@ -304,13 +304,32 @@ public final class PowerSettlement {
             if (works[ends.from()]) layout.nodes.get(ends.from()).beltRan(slip[i], rubbed[i], slipping);
             if (works[ends.to()]) layout.nodes.get(ends.to()).beltRan(-slip[i], rubbed[i], slipping);
         }
+        // How it twists to and fro on top of that: every part hears of it before it does its second's work.
+        double[] own = new double[count], viscous = new double[count];
+        for (int i = 0; i < count; i++) {
+            own[i] = speed[layout.shaft[i]] * layout.gear[i];
+            // An oil film drags in proportion to speed; so, near enough, does a dynamo or a fan. An engine's governor is too slow to answer.
+            if (own[i] > 0) viscous[i] = (rubs[i] / layout.gear[i] + (loads[i] != null && drives[i] == null ? Math.abs(torque[i]) : 0)) / own[i];
+        }
+        boolean jammed = false;
+        for (boolean each : layout.jammed) jammed |= each;
+        if (!jammed) component.cached("trtr:sway", () -> new ShaftSway(layout)).second(layout, own, torque, viscous);
         for (int i = 0; i < count; i++) {
             N node = layout.nodes.get(i);
             if (!works[i] || graph.node(layout.keys.get(i)) != node) continue;
-            double own = speed[layout.shaft[i]] * layout.gear[i];
-            node.settled(new Result(lines[layout.shaft[i]], layout.gear[i], own, own / node.ratedSpeed(), torque[i],
+            node.settled(new Result(lines[layout.shaft[i]], layout.gear[i], own[i], own[i] / node.ratedSpeed(), torque[i],
                     layout.jammed[layout.shaft[i]] ? 0 : twist[i] / layout.gear[i]));
         }
+    }
+
+    /**
+     * 这串东西自己扭起来每秒过几弧度，慢的在前，到 top 为止（{@link com.trtr.process.Torsion#natural}）。一转推 n 下的机器，
+     * 转速到了它的 1/n 就合上拍。只看轴和轮子，停着也算得出，没装动力也算得出。
+     */
+    public static <K, N extends PowerNode, E extends PowerLink> List<Double> natural(NetworkGraph<K, N, E> graph, NetworkGraph.Component<K> component,
+            Faces<K, N> faces, double top) {
+        ShaftLayout<K, N> layout = component.cached("trtr:shafts", () -> new ShaftLayout<>(graph, component, faces));
+        return component.cached("trtr:sway", () -> new ShaftSway(layout)).natural(top);
     }
 
     /**

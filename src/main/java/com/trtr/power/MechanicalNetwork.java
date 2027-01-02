@@ -19,6 +19,13 @@ public final class MechanicalNetwork {
         return part.faceRatio(Direction.getNearest(step.getX(), step.getY(), step.getZ()));
     }
 
+    /** part 所在的那串轴自己扭起来有多快，rad/s（{@link PowerSettlement#natural}）。 */
+    static java.util.List<Double> natural(MechanicalBlockEntity part, double top) {
+        Level level = part.getLevel();
+        if (!part.ensureJoined() || part.networkComponent() == null) return java.util.List.of();
+        return PowerSettlement.natural(TYPE.graph(level), part.networkComponent(), MechanicalNetwork::faceRatio, top);
+    }
+
     /** 立即结算 pos 所在的网络一秒并返回那个部件的结果。游戏测试用。 */
     public static PowerSettlement.Result settle(Level level, BlockPos pos) {
         return settle(level, pos, 1);

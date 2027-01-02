@@ -50,7 +50,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 空手右键：有成品先取成品，否则开关电源。潜行空手右键：把设定温度调高一档（到头回到最低）。
  */
 public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements ElectricEndpoint, ElectricBlock.Handler,
-        com.trtr.fluid.ItemPort.Device {
+        com.trtr.fluid.ItemPort.Device, com.trtr.upkeep.Serviced {
     public enum Kind { RESISTANCE, ARC }
 
     public static final int SLOTS = 4;
@@ -98,6 +98,19 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     public double setpoint() { return setpoint > 0 ? setpoint : kind() == Kind.ARC ? ElectricHeat.ARC_DEFAULT_K : ElectricHeat.SLIME_HOLD_K; }
     public List<ItemStack> inputs() { return inputs; }
     public List<ItemStack> outputs() { return outputs; }
+
+    /** 电极烧得只剩这么一截，弧就要断了。 */
+    private static final double STUB = 0.15;
+
+    /** 电弧炉的电极烧短了：开着炉也从上头接得上一根。没开过的空炉不算。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due() {
+        if (kind() != Kind.ARC || electrodeSeconds > STUB * ElectricHeat.ELECTRODE_SECONDS || !on && furnace.contents().isEmpty()) return null;
+        var rod = com.trtr.upkeep.Upkeep.just(ElectricModule.GRAPHITE_ELECTRODE.get(), 1);
+        return com.trtr.upkeep.Fault.of(this, electrodeSeconds <= 0 ? "electrode.gone" : "electrode.short", "electrode", electrodeSeconds <= 0 ? com.trtr.upkeep.Fault.Urgency.STOPPED : com.trtr.upkeep.Fault.Urgency.BAD,
+                com.trtr.upkeep.Fault.First.NOTHING, 100, List.of(rod), who -> who.click(worldPosition, rod.part()));
+    }
 
     public void setOn(boolean value) {
         on = value;
