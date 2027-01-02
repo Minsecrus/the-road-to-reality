@@ -111,7 +111,7 @@ public final class HeatScenes {
             KilnBlockEntity kiln = put(level, pos, TRTRBlocks.KILN.get().defaultBlockState().setValue(com.trtr.block.KilnBlock.FACING, Direction.SOUTH));
             for (int n = 0; n < 8; n++) kiln.addFuel(FurnaceFuel.FIREWOOD);
             kiln.ignite();
-            kiln.furnace().heat(3e6);
+            kiln.furnace().heat(kiln.furnace().wantedJoules(kiln.params(), 1200)); // red all through, and short of what the clay will stand
             if (i == 0) {
                 level.setBlock(pos.above(), HeatModule.RECUPERATOR.get().defaultBlockState(), Block.UPDATE_ALL);
                 level.setBlock(pos.above(2), com.trtr.furnacegear.FurnaceGearModule.DAMPER.get().defaultBlockState(), Block.UPDATE_ALL);

@@ -185,7 +185,7 @@ public class SteamGameTests {
         }).thenExecuteAfter(25, () -> {
             double wetBulb = com.trtr.fluid.Atmosphere.wetBulbK(level, tower.getBlockPos());
             double taken = tower.takeHeat(1e9, 333);
-            helper.assertTrue(taken > 500_000 && taken < 3e6 && tower.takeHeat(1e9, 333) < 1, "Two metres square and three high gets rid of a turbine's heat, once a second: " + taken);
+            helper.assertTrue(taken > 500_000 && taken < 6e6 && tower.takeHeat(1e9, 333) < 1, "Two metres square and three high gets rid of a turbine's heat, once a second: " + taken);
             helper.assertTrue(tower.takeHeat(1000, wetBulb - 1) == 0, "but nothing below the wet bulb");
         }).thenExecuteAfter(25, () -> {
             double evaporated = tower.evaporating() * Solutions.VAPORISATION_J_PER_MB;

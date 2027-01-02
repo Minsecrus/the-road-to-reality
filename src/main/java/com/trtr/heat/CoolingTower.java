@@ -49,7 +49,7 @@ public final class CoolingTower extends BlockEntity implements Device, WasteHeat
     private static final class Body {
         final List<BlockPos> foot = new ArrayList<>(), tops = new ArrayList<>();
         Evaporative.Tower shape = new Evaporative.Tower(0, 0, 0);
-        long until, second;
+        long until;
         /** 这一秒已经用掉几成；上一秒带走了多少热、蒸掉多少水。 */
         double used, joules, water, lastJoules, lastWater;
         double airK, wetBulbK;
@@ -69,7 +69,6 @@ public final class CoolingTower extends BlockEntity implements Device, WasteHeat
     private Body body() {
         long now = level.getGameTime();
         if (body == null || now >= body.until || now < body.until - SURVEY_TICKS) survey(now);
-        if (now / 20 != body.second) turn(now / 20);
         return body;
     }
 
@@ -105,7 +104,6 @@ public final class CoolingTower extends BlockEntity implements Device, WasteHeat
         }
         // A column roofed over draws nothing; the height that counts is what stands on the average square of ground.
         made.shape = new Evaporative.Tower(Math.min(made.foot.size(), made.tops.size()), made.foot.isEmpty() ? 0 : (double) cells.size() / made.foot.size(), inlets);
-        made.second = now / 20;
         airs(made);
     }
 
@@ -121,13 +119,11 @@ public final class CoolingTower extends BlockEntity implements Device, WasteHeat
     }
 
     /** 新的一秒：上一秒蒸掉的水从底下扣，本事重新算。 */
-    private void turn(long second) {
-        boolean running = second == body.second + 1;
+    private void turn() {
         body.owed += body.water;
-        body.lastJoules = running ? body.joules : 0;
-        body.lastWater = running ? body.water : 0;
+        body.lastJoules = body.joules;
+        body.lastWater = body.water;
         body.joules = body.water = body.used = 0;
-        body.second = second;
         for (BlockPos cell : body.foot) {
             if (body.owed <= 1e-6) break;
             body.owed -= draw(cell, body.owed);
@@ -219,6 +215,7 @@ public final class CoolingTower extends BlockEntity implements Device, WasteHeat
     public void stepSecond() {
         if (!(level instanceof ServerLevel server)) return;
         Body tower = body();
+        if (!tower.foot.isEmpty() && tower.foot.getFirst().equals(worldPosition)) turn(); // one of them keeps the time for all
         DeviceBlock.setLit(level, worldPosition, tower.wet && tower.lastJoules > 1);
         if (!tower.tops.contains(worldPosition) || tower.lastWater <= 0.01) return;
         // The plume: the vapour condenses as soon as it meets cold air, and in a dry heat hardly shows at all.
