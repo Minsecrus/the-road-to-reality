@@ -70,6 +70,7 @@ public final class BoilerMenu extends SceneMenu {
         tag.putInt("ambient", (int) Math.round(Atmosphere.ambientK(player.level(), pos)));
         tag.putDouble("drawn", boiler.boiler().drawnJoules());
         tag.putDouble("returned", boiler.boiler().returnedMb());
+        tag.putDouble("blown", boiler.boiler().blownMol());
         tag.putDouble("vented", boiler.boiler().vented());
         tag.putBoolean("bad_water", boiler.badWater());
         tag.putInt("refusals", refusals);
@@ -81,6 +82,7 @@ public final class BoilerMenu extends SceneMenu {
     protected void stateChanged() {
         copy.loadWithComponents(state(), player.level().registryAccess());
         copy.boiler().recallDraw(state().getDouble("drawn"), state().getDouble("returned"));
+        copy.boiler().recallDraught(state().getDouble("blown"));
         version++;
     }
 

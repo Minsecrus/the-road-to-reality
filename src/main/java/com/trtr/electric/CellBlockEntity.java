@@ -57,7 +57,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 额定电流潜行空手右键调节，整组一起改。
  */
 public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode.CellGroup, com.trtr.fluid.LiquidPort.Gate,
-        com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated {
+        com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated, Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.CELL;
+    }
+
     public enum Kind {
         /** 一块是 20 只小槽串联（6 V），18 块吃满母线。 */
         COPPER_REFINING(Process.COPPER_REFINING, 20),

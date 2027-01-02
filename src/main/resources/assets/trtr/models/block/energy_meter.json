@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/current_relay",
+    "current_relay": "trtr:block/current_relay",
+    "energy_meter": "trtr:block/control/energy_meter",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [1, 0, 3], "to": [15, 2, 14], "faces": {"north": {"texture": "#current_relay"}, "south": {"texture": "#current_relay"}, "east": {"texture": "#current_relay"}, "west": {"texture": "#current_relay"}, "up": {"texture": "#current_relay"}, "down": {"texture": "#current_relay", "cullface": "down"}}},
+    {"from": [2, 2, 11], "to": [14, 14, 13.5], "faces": {"north": {"texture": "#current_relay"}, "south": {"texture": "#current_relay"}, "east": {"texture": "#current_relay"}, "west": {"texture": "#current_relay"}, "up": {"texture": "#current_relay"}, "down": {"texture": "#current_relay"}}},
+    {"from": [3, 2, 5], "to": [13, 13.5, 11], "faces": {"north": {"texture": "#energy_meter", "uv": [0, 0, 16, 16]}, "south": {"texture": "#trim", "uv": [0, 8, 4, 12]}, "east": {"texture": "#trim", "uv": [0, 8, 4, 12]}, "west": {"texture": "#trim", "uv": [0, 8, 4, 12]}, "up": {"texture": "#trim", "uv": [0, 8, 4, 12]}, "down": {"texture": "#trim", "uv": [0, 8, 4, 12]}}},
+    {"from": [0, 7, 8], "to": [2, 9, 10], "faces": {"north": {"texture": "#trim", "uv": [0, 4, 2, 6]}, "south": {"texture": "#trim", "uv": [0, 4, 2, 6]}, "east": {"texture": "#trim", "uv": [0, 4, 2, 6]}, "west": {"texture": "#trim", "uv": [0, 4, 2, 6], "cullface": "west"}, "up": {"texture": "#trim", "uv": [0, 4, 2, 6]}, "down": {"texture": "#trim", "uv": [0, 4, 2, 6]}}},
+    {"from": [14, 7, 8], "to": [16, 9, 10], "faces": {"north": {"texture": "#trim", "uv": [0, 4, 2, 6]}, "south": {"texture": "#trim", "uv": [0, 4, 2, 6]}, "east": {"texture": "#trim", "uv": [0, 4, 2, 6], "cullface": "east"}, "west": {"texture": "#trim", "uv": [0, 4, 2, 6]}, "up": {"texture": "#trim", "uv": [0, 4, 2, 6]}, "down": {"texture": "#trim", "uv": [0, 4, 2, 6]}}}
+  ]
+}

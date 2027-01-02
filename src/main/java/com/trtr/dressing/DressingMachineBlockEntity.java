@@ -156,6 +156,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         if (kind() != Kind.JAW_CRUSHER || !isPlate(stack)) return null;
         ItemStack old = plate;
         plate = stack.split(1);
+        bareJaws = false;
         setChanged();
         return old;
     }
@@ -168,12 +169,34 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         if (plate.getDamageValue() >= plate.getMaxDamage()) {
             filings = filings.plusAll(metal);
             plate = ItemStack.EMPTY;
+            bareJaws = true;
             level.playSound(null, worldPosition, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 0.8F, 0.6F);
         } else if (!metal.isEmpty()) {
             Mixture left = metal.scaled(1 - 1000 * com.trtr.process.JawPlates.chunkKg(metal) / metal.totalMass());
             plate.set(com.trtr.TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(left));
             filings = filings.plusAll(metal.minus(Compositions.of(plate)));
         }
+    }
+
+    /** 颚板磨光了，这会儿用的是自带的光板。 */
+    private boolean bareJaws;
+    /** 颚板的齿、肚子里的钢球剩到这几成，就该备下一副了。 */
+    private static final double LOW = 0.15;
+
+    /** 颚板的齿磨平了，钢球磨光了。没装过颚板的、还没给料的空磨机不算毛病。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    protected com.trtr.upkeep.Fault ailment() {
+        if (kind() == Kind.BALL_MILL && balls <= LOW * BALL_PORTIONS && !input.isEmpty()) {
+            var fresh = com.trtr.upkeep.Upkeep.just(DressingModule.GRINDING_BALLS.get(), 1);
+            return com.trtr.upkeep.Fault.of(this, balls <= 0 ? "balls.gone" : "balls.low", "balls", balls <= 0 ? com.trtr.upkeep.Fault.Urgency.STOPPED : com.trtr.upkeep.Fault.Urgency.SOON,
+                    com.trtr.upkeep.Fault.First.NOTHING, 100, java.util.List.of(fresh), who -> who.click(worldPosition, fresh.part()));
+        }
+        boolean thin = !plate.isEmpty() && plate.getDamageValue() >= (1 - LOW) * plate.getMaxDamage();
+        if (kind() != Kind.JAW_CRUSHER || !thin && !bareJaws) return null;
+        var jaws = new com.trtr.upkeep.Fault.Spare(stack -> isPlate(stack) && stack.getDamageValue() < stack.getMaxDamage() / 2, new ItemStack(com.trtr.ironworks.IronworksModule.JAW_PLATE.get()), 1);
+        return com.trtr.upkeep.Fault.of(this, bareJaws ? "jaws.gone" : "jaws.worn", "jaws", bareJaws ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
+                speed() > 0 ? com.trtr.upkeep.Fault.First.STOP : com.trtr.upkeep.Fault.First.NOTHING, 500, java.util.List.of(jaws), who -> who.click(worldPosition, jaws.part()));
     }
 
     /** 磨下来的钢混在料里，出料口的磁铁拣出来攒在这里。 */
@@ -402,6 +425,10 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (kind() == Kind.JAW_CRUSHER && isPlate(held) && speed() > 0) {
+            player.displayClientMessage(Component.translatable("message.trtr.bearing.stop_first"), true);
+            return;
+        }
         ItemStack worn = fitPlate(held);
         if (worn != null) {
             if (!worn.isEmpty()) KnappingMenu.give(player, worn);
@@ -558,6 +585,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         tag.putInt("balls", balls);
         if (!filings.isEmpty()) tag.put("filings", com.trtr.component.MixtureNbt.write(filings));
         if (!plate.isEmpty()) tag.put("plate", plate.save(registries));
+        if (bareJaws) tag.putBoolean("bare_jaws", true);
     }
 
     @Override
@@ -572,6 +600,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         balls = tag.getInt("balls");
         filings = com.trtr.component.MixtureNbt.read(tag.getCompound("filings"));
         plate = read(tag, "plate", registries);
+        bareJaws = tag.getBoolean("bare_jaws");
     }
 
     static ItemStack read(CompoundTag tag, String key, HolderLookup.Provider registries) {

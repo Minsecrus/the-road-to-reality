@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BSB",
+    "PSP",
+    "BSB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "S": {
+      "item": "minecraft:cobblestone"
+    },
+    "P": {
+      "item": "trtr:ceramic_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:trickling_filter",
+    "count": 1
+  }
+}

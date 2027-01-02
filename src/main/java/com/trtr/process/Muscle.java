@@ -1,7 +1,7 @@
 package com.trtr.process;
 
 /**
- * 人和牲口使得出多大的力，吃进去的饭有几成变成了功。摇曲柄、踩踏板、压风箱、摇辘轳、套牲口都从这里取数：
+ * 人和牲口使得出多大的力，走得多快，吃进去的饭有几成变成了功。摇曲柄、踩踏板、压风箱、摇辘轳、套牲口、推车、拉犁都从这里取数：
  * 同样的活谁来干、用什么干，功一样多，饿得多少只差在手臂和腿的效率上。
  */
 public final class Muscle {
@@ -35,11 +35,15 @@ public final class Muscle {
         return kg * 9.81 * metres / efficiency;
     }
 
+    /** 人在这个世界里一秒走 4.3 格，真人一秒走一米三：走同样一段路，这里快这么多倍。牲口、车跟着快一样多。 */
+    public static final double STRIDE = 4.317 / 1.3;
+
     /**
-     * 大牲口。拉得住一整天的力和步子，取联合国粮农组织畜力资料里常用的那张表的中间值：牛慢而有劲，马快，驴小。
+     * 拉车推车的。拉得住一整天的力和步子：牲口取联合国粮农组织畜力资料里常用的那张表的中间值，牛慢而有劲，马快，驴小；
+     * 人推着走取库仑 1785 年量搬运工、后来各种手册沿用的数，十二公斤力、每秒六七十厘米，合手摇脚踩的那个功率。
      */
     public enum Beast {
-        OX(600, 0.67), HORSE(680, 1.1), MULE(530, 0.95), DONKEY(330, 0.75);
+        OX(600, 0.67), HORSE(680, 1.1), MULE(530, 0.95), DONKEY(330, 0.75), MAN(120, 0.65);
 
         /** 长时间拉得出的力，N。 */
         public final double pull;
@@ -53,6 +57,17 @@ public final class Muscle {
 
         public double watts() {
             return pull * pace;
+        }
+
+        /** 实在拖不动的，推一把、别一下，也还能一点一点挪。 */
+        private static final double CREEP = 0.05;
+
+        /**
+         * 顶着 newtons 的阻力走多快，m/s。劲使得越大走得越慢，一条直线降下来：空着手快一倍，阻力大一倍就站住了。
+         * 正中那一点出的功最多，就是拉得住一整天的那个力。
+         */
+        public double paceAgainst(double newtons) {
+            return 2 * pace * Math.max(CREEP, 1 - newtons / (2 * pull));
         }
     }
 

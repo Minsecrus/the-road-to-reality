@@ -170,4 +170,10 @@ public class AlternatorBlockEntity extends DynamoBlockEntity {
         phaseTick = tag.getLong("phase_tick");
         leader = tag.contains("leader") ? BlockPos.of(tag.getLong("leader")) : null;
     }
+
+    /** 滑环上只过一点励磁电流，不换向，几乎不磨。 */
+    @Override
+    protected boolean commutated() {
+        return false;
+    }
 }

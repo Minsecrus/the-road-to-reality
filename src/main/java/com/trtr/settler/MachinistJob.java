@@ -103,14 +103,22 @@ public final class MachinistJob extends Profession {
         return stock;
     }
 
-    /** 开工前换丝杠、换刀。不用换返回 null。 */
+    /** 床子上的毛病里，机工自己会弄的：上油、换刀。 */
+    private static final java.util.Set<String> HIS_OWN = java.util.Set.of(com.trtr.upkeep.Upkeep.OILING, MachineToolBlockEntity.CUTTING);
+
+    /** 开工前照床子说的上油、换刀，再看有没有更准的丝杠、量具和更快的刀。不用换返回 null。 */
     @Nullable
     private static Task changeOver(SettlerEntity worker, ServerLevel level, BlockPos station, MachineToolBlockEntity tool, @Nullable Item ordered) {
         Settlement settlement = worker.settlement();
         if (settlement == null) return null;
-        if (tool.journal().oiling().dryness() > 0) {
-            Task oil = fit(worker, level, station, stack -> stack.is(EngineModule.LUBRICANTS));
-            if (oil != null) return oil;
+        // What the machine asks for, as far as the man at it does such things himself: bearings and broken parts are for the fitter.
+        com.trtr.upkeep.Fault due = com.trtr.upkeep.Upkeep.due(tool);
+        if (due != null && due.repair() != null && due.first() != com.trtr.upkeep.Fault.First.DRAIN && HIS_OWN.contains(due.job())) {
+            Need[] needs = due.spares().stream().map(spare -> new Need(spare.part(), spare.count())).toArray(Need[]::new);
+            if (java.util.Arrays.stream(needs).allMatch(need -> available(worker, level, need))) {
+                Task fetch = equip(worker, level, stack -> due.spares().stream().anyMatch(spare -> spare.part().test(stack)), needs);
+                return fetch != null ? fetch : new Task(station, due.ticks(), () -> due.repair().by(Hands.mender(worker, level)));
+            }
         }
         // The truest screw there is, if it is truer than the one in the machine; then something to measure with.
         double now = tool.screw().isEmpty() ? Double.POSITIVE_INFINITY : tool.screwForm() / WORTH_CHANGING;

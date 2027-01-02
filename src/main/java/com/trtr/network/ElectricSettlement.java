@@ -115,6 +115,11 @@ public final class ElectricSettlement {
         return (-demand + Math.sqrt(demand * demand + 4 * lossAtFull * supply)) / (2 * lossAtFull);
     }
 
+    /** 这种电它用得了，它自己也是好的。 */
+    private static boolean takes(ElectricNode node, ElectricSupply supply) {
+        return node.working() && node.accepts(supply);
+    }
+
     /** 网上各只接地极并起来的接地电阻，欧姆；一只也没有是无穷大。 */
     public static <K, N extends ElectricNode, E> double earthOhms(NetworkGraph<K, N, E> graph, Iterable<K> keys) {
         double siemens = 0;
@@ -154,12 +159,12 @@ public final class ElectricSettlement {
                 offers.put(key, generates);
                 sources.add(key);
             }
-            double wants = node.accepts(supply) ? node.demandWatts() : 0;
+            double wants = takes(node, supply) ? node.demandWatts() : 0;
             if (wants > 0) {
                 demand += wants;
                 active.put(key, wants);
             }
-            double lagging = supply.alternating() && node.accepts(supply) ? node.reactiveVars() : 0;
+            double lagging = supply.alternating() && takes(node, supply) ? node.reactiveVars() : 0;
             if (lagging != 0) {
                 vars += lagging;
                 reactive.put(key, lagging);
@@ -256,7 +261,7 @@ public final class ElectricSettlement {
             N node = graph.node(key);
             if (node == null) continue;
             node.leaking(leaks.getOrDefault(key, 0.0) * ratio, earth);
-            node.settled(result, node.accepts(supply) ? ratio : 0, current.getOrDefault(key, 0.0) * ratio);
+            node.settled(result, takes(node, supply) ? ratio : 0, current.getOrDefault(key, 0.0) * ratio);
         }
         return result;
     }

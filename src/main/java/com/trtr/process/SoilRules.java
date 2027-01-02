@@ -380,6 +380,10 @@ public final class SoilRules {
     /** 让一格田的 pH 动 1 要多少 mol 酸或碱：耕层 250 kg，壤土的缓冲量约 30 mmol/(kg·pH)。 */
     public static final double PH_BUFFER_MOL = 7.5;
     public static final double GYPSUM_NEUTRAL_PH = 7.5;
+    /** 轻壤土的犁耕比阻，Pa：犁切开的断面每平方米要这么大的劲。黏土高一两倍。 */
+    public static final double PLOUGHING_PASCALS = 25_000;
+    /** 木犁只划开表土五厘米，耕一格（一平方米）要做的功，J。 */
+    public static final double ARD_JOULES = 0.05 * PLOUGHING_PASCALS;
     /** 刀耕火种：烧掉的草木还给土的磷和钾，和一份草木灰的碱。一块地只生效一次。 */
     public static final Dose BURNT_BRUSH = new Dose(new Nutrients(0, 0.026, 0.48), 3.75, 0, 0);
 

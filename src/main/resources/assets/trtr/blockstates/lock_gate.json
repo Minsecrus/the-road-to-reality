@@ -1,0 +1,105 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/lock_gate"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "open": "false",
+        "paddle": "true"
+      },
+      "apply": {
+        "model": "trtr:block/lock_gate_paddle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/lock_gate_sill"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "open": "true",
+        "low": "true"
+      },
+      "apply": {
+        "model": "trtr:block/lock_gate_leaf"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "open": "true",
+        "high": "true"
+      },
+      "apply": {
+        "model": "trtr:block/lock_gate_leaf_far"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/lock_gate",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "open": "false",
+        "paddle": "true"
+      },
+      "apply": {
+        "model": "trtr:block/lock_gate_paddle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/lock_gate_sill",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "open": "true",
+        "low": "true"
+      },
+      "apply": {
+        "model": "trtr:block/lock_gate_leaf",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "open": "true",
+        "high": "true"
+      },
+      "apply": {
+        "model": "trtr:block/lock_gate_leaf_far",
+        "y": 90
+      }
+    }
+  ]
+}

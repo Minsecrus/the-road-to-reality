@@ -26,10 +26,13 @@ public final class PetroleumSubstances {
     public static final double PROPYLENE_JOULES = 1.9257e6;
     public static final double BUTADIENE_JOULES = 2.4098e6;
 
-    // —— 重馏分。二十烷（润滑油段）熔 310 K 沸 617 K；二十五烷（蜡）熔 327 K，沸点取外推值。
-    /** 润滑油段。LHV 按每个 CH2 约 650 kJ/mol 计 12.44 MJ/mol。 */
+    // —— 重馏分。二十烷（润滑油段）沸 617 K；二十五烷（蜡）熔 327 K，沸点取外推值。
+    /**
+     * 润滑油段。LHV 按每个 CH2 约 650 kJ/mol 计 12.44 MJ/mol。别的段都取直链烷烃作代表，这一段只借它的沸点和热值：直链的二十烷 310 K 就凝，
+     * 那是蜡；润滑油恰恰是脱掉蜡以后剩下的支链烃和环烷烃，倾点在零下十度上下，所以熔点记 263 K，油壶、管子、油底壳里才是液体。
+     */
     public static final Substance ICOSANE = Oils.register(
-            TRTRSubstances.defineIfAbsent("icosane", "C20H42", 310, 617, 0xd8c890, 0.789), 12.44e6);
+            TRTRSubstances.defineIfAbsent("icosane", "C20H42", 263, 617, 0xd8c890, 0.789), 12.44e6);
     /** 蜡段：常温下是固体，沉在罐底，刮出来就是石蜡。 */
     public static final Substance PENTACOSANE = Oils.register(
             TRTRSubstances.defineIfAbsent("pentacosane", "C25H52", 327, 674, 0xe8e0c8, 0.801), 15.5e6);

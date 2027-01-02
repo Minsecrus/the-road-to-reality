@@ -42,7 +42,7 @@ public final class LeadWater {
     /** 从这只容器里灌一瓶水；里面不是够一瓶的清水就返回空。 */
     public static ItemStack bottle(Level level, BlockPos pos, VesselBlockEntity vessel) {
         var water = vessel.solution();
-        if (water.waterMb() < BOTTLE_MB || !water.solutes().isEmpty() || !water.suspended().isEmpty()) return ItemStack.EMPTY;
+        if (water.waterMb() < BOTTLE_MB || !com.trtr.process.WaterQuality.fresh(water)) return ItemStack.EMPTY;
         vessel.drain(BOTTLE_MB);
         ItemStack filled = PotionContents.createItemStack(Items.POTION, Potions.WATER);
         if (leaded(level, pos, vessel)) filled.set(LEADED.get(), true);

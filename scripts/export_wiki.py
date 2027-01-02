@@ -307,6 +307,7 @@ BY_HAND = {
     'tawed_leather': '脱灰皮在加了{alum}和{salt}的{tanning_pit}里泡一天', 'thread': '拿纤维和{spindle}纺，或用{spinning_wheel}', 'cloth': '{hand_loom}上织',
     'tallow': '{raw_fat}放进不加水的{clay_pot}里熬', 'plant_oil': '油料放进{oil_press}榨',
     'iron_bloom': '{bloomery_door}封着的块炼炉烧完一炉，从炉门掏出来', 'coked_heap': '盖严的{coal_heap}烧透后留下',
+    'zeolite': '{raw_zeolite}入窑烧到 1150 K',
     'silica_brick': '{raw_silica_brick}入窑烧', 'dolomite_brick': '{raw_dolomite_brick}入窑烧', 'spiegeleisen': '高炉用含锰的矿，生铁含锰到 8% 就是它',
     'blast_furnace_slag': '高炉、转炉和平炉出的渣', 'sand_mold': '拿样件和{molding_sand}合成', 'cast_iron_pot': '生铁浇进锅的砂型',
     'fire_grate': '生铁浇进炉篦的砂型', 'gear_blank': '生铁浇进齿轮的砂型', 'mill_roll': '生铁浇进轧辊的砂型', 'rough_cylinder': '生铁浇进气缸的砂型',

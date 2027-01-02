@@ -33,13 +33,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * 酸性转炉是硅砖衬，碱性转炉是白云石衬，要先加石灰；看火焰（空手右键）判断终点，停风后空手出钢。
  * 吹完加镜铁回碳脱氧。出的钢是带成分的铁条，渣是炉渣，碱性炉的磷渣是托马斯磷肥。
  */
-public class ConverterBlockEntity extends BlockEntity implements HotMetalReceiver, Device, com.trtr.measure.Heated {
+public class ConverterBlockEntity extends BlockEntity implements HotMetalReceiver, Device, com.trtr.measure.Heated, com.trtr.upkeep.Serviced {
     public static final double CAPACITY_FE_MOL = ConverterBath.CAPACITY_FE_MOL;
     private static final int BLAST_HOLD_TICKS = 30;
 
     /** 炉里的一切；每秒一步，试算（{@link com.trtr.process.SteelTrial}）走的也是它。 */
     private final ConverterBath inside = new ConverterBath();
-    private long blastTick = Long.MIN_VALUE;
+    private long blastTick = Long.MIN_VALUE / 2; // halved: a difference from it must not run over
     /** 上一秒吹进来几成的风。 */
     private double blastRatio = 1;
 
@@ -273,6 +273,18 @@ public class ConverterBlockEntity extends BlockEntity implements HotMetalReceive
             used++;
         }
         return used;
+    }
+
+    /** 炉衬吃掉一半就补，别等它穿。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due() {
+        if (liningLeft() > 0.5) return null;
+        ItemStack brick = new ItemStack(lining() == Cell.Lining.BASIC ? IronworksModule.DOLOMITE_BRICK.get() : IronworksModule.SILICA_BRICK.get());
+        int count = (int) Math.clamp(Math.ceil(inside.wear() / (com.trtr.component.Weights.kgEach(brick) * 1000 / 60)), 1, brick.getMaxStackSize());
+        return com.trtr.upkeep.Fault.of(this, "lining", "line", liningLeft() < 0.2 ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
+                hasCharge() || blowing() ? com.trtr.upkeep.Fault.First.DRAIN : com.trtr.upkeep.Fault.First.NOTHING, 1000,
+                java.util.List.of(new com.trtr.upkeep.Fault.Spare(this::isLiningBrick, brick, count)), who -> who.click(worldPosition, this::isLiningBrick));
     }
 
     @Override

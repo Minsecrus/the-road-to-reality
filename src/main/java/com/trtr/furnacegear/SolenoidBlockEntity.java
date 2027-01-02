@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 电磁开关：线圈一通电就吸动铁芯，拨贴着它的重机器（{@link Commanded}）的操纵杆。红石接通线圈，电从电网来，
  * 没接电网就用盒里那节干电池。出力气的是机器自己的轴，线圈只要几十瓦。信号不断，每秒拨一次；机器还没干完就不理它。
  */
-public class SolenoidBlockEntity extends ElectricBlockEntity implements DryCells.Holder {
+public class SolenoidBlockEntity extends ElectricBlockEntity implements DryCells.Holder, com.trtr.electric.Insulated {
     public enum Kind { SOLENOID }
 
     public static final double WATTS = 20;

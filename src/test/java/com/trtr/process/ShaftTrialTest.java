@@ -146,4 +146,28 @@ class ShaftTrialTest {
         }
         assertEquals(plan.dry(), seconds, 2);
     }
+
+    /** 风机吹着炉排：煤还烧多久，试算的说法和真的一秒一秒吹着烧出来的一样；忘了风机，就会说得长。 */
+    @Test
+    void theBoilerBurnsOutWhenTheTrialSaidItWouldWithAFanUnderIt() {
+        SteamRules.Boiler boiler = new SteamRules.Boiler(SteamRules.BoilerTier.STEEL);
+        boiler.setSafetyValve(true);
+        boiler.addWater(SteamRules.WATER_CAPACITY_MB, true);
+        for (int i = 0; i < 90; i++) boiler.addFuel(FurnaceFuel.COAL);
+        boiler.ignite();
+        Runnable second = () -> {
+            boiler.blow(6.4);
+            boiler.step();
+            for (int k = 0; k < 3; k++) boiler.draw(SteamRules.Engine.HIGH_PRESSURE, 1); // more than the chimney alone could keep up with
+            boiler.addWater(SteamRules.WATER_CAPACITY_MB - boiler.waterMb(), true, boiler.waterK());
+        };
+        for (int i = 0; i < 90; i++) second.run();
+        SteamRules.Boiler still = boiler.copy();
+        still.recallDraught(0);
+        BoilerTrial.Plan plan = BoilerTrial.plan(boiler, 293, true, true), forgetful = BoilerTrial.plan(still, 293, true, true);
+        int seconds = 0;
+        for (; boiler.lit() && seconds < BoilerTrial.HORIZON; seconds++) second.run();
+        assertEquals(seconds, plan.out(), 2, plan.toString());
+        assertTrue(plan.out() > 60 && forgetful.out() > 1.1 * plan.out(), "The fan eats the coal faster: " + plan.out() + " against " + forgetful.out());
+    }
 }

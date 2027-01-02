@@ -40,8 +40,11 @@ public class SealedSourceItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (!(target instanceof SettlerEntity settler)) return InteractionResult.PASS;
-        if (player.level() instanceof ServerLevel level) player.displayClientMessage(Component.translatable(
-                "message.trtr.radium_treatment." + treat(level, settler), settler.getName()), true);
+        if (player.level() instanceof ServerLevel level) {
+            String outcome = treat(level, settler);
+            player.displayClientMessage(outcome.equals("not_infirmary") ? Exposure.notNursed(level, settler)
+                    : Component.translatable("message.trtr.radium_treatment." + outcome, settler.getName()), true);
+        }
         return InteractionResult.sidedSuccess(player.level().isClientSide());
     }
 

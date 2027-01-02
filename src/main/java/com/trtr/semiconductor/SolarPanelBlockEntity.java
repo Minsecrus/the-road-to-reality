@@ -20,7 +20,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 太阳电池板：一个框，平铺八份电池，占一平方米。功率 = 阳光 × 面积 × 电池的效率，晴天正午一百多瓦，直流，直接接在 110 V 的网上。
  * 早晚斜照弱，阴天只有两成，夜里没有。铺满一平方米真的要两百来片一英寸的硅片，这里八份就算铺满。
  */
-public class SolarPanelBlockEntity extends ElectricBlockEntity {
+public class SolarPanelBlockEntity extends ElectricBlockEntity implements com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.FITTING;
+    }
+
     public static final int CELLS = 8;
     public static final double SUN_WATTS = 1000;
 

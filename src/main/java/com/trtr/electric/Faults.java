@@ -32,7 +32,9 @@ public final class Faults {
         /** 红石、按钮或者别的继电器叫它断。 */
         REMOTE,
         /** 漏到地里去的电流过了整定。 */
-        LEAKAGE
+        LEAKAGE,
+        /** 频率、电压掉下来了，轮到它先让出来。 */
+        SHED
     }
 
     /**
@@ -166,6 +168,8 @@ public final class Faults {
         for (BlockPos source : feeding) {
             BlockPos far = graph.node(source) instanceof TransformerCoilBlockEntity coil ? coil.farSide() : null;
             cleared &= far != null && across > 0 && shortCircuit(level, List.of(far), far, across - 1);
+            // Nothing between the short and the machine: its own field is turned against it and what magnetism the iron kept is gone.
+            if (far == null && level.getBlockEntity(source) instanceof DynamoBlockEntity machine) machine.demagnetise();
         }
         for (BlockPos pos : open) if (graph.node(pos) instanceof ElectricNetwork.Protective device) device.trip(Cause.SHORT);
         return cleared;

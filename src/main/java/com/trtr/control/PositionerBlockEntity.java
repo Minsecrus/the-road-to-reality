@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 仪表线上没有电流却是线断了。断了线停在哪里，由面板上那只旋钮定：放水的阀该开着，进汽的门该关上，
  * 选错了比不选更糟。停电时丝杠自锁，停在原处。
  */
-public class PositionerBlockEntity extends ElectricBlockEntity implements Panel {
+public class PositionerBlockEntity extends ElectricBlockEntity implements Panel, com.trtr.electric.Insulated {
     /** 从关死走到全开要多少秒。电动阀门的执行机构多在十几秒到一分钟。 */
     private static final double STROKE_SECONDS = 20;
     /** 差这么一点不动：丝杠来回抖只是白磨。 */
