@@ -135,6 +135,8 @@ public class UpkeepGameTests {
         helper.assertTrue(fitter.workStep() && fitter.carried(stack -> stack.is(IronworksModule.TURNED_BUSHING.get())) == 1 && fitter.carried(com.trtr.power.Journal::isHammer) == 1,
                 "One is enough for one shaft, and the hammer to open it with");
         helper.assertTrue(fitter.workStep() && helper.getBlockState(clutchAt).getValue(ClutchBlock.POWERED), "He throws out the clutch: " + helper.getBlockState(clutchAt));
+        // The shaft is reckoned once a second: until then it still looks driven, and he must not take that for a clutch that does nothing.
+        helper.assertTrue(!fitter.workStep() && helper.getBlockState(clutchAt).getValue(ClutchBlock.POWERED) && !notice.lines().toString().contains("fault_turning"), "He gives it a moment: " + notice.lines());
         second.run();
         helper.assertTrue(engine.speed() > 0 && !fitter.workStep() && driving.opening() == 1, "and waits for it to run down, leaving the other to turn: " + engine.speed());
         for (int i = 0; i < 2000 && engine.speed() > 0; i++) second.run();

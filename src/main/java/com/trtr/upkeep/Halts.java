@@ -22,12 +22,19 @@ import org.jetbrains.annotations.Nullable;
  * 蒸汽机关汽门，内燃机关车。停过的记在维修工身上，连同存档，人走开、重开世界都不会忘了开回去。水轮、风车、电动机关不了，轴上得有离合器。
  */
 final class Halts {
-    private static final String DONE = "halted", USELESS = "useless", PULLS = "pulls";
+    private static final String DONE = "halted", USELESS = "useless", PULLS = "pulls", SINCE = "halted_at";
+    /** 轴上的账一秒一结：刚扳开的时候，机器看上去还有动力带着，要等它结过一次才说得准。 */
+    private static final int SETTLES = 40;
     /** 内燃机盘这么多把还不着，就是别的毛病：没油、没水。 */
     private static final int MOST_PULLS = 12;
 
     static boolean any(CompoundTag data) {
         return !data.getList(DONE, Tag.TAG_COMPOUND).isEmpty();
+    }
+
+    /** 刚停了一处，还看不出管不管用：先别下结论，也别接着去停别的。 */
+    static boolean settling(ServerLevel level, CompoundTag data) {
+        return any(data) && level.getGameTime() - data.getLong(SINCE) < SETTLES;
     }
 
     /** 还有没有动力带着它：没有，就只等它自己转停。 */
@@ -77,6 +84,7 @@ final class Halts {
         ListTag all = data.getList(DONE, Tag.TAG_COMPOUND);
         all.add(done);
         data.put(DONE, all);
+        data.putLong(SINCE, level.getGameTime());
     }
 
     /** 该去哪儿开回来：后停的先开。没有停着的是 null。 */
@@ -106,7 +114,10 @@ final class Halts {
         all.removeLast();
         data.put(DONE, all);
         data.remove(PULLS);
-        if (all.isEmpty()) data.remove(USELESS);
+        if (all.isEmpty()) {
+            data.remove(USELESS);
+            data.remove(SINCE);
+        }
         return started;
     }
 

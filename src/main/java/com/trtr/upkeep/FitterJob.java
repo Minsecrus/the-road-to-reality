@@ -97,6 +97,7 @@ public final class FitterJob extends Profession {
         for (Fault fault : ready) {
             if (!approachable(level, fault, data) || !board.take(fault, worker)) continue;
             MechanicalBlockEntity turning = turning(level, fault);
+            if (turning != null && Halts.driven(turning) && Halts.settling(level, data)) return null; // he has just thrown the clutch: let it take effect
             BlockPos halt = turning != null && Halts.driven(turning) ? Halts.next(level, turning, data) : null;
             if (turning != null && Halts.driven(turning) && halt == null) {
                 board.cannotStop(fault);
