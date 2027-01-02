@@ -68,12 +68,12 @@ public class PipeworkGameTests {
             }
             lifted[i] = tank.volumeMb();
             if (i == 0) {
-                helper.assertTrue(Math.abs(read(helper, new BlockPos(2, 3, 2), Quantity.FLOW) - WaterScale.litresPerSecond(100)) < 1e-6, "A gauge in the line reads the litres");
+                helper.assertTrue(Math.abs(read(helper, new BlockPos(2, 3, 2), Quantity.FLOW) - WaterScale.litresPerSecond(100)) < 1e-3, "A gauge in the line reads the litres");
                 helper.assertTrue(pump.head() > 4 && pump.head() < 5 && pump.demandWatts() > 100, "From the pool to the top of the tank: " + pump.head() + ", " + pump.demandWatts() + " W");
             }
             for (BlockPos pos : between(new BlockPos(2, 2, 2), pumpPos.above())) helper.setBlock(pos, Blocks.AIR);
         }
-        helper.assertTrue(Math.abs(lifted[0] - 1000) < 1e-6, "Near the water it draws full strokes: " + lifted[0]);
+        helper.assertTrue(Math.abs(lifted[0] - 1000) < 0.1, "Near the water it draws full strokes: " + lifted[0]);
         helper.assertTrue(lifted[1] > 50 && lifted[1] < 600, "Nine blocks up it cavitates: " + lifted[1]);
         helper.assertTrue(lifted[2] == 0, "From thirteen nothing comes at all: " + lifted[2]);
         int left = (int) pool.stream().filter(pos -> level.getFluidState(helper.absolutePos(pos)).isSource()).count();

@@ -87,12 +87,11 @@ public final class PetroleumProcesses {
                         .temperature(PetroleumReactions.HYDRODESULFURIZATION.condition().minTempK())
                         .reaction("hydrodesulfurization")
                         .build(),
-                // 罐底：蜡、矿物油、沥青在常温下凝住，空手刮出。
+                // 罐底：蜡、沥青在常温下凝住，空手刮出。
                 ProcessEntry.of(ProcessCategory.PETROLEUM, "tank_bottoms")
                         .in(jar(bottoms()))
-                        .out("trtr:paraffin_wax", 1).out("trtr:mineral_oil", 1).out("trtr:asphalt", 1)
-                        .cond("tank_bottoms", Arg.num(PetroleumSubstances.ICOSANE.meltK()),
-                                Arg.num(PetroleumSubstances.PENTACOSANE.meltK()))
+                        .out("trtr:paraffin_wax", 1).out("trtr:asphalt", 1)
+                        .cond("tank_bottoms", Arg.num(PetroleumSubstances.PENTACOSANE.meltK()))
                         .build(),
                 // 燃油喷嘴：油雾进点着的锅炉。
                 ProcessEntry.of(ProcessCategory.PETROLEUM, "oil_firing")

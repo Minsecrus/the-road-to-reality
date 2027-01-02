@@ -33,8 +33,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools,
-        com.trtr.heat.SteamPort {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools, com.trtr.upkeep.Serviced,
+        com.trtr.forge.BlastTarget, com.trtr.heat.SteamPort {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
@@ -113,17 +113,36 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         return soda != null && mixture.amountOf(soda) > 0 || potash != null && mixture.amountOf(potash) > 0;
     }
 
+    /** 水垢厚到 {@link #SCALE_WASH} 就值得洗，到 {@link #SCALE_STOP} 不能再烧：再厚一点就炸。 */
+    public static final double SCALE_WASH = 0.1, SCALE_STOP = 0.4;
+
+    /** 洗得掉水垢的：一罐稀盐酸。 */
+    public static boolean descales(ItemStack stack) {
+        var acid = TRTRSubstances.byId("hydrochloric_acid");
+        return acid != null && FluidItems.capacity(stack) > 0 && FluidItems.content(stack).solutes().amountOf(acid) > 0;
+    }
+
+    /** 水垢是水里析出来粘上去的，不是磨掉的，所以厚薄归锅炉自己算；该不该洗、拿什么洗，在这里说。 */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due() {
+        com.trtr.upkeep.Fault flooded = com.trtr.heat.SteamMains.flooded(this);
+        if (boiler.scale() < SCALE_WASH) return flooded;
+        var acid = new com.trtr.upkeep.Fault.Spare(BoilerBlockEntity::descales, new ItemStack(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.GLAZED_JAR)), 1);
+        return com.trtr.upkeep.Serviced.worse(flooded, com.trtr.upkeep.Fault.of(this, "boiler.scaled", DESCALING, boiler.scale() >= SCALE_STOP ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
+                boiler.lit() ? com.trtr.upkeep.Fault.First.STOP : com.trtr.upkeep.Fault.First.NOTHING, 1000, java.util.List.of(acid), who -> who.click(worldPosition, acid.part())));
+    }
+
+    /** 洗垢那样活的名字：司炉自己也会做。 */
+    public static final String DESCALING = "descale";
+
     /** 加一份溶液当给水：返回收下的 mB。 */
     public double addWater(Solution water) {
         var acid = TRTRSubstances.byId("hydrochloric_acid");
         if (acid != null && water.solutes().amountOf(acid) > 0) {
             boiler.descale();
         }
-        var soda = TRTRSubstances.byId("sodium_carbonate");
-        boolean soft = soda != null
-                && water.solutes().amountOf(soda) >= SteamRules.SODA_MOL_PER_BUCKET * water.waterMb() / 1000 - 1e-9
-                && water.solutes().amountOf(soda) > 0;
-        double taken = boiler.addWater(water.waterMb(), soft, water.temperatureK() == com.trtr.chem.Heat.AMBIENT_K
+        double taken = boiler.addWater(water.waterMb(), com.trtr.process.WaterQuality.hardness(water), water.temperatureK() == com.trtr.chem.Heat.AMBIENT_K
                 ? com.trtr.fluid.Atmosphere.waterK(level, worldPosition) : water.temperatureK());
         setChanged();
         return taken;
@@ -133,18 +152,20 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
 
     public static boolean feedWater(Solution water) {
         double grams = 0;
-        for (Mixture part : new Mixture[] {water.solutes(), water.suspended()}) {
-            for (var entry : part.asMap().entrySet()) {
-                String id = entry.getKey().id();
-                if (id.equals("sodium_carbonate") || id.equals("potassium_carbonate") || id.equals("hydrochloric_acid")) continue;
-                grams += entry.getValue() * entry.getKey().molarMass();
-            }
+        for (var entry : water.solutes().asMap().entrySet()) {
+            String id = entry.getKey().id();
+            if (id.equals("sodium_carbonate") || id.equals("potassium_carbonate") || id.equals("hydrochloric_acid")) continue;
+            grams += entry.getValue() * entry.getKey().molarMass();
         }
+        // Mud is worse than salt: it bakes onto the tubes.
+        if (com.trtr.process.WaterQuality.turbidity(water) > MUDDY_GRAMS_PER_LITRE) return false;
         return grams <= FRESH_GRAMS_PER_LITRE * water.waterMb() / 1000;
     }
 
     /** 河水井水每升零点几克盐，海水三十五克：咸到这个份上，锅里的水就起沫、跟着汽跑。 */
     private static final double FRESH_GRAMS_PER_LITRE = 2;
+    /** 下过大雨的河水，浑得像泥汤：沉过或者滤过才喂得进锅炉。 */
+    private static final double MUDDY_GRAMS_PER_LITRE = 0.3;
 
     @Override
     public double freeMb() {
@@ -159,6 +180,20 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         }
         Solution part = incoming.waterMb() <= free ? incoming : incoming.scaled(free / incoming.waterMb());
         return part.volumeMb() * addWater(part) / part.waterMb();
+    }
+
+    // —— 机力通风：活塞鼓风机对着锅炉吹，炉排下面多进一份风，就多烧一份煤 ——
+
+    @Override
+    public boolean blow(double mol, double kelvin) {
+        if (!boiler.lit()) return false;
+        boiler.blow(mol);
+        return true;
+    }
+
+    @Override
+    public boolean isLit() {
+        return boiler.lit();
     }
 
     // —— 气口：高炉、焦炉、发生炉的煤气从气管来，在炉膛里烧掉，省下煤 ——
@@ -313,9 +348,10 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         if (feedPump) {
             return Component.empty().append(plainStatus()).append(" · ").append(Component.translatable(
                     pumping && badWater ? "message.trtr.boiler.not_feed_water"
-                            : pumping ? "message.trtr.boiler.feed_on" : "message.trtr.boiler.feed_off"));
+                            : pumping ? "message.trtr.boiler.feed_on" : "message.trtr.boiler.feed_off"))
+                    .append(boiler.blown() ? Component.literal(" · ").append(Component.translatable("message.trtr.boiler.blown")) : Component.empty());
         }
-        return plainStatus();
+        return boiler.blown() ? Component.empty().append(plainStatus()).append(" · ").append(Component.translatable("message.trtr.boiler.blown")) : plainStatus();
     }
 
     private Component plainStatus() {
@@ -353,6 +389,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         tag.putDouble("fire", boiler.fireWatts());
         tag.putDouble("scale", boiler.scale());
         tag.putBoolean("hard", boiler.hardWater());
+        tag.putDouble("calcium", boiler.calcium());
         tag.putBoolean("valve", boiler.safetyValve());
         tag.putBoolean("fired", boiler.lit());
         tag.putInt("dry", boiler.drySeconds());
@@ -369,6 +406,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         boiler.restore(tag.getDouble("water"), tag.getDouble("steam"), tag.contains("grate") ? tag.getDouble("gas_fuel") : 0, tag.getDouble("fire"),
                 tag.getDouble("scale"), !tag.contains("hard") || tag.getBoolean("hard"), tag.getBoolean("valve"),
                 tag.getBoolean("fired"), tag.getInt("dry"));
+        if (tag.contains("calcium")) boiler.recall(tag.getDouble("calcium"));
         if (tag.contains("grate")) {
             boiler.recall(com.trtr.component.MixtureNbt.read(tag.getCompound("grate")), tag.getDouble("water_k"));
         } else { // saved when the boiler only knew joules: call them coal, and the water hot if there was steam over it

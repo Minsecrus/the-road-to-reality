@@ -18,6 +18,9 @@ import com.trtr.process.PipeHeat;
 import com.trtr.process.SensoryCues;
 import com.trtr.process.Solutions;
 import com.trtr.process.Steam;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Serviced;
+import com.trtr.upkeep.Upkeep;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,11 +37,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 /** 汽管上的几样设备（docs/059）：疏水器、减压阀、汽水换热器、暖气片、蓄汽器。 */
 public final class SteamDevices {
     /** 五样共用的那一半：挨着汽管，空手右键看状态，每秒走一步。 */
-    private abstract static class Base extends BlockEntity implements Device, SteamPort, Heated {
+    private abstract static class Base extends BlockEntity implements Device, SteamPort, Heated, Serviced {
         /** 上次有汽进来时的压力，atm；没有是 0。 */
         protected double atm;
 
@@ -72,6 +76,12 @@ public final class SteamDevices {
 
         protected void second(ServerLevel server) {}
 
+        @Override
+        @Nullable
+        public Fault due() {
+            return SteamMains.flooded(this);
+        }
+
         protected void hot(boolean hot) {
             DeviceBlock.setLit(level, worldPosition, hot);
         }
@@ -98,6 +108,8 @@ public final class SteamDevices {
     /**
      * 疏水器：浮子浮起来就放水，汽一来就关上。装在汽管最低的那一格旁边，别处的水淌不到它那儿。
      * 放出来的水滚烫，后面有汽压顶着，能自己爬上高处的回水管；没接管子就漏在地上。
+     *
+     * <p>水夹着锈冲过阀座，放得多了就关不严，汽跟着水一起跑。换一只铜阀芯就好。
      */
     public static final class Trap extends Base implements LiquidPort {
         /** 一寸的浮子式疏水器每小时放得下几百公斤。 */
@@ -108,7 +120,11 @@ public final class SteamDevices {
         private static final double LIFTS = 0.5;
         /** 阀孔只有针眼大，再高的汽压过了它也只剩这么几格水头，不会把回水管胀破。 */
         private static final double MOST_LIFT = 6;
-        private double water;
+        /** 放过这么多水，阀座就冲出了沟。真的要好几年，这里一天到晚放着水也就二十来天（为玩而定）。 */
+        private static final double SEAT_MB = 400_000;
+        /** 关不严的一寸疏水器，一小时白跑二三十公斤汽。 */
+        private static final double LEAKS_W = 15_000;
+        private double water, worn;
         private boolean spills;
 
         public Trap(BlockPos pos, BlockState state) {
@@ -128,7 +144,49 @@ public final class SteamDevices {
         @Override
         public void drained(double milliBuckets, double atm) {
             water += milliBuckets;
+            worn += milliBuckets / SEAT_MB;
             this.atm = atm;
+        }
+
+        /** 阀座冲坏了几成；到一就漏汽。 */
+        public double worn() {
+            return worn;
+        }
+
+        @Override
+        public Demand demands(boolean live) {
+            return worn < 1 ? null : new Demand(1.02, LEAKS_W, 0, 0);
+        }
+
+        @Override
+        public void delivered(boolean live, double joules, double atm) {
+            if (joules <= 0 || !(level instanceof ServerLevel server)) return;
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 0.2, worldPosition.getZ() + 0.5, 6, 0.15, 0.05, 0.15, 0.05);
+            if (level.random.nextInt(3) == 0) Cues.sound(server, worldPosition, SensoryCues.Sound.LEAK);
+        }
+
+        @Override
+        public boolean wants(ItemStack held) {
+            return worn > 0.5 && held.is(net.minecraft.world.item.Items.COPPER_INGOT);
+        }
+
+        @Override
+        public void use(Player player, InteractionHand hand, ItemStack held) {
+            if (!wants(held)) return;
+            held.consume(1, player);
+            worn = 0;
+            level.playSound(null, worldPosition, SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, 0.8F, 1.2F);
+            setChanged();
+        }
+
+        @Override
+        @Nullable
+        public Fault due() {
+            Fault flooded = super.due();
+            if (worn < 0.8) return flooded;
+            Fault.Spare seat = Upkeep.just(net.minecraft.world.item.Items.COPPER_INGOT, 1);
+            return Serviced.worse(flooded, Fault.of(this, worn < 1 ? "steam.trap_worn" : "steam.trap_leaks", "trap_seat", worn < 1 ? Fault.Urgency.SOON : Fault.Urgency.BAD, Fault.First.NOTHING, 250,
+                    java.util.List.of(seat), who -> who.click(worldPosition, seat.part())));
         }
 
         @Override
@@ -186,17 +244,19 @@ public final class SteamDevices {
 
         @Override
         public void useEmpty(Player player) {
-            player.displayClientMessage(Component.translatable("message.trtr.steam_trap." + (spills ? "spills" : water > 1e-6 ? "draining" : "dry")), true);
+            player.displayClientMessage(Component.translatable("message.trtr.steam_trap." + (worn >= 1 ? "leaks" : spills ? "spills" : water > 1e-6 ? "draining" : "dry")), true);
         }
 
         @Override
         protected void save(CompoundTag tag) {
             tag.putDouble("water", water);
+            tag.putDouble("worn", worn);
         }
 
         @Override
         protected void load(CompoundTag tag) {
             water = tag.getDouble("water");
+            worn = tag.getDouble("worn");
         }
     }
 

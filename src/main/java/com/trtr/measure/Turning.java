@@ -13,4 +13,9 @@ public interface Turning {
     default double measuredTorque() {
         return Double.NaN;
     }
+
+    /** 轴承座振动的速度，mm/s 有效值。 */
+    default double measuredVibration() {
+        return Double.NaN;
+    }
 }

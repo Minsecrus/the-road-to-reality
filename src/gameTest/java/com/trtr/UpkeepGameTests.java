@@ -56,6 +56,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class UpkeepGameTests {
+    /** 检修牌上的字：都好、缺备件。 */
+    private static final int SOUND = 0x7BC96F, WANTING = 0xE04030;
+
     @GameTest(template = "empty", batch = "upkeep")
     public static void theFitterHearsItKnockAndChangesTheBearing(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -91,22 +94,43 @@ public class UpkeepGameTests {
         notice.look().stream().filter(fault -> !helper.getBounds().contains(fault.at().getCenter())).forEach(fault -> level.removeBlock(fault.at(), false));
         helper.assertTrue(notice.look().isEmpty(), "Well fitted: nothing to mend: " + notice.lines());
 
-        engine.refit(new Fits.Bearing(new Fits.Running(0.7 * Fits.WORN_OUT, 0), engine.bearing().journal(), 1, 293));
-        helper.assertTrue(notice.look().size() == 1 && notice.lines().toString().contains("bearing.knocking"), "It knocks: " + notice.lines());
+        // ---- nobody has oiled it for a month: the board says so, and what it says is what the machine itself answers
+        CompoundTag forgotten = engine.saveWithoutMetadata(level.registryAccess()), dry = forgotten.getCompound("oiling");
+        dry.putDouble("oil", 0);
+        forgotten.put("oiling", dry);
+        engine.loadWithComponents(forgotten, level.registryAccess());
+        helper.assertTrue(notice.look().size() == 1 && notice.lines().toString().contains("bearing.dry") && notice.colour() != SOUND, "It is dry: " + notice.lines());
+        helper.assertTrue(notice.faults().getFirst().kind().equals(com.trtr.upkeep.Upkeep.due(engine).kind()) && engine.status().getString().contains("dry"), "One and the same judgement: " + engine.status().getString());
         helper.assertTrue(assign(helper, owner, settler(helper, settlement), board) != null, "The owner has never mended one");
         Mastery.grant(level, owner.getUUID(), "fitter");
         SettlerEntity fitter = settler(helper, settlement);
         helper.assertTrue(assign(helper, owner, fitter, board) == null && fitter.profession() == Professions.get("fitter"), "A fitter at the board");
 
+        // ---- no oil in the store either: it is asked for; and in the meantime the bearing runs itself out
+        helper.assertTrue(!fitter.workStep(), "Nothing to oil it with");
+        helper.assertTrue(Store.held(level, helper.absolutePos(CHEST)).stream().anyMatch(held -> held.sample().is(com.trtr.life.LifeModule.TALLOW.get())), "The store is to get tallow: " + Store.held(level, helper.absolutePos(CHEST)));
+        for (int i = 0; i < 50_000 && !engine.bearingFeel().equals("knocking"); i++) {
+            engine.spin(com.trtr.process.Shafting.LINE, 0);
+            engine.settled(com.trtr.network.PowerSettlement.Result.turning(1));
+        }
+        helper.assertTrue(engine.bearingFeel().equals("knocking") && engine.status().getString().contains("dry"), "Dry, and now it knocks as well: " + engine.status().getString());
+        // ---- tallow comes: he oils it as it turns, and nobody has to stop for that
+        stock(helper, new ItemStack(com.trtr.life.LifeModule.TALLOW.get()));
+        for (int i = 0; i < 4 && engine.journal().oiling().dryness() > 0; i++) fitter.workStep();
+        helper.assertTrue(engine.journal().oiling().dryness() == 0 && !helper.getBlockState(clutchAt).getValue(ClutchBlock.POWERED), "Oiled while it runs: " + engine.journal().oiling());
+        helper.assertTrue(notice.look().size() == 1 && notice.lines().toString().contains("bearing.knocking"), "It knocks all the same: " + notice.lines());
+
         // ---- no spare: it is asked for, on the board and in the store's book, and the book is in the save
-        helper.assertTrue(!fitter.workStep(), "Nothing to mend it with");
+        while (fitter.workStep()) {}
+        helper.assertTrue(notice.colour() == WANTING, "Red on the board: a spare is missing");
         helper.assertTrue(Store.held(level, helper.absolutePos(CHEST)).stream().anyMatch(held -> held.sample().is(IronworksModule.TURNED_BUSHING.get()) && held.why().toString().contains("store.wanted")),
                 "The store is to get a bushing: " + Store.held(level, helper.absolutePos(CHEST)));
         Settlement back = SettlementData.load(SettlementData.get(level).save(new CompoundTag(), level.registryAccess()), level.registryAccess()).byId(settlement.id());
         helper.assertTrue(back.stockroom().save(level.registryAccess()).getList("wants", 10).size() == 3, "after a restart as well: the shell, and a hammer and grease to fit it with");
 
         // ---- it comes: he fetches it, throws out the clutch, waits for the engine to run down, changes the shell, throws it in again
-        stock(helper, new ItemStack(IronworksModule.TURNED_BUSHING.get(), 3), new ItemStack(com.trtr.forge.ToolKind.FILE.tool()), new ItemStack(TRTRItems.STONE_HAMMER.get()),
+        // The hard cast frame has eaten the shaft it ran on: a standard bush would hang slack on it, and these are left full, to be filed.
+        stock(helper, Parts.sized(new ItemStack(IronworksModule.TURNED_BUSHING.get()), new Size(200, 50)).copyWithCount(3), new ItemStack(com.trtr.forge.ToolKind.FILE.tool()), new ItemStack(TRTRItems.STONE_HAMMER.get()),
                 new ItemStack(com.trtr.life.LifeModule.TALLOW.get(), 8));
         helper.assertTrue(fitter.workStep() && fitter.carried(stack -> stack.is(IronworksModule.TURNED_BUSHING.get())) == 1 && fitter.carried(com.trtr.power.Journal::isHammer) == 1,
                 "One is enough for one shaft, and the hammer to open it with");
@@ -123,6 +147,7 @@ public class UpkeepGameTests {
                 "trued up and greased: " + engine.journal().oiling());
         helper.assertTrue(!engine.bearingStuck() && !helper.getBlockState(clutchAt).getValue(ClutchBlock.POWERED) && engine.speed() > 1,
                 "It turns freely, and the clutch is in again: " + engine.bearingFeel() + " " + notice.lines());
+        helper.assertTrue(notice.look().isEmpty() && notice.colour() == SOUND, "and the board is green: " + notice.lines());
 
         // ---- the one that drives: its steam is shut off, and turned on again
         driving.refit(new Fits.Bearing(new Fits.Running(0.7 * Fits.WORN_OUT, 0), driving.bearing().journal(), 1, 293));
@@ -153,7 +178,8 @@ public class UpkeepGameTests {
         Brakes.fit(cart, thin);
         stock(helper, new ItemStack(HaulageModule.BRAKE_GEAR.get()));
         while (fitter.workStep()) {}
-        helper.assertTrue(Brakes.wear(cart) == 0 && stored(helper, HaulageModule.BRAKE_GEAR.get()) == 0, "New blocks on the cart: " + Brakes.wear(cart));
+        helper.assertTrue(Brakes.wear(cart) == 0 && stored(helper, stack -> stack.is(HaulageModule.BRAKE_GEAR.get()) && stack.getDamageValue() == 0) == 0 && stored(helper, HaulageModule.BRAKE_GEAR.get()) == 1,
+                "New blocks on the cart, and the thin ones in the store, as when anybody changes them: " + Brakes.wear(cart));
         cart.discard();
         finish(helper, settlement);
     }

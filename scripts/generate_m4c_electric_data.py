@@ -20,7 +20,8 @@ BLOCKS = ['overhead_wire', 'busbar', 'knife_switch', 'fuse_box', 'ammeter', 'vol
           'air_filled_lamp', 'mercury_vacuum_pump']
 CARRIES = {'overhead_wire': ['trtr:composition'], 'busbar': ['trtr:composition'],
            'lead_acid_battery': ['trtr:cell_contents'], 'daniell_cell': ['trtr:cell_contents'],
-           'dynamo': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state'], 'electric_motor': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state']}
+           'dynamo': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state', 'trtr:brushes'],
+           'electric_motor': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state', 'trtr:brushes']}
 ITEMS = ['anode_slime', 'raw_porcelain_insulator', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
          'graphite_electrode', 'filament_pack', 'carbon_filament']
 
@@ -189,7 +190,7 @@ t = {
  'tooltip.trtr.dynamo': ('接在轴上；电解铜绕的 85% 变成电，坩埚铜绕的只有三分之一', 'On a shaft: wound with refined copper it turns 85% into electricity, with crucible copper only a third'),
  'tooltip.trtr.electric_motor': ('电解铜绕的 85% 变成轴功率，最多 10 kW；坩埚铜绕的只有三分之一', 'Wound with refined copper it turns 85% into shaft power, 10 kW at most; with crucible copper only a third'),
  'tooltip.trtr.silicon_steel': ('硅钢片：做电机铁芯，铁损是熟铁的 %s%%', 'Silicon steel: a machine core of it loses %s%% of what iron loses'),
- 'tooltip.trtr.water_turbine': ('正上方接水柱，底下或旁边放尾水；出力 = 流量 × 落差', 'A column of water above, a way out below or beside: power is flow times head'),
+ 'tooltip.trtr.water_turbine': ('正上方接水柱，底下或旁边放尾水；出力 = 流量 × 落差。给红石信号或蹲下右键，它就倒过来当水泵', 'A column of water above, a way out below or beside: power is flow times head. On a redstone signal, or sneak-used, it runs backwards as a pump'),
  'tooltip.trtr.copper_refining_cell': ('架在硫酸铜加硫酸的容器上；挂粗铜阳极；18 块吃满母线',
                                        'Over a vessel of copper sulfate and sulfuric acid; hang crude copper; 18 fill the bus'),
  'tooltip.trtr.zinc_electrowinning_cell': ('架在硫酸锌溶液上；溶液要除净铜铁；31 槽吃满母线',

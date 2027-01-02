@@ -217,6 +217,11 @@ public final class Settlements {
                 else resident.holdOut();
             }
         }
+        // Somebody lay ill this night and the infirmary did not count: say what it wants, or nobody will know why he mends so slowly.
+        if (away == null && !infirmary && present.stream().anyMatch(resident -> resident.offWorkDays() > 0)) {
+            survey.idle().stream().filter(sign -> level.getBlockState(sign).is(SettlerModule.INFIRMARY_SIGN.get())).findFirst()
+                    .ifPresent(sign -> notify(level, settlement, Facilities.explain(level, sign)));
+        }
         if (away != null) {
             away.rations += settled - hungry;
             away.ill += ill;

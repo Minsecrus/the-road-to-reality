@@ -168,7 +168,7 @@ def pig_caster(run=False):
     for x in (1, 14):  # the spray pipe on two legs
         model.box(x, 7, 6, x + 1, 11, 7, 'trim:steel', hide='d')
     model.cyl('x', 11, 6.5, 0.9, 1, 15, 'fire/wrought_iron')
-    model.cyl('x', 5, 13, 0.7, 14.5, 16, 'trim:steel').cyl('x', 5, 13, 0.7, 0, 1.5, 'trim:steel')
+    model.cyl('x', 5, 13, 0.7, 14.5, 16.1, 'trim:steel').cyl('x', 5, 13, 0.7, -0.1, 1.5, 'trim:steel')
     return model
 
 

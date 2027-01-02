@@ -378,6 +378,11 @@ public final class LifeModule {
         Quern.register(() -> OCHRE.get(), () -> new ItemStack(Items.RED_DYE));
         Quern.register(() -> Items.CHARCOAL, () -> new ItemStack(CHARCOAL_POWDER.get(), 2));
         Quern.register(() -> Items.BONE, () -> new ItemStack(Items.BONE_MEAL, 3));
+        // 水处理、中和、苛化沉下来的渣都有用：石膏下田、进水泥，白垩当石灰石粉用。
+        com.trtr.fluid.VesselBlockEntity.registerSolidForm(com.trtr.chem.FluidSubstances.GYPSUM, GYPSUM_POWDER, GYPSUM_MOL);
+        com.trtr.fluid.VesselBlockEntity.registerSolidForm(com.trtr.chem.TRTRSubstances.CALCIUM_CARBONATE, AGRICULTURAL_LIME,
+                com.trtr.process.LimeRules.limestone().amountOf(com.trtr.chem.TRTRSubstances.CALCIUM_CARBONATE) / CALCITE_PARTS);
+        com.trtr.fluid.VesselBlockEntity.registerSolidForm(com.trtr.chem.TRTRSubstances.KAOLINITE, () -> Items.CLAY_BALL, com.trtr.process.CementRules.CLAY_KAOLINITE_MOL);
         Quern.register(() -> Items.CALCITE, () -> new ItemStack(AGRICULTURAL_LIME.get(), 2));
 
         Perishables.bootstrap();

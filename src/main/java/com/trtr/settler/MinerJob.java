@@ -33,6 +33,7 @@ import com.trtr.rockbreak.RubbleBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -62,7 +63,7 @@ import org.jetbrains.annotations.Nullable;
  * <li><b>清碎石</b>：一层层铲走，旁边有独轮车或筐就铲进去，没有就自己背；没有铲子慢四倍。</li>
  * <li><b>支护</b>：顶板不稳就先从底到顶立坑木（爆破崩高了的顶板也撑到顶）。没有坑木，他不在悬顶下面干活。</li>
  * <li><b>破岩</b>，仓库里有什么用什么：整面石头而火药、引线、黏土、火把、钢钎都有，就打眼放炮
- * （打眼 → 装药 → 塞泥 → 插引线 → 清场 → 点火 → 躲开 → 等炮烟散、哑炮凉）；否则用啃得动的镐；
+ * （打眼 → 装药 → 塞泥 → 插引线 → 喊一声、等人走清 → 点火 → 躲开 → 等炮烟散、哑炮凉）；否则用啃得动的镐；
  * 镐啃不动的，层状岩用木楔和水，硬岩用火烧水激；再不行用石锤一锤锤敲。一样都没有就停工报告。</li>
  * </ol>
  * 工具和材料全从仓库取，每一下都和玩家同一段代码（{@link RockWork}），照样磨损。
@@ -539,6 +540,7 @@ public final class MinerJob extends Profession {
         Task kit = equip(worker, level, SHOT_KIT, needs);
         if (kit != null) return kit;
         settled(worker);
+        CompoundTag job = worker.jobData();
         Direction face = Direction.getNearest(stand.getX() - at.getX(), 0, stand.getZ() - at.getZ());
         if (drilled == null) {
             return new Task(at, RockWork.DRILL_BLOWS * RockWork.DRILL_TICKS, () -> RockWork.drill(worker, level, at, face));
@@ -550,9 +552,12 @@ public final class MinerJob extends Profession {
                 for (int i = 0; i < fuse; i++) Hands.click(worker, level, at, face, FUSE, false);
             });
         }
-        if (bystander(worker, level, at)) return new Task(stand, 40, () -> {}); // "fire in the hole": wait until they are gone
+        // "Fire in the hole!" Whoever hears it goes; he lights nothing while anybody is still there, and keeps calling.
+        if (bystander(worker, level, at)) return new Task(stand, CALL_TICKS, () -> call(worker, level, at));
+        job.remove(CALLED);
         return new Task(at, 10, () -> {
             if (bystander(worker, level, at)) return;
+            clear(worker, level, at, Blasting.fuseTicks(FUSE_LENGTH) + CALL_TICKS); // and nobody walks back in while the fuse burns
             Hands.click(worker, level, at, face, IGNITER, false);
             if (level.getBlockState(at).getOptionalValue(DrillHoleBlock.LIT).orElse(false)) {
                 worker.jobData().putLong(SHOT_UNTIL, level.getGameTime() + Blasting.fuseTicks(FUSE_LENGTH) + AFTER_SHOT);
@@ -561,9 +566,37 @@ public final class MinerJob extends Profession {
         });
     }
 
+    private static List<LivingEntity> bystanders(SettlerEntity worker, ServerLevel level, BlockPos hole) {
+        return level.getEntitiesOfClass(LivingEntity.class, new AABB(hole).inflate(CLEAR_RANGE),
+                entity -> entity != worker && entity.isAlive() && (entity instanceof Player player && !player.isSpectator() || entity instanceof SettlerEntity));
+    }
+
     private static boolean bystander(SettlerEntity worker, ServerLevel level, BlockPos hole) {
-        return !level.getEntitiesOfClass(LivingEntity.class, new AABB(hole).inflate(CLEAR_RANGE),
-                entity -> entity != worker && entity.isAlive() && (entity instanceof Player || entity instanceof SettlerEntity)).isEmpty();
+        return !bystanders(worker, level, hole).isEmpty();
+    }
+
+    /** 喊一声隔多久；喊了这么多声还有人不走，就告诉主人是谁。 */
+    private static final int CALL_TICKS = 40, CALLS = 10;
+    private static final String CALLED = "called";
+
+    /** 喊：居民自己走开，站在一边等炮响；玩家眼前写着谁在等他走。 */
+    private static void call(SettlerEntity worker, ServerLevel level, BlockPos hole) {
+        List<LivingEntity> there = bystanders(worker, level, hole);
+        if (there.isEmpty()) return;
+        level.playSound(null, hole, net.minecraft.sounds.SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), net.minecraft.sounds.SoundSource.NEUTRAL, 2, 1.4F);
+        clear(worker, level, hole, 5 * CALL_TICKS);
+        Component wait = Component.translatable("message.trtr.miner_fire_in_the_hole", worker.getName(), CLEAR_RANGE);
+        for (LivingEntity one : there) if (one instanceof Player player) player.displayClientMessage(wait, true);
+        int called = worker.jobData().getInt(CALLED) + 1;
+        worker.jobData().putInt(CALLED, called);
+        if (called == CALLS && worker.settlement() != null) {
+            Settlements.notify(level, worker.settlement(), Component.translatable("message.trtr.miner_waits_for", worker.getName(), there.getFirst().getDisplayName(), hole.getX(), hole.getY(), hole.getZ()));
+        }
+    }
+
+    /** 炮眼四周听得见的居民，这么多刻里都站到外头去；点炮的那个自己知道往哪儿躲。 */
+    private static void clear(SettlerEntity worker, ServerLevel level, BlockPos hole, int ticks) {
+        for (SettlerEntity one : level.getEntitiesOfClass(SettlerEntity.class, new AABB(hole).inflate(2 * SAFE), each -> each != worker)) one.standClear(hole, CLEAR_RANGE + 2, ticks);
     }
 
     /** 点了火就走：到 {@link #SAFE} 格外，等引线烧完。 */

@@ -123,6 +123,32 @@ class IronworksRulesTest {
         }
     }
 
+    /** A fan under the grate: more coal burnt, more steam, and each coal worth a little less. It stops, and the fire is back to what the chimney draws. */
+    @Test
+    void aFanMakesTheBoilerSteamHarder() {
+        double[] steam = new double[2], coal = new double[2];
+        for (int fan = 0; fan < 2; fan++) {
+            Boiler boiler = new Boiler(BoilerTier.STEEL);
+            boiler.addWater(SteamRules.WATER_CAPACITY_MB, true);
+            boiler.setSafetyValve(true);
+            for (int i = 0; i < 400; i++) boiler.addFuel(FurnaceFuel.COAL);
+            assertTrue(boiler.ignite());
+            for (int second = 0; second < 600; second++) {
+                if (fan > 0) boiler.blow(6.4);
+                boiler.addWater(SteamRules.WATER_CAPACITY_MB - boiler.waterMb(), true);
+                double before = boiler.fuelJoules();
+                boiler.step();
+                if (second >= 300) coal[fan] += before - boiler.fuelJoules();
+                double taken = boiler.bleed(1e6);
+                if (second >= 300) steam[fan] += taken;
+            }
+            boiler.step();
+            assertTrue(boiler.fireWatts() <= BoilerTier.STEEL.maxFireWatts() + 1 && !boiler.blown(), "Without the fan it burns what the chimney draws: " + boiler.fireWatts());
+        }
+        assertTrue(coal[1] > 1.35 * coal[0] && coal[1] < 1.6 * coal[0], "Half as much again on the grate: " + coal[1] / coal[0]);
+        assertTrue(steam[1] > 1.2 * steam[0] && steam[1] / coal[1] < 0.95 * steam[0] / coal[0], "and not quite as much more steam: " + steam[1] / steam[0]);
+    }
+
     @Test
     void boilerFuelFollowsTheHeatValue() {
         Boiler boiler = new Boiler(BoilerTier.COPPER);

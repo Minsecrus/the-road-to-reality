@@ -35,6 +35,11 @@ public interface ElectricNode {
         return 0;
     }
 
+    /** 里头是好的。绕组烧断了的不取电，也得不到电。 */
+    default boolean working() {
+        return true;
+    }
+
     /** 对地的绝缘电阻，欧姆：绕组、电缆皮潮了老了就小。无穷大是不漏。 */
     default double leakOhms() {
         return Double.POSITIVE_INFINITY;

@@ -17,9 +17,9 @@ public class PipeBlock extends ConnectedBlock {
     private final Material material;
     private final boolean gravityOnly;
 
-    /** millimetres 是内径。 */
+    /** millimetres 是内径。算作实心：流过来的水冲不掉它，不然池底管口下面的管子头一个被冲走。 */
     public PipeBlock(Properties properties, int millimetres, Material material, boolean gravityOnly) {
-        super(properties, gravityOnly ? box(3, 4, 3, 13, 10, 13) : box(5, 5, 5, 11, 11, 11),
+        super(properties.forceSolidOn(), gravityOnly ? box(3, 4, 3, 13, 10, 13) : box(5, 5, 5, 11, 11, 11),
                 gravityOnly ? PipeBlock::troughArm : side -> arm(side, 3));
         this.bore = new com.trtr.process.PipeFlow.Bore(millimetres / 1000.0, smoothness(material));
         this.material = material;

@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 陶窑（docs/012）：四个格位，每格最多 16 件；窑温够了并保温 30 秒后转变。 */
-public class KilnBlockEntity extends SmallFurnaceBlockEntity {
+public class KilnBlockEntity extends SmallFurnaceBlockEntity implements com.trtr.upkeep.Serviced {
     public static final int SLOTS = 4;
     public static final int SLOT_LIMIT = 16;
     /** 高过这个窑温用手掏砖，细泥砖急冷开裂（docs/017）。 */
@@ -113,6 +113,16 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         server.destroyBlockProgress(-1 - worldPosition.hashCode(), worldPosition, -1);
         net.minecraft.world.level.block.Block.popResource(level, worldPosition, com.trtr.handwork.Sherds.pottery(4));
         level.destroyBlock(worldPosition, false);
+    }
+
+    /** 窑身软出了裂纹：凉下来糊泥。 */
+    @Override
+    public com.trtr.upkeep.Fault due() {
+        if (level == null || furnace.liningWear() <= 0) return null;
+        var clay = com.trtr.upkeep.Upkeep.just(com.trtr.TRTRItems.TEMPERED_CLAY.get(), (int) Math.ceil(furnace.liningWear() / PATCH_MOL));
+        return com.trtr.upkeep.Fault.of(this, "kiln", "daub", furnace.liningLeft(params()) < 0.5 ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
+                temperature() > com.trtr.process.ProtectionRules.BARE_HAND_MAX_K ? com.trtr.upkeep.Fault.First.STOP : com.trtr.upkeep.Fault.First.NOTHING, 250, java.util.List.of(clay),
+                who -> com.trtr.upkeep.Mender.until(() -> furnace.liningWear() <= 0, () -> who.click(worldPosition, clay.part())));
     }
 
     /** 窑身裂了，凉下来拿夹砂陶泥糊上；用掉一团返回 true。 */

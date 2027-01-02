@@ -1,0 +1,17 @@
+{
+  "routes": [
+    {
+      "id": "zeolite",
+      "output": "trtr:zeolite",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_zeolite": 1
+      },
+      "hours": 0.1,
+      "fuel": {
+        "minecraft:charcoal": 0.25
+      },
+      "min_level": 0
+    }
+  ]
+}

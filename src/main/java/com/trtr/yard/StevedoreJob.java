@@ -12,9 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
  * 装满的周转箱也得照重量一点一点倒腾，所以重箱子该用吊车。几个人守一块牌子，就快几倍。
  */
 public final class StevedoreJob extends Profession {
-    /** 一口气搬这么重：半吨，二十来秒。 */
-    private static final double SPELL_KG = 500;
-
     StevedoreJob() {
         super("stevedore");
     }
@@ -38,7 +35,7 @@ public final class StevedoreJob extends Profession {
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         if (!(level.getBlockEntity(station) instanceof YardBoardBlockEntity board)) return null;
-        double kg = board.move(SPELL_KG, true);
-        return kg <= 0 ? null : new Task(board.workplace(), HaulageRules.handlingTicks(kg), () -> board.move(SPELL_KG, false));
+        double kg = board.move(HaulageRules.SPELL_KG, true);
+        return kg <= 0 ? null : new Task(board.workplace(), HaulageRules.handlingTicks(kg), () -> board.move(HaulageRules.SPELL_KG, false));
     }
 }

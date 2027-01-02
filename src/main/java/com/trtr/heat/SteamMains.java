@@ -19,6 +19,8 @@ import com.trtr.process.PipeHeat;
 import com.trtr.process.SensoryCues;
 import com.trtr.process.Solutions;
 import com.trtr.process.Steam;
+import com.trtr.upkeep.Fault;
+import com.trtr.upkeep.Upkeep;
 import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,6 +49,8 @@ public final class SteamMains {
     private static final int SURVEY_TICKS = 200;
     /** 低处的管子积水到这个份上，汽就卷得起浪、撞得响。 */
     private static final double BANGS = 0.25;
+    /** 满到这里，水从管壁顶到管壁，汽过不去。 */
+    private static final double BLOCKED = 0.98;
     private static final double BEND_DIAMETERS = PipeFlow.BEND_DIAMETERS, VALVE_DIAMETERS = PipeFlow.valveDiameters(1);
 
     private static int layout;
@@ -394,7 +398,7 @@ public final class SteamMains {
             }
             if (main.low[cell]) {
                 double clear = 1 - main.pools.get(main.pool[cell]).full();
-                if (clear < 0.02) return Double.POSITIVE_INFINITY; // a slug of water from wall to wall
+                if (clear <= 1 - BLOCKED) return Double.POSITIVE_INFINITY; // a slug of water from wall to wall
                 own /= clear * clear * clear;
             }
             metres += own;
@@ -424,12 +428,32 @@ public final class SteamMains {
         return main == null ? 0 : main.pools.stream().mapToDouble(pool -> pool.water).sum();
     }
 
+    /** port 接着的汽管，它那一头的低处积了水：说给检修牌听（{@link com.trtr.upkeep.Serviced}）。没有是 null。 */
+    @Nullable
+    public static Fault flooded(SteamPort port) {
+        if (!(port.getLevel() instanceof ServerLevel level)) return null;
+        for (Direction side : Direction.values()) {
+            BlockPos next = port.getBlockPos().relative(side);
+            Boolean live = level.isLoaded(next) ? kind(level, next) : null;
+            if (live == null || !port.joins(live, side)) continue;
+            Main main = main(level, next);
+            if (main == null) continue;
+            Pool pool = main.pools.get(main.pool[main.cells.indexOf(next)]);
+            if (pool.full() <= BANGS) continue;
+            BlockPos at = pool.cells.getFirst();
+            boolean blocked = pool.full() >= BLOCKED;
+            return new Fault(at, level.getBlockState(at).getBlock().getName(), blocked ? "steam.blocked" : "steam.wet", "trap",
+                    blocked ? Fault.Urgency.STOPPED : Fault.Urgency.BAD, Fault.First.NOTHING, List.of(Upkeep.just(HeatModule.STEAM_TRAP.asItem(), 1)), 500, null);
+        }
+        return null;
+    }
+
     static Component status(ServerLevel level, BlockPos cell) {
         double atm = atm(level, cell), full = water(level, cell);
         Boolean live = kind(level, cell);
         MutableComponent line = atm < 0.05 ? Component.translatable("message.trtr.steam_pipe.cold")
                 : Component.translatable("message.trtr.steam_pipe.hot", Senses.atmText(level, atm - 1, Boolean.TRUE.equals(live) ? 15 : SPENT_ATM - 1));
-        if (full >= 0.98) line.append(Component.translatable("message.trtr.steam_pipe.blocked"));
+        if (full >= BLOCKED) line.append(Component.translatable("message.trtr.steam_pipe.blocked"));
         else if (full > BANGS) line.append(Component.translatable("message.trtr.steam_pipe.wet"));
         return line;
     }

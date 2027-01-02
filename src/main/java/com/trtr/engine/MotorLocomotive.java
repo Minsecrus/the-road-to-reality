@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  * 内燃机车：柴油机带的小机车，拖得动的和蒸汽机车一样多，不用提前烧汽，也没有明火，窄巷道里、站台上随停随走。
  * 坑道不通风照样不能久开，尾气散不出去。列车的事都在 {@link Locomotive}。
  */
-public final class MotorLocomotive extends Locomotive {
+public final class MotorLocomotive extends Locomotive implements com.trtr.upkeep.Serviced {
     private static final int LEFT_ALONE_SECONDS = 30;
 
     private final Motor motor = new Motor(Model.LOCOMOTIVE);
@@ -50,6 +50,12 @@ public final class MotorLocomotive extends Locomotive {
     @Override
     protected boolean live() {
         return motor.running();
+    }
+
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public com.trtr.upkeep.Fault due() {
+        return Servicing.due(blockPosition(), getDisplayName(), motor, (who, part) -> who.click(this, part));
     }
 
     @Override

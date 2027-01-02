@@ -6,7 +6,11 @@ import com.trtr.network.ElectricNode;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.NetworkNodeBlockEntity;
 import com.trtr.network.NetworkType;
+import com.trtr.process.Insulation;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -26,9 +30,77 @@ public abstract class ElectricBlockEntity extends NetworkNodeBlockEntity<Electri
     private ElectricSettlement.Result last = IDLE;
     private double ratio;
     private double amperes;
+    /** 有绝缘可言的设备各带一份；导线、仪表这些没有，是 null。 */
+    protected DeviceInsulation skin;
 
     protected ElectricBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+        if (this instanceof Insulated) skin = new DeviceInsulation(insulatedAs());
+    }
+
+    // ---- 绝缘：声明 {@link Insulated} 就都有了
+
+    /** 里头是什么样的绝缘。默认是绕组：电动机、电磁铁、变压器。 */
+    protected Insulation.Kind insulatedAs() {
+        return Insulation.Kind.WINDING;
+    }
+
+    public DeviceInsulation skin() {
+        return skin;
+    }
+
+    /** 里头的电流是额定的几倍。 */
+    protected double strain(double ratio, double amperes) {
+        return demandWatts() > 0 ? ratio : 0;
+    }
+
+    /** 拿导线重绕（{@link DeviceInsulation#rewound}）。变压器线圈自己有绕法。 */
+    boolean rewind(Player player, ItemStack held) {
+        return skin != null && !(this instanceof TransformerCoilBlockEntity) && skin.rewound(level, worldPosition, player, held);
+    }
+
+    /** 烧坏了的绕组拆下来还是坏的。变压器线圈拆下来是光架子，电缆各记各的皮。 */
+    boolean carries() {
+        return skin != null && insulatedAs().breaks() && !(this instanceof TransformerCoilBlockEntity);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        if (carries()) skin.placed(input.get(ElectricModule.INSULATION_STATE.get()));
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        if (carries()) skin.carried().ifPresent(state -> builder.set(ElectricModule.INSULATION_STATE.get(), state));
+    }
+
+    @Override
+    public boolean working() {
+        return skin == null || skin.sound();
+    }
+
+    @Override
+    public double leakOhms() {
+        return skin == null ? Double.POSITIVE_INFINITY : skin.ohms();
+    }
+
+    @Override
+    public void leaking(double amperes, double earthOhms) {
+        if (skin != null) skin.earthed(earthOhms);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (skin != null) skin.save(tag);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        if (skin != null) skin.load(tag);
     }
 
     @Override
@@ -67,7 +139,9 @@ public abstract class ElectricBlockEntity extends NetworkNodeBlockEntity<Electri
         this.last = result;
         this.ratio = ratio;
         this.amperes = amperes;
-        if (level != null && !isRemoved()) work(result, ratio, amperes);
+        if (level == null || isRemoved()) return;
+        work(result, ratio, amperes);
+        if (skin != null && leakOhms() < Double.POSITIVE_INFINITY) skin.settled(level, worldPosition, result, strain(ratio, amperes));
     }
 
     /** 干一秒的活。ratio 是可用比例 0～1，amperes 是流过这一段的电流。 */

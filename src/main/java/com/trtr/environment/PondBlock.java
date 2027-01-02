@@ -32,13 +32,30 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 中和池、尾矿池的方块（docs/018 污染治理）。中和池：拿石灰右键投料，拿装着废液的容器右键倒进去；
  * 尾矿池：拿尾矿右键放入，空手右键取回沉实的。空手右键都报状态。
  */
-public class PondBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
+public class PondBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source, com.trtr.fluid.InlineDevice.Housing {
+    /** 管子接在前后两面。 */
+    private static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
     /** 砖砌的池子，液面比池沿低 3 像素。 */
     private static final VoxelShape SHAPE = Shapes.join(Shapes.block(), box(2, 13, 2, 14, 16, 14), BooleanOp.ONLY_FIRST);
 
     public PondBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(com.trtr.block.Looks.FILL, 0));
+        registerDefaultState(defaultBlockState().setValue(com.trtr.block.Looks.FILL, 0).setValue(FACING, net.minecraft.core.Direction.NORTH));
+    }
+
+    @Override
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+    }
+
+    @Override
+    public boolean opens(BlockState state, net.minecraft.core.Direction side) {
+        return side.getAxis() == state.getValue(FACING).getAxis();
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
@@ -109,7 +126,8 @@ public class PondBlock extends Block implements EntityBlock, com.trtr.block.Look
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof PondBlockEntity pond) {
-            var taken = pond.takeTailings(false);
+            var taken = new java.util.ArrayList<>(pond.takeTailings(false));
+            taken.addAll(pond.dig(false));
             if (taken.isEmpty()) {
                 player.displayClientMessage(pond.status(), true);
             } else {
@@ -123,7 +141,9 @@ public class PondBlock extends Block implements EntityBlock, com.trtr.block.Look
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof PondBlockEntity pond) {
-            for (ItemStack stack : pond.takeTailings(true)) {
+            var all = new java.util.ArrayList<>(pond.takeTailings(true));
+            all.addAll(pond.dig(true));
+            for (ItemStack stack : all) {
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
             }
         }
@@ -133,7 +153,7 @@ public class PondBlock extends Block implements EntityBlock, com.trtr.block.Look
     @Override
     protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(com.trtr.block.Looks.FILL);
+        builder.add(com.trtr.block.Looks.FILL, FACING);
     }
 
     /** 外观。 */

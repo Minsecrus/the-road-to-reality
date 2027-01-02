@@ -37,7 +37,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 控制台：认出旁边那座堆，每秒替它算一步（规则在 {@link PileRules}），按定好的功率提放控制棒。
  * 倍增太快、燃料太热、功率冲过头就自动停堆；它自己断了电，控制棒没人管，也会落下去。
  */
-public class PileConsoleBlockEntity extends ElectricBlockEntity implements com.trtr.measure.Heated {
+public class PileConsoleBlockEntity extends ElectricBlockEntity implements com.trtr.measure.Heated, com.trtr.electric.Insulated {
+    @Override
+    protected com.trtr.process.Insulation.Kind insulatedAs() {
+        return com.trtr.process.Insulation.Kind.FITTING;
+    }
+
     public enum Kind { CONSOLE }
 
     public static final double WATTS = 200;

@@ -118,6 +118,11 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         });
     }
 
+    @Override
+    protected com.trtr.upkeep.Fault ailment() {
+        return com.trtr.upkeep.Serviced.worse(super.ailment(), com.trtr.heat.SteamMains.flooded(this));
+    }
+
     // ---- 汽管（heat.SteamMains）：细管进生汽，粗管收乏汽
 
     /** 热井装得下这么多，mB；再多从溢流口淌走。 */
@@ -264,6 +269,12 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
     @Override
     public double inertia() {
         return Shafting.rotor(engine().watts(), ratedSpeed(), 0.5);
+    }
+
+    /** 一只大活塞来回，配重也抵不干净。 */
+    @Override
+    protected double beat() {
+        return ratio() > 0 ? 0.5 : 0;
     }
 
     @Override

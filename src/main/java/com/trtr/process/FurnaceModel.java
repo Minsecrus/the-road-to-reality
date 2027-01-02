@@ -429,7 +429,12 @@ public final class FurnaceModel {
     }
 
     public void reline() {
-        liningWear = 0;
+        reline(0);
+    }
+
+    /** 补过内衬，还差 wear mol 没补上。 */
+    public void reline(double wear) {
+        liningWear = wear;
     }
 
     /** 补上 mol 的料。 */

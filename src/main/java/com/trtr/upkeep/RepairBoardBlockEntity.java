@@ -109,7 +109,7 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
         for (Fault fault : faults.stream().limit(SHOWN).toList()) {
             Spare missing = lacking.get(fault.at());
             now.add(missing != null ? Component.translatable("upkeep.trtr.fault_lacking", fault.machine(), fault.sign(), missing.sample().getHoverName(), missing.count())
-                    : Component.translatable(unstoppable.containsKey(fault.at()) ? "upkeep.trtr.fault_turning" : "upkeep.trtr.fault", fault.machine(), fault.sign()));
+                    : Component.translatable(unstoppable.containsKey(fault.at()) ? "upkeep.trtr.fault_turning" : fault.waits() ? "upkeep.trtr.fault_waits" : "upkeep.trtr.fault", fault.machine(), fault.sign()));
         }
         if (faults.size() > SHOWN) now.add(Component.translatable("upkeep.trtr.more", faults.size() - SHOWN));
         if (!now.equals(lines)) {
@@ -126,13 +126,13 @@ public class RepairBoardBlockEntity extends BlockEntity implements com.trtr.yard
         for (Fault fault : faults) {
             Spare missing = lacking.get(fault.at());
             player.displayClientMessage(Component.translatable(missing != null ? "upkeep.trtr.at_lacking" : "upkeep.trtr.at", fault.machine(), fault.at().getX(), fault.at().getY(), fault.at().getZ(),
-                    fault.sign(), missing == null ? "" : missing.sample().getHoverName(), missing == null ? "" : missing.count()), false);
+                    fault.sign(), fault.task(), missing == null ? "" : missing.sample().getHoverName(), missing == null ? "" : missing.count()), false);
         }
         if (!manned && !faults.isEmpty()) player.displayClientMessage(Component.translatable("upkeep.trtr.nobody"), false);
     }
 
     int signal() {
-        return faults.isEmpty() ? 0 : 5 * faults.stream().mapToInt(Fault::urgency).max().orElse(0);
+        return faults.isEmpty() ? 0 : 5 * (1 + faults.stream().mapToInt(fault -> fault.urgency().ordinal()).max().orElse(0));
     }
 
     @Override

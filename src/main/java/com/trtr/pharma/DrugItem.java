@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * 一味药（docs/050）。自己吃：右键。给居民用：对着他右键，要在有顶、挂着医馆牌的屋里，一人一天一次。
+ * 一味药（docs/050）。自己吃：右键。给居民用：对着他右键，要在医馆里（{@link Exposure#nursed}），一人一天一次。
  *
  * <p>三味药各治各的，不是同一样东西的三个档次：
  * <ul>
@@ -135,8 +135,8 @@ public class DrugItem extends Item {
         }
         if (player.level() instanceof ServerLevel level) {
             String outcome = dose(level, settler);
-            player.displayClientMessage(Component.translatable("message.trtr." + kind.key() + ".settler." + outcome,
-                    settler.getName()), true);
+            player.displayClientMessage(outcome.equals("not_infirmary") ? Exposure.notNursed(level, settler)
+                    : Component.translatable("message.trtr." + kind.key() + ".settler." + outcome, settler.getName()), true);
             if (outcome.equals("done")) {
                 stack.consume(1, player);
                 level.playSound(null, settler.blockPosition(), SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 0.5F, 1.4F);
@@ -146,7 +146,7 @@ public class DrugItem extends Item {
     }
 
     /**
-     * 给一个病倒的居民用一剂；返回译文键的后缀。要在有顶、挂着医馆牌的屋里，一人一天一次。
+     * 给一个病倒的居民用一剂；返回译文键的后缀。要在医馆里（{@link Exposure#nursed}），一人一天一次。
      * 阿司匹林让他好受些，但一天也少躺不了（{@code symptoms}）。
      */
     public String dose(ServerLevel level, SettlerEntity settler) {

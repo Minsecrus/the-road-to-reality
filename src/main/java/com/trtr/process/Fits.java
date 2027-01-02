@@ -62,11 +62,18 @@ public final class Fits {
     /** 烫到闻得见油焦味、看得见冒烟。 */
     private static final double SMOKING_K = 360;
 
+    /** 磨下来的里面有几成是轴上的：谁软谁磨得多，按硬度反着分。软铜瓦护着轴，瓦越硬，自己越耐磨，轴越吃亏。两个硬度用同一种单位。 */
+    public static double fromJournal(double seat, double journal) {
+        return seat / (seat + journal);
+    }
+
     /** 装在机器里的这副轴和瓦，会热，会磨。 */
     public static final class Bearing {
         private double gap, form, hardness, kelvin;
         private final double journal;
         private boolean seized;
+        /** 磨损有几成落在轴上，轴已经细了多少微米。没记着轴的机器全算在瓦上。 */
+        private double share, thinned;
 
         /** 新装好的一副。 */
         public Bearing(Running fit, double journal, double hardness, double kelvin) {
@@ -96,6 +103,28 @@ public final class Fits {
 
         public double hardness() {
             return hardness;
+        }
+
+        /** 这副轴承里的轴也会磨：磨损的几成落在它身上，已经细了多少微米。 */
+        public Bearing wearing(double share, double thinned) {
+            this.share = share;
+            this.thinned = thinned;
+            return this;
+        }
+
+        /** 磨损有几成落在轴上。 */
+        public double share() {
+            return share;
+        }
+
+        /** 从装上这副瓦起，轴磨细了多少微米。 */
+        public double thinned() {
+            return thinned;
+        }
+
+        /** 抱死的时候轴上拉出来的沟，微米；另一半在瓦上。 */
+        public double scored(double began) {
+            return share > 0 ? Math.max(0, form - began) / 2 : 0;
         }
 
         public double kelvin() {
@@ -135,7 +164,9 @@ public final class Fits {
                 return true;
             }
             // Tight bearings bed in: the high spots go first. Loose ones knock, and hammer themselves looser.
-            gap += rubbed * (1 + fit().play() / CLEARANCE) / 2 * CLEARANCE / Math.clamp(tight, 5, CLEARANCE) / hardness;
+            double gone = rubbed * (1 + fit().play() / CLEARANCE) / 2 * CLEARANCE / Math.clamp(tight, 5, CLEARANCE) / hardness;
+            gap += gone;
+            thinned += share * gone;
             return false;
         }
 
@@ -166,6 +197,14 @@ public final class Fits {
     public static double kept(double form, double follows, double flux, double flow) {
         double gap = Math.max(0, form - follows) / 2 * 1e-6;
         return 1 / (1 + flux * Math.PI * BORE_MM / 1000 * gap / flow);
+    }
+
+    /** 活塞环、填料压着缸壁的比压，Pa；活塞平均每秒走一米。 */
+    private static final double RING_PASCALS = 0.15e6, PISTON_SPEED = 1;
+
+    /** 一秒里缸壁磨得不圆了多少微米：上下两头汽压最高、走得最慢，油膜最薄，磨得最深，所以磨掉多少就不圆多少。hardness 是缸的硬度，级。 */
+    public static double bore(double hardness, double kelvin) {
+        return 1e6 * Wear.rubbed(Wear.GREASED, Wear.pascals(hardness), RING_PASCALS, PISTON_SPEED, kelvin);
     }
 
     /** 饱和蒸汽从缝里冲出去，kg/(s·m²)：Napier（1830 年代）量出来的老公式，每秒磅数 = 平方英寸 × 磅压 ÷ 70。 */
