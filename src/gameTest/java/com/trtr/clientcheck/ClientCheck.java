@@ -1482,6 +1482,11 @@ public final class ClientCheck {
         return Minecraft.getInstance().getSingleplayerServer().overworld();
     }
 
+    /** 问服务端的事，到服务端线程上去问：从客户端线程翻它正在改的表，碰巧就会撞上。 */
+    private static boolean asked(java.util.function.BooleanSupplier question) {
+        return server().getServer().submit(question::getAsBoolean).join();
+    }
+
     /** 世界走着拍：吊臂、列车都要时间才到位。 */
     private static void planYards(List<Step> plan) {
         BlockPos[] at = new BlockPos[1];
@@ -1546,7 +1551,7 @@ public final class ClientCheck {
         plan.add(act("what the post says", () -> note("rail", "the west post", YardScenes.said(server(), line[0].offset(8, 0, 1)).stream().map(Component::getString).toList().toString())));
         plan.addAll(shot("token_post_held.png", "scene", "haulage", array("the arm level, a train waiting before it, a wagon left on the line beyond")));
         plan.add(onServer("the line is cleared", server -> YardScenes.clearLine(server.overworld())));
-        plan.add(await("the train to pass the post", () -> YardScenes.along(server(), line[0]) > 9.5, 20 * 40));
+        plan.add(await("the train to pass the post", () -> asked(() -> YardScenes.along(server(), line[0]) > 9.5), 20 * 40));
         plan.addAll(shot("token_post_passing.png", "scene", "haulage", array("the train passing the post, the staff gone from its hook")));
 
         plan.add(onServer("a train about to run into standing wagons", server -> {
@@ -1554,7 +1559,7 @@ public final class ClientCheck {
             YardScenes.collision(server.overworld(), line[0]);
             camera(server, line[0].getX() + 20.5, line[0].getY() + 3.6, line[0].getZ() + 7.5, 180, 22);
         }));
-        plan.add(await("the collision", () -> YardScenes.along(server(), line[0]) > 12 && YardScenes.stopped(server()), 20 * 60));
+        plan.add(await("the collision", () -> asked(() -> YardScenes.along(server(), line[0]) > 12 && YardScenes.stopped(server())), 20 * 60));
         plan.add(waitTicks(8));
         plan.addAll(shot("derailed.png", "scene", "haulage", array("wagons thrown off the rails on either side, the engine stopped dead")));
         plan.add(onServer("clear the yard away", server -> clearStage(server.overworld())));
@@ -1572,15 +1577,15 @@ public final class ClientCheck {
             camera(server, at.getX() + 1.5, at.getY() + 2.4, at.getZ() + 4.6, 180, 14);
         }));
         plan.add(act("no labels", () -> HOLD.show("", List.of())));
-        plan.add(await("somebody to stand there with an empty pail", () -> TownScenes.holding(server(), Items.BUCKET), 20 * 40));
+        plan.add(await("somebody to stand there with an empty pail", () -> asked(() -> TownScenes.holding(server(), Items.BUCKET)), 20 * 40));
         plan.add(waitTicks(110));
         plan.add(act("what the board says", () -> note("town", "the town board", TownScenes.said(server(), at))));
         plan.addAll(shot("town_board.png", "scene", "town", array("the town board, water in red; a settler at the dry well with an empty pail, one lying ill, pale")));
 
         plan.add(onServer("the well fills and a wall burns", server -> TownScenes.fire(server.overworld())));
-        plan.add(await("somebody to come with a full pail", () -> TownScenes.holding(server(), Items.WATER_BUCKET), 20 * 60));
+        plan.add(await("somebody to come with a full pail", () -> asked(() -> TownScenes.holding(server(), Items.WATER_BUCKET)), 20 * 60));
         plan.addAll(shot("town_fire.png", "scene", "town", array("fire on a wooden wall, settlers running with pails")));
-        plan.add(await("the fire to be out", () -> TownScenes.out(server()), 20 * 120));
+        plan.add(await("the fire to be out", () -> asked(() -> TownScenes.out(server())), 20 * 120));
         plan.addAll(shot("town_fire_out.png", "scene", "town", array("the fire is out, the wall still stands")));
         plan.add(onServer("the town goes", server -> TownScenes.disband(server.overworld())));
 
@@ -1589,7 +1594,7 @@ public final class ClientCheck {
             TownScenes.works(server.overworld(), at);
             camera(server, at.getX() + 1, at.getY() + 2.6, at.getZ() + 5.5, 180, 14);
         }));
-        plan.add(await("the builder to be half way", () -> TownScenes.built(server(), at) > 9, 20 * 120));
+        plan.add(await("the builder to be half way", () -> asked(() -> TownScenes.built(server(), at) > 9), 20 * 120));
         plan.add(act("what the works board says", () -> note("town", "the works board", TownScenes.said(server(), at))));
         plan.addAll(shot("works_board.png", "scene", "town", array("the works board with its writing, the finished hut to the left, the second going up to the right, the builder with a block in his hand")));
         plan.add(onServer("clear the town away", server -> {

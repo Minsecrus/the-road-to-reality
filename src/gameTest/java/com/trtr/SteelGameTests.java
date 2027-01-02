@@ -248,6 +248,7 @@ public final class SteelGameTests {
         ItemStack soft = cut.part(), hard = soft.copy();
         Workpieces.setTemperature(hard, 1100, level.getGameTime());
         hard = Workpieces.quench(hard, com.trtr.chem.IronProperties.Quench.OIL, level.getGameTime(), net.minecraft.util.RandomSource.create(5)).stack();
+        hard = tempered(hard, 550); // left glass-hard it may fly apart at any blow
         int[] wear = new int[2];
         for (int i = 0; i < 2; i++) {
             BlockPos at = new BlockPos(2 + 3 * i, 2, 2);

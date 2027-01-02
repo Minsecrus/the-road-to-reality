@@ -71,9 +71,13 @@ public class CellGameTests {
         return new Move(helper.absolutePos(target).subtract(helper.absolutePos(ARM)), turned(helper, face), act);
     }
 
+    /** 18-4-1 high-speed steel, tempered at a dull red: what such a machine is fed. A softer edge goes blunt within three shafts, and the sizes creep after it. */
     private static ItemStack keen() {
         ItemStack cutter = new ItemStack(ToolKind.CHISEL.head());
-        Workpieces.setTreatment(cutter, new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.OIL, 500));
+        Workpieces.setComposition(cutter, com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.IRON, 77 / 55.845).plus(com.trtr.chem.SynthesisSubstances.TUNGSTEN, 18 / 183.84)
+                .plus(com.trtr.chem.ElectricSubstances.CHROMIUM, 4 / 51.996));
+        Workpieces.setCarbon(cutter, Profile.uniform(0.75));
+        Workpieces.setTreatment(cutter, new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.OIL, 820));
         return cutter;
     }
 
