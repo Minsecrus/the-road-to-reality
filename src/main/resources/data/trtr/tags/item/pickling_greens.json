@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:carrot",
+    "minecraft:beetroot",
+    "trtr:wild_root",
+    "trtr:gourd",
+    "minecraft:brown_mushroom",
+    "minecraft:kelp"
+  ]
+}

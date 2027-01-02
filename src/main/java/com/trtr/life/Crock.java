@@ -47,7 +47,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 @net.neoforged.fml.common.EventBusSubscriber(modid = com.trtr.TRTR.MODID)
 public final class Crock extends Block implements EntityBlock, Looks.Source {
     public enum Content implements StringRepresentable {
-        EMPTY, WATER, MASH, ALE, VINEGAR, MILK, CHEESE, ROT;
+        EMPTY, WATER, MASH, ALE, VINEGAR, MILK, CHEESE, ROT, BRINE, PICKLE, SLIME;
 
         @Override
         public String getSerializedName() {
@@ -56,8 +56,10 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
     }
 
     public static final EnumProperty<Content> CONTENT = EnumProperty.create("content", Content.class);
-    /** 一缸的水，份（一份 250 mL，一升）；大麦两件；奶四桶。 */
-    public static final int WATER = 4, BARLEY = 2, MILK = 4;
+    /** 一缸的水，份（一份 250 mL，一升）；大麦两件；奶四桶；腌菜四件。 */
+    public static final int WATER = 4, BARLEY = 2, MILK = 4, GREENS = 4;
+    /** 腌菜要多少盐：一缸一升卤水，盐按二到五个百分点，一份盐（{@code SodaRules.SALT_MOL}，58 g）合五个百分点。 */
+    public static final int PICKLE_SALT = 1;
     /** 煮开这么多秒，麦汁、缸里的菌死光。 */
     public static final int BOIL_SECONDS = 20;
     private static final double BOILING_K = 373;
@@ -133,7 +135,7 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
     /** 缸里的东西和这一缸的账。 */
     public static final class Pot extends BlockEntity {
         private Content content = Content.EMPTY;
-        private int water, barley, milk, bottles, boiled, number;
+        private int water, barley, milk, veg, bottles, boiled, number;
         private boolean salted, starter, pitched, dirty, labelled;
         /** 这一缸发到哪儿了；null 是还没起头。 */
         private Culture.Batch batch;
@@ -160,7 +162,17 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
         }
 
         private Culture.Kind kind() {
-            return content == Content.MILK || content == Content.CHEESE || content == Content.ROT ? Culture.CHEESE : Culture.ALE;
+            return switch (content) {
+                case MILK, CHEESE, ROT -> Culture.CHEESE;
+                // 缸口压住了不透气，霉长不起来；敞着的菜露在卤水面上，霉和产膜酵母占着空气的便宜。
+                case BRINE, PICKLE, SLIME -> sealed() ? Culture.PICKLE : Culture.PICKLE_OPEN;
+                default -> Culture.ALE;
+            };
+        }
+
+        /** 缸口压住了没有：上面压着一块实心的（石头、木板、一块砖），菜就泡在卤水底下不透气。 */
+        boolean sealed() {
+            return level != null && level.getBlockState(worldPosition.above()).isSolidRender(level, worldPosition.above());
         }
 
         boolean use(ServerLevel level, Player player, InteractionHand hand, ItemStack stack) {
@@ -179,6 +191,18 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
                 barley += put;
                 if (barley == BARLEY) content = Content.MASH;
                 boiled = 0;
+            } else if (content == Content.WATER && water == WATER && barley == 0 && veg < GREENS && stack.is(LifeWorks.PICKLING_GREENS)) {
+                int put = Math.min(GREENS - veg, stack.getCount());
+                stack.consume(put, player);
+                veg += put;
+                boiled = 0;
+            } else if (content == Content.WATER && water == WATER && veg == GREENS && !salted && stack.is(LifeModule.SALT.get())
+                    && stack.getCount() >= PICKLE_SALT) {
+                stack.consume(PICKLE_SALT, player);
+                salted = true;
+                content = Content.BRINE;
+                // 腌菜不接种：菜叶上本来就带着乳酸菌。手脏、缸脏带进来的杂菌照样算数。
+                start(level, Culture.WILD, Math.max(dirty ? Culture.DIRTY : 2, Soapworks.Hygiene.germs(player)));
             } else if ((content == Content.EMPTY || content == Content.MILK) && batch == null && milk < MILK && MilkPails.isMilk(stack)
                     && !Perishables.spoiled(stack, level)) {
                 player.setItemInHand(hand, stack.is(LifeGaps.WOODEN_MILK_BUCKET.get())
@@ -230,6 +254,14 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
             settle(level);
             if (content == Content.WATER && water == WATER && boiled >= BOIL_SECONDS) {
                 dirty = false; // scalded, poured out
+            } else if (content == Content.PICKLE || content == Content.SLIME) {
+                if (content == Content.PICKLE) {
+                    ItemStack pickles = product(level, new ItemStack(LifeWorks.PICKLES.get(), veg));
+                    KnappingMenu.give(player, pickles);
+                } else {
+                    LifeBlocks.say(player, "crock_slime");
+                }
+                dirty = true;
             } else if (content == Content.CHEESE || content == Content.ROT) {
                 ItemStack cheese = product(level, new ItemStack(LifeGaps.CHEESE.get()));
                 if (content == Content.ROT) cheese.set(LifeModule.MADE_DAY.get(), Freshness.madeFrom(Freshness.Kind.SALTED, true, Perishables.today(level)));
@@ -250,7 +282,7 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
 
         private void clear() {
             content = Content.EMPTY;
-            water = barley = milk = bottles = boiled = 0;
+            water = barley = milk = veg = bottles = boiled = 0;
             salted = starter = pitched = labelled = false;
             batch = null;
         }
@@ -291,7 +323,9 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
                     content = Content.VINEGAR;
                     bottles = BOTTLES;
                 } else if (content == Content.MILK) content = Content.ROT;
+                else if (content == Content.BRINE) content = Content.SLIME;
             } else if (batch.finished() && content == Content.MILK) content = Content.CHEESE;
+            else if (batch.finished() && content == Content.BRINE) content = Content.PICKLE;
             setChanged();
         }
 
@@ -341,7 +375,7 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
             tag.putString("content", content.name());
-            tag.putIntArray("counts", new int[] {water, barley, milk, bottles, boiled, number});
+            tag.putIntArray("counts", new int[] {water, barley, milk, bottles, boiled, number, veg});
             tag.putIntArray("flags", new int[] {salted ? 1 : 0, starter ? 1 : 0, pitched ? 1 : 0, dirty ? 1 : 0, labelled ? 1 : 0});
             if (batch != null) {
                 tag.putDouble("good", batch.good());
@@ -361,13 +395,14 @@ public final class Crock extends Block implements EntityBlock, Looks.Source {
                 content = Content.EMPTY;
             }
             int[] counts = tag.getIntArray("counts"), flags = tag.getIntArray("flags");
-            if (counts.length == 6) {
+            if (counts.length >= 6) {
                 water = counts[0];
                 barley = counts[1];
                 milk = counts[2];
                 bottles = counts[3];
                 boiled = counts[4];
                 number = counts[5];
+                veg = counts.length > 6 ? counts[6] : 0; // 旧存档里没有腌菜这一项
             }
             if (flags.length == 5) {
                 salted = flags[0] == 1;

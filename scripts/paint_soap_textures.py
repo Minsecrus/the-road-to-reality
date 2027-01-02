@@ -46,6 +46,33 @@ for y in range(16):
         brine.putpixel((x, y), (*(max(0, min(255, c + lift)) for c in base), 255))
 save(brine, BLOCK / 'brewing_crock_brine.png')
 
+# ---- the same crock when the pickles are ready: the brine gone cloudy-yellow, the vegetables pale
+rng = random.Random('crock pickle')
+done = Image.new('RGBA', (16, 16))
+for y in range(16):
+    for x in range(16):
+        base = (200, 194, 126) if rng.random() < 0.35 else (176, 172, 108)
+        lift = rng.randint(-8, 8)
+        done.putpixel((x, y), (*(max(0, min(255, c + lift)) for c in base), 255))
+save(done, BLOCK / 'brewing_crock_pickle.png')
+
+# ---- a heap of pickled roots: pale yellow-green pieces, wet-looking
+rng = random.Random('pickles')
+heap = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+for y in range(16):
+    for x in range(16):
+        if not (3 <= x <= 12 and 5 <= y <= 13):
+            continue
+        if (x in (3, 12) and y in (5, 13)):
+            continue
+        piece = (x // 3 + y // 3) % 2
+        base = (196, 190, 116) if piece else (168, 176, 104)
+        if x in (3, 12) or y in (5, 13):
+            base = (120, 120, 74)
+        lift = rng.randint(-10, 10)
+        heap.putpixel((x, y), (*(max(0, min(255, c + lift)) for c in base), 255))
+save(heap, ITEM / 'pickles.png')
+
 # ---- the same crock gone slimy: the wrong germs won, a grey film on top
 rng = random.Random('crock slime')
 slime = Image.new('RGBA', (16, 16))

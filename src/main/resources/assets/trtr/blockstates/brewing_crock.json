@@ -63,6 +63,30 @@
     },
     {
       "when": {
+        "content": "brine"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_brine"
+      }
+    },
+    {
+      "when": {
+        "content": "pickle"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_pickle"
+      }
+    },
+    {
+      "when": {
+        "content": "slime"
+      },
+      "apply": {
+        "model": "trtr:block/brewing_crock_slime"
+      }
+    },
+    {
+      "when": {
         "running": "true"
       },
       "apply": {

@@ -6993,7 +6993,7 @@
   "item.trtr.whey": "乳清",
   "block.trtr.brewing_crock": "酿缸",
   "block.trtr.young_tree": "小树",
-  "tooltip.trtr.brewing_crock": "酒：一升水、两件大麦，底下生火煮开，撤火，投酵母，凉处放几天，拿玻璃瓶舀。奶酪：缸先装水烧开倒掉，四桶奶、一份盐，兑上一点乳清，放一天一夜。用过的缸要再烫",
+  "tooltip.trtr.brewing_crock": "酒：一升水、两件大麦，底下生火煮开，撤火，投酵母，凉处放几天，拿玻璃瓶舀。奶酪：缸先装水烧开倒掉，四桶奶、一份盐，兑上一点乳清，放一天一夜。腌菜：一升水、四件菜、一份盐，缸口压一块实心方块。用过的缸要再烫，或者拿肥皂刷",
   "tooltip.trtr.ale": "煮过的麦汁发的，比生水干净。能放三十天",
   "tooltip.trtr.vinegar": "杂菌占了上风的一缸酒",
   "tooltip.trtr.yeast": "上一缸留下的，投进下一缸就发得又快又干净。三天里要用掉",
@@ -7406,5 +7406,10 @@
   "reaction.trtr.saponify_oil_soda": "植物油皂化（烧碱）",
   "reaction.trtr.saponify_tallow_potash": "牛脂皂化（苛性钾）",
   "reaction.trtr.saponify_lard_potash": "猪脂皂化（苛性钾）",
-  "reaction.trtr.saponify_oil_potash": "植物油皂化（苛性钾）"
+  "reaction.trtr.saponify_oil_potash": "植物油皂化（苛性钾）",
+  "item.trtr.pickles": "腌菜",
+  "message.trtr.crock_brine": "还在腌。缸口压一块实心的方块，菜才不透气",
+  "message.trtr.crock_pickle": "腌好了：空手取菜",
+  "message.trtr.crock_slime": "一缸烂菜，发黏发臭：霉和产膜酵母占了上风。缸口没压住，或者盐太少",
+  "tooltip.trtr.pickles": "盐和乳酸一起把杂菌压住，所以放得住。菜叶上本来就带乳酸菌，腌菜从不接种"
 }

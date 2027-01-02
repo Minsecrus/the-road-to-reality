@@ -6993,7 +6993,7 @@
   "item.trtr.whey": "Whey",
   "block.trtr.brewing_crock": "Brewing Crock",
   "block.trtr.young_tree": "Young Tree",
-  "tooltip.trtr.brewing_crock": "Ale: a litre of water and two barley, boiled over a fire; take the fire away, pitch yeast, leave it somewhere cool for some days, draw it with glass bottles. Cheese: boil water in the crock and pour it out first; four buckets of milk, a measure of salt, a little whey, a day and a night. Scald the crock again after use",
+  "tooltip.trtr.brewing_crock": "Ale: a litre of water and two barley, boiled over a fire; take the fire away, pitch yeast, leave it somewhere cool for some days, draw it with glass bottles. Cheese: boil water in the crock and pour it out first; four buckets of milk, a measure of salt, a little whey, a day and a night. Pickles: a litre of water, four of greens, a measure of salt, and a solid block set on top. Scald the crock again after use, or scrub it with soap",
   "tooltip.trtr.ale": "Made of boiled wort: cleaner than raw water. Keeps thirty days",
   "tooltip.trtr.vinegar": "A crock of ale the wrong germs won",
   "tooltip.trtr.yeast": "Kept from the last crock: pitched into the next it starts fast and clean. Use it within three days",
@@ -7406,5 +7406,10 @@
   "reaction.trtr.saponify_oil_soda": "Plant oil saponified with caustic soda",
   "reaction.trtr.saponify_tallow_potash": "Tallow saponified with caustic potash",
   "reaction.trtr.saponify_lard_potash": "Lard saponified with caustic potash",
-  "reaction.trtr.saponify_oil_potash": "Plant oil saponified with caustic potash"
+  "reaction.trtr.saponify_oil_potash": "Plant oil saponified with caustic potash",
+  "item.trtr.pickles": "Pickles",
+  "message.trtr.crock_brine": "Still pickling. Put a solid block on the crock so no air gets at it",
+  "message.trtr.crock_pickle": "Pickled: take it by hand",
+  "message.trtr.crock_slime": "A crock of slime: the mould and the film yeast won. The crock was left open to the air, or there was not enough salt",
+  "tooltip.trtr.pickles": "Salt and lactic acid together hold the spoilers down, so it keeps. The lactic germs come in on the leaves: pickles are never pitched"
 }

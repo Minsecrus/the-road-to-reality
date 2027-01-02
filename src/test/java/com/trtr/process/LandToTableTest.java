@@ -202,6 +202,27 @@ class LandToTableTest {
                 "hard water eats soap");
     }
 
+    /** 腌菜：盐、乳酸菌、隔绝空气，缺一样就烂。压住了的一缸发酸，敞着的长霉。 */
+    @Test
+    void picklesNeedSaltTheirOwnGermsAndNoAir() {
+        double cellar = 291;
+        Culture.Batch start = new Culture.Batch(Culture.WILD, 2, 0);
+        Culture.Batch shut = Culture.step(start, Culture.PICKLE, cellar, 24 * 30);
+        Culture.Batch open = Culture.step(start, Culture.PICKLE_OPEN, cellar, 24 * 30);
+        assertTrue(shut.finished() && !shut.spoiled(), "a crock with a weight on it sours: " + shut);
+        assertTrue(open.spoiled(), "left open, the mould and the film yeast win: " + open);
+        // 不放盐，凉屋里还能侥幸成（乳酸菌本来就耐凉）；天一热就全靠盐，不放就烂。夏天腌菜要多放盐，就是这个道理。
+        Culture.Kind unsalted = new Culture.Kind(Culture.LACTIC, Culture.PICKLE.hours(), 1, Culture.PICKLE.madeStops());
+        double summer = 303;
+        assertTrue(Culture.step(start, unsalted, summer, 24 * 30).spoiled(), "no salt in a warm crock, no pickles");
+        assertFalse(Culture.step(start, Culture.PICKLE, summer, 24 * 30).spoiled(), "salt carries it through the heat");
+        // 凉屋里腌得慢，和现实一样要几个星期；隔多久算都一样。
+        assertFalse(Culture.step(start, Culture.PICKLE, cellar, 24 * 5).finished(), "five days is not enough in a cellar");
+        Culture.Batch once = Culture.step(start, Culture.PICKLE, cellar, 200), often = start;
+        for (int hour = 0; hour < 200; hour++) often = Culture.step(often, Culture.PICKLE, cellar, 1);
+        assertEquals(once, often, "away or at home");
+    }
+
     private static Solutions.Separation boil(Solution kettle, double hours) {
         Solutions.Separation state = new Solutions.Separation(kettle, Mixture.empty(kettle.temperatureK()));
         for (int second = 0; second < hours * MedicineRules.SECONDS_PER_HOUR; second++) {

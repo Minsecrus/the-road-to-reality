@@ -63,6 +63,13 @@ public final class LifeWorks {
     public static final DeferredItem<Item> YEAST = I.registerItem("yeast", Item::new);
     public static final DeferredItem<Item> SPENT_GRAIN = I.registerItem("spent_grain", Item::new);
     public static final DeferredItem<Item> WHEY = I.registerItem("whey", Item::new);
+    /** 腌菜：盐、乳酸菌、隔绝空气，在同一口缸里（{@link Crock}、{@link com.trtr.process.Culture#PICKLE}）。 */
+    public static final DeferredItem<Item> PICKLES = I.registerItem("pickles", Item::new, new Item.Properties()
+            .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).build()));
+    /** 腌得的菜：叶菜、块根这些水多的。豆、粮食不腌。 */
+    public static final net.minecraft.tags.TagKey<Item> PICKLING_GREENS = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "pickling_greens"));
     public static final DeferredBlock<Crock> CROCK = B.register("brewing_crock", () -> new Crock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.5F).sound(SoundType.DECORATED_POT).noOcclusion()));
     public static final DeferredItem<BlockItem> CROCK_ITEM = I.registerSimpleBlockItem(CROCK);
@@ -79,7 +86,7 @@ public final class LifeWorks {
 
     /** 有一行说明的物品（tooltip.trtr.&lt;id&gt;，由 generate_x_life_grown_data.py 写）。 */
     public static final java.util.Set<String> DESCRIBED = java.util.Set.of("heating_pipe", "bolter", "white_flour", "middlings", "bran",
-            "brewing_crock", "ale", "vinegar", "yeast", "spent_grain", "whey");
+            "brewing_crock", "ale", "vinegar", "yeast", "spent_grain", "whey", "pickles");
 
     public static void init(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
@@ -88,6 +95,8 @@ public final class LifeWorks {
         Perishables.register(YEAST, com.trtr.process.Freshness.Kind.FRESH);
         Perishables.register(WHEY, com.trtr.process.Freshness.Kind.FRESH);
         Perishables.register(ALE, com.trtr.process.Freshness.Kind.DRIED);
+        // 腌菜靠盐和酸放得住，和腌肉一个道理。
+        Perishables.register(PICKLES, com.trtr.process.Freshness.Kind.SALTED);
         modBus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> event.registerBlockEntity(
                 net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, BOLTER_ENTITY.get(), (box, side) -> new com.trtr.fluid.ItemPort(box)));
     }
