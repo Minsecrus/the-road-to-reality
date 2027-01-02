@@ -119,9 +119,10 @@ final class Servicing {
     /** 倒进去：清水进水套，燃料进油箱，润滑油进油底壳。返回收下的体积，mB；掺着水的油、别的溶液不收。 */
     static double pour(Motor motor, Solution liquid) {
         double volume = liquid.volumeMb();
-        if (volume <= 1e-6 || !liquid.suspended().isEmpty()) return 0;
+        boolean water = com.trtr.process.WaterQuality.fresh(liquid);
+        if (volume <= 1e-6 || !water && !liquid.suspended().isEmpty()) return 0;
         Mixture solutes = liquid.solutes();
-        if (solutes.isEmpty()) {
+        if (water) {
             double taken = Math.min(volume, motor.freeWaterMb());
             motor.addWater(taken);
             return taken;
@@ -143,7 +144,7 @@ final class Servicing {
         String why = oil && liquid.waterMb() > 0.01 * liquid.volumeMb() ? "water_in_fuel"
                 : motor.model.cycle == Cycle.GAS && oil ? "burns_gas"
                 : all(liquid.solutes(), EngineRules::isFuel) ? "tank_full"
-                : liquid.solutes().isEmpty() ? "water_full" : all(liquid.solutes(), EngineRules::isLubricant) ? "oil_full" : "not_for_engine";
+                : com.trtr.process.WaterQuality.fresh(liquid) ? "water_full" : all(liquid.solutes(), EngineRules::isLubricant) ? "oil_full" : "not_for_engine";
         return Component.translatable("message.trtr.engine." + why);
     }
 

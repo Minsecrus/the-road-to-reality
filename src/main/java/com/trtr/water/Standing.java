@@ -246,9 +246,30 @@ final class Standing {
                 }
             }
         }
+        // What lies deeper than the intake cannot be drawn from here, but it is the same water, with the same book and the same seepage.
+        List<BlockPos> deeper = new ArrayList<>();
+        int area = columns.size();
+        for (BlockPos source : sources) if (source.getY() == start.getY()) queue.add(source);
+        while (!queue.isEmpty() && seen.size() < WATER_LIMIT) {
+            BlockPos cell = queue.poll();
+            for (Direction side : Direction.values()) {
+                BlockPos next = cell.relative(side);
+                if (next.getY() >= start.getY() || seen.contains(next.asLong()) || !level.isLoaded(next)) continue;
+                FluidState fluid = level.getFluidState(next);
+                if (fluid.is(FluidTags.WATER) && fluid.isSource()) {
+                    seen.add(next.asLong());
+                    queue.add(next);
+                    deeper.add(next);
+                    columns.add(BlockPos.asLong(next.getX(), 0, next.getZ()));
+                } else if (!fluid.is(FluidTags.WATER)) {
+                    conductance += data.ground.face(next, level.getBlockState(next));
+                }
+            }
+        }
         sources.sort(Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparingDouble(pos -> pos.distSqr(start)));
         long cell = cellOf(start);
         double springs = 0;
+        for (BlockPos source : deeper) springs += data.springs.get(source.asLong());
         Waters.Seep seep = null;
         for (BlockPos source : sources) {
             if (seep == null) seep = Waters.seepAt(level, source);
@@ -269,7 +290,7 @@ final class Standing {
         pond.springs = springs;
         pond.yield = yield;
         pond.inflow = inflow;
-        return new Body(Kind.POND, cell, pond, start, sources, columns.size(), seep == null ? inflow : springs + seep.rate(), seep, now);
+        return new Body(Kind.POND, cell, pond, start, sources, area, seep == null ? inflow : springs + seep.rate(), seep, now);
     }
 
     /**
@@ -299,12 +320,17 @@ final class Standing {
             pond.spill = inflow * SPILL_SECONDS;
             data.ponds.put(pond.key, pond);
         } else if (!seen.contains(pond.key)) {
-            data.ponds.remove(pond.key);
-            data.pools.move(pond.key, start.asLong(), now);
-            pond.key = start.asLong();
-            data.ponds.put(pond.key, pond);
+            rekey(data, pond, start.asLong(), now);
         }
         return pond;
+    }
+
+    /** 记账的那一格干了，挪到这潭水别的一格上，不然下回就认不出是同一潭。 */
+    private static void rekey(WaterData data, Pond pond, long key, long now) {
+        data.ponds.remove(pond.key);
+        data.pools.move(pond.key, key, now);
+        pond.key = key;
+        data.ponds.put(key, pond);
     }
 
     /** 泉从这么深以内的山坡里出来，格。 */
@@ -459,6 +485,7 @@ final class Standing {
             }
             pond.debt -= 1000;
             dry(level, lost);
+            if (lost.asLong() == pond.key && !body.sources.isEmpty()) rekey(data, pond, body.sources.getFirst().asLong(), level.getGameTime());
         }
         pond.debt = Math.max(0, pond.debt);
         return missed;

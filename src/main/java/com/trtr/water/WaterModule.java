@@ -20,9 +20,29 @@ public final class WaterModule {
             () -> new WeirBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                     .strength(2.0F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()));
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> WEIR_ITEM = com.trtr.TRTRItems.ITEMS.registerSimpleBlockItem(WEIR);
+    /** 串在水管里治水的三样。 */
+    public static final net.neoforged.neoforge.registries.DeferredBlock<TreatmentBlock> SAND_FILTER = treatment("sand_filter", TreatmentBlock.Kind.SAND),
+            WATER_SOFTENER = treatment("water_softener", TreatmentBlock.Kind.ZEOLITE), TRICKLING_FILTER = treatment("trickling_filter", TreatmentBlock.Kind.STONES);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>,
+            net.minecraft.world.level.block.entity.BlockEntityType<TreatmentBlockEntity>> TREATMENT_ENTITY = com.trtr.TRTRBlockEntities.TYPES.register("water_treatment",
+                    () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(TreatmentBlockEntity::new, SAND_FILTER.get(), WATER_SOFTENER.get(), TRICKLING_FILTER.get()).build(null));
+    /** 人造沸石：黏土、砂和纯碱一起烧透，磨碎（Gans 1905）。 */
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> RAW_ZEOLITE = com.trtr.TRTRItems.ITEMS.registerItem("raw_zeolite", net.minecraft.world.item.Item::new),
+            ZEOLITE = com.trtr.TRTRItems.ITEMS.registerItem("zeolite", net.minecraft.world.item.Item::new);
+
+    /** 纯碱把黏土和砂烧成一体，要到它自己化开（1124 K）以上。 */
+    private static final double ZEOLITE_K = 1150;
+
+    private static net.neoforged.neoforge.registries.DeferredBlock<TreatmentBlock> treatment(String name, TreatmentBlock.Kind kind) {
+        var block = com.trtr.TRTRBlocks.BLOCKS.register(name, () -> new TreatmentBlock(kind, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                .mapColor(net.minecraft.world.level.material.MapColor.STONE).strength(2.0F).sound(net.minecraft.world.level.block.SoundType.STONE).noOcclusion()));
+        com.trtr.TRTRItems.ITEMS.registerSimpleBlockItem(block);
+        return block;
+    }
+
     public static final net.neoforged.neoforge.registries.DeferredBlock<LockGateBlock> LOCK_GATE = com.trtr.TRTRBlocks.BLOCKS.register("lock_gate",
             () -> new LockGateBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD)
-                    .strength(2.0F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()));
+                    .strength(2.0F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().forceSolidOn()));
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> LOCK_GATE_ITEM = com.trtr.TRTRItems.ITEMS.registerSimpleBlockItem(LOCK_GATE);
     public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>,
             net.minecraft.world.level.block.entity.BlockEntityType<LockGateBlockEntity>> LOCK_GATE_ENTITY = com.trtr.TRTRBlockEntities.TYPES.register("lock_gate",
@@ -33,7 +53,29 @@ public final class WaterModule {
         return finiteWater == null || level.getGameRules().getBoolean(finiteWater);
     }
 
+    private static final java.util.Set<String> HINTS = java.util.Set.of("weir", "lock_gate", "sand_filter", "water_softener", "trickling_filter", "raw_zeolite", "zeolite");
+
     public static void init(IEventBus modBus) {
+        com.trtr.chem.WaterChemistry.init();
+        com.trtr.crafting.KilnRecipes.register(new com.trtr.crafting.KilnRecipes.Rule() {
+            @Override
+            public boolean accepts(net.minecraft.world.item.ItemStack stack) {
+                return stack.is(RAW_ZEOLITE.get());
+            }
+
+            @Override
+            public net.minecraft.world.item.ItemStack result(net.minecraft.world.item.ItemStack stack, double temperatureK) {
+                return temperatureK < ZEOLITE_K ? null : new net.minecraft.world.item.ItemStack(ZEOLITE.get(), stack.getCount());
+            }
+        });
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent.class, event -> {
+            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
+            if (id.getNamespace().equals(com.trtr.TRTR.MODID) && HINTS.contains(id.getPath())) {
+                event.getToolTip().add(net.minecraft.network.chat.Component.translatable("tooltip.trtr." + id.getPath()).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        });
+        modBus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, event -> event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, TREATMENT_ENTITY.get(), (entity, side) -> new com.trtr.fluid.ItemPort(entity)));
         // In common setup, so that it is asked before the plain "water is water" of the knowledge module.
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
             finiteWater = GameRules.register("trtrFiniteWater", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));

@@ -1,6 +1,6 @@
 """Water (docs/058): what the wheels, pumps and vessels say about the water they stand in; the weir on a dam."""
-from model_kit.world import FACING_FLAT, block_item, block_model, cuboid, multipart, variants
-from trtr_gen import drops_self, lang, shaped, tag
+from model_kit.world import FACING_FLAT, block_item, block_model, cuboid, multipart, ring, variants
+from trtr_gen import drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
 
 # ---- the weir: a sill of squared timber between two posts, and a board in the slot, down or drawn up. Downstream is north.
 WEIR = {'wood': 'mech_oak_boards', 'wet': 'mech_wet_boards'}
@@ -37,7 +37,78 @@ drops_self('lock_gate')
 tag('block', 'mineable/axe', ['trtr:lock_gate'], 'minecraft')
 shaped('lock_gate', ['PIP', 'PPP', 'PIP'], {'I': 'minecraft:iron_ingot', 'P': '#minecraft:planks'}, count=4)
 
+# ---- treatment in the line: water in at the front, out at the back. An open tank of sand with the mud lying on it, a riveted
+# column of zeolite with its brine box, a tank of stones with the slime on them. `fill` shows the mud and the slime.
+STUBS = [cuboid([5, 5, 0], [11, 11, 2], 'pipe'), cuboid([5, 5, 14], [11, 11, 16], 'pipe')]
+TANK = [*ring(0, 2, 16, 14, 0, 16, 2, inner='side', top='side', bottom='side'), cuboid([2, 0, 4], [14, 1, 12], 'side'), *STUBS]
+for name, sand, skin, side in (('sand_filter', 'mech_pale_sand', 'pond_bottom', 'iron_tank_side'), ('trickling_filter', 'loose_stone', 'minecraft:block/moss_block', 'pond_side')):
+    for fill, height in {0: 0, 1: 0.4, 2: 1.2}.items():
+        bed = cuboid([2, 1, 4], [14, 12, 12], {'up': 'bed', 'down': 'side'})
+        mud = [cuboid([2, 12, 4], [14, 12 + height, 12], {'up': 'skin'})] if height else []
+        block_model(f'{name}_{fill}', TANK + [bed] + mud, {'side': side, 'bed': sand, 'skin': skin, 'pipe': 'cast_iron_pipe'}, particle=side)
+    variants(name, {f'facing={facing},fill={fill}': (f'{name}_{fill}', turn) for facing, turn in FACING_FLAT.items() for fill in (0, 1, 2)})
+    block_item(name, f'{name}_0')
+    drops_self(name)
+block_model('water_softener', [cuboid([3, 0, 3], [13, 15, 13], {'side': 'side', 'up': 'top', 'down': 'top'}), cuboid([2, 2, 2], [14, 4, 14], 'band'),
+                               cuboid([2, 11, 2], [14, 13, 14], 'band'), cuboid([13, 0, 5], [16, 9, 11], 'box'), *STUBS,
+                               cuboid([5, 5, 2], [11, 11, 3], 'pipe'), cuboid([5, 5, 13], [11, 11, 14], 'pipe')],
+            {'side': 'iron_tank_side', 'top': 'iron_tank_top', 'band': 'mech_iron_beam', 'box': 'mech_oak_boards', 'pipe': 'cast_iron_pipe'}, particle='iron_tank_side')
+variants('water_softener', {f'facing={facing}': ('water_softener', turn) for facing, turn in FACING_FLAT.items()})
+block_item('water_softener')
+# Spent zeolite stays spent when the softener is carried off.
+write('data/trtr/loot_table/blocks/water_softener.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{
+    'type': 'minecraft:item', 'name': 'trtr:water_softener', 'functions': [{
+        'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:custom_data']}]}]}]})
+tag('block', 'mineable/pickaxe', ['trtr:sand_filter', 'trtr:water_softener', 'trtr:trickling_filter'], 'minecraft')
+item_model('raw_zeolite')
+item_model('zeolite')
+shapeless('raw_zeolite', ['minecraft:clay_ball', 'minecraft:sand', 'soda_ash'], count=2)
+shaped('sand_filter', ['ISI', 'PSP', 'IGI'], {'I': 'minecraft:iron_ingot', 'S': '#minecraft:sand', 'G': 'minecraft:gravel', 'P': 'cast_iron_pipe'})
+shaped('water_softener', ['IZI', 'PZP', 'IZI'], {'I': 'minecraft:iron_ingot', 'Z': 'zeolite', 'P': 'cast_iron_pipe'})
+shaped('trickling_filter', ['BSB', 'PSP', 'BSB'], {'B': 'minecraft:brick', 'S': 'minecraft:cobblestone', 'P': 'ceramic_pipe'})
+write('data/trtr/trtr/economy/water.json', {'routes': [
+    {'id': 'zeolite', 'output': 'trtr:zeolite', 'count': 1, 'inputs': {'trtr:raw_zeolite': 1}, 'hours': 0.1, 'fuel': {'minecraft:charcoal': 0.25}, 'min_level': 0}]})
+unlock('sand_filter', 'cast_iron_pipe')
+unlock('raw_zeolite', 'soda_ash')
+unlock('water_softener', 'zeolite')
+unlock('trickling_filter', 'ceramic_pipe')
+unlock('lock_gate', 'barge')
+
 lang({
+    'block.trtr.sand_filter': ('砂滤器', 'Sand Filter'),
+    'tooltip.trtr.sand_filter': ('接在水管中间，截下水里的泥渣。越滤越堵，蹲下右键或者给一下红石信号冲洗；冲下来的泥空手或用漏斗取', 'In a water pipe it keeps back mud and grit. It clogs as it works: sneak-use it, or give it a redstone pulse, to wash it, and take the mud by hand or hopper'),
+    'block.trtr.water_softener': ('软水器', 'Water Softener'),
+    'tooltip.trtr.water_softener': ('接在水管中间，把硬水变软，锅炉不结垢。沸石换不动了就加盐冲：拿盐右键装进去，再蹲下右键或给红石信号。废盐水从底下流走', 'In a water pipe it takes the hardness out, so boilers do not scale. When the zeolite is spent, load salt and sneak-use it or give it a redstone pulse; the spent brine runs out below'),
+    'block.trtr.trickling_filter': ('生物滤池', 'Trickling Filter'),
+    'tooltip.trtr.trickling_filter': ('接在水管中间，石头上长一层菌，吃掉水里的酚、醋、淀粉这些东西。要先养大半天；酸、重金属和烫水会毒死它。攒下的泥是堆肥', 'In a water pipe a living film on the stones eats phenol, vinegar, starch and the like. It takes most of a day to grow; acid, heavy metals and hot water kill it. Its sludge is compost'),
+    'item.trtr.raw_zeolite': ('沸石生料', 'Raw Zeolite Mix'),
+    'tooltip.trtr.raw_zeolite': ('入窑烧到亮红以上，成沸石', 'Fire it bright red or hotter in a kiln'),
+    'item.trtr.zeolite': ('沸石', 'Zeolite'),
+    'tooltip.trtr.zeolite': ('装软水器', 'Fills a water softener'),
+    'sense.trtr.treatment.clean': ('砂面干净，水过得快', 'The bed is clean and the water runs freely'),
+    'sense.trtr.treatment.muddy': ('面上糊了一层泥，水过得慢了', 'A skin of mud lies on the bed and slows the water'),
+    'sense.trtr.treatment.choked': ('泥快把它堵死了：冲洗', 'Nearly choked with mud: wash it'),
+    'sense.trtr.treatment.washing': ('正在冲洗，这会儿不过水', 'Washing; nothing passes till it is done'),
+    'sense.trtr.treatment.lathers': ('；出来的水打得起肥皂沫', '; soap lathers in what comes out'),
+    'sense.trtr.treatment.curdles': ('；出来的水打不起肥皂沫，沸石换不动了：加盐冲', '; soap only curdles in what comes out: the zeolite is spent, load salt and wash it'),
+    'sense.trtr.treatment.salt': ('；盐 %s 份', '; %s of salt'),
+    'sense.trtr.treatment.bare': ('石头还是光的，菌没长起来', 'The stones are bare: nothing has grown yet'),
+    'sense.trtr.treatment.thin': ('石头上滑溜溜的，长了薄薄一层', 'The stones are slippery with a thin film'),
+    'sense.trtr.treatment.slimy': ('石头上裹着厚厚一层黏膜', 'The stones are coated in thick slime'),
+    'sense.trtr.treatment.poisoned': ('黏膜发黑，一片片往下掉：水太酸、太烫或者有毒', 'The film is going black and sloughing off: the water is sour, scalding or poisonous'),
+    'sense.trtr.treatment.sweet': ('；出来的水没有怪味', '; what comes out smells of nothing'),
+    'sense.trtr.treatment.smells': ('；出来的水还有味，吃不完：再接一台', '; what comes out still smells, more than it can eat: put another behind it'),
+    'sense.trtr.treatment.idle': ('；没有水过', '; no water is passing'),
+    'substance.trtr.calcium_bicarbonate': ('重碳酸钙', 'Calcium bicarbonate'),
+    'reaction.trtr.lime_softening': ('石灰把硬水里的钙沉成白垩', 'Lime drops the hardness of water as chalk'),
+    'reaction.trtr.soda_softening': ('纯碱把硬水里的钙沉成白垩', 'Soda drops the hardness of water as chalk'),
+    'reaction.trtr.gypsum_softening': ('纯碱把烧不掉的那半硬度也沉成白垩', 'Soda drops even the hardness that boiling leaves, as chalk'),
+    'reaction.trtr.boiled_scale': ('硬水烧开，结出一层白垢', 'Hard water boiled leaves a white crust'),
+    'reaction.trtr.alkalinity_sulfuric': ('水里的重碳酸钙中和了硫酸，冒泡', 'The bicarbonate in the water takes up sulfuric acid, fizzing'),
+    'reaction.trtr.alkalinity_hydrochloric': ('水里的重碳酸钙中和了盐酸，冒泡', 'The bicarbonate in the water takes up muriatic acid, fizzing'),
+    'reaction.trtr.copper_limed': ('石灰把铜从水里沉下来', 'Lime drops copper out of water'),
+    'reaction.trtr.zinc_limed': ('石灰把锌从水里沉下来', 'Lime drops zinc out of water'),
+    'reaction.trtr.iron_limed': ('石灰把铁从水里沉下来', 'Lime drops iron out of water'),
     'gamerule.trtrFiniteWater': ('死水有限', 'Still water is finite'),
     'gamerule.trtrFiniteWater.description': (
         '开启后，只有河、海和通着它们的渠会自己续水；池塘、水槽和矿坑里的水取一格少一格。关闭后两格水源照原版生出第三格。',

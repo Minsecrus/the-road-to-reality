@@ -27,6 +27,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
@@ -351,6 +353,89 @@ public class WaterGameTests {
         Waters.unlayRiver(level, up);
         Waters.unlayRiver(level, down);
         helper.succeed();
+    }
+
+    /**
+     * A river in flood, piped through a liming basin, a sand filter and a softener to a tank. What the river brings down no boiler
+     * will take; what reaches the tank is clear, soft and fresh, and every gram of mud lies in the basin and the filter. A choked filter
+     * stops the line till it is washed, spent zeolite wants salt, and a slimy bed of stones eats phenol till it is poisoned.
+     */
+    @GameTest(template = "plant", batch = "water_works", timeoutTicks = 400)
+    public static void floodWaterIsMadeFitForTheBoiler(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos from = new BlockPos(1, 5, 1), to = new BlockPos(3, 5, 1);
+        fill(helper, new BlockPos(0, 4, 0), new BlockPos(4, 5, 2), Blocks.STONE_BRICKS);
+        fill(helper, from, to, Blocks.WATER);
+        BoundingBox box = BoundingBox.fromCorners(helper.absolutePos(from), helper.absolutePos(to));
+        ChunkPos here = new ChunkPos(helper.absolutePos(from));
+        Waters.layRiver(level, box, here, List.of(new ChunkPos(here.x + 300, here.z + 300), here), WaterScale.mbPerSecond(1), 0.5);
+        WaterData data = WaterData.get(level);
+        double usual = data.wetness;
+        data.wetness = 1;
+        BlockPos mouthPos = new BlockPos(2, 5, 1);
+        helper.setBlock(mouthPos, com.trtr.fluid.FluidModule.PIPE_MOUTH.get().defaultBlockState().setValue(com.trtr.fluid.PipeMouthBlock.WATERLOGGED, true));
+        Block pipe = com.trtr.fluid.FluidModule.CAST_IRON_PIPE.get();
+        for (BlockPos pos : List.of(new BlockPos(2, 4, 1), new BlockPos(2, 3, 1), new BlockPos(2, 2, 1), new BlockPos(3, 2, 1), new BlockPos(6, 2, 1), new BlockPos(8, 2, 1))) helper.setBlock(pos, pipe);
+        com.trtr.environment.PondBlockEntity basin = place(helper, new BlockPos(4, 2, 1), com.trtr.environment.EnvironmentModule.NEUTRALIZATION_POND.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        TreatmentBlockEntity sand = place(helper, new BlockPos(5, 2, 1), WaterModule.SAND_FILTER.get().defaultBlockState().setValue(TreatmentBlock.FACING, Direction.EAST));
+        TreatmentBlockEntity zeolite = place(helper, new BlockPos(7, 2, 1), WaterModule.WATER_SOFTENER.get().defaultBlockState().setValue(TreatmentBlock.FACING, Direction.EAST));
+        com.trtr.fluid.VesselBlockEntity tank = place(helper, new BlockPos(9, 2, 1), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.IRON_TANK).defaultBlockState());
+        basin.addLime();
+        BlockPos mouth = helper.absolutePos(mouthPos);
+        Solution raw = Waters.sample(level, mouth);
+        helper.assertTrue(com.trtr.process.WaterQuality.turbidity(raw) > 0.5 && !com.trtr.ironworks.BoilerBlockEntity.feedWater(raw) && read(level, mouth, Quantity.TURBIDITY) > 500,
+                "The river is brown and no boiler takes it: " + raw);
+        helper.assertTrue(Waters.scoop(level, mouth, 1000).solutes().isEmpty(), "In a pail it is a pail of water");
+        com.trtr.fluid.LiquidPort intake = helper.getBlockEntity(mouthPos);
+        double moved = 0;
+        for (int second = 0; second < 5; second++) moved += com.trtr.fluid.FluidTransport.push(intake);
+        Solution clean = tank.solution();
+        helper.assertTrue(moved > 500 && Math.abs(moved - tank.volumeMb()) < 0.01 * moved, "It gets there: " + moved + ", " + tank.volumeMb());
+        helper.assertTrue(com.trtr.process.WaterQuality.turbidity(clean) < 0.01 && com.trtr.process.WaterQuality.hardness(clean) < 1e-5 && com.trtr.process.WaterQuality.fresh(clean)
+                && com.trtr.ironworks.BoilerBlockEntity.feedWater(clean), "Clear, soft and fresh: " + clean);
+        double mud = com.trtr.process.WaterQuality.turbidity(raw) * moved / 1000;
+        com.trtr.chem.Substance clay = com.trtr.chem.TRTRSubstances.KAOLINITE;
+        double found = clay.molarMass() * (basin.sludge().amountOf(clay) + sand.caught().amountOf(clay) + zeolite.caught().amountOf(clay) + clean.suspended().amountOf(clay));
+        helper.assertTrue(Math.abs(found - mud) < 0.01 * mud && basin.sludge().amountOf(com.trtr.chem.TRTRSubstances.CALCIUM_CARBONATE) > 0, "The mud lies in the basin and the filter: " + found + " g of " + mud);
+
+        sand.passed(raw.scaled(1000), raw);
+        helper.assertTrue(Double.isInfinite(sand.metres()) && com.trtr.fluid.FluidTransport.push(intake) == 0, "Choked with mud it lets nothing by");
+        sand.wash();
+        helper.assertTrue(sand.extractItem(64, true).is(Items.CLAY_BALL) || sand.caught().amountOf(clay) > 1, "Washed down, the mud is there to take");
+        double spent = zeolite.exchanged();
+        zeolite.passed(Solution.of(4_000_000, com.trtr.chem.WaterChemistry.CALCIUM_BICARBONATE, 4), raw);
+        helper.assertTrue(zeolite.exchanged() > spent && zeolite.exchanged() > 1.99, "Spent: " + zeolite.exchanged());
+        for (int i = 0; i < 8; i++) zeolite.insertItem(new ItemStack(com.trtr.life.LifeModule.SALT.get()), false);
+        zeolite.wash();
+        helper.assertTrue(zeolite.exchanged() < 0.26, "Eight of salt bring it back: " + zeolite.exchanged());
+
+        com.trtr.fluid.VesselBlockEntity liquor = place(helper, new BlockPos(1, 3, 5), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.IRON_TANK).defaultBlockState());
+        TreatmentBlockEntity stones = place(helper, new BlockPos(3, 3, 5), WaterModule.TRICKLING_FILTER.get().defaultBlockState().setValue(TreatmentBlock.FACING, Direction.EAST));
+        for (BlockPos pos : List.of(new BlockPos(2, 3, 5), new BlockPos(4, 3, 5), new BlockPos(4, 2, 5))) helper.setBlock(pos, com.trtr.fluid.FluidModule.CERAMIC_PIPE.get());
+        com.trtr.fluid.VesselBlockEntity clear = place(helper, new BlockPos(5, 2, 5), com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.IRON_TANK).defaultBlockState());
+        com.trtr.chem.Substance phenol = com.trtr.chem.OrganicSubstances.PHENOL;
+        double[] left = new double[2];
+        for (int grown = 0; grown < 2; grown++) {
+            liquor.setSolution(Solution.of(4000, phenol, 0.01).atTemperature(293));
+            clear.setSolution(Solution.EMPTY);
+            if (grown == 1) stones.ripen();
+            com.trtr.fluid.FluidTransport.push(liquor);
+            left[grown] = clear.solution().solutes().amountOf(phenol) / (0.01 * clear.volumeMb() / 4000);
+        }
+        helper.assertTrue(left[0] > 0.5 && left[1] < 0.2, "Bare stones do little, slimy ones eat it: " + left[0] + ", " + left[1]);
+        for (int i = 0; i < 100; i++) stones.passed(Solution.of(1000, FluidSubstances.COPPER_SULFATE, 0.1), Solution.EMPTY);
+        helper.assertTrue(stones.grown() < 0.1, "Copper kills the slime: " + stones.grown());
+
+        helper.runAfterDelay(210, () -> {
+            Waters.recheck(level);
+            helper.assertTrue(com.trtr.fluid.FluidTransport.push(intake) > 100, "The washed filter runs again: " + sand.metres() + ", " + sand.status().getString() + ", tank " + tank.volumeMb() + ", river " + intake.outflowMb());
+            data.wetness = usual;
+            Waters.unlayRiver(level, box);
+            Waters.clear(level, here);
+            fill(helper, new BlockPos(0, 2, 0), new BlockPos(9, 5, 5), Blocks.AIR);
+            helper.succeed();
+        });
     }
 
     /**

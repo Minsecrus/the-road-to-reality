@@ -342,6 +342,9 @@
     "trtr:mimic_panel",
     "trtr:auxiliary_relay",
     "trtr:leakage_relay",
-    "trtr:earth_electrode"
+    "trtr:earth_electrode",
+    "trtr:sand_filter",
+    "trtr:water_softener",
+    "trtr:trickling_filter"
   ]
 }

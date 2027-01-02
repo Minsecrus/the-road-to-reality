@@ -70,6 +70,17 @@ final class ShowcaseChecks {
             return "pump " + number(flow.applyAsDouble(o.offset(1, 3, 3))) + " L/s up, near tap " + number(flow.applyAsDouble(o.offset(2, 0, 5)) - flow.applyAsDouble(o.offset(5, 0, 5)))
                     + ", far tap " + number(flow.applyAsDouble(o.offset(7, 0, 5)));
         });
+        check(lines, level, Hall.FLUID, "treatment_line", o -> {
+            java.util.function.ToDoubleBiFunction<BlockPos, com.trtr.measure.Quantity> read = (pos, quantity) -> com.trtr.measure.Measures.truth(level, pos, quantity, null);
+            var softener = (com.trtr.water.TreatmentBlockEntity) level.getBlockEntity(o.offset(6, 0, 2));
+            return number(read.applyAsDouble(o.offset(7, 0, 2), com.trtr.measure.Quantity.FLOW)) + " L/s through, zeolite has taken " + number(softener.exchanged()) + " mol, phenol left "
+                    + Showcase.amounts(((VesselBlockEntity) level.getBlockEntity(o.offset(5, 0, 5))).solution().solutes());
+        });
+        check(lines, level, Hall.FLUID, "pumped_storage", o -> {
+            var set = (com.trtr.electric.TurbineBlockEntity) level.getBlockEntity(o.offset(1, 0, 6));
+            return "upper tank " + number(com.trtr.water.Waters.stored(level, o.offset(2, 6, 6)) / 1000) + " blocks of 18, spent " + number(set.spent()) + " J, given back " + number(set.returned())
+                    + " J, turning at " + number(set.speed() * 30 / Math.PI) + " r/min";
+        });
         check(lines, level, Hall.MINEWORKS, "incline", o -> {
             List<String> carts = new ArrayList<>();
             for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, AABB.encapsulatingFullBlocks(o, o.offset(12, 8, 4)).inflate(1))) {

@@ -153,11 +153,16 @@ public final class SteamRules {
     public static final double MIN_STEAM_FRACTION = 0.2;
     /** 烧干多少秒后爆炸。 */
     public static final int DRY_SECONDS = 30;
-    /** 硬水结垢：每小时效率降 2%，到 50% 局部过热爆炸。 */
+    /**
+     * 硬水结垢：拿一般的河水（{@link WaterQuality#usualHardness}）满火烧，每小时效率降 2%，到 50% 局部过热爆炸。
+     * 水里的钙有多少结多少，所以水越硬、汽用得越多，结得越快；冷凝水回锅的几乎不结。
+     */
     public static final double SCALE_PER_SECOND = 0.02 / 3600;
+    /** 水开了以后，锅里的钙每秒析出来这么多份。 */
+    private static final double SCALES_OUT = 1 / 60.0;
+    /** 每升不到这么多摩尔就算软水：0.1 毫摩尔，老式锅炉给水的要求。 */
+    private static final double SOFT = 1e-4;
     public static final double SCALE_LIMIT = 0.5;
-    /** 给水里每桶至少这么多纯碱才算软化，mol。 */
-    public static final double SODA_MOL_PER_BUCKET = 0.05;
 
     public enum Failure { NONE, OVERPRESSURE, DRY, SCALE }
 
@@ -187,7 +192,8 @@ public final class SteamRules {
         private double followWatts;
         private double lastDraw;
         private double scale;
-        private boolean hardWater = true;
+        /** 锅里的水溶着多少要结垢的钙，mol。 */
+        private double calcium;
         private boolean safetyValve;
         private boolean lit;
         private int drySeconds;
@@ -207,7 +213,8 @@ public final class SteamRules {
         public Mixture flueGas() { return flueGas; }
         public double fireWatts() { return fireWatts; }
         public double scale() { return scale; }
-        public boolean hardWater() { return hardWater; }
+        public boolean hardWater() { return calcium > SOFT * waterMb / 1000; }
+        public double calcium() { return calcium; }
         public boolean safetyValve() { return safetyValve; }
         public boolean lit() { return lit; }
         public int drySeconds() { return drySeconds; }
@@ -233,20 +240,32 @@ public final class SteamRules {
             return addWater(mb, soft, Heat.AMBIENT_K);
         }
 
-        /** 加 kelvin 度的水；soft 表示这批水软化过。混进硬水整锅都算硬水。返回收下的量。预热过的水省煤。 */
+        /** 加 kelvin 度的水；soft 表示这批水软化过，不然按一般的河水算。返回收下的量。预热过的水省煤。 */
         public double addWater(double mb, boolean soft, double kelvin) {
+            return addWater(mb, soft ? 0 : WaterQuality.usualHardness(), kelvin);
+        }
+
+        /** 加一批水，hardness 是它的硬度，mol/L。 */
+        public double addWater(double mb, double hardness, double kelvin) {
             double taken = Math.max(0, Math.min(mb, WATER_CAPACITY_MB - waterMb));
             if (taken > 0) {
                 waterK = (waterMb * waterK + taken * kelvin) / (waterMb + taken);
-                hardWater = waterMb > 1e-6 ? hardWater || !soft : !soft;
+                calcium += hardness * taken / 1000;
                 waterMb += taken;
             }
             return taken;
         }
 
-        /** 往锅里加纯碱：钙镁沉淀，水变软。 */
+        /** 往锅里加纯碱：钙镁沉成泥，不结在管子上，水变软。 */
         public void soften() {
-            hardWater = false;
+            calcium = 0;
+        }
+
+        /** 水在开：溶着的钙结到锅壁上。 */
+        private void scaleUp() {
+            double out = calcium * SCALES_OUT, litres = tier.maxFireWatts() * tier.heatShare() / Solutions.VAPORISATION_J_PER_MB / 1000;
+            calcium -= out;
+            scale = Math.min(SCALE_LIMIT, scale + SCALE_PER_SECOND * out / (WaterQuality.usualHardness() * litres));
         }
 
         /** 稀盐酸洗炉。 */
@@ -287,7 +306,7 @@ public final class SteamRules {
             double made = Math.min(Math.min(joules * (1 - scale), room), toBoil() + waterMb * Solutions.VAPORISATION_J_PER_MB);
             absorb(made);
             heated = true;
-            if (hardWater) scale = Math.min(SCALE_LIMIT, scale + SCALE_PER_SECOND);
+            if (made > 0) scaleUp();
             return made / (1 - scale);
         }
 
@@ -365,8 +384,8 @@ public final class SteamRules {
                 return Failure.NONE;
             }
             drySeconds = 0;
-            if (hardWater && taken > 0) {
-                scale += SCALE_PER_SECOND;
+            if (calcium > 0 && taken > 0) {
+                scaleUp();
                 if (scale >= SCALE_LIMIT) return Failure.SCALE;
             }
             double valveAt = drumJoules() * SAFETY_VALVE_FACTOR;
@@ -393,7 +412,7 @@ public final class SteamRules {
             double taken = Math.min(wanted, steamJoules);
             steamJoules -= taken;
             lastDraw += taken;
-            addWater(taken / Solutions.VAPORISATION_J_PER_MB * engine.condensateReturn(), !hardWater, CONDENSATE_K);
+            addWater(taken / Solutions.VAPORISATION_J_PER_MB * engine.condensateReturn(), true, CONDENSATE_K);
             return taken / wanted;
         }
 
@@ -407,6 +426,7 @@ public final class SteamRules {
         /** 直接从锅里取走热水（弗拉施井的过热水）。返回取到的量，mB。 */
         public double takeWater(double mb) {
             double taken = Math.max(0, Math.min(mb, waterMb));
+            if (taken > 0) calcium *= 1 - taken / waterMb;
             waterMb -= taken;
             return taken;
         }
@@ -414,6 +434,11 @@ public final class SteamRules {
         /** 爆炸威力（原版爆炸半径）：随压力和水量。 */
         public float explosionPower() {
             return (float) Math.min(8, 2 + gaugeAtm() / 3 + waterMb / WATER_CAPACITY_MB * 2);
+        }
+
+        /** 存档里记着的钙；在 {@link #restore} 之后调用，旧存档只记着硬不硬。 */
+        public void recall(double calcium) {
+            this.calcium = calcium;
         }
 
         /** 存档里记着成分的燃料和水温；在 {@link #restore} 之后调用，那里的 fuelJoules 只留煤气那一份。 */
@@ -434,7 +459,7 @@ public final class SteamRules {
             this.fireWatts = fireWatts;
             this.followWatts = fireWatts;
             this.scale = scale;
-            this.hardWater = hardWater;
+            this.calcium = hardWater ? WaterQuality.usualHardness() * waterMb / 1000 : 0;
             this.safetyValve = safetyValve;
             this.lit = lit;
             this.drySeconds = drySeconds;
