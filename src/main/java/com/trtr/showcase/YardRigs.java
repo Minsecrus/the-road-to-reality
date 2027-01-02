@@ -32,8 +32,11 @@ final class YardRigs {
             rig.wheel(4, 6, 3);
             rig.set(4, 0, 5, "gearbox[axis=z,ratio=5]");
             rig.bearing(4, 0, 5);
-            rig.set(4, 0, 4, "iron_shaft[axis=z]");
-            rig.set(4, 0, 3, "derrick_crane[facing=north]");
+            // The box gears up only round a corner: the wheel comes in along its own axis, the crane goes off the side, five times as fast.
+            rig.set(4, 0, 4, net.minecraft.world.level.block.Blocks.AIR);
+            rig.set(4, 0, 3, net.minecraft.world.level.block.Blocks.AIR);
+            rig.set(5, 0, 5, "gearbox[axis=y,ratio=1]");
+            rig.set(5, 0, 4, "derrick_crane[facing=north]");
             rig.set(6, 0, 2, "yard_board[facing=north,loading=false]");
             rig.set(7, 0, 2, "minecraft:barrel[facing=up]");
             rig.set(8, 0, 2, "minecraft:barrel[facing=up]");

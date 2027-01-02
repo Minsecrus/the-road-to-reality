@@ -117,6 +117,7 @@ lang({
     'plight.trtr.cold': ('屋里没火，冻着', 'cold, with no fire at home'), 'plight.trtr.dark': ('夜里没有灯', 'without a light at night'), 'plight.trtr.none': ('都好', 'well'),
     'message.trtr.settler_plight': ('%s · %s', '%s · %s'),
     'message.trtr.water_short': ('井里打不上水，%s 个人没喝够；一连三天没水，人就走了', 'The wells give out: %s people went short. Three days without and they leave'),
+    'message.trtr.water_foul_tap': ('%s, %s 的水龙头里出来的水不能喝，%s 人喝病了。查查管子里混进了什么', 'What comes out of the standpipe at %s, %s is not fit to drink: %s people are ill. See what has got into the pipe'),
     'message.trtr.settler_left_thirsty': ('%s 三天没水喝，走了', '%s has gone three days without water and left'),
     'message.trtr.town_fire': ('着火了！%s, %s, %s。有水的话大家会提着桶去', 'Fire! At %s, %s, %s. If there is water they will go with their pails'),
 

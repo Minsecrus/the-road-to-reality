@@ -255,7 +255,7 @@ public final class Settlements {
         } else if (survey.badWell() != null && ill > 0 && day - settlement.waterWarnedDay >= SettlerRules.WATER_WARNING_DAYS) {
             settlement.waterWarnedDay = day;
             BlockPos well = survey.badWell();
-            notify(level, settlement, Component.translatable(survey.foulWater() ? "message.trtr.water_foul" : "message.trtr.water_mercury",
+            notify(level, settlement, Component.translatable(level.getBlockEntity(well) instanceof com.trtr.town.StandpipeBlockEntity ? "message.trtr.water_foul_tap" : survey.foulWater() ? "message.trtr.water_foul" : "message.trtr.water_mercury",
                     well.getX(), well.getZ(), ill));
         }
     }

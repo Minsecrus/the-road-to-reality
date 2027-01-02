@@ -93,6 +93,15 @@ public class TownGameTests {
         helper.assertTrue(stand.volume() < StandpipeBlockEntity.CAPACITY_MB - 50 && java.util.Arrays.stream(people).noneMatch(one -> one.plight() == Plight.THIRSTY),
                 "They draw on the tap: " + stand.volume() + " " + said(level, settlement));
         helper.assertTrue(java.util.Arrays.stream(people).anyMatch(one -> one.plight() == Plight.DARK || one.offWorkDays() > 0) && said(level, settlement).contains("plight"), "and sit in the dark: " + said(level, settlement));
+        // The well gone altogether, the tap alone is clean water; what is not fit to drink makes them ill, and the board says so.
+        helper.setBlock(at, Blocks.STONE);
+        helper.setBlock(at.below(), Blocks.STONE);
+        helper.assertTrue(com.trtr.settler.Facilities.survey(level, settlement).water(), "A tap is as good as a well");
+        stand.take(StandpipeBlockEntity.CAPACITY_MB);
+        stand.fill(Solution.of(800, com.trtr.chem.FluidSubstances.COPPER_SULFATE, 0.1));
+        Amenities.forget(settlement);
+        var survey = com.trtr.settler.Facilities.survey(level, settlement);
+        helper.assertTrue(!survey.water() && survey.foulWater() && helper.absolutePos(tap).equals(survey.badWell()) && said(level, settlement).contains("water_foul"), "Blue vitriol out of the tap: " + said(level, settlement));
         helper.assertTrue(Stakes.of(level, helper.absolutePos(tap)).weight() == Stakes.Weight.LIFE && Stakes.of(level, helper.absolutePos(tap)).people() == 3, "Three people drink from it");
         CompoundTag saved = new CompoundTag();
         people[0].addAdditionalSaveData(saved);

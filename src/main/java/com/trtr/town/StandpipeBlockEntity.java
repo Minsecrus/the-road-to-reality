@@ -16,8 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 public class StandpipeBlockEntity extends BlockEntity implements LiquidPort {
     /** 一只箱子装一桶，够五十个人各打一回。 */
     public static final double CAPACITY_MB = 1000;
-    /** 溶着、浮着的东西超过这个比例就看得出来、尝得出来了。 */
-    private static final double DRINKABLE = 0.002;
 
     private Solution water = Solution.EMPTY;
 
@@ -30,7 +28,7 @@ public class StandpipeBlockEntity extends BlockEntity implements LiquidPort {
     }
 
     public boolean clean() {
-        return water.isEmpty() || (water.solutes().totalMass() + water.suspended().totalMass()) / Math.max(1, water.massG()) <= DRINKABLE;
+        return water.isEmpty() || com.trtr.process.WaterQuality.fresh(water);
     }
 
     @Override

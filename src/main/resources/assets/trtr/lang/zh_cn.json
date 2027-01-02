@@ -7496,5 +7496,6 @@
   "showcase.trtr.rig.town_works": "公用水龙头与工程牌",
   "showcase.trtr.rig.town_works.hint": "高处的陶缸经管子给水龙头上水\n工程牌上挂着两期：左边的小屋塌了一角，营造匠先去补，再照同一张图在右边起第二座；料在桶里，缺什么写在牌子上",
   "message.trtr.load_switch.behind": "后面最要紧的：%s，%s",
-  "stake.trtr.why.cold": "冻着的东西会化、会坏"
+  "stake.trtr.why.cold": "冻着的东西会化、会坏",
+  "message.trtr.water_foul_tap": "%s, %s 的水龙头里出来的水不能喝，%s 人喝病了。查查管子里混进了什么"
 }

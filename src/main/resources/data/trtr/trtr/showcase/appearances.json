@@ -1764,6 +1764,12 @@
     "trtr:drill_hole[facing=down,lit=false,tamped=true]",
     "trtr:drill_hole[facing=down,lit=false,tamped=false]"
   ],
+  "trtr:drip_oiler": [
+    "trtr:drip_oiler[oil=0]",
+    "trtr:drip_oiler[oil=1]",
+    "trtr:drip_oiler[oil=2]",
+    "trtr:drip_oiler[oil=3]"
+  ],
   "trtr:drop_hammer": [
     "trtr:drop_hammer[facing=north,running=true]",
     "trtr:drop_hammer[facing=north,running=false]",
@@ -1894,6 +1900,12 @@
     "trtr:enamelled_tank[chipped=false,fill=2,liquid=lye]",
     "trtr:enamelled_tank[chipped=false,fill=2,liquid=oil]",
     "trtr:enamelled_tank[chipped=false,fill=2,liquid=crude]"
+  ],
+  "trtr:energy_meter": [
+    "trtr:energy_meter[down=true,east=true,facing=north,north=true,south=true,up=true,west=true]",
+    "trtr:energy_meter[down=true,east=true,facing=south,north=true,south=true,up=true,west=true]",
+    "trtr:energy_meter[down=true,east=true,facing=west,north=true,south=true,up=true,west=true]",
+    "trtr:energy_meter[down=true,east=true,facing=east,north=true,south=true,up=true,west=true]"
   ],
   "trtr:etching_sink": [
     "trtr:etching_sink[facing=north,fitted=true,running=true]",
@@ -3753,6 +3765,30 @@
     "trtr:lined_irrigation_channel[reach=0]",
     "trtr:lined_irrigation_channel[reach=1]"
   ],
+  "trtr:load_switch": [
+    "trtr:load_switch[facing=north,open=true]",
+    "trtr:load_switch[facing=north,open=false]",
+    "trtr:load_switch[facing=south,open=true]",
+    "trtr:load_switch[facing=south,open=false]",
+    "trtr:load_switch[facing=west,open=true]",
+    "trtr:load_switch[facing=west,open=false]",
+    "trtr:load_switch[facing=east,open=true]",
+    "trtr:load_switch[facing=east,open=false]"
+  ],
+  "trtr:lock_gate": [
+    "trtr:lock_gate[axis=x,high=true,low=true,open=true,paddle=true,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=x,high=true,low=true,open=false,paddle=true,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=x,high=true,low=true,open=false,paddle=false,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=x,high=true,low=false,open=true,paddle=true,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=x,high=false,low=true,open=true,paddle=true,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=x,high=false,low=false,open=true,paddle=true,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=z,high=true,low=true,open=true,paddle=true,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=z,high=true,low=true,open=false,paddle=true,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=z,high=true,low=true,open=false,paddle=false,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=z,high=true,low=false,open=true,paddle=true,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=z,high=false,low=true,open=true,paddle=true,powered=true,waterlogged=false]",
+    "trtr:lock_gate[axis=z,high=false,low=false,open=true,paddle=true,powered=true,waterlogged=false]"
+  ],
   "trtr:loose_stone": [
     "trtr:loose_stone"
   ],
@@ -4089,9 +4125,9 @@
     "trtr:natural_asphalt"
   ],
   "trtr:neutralization_pond": [
-    "trtr:neutralization_pond[fill=0]",
-    "trtr:neutralization_pond[fill=1]",
-    "trtr:neutralization_pond[fill=2]"
+    "trtr:neutralization_pond[facing=north,fill=0]",
+    "trtr:neutralization_pond[facing=north,fill=1]",
+    "trtr:neutralization_pond[facing=north,fill=2]"
   ],
   "trtr:nitre_bed": [
     "trtr:nitre_bed[fill=0]",
@@ -5157,6 +5193,20 @@
     "trtr:sand_bed[facing=east,fitted=false,lit=true]",
     "trtr:sand_bed[facing=east,fitted=false,lit=false]"
   ],
+  "trtr:sand_filter": [
+    "trtr:sand_filter[facing=north,fill=0,powered=true]",
+    "trtr:sand_filter[facing=north,fill=1,powered=true]",
+    "trtr:sand_filter[facing=north,fill=2,powered=true]",
+    "trtr:sand_filter[facing=south,fill=0,powered=true]",
+    "trtr:sand_filter[facing=south,fill=1,powered=true]",
+    "trtr:sand_filter[facing=south,fill=2,powered=true]",
+    "trtr:sand_filter[facing=west,fill=0,powered=true]",
+    "trtr:sand_filter[facing=west,fill=1,powered=true]",
+    "trtr:sand_filter[facing=west,fill=2,powered=true]",
+    "trtr:sand_filter[facing=east,fill=0,powered=true]",
+    "trtr:sand_filter[facing=east,fill=1,powered=true]",
+    "trtr:sand_filter[facing=east,fill=2,powered=true]"
+  ],
   "trtr:saw": [
     "trtr:saw[facing=north,running=true]",
     "trtr:saw[facing=north,running=false]",
@@ -6006,9 +6056,9 @@
     "trtr:tabby"
   ],
   "trtr:tailings_pond": [
-    "trtr:tailings_pond[fill=0]",
-    "trtr:tailings_pond[fill=1]",
-    "trtr:tailings_pond[fill=2]"
+    "trtr:tailings_pond[facing=north,fill=0]",
+    "trtr:tailings_pond[facing=north,fill=1]",
+    "trtr:tailings_pond[facing=north,fill=2]"
   ],
   "trtr:tallow_candle": [
     "trtr:tallow_candle"
@@ -6205,6 +6255,20 @@
     "trtr:treadle_lathe[facing=west,running=false]",
     "trtr:treadle_lathe[facing=east,running=true]",
     "trtr:treadle_lathe[facing=east,running=false]"
+  ],
+  "trtr:trickling_filter": [
+    "trtr:trickling_filter[facing=north,fill=0,powered=true]",
+    "trtr:trickling_filter[facing=north,fill=1,powered=true]",
+    "trtr:trickling_filter[facing=north,fill=2,powered=true]",
+    "trtr:trickling_filter[facing=south,fill=0,powered=true]",
+    "trtr:trickling_filter[facing=south,fill=1,powered=true]",
+    "trtr:trickling_filter[facing=south,fill=2,powered=true]",
+    "trtr:trickling_filter[facing=west,fill=0,powered=true]",
+    "trtr:trickling_filter[facing=west,fill=1,powered=true]",
+    "trtr:trickling_filter[facing=west,fill=2,powered=true]",
+    "trtr:trickling_filter[facing=east,fill=0,powered=true]",
+    "trtr:trickling_filter[facing=east,fill=1,powered=true]",
+    "trtr:trickling_filter[facing=east,fill=2,powered=true]"
   ],
   "trtr:trip_hammer": [
     "trtr:trip_hammer[facing=north,running=true]",
@@ -6523,6 +6587,12 @@
     "trtr:water_electrolyser[facing=south]",
     "trtr:water_electrolyser[facing=west]",
     "trtr:water_electrolyser[facing=east]"
+  ],
+  "trtr:water_softener": [
+    "trtr:water_softener[facing=north,fill=0,powered=true]",
+    "trtr:water_softener[facing=south,fill=0,powered=true]",
+    "trtr:water_softener[facing=west,fill=0,powered=true]",
+    "trtr:water_softener[facing=east,fill=0,powered=true]"
   ],
   "trtr:water_turbine": [
     "trtr:water_turbine[facing=north,running=true]",

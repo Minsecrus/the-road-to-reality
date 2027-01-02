@@ -7496,5 +7496,6 @@
   "showcase.trtr.rig.town_works": "Standpipe and works board",
   "showcase.trtr.rig.town_works.hint": "A vat on a stand feeds the tap by pipe\nTwo stages hang on the works board: a corner of the hut on the left has come down and the builder mends that first, then he puts up a second from the same drawing on the right\nHis stuff is in the barrel, and the board says what is short",
   "message.trtr.load_switch.behind": "The most that hangs on it: %s, %s",
-  "stake.trtr.why.cold": "what is kept cold thaws and spoils"
+  "stake.trtr.why.cold": "what is kept cold thaws and spoils",
+  "message.trtr.water_foul_tap": "What comes out of the standpipe at %s, %s is not fit to drink: %s people are ill. See what has got into the pipe"
 }
