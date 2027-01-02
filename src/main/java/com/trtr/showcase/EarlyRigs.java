@@ -199,23 +199,20 @@ final class EarlyRigs {
             rig.supply("minecraft:water_bucket", 1);
         });
         add(Hall.ROCKBREAK, "timbering", 11, 5, rig -> {
-            // Three ways to hold a weak roof: props, a set (beam on two props), an arch between abutments.
+            // Three ways to hold a weak roof: props, a set (beam on two props), an arch between abutments. Soft rock hangs two blocks and no more,
+            // so the middle row is held all along and one block is left over on either side.
             for (int x = 0; x <= 10; x++) {
-                for (int z = 0; z <= 4; z++) rig.set(x, 3, z, "soft_rock");
+                for (int z = 1; z <= 3; z++) rig.set(x, 3, z, "soft_rock");
             }
-            for (int x = 0; x <= 10; x += 10) {
-                for (int z = 0; z <= 4; z += 4) rig.fill(x, 0, z, x, 2, z, "minecraft:stone");
-            }
-            rig.set(1, 0, 2, "timber_prop");
-            rig.set(1, 1, 2, "timber_prop");
-            rig.set(1, 2, 2, "timber_prop");
+            for (int x = 0; x <= 10; x += 10) rig.fill(x, 0, 1, x, 2, 3, "minecraft:stone");
+            for (int y = 0; y < 3; y++) rig.set(2, y, 2, "timber_prop");
             for (int x = 4; x <= 6; x++) rig.set(x, 2, 2, "timber_set[axis=x]");
             for (int y = 0; y < 2; y++) {
                 rig.set(4, y, 2, "timber_prop");
                 rig.set(6, y, 2, "timber_prop");
             }
-            rig.fill(8, 0, 2, 8, 2, 2, "minecraft:stone_bricks");
-            rig.set(9, 2, 2, "masonry_arch");
+            rig.fill(7, 0, 2, 7, 2, 2, "minecraft:stone_bricks");
+            for (int x = 8; x <= 9; x++) rig.set(x, 2, 2, "masonry_arch");
             rig.supply("timber_prop", 16);
             rig.supply("timber_set", 8);
             rig.supply("masonry_arch", 8);

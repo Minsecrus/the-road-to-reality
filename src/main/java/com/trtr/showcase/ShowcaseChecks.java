@@ -122,6 +122,14 @@ final class ShowcaseChecks {
             return roof + " of 45 roof blocks up, roof collapse rule="
                     + level.getGameRules().getBoolean(com.trtr.rockbreak.RockBreakModule.roofCollapseRule());
         });
+        check(lines, level, Hall.ROCKBREAK, "timbering", o -> {
+            int roof = 0, unheld = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(o.offset(0, 3, 1), o.offset(10, 3, 3))) {
+                if (id(level.getBlockState(pos)).equals("soft_rock")) roof++;
+                if (com.trtr.rockbreak.RoofCollapse.isUnstable(level, pos)) unheld++;
+            }
+            return roof + " of 33 roof blocks up, " + unheld + " of them hang too far";
+        });
         check(lines, level, Hall.LIFE, "paddy_and_channels", o -> {
             StringBuilder earth = new StringBuilder(), lined = new StringBuilder(), field = new StringBuilder();
             for (int x = 1; x <= 9; x++) earth.append(value(level.getBlockState(o.offset(x, -1, 2)), "reach")).append(' ');
